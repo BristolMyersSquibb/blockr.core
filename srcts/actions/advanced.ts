@@ -541,9 +541,10 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
 // Shows the advanced action in core's dialog, in an element of its own at the
 // end of the page's body, until the function that it returns runs or the
 // signal aborts. The dialog draws with blockr.ui's components, so core loads
-// its code as it first shows it (./dialog.tsx), and the page loads those
-// components only then. Where the code fails to load, core logs why and the
-// dialog closes at once, as it closes when the user closes it.
+// its code, and the page those components, as it first shows the dialog or
+// another of core's forms (./dialog.tsx), rather than as the page starts.
+// Where the code fails to load, core logs why and the dialog closes at once,
+// as it closes when the user closes it.
 // As it closes, it tells core through close(), and the keyboard's focus
 // returns to the element that the user triggered from.
 export const showDialog: ShowDialog = (args, at) => {

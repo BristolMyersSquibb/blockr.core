@@ -3,8 +3,8 @@
 // inputs, the names that the links into a variadic block give its inputs, and
 // the block classes as the block picker and the quick actions that add a block
 // list them.
-// Core's runtime holds them for its board actions, and each form that core
-// loads on demand holds a copy, as the bundle of the Edit board plugin does
+// Core's runtime holds them for its board actions, and the file of core's
+// forms has a copy of its own, as the bundle of the Edit board plugin does
 // (../actions, ../picker, ../modules/edit-board).
 
 import type { BlockId, Board } from "../types/board.ts";

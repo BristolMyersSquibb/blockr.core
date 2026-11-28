@@ -35,9 +35,10 @@
 // blockr.core-add_link_action, plays add_link_role (./roles.ts). Copy block ID
 // plays none, since it runs no command.
 // Core's runtime loads the form of each advanced action as it first renders
-// it, from a file of the form's own, which core's build bundles apart. So the
-// page loads the components of blockr.ui that a form draws with only once a
-// place shows the form (../util/modules.ts).
+// it, from the file that holds core's forms, which core's build bundles apart
+// (../build/build.ts). So the page loads the components of blockr.ui that the
+// forms draw with only once a place shows one of core's forms
+// (../util/modules.ts).
 // Copy block ID and those that remove act at once, through their run(). Those
 // that add carry a plus as their icon, in the shape of blockr.ui's `plus`
 // (./icons.ts), and those that remove the bin of a row that destroys

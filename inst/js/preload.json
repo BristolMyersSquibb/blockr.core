@@ -1,35 +1,4 @@
 {
-  "actions-dialog-556f581a.js": [
-    "react-dom",
-    "react-dom/client",
-    "@blockr/ui",
-    "react",
-    "react/jsx-runtime"
-  ],
-  "actions-inputs-dbdc8239.js": [
-    "react",
-    "react-dom",
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime",
-    "react-dom/client"
-  ],
-  "actions-link-form-f7efc953.js": [
-    "react",
-    "react-dom",
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime",
-    "react-dom/client"
-  ],
-  "actions-stack-form-d068fbb2.js": [
-    "react",
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime",
-    "react-dom",
-    "react-dom/client"
-  ],
   "basic-plot.js": [
     "react",
     "@blockr/core/react",
@@ -113,6 +82,14 @@
     "@blockr/core/react",
     "react/jsx-runtime"
   ],
+  "forms-1d7789d2.js": [
+    "react-dom",
+    "react-dom/client",
+    "@blockr/ui",
+    "react",
+    "react/jsx-runtime",
+    "@blockr/core/react"
+  ],
   "glue-block.js": [
     "@blockr/ui",
     "@blockr/core/react",
@@ -154,31 +131,18 @@
     "@opentelemetry/api",
     "@opentelemetry/api"
   ],
-  "options-ui-71b069b6.js": [
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime"
-  ],
-  "page-card-3631f908.js": [
-    "react",
-    "react-dom",
-    "react-dom/client",
-    "react/jsx-runtime",
-    "@blockr/core/react"
-  ],
-  "picker-7f2014a5.js": [
-    "react",
-    "react-dom",
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime",
-    "react-dom/client"
-  ],
   "scatter-block.js": [
     "@blockr/ui",
     "@blockr/core/binding",
     "@blockr/core/react",
     "react/jsx-runtime"
+  ],
+  "single-block-3631f908.js": [
+    "react",
+    "react-dom",
+    "react-dom/client",
+    "react/jsx-runtime",
+    "@blockr/core/react"
   ],
   "subset-block.js": [
     "@blockr/ui",

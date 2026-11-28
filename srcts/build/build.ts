@@ -41,15 +41,17 @@
 //   The runtime leaves its import of the OpenTelemetry module an import as
 //   well, so that a page loads the module only where it imports it.
 // - A source in srcts that one of these files imports with import() is
-//   bundled into a file of its own beside the file, as that file is bundled,
-//   and the file imports it by that file's name, as it loads it.
-//   The name is the source's path in srcts and a hash of the content, as
-//   page-card-3f2a9c1d.js for srcts/page/card.tsx, since R serves a file
-//   beside a module at its path, and no browser should run an old copy from
-//   its cache.
+//   bundled, as that file is bundled, into the file beside it that holds the
+//   source, and the file imports it by that file's name, as it loads it.
+//   Two files hold those sources, as ON_DEMAND below lays out: single-block,
+//   the card of a single block that serve() serves, and forms, what core
+//   draws on a board with blockr.ui's components.
+//   A file's name is followed by a hash of its content, as in
+//   single-block-3f2a9c1d.js, since R serves a file beside a module at its
+//   path, and no browser should run an old copy from its cache.
 //   So a page loads that code, and what the code imports up front, such as
 //   blockr.ui's components, only as the code first runs, as core's runtime
-//   loads the card of a block that serve() serves alone as it first draws it.
+//   loads its forms as it first draws one of them.
 //   Otherwise esbuild would put the code into the file that imports it, and
 //   the code's imports would load up front with that file
 //   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle).
@@ -343,20 +345,58 @@ function sourceImports(src: string, own?: Import): esbuild.Plugin {
   };
 }
 
+// The files that hold the sources in srcts that core's code imports with
+// import(), as the header describes, each by its name, with its sources by
+// their paths in srcts.
+// A page loads such a file as core first draws one of the UIs that it holds,
+// and with it what the file imports up front. So a file holds UIs that a page
+// draws together:
+// - The file single-block holds the card in which core draws a single block
+//   that serve() serves, in place of a board (../page/alone.ts), so a board
+//   never loads it.
+//   The card draws with React and core's React SDK alone, so a single block
+//   whose UI draws without blockr.ui's components loads none of them.
+// - The file forms holds what core draws on a board with blockr.ui's
+//   components: its dialog of advanced actions, the advanced actions of its
+//   board actions and the UIs of its board options.
+//   The first of them that a page draws loads blockr.ui's components and React
+//   Aria, many times the size of all of them, so a file for each would spare
+//   a page little.
+const ON_DEMAND: Readonly<Record<string, readonly string[]>> = {
+  "single-block": ["page/card.tsx"],
+  forms: [
+    "actions/dialog.tsx",
+    "actions/inputs.tsx",
+    "actions/link-form.tsx",
+    "actions/stack-form.tsx",
+    "options/ui.tsx",
+    "picker/index.ts",
+  ],
+};
+
 // Bundles each source in srcts that one of core's files imports with import()
-// into a file of its own, as the header describes. It gives these:
+// into the file of ON_DEMAND that holds it, as the header describes. It gives
+// these:
 // - The plugin that plugin() makes, which leaves each such import an import
 //   of the file that holds the source, by the file's name.
 // - The metafile of each file that it wrote, which metafiles() gives.
+// A file exports what each of its sources exports, by the same names, so that
+// an import() of a source finds what it imports. So a file of which two
+// sources export one name fails the build, where esbuild would silently
+// export neither.
+// So does a source that core's code imports with import() and that no file
+// holds.
 // The build of such a file runs the plugins that `plugins` gives, so that the
 // file imports React, blockr.ui, core's libraries and core's vendor file as
 // the file that imports it does.
 // Those plugins hold this one too, so a source that the file imports with
-// import() gets a file of its own in turn.
-// Each source gets one file, however many files import it.
-// Each build knows the chain of sources whose builds led to it. So a source
-// that imports itself with import(), through other sources, fails the build,
-// where the builds would otherwise never end.
+// import() comes from the file that holds it in turn, or from the file itself
+// where it holds the source, which then bundles the source as esbuild would.
+// Each file is written once, however many files import its sources, and
+// holds those of its sources that srcts holds.
+// Each build knows the chain of files whose builds led to it. So a file that
+// imports itself with import(), through other files, fails the build, where
+// the builds would otherwise wait on each other without end.
 interface Apart {
   plugin(chain: readonly string[]): esbuild.Plugin;
   metafiles(): readonly esbuild.Metafile[];
@@ -368,17 +408,34 @@ function apart(
   plugins: (chain: readonly string[]) => esbuild.Plugin[],
 ): Apart {
   const src = join(root, "srcts");
+  // The name of the file that holds each source, by the source's path.
+  const holders = new Map(
+    Object.entries(ON_DEMAND).flatMap(([name, sources]) => sources.map((source) => [join(src, source), name] as const)),
+  );
   const files = new Map<string, Promise<string>>();
   const metafiles: esbuild.Metafile[] = [];
 
-  async function write(source: string, chain: readonly string[]): Promise<string> {
-    const name = relative(src, source)
-      .replace(/(\/index)?\.tsx?$/, "")
-      .replaceAll("/", "-");
+  async function write(name: string, chain: readonly string[]): Promise<string> {
+    const sources = (ON_DEMAND[name] ?? []).filter((source) => existsSync(join(src, source)));
+    // The source that exports each name, by the name.
+    const exporters = new Map<string, string>();
+    const reexports: string[] = [];
+    for (const source of sources) {
+      const alone = await esbuild.build({ ...options, plugins: plugins(chain), entryPoints: [join(src, source)], write: false });
+      const names = Object.values(alone.metafile.outputs).flatMap((output) => output.exports);
+      for (const exported of names) {
+        const other = exporters.get(exported);
+        if (other !== undefined) {
+          throw new Error(`srcts/${other} and srcts/${source} both export ${exported}, and the file ${name}, which holds both, can export it only once.`);
+        }
+        exporters.set(exported, source);
+      }
+      reexports.push(`export { ${names.join(", ")} } from ${JSON.stringify(`./${source}`)};\n`);
+    }
     const result = await esbuild.build({
       ...options,
       plugins: plugins(chain),
-      entryPoints: [{ in: source, out: name }],
+      stdin: { contents: reexports.join(""), resolveDir: src, sourcefile: name, loader: "ts" },
       write: false,
     });
     if (result.warnings.length > 0) {
@@ -387,7 +444,7 @@ function apart(
     const [output, ...others] = result.outputFiles;
     const [built] = Object.values(result.metafile.outputs);
     if (output === undefined || built === undefined || others.length > 0) {
-      throw new Error(`The build of ${relative(root, source)}, which core's code imports with import(), wrote other files than one module.`);
+      throw new Error(`The build of the file ${name}, which holds sources that core's code imports with import(), wrote other files than one module.`);
     }
     const file = hashedFile(name, output.text);
     await writeFile(join(options.outdir, file), output.text);
@@ -403,15 +460,22 @@ function apart(
           if (args.kind !== "dynamic-import") return undefined;
           const source = resolve(args.resolveDir, args.path);
           if (relative(src, source).startsWith("..")) return undefined;
-          if (chain.includes(source)) {
+          const name = holders.get(source);
+          if (name === undefined) {
             throw new Error(
-              `${relative(root, source)} imports itself with import(), through ${listing(chain.map((file) => relative(root, file)))}, so core's build would bundle it apart without end.`,
+              `${relative(root, args.importer)} imports ${relative(root, source)} with import(), but no file of ON_DEMAND in srcts/build/build.ts holds it.`,
             );
           }
-          let file = files.get(source);
+          if (name === chain.at(-1)) return undefined;
+          if (chain.includes(name)) {
+            throw new Error(
+              `The file ${name} imports itself with import(), through ${listing(chain.slice(chain.indexOf(name) + 1))}, as ${relative(root, args.importer)} imports ${relative(root, source)}, so core's build would wait for it without end.`,
+            );
+          }
+          let file = files.get(name);
           if (file === undefined) {
-            file = write(source, [...chain, source]);
-            files.set(source, file);
+            file = write(name, [...chain, name]);
+            files.set(name, file);
           }
           return { path: `./${await file}`, external: true };
         });

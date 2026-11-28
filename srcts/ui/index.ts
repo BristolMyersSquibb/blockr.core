@@ -11,8 +11,8 @@
 // table with its SearchField.
 // The bundles of the basic frontend and of the Edit board plugin each hold a
 // copy of it, as each holds one of srcts/util and srcts/card, and so does the
-// file of each advanced action of core's board actions, which core's runtime
-// loads as it first renders the advanced action (../actions).
+// file of core's forms, which core's runtime loads as it first renders one of
+// them (../build/build.ts).
 // They follow the board itself through useBoard() of core's React SDK, and
 // draw their selects with blockr.ui's ComboBox, those that find their items by
 // more than their names through useSearch(), and a pick of a few values with

@@ -226,65 +226,94 @@ test("builds the SDK, the components, the binding, the controls and the OpenTele
   expect(Object.keys(preload)).toEqual(Object.keys(preload).sort());
 });
 
-test("bundles a source that core's code imports with import() into a file of its own, named with a hash of its content, which the importing file imports by that name as it loads it", async () => {
+test("bundles the sources that core's code imports with import() into the files that hold them, named with a hash of their content, which the importing files import by those names as they load them", async () => {
   await write({
-    "srcts/later/index.ts": [
+    "srcts/actions/dialog.tsx": [
       'import { version } from "react";',
-      'export const label = "the later code";',
+      'export const dialog = "the dialog";',
       "export const react = version;",
-      'export const deeper = () => import("./deeper.ts");',
+      'export const loadUi = () => import("../options/ui.tsx");',
+      'export const loadCard = () => import("../page/card.tsx");',
       "",
     ].join("\n"),
-    "srcts/later/deeper.ts": 'export const label = "the deeper code";\n',
-    "srcts/runtime/index.ts": 'export const later = () => import("../later/index.ts");\n',
-    "srcts/modules/head-block/index.ts": 'export const later = () => import("../../later/index.ts");\n',
+    "srcts/options/ui.tsx": 'export const ui = "the UIs of the board options";\n',
+    "srcts/page/card.tsx": 'export const card = "the card of a single block";\n',
+    "srcts/runtime/index.ts": 'export const dialog = () => import("../actions/dialog.tsx");\n',
+    "srcts/modules/head-block/index.ts": 'export const ui = () => import("../../options/ui.tsx");\n',
   });
 
   const written = await build(root);
 
   const out = join(root, "inst/js");
   const read = (file: string) => readFile(join(out, file), "utf8");
-  const files = (await readdir(out)).filter((file) => file.startsWith("later-"));
-  // One file for each source, named after its path in srcts, however many
-  // files import it.
-  const later = files.find((file) => /^later-[0-9a-f]{8}\.js$/.test(file)) ?? "";
-  const deeper = files.find((file) => /^later-deeper-[0-9a-f]{8}\.js$/.test(file)) ?? "";
-  expect(files.sort()).toEqual([later, deeper].sort());
-  expect(written).toEqual(expect.arrayContaining([`inst/js/${later}`, `inst/js/${deeper}`]));
+  const files = (await readdir(out)).filter((file) => /^(forms|single-block)-/.test(file));
+  // One file for each file that holds such a source, however many files
+  // import its sources.
+  const forms = files.find((file) => /^forms-[0-9a-f]{8}\.js$/.test(file)) ?? "";
+  const single = files.find((file) => /^single-block-[0-9a-f]{8}\.js$/.test(file)) ?? "";
+  expect(files.sort()).toEqual([forms, single].sort());
+  expect(written).toEqual(expect.arrayContaining([`inst/js/${forms}`, `inst/js/${single}`]));
 
   // The runtime and the module import the file by its name, as they load it,
   // and hold none of its code.
   for (const file of ["blockr-core.js", "head-block.js"]) {
     const code = await read(file);
-    expect(code).toContain(`import("./${later}")`);
-    expect(code).not.toContain("the later code");
+    expect(code).toContain(`import("./${forms}")`);
+    expect(code).not.toContain("the dialog");
+    expect(code).not.toContain("the UIs of the board options");
   }
-  // The file holds the source's code, unminified, and imports React as the
-  // runtime would, and the source that it imports with import() in turn.
-  const code = await read(later);
-  expect(code).toContain('label = "the later code"');
+  // The file holds the code of each of its sources once, unminified, the one
+  // that it imports with import() itself too, and imports React as the
+  // runtime would, and the source of the other file by that file's name.
+  const code = await read(forms);
+  expect(code).toContain('dialog = "the dialog"');
+  expect(code.split("the UIs of the board options")).toHaveLength(2);
   expect(code).toContain('from "react"');
-  expect(code).toContain(`import("./${deeper}")`);
-  expect(code).not.toContain("the deeper code");
-  expect(await read(deeper)).toContain("the deeper code");
+  expect(code).not.toContain(`import("./${forms}")`);
+  expect(code).toContain(`import("./${single}")`);
+  expect(code).not.toContain("the card of a single block");
+  expect(await read(single)).toContain("the card of a single block");
 
   // What the file imports up front is listed, and the runtime imports nothing
   // up front, so that the page loads React only as the runtime loads the file.
   const preload = JSON.parse(await read("preload.json")) as Record<string, string[]>;
-  expect(preload[later]).toEqual(["react"]);
+  expect(preload[forms]).toEqual(["react"]);
   expect(preload["blockr-core.js"]).toBeUndefined();
   expect(preload["head-block.js"]).toBeUndefined();
 });
 
-test("fails where a source that core's code imports with import() imports itself so, through other sources", async () => {
+test("fails where two sources of one file export one name, which the file could export only once", async () => {
   await write({
-    "srcts/first/index.ts": 'export const second = () => import("../second/index.ts");\n',
-    "srcts/second/index.ts": 'export const first = () => import("../first/index.ts");\n',
-    "srcts/runtime/index.ts": 'export const first = () => import("../first/index.ts");\n',
+    "srcts/actions/dialog.tsx": 'export const label = "the dialog";\n',
+    "srcts/options/ui.tsx": 'export const label = "the UIs of the board options";\n',
+    "srcts/runtime/index.ts": 'export const dialog = () => import("../actions/dialog.tsx");\n',
   });
 
   await expect(build(root)).rejects.toThrow(
-    "srcts/first/index.ts imports itself with import(), through srcts/first/index.ts and srcts/second/index.ts, so core's build would bundle it apart without end.",
+    "srcts/actions/dialog.tsx and srcts/options/ui.tsx both export label, and the file forms, which holds both, can export it only once.",
+  );
+});
+
+test("fails where core's code imports a source with import() that no file holds", async () => {
+  await write({
+    "srcts/later/index.ts": 'export const label = "the later code";\n',
+    "srcts/runtime/index.ts": 'export const later = () => import("../later/index.ts");\n',
+  });
+
+  await expect(build(root)).rejects.toThrow(
+    "srcts/runtime/index.ts imports srcts/later/index.ts with import(), but no file of ON_DEMAND in srcts/build/build.ts holds it.",
+  );
+});
+
+test("fails where a file imports itself with import(), through other files", async () => {
+  await write({
+    "srcts/page/card.tsx": 'export const ui = () => import("../options/ui.tsx");\n',
+    "srcts/options/ui.tsx": 'export const card = () => import("../page/card.tsx");\n',
+    "srcts/runtime/index.ts": 'export const card = () => import("../page/card.tsx");\n',
+  });
+
+  await expect(build(root)).rejects.toThrow(
+    "The file single-block imports itself with import(), through forms, as srcts/options/ui.tsx imports srcts/page/card.tsx, so core's build would wait for it without end.",
   );
 });
 

@@ -7,10 +7,11 @@
 // theme. Each keeps the label and the category of today's R constructor, and
 // takes its schema from ./schemas.ts and its UI module from ./ui.tsx.
 // Core imports the module of each as every page starts, to register it. So the
-// UI of each imports ./ui.tsx with import() as it first renders, from a file of
-// its own, which core's build bundles apart. A page then loads blockr.ui's
-// components and React Aria, which the UIs draw with, only once something
-// draws one of the UIs, rather than as it starts, even where nothing draws them
+// UI of each imports ./ui.tsx with import() as it first renders, from the file
+// that holds core's forms, which core's build bundles apart
+// (../build/build.ts). A page then loads blockr.ui's components and React Aria,
+// which the UIs draw with, only once something draws one of the UIs or another
+// of core's forms, rather than as it starts, even where nothing draws them
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle).
 //
 // Each default is a function of CoreApi that reads the blockr option of the
