@@ -15,8 +15,8 @@ export function idText(x: { readonly package: string | null; readonly id: string
 }
 
 // Whether `x` holds a package and an id as an id does, as JSON gives one: an
-// object of exactly `package`, named as R names a package, or null where
-// `nullable` is true, and `id`, a non-empty string.
+// object of exactly `package`, a non-empty string, or null where `nullable`
+// is true, and `id`, a non-empty string.
 // These are the pairs that CoreApi's id() takes.
 export function isIdRecord(x: unknown, nullable?: false): x is { readonly package: string; readonly id: string };
 export function isIdRecord(x: unknown, nullable: true): x is { readonly package: string | null; readonly id: string };

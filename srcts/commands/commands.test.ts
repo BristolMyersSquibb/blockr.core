@@ -200,15 +200,15 @@ describe("registering", () => {
     expect([...commands.registered().keys()]).toEqual([...before.keys()]);
   });
 
-  test("a command id registered twice by a package fails, and so does a package not named as R names one or an id that is no non-empty string, while another package may give a command of the same id", async () => {
+  test("a command id registered twice by a package fails, and so does a package or an id that is no non-empty string, while another package may give a command of the same id", async () => {
     const { commands } = await setup();
     commands.register("test.pkg", renameB());
 
     expect(() => commands.register("test.pkg", renameB())).toThrow(
       'The command "rename_b of test.pkg" is registered already.',
     );
-    expect(() => commands.register("test_pkg", renameB())).toThrow(
-      'A command is registered under the package that gives it, named as R names a package, not "test_pkg".',
+    expect(() => commands.register("", renameB())).toThrow(
+      'A command is registered under the package that gives it, a non-empty string, not "".',
     );
     expect(() => commands.register("test.pkg", renameB({ id: "" }))).toThrow(
       'The command id "" of test.pkg is no non-empty string, as "remove_block".',

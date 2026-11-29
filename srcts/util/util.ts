@@ -122,10 +122,12 @@ export function pathText(path: readonly string[]): string {
   return path.join("/");
 }
 
-// Whether a name is one an R package can have: letters, digits and dots,
-// starting with a letter and ending with no dot.
+// Whether a name is one that core takes for a package's: any string that is
+// not empty. Core checks no more of it, as it checks no more of an id.
+// R keys what it holds by package, such as the block registry and a board's
+// plugins, and takes no empty name as a key.
 export function isPackageName(name: unknown): name is string {
-  return typeof name === "string" && /^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/.test(name);
+  return typeof name === "string" && name !== "";
 }
 
 // The number that text holds, such as an environment variable's value, or NaN

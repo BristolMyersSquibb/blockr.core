@@ -590,7 +590,8 @@ describe("starting the page", () => {
     expect(core.blockRegistry().has(core.id("blockr.core", "head_block"))).toBe(true);
     // A null package names what an app script defines.
     expect(core.id(null, "my_block")).toBe(core.id(null, "my_block"));
-    expect(() => core.id("not a package", "x")).toThrow(TypeError);
+    expect(core.id("any package", "x").package).toBe("any package");
+    expect(() => core.id("", "x")).toThrow(TypeError);
     expect(() => core.id("blockr.core", "")).toThrow(TypeError);
   });
 

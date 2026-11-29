@@ -77,8 +77,8 @@ pkg_avail <- function(...) {
 #' gives it.
 #' It checks neither of the two.
 #' The function `is_pkg_id()` tells whether `x` is an id: a list of exactly a
-#' `package` and an `id`, in either order, whose package is `NULL` or named as
-#' R names a package, and whose id is a string that is not empty.
+#' `package` and an `id`, in either order, whose package is `NULL` or a string
+#' that is not empty, and whose id is a string that is not empty.
 #' These are the ids that the client's `core.id()` makes.
 #' The function `pkg_id_label()` names an id as core's messages do,
 #' as `head_block of blockr.core`,
@@ -116,7 +116,7 @@ pkg_id <- function(package, id) {
 is_pkg_id <- function(x) {
   is.list(x) && !is.object(x) && length(x) == 2L &&
     setequal(names(x), c("package", "id")) &&
-    (is.null(x[["package"]]) || is_package_name(x[["package"]])) &&
+    (is.null(x[["package"]]) || is_nonempty_string(x[["package"]])) &&
     is_nonempty_string(x[["id"]])
 }
 
@@ -183,11 +183,4 @@ match_rows <- function(x, table) {
 # order of their packages and, within each package, in their order there.
 flat_by_package <- function(x) {
   unlst(lapply(unname(x), unname))
-}
-
-# Whether `x` is named as an R package is: letters, digits and dots, starting
-# with a letter and ending with no dot, at least two characters long.
-is_package_name <- function(x) {
-  is_string(x) && !is.na(x) &&
-    grepl("^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$", x)
 }

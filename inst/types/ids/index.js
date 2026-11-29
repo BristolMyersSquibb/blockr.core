@@ -1,6 +1,6 @@
 // srcts/util/util.ts
 function isPackageName(name) {
-  return typeof name === "string" && /^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/.test(name);
+  return typeof name === "string" && name !== "";
 }
 
 // srcts/ids/index.ts

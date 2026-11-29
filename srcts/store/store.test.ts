@@ -1386,8 +1386,8 @@ describe("migrations", () => {
     const json = JSON.parse(old) as { board: Record<string, unknown> };
     // A plugin's state without its version, one at a version below 1, one of a
     // plugin that the app does not run, which the board refuses before the
-    // store drops it, and one under what names no package, which a plugin's
-    // class always has.
+    // store drops it, and a class's state and version held by the class alone,
+    // whose entries read as the plugins of a package by that name.
     await expect(
       opening.open(
         JSON.stringify({
@@ -1408,7 +1408,8 @@ describe("migrations", () => {
         'The plugin "dock_plugin" of blockr.dock is recorded as no state with the version of its class\'s state.',
         'The plugin "dag_plugin" of blockr.dag is recorded as no state with the version of its class\'s state.',
         'The plugin "md_plugin" of blockr.md is recorded as no state with the version of its class\'s state.',
-        'The board holds plugins under "mine_plugin", where it holds the plugins of a package by the ids of their classes.',
+        'The plugin "state" of mine_plugin is recorded as no state with the version of its class\'s state.',
+        'The plugin "version" of mine_plugin is recorded as no state with the version of its class\'s state.',
       ].join("\n- "),
     );
     await expect(
@@ -1821,7 +1822,8 @@ describe("applying a delta", () => {
     ["a patch of core's properties", { patches: [{ op: "replace", path: "/name", value: "Renamed" }] }, /The patch 1, replace at "\/name", changes "name", where a patch changes the state of the board's plugins alone\./],
     ["a patch of the board's plugins as a whole", { patches: [{ op: "replace", path: "/plugins", value: {} }] }, /changes the board's plugins as a whole, where a patch changes the state of one plugin/],
     ["a patch of the plugins of a package as a whole", { patches: [{ op: "replace", path: "/plugins/blockr.dag", value: {} }] }, /The patch 1, replace at "\/plugins\/blockr\.dag", changes the plugins of blockr\.dag as a whole, where a patch changes the state of one plugin\./],
-    ["a patch below what names no package", { patches: [{ op: "add", path: "/plugins/blockr.dag-dag_plugin/positions/a", value: {} }] }, /The patch 1, add at "\/plugins\/blockr\.dag-dag_plugin\/positions\/a", names the package "blockr\.dag-dag_plugin", which is not named as R names a package\./],
+    ["a patch below an id that joins a package and a class's id", { patches: [{ op: "add", path: "/plugins/blockr.dag-dag_plugin/positions/a", value: {} }] }, /The patch 1, add at "\/plugins\/blockr\.dag-dag_plugin\/positions\/a", finds no "blockr\.dag-dag_plugin" in "\/plugins"\./],
+    ["a patch that names a package by an empty name", { patches: [{ op: "add", path: "/plugins//dag_plugin/positions/a", value: {} }] }, /The patch 1, add at "\/plugins\/\/dag_plugin\/positions\/a", names a package by an empty name\./],
     ["a patch that names a plugin by an empty id", { patches: [{ op: "replace", path: "/plugins/blockr.dag/", value: {} }] }, /The patch 1, replace at "\/plugins\/blockr\.dag\/", names a plugin of blockr\.dag by an empty id\./],
     ["adding what the board holds for a plugin", { patches: [{ op: "add", path: "/plugins/blockr.dag/dag_plugin", value: { positions: {} } }] }, /The patch 1, add at "\/plugins\/blockr\.dag\/dag_plugin", adds what the board holds for the plugin "dag_plugin of blockr\.dag", where a patch changes a plugin's state alone, since the app sets the plugins that run\./],
     ["removing what the board holds for a plugin", { patches: [{ op: "remove", path: "/plugins/blockr.dag/dag_plugin" }] }, /The patch 1, remove at "\/plugins\/blockr\.dag\/dag_plugin", removes what the board holds for the plugin "dag_plugin of blockr\.dag"/],
@@ -3270,8 +3272,7 @@ describe("registering", () => {
       "blockr.dock-dock_plugin",
       { package: "blockr.dock", id: "dock" },
       { package: "blockr.dock", id: "_plugin" },
-      { package: "x", id: "dock_plugin" },
-      { package: "blockr.dock-x", id: "dock_plugin" },
+      { package: "", id: "dock_plugin" },
       { package: null, id: "dock_plugin" },
       { package: "blockr.dock", id: "dock_plugin", name: "Dock" },
       { id: "dock_plugin" },

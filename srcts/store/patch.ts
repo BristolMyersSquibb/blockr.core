@@ -32,7 +32,7 @@ export function segmentsFromPath(path: string): string[] | undefined {
 // table holds it, { package: "blockr.dag", id: "dag_plugin" } for
 // "/plugins/blockr.dag/dag_plugin/positions/a" and for
 // "/plugins/blockr.dag/dag_plugin", or undefined where it leads into no
-// plugin's state, as a path that names no package by its name does.
+// plugin's state, as a path that names no package or no class does.
 export function pluginClassFromPath(path: string): PluginClassId | undefined {
   const [boardProperty, pkg, cls] = segmentsFromPath(path) ?? [];
   if (boardProperty !== "plugins" || pkg === undefined || !isPackageName(pkg) || cls === undefined || cls === "") {

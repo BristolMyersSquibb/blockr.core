@@ -30,10 +30,11 @@ describe("isIdRecord()", () => {
     expect(isIdRecord({ package: null, id: "my_block" }, true)).toBe(true);
   });
 
-  test("refuses a package that R would not name so, and an empty id", () => {
-    for (const pkg of ["blockr core", "a", "1pkg", "pkg.", ""]) {
-      expect(isIdRecord({ package: pkg, id: "head_block" })).toBe(false);
+  test("takes any package that is a non-empty string, and refuses an empty package and an empty id", () => {
+    for (const pkg of ["blockr core", "a", "1pkg", "pkg."]) {
+      expect(isIdRecord({ package: pkg, id: "head_block" })).toBe(true);
     }
+    expect(isIdRecord({ package: "", id: "head_block" })).toBe(false);
     expect(isIdRecord({ package: "blockr.core", id: "" })).toBe(false);
     expect(isIdRecord({ package: "blockr.core", id: 3 })).toBe(false);
   });

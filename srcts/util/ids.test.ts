@@ -33,11 +33,12 @@ test("interned() gives the same frozen object for the same pair, which compares 
   expect(internedRecord(record)).toBe(head);
 });
 
-test("interned() refuses a package that is not named as R names one, and an id that is empty or no string", () => {
-  for (const pkg of ["", "x", "1blockr", "blockr.", "blockr-core", "blockr_core"]) {
-    expect(() => interned(pkg, "head_block")).toThrow(TypeError);
-    expect(() => interned(pkg, "head_block")).toThrow(`The package ${JSON.stringify(pkg)} is not named as R names a package.`);
+test("interned() takes any package that is a non-empty string, and refuses an empty one and an id that is empty or no string", () => {
+  for (const pkg of ["x", "1blockr", "blockr.", "blockr-core", "blockr_core"]) {
+    expect(interned(pkg, "head_block")).toEqual({ package: pkg, id: "head_block" });
   }
+  expect(() => interned("", "head_block")).toThrow(TypeError);
+  expect(() => interned("", "head_block")).toThrow('The package "" is no non-empty string.');
   expect(() => interned("blockr.core", "")).toThrow(TypeError);
   expect(() => interned("blockr.core", "")).toThrow('The id "" of blockr.core is no non-empty string.');
   expect(() => interned(null, "")).toThrow('The id "" of an app script is no non-empty string.');

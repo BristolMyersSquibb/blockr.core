@@ -41,8 +41,8 @@ and takes a package of \code{NA} for none, as a row of \code{\link[=available_bl
 gives it.
 It checks neither of the two.
 The function \code{is_pkg_id()} tells whether \code{x} is an id: a list of exactly a
-\code{package} and an \code{id}, in either order, whose package is \code{NULL} or named as
-R names a package, and whose id is a string that is not empty.
+\code{package} and an \code{id}, in either order, whose package is \code{NULL} or a string
+that is not empty, and whose id is a string that is not empty.
 These are the ids that the client's \code{core.id()} makes.
 The function \code{pkg_id_label()} names an id as core's messages do,
 as \verb{head_block of blockr.core},

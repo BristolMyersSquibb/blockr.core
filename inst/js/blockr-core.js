@@ -165,7 +165,7 @@ function quoted(items) {
   return listing(items.map((item) => `"${item}"`));
 }
 function isPackageName(name3) {
-  return typeof name3 === "string" && /^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/.test(name3);
+  return typeof name3 === "string" && name3 !== "";
 }
 function asNumber(text) {
   const number = text.trim() === "" ? NaN : Number(text);
@@ -185,7 +185,7 @@ import { idText, isIdRecord } from "@blockr/core/ids";
 var made = /* @__PURE__ */ new Map();
 function interned(pkg, id2) {
   if (pkg !== null && !isPackageName(pkg)) {
-    throw new TypeError(`The package ${JSON.stringify(pkg)} is not named as R names a package.`);
+    throw new TypeError(`The package ${JSON.stringify(pkg)} is no non-empty string.`);
   }
   if (typeof id2 !== "string" || id2 === "") {
     throw new TypeError(`The id ${JSON.stringify(id2)} of ${pkg ?? "an app script"} is no non-empty string.`);
@@ -5387,7 +5387,7 @@ function outside(segments, op) {
   const [boardProperty, pkg, cls] = segments;
   if (boardProperty !== "plugins") return `changes "${boardProperty ?? ""}", where a patch changes the state of the board's plugins alone`;
   if (pkg === void 0) return "changes the board's plugins as a whole, where a patch changes the state of one plugin";
-  if (!isPackageName(pkg)) return `names the package "${segments[1] ?? ""}", which is not named as R names a package`;
+  if (!isPackageName(pkg)) return "names a package by an empty name";
   if (cls === void 0) return `changes the plugins of ${pkg} as a whole, where a patch changes the state of one plugin`;
   if (cls === "") return `names a plugin of ${pkg} by an empty id`;
   if (segments.length === 3 && op !== "replace") {
@@ -6617,7 +6617,7 @@ var stackId = {
   ...id,
   description: "The id of a stack, unique among the board's stacks."
 };
-var packageName = { type: "string", pattern: "^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$" };
+var packageName = { type: "string", minLength: 1 };
 var registryId = {
   type: "object",
   properties: {
@@ -7165,7 +7165,7 @@ function createCommands(store, options = {}) {
   };
   function register(pkg, command2) {
     if (!isPackageName(pkg)) {
-      throw new Error(`A command is registered under the package that gives it, named as R names a package, not ${JSON.stringify(pkg)}.`);
+      throw new Error(`A command is registered under the package that gives it, a non-empty string, not ${JSON.stringify(pkg)}.`);
     }
     const given = command2.id;
     if (typeof given !== "string" || given === "") {

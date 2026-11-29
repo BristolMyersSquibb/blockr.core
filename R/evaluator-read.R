@@ -142,7 +142,7 @@ read_plugin_class <- function(req) {
 
   x <- req[["plugin"]]
 
-  if (!is_pkg_id(x) || !is_package_name(x[["package"]]) ||
+  if (!is_pkg_id(x) || is.null(x[["package"]]) ||
         !grepl(".+_plugin$", x[["id"]]) ||
         x[["id"]] %in% core_plugin_classes()) {
     protocol_abort(

@@ -31,9 +31,8 @@ export const stackId: JsonSchema = {
   description: "The id of a stack, unique among the board's stacks.",
 };
 
-// The name of an R package, as R names one: letters, digits and dots, starting
-// with a letter and ending with no dot.
-const packageName = { type: "string", pattern: "^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$" };
+// The name of a package, any string that is not empty, as core takes one.
+const packageName = { type: "string", minLength: 1 };
 
 export const registryId: JsonSchema = {
   type: "object",

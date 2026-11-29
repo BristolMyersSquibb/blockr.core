@@ -358,7 +358,7 @@ describe("loading", () => {
 
     expect(ui.host().id("blockr.dplyr", "filter")).toBe(interned("blockr.dplyr", "filter"));
     expect(ui.host().id(null, "local_block")).toBe(interned(null, "local_block"));
-    expect(() => ui.host().id("not a package", "filter")).toThrow(TypeError);
+    expect(() => ui.host().id("", "filter")).toThrow(TypeError);
   });
 
   test("resolves a module that another package offers, by its id, through the host", async () => {

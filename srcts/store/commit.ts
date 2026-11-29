@@ -245,7 +245,7 @@ function outside(segments: readonly string[], op: Patch["op"]): string | undefin
   const [boardProperty, pkg, cls] = segments;
   if (boardProperty !== "plugins") return `changes "${boardProperty ?? ""}", where a patch changes the state of the board's plugins alone`;
   if (pkg === undefined) return "changes the board's plugins as a whole, where a patch changes the state of one plugin";
-  if (!isPackageName(pkg)) return `names the package "${segments[1] ?? ""}", which is not named as R names a package`;
+  if (!isPackageName(pkg)) return "names a package by an empty name";
   if (cls === undefined) return `changes the plugins of ${pkg} as a whole, where a patch changes the state of one plugin`;
   if (cls === "") return `names a plugin of ${pkg} by an empty id`;
   if (segments.length === 3 && op !== "replace") {

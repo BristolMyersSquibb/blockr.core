@@ -21,9 +21,13 @@ test_that("is_pkg_id() takes the ids that the client's core.id() makes", {
   expect_true(is_pkg_id(list(package = "R6", id = "x")))
 })
 
-test_that("is_pkg_id() refuses a package that R would not name so", {
+test_that("is_pkg_id() takes a package that is a string that is not empty", {
 
-  for (pkg in c("blockr core", "a", "1pkg", "pkg.", "", NA_character_)) {
+  for (pkg in c("blockr core", "a", "1pkg", "pkg.")) {
+    expect_true(is_pkg_id(list(package = pkg, id = "head_block")), label = pkg)
+  }
+
+  for (pkg in c("", NA_character_)) {
     expect_false(is_pkg_id(list(package = pkg, id = "head_block")), label = pkg)
   }
 

@@ -546,7 +546,7 @@ describe("what a frontend offers other plugins", () => {
     s.stop();
   });
 
-  test("gives a log whose lines name the package given, and refuses one that names no package as R names one", async () => {
+  test("gives a log whose lines name the package given, and refuses one that is no non-empty string", async () => {
     const s = await stubCore();
     const reported = logged();
     s.core.log("blockr.dock").warn("Careful.", { "blockr.block.id": "a" });
@@ -554,7 +554,7 @@ describe("what a frontend offers other plugins", () => {
     expect(reported.lines().map(({ level, package: pkg, message, attributes }) => ({ level, package: pkg, message, attributes }))).toEqual([
       { level: "warn", package: "blockr.dock", message: "Careful.", attributes: { "blockr.block.id": "a" } },
     ]);
-    for (const pkg of ["", "blockr-dock", "1abc", 1, null]) {
+    for (const pkg of ["", 1, null]) {
       expect(() => s.core.log(pkg as string)).toThrow(
         `A log names the package whose lines it writes, as core.log("blockr.dock"), not ${JSON.stringify(pkg)}.`,
       );

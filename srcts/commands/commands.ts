@@ -295,7 +295,7 @@ export function createCommands(store: Store, options: CommandsOptions = {}): Com
 
   function register<A extends Json, P>(pkg: string, command: Command<A, P>): () => void {
     if (!isPackageName(pkg)) {
-      throw new Error(`A command is registered under the package that gives it, named as R names a package, not ${JSON.stringify(pkg)}.`);
+      throw new Error(`A command is registered under the package that gives it, a non-empty string, not ${JSON.stringify(pkg)}.`);
     }
     const given: unknown = command.id;
     if (typeof given !== "string" || given === "") {

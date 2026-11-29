@@ -236,7 +236,7 @@ export interface CoreApi {
   // writes a warning of blockr.dock, which the page's logger writes out, to
   // the browser's console or to an OpenTelemetry collector
   // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#logging).
-  // It throws for a package that is not named as R names one.
+  // It throws for a package that is no non-empty string.
   log(pkg: string): Log;
   // Which block has focus, which the frontend sets as the user moves into a
   // block, and which a plugin such as the assistant reads to tell which block
@@ -314,8 +314,7 @@ export interface CoreApi {
   // id among those that core gives (Id, ./board.ts).
   // The package is null only for what an app script defines: a block class,
   // or a renderer whose module the script serves.
-  // It throws a TypeError for a package that is not named as R names one, and
-  // for an id that is not a non-empty string.
+  // It throws a TypeError for a package or an id that is no non-empty string.
   // A package makes its ids here, not with a copy of core's helpers in its own
   // bundle. A copy makes objects of its own, which are never === to core's.
   id<P extends string | null>(pkg: P, id: string): Id<P>;
