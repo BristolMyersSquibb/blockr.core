@@ -13,6 +13,9 @@ function errorMessage(error) {
   return error instanceof Error ? error.message : String(error);
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/controls/controls.tsx
 import { jsx, jsxs } from "react/jsx-runtime";
 var ALERT = "bc:m-0 bc:text-sm bc:text-destructive-text bc:whitespace-pre-wrap";
