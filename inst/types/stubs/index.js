@@ -2543,7 +2543,7 @@ function requestKey(request) {
     return JSON.stringify(
       sorted([
         request.type,
-        { package: request.registry_id.package, id: request.registry_id.id },
+        request.registry_id,
         request.name,
         request.args,
         request.options ?? {},
@@ -2554,7 +2554,7 @@ function requestKey(request) {
   return JSON.stringify(
     sorted([
       request.type,
-      request.type === "renderer" ? { package: request.renderer.package, id: request.renderer.id } : null,
+      request.type === "renderer" ? request.renderer : null,
       request.output,
       request.name,
       request.args,

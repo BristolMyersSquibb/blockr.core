@@ -587,7 +587,7 @@ export function createCommands(store: Store, options: CommandsOptions = {}): Com
     ) {
       if (isBatch(target)) return runBatch(target, isOrigin(second) ? second : "user");
       // A command alone comes with its args second, which are JSON.
-      const given = second as Json | undefined;
+      const given = second;
       const origin = isOrigin(third) ? third : "user";
       const named = nameOf(target);
       const attributes = { ...(named === undefined ? {} : idAttributes("blockr.command.id", named)), ...originAttributes(origin) };

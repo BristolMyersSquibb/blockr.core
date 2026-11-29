@@ -4,12 +4,12 @@ export type LinkId = string;
 export type StackId = string;
 export type OptionId = string;
 declare const interned: unique symbol;
-export interface Id<P extends string | null = string> {
+export type Id<P extends string | null = string> = {
     readonly package: P;
     readonly id: string;
     /** @hidden */
     readonly [interned]: true;
-}
+};
 export type PluginClassId = Id;
 export type RegistryId = Id<string | null>;
 export type RendererId = Id<string | null>;

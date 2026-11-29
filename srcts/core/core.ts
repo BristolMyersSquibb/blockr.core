@@ -463,7 +463,7 @@ function refusing(store: Store, commands: Commands, refused: Refused): { store: 
       run(target: CommandId | readonly CommandCall[], second?: Json | Origin, third?: Origin | NotifierOpts, fourth?: NotifierOpts) {
         if (!Array.isArray(target)) {
           const origin = isOrigin(third) ? third : undefined;
-          return ran(fourth, () => commands.run(target as CommandId, second as Json | undefined, origin));
+          return ran(fourth, () => commands.run(target as CommandId, second, origin));
         }
         const batchOrigin = isOrigin(second) ? second : undefined;
         return ran(isOrigin(third) ? undefined : third, () => commands.run(target, batchOrigin));

@@ -33,14 +33,16 @@ declare const interned: unique symbol;
 // opens, and so does a package that reads a plugin's state.
 // The brand exists only for the type checker, so that one serializes as
 // { "package": "blockr.core", "id": "head_block" }.
+// An Id is a `type` rather than an `interface`, so that it is a Json as well,
+// and code may put one where JSON goes, as in the args of a command.
 // Its tag `@hidden` keeps it out of the JSON Schema that a build makes from a
 // type, so that no schema asks JSON for the brand.
-export interface Id<P extends string | null = string> {
+export type Id<P extends string | null = string> = { // eslint-disable-line @typescript-eslint/consistent-type-definitions -- an interface would not be assignable to Json
   readonly package: P;
   readonly id: string;
   /** @hidden */
   readonly [interned]: true;
-}
+};
 
 // A plugin class's id: the package that lists the class in R, with the module
 // whose default export the class is, and the class's id within the package,

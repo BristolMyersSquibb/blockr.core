@@ -1033,10 +1033,12 @@
   R's reply to `hello` lists the block registry and the app's plugins as arrays of entries, each with its `package` and its `id`, the plugins in the order of the rows that `serve()` takes, and the modules that packages offer each other by package and then by ID.
   A renderer, an evaluation's recipe, and the requests of block classes, plugins and renderers name their IDs the same way.
   In R, `list_blocks()` gives rows of `package` and `id`, as `available_blocks()` does, `registry_id_from_block()` and `plugin_class_id()` give `list(package = , id = )`, `unregister_blocks()` takes such rows or one registry ID, `create_block()` takes the class's package in `package`, and `board_plugins()` gives a board's plugins by package and then by the ID of each one's class.
+  For packages, R exports `pkg_id()`, which makes such an ID, `is_pkg_id()`, which checks one as the client's `core.id()` does, and `pkg_id_label()`, which names one as core's messages do, as `head_block of blockr.core`.
   A renderer holds its `package` and its `name`, without an ID of its own.
   In the client, core makes one object for each pair of a package and an ID, so that `===`, a `Set` and a `Map` compare IDs as they compare strings, and `core.blockRegistry()` and `core.plugins.appPlugins()` are maps by ID.
   Every function of core's takes an ID as such an object, and a package gets the object for a pair from `core.id()`, as `core.id("blockr.dock", "dock_plugin")`, or a block's UI from its host's `id()`.
   Only JSON holds an ID as a plain record, as a JSON board does, and so does a plugin's state, which a package turns into objects with `core.id()` as it reads it.
+  The type `Id` is a `Json` as well, since the object serializes as the record, so that code puts one where JSON goes, as in a command's args.
   A plugin names its own steps by the ID of its class, which an origin may be beside a string, so that `store.undo()` and a reader of the store's changes find the plugin by `===`.
   For a package's tests, `@blockr/core/stubs` exports `id()`, which gives the objects that its stubs give.
   A plugin class's module defines its commands and its board actions by their IDs alone, and core registers them under the package of the class.
