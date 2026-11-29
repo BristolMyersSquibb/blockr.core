@@ -228,9 +228,7 @@ function quoted(items) {
 }
 
 // srcts/util/ids.ts
-function idText(x) {
-  return x.package === null ? x.id : `${x.id} of ${x.package}`;
-}
+import { idText, isIdRecord } from "@blockr/core/ids";
 var numbers = /* @__PURE__ */ new Map();
 function idNumber(x) {
   let number = numbers.get(x);

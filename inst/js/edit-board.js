@@ -89,9 +89,7 @@ function own(record, key) {
 }
 
 // srcts/util/ids.ts
-function idText(x) {
-  return x.package === null ? x.id : `${x.id} of ${x.package}`;
-}
+import { idText, isIdRecord } from "@blockr/core/ids";
 
 // srcts/ui/blocks.tsx
 import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";

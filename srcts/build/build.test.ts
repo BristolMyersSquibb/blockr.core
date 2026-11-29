@@ -239,19 +239,21 @@ test("bundles a module that takes from core's helpers of ids only what holds no 
   expect(await readFile(join(root, "inst/js/blockr-core.js"), "utf8")).toContain("made");
 });
 
-test("builds the SDK, the binding, the controls and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
+test("builds the SDK, the binding, the controls, the helpers for ids and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
   const imports = (up: string) =>
     [
       `import { sdk } from "${up}/react/index.ts";`,
       `import { binding } from "${up}/binding/index.ts";`,
       `import { controls } from "${up}/controls/index.ts";`,
-      "export const all = [sdk, binding, controls];",
+      `import { ids } from "${up}/ids/index.ts";`,
+      "export const all = [sdk, binding, controls, ids];",
       "",
     ].join("\n");
   await write({
     "srcts/react/index.ts": 'import { binding } from "../binding/index.ts";\nexport const sdk = "the sdk " + binding;\n',
     "srcts/binding/index.ts": "export const binding = 'the binding';\n",
     "srcts/controls/index.ts": 'import { sdk } from "../react/index.ts";\nexport const controls = "the controls " + sdk;\n',
+    "srcts/ids/index.ts": "export const ids = 'the ids';\n",
     "srcts/otel/index.ts": "export const otel = 'the otel module';\n",
     "srcts/runtime/index.ts": `${imports("..")}import { trace } from "@opentelemetry/api";\nimport { version } from "react";\nexport const tracer = trace.getTracer("blockr.core", version);\nexport const otel = () => import("../otel/index.ts");\n`,
     "srcts/modules/head-block/index.ts": imports("../.."),
@@ -262,10 +264,10 @@ test("builds the SDK, the binding, the controls and the OpenTelemetry module on 
   const read = (file: string) => readFile(join(root, "inst/js", file), "utf8");
   for (const file of ["blockr-core.js", "head-block.js"]) {
     const code = await read(file);
-    for (const text of ["the sdk", "the binding", "the controls"]) {
+    for (const text of ["the sdk", "the binding", "the controls", "the ids"]) {
       expect(code).not.toContain(text);
     }
-    for (const name of ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls"]) {
+    for (const name of ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/ids"]) {
       expect(code).toContain(`from "${name}"`);
     }
   }
@@ -276,6 +278,7 @@ test("builds the SDK, the binding, the controls and the OpenTelemetry module on 
   // The controls take what they use of the SDK from it.
   expect(await read("blockr-core-controls.js")).toContain('from "@blockr/core/react"');
   expect(await read("blockr-core-controls.js")).not.toContain("the sdk");
+  expect(await read("blockr-core-ids.js")).toContain("the ids");
   // The runtime imports the OpenTelemetry module by its name, as it loads it,
   // which the build bundles on its own.
   expect(await read("blockr-core.js")).toContain('import("@blockr/core/otel")');
@@ -299,7 +302,7 @@ test("builds the SDK, the binding, the controls and the OpenTelemetry module on 
   // module is left out, which the runtime imports only as it loads it.
   const preload = JSON.parse(await read("preload.json")) as Record<string, string[]>;
   expect([...(preload["blockr-core.js"] ?? [])].sort()).toEqual(
-    ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", OTEL_API, "react"].sort(),
+    ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/ids", OTEL_API, "react"].sort(),
   );
   expect(preload["blockr-core-react.js"]).toEqual(["@blockr/core/binding"]);
   expect(Object.keys(preload)).toEqual(Object.keys(preload).sort());

@@ -178,6 +178,9 @@ function asLogical(text) {
   return void 0;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/util/interned.ts
 var made = /* @__PURE__ */ new Map();
 function interned(pkg, id2) {
@@ -201,18 +204,8 @@ function interned(pkg, id2) {
 }
 
 // srcts/util/ids.ts
-function isIdRecord(x, nullable = false) {
-  if (typeof x !== "object" || x === null || Array.isArray(x)) return false;
-  const keys = Object.keys(x);
-  if (keys.length !== 2 || !keys.includes("package") || !keys.includes("id")) return false;
-  const { package: pkg, id: id2 } = x;
-  return (pkg === null ? nullable : isPackageName(pkg)) && typeof id2 === "string" && id2 !== "";
-}
 function internedRecord(record) {
   return interned(record.package, record.id);
-}
-function idText(x) {
-  return x.package === null ? x.id : `${x.id} of ${x.package}`;
 }
 var numbers = /* @__PURE__ */ new Map();
 function idNumber(x) {

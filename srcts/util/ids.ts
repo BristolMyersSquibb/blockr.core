@@ -1,35 +1,20 @@
 // What core's code does with the ids of what packages define, beside making
-// them, which ./interned.ts does: how a message names one, what JSON holds of
-// one, and the records by package and then by id that a board and R's reply to
-// `hello` hold.
+// them, which ./interned.ts does: what JSON holds of one, and the records by
+// package and then by id that a board and R's reply to `hello` hold.
+// How a message names an id, and whether a value holds one as JSON does, live
+// in ../ids/index.ts, which core ships to packages as `@blockr/core/ids`.
+// The build has core's code import them from there by that name.
 
+import { idText, isIdRecord } from "../ids/index.ts";
 import type { Id } from "../types/board.ts";
 import { interned } from "./interned.ts";
-import { isPackageName } from "./util.ts";
 
-// Whether `x` holds a package and an id as an id does, as JSON gives one: an
-// object of exactly `package`, a package's name or null where `nullable` is
-// true, and `id`, a non-empty string.
-export function isIdRecord(x: unknown, nullable?: false): x is { readonly package: string; readonly id: string };
-export function isIdRecord(x: unknown, nullable: true): x is { readonly package: string | null; readonly id: string };
-export function isIdRecord(x: unknown, nullable = false): boolean {
-  if (typeof x !== "object" || x === null || Array.isArray(x)) return false;
-  const keys = Object.keys(x);
-  if (keys.length !== 2 || !keys.includes("package") || !keys.includes("id")) return false;
-  const { package: pkg, id } = x as Record<string, unknown>;
-  return (pkg === null ? nullable : isPackageName(pkg)) && typeof id === "string" && id !== "";
-}
+export { idText, isIdRecord };
 
 // The id that a record holds, as interned() makes it, where JSON gave the
 // record, which is no object of the table.
 export function internedRecord<P extends string | null>(record: { readonly package: P; readonly id: string }): Id<P> {
   return interned(record.package, record.id);
-}
-
-// How a message names an id, as "head_block of blockr.core", or by the id
-// alone for what an app script defines.
-export function idText(x: { readonly package: string | null; readonly id: string }): string {
-  return x.package === null ? x.id : `${x.id} of ${x.package}`;
 }
 
 // A number for each id, the same for the same pair, for what needs a string or

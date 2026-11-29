@@ -31,6 +31,9 @@ declare const interned: unique symbol;
 // R's reply to `hello`, the args of a command and the state of a plugin.
 // What reads JSON makes an Id of each record, as the store does as a board
 // opens, and so does a package that reads a plugin's state.
+// Code that gets no `core` checks a record with isIdRecord(), and names an id
+// in a message with idText(), as core's messages do, both of
+// `@blockr/core/ids`.
 // The brand exists only for the type checker, so that one serializes as
 // { "package": "blockr.core", "id": "head_block" }.
 // An Id is a `type` rather than an `interface`, so that it is a Json as well,

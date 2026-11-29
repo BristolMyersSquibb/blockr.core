@@ -1,20 +1,10 @@
+import { idText, isIdRecord } from "../ids/index.ts";
 import type { Id } from "../types/board.ts";
-export declare function isIdRecord(x: unknown, nullable?: false): x is {
-    readonly package: string;
-    readonly id: string;
-};
-export declare function isIdRecord(x: unknown, nullable: true): x is {
-    readonly package: string | null;
-    readonly id: string;
-};
+export { idText, isIdRecord };
 export declare function internedRecord<P extends string | null>(record: {
     readonly package: P;
     readonly id: string;
 }): Id<P>;
-export declare function idText(x: {
-    readonly package: string | null;
-    readonly id: string;
-}): string;
 export declare function idNumber(x: Id<string | null>): number;
 export declare function nestedEntries<T>(record: Readonly<Record<string, Readonly<Record<string, T>>>>): [Id, T][];
 export declare function nestedValue<T>(record: Readonly<Record<string, Readonly<Record<string, T>>>>, id: Id): T | undefined;

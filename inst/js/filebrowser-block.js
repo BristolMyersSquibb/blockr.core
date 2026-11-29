@@ -23,6 +23,9 @@ function jsonEqual(a, b) {
   return false;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/modules/filebrowser-block/index.tsx
 import { jsx, jsxs } from "react/jsx-runtime";
 var api = 1;

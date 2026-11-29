@@ -3,6 +3,7 @@
     "@blockr/core/react": "blockr-core-react.js",
     "@blockr/core/binding": "blockr-core-binding.js",
     "@blockr/core/controls": "blockr-core-controls.js",
+    "@blockr/core/ids": "blockr-core-ids.js",
     "@blockr/core/otel": "blockr-core-otel.js",
     "@opentelemetry/api": "opentelemetry-api.js"
   }

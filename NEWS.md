@@ -1041,6 +1041,8 @@
   The type `Id` is a `Json` as well, since the object serializes as the record, so that code puts one where JSON goes, as in a command's args.
   A plugin names its own steps by the ID of its class, which an origin may be beside a string, so that `store.undo()` and a reader of the store's changes find the plugin by `===`.
   For a package's tests, `@blockr/core/stubs` exports `id()`, which gives the objects that its stubs give.
+  For code that gets no `core`, such as a plugin's code that reads its state, `@blockr/core/ids` exports `idText()`, which names an ID as core's messages do, and `isIdRecord()`, which checks a plain record as `core.id()` does.
+  The page's import map serves it, as it serves the controls.
   A plugin class's module defines its commands and its board actions by their IDs alone, and core registers them under the package of the class.
   A batch names each command by its ID, as `{ id: core.id("blockr.core", "add_block"), args }`, `core.boardActions.trigger()` takes a board action's ID or a role's ID, a string, and a role's `default` names a board action of its own class by its ID alone.
   The blockr options `board_actions` and `board_action_menu` name a board action and a module as `list(package = , id = )`.

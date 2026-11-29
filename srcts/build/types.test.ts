@@ -180,7 +180,7 @@ test("what a package's tests load imports no package but those that `@blockr/cor
   // Beside the packages that the package.json names, the bundles import
   // blockr.ui, which a package installs beside `@blockr/core`.
   const named = { ...manifest.peerDependencies, ...manifest.dependencies, "@blockr/ui": "" };
-  for (const name of ["stubs", "react", "binding", "controls"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids"]) {
     expect((await importedPackages(name)).filter((pkg) => !Object.hasOwn(named, pkg))).toEqual([]);
   }
 });
@@ -197,7 +197,7 @@ async function bundledFiles(name: string): Promise<string[]> {
 // So its files hold core's own code alone, as the Conventions of State in JS
 // ask (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1#conventions).
 test("what core ships for a package's tests and build holds core's own code alone", async () => {
-  for (const name of ["stubs", "react", "binding", "controls", "build"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "build"]) {
     const files = await bundledFiles(name);
     // The bundle notes the path of each file above its code, such as
     // srcts/stubs/core.ts.

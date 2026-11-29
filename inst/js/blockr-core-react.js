@@ -27,6 +27,9 @@ function jsonEqual(a, b) {
   return false;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/react/hooks.ts
 var snapshots = /* @__PURE__ */ new WeakMap();
 function useOutput(host) {
