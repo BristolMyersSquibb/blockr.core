@@ -1074,6 +1074,11 @@
   For each font of the two themes, R serves the font's file and writes its face with `font-display: swap`.
   R also names the file in the page's head, so that the browser fetches it as the page loads.
   A font that R cannot write or serve stops the app, such as one whose file does not exist (#868).
+* Core's React SDK, `@blockr/core/react`, holds what draws nothing: the hooks over the hosts, `reactModule()` and `outputRenderer()`.
+  The component `NotificationList` moves to the new entry `@blockr/core/components`, which holds what core draws, and which the page's import map names beside core's other entries (#869).
+* Core's runtime and the modules of its board options import neither React, blockr.ui's components nor React Aria up front.
+  Core loads its dialog, the forms of its board actions and the UIs of `n_rows` and `dark_mode` from one file as it first draws one of them, and the card of a single block that `serve()` serves from another as it draws the card.
+  So a page loads blockr.ui's components and React Aria only once something draws with them (#869).
 
 # blockr.core 0.1.4
 

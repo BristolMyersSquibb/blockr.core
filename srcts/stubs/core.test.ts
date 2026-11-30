@@ -11,6 +11,7 @@ import { blockRegistry } from "../protocol/index.ts";
 import type { Condition } from "../protocol/index.ts";
 import { outputRenderer } from "../react/index.ts";
 import type { Option } from "../store/index.ts";
+import { waitForLoaded } from "../testing/loading.ts";
 import { logged } from "../testing/logged.ts";
 import { concerning, held } from "../testing/notifications.ts";
 import { classModule, optionModule } from "../testing/plugins.ts";
@@ -237,8 +238,11 @@ describe("the CoreApi for tests", () => {
       await settled();
     });
 
-    // The value that the board of the fixture hello holds.
-    expect(el.textContent).toContain("Preview rows");
+    // The value that the board of the fixture hello holds, once the UI has
+    // loaded its code, which it imports as it first renders.
+    await waitForLoaded(() => {
+      expect(el.textContent).toContain("Preview rows");
+    });
     expect(find(el, "input", HTMLInputElement).value).toBe("50");
   });
 
