@@ -27,16 +27,16 @@ function warnings(fn: () => void): readonly string[] {
 }
 
 describe("the user's picks", () => {
-  test("keep each pick as JSON under the package and the id of the board option, under blockr's prefix, and forget it again", () => {
+  test("keep each pick as JSON, its value with the version of its shape, under the package and the id of the board option, under blockr's prefix, and forget it again", () => {
     const storage = memoryStorage();
     const picks = createUserPicks(storage);
     expect(picks.get(DARK_MODE)).toBeUndefined();
 
-    picks.set(DARK_MODE, "dark");
-    expect(storage.getItem("blockr/board_option/blockr.core/dark_mode")).toBe('"dark"');
+    picks.set(DARK_MODE, { value: "dark", version: 1 });
+    expect(storage.getItem("blockr/board_option/blockr.core/dark_mode")).toBe('{"value":"dark","version":1}');
     expect(pickKey(DARK_MODE)).toBe("blockr/board_option/blockr.core/dark_mode");
     // A later page reads it from the browser.
-    expect(createUserPicks(storage).get(DARK_MODE)).toBe("dark");
+    expect(createUserPicks(storage).get(DARK_MODE)).toEqual({ value: "dark", version: 1 });
 
     picks.remove(DARK_MODE);
     expect(storage.getItem(pickKey(DARK_MODE))).toBeNull();
@@ -48,19 +48,23 @@ describe("the user's picks", () => {
     const picks = createUserPicks(storage);
     const dock = interned("blockr.dock", "compact");
     const other = interned("blockr.other", "compact");
-    picks.set(dock, true);
-    picks.set(other, false);
+    picks.set(dock, { value: true, version: 1 });
+    picks.set(other, { value: false, version: 2 });
 
-    expect(createUserPicks(storage).get(dock)).toBe(true);
-    expect(createUserPicks(storage).get(other)).toBe(false);
+    expect(createUserPicks(storage).get(dock)).toEqual({ value: true, version: 1 });
+    expect(createUserPicks(storage).get(other)).toEqual({ value: false, version: 2 });
 
     picks.remove(other);
-    expect(createUserPicks(storage).get(dock)).toBe(true);
+    expect(createUserPicks(storage).get(dock)).toEqual({ value: true, version: 1 });
   });
 
-  test("read a pick that is no JSON as none", () => {
-    const picks = createUserPicks(memoryStorage({ [pickKey(DARK_MODE)]: "dark" }));
-    expect(picks.get(DARK_MODE)).toBeUndefined();
+  test("read as none what is no JSON, or no value with a version of its shape", () => {
+    const key = pickKey(DARK_MODE);
+    const read = (text: string) => createUserPicks(memoryStorage({ [key]: text })).get(DARK_MODE);
+    for (const text of ["dark", '"dark"', "null", '{"value":"dark"}', '{"version":1}', '{"value":"dark","version":0}', '{"value":"dark","version":1.5}']) {
+      expect(read(text)).toBeUndefined();
+    }
+    expect(read('{"value":null,"version":2}')).toEqual({ value: null, version: 2 });
   });
 
   test("keep a pick for the page alone where the browser refuses it, or gives no local storage, and warn of it", () => {
@@ -74,22 +78,22 @@ describe("the user's picks", () => {
     const full = createUserPicks(refusing);
     expect(
       warnings(() => {
-        full.set(DARK_MODE, "dark");
+        full.set(DARK_MODE, { value: "dark", version: 1 });
       }),
     ).toEqual([
       'The browser did not keep the pick of the board option "dark_mode of blockr.core", which holds for this page alone: The quota has been exceeded.',
     ]);
-    expect(full.get(DARK_MODE)).toBe("dark");
+    expect(full.get(DARK_MODE)).toEqual({ value: "dark", version: 1 });
 
     const none = createUserPicks(undefined);
     expect(
       warnings(() => {
-        none.set(DARK_MODE, "light");
+        none.set(DARK_MODE, { value: "light", version: 1 });
       }),
     ).toEqual([
       'The browser did not keep the pick of the board option "dark_mode of blockr.core", which holds for this page alone: The browser gives no local storage.',
     ]);
-    expect(none.get(DARK_MODE)).toBe("light");
+    expect(none.get(DARK_MODE)).toEqual({ value: "light", version: 1 });
   });
 
   test("read none where the browser refuses to read its local storage", () => {

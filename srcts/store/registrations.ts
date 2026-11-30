@@ -218,8 +218,9 @@ export interface Option {
   // The board holds the value of such a board option while the page runs, as
   // it holds any other, and every reader reads it there, but no file saves
   // it. Core keeps the user's pick in the browser's local storage instead, as
-  // anything but core's own default sets the value, and puts it on each board
-  // that opens in that browser, in place of the default.
+  // anything but core's own default sets the value, with the version of the
+  // value's shape, and puts it on each board that opens in that browser, in
+  // place of the default.
   readonly scope?: "board" | "user";
   // What a new value does on the page, such as switching the theme. Core
   // calls it as each board opens, with the board's value, and again as a delta
@@ -235,7 +236,8 @@ export interface Option {
   // its package's listing gives in R, and returns it as the board then holds
   // it.
   // The store calls it as it opens a board whose recorded version of the value
-  // is below R's, with that version.
+  // is below R's, with that version, and core calls it so for a user's pick of
+  // a board option that keeps its value with the user.
   migrate?(value: Json, version: number): Json;
 }
 

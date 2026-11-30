@@ -623,6 +623,7 @@ export function start(options: StartOptions): Started {
       randId,
       lock: (first ?? reply).lock,
       plugins: appPlugins(reply),
+      options: reply.options,
       notifications,
       signal,
       show: (object) => options.frontEnds?.show(object, signal) ?? Promise.resolve(),

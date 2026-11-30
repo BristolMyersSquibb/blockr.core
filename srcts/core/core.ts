@@ -53,7 +53,7 @@ import { isLogged } from "../commands/index.ts";
 import type { CommandCall, Commands } from "../commands/index.ts";
 import { announceTo, createMounts } from "../mount/index.ts";
 import type { Loader, Measure, OnScreenOf, OutputEvent, UserPicks } from "../mount/index.ts";
-import type { Lock, PluginEntry } from "../protocol/index.ts";
+import type { HelloReply, Lock, PluginEntry } from "../protocol/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import { asRandId, isOrigin, mintId } from "../store/index.ts";
 import type { Origin, Store } from "../store/index.ts";
@@ -122,6 +122,9 @@ export interface CoreParts {
   // core starts with for it, by the ids of their classes, in the order of the
   // rows that `serve()` takes.
   readonly plugins: ReadonlyMap<PluginClassId, PluginEntry>;
+  // The board options that the loaded packages list, from the same reply, by
+  // package and then by id, each with the version of the shape of its value.
+  readonly options: HelloReply["options"];
   // The notifications of the board, which core made with its store before it
   // imported the modules that the reply names (./notifications.ts).
   readonly notifications: Holder;
@@ -230,6 +233,7 @@ export function createCore(parts: CoreParts): Core {
     replied: notifications.replied,
     notify: notifications.notify,
     refused,
+    listedOptions: parts.options,
     onScreen: outputOnScreen,
     ...(parts.userPicks === undefined ? {} : { userPicks: parts.userPicks }),
     ...(parts.measure === undefined ? {} : { measure: parts.measure }),
