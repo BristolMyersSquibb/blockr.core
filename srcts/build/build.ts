@@ -46,15 +46,15 @@
 // - A source in srcts that one of these files imports with import() is
 //   bundled, as that file is bundled, into the file beside it that holds the
 //   source, and the file imports it by that file's name, as it loads it.
-//   Two files hold those sources, as ON_DEMAND below lays out: single-block,
-//   the card of a single block that serve() serves, and forms, what core
-//   draws on a board with blockr.ui's components.
+//   Two files hold those sources, as ON_DEMAND below lays out: the block
+//   file holds the card of a single block that serve() serves, and the board
+//   file what core draws on a board with blockr.ui's components.
 //   A file's name is followed by a hash of its content, as in
-//   single-block-3f2a9c1d.js, since R serves a file beside a module at its
-//   path, and no browser should run an old copy from its cache.
-//   So a page loads that code, and what the code imports up front, such as
-//   blockr.ui's components, only as the code first runs, as core's runtime
-//   loads its forms as it first draws one of them.
+//   block-3f2a9c1d.js, since R serves a file beside a module at its path,
+//   and no browser should run an old copy from its cache.
+//   So a page loads that code, and through it what the code imports up
+//   front, such as blockr.ui's components, only as the code first runs, as
+//   core's runtime loads its forms as it first draws one of them.
 //   Otherwise esbuild would put the code into the file that imports it, and
 //   the code's imports would load up front with that file
 //   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle).
@@ -377,21 +377,21 @@ function sourceImports(src: string, own?: Import): esbuild.Plugin {
 // their paths in srcts.
 // A page loads such a file as core first draws one of the UIs that it holds,
 // and with it what the file imports up front. So a file holds UIs that a page
-// draws together:
-// - The file single-block holds the card in which core draws a single block
-//   that serve() serves, in place of a board (../page/alone.ts), so a board
-//   never loads it.
-//   The card draws with React and core's React SDK alone, so a single block
-//   whose UI draws without blockr.ui's components loads none of them.
-// - The file forms holds what core draws on a board with blockr.ui's
+// draws together, and a page draws either a board or a single block that
+// serve() serves:
+// - The block file holds the card in which core draws a single block
+//   (../page/alone.ts), so a board never loads it.
+// - The board file holds what core draws on a board with blockr.ui's
 //   components: its dialog of advanced actions, the advanced actions of its
 //   board actions and the UIs of its board options.
+//   The card draws none of them, so a single block loads the file only where
+//   its UI draws one of them.
 //   The first of them that a page draws loads blockr.ui's components and React
 //   Aria, many times the size of all of them, so a file for each would spare
 //   a page little.
 const ON_DEMAND: Readonly<Record<string, readonly string[]>> = {
-  "single-block": ["page/card.tsx"],
-  forms: [
+  block: ["page/card.tsx"],
+  board: [
     "actions/dialog.tsx",
     "actions/inputs.tsx",
     "actions/link-form.tsx",
@@ -453,7 +453,7 @@ function apart(
       for (const exported of names) {
         const other = exporters.get(exported);
         if (other !== undefined) {
-          throw new Error(`srcts/${other} and srcts/${source} both export ${exported}, and the file ${name}, which holds both, can export it only once.`);
+          throw new Error(`srcts/${other} and srcts/${source} both export ${exported}, and the ${name} file, which holds both, can export it only once.`);
         }
         exporters.set(exported, source);
       }
@@ -471,7 +471,7 @@ function apart(
     const [output, ...others] = result.outputFiles;
     const [built] = Object.values(result.metafile.outputs);
     if (output === undefined || built === undefined || others.length > 0) {
-      throw new Error(`The build of the file ${name}, which holds sources that core's code imports with import(), wrote other files than one module.`);
+      throw new Error(`The build of the ${name} file, which holds sources that core's code imports with import(), wrote other files than one module.`);
     }
     const file = hashedFile(name, output.text);
     await writeFile(join(options.outdir, file), output.text);
@@ -495,8 +495,9 @@ function apart(
           }
           if (name === chain.at(-1)) return undefined;
           if (chain.includes(name)) {
+            const through = chain.slice(chain.indexOf(name) + 1);
             throw new Error(
-              `The file ${name} imports itself with import(), through ${listing(chain.slice(chain.indexOf(name) + 1))}, as ${relative(root, args.importer)} imports ${relative(root, source)}, so core's build would wait for it without end.`,
+              `The ${name} file imports itself with import(), through the ${listing(through)} ${through.length === 1 ? "file" : "files"}, as ${relative(root, args.importer)} imports ${relative(root, source)}, so core's build would wait for it without end.`,
             );
           }
           let file = files.get(name);

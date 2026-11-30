@@ -24,6 +24,16 @@
     "@blockr/core/react",
     "@blockr/core/ids"
   ],
+  "block-78a57ccd.js": [
+    "react",
+    "react-dom",
+    "react-dom/client",
+    "@blockr/ui",
+    "./vendor-7a7e87af.js",
+    "react/jsx-runtime",
+    "@blockr/core/react",
+    "@blockr/core/ids"
+  ],
   "blockr-core-binding.js": [
     "@blockr/core/ids"
   ],
@@ -55,6 +65,16 @@
     "@opentelemetry/api",
     "./vendor-7a7e87af.js",
     "@blockr/core/ids"
+  ],
+  "board-2080a916.js": [
+    "react-dom",
+    "react-dom/client",
+    "@blockr/ui",
+    "react",
+    "./vendor-7a7e87af.js",
+    "react/jsx-runtime",
+    "@blockr/core/ids",
+    "@blockr/core/react"
   ],
   "board-action-menu.js": [
     "react",
@@ -101,16 +121,6 @@
     "@blockr/core/react",
     "@blockr/core/ids",
     "react/jsx-runtime"
-  ],
-  "forms-2080a916.js": [
-    "react-dom",
-    "react-dom/client",
-    "@blockr/ui",
-    "react",
-    "./vendor-7a7e87af.js",
-    "react/jsx-runtime",
-    "@blockr/core/ids",
-    "@blockr/core/react"
   ],
   "glue-block.js": [
     "@blockr/ui",
@@ -161,16 +171,6 @@
     "@blockr/core/binding",
     "@blockr/core/react",
     "react/jsx-runtime"
-  ],
-  "single-block-78a57ccd.js": [
-    "react",
-    "react-dom",
-    "react-dom/client",
-    "@blockr/ui",
-    "./vendor-7a7e87af.js",
-    "react/jsx-runtime",
-    "@blockr/core/react",
-    "@blockr/core/ids"
   ],
   "subset-block.js": [
     "@blockr/ui",

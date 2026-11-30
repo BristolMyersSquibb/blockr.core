@@ -3,9 +3,9 @@
 // inputs, the names that the links into a variadic block give its inputs, and
 // the block classes as the block picker and the quick actions that add a block
 // list them.
-// Core's runtime holds them for its board actions, and the file of core's
-// forms has a copy of its own, as the bundle of the Edit board plugin does
-// (../actions, ../picker, ../modules/edit-board).
+// Core's runtime holds them for its board actions, and the board file has a
+// copy of its own, as the bundle of the Edit board plugin does (../actions,
+// ../picker, ../modules/edit-board, ../build/build.ts).
 
 import type { BlockId, Board, RegistryId } from "../types/board.ts";
 import type { BlockRegistry } from "../types/core-api.ts";
@@ -67,8 +67,8 @@ export interface ClassItem {
 // The block classes of the registry that `keep` keeps, in the order in which
 // the picker and the quick actions that add a block list them
 // (byGroupAndName(), below). Each comes under its registry id as the registry
-// holds it, from core's table, since the file of core's forms holds no table
-// of its own (../build/build.ts).
+// holds it, from core's table, since the board file holds no table of its own
+// (../build/build.ts).
 export function blockClasses(registry: BlockRegistry, keep: (entry: RegistryEntry) => boolean = () => true): ClassItem[] {
   return [...registry]
     .filter(([, entry]) => keep(entry))

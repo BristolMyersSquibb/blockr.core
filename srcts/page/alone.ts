@@ -2,9 +2,8 @@
 // page's element, since no frontend draws such a block
 // (https://github.com/BristolMyersSquibb/blockr.core/issues/442).
 // Core demands the block as the board opens, and loads the card's code as it
-// first draws the card, from the file single-block, which holds the card alone
-// (./card.tsx, ../build/build.ts). So the page loads React and core's React
-// SDK, which the card draws with, only then, and a board never loads the card.
+// first draws the card, from the block file, which holds the card alone
+// (./card.tsx, ../build/build.ts), so that a board never loads it.
 // While the code loads, the element keeps the loading note.
 // Core starts the scheduler once the card has mounted the block, as it starts
 // it once a frontend has drawn the board (../core/start.ts).

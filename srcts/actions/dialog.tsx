@@ -19,8 +19,8 @@
 // it, as it restyles core's menu.
 // Core's runtime loads this file as it first shows the dialog, through
 // showDialog() (./advanced.ts), which keeps the dialog's element and closes
-// it, from the file that holds core's forms (../build/build.ts), so that the
-// page loads blockr.ui's components only once core shows one of its forms.
+// it, from the board file (../build/build.ts), so that the dialog loads
+// blockr.ui's components only as core first shows it or another of its forms.
 
 import type { ReactElement } from "react";
 import { flushSync } from "react-dom";

@@ -5,9 +5,9 @@
 // a block's free inputs are those of a variadic block, and the helpers for the
 // errors of a form's fields.
 // Core's runtime imports the picker as it first renders one of those advanced
-// actions, from the file that holds core's forms (../build/build.ts), so that
-// the page loads the components of blockr.ui that the picker draws with only
-// once core draws one of its forms.
+// actions, from the board file (../build/build.ts), so that the picker loads
+// the components of blockr.ui that it draws with only as core first draws one
+// of its forms.
 // The block classes as the picker and the quick actions that add a block list
 // them, and the check of what a user names a variadic block's input, which
 // core's runtime runs itself, are in ../util.

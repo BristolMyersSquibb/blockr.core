@@ -235,7 +235,7 @@ test("fails where a file of the UIs that core loads as it first draws them would
   });
 
   await expect(build(root)).rejects.toThrow(
-    /^The build put core's table of ids, srcts\/util\/interned\.ts, into inst\/js\/forms-[0-9a-f]{8}\.js\. /,
+    /^The build put core's table of ids, srcts\/util\/interned\.ts, into inst\/js\/board-[0-9a-f]{8}\.js\. /,
   );
 });
 
@@ -345,38 +345,38 @@ test("bundles the sources that core's code imports with import() into the files 
 
   const out = join(root, "inst/js");
   const read = (file: string) => readFile(join(out, file), "utf8");
-  const files = (await readdir(out)).filter((file) => /^(forms|single-block)-/.test(file));
+  const files = (await readdir(out)).filter((file) => /^(board|block)-/.test(file));
   // One file for each file that holds such a source, however many files
   // import its sources.
-  const forms = files.find((file) => /^forms-[0-9a-f]{8}\.js$/.test(file)) ?? "";
-  const single = files.find((file) => /^single-block-[0-9a-f]{8}\.js$/.test(file)) ?? "";
-  expect(files.sort()).toEqual([forms, single].sort());
-  expect(written).toEqual(expect.arrayContaining([`inst/js/${forms}`, `inst/js/${single}`]));
+  const board = files.find((file) => /^board-[0-9a-f]{8}\.js$/.test(file)) ?? "";
+  const block = files.find((file) => /^block-[0-9a-f]{8}\.js$/.test(file)) ?? "";
+  expect(files.sort()).toEqual([board, block].sort());
+  expect(written).toEqual(expect.arrayContaining([`inst/js/${board}`, `inst/js/${block}`]));
 
   // The runtime and the module import the file by its name, as they load it,
   // and hold none of its code.
   for (const file of ["blockr-core.js", "head-block.js"]) {
     const code = await read(file);
-    expect(code).toContain(`import("./${forms}")`);
+    expect(code).toContain(`import("./${board}")`);
     expect(code).not.toContain("the dialog");
     expect(code).not.toContain("the UIs of the board options");
   }
   // The file holds the code of each of its sources once, unminified, the one
   // that it imports with import() itself too, and imports React as the
   // runtime would, and the source of the other file by that file's name.
-  const code = await read(forms);
+  const code = await read(board);
   expect(code).toContain('dialog = "the dialog"');
   expect(code.split("the UIs of the board options")).toHaveLength(2);
   expect(code).toContain('from "react"');
-  expect(code).not.toContain(`import("./${forms}")`);
-  expect(code).toContain(`import("./${single}")`);
+  expect(code).not.toContain(`import("./${board}")`);
+  expect(code).toContain(`import("./${block}")`);
   expect(code).not.toContain("the card of a single block");
-  expect(await read(single)).toContain("the card of a single block");
+  expect(await read(block)).toContain("the card of a single block");
 
   // What the file imports up front is listed, and the runtime imports nothing
   // up front, so that the page loads React only as the runtime loads the file.
   const preload = JSON.parse(await read("preload.json")) as Record<string, string[]>;
-  expect(preload[forms]).toEqual(["react"]);
+  expect(preload[board]).toEqual(["react"]);
   expect(preload["blockr-core.js"]).toBeUndefined();
   expect(preload["head-block.js"]).toBeUndefined();
 });
@@ -389,7 +389,7 @@ test("fails where two sources of one file export one name, which the file could 
   });
 
   await expect(build(root)).rejects.toThrow(
-    "srcts/actions/dialog.tsx and srcts/options/ui.tsx both export label, and the file forms, which holds both, can export it only once.",
+    "srcts/actions/dialog.tsx and srcts/options/ui.tsx both export label, and the board file, which holds both, can export it only once.",
   );
 });
 
@@ -412,7 +412,7 @@ test("fails where a file imports itself with import(), through other files", asy
   });
 
   await expect(build(root)).rejects.toThrow(
-    "The file single-block imports itself with import(), through forms, as srcts/options/ui.tsx imports srcts/page/card.tsx, so core's build would wait for it without end.",
+    "The block file imports itself with import(), through the board file, as srcts/options/ui.tsx imports srcts/page/card.tsx, so core's build would wait for it without end.",
   );
 });
 

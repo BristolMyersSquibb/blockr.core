@@ -8224,7 +8224,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./forms-2080a916.js").then(
+  import("./board-2080a916.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8417,7 +8417,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./forms-2080a916.js");
+      const { drawPicker } = await import("./board-2080a916.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8507,7 +8507,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./forms-2080a916.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-2080a916.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8537,7 +8537,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./forms-2080a916.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-2080a916.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8658,7 +8658,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./forms-2080a916.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-2080a916.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8680,7 +8680,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./forms-2080a916.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-2080a916.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -8804,7 +8804,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./forms-2080a916.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-2080a916.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -11209,7 +11209,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./single-block-78a57ccd.js").then(
+  await import("./block-78a57ccd.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();

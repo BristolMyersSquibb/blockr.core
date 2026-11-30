@@ -3,9 +3,9 @@
 // contract allows, since render() may be async
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract).
 // Core's build bundles the code that an import() names apart from the module,
-// into the file that holds core's forms (../build/build.ts). So the page loads
-// what the module draws with, such as blockr.ui's components and React Aria,
-// only once core first renders one of the modules whose code that file holds
+// into the board file (../build/build.ts). So the module loads what it draws
+// with, such as blockr.ui's components and React Aria, only as core first
+// renders it or another module whose code that file holds
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle).
 // The UIs of core's board options and the advanced actions of core's board
 // actions are made so.
