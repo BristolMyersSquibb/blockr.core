@@ -7,6 +7,7 @@
 // Core loads the dialog's code as it first shows the dialog, so each test
 // waits for the dialog to show.
 
+import { interned } from "../util/index.ts";
 import { act } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -34,7 +35,7 @@ function opened(react = false) {
   let unmounted = 0;
   let closed = 0;
   const args: PlaceArgs = {
-    id: "blockr.test-edit_form_action",
+    id: interned("blockr.test", "edit_form_action"),
     title: "Edit form",
     target: { block: "b" },
     mount(el) {
@@ -222,7 +223,7 @@ describe("core's dialog", () => {
       expect(mounted).toEqual([]);
       expect(document.activeElement).toBe(trigger);
       expect(log.errors().map((line) => line.message)).toEqual([
-        expect.stringContaining('Core\'s dialog failed to load, so it shows no advanced action of the board action "blockr.test-edit_form_action":'),
+        expect.stringContaining('Core\'s dialog failed to load, so it shows no advanced action of the board action "edit_form_action of blockr.test":'),
       ]);
     } finally {
       vi.doUnmock("./dialog.tsx");

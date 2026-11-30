@@ -7,10 +7,11 @@
 // forms has a copy of its own, as the bundle of the Edit board plugin does
 // (../actions, ../picker, ../modules/edit-board).
 
-import type { BlockId, Board } from "../types/board.ts";
+import type { BlockId, Board, RegistryId } from "../types/board.ts";
 import type { BlockRegistry } from "../types/core-api.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { own, packageFromId } from "./util.ts";
+import { idNumber } from "./ids.ts";
+import { own } from "./util.ts";
 
 // A block's name, or its ID where the board lacks it.
 export function blockName(board: Pick<Board, "blocks">, block: BlockId): string {
@@ -21,7 +22,7 @@ export function blockName(board: Pick<Board, "blocks">, block: BlockId): string 
 // the block registry lacks it.
 export function classInputs(board: Pick<Board, "blocks">, registry: BlockRegistry, block: BlockId): readonly string[] {
   const held = own(board.blocks, block);
-  return (held === undefined ? undefined : own(registry, held.registry_id)?.inputs) ?? [];
+  return (held === undefined ? undefined : registry.get(held.registry_id)?.inputs) ?? [];
 }
 
 // Whether the block is variadic, taking any number of links in their order.
@@ -50,7 +51,11 @@ export function inputNameError(value: string, taken: readonly string[]): string 
 // it: by its name, with its description, its icon and its package, under its
 // category, and found by those, by its keywords and by its registry id too.
 export interface ClassItem {
-  readonly id: string;
+  // The class's registry id, as core's table holds it.
+  readonly registryId: RegistryId;
+  // The number of the registry id, the same for the same class, by which the
+  // picker's list keys the class's item, since a key is a string or a number.
+  readonly key: number;
   readonly name: string;
   readonly description: string;
   readonly icon: string;
@@ -59,19 +64,26 @@ export interface ClassItem {
   readonly keywords: readonly string[];
 }
 
-// The block classes of the entries, in the order in which the picker and the
-// quick actions that add a block list them (byGroupAndName(), below).
-export function blockClasses(entries: readonly RegistryEntry[]): ClassItem[] {
-  return entries.map(classItem).sort(byGroupAndName);
+// The block classes of the registry that `keep` keeps, in the order in which
+// the picker and the quick actions that add a block list them
+// (byGroupAndName(), below). Each comes under its registry id as the registry
+// holds it, from core's table, since the file of core's forms holds no table
+// of its own (../build/build.ts).
+export function blockClasses(registry: BlockRegistry, keep: (entry: RegistryEntry) => boolean = () => true): ClassItem[] {
+  return [...registry]
+    .filter(([, entry]) => keep(entry))
+    .map(([registryId, entry]) => classItem(registryId, entry))
+    .sort(byGroupAndName);
 }
 
-function classItem(entry: RegistryEntry): ClassItem {
+function classItem(registryId: RegistryId, entry: RegistryEntry): ClassItem {
   return {
-    id: entry.id,
+    registryId,
+    key: idNumber(registryId),
     name: entry.name,
     description: entry.description,
     icon: entry.icon,
-    pkg: packageFromId(entry.id),
+    pkg: entry.package,
     category: entry.category === "" ? UNCATEGORIZED : entry.category,
     keywords: entry.keywords,
   };

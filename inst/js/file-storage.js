@@ -6,6 +6,9 @@ function asError(error) {
   return error instanceof Error ? error : new Error(String(error));
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/storage/storage.ts
 function coreStorage(doc) {
   return {

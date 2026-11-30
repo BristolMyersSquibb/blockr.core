@@ -15,10 +15,11 @@ import { READY } from "../stubs/index.ts";
 import type { Block, Board } from "../types/board.ts";
 import type { Notification } from "../types/core-api.ts";
 import { logged } from "../testing/logged.ts";
+import { interned } from "../util/index.ts";
 import { OWNER, showCard } from "./alone.ts";
 import type { CardCore } from "./card.tsx";
 
-const HEAD: Block = { registry_id: "blockr.core-head_block", state: { n: 6, direction: "head" }, name: "Head", locked: null };
+const HEAD: Block = { registry_id: interned("blockr.core", "head_block"), state: { n: 6, direction: "head" }, name: "Head", locked: null };
 
 function createBoard(blocks: Board["blocks"]): Board {
   return { id: "quick_wren", name: "Quick wren", blocks, links: {}, stacks: {}, options: {}, plugins: {} };
@@ -366,11 +367,11 @@ describe("the card of a block that serve() serves alone", () => {
     const { el } = await draw(r.core);
     await r.raise({
       severity: "error",
-      message: "Without the board option \"zoom\", the renderer \"blockr.core-table_output\" cannot draw.",
+      message: "Without the board option \"zoom\", the renderer \"table_output of blockr.core\" cannot draw.",
       source: {
         kind: "core",
         code: "module_failed",
-        module: { object: { block: "b" }, renderer: "blockr.core-table_output", package: "blockr.core" },
+        module: { object: { block: "b" }, renderer: interned("blockr.core", "table_output"), package: "blockr.core" },
       },
     });
     expect(pills(el)).toEqual(["error"]);

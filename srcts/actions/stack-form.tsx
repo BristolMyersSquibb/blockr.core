@@ -50,7 +50,7 @@ import {
   TextField,
 } from "@blockr/ui";
 import type { Color } from "@blockr/ui";
-import { suggestedName } from "../commands/index.ts";
+import { CORE, suggestedName } from "../commands/index.ts";
 import { useBoard } from "../react/index.ts";
 import type { BlockId, Board, Stack, StackId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
@@ -62,9 +62,6 @@ import type { AdvancedModule } from "./advanced.ts";
 import type { CommandCall } from "./actions.ts";
 import { PALETTE, suggestedColor } from "./palette.ts";
 import { heldBlocks } from "./targets.ts";
-
-const ADD_STACK = "blockr.core-add_stack";
-const CHANGE_STACK = "blockr.core-change_stack";
 
 // Create stack's advanced action.
 export const createStackForm: AdvancedModule = {
@@ -173,7 +170,7 @@ function StackForm({
     const hex = color === null ? null : stackColor(color);
     if (editing === undefined) {
       const id = core.mintId((minted) => Object.hasOwn(core.store.board().stacks, minted));
-      return [{ id: ADD_STACK, args: { id, blocks: kept, color: hex, ...(trimmed === "" ? {} : { name: trimmed }) } }];
+      return [{ id: core.id(CORE, "add_stack"), args: { id, blocks: kept, color: hex, ...(trimmed === "" ? {} : { name: trimmed }) } }];
     }
     const { id, stack } = editing;
     const changed: Record<string, Json> = {
@@ -181,7 +178,7 @@ function StackForm({
       ...(sameBlocks(kept, stack.blocks) ? {} : { blocks: kept }),
       ...(sameColor(hex, stack.color) ? {} : { color: hex }),
     };
-    return Object.keys(changed).length === 0 ? [] : [{ id: CHANGE_STACK, args: { id, ...changed } }];
+    return Object.keys(changed).length === 0 ? [] : [{ id: core.id(CORE, "change_stack"), args: { id, ...changed } }];
   }
 
   async function submit(event: SyntheticEvent<HTMLFormElement>): Promise<void> {

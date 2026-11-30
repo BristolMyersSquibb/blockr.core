@@ -16,7 +16,7 @@ export type AddMode = {
     readonly link: LinkId;
 };
 export interface PickerProps {
-    readonly core: Pick<CoreApi, "store" | "blockRegistry" | "commands" | "mintId">;
+    readonly core: Pick<CoreApi, "store" | "blockRegistry" | "commands" | "mintId" | "id">;
     readonly mode: AddMode;
     readonly done: Done;
     readonly filter?: string;

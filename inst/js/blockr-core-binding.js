@@ -23,6 +23,9 @@ function jsonEqual(a, b) {
   return false;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/binding/binding.ts
 var PAUSE = 500;
 function bind(host, key, next, last, given) {

@@ -8,6 +8,7 @@ var IMPORTS = [
   "@blockr/core/binding",
   "@blockr/core/controls",
   "@blockr/core/components",
+  "@blockr/core/ids",
   "@blockr/core/otel",
   OTEL_API
 ];

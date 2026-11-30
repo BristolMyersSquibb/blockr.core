@@ -5,11 +5,11 @@
 // - A module, srcts/modules/<name>/index.ts or index.tsx, is bundled into
 //   <name>.js on its own, by the build preset of ./preset.ts.
 // - Core's React SDK, srcts/react, the components that core draws,
-//   srcts/components, its binding, srcts/binding, and its controls,
-//   srcts/controls, are bundled into files of their own, blockr-core-react.js,
-//   blockr-core-components.js, blockr-core-binding.js and
-//   blockr-core-controls.js, and so is its OpenTelemetry module, srcts/otel,
-//   into blockr-core-otel.js.
+//   srcts/components, its binding, srcts/binding, its controls,
+//   srcts/controls, and its helpers for ids, srcts/ids, are bundled into files
+//   of their own, blockr-core-react.js, blockr-core-components.js,
+//   blockr-core-binding.js, blockr-core-controls.js and blockr-core-ids.js,
+//   and so is its OpenTelemetry module, srcts/otel, into blockr-core-otel.js.
 // - The parts of OpenTelemetry's SDK that the OpenTelemetry module uses, which
 //   srcts/otel/sdk.ts names, are bundled, minified, into a file of their own,
 //   opentelemetry-<hash>.js, which the module imports by that name, so that
@@ -108,6 +108,7 @@
 //   The controls, srcts/controls/index.ts, go there as the SDK does,
 //   as `@blockr/core/controls`, for a package that writes its modules without
 //   React.
+//   So do the helpers for ids, srcts/ids/index.ts, as `@blockr/core/ids`.
 // - The licenses of what the files in inst/js, inst/types and inst/ids hold
 //   from other projects go into LICENSES in each of these directories.
 //   Each has a line for each package from node_modules, with its version, its
@@ -346,12 +347,13 @@ const LIBRARIES = [
   ["@blockr/core/binding", "binding"],
   ["@blockr/core/controls", "controls"],
   ["@blockr/core/components", "components"],
+  ["@blockr/core/ids", "ids"],
   ["@blockr/core/otel", "otel"],
 ] as const;
 
 // Maps the imports in core's sources of core's React SDK, its components, its
-// binding and its controls, from their sources in srcts, to their names in the
-// import map, which the preset leaves imports.
+// binding, its controls and its helpers for ids, from their sources in srcts,
+// to their names in the import map, which the preset leaves imports.
 // The build of a library bundles the library's own sources, which `own` names.
 function sourceImports(src: string, own?: Import): esbuild.Plugin {
   const libraries: readonly (readonly [Import, string])[] = LIBRARIES;
@@ -545,6 +547,26 @@ async function otelApi(out: string): Promise<{ file: string; sources: string[] }
   );
 }
 
+// Fails where a file other than core's runtime holds core's table of ids,
+// srcts/util/interned.ts, as a module or a library of core's would where it
+// made an id itself, and so would a file of the UIs that core loads as it
+// first draws them (apart(), above). A copy of the table makes ids of its own,
+// which are never === to core's, so each file but the runtime takes its ids
+// from CoreApi's id() or from a host's id().
+function tableCheck(root: string, src: string, out: string, runtime: Entry, metafiles: readonly esbuild.Metafile[]): void {
+  const table = relative(root, join(src, "util", "interned.ts"));
+  const own = relative(root, join(out, `${runtime.name}.js`));
+  for (const metafile of metafiles) {
+    for (const [file, output] of Object.entries(metafile.outputs)) {
+      if (file !== own && (output.inputs[table]?.bytesInOutput ?? 0) > 0) {
+        throw new Error(
+          `The build put core's table of ids, ${table}, into ${file}. A copy of the table makes ids of its own, which are never === to core's, so take the ids there from CoreApi's id() or from a host's id().`,
+        );
+      }
+    }
+  }
+}
+
 // Leaves the OpenTelemetry module's import of srcts/otel/sdk.ts an import of
 // the file that otelSdk() wrote, by its name beside the module.
 function vendoredSdk(src: string, file: string): esbuild.Plugin {
@@ -620,6 +642,7 @@ export async function build(root: string): Promise<string[]> {
   // The metafiles of every file that the builds above wrote, those that they
   // bundled apart among them.
   const metafiles = [...results.map((result) => result.metafile), ...apartFiles.metafiles()];
+  tableCheck(root, src, out, runtime, metafiles);
   const written = metafiles.flatMap((metafile) => Object.keys(metafile.outputs));
   // What each file holds from other projects, by the file's path.
   const bundled = new Map(metafiles.flatMap((metafile) => [...licensedSources(metafile, root)]));
@@ -1002,9 +1025,10 @@ function packageVersion(name: string): string {
 
 // The package that inst/types is: the types modules are written against, as
 // `@blockr/core`, the stubs of the hosts, as `@blockr/core/stubs`, and core's
-// React SDK, the components that core draws, its binding and the build
-// preset, as `@blockr/core/react`, `@blockr/core/components`,
-// `@blockr/core/binding` and `@blockr/core/build`.
+// React SDK, the components that core draws, its binding, the build preset,
+// its controls and its helpers for ids, as `@blockr/core/react`,
+// `@blockr/core/components`, `@blockr/core/binding`, `@blockr/core/build`,
+// `@blockr/core/controls` and `@blockr/core/ids`.
 // Its bundles leave React an import, so it names the React that blockr.ui's
 // files hold, at that version, as its peer.
 // So npm installs that React with `@blockr/core` where a package has none, and
@@ -1045,7 +1069,7 @@ export const TYPES_PACKAGE = {
   name: "@blockr/core",
   private: true,
   description:
-    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK, its binding and the build preset that they may be built with, and the components and the controls they may draw with, as the R package blockr.core ships them.",
+    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK, its binding and the build preset that they may be built with, the components and the controls they may draw with, and the helpers for ids, as the R package blockr.core ships them.",
   type: "module",
   exports: {
     ".": { types: "./index.d.ts" },
@@ -1055,6 +1079,7 @@ export const TYPES_PACKAGE = {
     "./components": { types: "./components/index.d.ts", default: "./components/index.js" },
     "./stubs": { types: "./stubs/index.d.ts", default: "./stubs/index.js" },
     "./controls": { types: "./controls/index.d.ts", default: "./controls/index.js" },
+    "./ids": { types: "./ids/index.d.ts", default: "./ids/index.js" },
   },
   dependencies: {
     "@preact/signals-core": packageVersion("@preact/signals-core"),
@@ -1070,7 +1095,7 @@ export const TYPES_PACKAGE = {
 
 // The modules of srcts that the types package bundles,
 // each as the export of its name.
-const BUNDLED = ["stubs", "binding", "react", "components", "build", "controls"];
+const BUNDLED = ["stubs", "binding", "react", "components", "build", "controls", "ids"];
 
 // Leaves each import of a package that `names` holds an import.
 // The packages have no side effects, as their package.json files say.

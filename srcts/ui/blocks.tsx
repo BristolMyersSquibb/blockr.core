@@ -7,7 +7,7 @@ import type { ReactElement } from "react";
 import { ComboBoxItem, Text } from "@blockr/ui";
 import type { BlockId, Board } from "../types/board.ts";
 import type { BlockRegistry } from "../types/core-api.ts";
-import { own } from "../util/index.ts";
+import { idText, own } from "../util/index.ts";
 
 // A block as a select offers it: by its name, with its ID and its class
 // after it, by which the select finds it too.
@@ -19,7 +19,7 @@ export interface BlockItem {
 
 export function blockItem(board: Pick<Board, "blocks">, registry: BlockRegistry, id: BlockId): BlockItem {
   const block = own(board.blocks, id);
-  const cls = block === undefined ? undefined : (own(registry, block.registry_id)?.name ?? block.registry_id);
+  const cls = block === undefined ? undefined : (registry.get(block.registry_id)?.name ?? idText(block.registry_id));
   return { id, name: block?.name ?? id, detail: cls === undefined ? id : `${id} · ${cls}` };
 }
 

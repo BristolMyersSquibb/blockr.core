@@ -55,7 +55,7 @@ import { useState } from "react";
 import type { ReactElement, SyntheticEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button, ComboBox, Form, Select, SelectItem, TextField } from "@blockr/ui";
-import { freeInputs, linkFeeding, takesLink } from "../commands/index.ts";
+import { CORE, freeInputs, linkFeeding, takesLink } from "../commands/index.ts";
 import { createGraph } from "../graph/index.ts";
 import { focusFirstInvalid, isVariadic, without } from "../picker/index.ts";
 import { useBoard } from "../react/index.ts";
@@ -67,9 +67,6 @@ import type { BlockItem, Done } from "../ui/index.ts";
 import { blockName, classInputs, inputNameError, isObject, isVariadicBlock, namesInto, own } from "../util/index.ts";
 import type { AdvancedModule } from "./advanced.ts";
 import type { CommandCall } from "./actions.ts";
-
-const ADD_LINK = "blockr.core-add_link";
-const CHANGE_LINK = "blockr.core-change_link";
 
 // What the form that adds a link starts from: its source, its target and the
 // input, each where given.
@@ -242,10 +239,10 @@ function LinkForm({
     const before = moved ? (among.others[position - 1] ?? null) : undefined;
     if (editing === undefined) {
       const id = core.mintId((minted) => Object.hasOwn(core.store.board().links, minted));
-      const added: CommandCall = { id: ADD_LINK, args: { id, ...link } };
-      return before === undefined ? [added] : [added, { id: CHANGE_LINK, args: { id, before } }];
+      const added: CommandCall = { id: core.id(CORE, "add_link"), args: { id, ...link } };
+      return before === undefined ? [added] : [added, { id: core.id(CORE, "change_link"), args: { id, before } }];
     }
-    return [{ id: CHANGE_LINK, args: { id: editing.id, ...link, ...(before === undefined ? {} : { before }) } }];
+    return [{ id: core.id(CORE, "change_link"), args: { id: editing.id, ...link, ...(before === undefined ? {} : { before }) } }];
   }
 
   async function submit(event: SyntheticEvent<HTMLFormElement>): Promise<void> {

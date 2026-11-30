@@ -129,14 +129,17 @@ function listing(items) {
 function quoted(items) {
   return listing(items.map((item) => `"${item}"`));
 }
-function packageFromId(id2) {
-  const at = id2.indexOf("-");
-  if (at < 0) return null;
-  const pkg = id2.slice(0, at);
-  return isPackageName(pkg) ? pkg : null;
-}
-function isPackageName(name2) {
-  return typeof name2 === "string" && /^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/.test(name2);
+
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+var numbers = /* @__PURE__ */ new Map();
+function idNumber(x) {
+  let number = numbers.get(x);
+  if (number === void 0) {
+    number = numbers.size;
+    numbers.set(x, number);
+  }
+  return number;
 }
 
 // srcts/util/blocks.ts
@@ -145,7 +148,7 @@ function blockName(board, block) {
 }
 function classInputs(board, registry, block) {
   const held2 = own(board.blocks, block);
-  return (held2 === void 0 ? void 0 : own(registry, held2.registry_id)?.inputs) ?? [];
+  return (held2 === void 0 ? void 0 : registry.get(held2.registry_id)?.inputs) ?? [];
 }
 function isVariadicBlock(board, registry, block) {
   return classInputs(board, registry, block).includes("...");
@@ -159,16 +162,17 @@ function inputNameError(value2, taken) {
   if (taken.includes(trimmed)) return `Another link gives the input the name "${trimmed}" already.`;
   return void 0;
 }
-function blockClasses(entries) {
-  return entries.map(classItem).sort(byGroupAndName);
+function blockClasses(registry, keep = () => true) {
+  return [...registry].filter(([, entry]) => keep(entry)).map(([registryId2, entry]) => classItem(registryId2, entry)).sort(byGroupAndName);
 }
-function classItem(entry) {
+function classItem(registryId2, entry) {
   return {
-    id: entry.id,
+    registryId: registryId2,
+    key: idNumber(registryId2),
     name: entry.name,
     description: entry.description,
     icon: entry.icon,
-    pkg: packageFromId(entry.id),
+    pkg: entry.package,
     category: entry.category === "" ? UNCATEGORIZED : entry.category,
     keywords: entry.keywords
   };
@@ -313,10 +317,19 @@ var stackId = {
   ...id,
   description: "The id of a stack, unique among the board's stacks."
 };
+var packageName = { type: "string", minLength: 1 };
 var registryId = {
-  type: "string",
-  minLength: 1,
-  description: `A block class's id in the block registry, such as "blockr.core-head_block".`
+  type: "object",
+  properties: {
+    package: {
+      anyOf: [packageName, { type: "null" }],
+      description: "The package that defines the class, or null for a class that the app script defines."
+    },
+    id: { type: "string", minLength: 1, description: "The class's id within its package." }
+  },
+  required: ["package", "id"],
+  additionalProperties: false,
+  description: `A block class's id in the block registry, its package and its id within the package, such as { "package": "blockr.core", "id": "head_block" }.`
 };
 var name = {
   type: "string",
@@ -326,8 +339,19 @@ var state = {
   type: "object",
   description: "Values of a block's state args, which the schema of its class types."
 };
+var pluginClassId = {
+  type: "object",
+  properties: {
+    package: { ...packageName, description: "The package that lists the class." },
+    id: { type: "string", minLength: 1, description: "The class's id within its package." }
+  },
+  required: ["package", "id"],
+  additionalProperties: false,
+  description: `The id of a plugin's class, its package and its id within the package, such as { "package": "blockr.dag", "id": "dag_plugin" }, which identifies the plugin, since an app runs at most one plugin of each class.`
+};
 
 // srcts/commands/core.ts
+var CORE = "blockr.core";
 var newBlock = {
   registry_id: { ...registryId, description: "The class of the new block." },
   id: {
@@ -346,7 +370,7 @@ var newBlock = {
 function freeInputs(board, registry, to, except) {
   const block = own(board.blocks, to);
   if (block === void 0) return void 0;
-  const inputs = own(registry, block.registry_id)?.inputs;
+  const inputs = registry.get(block.registry_id)?.inputs;
   if (inputs === void 0) return void 0;
   if (inputs.includes("...")) return [""];
   const fed = new Set(
@@ -359,7 +383,7 @@ function takesLink(board, registry, to) {
 }
 function linkFeeding(board, registry, to, input2, except) {
   const block = own(board.blocks, to);
-  const inputs = block === void 0 ? void 0 : own(registry, block.registry_id)?.inputs;
+  const inputs = block === void 0 ? void 0 : registry.get(block.registry_id)?.inputs;
   if (inputs === void 0 || inputs.includes("...")) return void 0;
   return Object.entries(board.links).find(([id2, link]) => id2 !== except && link.to === to && link.input === input2)?.[0];
 }
@@ -384,7 +408,7 @@ import { ComboBoxItem, Text } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 function blockItem(board, registry, id2) {
   const block = own(board.blocks, id2);
-  const cls = block === void 0 ? void 0 : own(registry, block.registry_id)?.name ?? block.registry_id;
+  const cls = block === void 0 ? void 0 : registry.get(block.registry_id)?.name ?? idText(block.registry_id);
   return { id: id2, name: block?.name ?? id2, detail: cls === void 0 ? id2 : `${id2} \xB7 ${cls}` };
 }
 function blockTexts(item) {
@@ -405,7 +429,7 @@ function useEdits(core) {
     const opts = { notifier: () => void 0 };
     function run(title, target2, given) {
       setRefusal(null);
-      const running = typeof target2 === "string" ? core.commands.run(target2, given, "user", opts) : typeof given === "function" ? given(target2, opts) : core.commands.run(target2, "user", opts);
+      const running = isCommandName(target2) ? core.commands.run(target2, given, "user", opts) : typeof given === "function" ? given(target2, opts) : core.commands.run(target2, "user", opts);
       return running.then(
         () => true,
         (error) => {
@@ -429,6 +453,9 @@ function reasons(error) {
 }
 function isSentences(x) {
   return Array.isArray(x) && x.length > 0 && x.every((item) => typeof item === "string");
+}
+function isCommandName(target2) {
+  return !Array.isArray(target2);
 }
 
 // srcts/ui/hooks.ts
@@ -535,14 +562,15 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const [errors, setErrors] = useState7({});
   const [busy, setBusy] = useState7(false);
   const takes = mode.kind === "after" || mode.kind === "on";
-  const options = useMemo2(() => blockClasses(Object.values(registry).filter((entry2) => !takes || entry2.inputs.length > 0)), [registry, takes]);
+  const options = useMemo2(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
   const search = useSearch(
     options,
-    (item) => [item.name, item.description, item.id, item.category, item.pkg ?? "", ...item.keywords],
+    (item) => [item.name, item.description, item.registryId.id, item.category, item.pkg ?? "", ...item.keywords],
     "No block class to pick.",
     filter
   );
-  const entry = picked === void 0 ? void 0 : own(registry, picked);
+  const pickedItem = picked === void 0 ? void 0 : options.find((item) => item.key === picked);
+  const entry = pickedItem === void 0 ? void 0 : registry.get(pickedItem.registryId);
   const link = useBoard(core, (board) => linkChoice(mode, board, core.blockRegistry(), entry));
   const chosen = link.kind === "pick" ? input2 !== void 0 && link.inputs.includes(input2) ? input2 : link.inputs[0] : void 0;
   const places = link.kind === "name" ? link.places : void 0;
@@ -569,7 +597,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
       return;
     }
     const args = {
-      registry_id: entry.id,
+      registry_id: { package: entry.package, id: entry.id },
       ...filled("id", id2),
       ...filled("name", name2)
     };
@@ -606,11 +634,11 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
             errorMessage: errors.registry,
             description: entry?.description === "" ? void 0 : entry?.description,
             onChange: (key) => {
-              setPicked(key === null ? void 0 : String(key));
+              setPicked(key === null ? void 0 : Number(key));
               if (takes) setInput(void 0);
               setErrors((now) => without2(now, "registry"));
             },
-            children: (category) => /* @__PURE__ */ jsx7(ComboBoxSection, { id: category.id, title: category.name, items: category.items, children: (item) => /* @__PURE__ */ jsxs6(ComboBoxItem2, { id: item.id, textValue: item.name, children: [
+            children: (category) => /* @__PURE__ */ jsx7(ComboBoxSection, { id: category.id, title: category.name, items: category.items, children: (item) => /* @__PURE__ */ jsxs6(ComboBoxItem2, { id: item.key, textValue: item.name, children: [
               /* @__PURE__ */ jsx7(Text2, { slot: "label", className: "bc:shrink-0 bc:truncate", children: item.name }),
               item.description === "" ? null : /* @__PURE__ */ jsx7(Text2, { slot: "description", children: item.description }),
               item.pkg === null ? null : /* @__PURE__ */ jsx7("span", { className: BADGE, children: item.pkg })
@@ -728,9 +756,9 @@ function fixedInput(free, input2, name2) {
 }
 function pickedBatch(core, mode, on, args, into, before) {
   const block = typeof args.id === "string" ? args.id : core.mintId((id2) => Object.hasOwn(core.store.board().blocks, id2));
-  const add = { id: "blockr.core-add_block", args: { ...args, id: block } };
+  const add = { id: core.id(CORE, "add_block"), args: { ...args, id: block } };
   const linked = (from, to, id2) => ({
-    id: "blockr.core-add_link",
+    id: core.id(CORE, "add_link"),
     args: { ...id2 === void 0 ? {} : { id: id2 }, from, to, ...into }
   });
   switch (mode.kind) {
@@ -741,10 +769,10 @@ function pickedBatch(core, mode, on, args, into, before) {
     case "before": {
       if (before === void 0) return [add, linked(block, mode.to)];
       const link = core.mintId((id2) => Object.hasOwn(core.store.board().links, id2));
-      return [add, linked(block, mode.to, link), { id: "blockr.core-change_link", args: { id: link, before } }];
+      return [add, linked(block, mode.to, link), { id: core.id(CORE, "change_link"), args: { id: link, before } }];
     }
     case "on":
-      return on === void 0 ? [] : [add, linked(on.from, block), { id: "blockr.core-change_link", args: { id: mode.link, from: block } }];
+      return on === void 0 ? [] : [add, linked(on.from, block), { id: core.id(CORE, "change_link"), args: { id: mode.link, from: block } }];
   }
 }
 function linksInto(board, to) {
@@ -790,9 +818,6 @@ function without2(errors, key) {
 // srcts/actions/inputs.tsx
 import { useBoard as useBoard2 } from "@blockr/core/react";
 import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
-var ADD_LINK = "blockr.core-add_link";
-var CHANGE_LINK = "blockr.core-change_link";
-var REMOVE_LINK = "blockr.core-remove_link";
 var editInputs = {
   render({ el, core, target: target2, done }) {
     if (!("block" in target2)) return void 0;
@@ -887,11 +912,11 @@ function fixedBatch(core, board, registry, block, given) {
     const id2 = linkFeeding(board, registry, block, input2);
     const from = id2 === void 0 ? void 0 : own(board.links, id2)?.from;
     if (id2 === void 0) {
-      if (source !== null) adds.push({ id: ADD_LINK, args: { id: mint(core, minted), from: source, to: block, input: input2 } });
+      if (source !== null) adds.push({ id: core.id(CORE, "add_link"), args: { id: mint(core, minted), from: source, to: block, input: input2 } });
     } else if (source === null) {
-      removes.push({ id: REMOVE_LINK, args: { id: id2 } });
+      removes.push({ id: core.id(CORE, "remove_link"), args: { id: id2 } });
     } else if (source !== from) {
-      changes.push({ id: CHANGE_LINK, args: { id: id2, from: source } });
+      changes.push({ id: core.id(CORE, "change_link"), args: { id: id2, from: source } });
     }
   }
   return [...removes, ...changes, ...adds];
@@ -1063,24 +1088,24 @@ function variadicBatch(core, board, block, shown) {
     if (link === void 0) {
       const id2 = mint(core, minted);
       order.push(id2);
-      adds.push({ id: ADD_LINK, args: { id: id2, from, to: block, ...name2 === "" ? {} : { input: name2 } } });
+      adds.push({ id: core.id(CORE, "add_link"), args: { id: id2, from, to: block, ...name2 === "" ? {} : { input: name2 } } });
       continue;
     }
     order.push(key);
     const args = { ...from === link.from ? {} : { from }, ...name2 === link.input ? {} : { input: name2 } };
-    if (Object.keys(args).length > 0) changes.push({ id: CHANGE_LINK, args: { id: key, ...args } });
+    if (Object.keys(args).length > 0) changes.push({ id: core.id(CORE, "change_link"), args: { id: key, ...args } });
   }
   const kept = into.filter((id2) => order.includes(id2));
   return [
-    ...into.filter((id2) => !order.includes(id2)).map((id2) => ({ id: REMOVE_LINK, args: { id: id2 } })),
+    ...into.filter((id2) => !order.includes(id2)).map((id2) => ({ id: core.id(CORE, "remove_link"), args: { id: id2 } })),
     ...changes,
     ...adds,
-    ...moves([...kept, ...minted], order)
+    ...moves(core, [...kept, ...minted], order)
   ];
 }
-function moves(from, to) {
+function moves(core, from, to) {
   if (from.length === to.length && from.every((id2, i) => id2 === to[i])) return [];
-  return to.map((id2) => ({ id: CHANGE_LINK, args: { id: id2, before: null } }));
+  return to.map((id2) => ({ id: core.id(CORE, "change_link"), args: { id: id2, before: null } }));
 }
 function inputText(board, { from, input: input2 }, place) {
   const source = blockName(board, from);
@@ -1174,8 +1199,6 @@ import { flushSync as flushSync5 } from "react-dom";
 import { Button as Button6, ComboBox as ComboBox3, Form as Form3, Select as Select2, SelectItem as SelectItem2, TextField as TextField4 } from "@blockr/ui";
 import { useBoard as useBoard3 } from "@blockr/core/react";
 import { jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
-var ADD_LINK2 = "blockr.core-add_link";
-var CHANGE_LINK2 = "blockr.core-change_link";
 var createLinkForm = {
   render({ el, core, target: target2, picked, done }) {
     const given = picked === void 0 ? {} : startOf(picked);
@@ -1285,10 +1308,10 @@ function LinkForm({
     const before = moved ? among.others[position - 1] ?? null : void 0;
     if (editing === void 0) {
       const id2 = core.mintId((minted) => Object.hasOwn(core.store.board().links, minted));
-      const added = { id: ADD_LINK2, args: { id: id2, ...link } };
-      return before === void 0 ? [added] : [added, { id: CHANGE_LINK2, args: { id: id2, before } }];
+      const added = { id: core.id(CORE, "add_link"), args: { id: id2, ...link } };
+      return before === void 0 ? [added] : [added, { id: core.id(CORE, "change_link"), args: { id: id2, before } }];
     }
-    return [{ id: CHANGE_LINK2, args: { id: editing.id, ...link, ...before === void 0 ? {} : { before } } }];
+    return [{ id: core.id(CORE, "change_link"), args: { id: editing.id, ...link, ...before === void 0 ? {} : { before } } }];
   }
   async function submit(event) {
     event.preventDefault();
@@ -1488,8 +1511,6 @@ function heldBlocks(board, target2) {
 
 // srcts/actions/stack-form.tsx
 import { jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
-var ADD_STACK = "blockr.core-add_stack";
-var CHANGE_STACK = "blockr.core-change_stack";
 var createStackForm = {
   render({ el, core, target: target2, done }) {
     return drawForm(el, /* @__PURE__ */ jsx10(StackForm, { core, given: heldBlocks(core.store.board(), target2), done }));
@@ -1558,7 +1579,7 @@ function StackForm({
     const hex = color2 === null ? null : stackColor(color2);
     if (editing === void 0) {
       const id3 = core.mintId((minted) => Object.hasOwn(core.store.board().stacks, minted));
-      return [{ id: ADD_STACK, args: { id: id3, blocks: kept, color: hex, ...trimmed === "" ? {} : { name: trimmed } } }];
+      return [{ id: core.id(CORE, "add_stack"), args: { id: id3, blocks: kept, color: hex, ...trimmed === "" ? {} : { name: trimmed } } }];
     }
     const { id: id2, stack } = editing;
     const changed = {
@@ -1566,7 +1587,7 @@ function StackForm({
       ...sameBlocks(kept, stack.blocks) ? {} : { blocks: kept },
       ...sameColor(hex, stack.color) ? {} : { color: hex }
     };
-    return Object.keys(changed).length === 0 ? [] : [{ id: CHANGE_STACK, args: { id: id2, ...changed } }];
+    return Object.keys(changed).length === 0 ? [] : [{ id: core.id(CORE, "change_stack"), args: { id: id2, ...changed } }];
   }
   async function submit(event) {
     event.preventDefault();

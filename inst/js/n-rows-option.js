@@ -10,6 +10,9 @@ function asLogical(text) {
   return void 0;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/util/modules.ts
 function loadedModule(load) {
   return {
@@ -47,7 +50,7 @@ var nRows = {
     if (value === void 0) return 10;
     return checked("n_rows", takesRows, value, typeof value === "string" ? asNumber(value) : value);
   },
-  ui: loadedModule(async () => (await import("./forms-3e7fc80f.js")).numberUi("Preview rows", optionSchemas.n_rows.minimum))
+  ui: loadedModule(async () => (await import("./forms-2080a916.js")).numberUi("Preview rows", optionSchemas.n_rows.minimum))
 };
 var darkMode = {
   label: "Light/dark mode",
@@ -61,7 +64,7 @@ var darkMode = {
     return checked("dark_mode", takesTheme, value);
   },
   ui: loadedModule(
-    async () => (await import("./forms-3e7fc80f.js")).toggleButtonGroupUi("Light/dark mode", [
+    async () => (await import("./forms-2080a916.js")).toggleButtonGroupUi("Light/dark mode", [
       { id: "light", name: "Light" },
       { id: "dark", name: "Dark" }
     ])
