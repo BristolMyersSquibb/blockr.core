@@ -1353,6 +1353,20 @@ test_that("the page imports the module that board_action_menu names", {
   expect_false("js/blockr-core-controls.js" %in% paths())
 })
 
+test_that("a block that serve() serves alone imports no menu module", {
+
+  board <- encode_message(blockr_ser(served_board()))
+  registry <- app_block_registry()
+  menu <- menu_module()
+
+  # The block shows no menu of board actions, so the page imports no module
+  # that draws them
+  paths <- chr_xtr(page_modules(board, registry, alone = TRUE), "path")
+  expect_false(menu[["path"]] %in% paths)
+  all <- chr_xtr(page_modules(board, registry), "path")
+  expect_true(menu[["path"]] %in% all)
+})
+
 test_that("an app holds the output families that serve() read", {
 
   local_family_package()

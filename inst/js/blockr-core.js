@@ -9394,6 +9394,10 @@ function kindOf(target2) {
 // srcts/actions/module.ts
 var MENU_OPTION = "board_action_menu";
 var CORE_MENU = interned("blockr.core", "board_action_menu");
+var NO_MENUS = (menu) => {
+  menu.drop();
+  return () => void 0;
+};
 async function menuModule(loader, value2) {
   const named4 = value2 === void 0 ? CORE_MENU : menuOf(value2);
   if (named4 === void 0) {
@@ -10807,7 +10811,7 @@ function start(options) {
       setUpLogging(settings, service, sessionId, options.otel ?? noOtel);
       tracing = setUpTracing(tracesUrl(otelClientEndpoint, base), service, sessionId, options.otel ?? noOtel);
     }
-    const drawing = options.showMenu === void 0 ? menuModule(loader, boardActionMenu) : Promise.resolve(options.showMenu);
+    const drawing = options.showMenu !== void 0 || alone ? Promise.resolve(options.showMenu ?? NO_MENUS) : menuModule(loader, boardActionMenu);
     drawing.catch(() => void 0);
     const store = createStore({ hello: reply, signal: signal5, migration: (id2) => migrations.get(id2) });
     const notifications = createNotifications(store, { signal: signal5, plugins: appPlugins(reply) });
