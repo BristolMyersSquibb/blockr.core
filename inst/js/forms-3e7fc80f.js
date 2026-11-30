@@ -5,7 +5,9 @@ import { Button, Dialog, Heading, Modal } from "@blockr/ui";
 
 // srcts/card/footer.tsx
 import { useCallback, useId, useState } from "react";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { Icon } from "@blockr/ui";
+import { CircleX, Info, TriangleExclamationPoint } from "./vendor-7a7e87af.js";
+import { jsx, jsxs } from "react/jsx-runtime";
 var MARKS = {
   error: {
     label: "Error",
@@ -30,27 +32,13 @@ var MARKS = {
   }
 };
 function SeverityIcon({ severity }) {
-  return /* @__PURE__ */ jsx(
-    "svg",
-    {
-      "aria-hidden": "true",
-      viewBox: "0 0 16 16",
-      className: "bc:size-3 bc:shrink-0",
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: 1.6,
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
-      children: severity === "warning" ? /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx("path", { d: "M8 1.8 14.6 13.6H1.4Z" }),
-        /* @__PURE__ */ jsx("path", { d: "M8 6.2v3.2M8 11.6v.1" })
-      ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx("circle", { cx: "8", cy: "8", r: "6.4" }),
-        /* @__PURE__ */ jsx("path", { d: severity === "error" ? "M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6" : "M8 7.4v3.6M8 4.9v.1" })
-      ] })
-    }
-  );
+  return /* @__PURE__ */ jsx(Icon, { icon: SEVERITY_ICONS[severity], size: 12 });
 }
+var SEVERITY_ICONS = {
+  error: CircleX,
+  warning: TriangleExclamationPoint,
+  message: Info
+};
 
 // srcts/card/mounted.tsx
 import { useLayoutEffect, useRef } from "react";
@@ -122,7 +110,7 @@ var WIDTH = "bc:min-w-[min(420px,100%)]";
 // srcts/actions/inputs.tsx
 import { useState as useState8 } from "react";
 import { flushSync as flushSync4 } from "react-dom";
-import { Button as Button5, ComboBox as ComboBox2, Form as Form2, GridList, GridListItem, TextField as TextField3, useDragAndDrop } from "@blockr/ui";
+import { Button as Button5, ComboBox as ComboBox2, Form as Form2, GridList, GridListItem, Icon as Icon3, TextField as TextField3, useDragAndDrop } from "@blockr/ui";
 
 // srcts/util/util.ts
 function own(record, key) {
@@ -382,6 +370,9 @@ function suggestedName(stacks) {
   return `Stack ${String(n)}`;
 }
 
+// srcts/actions/inputs.tsx
+import { X } from "./vendor-7a7e87af.js";
+
 // srcts/picker/picker.tsx
 import { useMemo as useMemo2, useState as useState7 } from "react";
 import { flushSync as flushSync3 } from "react-dom";
@@ -472,7 +463,7 @@ import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync as flushSync2 } from "react-dom";
 import { createRoot as createRoot2 } from "react-dom/client";
-import { Button as Button3, TextField } from "@blockr/ui";
+import { Button as Button3, Icon as Icon2, TextField } from "@blockr/ui";
 import { jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
 var classes = {
   // The board's page, in the page's colour and the colour of its text,
@@ -1173,10 +1164,7 @@ function AddInput({ sources, onAdd }) {
   );
 }
 function RemoveButton({ label, onPress }) {
-  return /* @__PURE__ */ jsx8(Button5, { variant: "quiet", "aria-label": label, onPress, className: "bc:size-7 bc:shrink-0 bc:justify-center bc:p-0", children: /* @__PURE__ */ jsx8("span", { title: label, className: "bc:flex bc:size-full bc:items-center bc:justify-center", children: /* @__PURE__ */ jsx8(Cross, {}) }) });
-}
-function Cross() {
-  return /* @__PURE__ */ jsx8("svg", { width: "10", height: "10", viewBox: "0 0 10 10", fill: "none", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsx8("path", { d: "M2.5 2.5l5 5M7.5 2.5l-5 5" }) });
+  return /* @__PURE__ */ jsx8(Button5, { variant: "quiet", "aria-label": label, onPress, className: "bc:size-7 bc:shrink-0 bc:justify-center bc:p-0", children: /* @__PURE__ */ jsx8("span", { title: label, className: "bc:flex bc:size-full bc:items-center bc:justify-center", children: /* @__PURE__ */ jsx8(Icon3, { icon: X, size: 10 }) }) });
 }
 var ROW = "bc:rounded-md bc:border bc:border-border bc:bg-muted bc:py-1 bc:data-dragging:opacity-60";
 

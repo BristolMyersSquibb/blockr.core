@@ -19,6 +19,7 @@
     "react-dom/client",
     "react",
     "@blockr/ui",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime",
     "@blockr/core/react"
   ],
@@ -46,7 +47,7 @@
   ],
   "blockr-core.js": [
     "@opentelemetry/api",
-    "./vendor-c863df8c.js"
+    "./vendor-7a7e87af.js"
   ],
   "board-action-menu.js": [
     "react",
@@ -54,6 +55,7 @@
     "react-dom/client",
     "@blockr/ui",
     "react-aria-components",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime"
   ],
   "csv-block.js": [
@@ -72,6 +74,7 @@
     "react-dom/client",
     "react",
     "@blockr/ui",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime",
     "@blockr/core/react",
     "react-aria-components"
@@ -79,14 +82,16 @@
   "filebrowser-block.js": [
     "react",
     "@blockr/ui",
+    "./vendor-7a7e87af.js",
     "@blockr/core/react",
     "react/jsx-runtime"
   ],
-  "forms-1d7789d2.js": [
+  "forms-3e7fc80f.js": [
     "react-dom",
     "react-dom/client",
     "@blockr/ui",
     "react",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime",
     "@blockr/core/react"
   ],
@@ -137,10 +142,12 @@
     "@blockr/core/react",
     "react/jsx-runtime"
   ],
-  "single-block-3631f908.js": [
+  "single-block-7aef0662.js": [
     "react",
     "react-dom",
     "react-dom/client",
+    "@blockr/ui",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime",
     "@blockr/core/react"
   ],

@@ -1,6 +1,6 @@
 // srcts/scheduler/scheduler.ts
 import { ROOT_CONTEXT } from "@opentelemetry/api";
-import { action, batch, computed, effect, signal, untracked } from "./vendor-c863df8c.js";
+import { action, batch, computed, effect, signal, untracked } from "./vendor-7a7e87af.js";
 
 // srcts/graph/graph.ts
 function createGraph(board) {
@@ -307,7 +307,7 @@ function loadedModule(load) {
 }
 
 // srcts/util/validate.ts
-import { Validator } from "./vendor-c863df8c.js";
+import { Validator } from "./vendor-7a7e87af.js";
 function compile(what, schema, fails = "fails its schema") {
   let validator;
   try {
@@ -3829,10 +3829,10 @@ async function requestBlockrOptions(client, names) {
 
 // srcts/commands/commands.ts
 import { context as otelContext, trace as trace3 } from "@opentelemetry/api";
-import { computed as computed3, signal as signal4 } from "./vendor-c863df8c.js";
+import { computed as computed3, signal as signal4 } from "./vendor-7a7e87af.js";
 
 // srcts/store/store.ts
-import { signal as signal3 } from "./vendor-c863df8c.js";
+import { signal as signal3 } from "./vendor-7a7e87af.js";
 
 // srcts/store/words.ts
 var adjectives = [
@@ -5975,7 +5975,7 @@ function remove(board, gone, registrations) {
 }
 
 // srcts/store/registrations.ts
-import { computed as computed2, signal as signal2 } from "./vendor-c863df8c.js";
+import { computed as computed2, signal as signal2 } from "./vendor-7a7e87af.js";
 var STATE_FUNCTIONS = [["update", "an"], ["afterStep", "an"], ["migrate", "a"]];
 function createRegistrations(migration = () => void 0) {
   const classes = signal2(/* @__PURE__ */ new Map());
@@ -8007,7 +8007,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./forms-1d7789d2.js").then(
+  import("./forms-3e7fc80f.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8028,7 +8028,11 @@ function isThenable2(value2) {
 }
 
 // srcts/actions/icons.ts
-var PLUS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
+import { Box, iconMarkup, Layers, Link, Trash } from "./vendor-7a7e87af.js";
+var BLOCK = iconMarkup(Box);
+var LINK = iconMarkup(Link);
+var STACK = iconMarkup(Layers);
+var TRASH = iconMarkup(Trash);
 function swatch(color2) {
   const fill = color2 === null ? 'fill="none" stroke="currentColor" stroke-width="1.25"' : `fill="${escaped(color2)}"`;
   return `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" ${fill}/></svg>`;
@@ -8089,7 +8093,7 @@ function addingBoardActions(registry) {
     {
       id: "blockr.core-add_block_action",
       label: "Add block",
-      icon: PLUS,
+      icon: BLOCK,
       on: ["board"],
       category: "add",
       offers: (_board, _target, lock) => !lock.board && adds(false),
@@ -8100,7 +8104,7 @@ function addingBoardActions(registry) {
     {
       id: "blockr.core-append_block_action",
       label: "Append block",
-      icon: PLUS,
+      icon: BLOCK,
       on: ["block"],
       category: "add",
       offers: (board, target2, lock) => !lock.board && heldBlock(board, target2) !== void 0 && adds(true),
@@ -8114,7 +8118,7 @@ function addingBoardActions(registry) {
     {
       id: "blockr.core-prepend_block_action",
       label: "Prepend block",
-      icon: PLUS,
+      icon: BLOCK,
       on: ["block", "input"],
       category: "add",
       offers: (board, target2, lock) => !lock.board && freeInputOf(board, registry(), target2) !== void 0 && adds(false),
@@ -8133,7 +8137,7 @@ function addingBoardActions(registry) {
     {
       id: "blockr.core-insert_block_action",
       label: "Insert block",
-      icon: PLUS,
+      icon: BLOCK,
       on: ["link"],
       category: "add",
       offers: (board, target2, lock) => !lock.board && "link" in target2 && Object.hasOwn(board.links, target2.link) && adds(true),
@@ -8197,7 +8201,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./forms-1d7789d2.js");
+      const { drawPicker } = await import("./forms-3e7fc80f.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8253,7 +8257,7 @@ function createLinkAction(parts) {
   return {
     id: CREATE_LINK,
     label: "Create link",
-    icon: PLUS,
+    icon: LINK,
     on: ["block", "input", "board"],
     category: "add",
     offers(board, target2, lock) {
@@ -8287,7 +8291,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./forms-1d7789d2.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./forms-3e7fc80f.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8317,7 +8321,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./forms-1d7789d2.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./forms-3e7fc80f.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8427,7 +8431,7 @@ function createStackAction() {
   return {
     id: CREATE_STACK,
     label: "Create stack",
-    icon: PLUS,
+    icon: STACK,
     on: ["block", "selection", "board"],
     category: "add",
     offers: (board, target2, lock) => !lock.board && ("board" in target2 || heldBlocks(board, target2).length > 0),
@@ -8437,7 +8441,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./forms-1d7789d2.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./forms-3e7fc80f.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8459,7 +8463,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./forms-1d7789d2.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./forms-3e7fc80f.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -8467,6 +8471,7 @@ function addToStackAction() {
   return {
     id: ADD_TO_STACK,
     label: "Add to stack",
+    icon: STACK,
     on: ["block", "selection"],
     category: "edit",
     offers: (board, target2, lock) => !lock.board && joinable(board, heldBlocks(board, target2)).length > 0,
@@ -8582,7 +8587,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./forms-1d7789d2.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./forms-3e7fc80f.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -8668,7 +8673,6 @@ function removals(board, target2) {
   const removing2 = (kind) => held2(board, target2, kind).map((id2) => ({ id: `blockr.core-remove_${kind}`, args: { id: id2 } }));
   return [...removing2("link"), ...removing2("block"), ...removing2("stack")];
 }
-var TRASH = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.7 9h6.6l.7-9"/></svg>';
 
 // srcts/actions/roles.ts
 var CORE_ROLES = [
@@ -10958,7 +10962,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./single-block-3631f908.js").then(
+  await import("./single-block-7aef0662.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();

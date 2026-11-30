@@ -30,6 +30,8 @@
 //   row runs blockr.core-change_stack, which puts the blocks at the end of the
 //   stack and takes them out of the stack that held them. It has no advanced
 //   action, and plays add_to_stack_role.
+// Create stack and Add to stack carry the icon of a stack, Lucide's layers
+// (./icons.ts).
 // Under the board lock, all three fail their offers(), since the store
 // refuses what they run.
 
@@ -38,7 +40,7 @@ import type { BlockId, Board, Stack, StackId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import { blockName, loadedModule, own } from "../util/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
-import { PLUS, swatch } from "./icons.ts";
+import { STACK, swatch } from "./icons.ts";
 import { PALETTE, suggestedColor } from "./palette.ts";
 import { levelItem, nameRow } from "./quick.ts";
 import type { QuickRow } from "./quick.ts";
@@ -54,7 +56,7 @@ export function createStackAction(): BoardAction {
   return {
     id: CREATE_STACK,
     label: "Create stack",
-    icon: PLUS,
+    icon: STACK,
     on: ["block", "selection", "board"],
     category: "add",
     offers: (board, target, lock) => !lock.board && ("board" in target || heldBlocks(board, target).length > 0),
@@ -96,6 +98,7 @@ export function addToStackAction(): BoardAction {
   return {
     id: ADD_TO_STACK,
     label: "Add to stack",
+    icon: STACK,
     on: ["block", "selection"],
     category: "edit",
     offers: (board, target, lock) => !lock.board && joinable(board, heldBlocks(board, target)).length > 0,

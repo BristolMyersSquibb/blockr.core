@@ -4373,9 +4373,33 @@ var init_commands2 = __esm({
   }
 });
 
+// srcts/icons/index.ts
+import {
+  ArrowUp,
+  Box,
+  ChevronDown,
+  CircleX,
+  Ellipsis,
+  File as File2,
+  Folder,
+  Info,
+  Layers,
+  Link,
+  SquareArrowUpRightExit,
+  Trash,
+  TriangleExclamationPoint,
+  X
+} from "@blockr/ui/icons";
+import { iconMarkup } from "@blockr/ui/icons";
+var init_icons = __esm({
+  "srcts/icons/index.ts"() {
+  }
+});
+
 // srcts/card/footer.tsx
 import { useCallback, useId, useState } from "react";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { Icon } from "@blockr/ui";
+import { jsx, jsxs } from "react/jsx-runtime";
 function useFooter(status, notifications) {
   const shown2 = useShown(status);
   const opened = useOpened(OPEN_AT_START);
@@ -4487,26 +4511,7 @@ function Banner({ severity, message }) {
   );
 }
 function SeverityIcon({ severity }) {
-  return /* @__PURE__ */ jsx(
-    "svg",
-    {
-      "aria-hidden": "true",
-      viewBox: "0 0 16 16",
-      className: "bc:size-3 bc:shrink-0",
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: 1.6,
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
-      children: severity === "warning" ? /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx("path", { d: "M8 1.8 14.6 13.6H1.4Z" }),
-        /* @__PURE__ */ jsx("path", { d: "M8 6.2v3.2M8 11.6v.1" })
-      ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx("circle", { cx: "8", cy: "8", r: "6.4" }),
-        /* @__PURE__ */ jsx("path", { d: severity === "error" ? "M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6" : "M8 7.4v3.6M8 4.9v.1" })
-      ] })
-    }
-  );
+  return /* @__PURE__ */ jsx(Icon, { icon: SEVERITY_ICONS[severity], size: 12 });
 }
 function useShown(status) {
   const [kept, setKept] = useState(void 0);
@@ -4514,9 +4519,10 @@ function useShown(status) {
   if (now !== void 0 && now !== kept) setKept(now);
   return now ?? kept;
 }
-var SEVERITIES2, MARKS, OPEN_AT_START, NONE_OPEN;
+var SEVERITIES2, MARKS, SEVERITY_ICONS, OPEN_AT_START, NONE_OPEN;
 var init_footer = __esm({
   "srcts/card/footer.tsx"() {
+    init_icons();
     SEVERITIES2 = ["error", "warning", "message"];
     MARKS = {
       error: {
@@ -4540,6 +4546,11 @@ var init_footer = __esm({
         tint: "bc:bg-primary/10",
         border: "bc:border-primary"
       }
+    };
+    SEVERITY_ICONS = {
+      error: CircleX,
+      warning: TriangleExclamationPoint,
+      message: Info
     };
     OPEN_AT_START = /* @__PURE__ */ new Set(["error"]);
     NONE_OPEN = /* @__PURE__ */ new Set();
@@ -5210,7 +5221,7 @@ var init_table = __esm({
 import { useRef as useRef3, useState as useState7 } from "react";
 import { flushSync as flushSync3 } from "react-dom";
 import { createRoot as createRoot3 } from "react-dom/client";
-import { Button as Button3, TextField } from "@blockr/ui";
+import { Button as Button3, Icon as Icon2, TextField } from "@blockr/ui";
 import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 function NameField({
   label,
@@ -5255,7 +5266,7 @@ function ActionsButton({
   label,
   onPress
 }) {
-  return /* @__PURE__ */ jsx7(Button3, { ref, variant: "quiet", "aria-label": label, "aria-haspopup": "menu", onPress, children: /* @__PURE__ */ jsx7("span", { "aria-hidden": "true", className: "bc:text-base bc:leading-none", children: "\u22EF" }) });
+  return /* @__PURE__ */ jsx7(Button3, { ref, variant: "quiet", "aria-label": label, "aria-haspopup": "menu", onPress, children: /* @__PURE__ */ jsx7(Icon2, { icon: Ellipsis }) });
 }
 function drawForm(el, form) {
   const root = createRoot3(el);
@@ -5289,6 +5300,7 @@ var classes, identifier;
 var init_ui = __esm({
   "srcts/ui/ui.tsx"() {
     init_card();
+    init_icons();
     classes = {
       // The board's page, in the page's colour and the colour of its text,
       // `background` and `foreground`
@@ -6146,7 +6158,7 @@ __export(inputs_exports, {
 });
 import { useState as useState11 } from "react";
 import { flushSync as flushSync6 } from "react-dom";
-import { Button as Button7, ComboBox as ComboBox4, Form as Form4, GridList, GridListItem, TextField as TextField5, useDragAndDrop } from "@blockr/ui";
+import { Button as Button7, ComboBox as ComboBox4, Form as Form4, GridList, GridListItem, Icon as Icon3, TextField as TextField5, useDragAndDrop } from "@blockr/ui";
 import { jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
 function EditInputs({ core, block, done }) {
   const board = useBoard(core);
@@ -6512,16 +6524,14 @@ function AddInput({ sources, onAdd }) {
   );
 }
 function RemoveButton({ label, onPress }) {
-  return /* @__PURE__ */ jsx11(Button7, { variant: "quiet", "aria-label": label, onPress, className: "bc:size-7 bc:shrink-0 bc:justify-center bc:p-0", children: /* @__PURE__ */ jsx11("span", { title: label, className: "bc:flex bc:size-full bc:items-center bc:justify-center", children: /* @__PURE__ */ jsx11(Cross, {}) }) });
-}
-function Cross() {
-  return /* @__PURE__ */ jsx11("svg", { width: "10", height: "10", viewBox: "0 0 10 10", fill: "none", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsx11("path", { d: "M2.5 2.5l5 5M7.5 2.5l-5 5" }) });
+  return /* @__PURE__ */ jsx11(Button7, { variant: "quiet", "aria-label": label, onPress, className: "bc:size-7 bc:shrink-0 bc:justify-center bc:p-0", children: /* @__PURE__ */ jsx11("span", { title: label, className: "bc:flex bc:size-full bc:items-center bc:justify-center", children: /* @__PURE__ */ jsx11(Icon3, { icon: X, size: 10 }) }) });
 }
 var ADD_LINK3, CHANGE_LINK3, REMOVE_LINK, editInputs, UNCHANGED, ROW;
 var init_inputs = __esm({
   "srcts/actions/inputs.tsx"() {
     init_commands2();
     init_graph2();
+    init_icons();
     init_picker2();
     init_react();
     init_ui2();
@@ -10826,7 +10836,11 @@ init_commands2();
 init_util2();
 
 // srcts/actions/icons.ts
-var PLUS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
+init_icons();
+var BLOCK = iconMarkup(Box);
+var LINK = iconMarkup(Link);
+var STACK = iconMarkup(Layers);
+var TRASH = iconMarkup(Trash);
 function swatch(color2) {
   const fill = color2 === null ? 'fill="none" stroke="currentColor" stroke-width="1.25"' : `fill="${escaped(color2)}"`;
   return `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" ${fill}/></svg>`;
@@ -10843,7 +10857,7 @@ function addingBoardActions(registry) {
     {
       id: "blockr.core-add_block_action",
       label: "Add block",
-      icon: PLUS,
+      icon: BLOCK,
       on: ["board"],
       category: "add",
       offers: (_board, _target, lock) => !lock.board && adds(false),
@@ -10854,7 +10868,7 @@ function addingBoardActions(registry) {
     {
       id: "blockr.core-append_block_action",
       label: "Append block",
-      icon: PLUS,
+      icon: BLOCK,
       on: ["block"],
       category: "add",
       offers: (board, target2, lock) => !lock.board && heldBlock(board, target2) !== void 0 && adds(true),
@@ -10868,7 +10882,7 @@ function addingBoardActions(registry) {
     {
       id: "blockr.core-prepend_block_action",
       label: "Prepend block",
-      icon: PLUS,
+      icon: BLOCK,
       on: ["block", "input"],
       category: "add",
       offers: (board, target2, lock) => !lock.board && freeInputOf(board, registry(), target2) !== void 0 && adds(false),
@@ -10887,7 +10901,7 @@ function addingBoardActions(registry) {
     {
       id: "blockr.core-insert_block_action",
       label: "Insert block",
-      icon: PLUS,
+      icon: BLOCK,
       on: ["link"],
       category: "add",
       offers: (board, target2, lock) => !lock.board && "link" in target2 && Object.hasOwn(board.links, target2.link) && adds(true),
@@ -11011,7 +11025,7 @@ function createLinkAction(parts) {
   return {
     id: CREATE_LINK,
     label: "Create link",
-    icon: PLUS,
+    icon: LINK,
     on: ["block", "input", "board"],
     category: "add",
     offers(board, target2, lock) {
@@ -11182,7 +11196,7 @@ function createStackAction() {
   return {
     id: CREATE_STACK,
     label: "Create stack",
-    icon: PLUS,
+    icon: STACK,
     on: ["block", "selection", "board"],
     category: "add",
     offers: (board, target2, lock) => !lock.board && ("board" in target2 || heldBlocks(board, target2).length > 0),
@@ -11222,6 +11236,7 @@ function addToStackAction() {
   return {
     id: ADD_TO_STACK,
     label: "Add to stack",
+    icon: STACK,
     on: ["block", "selection"],
     category: "edit",
     offers: (board, target2, lock) => !lock.board && joinable(board, heldBlocks(board, target2)).length > 0,
@@ -11424,7 +11439,6 @@ function removals(board, target2) {
   const removing2 = (kind) => held2(board, target2, kind).map((id2) => ({ id: `blockr.core-remove_${kind}`, args: { id: id2 } }));
   return [...removing2("link"), ...removing2("block"), ...removing2("stack")];
 }
-var TRASH = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.7 9h6.6l.7-9"/></svg>';
 
 // srcts/actions/roles.ts
 init_commands2();
@@ -13732,10 +13746,11 @@ import { createRoot as createRoot4 } from "react-dom/client";
 
 // srcts/modules/basic/board.tsx
 init_card();
+init_icons();
 init_react();
 init_ui2();
 import { useCallback as useCallback7, useMemo as useMemo4, useState as useState13 } from "react";
-import { Button as Button9, Text as Text4, Toast, ToastContent, ToastRegion } from "@blockr/ui";
+import { Button as Button9, Icon as Icon5, Text as Text4, Toast, ToastContent, ToastRegion } from "@blockr/ui";
 
 // srcts/modules/basic/card.tsx
 init_card();
@@ -14119,12 +14134,14 @@ function isReload(notification) {
 }
 
 // srcts/modules/basic/toolbar.tsx
+init_icons();
 init_ui2();
 init_util2();
 import { useEffect, useId as useId2, useReducer, useState as useState12 } from "react";
 import {
   Button as SdkButton,
   Focusable,
+  Icon as Icon4,
   Keyboard,
   Menu,
   MenuItem,
@@ -14186,7 +14203,7 @@ function distinct(list, twice) {
 }
 
 // srcts/modules/basic/toolbar.tsx
-import { Fragment as Fragment2, jsx as jsx16, jsxs as jsxs14 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx16, jsxs as jsxs14 } from "react/jsx-runtime";
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
@@ -14283,7 +14300,7 @@ function StorageControls() {
     if (problem !== void 0) core.log("blockr.core").error(problem);
   }, [core, problem]);
   if (drawn3 === void 0 || !drawn3.failed && drawn3.controls.length === 0) return null;
-  return /* @__PURE__ */ jsxs14(Fragment2, { children: [
+  return /* @__PURE__ */ jsxs14(Fragment, { children: [
     /* @__PURE__ */ jsx16(Separator, { orientation: "vertical" }),
     drawn3.failed ? /* @__PURE__ */ jsx16("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx16(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx16(Control, { control }, control.id))
   ] });
@@ -14317,7 +14334,7 @@ function StorageButton({ button }) {
   );
   if (button.tooltip === void 0) return drawn3;
   if (off) {
-    return /* @__PURE__ */ jsxs14(Fragment2, { children: [
+    return /* @__PURE__ */ jsxs14(Fragment, { children: [
       drawn3,
       /* @__PURE__ */ jsx16("span", { id: reason, className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: button.tooltip })
     ] });
@@ -14328,7 +14345,7 @@ function StorageButton({ button }) {
   ] });
 }
 function Tipped({ tooltip, children }) {
-  if (tooltip === void 0) return /* @__PURE__ */ jsx16(Fragment2, { children });
+  if (tooltip === void 0) return /* @__PURE__ */ jsx16(Fragment, { children });
   return /* @__PURE__ */ jsxs14(TooltipTrigger, { children: [
     /* @__PURE__ */ jsx16(Focusable, { children: /* @__PURE__ */ jsx16("span", { role: "button", tabIndex: 0, className: "bc:cursor-default bc:rounded-sm bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-ring", children }) }),
     /* @__PURE__ */ jsx16(Tooltip, { children: tooltip })
@@ -14340,7 +14357,7 @@ function StorageMenu({ label, items }) {
   return /* @__PURE__ */ jsxs14(MenuTrigger, { placement: "bottom end", children: [
     /* @__PURE__ */ jsxs14(SdkButton, { variant: "secondary", children: [
       label,
-      /* @__PURE__ */ jsx16("span", { "aria-hidden": "true", children: "\u25BE" })
+      /* @__PURE__ */ jsx16(Icon4, { icon: ChevronDown, size: 12 })
     ] }),
     /* @__PURE__ */ jsx16(Menu, { "aria-label": label, children: entries(items, core, mac) })
   ] });
@@ -14451,7 +14468,7 @@ function ToastItem({ toast, title }) {
         }
       ) }) : null
     ] }),
-    /* @__PURE__ */ jsx17(Button9, { slot: "close", variant: "quiet", children: /* @__PURE__ */ jsx17("span", { "aria-hidden": "true", children: "\xD7" }) })
+    /* @__PURE__ */ jsx17(Button9, { slot: "close", variant: "quiet", children: /* @__PURE__ */ jsx17(Icon5, { icon: X }) })
   ] });
 }
 var LEFT = {
@@ -14806,7 +14823,7 @@ function without4(map, key2) {
 }
 
 // srcts/modules/edit-board/blocks.tsx
-import { Fragment as Fragment3, jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
 var ROLE = "add_block_role";
 var COLUMNS = [
   { id: "name", name: "Name", rowHeader: true },
@@ -14821,7 +14838,7 @@ function BlocksSection({ core }) {
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs17(Section, { title: "Blocks", count: count2, children: [
     adds ? /* @__PURE__ */ jsx20(Part, { title: "Add a block", children: /* @__PURE__ */ jsx20(Advanced, { core, role: ROLE, target: BOARD }) }) : null,
-    /* @__PURE__ */ jsx20(Part, { title: "Blocks on the board", children: count2 === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs17(Fragment3, { children: [
+    /* @__PURE__ */ jsx20(Part, { title: "Blocks on the board", children: count2 === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs17(Fragment2, { children: [
       /* @__PURE__ */ jsx20(TableSearch, { label: "Search blocks", view }),
       view.found === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "No block matches the search." }) : /* @__PURE__ */ jsx20(
         ObjectsTable,
@@ -14861,7 +14878,7 @@ init_graph2();
 init_react();
 init_ui2();
 init_util2();
-import { Fragment as Fragment4, jsx as jsx21, jsxs as jsxs18 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx21, jsxs as jsxs18 } from "react/jsx-runtime";
 var ROLE2 = "add_link_role";
 var COLUMNS2 = [
   { id: "from", name: "From", rowHeader: true },
@@ -14876,7 +14893,7 @@ function LinksSection({ core, locked: locked2 }) {
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs18(Section, { title: "Links", count: links.length, children: [
     locked2 ? null : /* @__PURE__ */ jsx21(Part, { title: "Add a link", children: adds ? /* @__PURE__ */ jsx21(Advanced, { core, role: ROLE2, target: BOARD }) : /* @__PURE__ */ jsx21("p", { className: classes.hint, children: two ? "No new link can join two blocks of the board." : "A link joins two blocks, so the board needs two blocks first." }) }),
-    /* @__PURE__ */ jsx21(Part, { title: "Links on the board", children: links.length === 0 ? /* @__PURE__ */ jsx21("p", { className: classes.hint, children: "No link joins two blocks yet." }) : /* @__PURE__ */ jsxs18(Fragment4, { children: [
+    /* @__PURE__ */ jsx21(Part, { title: "Links on the board", children: links.length === 0 ? /* @__PURE__ */ jsx21("p", { className: classes.hint, children: "No link joins two blocks yet." }) : /* @__PURE__ */ jsxs18(Fragment3, { children: [
       /* @__PURE__ */ jsx21(TableSearch, { label: "Search links", view }),
       view.found === 0 ? /* @__PURE__ */ jsx21("p", { className: classes.hint, children: "No link matches the search." }) : /* @__PURE__ */ jsx21(
         ObjectsTable,
@@ -14976,7 +14993,7 @@ init_react();
 init_ui2();
 init_util2();
 import { ColorSwatch } from "@blockr/ui";
-import { Fragment as Fragment5, jsx as jsx22, jsxs as jsxs19 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx22, jsxs as jsxs19 } from "react/jsx-runtime";
 var ROLE3 = "add_stack_role";
 var COLUMNS3 = [
   { id: "name", name: "Name", rowHeader: true },
@@ -14989,7 +15006,7 @@ function StacksSection({ core, locked: locked2 }) {
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs19(Section, { title: "Stacks", count: stacks.length, children: [
     locked2 || !adds ? null : /* @__PURE__ */ jsx22(Part, { title: "Add a stack", children: /* @__PURE__ */ jsx22(Advanced, { core, role: ROLE3, target: BOARD }) }),
-    /* @__PURE__ */ jsx22(Part, { title: "Stacks on the board", children: stacks.length === 0 ? /* @__PURE__ */ jsx22("p", { className: classes.hint, children: "The board has no stacks yet." }) : /* @__PURE__ */ jsxs19(Fragment5, { children: [
+    /* @__PURE__ */ jsx22(Part, { title: "Stacks on the board", children: stacks.length === 0 ? /* @__PURE__ */ jsx22("p", { className: classes.hint, children: "The board has no stacks yet." }) : /* @__PURE__ */ jsxs19(Fragment4, { children: [
       /* @__PURE__ */ jsx22(TableSearch, { label: "Search stacks", view }),
       view.found === 0 ? /* @__PURE__ */ jsx22("p", { className: classes.hint, children: "No stack matches the search." }) : /* @__PURE__ */ jsx22(
         ObjectsTable,
