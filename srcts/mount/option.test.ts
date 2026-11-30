@@ -16,6 +16,7 @@ import { coreOptions, hello, noCore } from "../testing/store.ts";
 import type { Notification, Raised, SourceModule } from "../types/core-api.ts";
 import type { OptionHost, OptionModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
+import { own } from "../util/index.ts";
 import type { Replied } from "../util/index.ts";
 import { createLoader, createMounts, createUserPicks, memoryStorage, pickKey, RequestError } from "./index.ts";
 import type { Mounts, UserPicks } from "./index.ts";
@@ -115,7 +116,7 @@ async function setup(
         if (at >= 0) notified.splice(at, 1);
       };
     },
-    optionPackage: (option) => (option === "n_rows" ? "blockr.core" : undefined),
+    optionPackage: (option) => own(reply.options, option)?.package,
     ...(userPicks === undefined ? {} : { userPicks }),
   });
   return {
@@ -454,12 +455,12 @@ describe("a board option that keeps its value with the user", () => {
 
     expect(dark.host().value()).toBe("light");
     expect(s.store.board().options).toMatchObject({ dark_mode: "light" });
-    expect(s.storage.getItem(pickKey("dark_mode"))).toBeNull();
+    expect(s.storage.getItem(pickKey("blockr.core", "dark_mode"))).toBeNull();
   });
 
   test("goes onto the board with the user's pick in place of its default, and keeps what its UI submits as the user's pick", async () => {
     const dark = ui();
-    const s = await picking(dark.mod, memoryStorage({ [pickKey("dark_mode")]: '"dark"' }));
+    const s = await picking(dark.mod, memoryStorage({ [pickKey("blockr.core", "dark_mode")]: '"dark"' }));
     s.mounts.mountOption(document.createElement("div"), "dark_mode");
     await tick();
     expect(dark.host().value()).toBe("dark");
@@ -467,7 +468,7 @@ describe("a board option that keeps its value with the user", () => {
 
     await dark.host().submit("light");
     expect(dark.mounts[0]?.seen).toEqual(["dark", "light"]);
-    expect(s.storage.getItem(pickKey("dark_mode"))).toBe('"light"');
+    expect(s.storage.getItem(pickKey("blockr.core", "dark_mode"))).toBe('"light"');
   });
 
   test("takes what a command sets as the user's pick, and forgets the pick once a delta removes the value", async () => {
@@ -476,25 +477,25 @@ describe("a board option that keeps its value with the user", () => {
     await tick();
 
     s.store.apply({ options: { set: { dark_mode: "dark" } } }, "assistant");
-    expect(s.storage.getItem(pickKey("dark_mode"))).toBe('"dark"');
+    expect(s.storage.getItem(pickKey("blockr.core", "dark_mode"))).toBe('"dark"');
 
     // Core puts the default back, and stores nothing for it.
     s.store.apply({ options: { unset: ["dark_mode"] } });
     await tick();
     expect(s.store.board().options).toMatchObject({ dark_mode: "light" });
-    expect(s.storage.getItem(pickKey("dark_mode"))).toBeNull();
+    expect(s.storage.getItem(pickKey("blockr.core", "dark_mode"))).toBeNull();
   });
 
   test("forgets a pick that the board refuses, as an older package may have stored, and takes the default, which it logs", async () => {
     const reported = logged();
     const dark = ui();
-    const s = await picking(dark.mod, memoryStorage({ [pickKey("dark_mode")]: '"blue"' }));
+    const s = await picking(dark.mod, memoryStorage({ [pickKey("blockr.core", "dark_mode")]: '"blue"' }));
     s.mounts.mountOption(document.createElement("div"), "dark_mode");
     await tick();
     reported.restore();
 
     expect(dark.host().value()).toBe("light");
-    expect(s.storage.getItem(pickKey("dark_mode"))).toBeNull();
+    expect(s.storage.getItem(pickKey("blockr.core", "dark_mode"))).toBeNull();
     expect(reported.lines().filter((line) => line.level === "warn").map((line) => line.message)).toEqual([
       expect.stringMatching(/^Core forgot the user's pick of the board option "dark_mode", which the board refuses, and takes its default instead: /),
     ]);

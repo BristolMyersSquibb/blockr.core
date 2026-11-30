@@ -5,10 +5,19 @@
 // Core keeps each pick in the browser's local storage, as JSON, so that it
 // holds for every board that the user opens in that browser, and across
 // reloads, while no file saves it.
-// The key is the board option's id under the prefix `blockr.board_option.`, as
-// `blockr.board_option.dark_mode`. Every app on the page's origin shares its
-// local storage, as the apps on one Connect server do, so the prefix keeps the
-// picks apart from what other apps store there.
+// The key names the package that lists the board option and the board
+// option's id, under the prefix `blockr/board_option/`, as
+// `blockr/board_option/blockr.core/dark_mode`.
+// Every app on the page's origin shares its local storage, as the apps on one
+// Connect server do, so the prefix keeps the picks apart from what other apps
+// store there.
+// R stops an app in which two packages list one id, but each app reads the
+// packages of its own library, so two apps on one origin may each have a
+// package that lists a board option of one id. The package keeps their picks
+// apart.
+// A package's name holds no `/`, so a key names one package and one id even
+// where the id holds a `/`, while a `.` would leave `a.b.c` to name the
+// package `a.b` or `a`.
 // The line that R writes into the page's head reads the pick of dark_mode
 // under the same key, before the page first paints (R/utils-serve.R).
 //
@@ -29,32 +38,35 @@ import { errorMessage } from "../util/index.ts";
 // What core reads and writes of the browser's local storage.
 export type LocalStorage = Pick<WindowLocalStorage["localStorage"], "getItem" | "setItem" | "removeItem">;
 
+// Each function takes the package that lists the board option, as R's reply to
+// `hello` names it, and the board option's id.
 export interface UserPicks {
   // The user's pick of the board option, or undefined where they picked none.
-  get(id: OptionId): Json | undefined;
+  get(pkg: string, id: OptionId): Json | undefined;
   // Keeps the user's pick of the board option.
-  set(id: OptionId, value: Json): void;
+  set(pkg: string, id: OptionId, value: Json): void;
   // Forgets the user's pick of the board option.
-  remove(id: OptionId): void;
+  remove(pkg: string, id: OptionId): void;
 }
 
-// The key under which the browser's local storage keeps the user's pick of a
-// board option, which R's line in the page's head reads too.
-export function pickKey(id: OptionId): string {
-  return `blockr.board_option.${id}`;
+// The key under which the browser's local storage keeps the user's pick of the
+// board option that the package lists under the id, which R's line in the
+// page's head reads too.
+export function pickKey(pkg: string, id: OptionId): string {
+  return `blockr/board_option/${pkg}/${id}`;
 }
 
 // The picks, which the local storage given keeps. Where none is given, as
 // where the browser gives none, core keeps each pick for the page alone.
 export function createUserPicks(storage: LocalStorage | undefined): UserPicks {
-  // The picks that the user made on the page, which hold for the page where
-  // the browser did not keep them.
-  const made = new Map<OptionId, Json>();
+  // The picks that the user made on the page, by key, which hold for the page
+  // where the browser did not keep them.
+  const made = new Map<string, Json>();
 
-  function stored(id: OptionId): Json | undefined {
+  function stored(key: string): Json | undefined {
     let text: string | null;
     try {
-      text = storage?.getItem(pickKey(id)) ?? null;
+      text = storage?.getItem(key) ?? null;
     } catch {
       return undefined;
     }
@@ -67,24 +79,27 @@ export function createUserPicks(storage: LocalStorage | undefined): UserPicks {
   }
 
   return {
-    get(id) {
-      return made.has(id) ? made.get(id) : stored(id);
+    get(pkg, id) {
+      const key = pickKey(pkg, id);
+      return made.has(key) ? made.get(key) : stored(key);
     },
-    set(id, value) {
-      made.set(id, value);
+    set(pkg, id, value) {
+      const key = pickKey(pkg, id);
+      made.set(key, value);
       try {
         if (storage === undefined) throw new Error("The browser gives no local storage.");
-        storage.setItem(pickKey(id), JSON.stringify(value));
+        storage.setItem(key, JSON.stringify(value));
       } catch (error) {
         log.warn(
           `The browser did not keep the pick of the board option "${id}", which holds for this page alone: ${errorMessage(error)}`,
         );
       }
     },
-    remove(id) {
-      made.delete(id);
+    remove(pkg, id) {
+      const key = pickKey(pkg, id);
+      made.delete(key);
       try {
-        storage?.removeItem(pickKey(id));
+        storage?.removeItem(key);
       } catch {
         // Where the browser cannot remove the pick, the mounts refuse it
         // again as the next board opens.

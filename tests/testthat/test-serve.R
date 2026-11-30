@@ -978,7 +978,11 @@ test_that("a line in the page's head sets the mode before the page paints", {
 
   # The user's pick, which the client keeps in the browser's local storage,
   # wins over the blockr option, which wins over the system's preference
-  pick <- regexpr("blockr.board_option.dark_mode", line, fixed = TRUE)
+  pick <- regexpr(
+    "blockr/board_option/blockr.core/dark_mode",
+    line,
+    fixed = TRUE
+  )
   given <- regexpr("mode = \"dark\";", line, fixed = TRUE)
   system <- regexpr("prefers-color-scheme: dark", line, fixed = TRUE)
 

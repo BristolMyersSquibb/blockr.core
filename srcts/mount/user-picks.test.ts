@@ -23,25 +23,38 @@ function warnings(fn: () => void): readonly string[] {
 }
 
 describe("the user's picks", () => {
-  test("keep each pick as JSON under the board option's id, under blockr's prefix, and forget it again", () => {
+  test("keep each pick as JSON under the package and the id of the board option, under blockr's prefix, and forget it again", () => {
     const storage = memoryStorage();
     const picks = createUserPicks(storage);
-    expect(picks.get("dark_mode")).toBeUndefined();
+    expect(picks.get("blockr.core", "dark_mode")).toBeUndefined();
 
-    picks.set("dark_mode", "dark");
-    expect(storage.getItem("blockr.board_option.dark_mode")).toBe('"dark"');
-    expect(pickKey("dark_mode")).toBe("blockr.board_option.dark_mode");
+    picks.set("blockr.core", "dark_mode", "dark");
+    expect(storage.getItem("blockr/board_option/blockr.core/dark_mode")).toBe('"dark"');
+    expect(pickKey("blockr.core", "dark_mode")).toBe("blockr/board_option/blockr.core/dark_mode");
     // A later page reads it from the browser.
-    expect(createUserPicks(storage).get("dark_mode")).toBe("dark");
+    expect(createUserPicks(storage).get("blockr.core", "dark_mode")).toBe("dark");
 
-    picks.remove("dark_mode");
-    expect(storage.getItem(pickKey("dark_mode"))).toBeNull();
-    expect(picks.get("dark_mode")).toBeUndefined();
+    picks.remove("blockr.core", "dark_mode");
+    expect(storage.getItem(pickKey("blockr.core", "dark_mode"))).toBeNull();
+    expect(picks.get("blockr.core", "dark_mode")).toBeUndefined();
+  });
+
+  test("keep apart the picks of two board options of one id that two packages list, as two apps on one origin may have", () => {
+    const storage = memoryStorage();
+    const picks = createUserPicks(storage);
+    picks.set("blockr.dock", "compact", true);
+    picks.set("blockr.other", "compact", false);
+
+    expect(createUserPicks(storage).get("blockr.dock", "compact")).toBe(true);
+    expect(createUserPicks(storage).get("blockr.other", "compact")).toBe(false);
+
+    picks.remove("blockr.other", "compact");
+    expect(createUserPicks(storage).get("blockr.dock", "compact")).toBe(true);
   });
 
   test("read a pick that is no JSON as none", () => {
-    const picks = createUserPicks(memoryStorage({ [pickKey("dark_mode")]: "dark" }));
-    expect(picks.get("dark_mode")).toBeUndefined();
+    const picks = createUserPicks(memoryStorage({ [pickKey("blockr.core", "dark_mode")]: "dark" }));
+    expect(picks.get("blockr.core", "dark_mode")).toBeUndefined();
   });
 
   test("keep a pick for the page alone where the browser refuses it, or gives no local storage, and warn of it", () => {
@@ -55,22 +68,22 @@ describe("the user's picks", () => {
     const full = createUserPicks(refusing);
     expect(
       warnings(() => {
-        full.set("dark_mode", "dark");
+        full.set("blockr.core", "dark_mode", "dark");
       }),
     ).toEqual([
       'The browser did not keep the pick of the board option "dark_mode", which holds for this page alone: The quota has been exceeded.',
     ]);
-    expect(full.get("dark_mode")).toBe("dark");
+    expect(full.get("blockr.core", "dark_mode")).toBe("dark");
 
     const none = createUserPicks(undefined);
     expect(
       warnings(() => {
-        none.set("dark_mode", "light");
+        none.set("blockr.core", "dark_mode", "light");
       }),
     ).toEqual([
       'The browser did not keep the pick of the board option "dark_mode", which holds for this page alone: The browser gives no local storage.',
     ]);
-    expect(none.get("dark_mode")).toBe("light");
+    expect(none.get("blockr.core", "dark_mode")).toBe("light");
   });
 
   test("read none where the browser refuses to read its local storage", () => {
@@ -84,9 +97,9 @@ describe("the user's picks", () => {
       },
     };
     const picks = createUserPicks(blocked);
-    expect(picks.get("dark_mode")).toBeUndefined();
+    expect(picks.get("blockr.core", "dark_mode")).toBeUndefined();
     expect(() => {
-      picks.remove("dark_mode");
+      picks.remove("blockr.core", "dark_mode");
     }).not.toThrow();
   });
 });

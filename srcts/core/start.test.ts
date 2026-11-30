@@ -1698,12 +1698,12 @@ describe("board options", () => {
     // Core stores nothing for the default.
     expect(heard).toEqual([1]);
     expect(s.core.store.board().options.zoom).toBe(1);
-    expect(storage.getItem(pickKey("zoom"))).toBeNull();
+    expect(storage.getItem(pickKey("blockr.test", "zoom"))).toBeNull();
 
     // A command sets the user's pick, and no saved board holds it.
     await s.core.commands.run(interned("blockr.core", "set_option"), { id: "zoom", value: 2 });
     expect(heard).toEqual([1, 2]);
-    expect(storage.getItem(pickKey("zoom"))).toBe("2");
+    expect(storage.getItem(pickKey("blockr.test", "zoom"))).toBe("2");
     expect(Object.keys(s.core.store.jsonBoard().board.options)).not.toContain("zoom");
 
     // A board that opens later takes the user's pick, and opens without the
@@ -1721,7 +1721,7 @@ describe("board options", () => {
   });
 
   test("switch the page to the mode that the user picked for dark_mode as the board opens", async () => {
-    const s = setup({ [BASIC]: frontEnd().exports }, { localStorage: memoryStorage({ [pickKey("dark_mode")]: '"dark"' }) });
+    const s = setup({ [BASIC]: frontEnd().exports }, { localStorage: memoryStorage({ [pickKey("blockr.core", "dark_mode")]: '"dark"' }) });
     s.r.session(hello);
     await tick();
     s.r.options();

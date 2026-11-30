@@ -3708,15 +3708,15 @@ function rendererIdOf(renderer) {
 }
 
 // srcts/mount/user-picks.ts
-function pickKey(id2) {
-  return `blockr.board_option.${id2}`;
+function pickKey(pkg, id2) {
+  return `blockr/board_option/${pkg}/${id2}`;
 }
 function createUserPicks(storage) {
   const made2 = /* @__PURE__ */ new Map();
-  function stored(id2) {
+  function stored(key2) {
     let text;
     try {
-      text = storage?.getItem(pickKey(id2)) ?? null;
+      text = storage?.getItem(key2) ?? null;
     } catch {
       return void 0;
     }
@@ -3728,24 +3728,27 @@ function createUserPicks(storage) {
     }
   }
   return {
-    get(id2) {
-      return made2.has(id2) ? made2.get(id2) : stored(id2);
+    get(pkg, id2) {
+      const key2 = pickKey(pkg, id2);
+      return made2.has(key2) ? made2.get(key2) : stored(key2);
     },
-    set(id2, value2) {
-      made2.set(id2, value2);
+    set(pkg, id2, value2) {
+      const key2 = pickKey(pkg, id2);
+      made2.set(key2, value2);
       try {
         if (storage === void 0) throw new Error("The browser gives no local storage.");
-        storage.setItem(pickKey(id2), JSON.stringify(value2));
+        storage.setItem(key2, JSON.stringify(value2));
       } catch (error) {
         log.warn(
           `The browser did not keep the pick of the board option "${id2}", which holds for this page alone: ${errorMessage(error)}`
         );
       }
     },
-    remove(id2) {
-      made2.delete(id2);
+    remove(pkg, id2) {
+      const key2 = pickKey(pkg, id2);
+      made2.delete(key2);
       try {
-        storage?.removeItem(pickKey(id2));
+        storage?.removeItem(key2);
       } catch {
       }
     }
@@ -3795,14 +3798,16 @@ function createMounts(options) {
     for (const id2 of change.delta.blocks?.rm ?? []) shelves.drop(id2);
   });
   const userPicks = options.userPicks ?? createUserPicks(memoryStorage());
-  const staysWithUser = (id2) => own(store.options.registered(), id2)?.scope === "user";
+  const pickPackage = (id2) => own(store.options.registered(), id2)?.scope === "user" ? optionPackage(id2) : void 0;
   store.subscribe((change) => {
     if ("opened" in change || change.origin === CORE) return;
     for (const [id2, value2] of Object.entries(change.delta.options?.set ?? {})) {
-      if (staysWithUser(id2)) userPicks.set(id2, value2);
+      const pkg = pickPackage(id2);
+      if (pkg !== void 0) userPicks.set(pkg, id2, value2);
     }
     for (const id2 of change.delta.options?.unset ?? []) {
-      if (staysWithUser(id2)) userPicks.remove(id2);
+      const pkg = pickPackage(id2);
+      if (pkg !== void 0) userPicks.remove(pkg, id2);
     }
   });
   const resolving = /* @__PURE__ */ new Map();
@@ -3836,7 +3841,7 @@ function createMounts(options) {
         if (def === void 0) {
           return failure(id2, `The board option "${id2}", which ${by} requires, is defined by no package loaded.`);
         }
-        const picked = def.scope === "user" ? boardPick(id2) : void 0;
+        const picked = boardPick(id2);
         let value2;
         try {
           value2 = await (picked === void 0 ? resolveDefault(id2, def) : Promise.resolve(picked));
@@ -3858,13 +3863,15 @@ function createMounts(options) {
     return failures.flat();
   }
   function boardPick(id2) {
-    const picked = userPicks.get(id2);
+    const pkg = pickPackage(id2);
+    if (pkg === void 0) return void 0;
+    const picked = userPicks.get(pkg, id2);
     if (picked === void 0) return void 0;
     try {
       store.dryRun({ options: { set: { [id2]: picked } } });
       return picked;
     } catch (error) {
-      userPicks.remove(id2);
+      userPicks.remove(pkg, id2);
       log.warn(
         `Core forgot the user's pick of the board option "${id2}", which the board refuses, and takes its default instead: ${errorMessage(error)}`
       );

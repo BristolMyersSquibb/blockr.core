@@ -1062,8 +1062,9 @@ font_face <- function(font, url) {
 # (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.2).
 # It runs as the browser reads the head, and takes the first of three:
 # 1. The user's pick of the board option `dark_mode`, which the client keeps
-#    in the browser's local storage, as JSON, under the key
-#    `blockr.board_option.dark_mode` (srcts/mount/user-picks.ts).
+#    in the browser's local storage, as JSON, under the key that names core
+#    and the board option, `blockr/board_option/blockr.core/dark_mode`
+#    (srcts/mount/user-picks.ts).
 #    A pick that is no mode reads as none, as the client forgets it.
 # 2. The mode that the blockr option `dark_mode` sets, which R writes into
 #    the line (see `blockr_mode()`).
@@ -1078,8 +1079,8 @@ mode_script <- function(mode = blockr_mode()) {
         "(function () {\n",
         "  var mode = null;\n",
         "  try {\n",
-        "    var pick = JSON.parse(",
-        "localStorage.getItem(\"blockr.board_option.dark_mode\"));\n",
+        "    var pick = JSON.parse(localStorage.getItem(",
+        "\"blockr/board_option/blockr.core/dark_mode\"));\n",
         "    if (pick === \"light\" || pick === \"dark\") mode = pick;\n",
         "  } catch (e) {}\n",
         if (!is.null(mode)) {
@@ -1097,9 +1098,9 @@ mode_script <- function(mode = blockr_mode()) {
 # The mode that the blockr option `dark_mode` sets, `"light"` or `"dark"`,
 # which R reads as the default of the board option `dark_mode` reads it in the
 # client:
-# - `TRUE` sets dark and `FALSE` sets light, and so does a string that
-#   `as.logical()` reads as one, as an environment variable gives it.
-# - `"light"` and `"dark"` set themselves.
+# - The value `TRUE` sets dark and `FALSE` sets light, and so does a string
+#   that `as.logical()` reads as one, as an environment variable gives it.
+# - The strings `"light"` and `"dark"` set themselves.
 # It is `NULL` where the blockr option sets nothing, or where R cannot read it,
 # as where its R option and its environment variable disagree.
 # It is `NULL` for any other value too. The board option's default then fails

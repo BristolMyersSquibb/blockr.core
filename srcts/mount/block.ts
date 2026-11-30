@@ -156,7 +156,9 @@ export interface MountsOptions {
   // notifier (../core/core.ts). It tells nothing unless given.
   readonly refused?: Refused;
   // The package that lists a board option, from R's reply to `hello`, which
-  // the notifications of the board option's module name.
+  // the notifications of the board option's module name, and under which the
+  // browser keeps the user's pick of one that keeps its value with the user
+  // (./user-picks.ts).
   readonly optionPackage?: (option: OptionId) => string | undefined;
   // The user's picks of the board options that keep their value with the
   // user, which outlive the board (./user-picks.ts). Unless given, the mounts
@@ -209,14 +211,21 @@ export function createMounts(options: MountsOptions): Mounts {
   // for a default that it puts on the board, so that a default that reads the
   // system's preference follows that preference until the user picks.
   const userPicks = options.userPicks ?? createUserPicks(memoryStorage());
-  const staysWithUser = (id: OptionId): boolean => own(store.options.registered(), id)?.scope === "user";
+  // The package that lists a board option that keeps its value with the user,
+  // under which the browser keeps the user's pick of it, and undefined for any
+  // other board option. Mounts built without R's reply to `hello`, as in a
+  // test, know no package, and keep no pick.
+  const pickPackage = (id: OptionId): string | undefined =>
+    own(store.options.registered(), id)?.scope === "user" ? optionPackage(id) : undefined;
   store.subscribe((change) => {
     if ("opened" in change || change.origin === CORE) return;
     for (const [id, value] of Object.entries(change.delta.options?.set ?? {})) {
-      if (staysWithUser(id)) userPicks.set(id, value);
+      const pkg = pickPackage(id);
+      if (pkg !== undefined) userPicks.set(pkg, id, value);
     }
     for (const id of change.delta.options?.unset ?? []) {
-      if (staysWithUser(id)) userPicks.remove(id);
+      const pkg = pickPackage(id);
+      if (pkg !== undefined) userPicks.remove(pkg, id);
     }
   });
 
@@ -268,7 +277,7 @@ export function createMounts(options: MountsOptions): Mounts {
         }
         // A pick waits a turn, as a default does, since the store may be
         // announcing the board's opening, which no subscriber may change.
-        const picked = def.scope === "user" ? boardPick(id) : undefined;
+        const picked = boardPick(id);
         let value: Json;
         try {
           value = await (picked === undefined ? resolveDefault(id, def) : Promise.resolve(picked));
@@ -294,17 +303,20 @@ export function createMounts(options: MountsOptions): Mounts {
   }
 
   // The user's pick of a board option that keeps its value with the user,
-  // where the browser holds one that the board takes, as the store checks it.
+  // where the browser holds one that the board takes, as the store checks it,
+  // and undefined otherwise, as for any other board option.
   // Core forgets a pick that the board refuses, as one that an older version
   // of the board option's package stored, and logs it.
   function boardPick(id: OptionId): Json | undefined {
-    const picked = userPicks.get(id);
+    const pkg = pickPackage(id);
+    if (pkg === undefined) return undefined;
+    const picked = userPicks.get(pkg, id);
     if (picked === undefined) return undefined;
     try {
       store.dryRun({ options: { set: { [id]: picked } } });
       return picked;
     } catch (error) {
-      userPicks.remove(id);
+      userPicks.remove(pkg, id);
       log.warn(
         `Core forgot the user's pick of the board option "${id}", which the board refuses, and takes its default instead: ${errorMessage(error)}`,
       );
