@@ -168,6 +168,10 @@ export interface OutputHost {
   // for any other id, a misspelled one included, naming the block's class, the
   // renderer and the id.
   option(id: OptionId): Json;
+  // The id of what a package defines, as CoreApi's id() gives it
+  // (./core-api.ts), for the renderer's calls that take one, as
+  // option(host.id("blockr.core", "n_rows")).
+  id<P extends string | null>(pkg: P, id: string): Id<P>;
   // Whether core is asking R for a newer output.
   loading(): boolean;
   // Why the latest ask failed, while output() keeps what it held: R's

@@ -1,11 +1,22 @@
-#' @param id Board option ID, which says which board option it is, such as
-#'   `"n_rows"`
-#' @param value The board option's value, which a board holds under its ID.
+#' @param id The board option's ID within the package that lists it, which
+#'   says which board option of the package it is, such as `"n_rows"`
+#' @param value The board option's value, which a board holds under the board
+#'   option's package and ID.
 #'   A board option made without one has none.
 
 #' @rdname new_board_options
 #' @export
 new_board_option <- function(id, value) {
+
+  package <- pkg_name(parent.frame())
+
+  if (is.null(package)) {
+    blockr_abort(
+      "A board option is made by the constructor of the package that lists ",
+      "it, while this constructor lives outside a package.",
+      class = "board_option_package_missing"
+    )
+  }
 
   if (!is_nonempty_string(id)) {
     blockr_abort(
@@ -16,8 +27,8 @@ new_board_option <- function(id, value) {
 
   structure(
     if (missing(value)) list() else list(value = value),
-    id = id,
-    class = c(paste0(id, "_option"), "board_option")
+    id = pkg_id(package, id),
+    class = "board_option"
   )
 }
 
@@ -45,9 +56,12 @@ validate_board_option <- function(x) {
 
   check_board_option(x)
 
-  if (!is_nonempty_string(board_option_id(x))) {
+  id <- board_option_id(x)
+
+  if (!is_pkg_id(id) || is.null(id[["package"]])) {
     blockr_abort(
-      "Expecting a board option ID to be a non-empty string.",
+      "Expecting a board option ID to name the package that lists the board ",
+      "option and the board option's ID within it, each a non-empty string.",
       class = "board_option_component_id_invalid"
     )
   }
@@ -116,60 +130,10 @@ is_option_ctor_list <- function(x) {
 }
 
 # The IDs of the board options that the constructors `ctors` make, called
-# without a value, each once, which R names in its reply to `hello`.
+# without a value, each once, which R names in its reply to `hello`, each a
+# list of the package that lists the board option and its ID within it.
 option_ctor_ids <- function(ctors) {
-  unique(chr_ply(call_option_ctors(ctors), board_option_id))
-}
-
-#' Board option versions
-#'
-#' The version of a board option is the version of the shape of its value, a
-#' whole number from 1.
-#' The package that defines a board option gives it through its method of
-#' `board_option_version()` for the board option's class, which is its ID
-#' followed by `_option`, as `n_rows_option`.
-#' A board option without such a method is at version 1.
-#' The package raises the version as it changes that shape, so that the client
-#' migrates the values that a JSON board holds of an older version.
-#' R sends the version of each board option that core and the packages that
-#' the app uses list in their `._BLOCKR_MODULES_` in its reply to `hello` (see
-#' [read_blocks_yml()]), and writes each value of a board with its version (see
-#' [blockr_ser()]).
-#'
-#' @param x Board option
-#' @param ... Generic consistency
-#'
-#' @examples
-#' board_option_version(new_n_rows_option(25L))
-#'
-#' @return A whole number.
-#'
-#' @export
-board_option_version <- function(x, ...) {
-  UseMethod("board_option_version")
-}
-
-#' @rdname board_option_version
-#' @export
-board_option_version.board_option <- function(x, ...) {
-  1L
-}
-
-# The version of the board option with the ID `id`, as the method of
-# `board_option_version()` for its class gives it.
-option_version <- function(id) {
-
-  version <- board_option_version(new_board_option(id))
-
-  if (!is_count(version, allow_zero = FALSE)) {
-    blockr_abort(
-      "The method of `board_option_version()` for board option {id} returns ",
-      "no whole number of 1 or more.",
-      class = "board_option_version_invalid"
-    )
-  }
-
-  version
+  unique(lapply(call_option_ctors(ctors), board_option_id))
 }
 
 #' @export
@@ -181,7 +145,7 @@ format.board_option <- function(x, ...) {
     val <- "<unset>"
   }
 
-  paste0(board_option_id(x), ": ", val)
+  paste0(pkg_id_label(board_option_id(x)), ": ", val)
 }
 
 #' @export

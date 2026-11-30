@@ -94,7 +94,7 @@ function output(scheduler: Scheduler, block: BlockId): Omit<OutputRequest, "id">
     kind: "output",
     block,
     revision: blockStatus(scheduler, block).revision,
-    options: { n_rows: 50 },
+    options: { "blockr.core": { n_rows: 50 } },
     info,
     params: {},
   };
@@ -188,7 +188,7 @@ describe("revisions", () => {
     });
     store.apply({ blocks: { mod: { c: { locked: true } } } });
     store.apply({ stacks: { mod: { s1: { name: "Inputs" } } } });
-    store.apply({ options: { set: { n_rows: 20 } } });
+    store.apply({ options: { set: { "blockr.core": { n_rows: 20 } } } });
     store.apply({ name: "Renamed" });
     store.apply({ patches: [{ op: "replace", path: "/plugins/test.pkg/zoom_plugin/zoom", value: 2 }] });
 
@@ -867,7 +867,7 @@ describe("the end", () => {
     expect(heard).toEqual([]);
     expect(blockStatus(scheduler, "a").status).toBe("unevaluated");
     await expect(
-      scheduler.request({ kind: "request", type: "option", option: "data_dir", name: "list_dir", args: {} }),
+      scheduler.request({ kind: "request", type: "option", option: interned("blockr.io", "data_dir"), name: "list_dir", args: {} }),
     ).rejects.toThrow("Another board opened.");
   });
 
@@ -1074,7 +1074,7 @@ describe("evaluation in the background", () => {
     await tick(1000);
     const a = pendingRequest(r, "a");
 
-    const listing = scheduler.request({ kind: "request", type: "option", option: "data_dir", name: "list_dir", args: {} });
+    const listing = scheduler.request({ kind: "request", type: "option", option: interned("blockr.io", "data_dir"), name: "list_dir", args: {} });
     await tick(4999);
     expect(r.cancels()).toEqual([]);
     await tick(1);
@@ -1094,7 +1094,7 @@ describe("evaluation in the background", () => {
     const { r, scheduler } = await setup({ backgroundEvaluationDelay: 1 });
     scheduler.start();
     await tick(1000);
-    void scheduler.request({ kind: "request", type: "option", option: "data_dir", name: "list_dir", args: {} });
+    void scheduler.request({ kind: "request", type: "option", option: interned("blockr.io", "data_dir"), name: "list_dir", args: {} });
     await tick(60_000);
     expect(r.cancels()).toEqual([]);
   });
@@ -1230,7 +1230,7 @@ describe("requests", () => {
         args: {},
         reads: [],
       }),
-      scheduler.request({ kind: "request", type: "option", option: "data_dir", name: "list_dir", args: {} }),
+      scheduler.request({ kind: "request", type: "option", option: interned("blockr.io", "data_dir"), name: "list_dir", args: {} }),
       scheduler.request({ kind: "request", type: "plugin", plugin: interned("blockr.code", "code_plugin"), name: "script", args: {}, reads: [] }),
     ];
     // The ids of the outputs and requests sent, in order.

@@ -85,7 +85,9 @@ export function useValue<S extends State>(
 export function useValue<V extends Json>(host: OptionHost<V>): Bound;
 export function useValue(host: BlockHost | OptionHost, key?: string | Read, change?: Change): Bound {
   const read = typeof key === "function" ? key : null;
-  const name = typeof key === "function" ? null : (key ?? ("option" in host ? host.option : ""));
+  // A board option's host holds one value, which the binding names by the
+  // board option's id, so its name stays empty.
+  const name = typeof key === "function" ? null : (key ?? "");
   const given = read === null || change === undefined ? null : { read, change };
   const [value, setValue] = useState<Json | undefined>(() => held(host, name, { current: given }));
   const [error, setError] = useState<string | null>(null);
@@ -223,9 +225,10 @@ function start(
     },
     notifier: () => undefined,
   };
-  if (name !== null) return bind(host as BlockHost, name, show, options);
+  if ("option" in host) return bind(host, host.option, show, options);
+  if (name !== null) return bind(host, name, show, options);
   return bind(
-    host as BlockHost,
+    host,
     (state) => functions.current?.read(state),
     (value, state) => functions.current?.change(value, state) ?? {},
     show,

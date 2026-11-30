@@ -526,7 +526,8 @@ report_export <- function(reads, format) {
 }
 
 # The requests that packages give, for the duration of `frame`:
-# blockr.io gives the requests of its board option data_dir,
+# blockr.io gives the requests of its board option data_dir, in the board
+# option's entry of its listing,
 # blockr.code's plugin class gives the request script, for the script of the
 # blocks it reads, and blockr.md's gives the request export, which reports
 # progress. The packages list their board option and plugin classes, since the
@@ -542,7 +543,18 @@ local_request_types <- function(frame = parent.frame()) {
 
   local_listing( # nolint: object_usage_linter.
     "blockr.io",
-    list(options = list(data_dir = list(module = "js/data-dir.js"))),
+    list(
+      options = list(
+        data_dir = list(
+          module = "js/data-dir.js",
+          requests = list(
+            list_dir = function(path = "") {
+              list(path = "/home/analyst", dirs = c("data", "projects"))
+            }
+          )
+        )
+      )
+    ),
     frame = frame
   )
 
@@ -564,19 +576,6 @@ local_request_types <- function(frame = parent.frame()) {
     blockr.code = "0.1.0",
     blockr.io = "0.1.0",
     blockr.md = "0.1.0",
-    frame = frame
-  )
-
-  testthat::local_mocked_s3_method(
-    "board_option_requests",
-    "data_dir_option",
-    function(x, ...) {
-      list(
-        list_dir = function(path = "") {
-          list(path = "/home/analyst", dirs = c("data", "projects"))
-        }
-      )
-    },
     frame = frame
   )
 

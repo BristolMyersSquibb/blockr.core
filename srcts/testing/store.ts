@@ -5,13 +5,14 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Fixture, HelloReply, PluginEntry } from "../protocol/index.ts";
+import type { Fixture, HelloReply, OptionEntry, PluginEntry } from "../protocol/index.ts";
 import { createStore } from "../store/index.ts";
 import type { Option, Store } from "../store/index.ts";
 import type { JsonPlugin, OptionId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { OptionModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
+import { interned, nestedValue } from "../util/index.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -39,7 +40,7 @@ export const noCore = (): CoreApi => ({}) as CoreApi;
 // the theme of the system it runs on.
 export const coreOptions: readonly Option[] = [
   {
-    id: "n_rows",
+    id: interned("blockr.core", "n_rows"),
     label: "Preview rows",
     category: "Table options",
     schema: { type: "integer", minimum: 1 },
@@ -47,7 +48,7 @@ export const coreOptions: readonly Option[] = [
     ui: noUi,
   },
   {
-    id: "dark_mode",
+    id: interned("blockr.core", "dark_mode"),
     label: "Light/dark mode",
     category: "Theme options",
     schema: { enum: ["light", "dark"] },
@@ -99,31 +100,27 @@ export function pluginUrl(cls: ClassName): string {
   return `${cls.package}/${cls.id}.js`;
 }
 
-// Where R serves the module of the board option with the id given, which the
-// package given lists, as the reply of withOptions() names it, as
-// "blockr.test/zoom.js".
-export function optionUrl(id: OptionId, pkg = "blockr.test"): string {
-  return `${pkg}/${id}.js`;
+// Where R serves the module of the board option with the id given, as the
+// reply of withOptions() names it, as "blockr.test/zoom.js".
+export function optionUrl(id: OptionId): string {
+  return `${id.package}/${id.id}.js`;
 }
 
 // R's reply to `hello`, that of the fixture hello unless given, that names the
-// board options given too, each with its module, which the package given lists,
-// and the version given of its shape, 1 for one that the versions leave out.
+// board options given too, each with its module and the version given of its
+// shape, by package and then by id, 1 for one that the versions leave out.
 export function withOptions(
   ids: readonly OptionId[],
   replied: HelloReply = hello,
-  versions: Readonly<Record<OptionId, number>> = {},
-  pkg = "blockr.test",
+  versions: Readonly<Record<string, Readonly<Record<string, number>>>> = {},
 ): HelloReply {
-  return {
-    ...replied,
-    options: {
-      ...replied.options,
-      ...Object.fromEntries(
-        ids.map((id) => [id, { package: pkg, module: optionUrl(id, pkg), version: versions[id] ?? 1 }]),
-      ),
-    },
-  };
+  const options: Record<string, Record<string, OptionEntry>> = Object.fromEntries(
+    Object.entries(replied.options).map(([pkg, byId]) => [pkg, { ...byId }]),
+  );
+  for (const id of ids) {
+    (options[id.package] ??= {})[id.id] = { module: optionUrl(id), version: nestedValue(versions, id) ?? 1 };
+  }
+  return { ...replied, options };
 }
 
 // R's reply to `hello`, that of the fixture hello unless given, whose app runs

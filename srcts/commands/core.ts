@@ -459,13 +459,13 @@ export function coreCommands(store: Store): Command<Json, unknown>[] {
       args: object({ name: { ...schemas.name, description: "The board's name, which it keeps where this is left out." } }),
       run: (_board, change) => change,
     }),
-    command<{ readonly id: string; readonly value: Json }>({
+    command<{ readonly id: { readonly package: string; readonly id: string }; readonly value: Json }>({
       id: "set_option",
       label: "Set board option",
       description: "Sets the value of a board option, which the board option's schema types.",
       args: object({ id: schemas.optionId, value: schemas.value }, ["id", "value"]),
-      preflight: (_board, { id }) => own(store.options.registered(), id) !== undefined,
-      run: (_board, { id, value }) => ({ options: { set: { [id]: value } } }),
+      preflight: (_board, { id }) => store.options.registered().has(interned(id.package, id.id)),
+      run: (_board, { id, value }) => ({ options: { set: { [id.package]: { [id.id]: value } } } }),
     }),
   ];
 

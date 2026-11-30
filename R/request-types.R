@@ -24,9 +24,9 @@
 #'   module and its name.
 #' * The type `option`, a board option's request,
 #'   which the board option's UI sends.
-#'   R finds it among the requests of the board option that `option` names,
-#'   which [serve()] gets from the method of `board_option_requests()` for the
-#'   board option's class, `{id}_option`, as it builds the app.
+#'   R finds it among the requests of the board option that `option` names by
+#'   its package and its ID, which [serve()] reads from the board option's
+#'   entry in that package's listing as it builds the app.
 #' * The type `plugin`, a plugin's request,
 #'   which a plugin sends through `CoreApi.request()` in the client.
 #'   R finds it among the requests of the app's plugin whose class `plugin`
@@ -46,11 +46,12 @@
 #' A function may answer with a file that [new_reply_body()] makes,
 #' and reports how far it has come with [report_progress()].
 #'
-#' The package that ships a board option gives the board option's requests with
-#' a method of `board_option_requests()` for the board option's class.
+#' The package that ships a board option gives the board option's requests in
+#' the board option's entry of its `._BLOCKR_MODULES_`, in `requests`, beside
+#' its module (see [read_blocks_yml()]).
 #' The package of a plugin class gives the class's requests with a method of
 #' `plugin_requests()` for the class.
-#' Each method returns the requests as a list of functions by name.
+#' Each gives the requests as a list of functions by name.
 #' R calls a board option's request, or a plugin's, with the arguments that the
 #' client passes, by name, and with the request's body in its argument `file`,
 #' where the function takes one.
@@ -64,18 +65,22 @@
 #' so the client keeps none of their answers.
 #' R runs a plugin's request on a locked board as on any other.
 #'
-#' @param x A board option, for `board_option_requests()`, and for
-#'   `plugin_requests()`, a plugin, which the constructor of the plugin's class
-#'   makes
+#' @param x A plugin, which the constructor of the plugin's class makes
 #' @param ... Generic consistency
 #'
 #' @examples
-#' # A package that ships the board option data_dir gives its requests.
-#' board_option_requests.data_dir_option <- function(x, ...) {
-#'   list(list_dir = function(path = ".") list.files(path))
-#' }
+#' # A package that ships the board option data_dir lists its requests beside
+#' # its module, in the board option's entry of its `._BLOCKR_MODULES_`.
+#' listing <- list(
+#'   options = list(
+#'     data_dir = list(
+#'       module = "js/data-dir.js",
+#'       requests = list(list_dir = function(path = ".") list.files(path))
+#'     )
+#'   )
+#' )
 #'
-#' names(board_option_requests(new_board_option("data_dir")))
+#' names(listing$options$data_dir$requests)
 #'
 #' # blockr.code, whose plugin class is code_plugin, gives the request
 #' # script, for the code of the blocks that the request reads.
@@ -91,9 +96,8 @@
 #' plugin <- structure(list(), class = c("code_plugin", "plugin"))
 #' names(plugin_requests(plugin))
 #'
-#' @return The generics `board_option_requests()` and `plugin_requests()`
-#' return the requests of a board option and of a plugin class, each a list of
-#' functions by name.
+#' @return The generic `plugin_requests()` returns the requests of a plugin
+#' class, a list of functions by name.
 #'
 #' @name request-types
 NULL
@@ -143,9 +147,10 @@ request_call.renderer_request <- function(x, reads, ...) {
   output_read_call(x, reads, x[["renderer"]])
 }
 
-# A board option's request, which R finds among the requests of the option in
-# the app's board options, `options`, which `serve()` got from the method of
-# `board_option_requests()` for the option's class as it built the app.
+# A board option's request, which R finds by the package and the ID of the
+# board option among the requests of the app's board options, `options`, which
+# `serve()` read from the board option's entry in its package's listing as it
+# built the app.
 # So R dispatches on no class and loads no package to answer it, in whatever
 # process runs the app.
 #' @export
@@ -154,11 +159,11 @@ request_call.option_request <- function(x, reads, options = list(), ...) {
   option <- x[["option"]]
   name <- x[["name"]]
 
-  fun <- options[[option]][["requests"]][[name]]
+  fun <- options[[option[["package"]]]][[option[["id"]]]][["requests"]][[name]]
 
   if (!is.function(fun)) {
     blockr_abort(
-      "Board option {option} has no request {name}.",
+      "Board option {pkg_id_label(option)} has no request {name}.",
       class = "option_request_unknown"
     )
   }
@@ -224,18 +229,6 @@ request_call.plugin_request <- function(x, reads, plugins = list(), ...) {
 
 #' @rdname request-types
 #' @export
-board_option_requests <- function(x, ...) {
-  UseMethod("board_option_requests")
-}
-
-#' @rdname request-types
-#' @export
-board_option_requests.board_option <- function(x, ...) {
-  list()
-}
-
-#' @rdname request-types
-#' @export
 plugin_requests <- function(x, ...) {
   UseMethod("plugin_requests")
 }
@@ -290,4 +283,11 @@ output_read_call <- function(x, reads, renderer) {
     x[["body"]],
     drawn
   )
+}
+
+# Whether `x` is a list of functions by name, as a board option's requests and
+# those of a plugin class are given.
+is_request_list <- function(x) {
+  is.list(x) && !is.object(x) && all(lgl_ply(x, is.function)) &&
+    has_unique_names(x)
 }

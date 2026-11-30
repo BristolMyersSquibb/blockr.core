@@ -424,18 +424,18 @@ describe("running a command", () => {
     commands.register("test.pkg", {
       id: "set_rows",
       label: "Set the rows",
-      run: () => ({ blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: { n_rows: 10 } } }),
+      run: () => ({ blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: { "blockr.core": { n_rows: 10 } } } }),
     });
 
     await expect(commands.run(interned("blockr.core", "change_board"), { name: "Sepals" })).resolves.toBe(true);
     await expect(commands.run(interned("blockr.core", "change_board"), { name: "Sepals" })).resolves.toBe(false);
     await expect(commands.run(interned("test.pkg", "later"))).resolves.toBe(true);
     await expect(commands.run(interned("test.pkg", "rename_b"), { name: "Renamed" })).resolves.toBe(false);
-    await expect(commands.run(interned("blockr.core", "set_option"), { id: "n_rows", value: 30 })).resolves.toBe(false);
+    await expect(commands.run(interned("blockr.core", "set_option"), { id: interned("blockr.core", "n_rows"), value: 30 })).resolves.toBe(false);
     await expect(commands.run(interned("test.pkg", "set_rows"), {}, "assistant")).resolves.toBe(false);
 
     expect(store.board().name).toBe("Sepals and petals");
-    expect(store.board().options.n_rows).toBe(10);
+    expect(store.board().options["blockr.core"]?.n_rows).toBe(10);
     expect(store.canUndo("assistant")).toBe(false);
   });
 });
@@ -807,7 +807,7 @@ describe("running a batch", () => {
     store.undo();
 
     await commands.run([
-      { id: interned("blockr.core", "set_option"), args: { id: "n_rows", value: 30 } },
+      { id: interned("blockr.core", "set_option"), args: { id: interned("blockr.core", "n_rows"), value: 30 } },
       { id: interned("test.pkg", "rename_b"), args: { name: "Viewed" } },
     ]);
     expect([store.canUndo(), store.canRedo()]).toEqual([false, true]);
@@ -815,7 +815,7 @@ describe("running a batch", () => {
     store.redo();
     expect(store.board().name).toBe("Sepals");
     expect(store.board().blocks.b?.name).toBe("Viewed");
-    expect(store.board().options.n_rows).toBe(30);
+    expect(store.board().options["blockr.core"]?.n_rows).toBe(30);
   });
 
   test("applies nothing for no commands", async () => {
@@ -847,7 +847,7 @@ describe("running a batch", () => {
       commands.run(
         [
           { id: interned("test.pkg", "rename_b"), args: { name: "Looked" } },
-          { id: interned("blockr.core", "set_option"), args: { id: "n_rows", value: 30 } },
+          { id: interned("blockr.core", "set_option"), args: { id: interned("blockr.core", "n_rows"), value: 30 } },
         ],
         "assistant",
       ),

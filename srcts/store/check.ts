@@ -210,15 +210,26 @@ function checkValues(
   changed: Changed | undefined,
   failures: string[],
 ): void {
-  for (const [id, value] of Object.entries(board.options)) {
-    if (changed !== undefined && !changed.options.has(id)) continue;
-    const option = registrations.option(id);
-    if (option === undefined) {
-      failures.push(`The board holds a value of the board option "${id}", which no package registered.`);
+  for (const [pkg, byId] of Object.entries(board.options)) {
+    if (!isPackageName(pkg) || !isObject(byId)) {
+      failures.push(`The board holds board option values under "${pkg}", where it holds an object by the ids of the board options of a package.`);
       continue;
     }
-    for (const failure of option.validate(value)) {
-      failures.push(`The value of the board option "${id}" ${failure}`);
+    for (const [name, value] of Object.entries(byId)) {
+      if (name === "") {
+        failures.push(`The board holds a value of a board option of ${pkg} under an empty id.`);
+        continue;
+      }
+      const id = interned(pkg, name);
+      if (changed !== undefined && !changed.options.has(id)) continue;
+      const option = registrations.option(id);
+      if (option === undefined) {
+        failures.push(`The board holds a value of the board option "${idText(id)}", which no package registered.`);
+        continue;
+      }
+      for (const failure of option.validate(value)) {
+        failures.push(`The value of the board option "${idText(id)}" ${failure}`);
+      }
     }
   }
 }

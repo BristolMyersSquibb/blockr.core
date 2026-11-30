@@ -234,8 +234,9 @@ test_that("an app's replies name the board options that serve() read", {
 
   reply <- served_replies(app, hello_message())[[1L]]
 
-  # Its replies name them all the same, and R loads no package for them
-  expect_identical(reply$options$probe_gap$package, "optprobe")
+  # Its replies name them all the same, by package and then by ID, and R
+  # loads no package for them
+  expect_named(reply$options[["optprobe"]], "probe_gap")
   expect_false(isNamespaceLoaded("optprobe"))
 })
 
@@ -1378,7 +1379,7 @@ test_that("the page imports the modules of plugins, options and blocks", {
     chr_xtr(modules, "path"),
     c(
       chr_xtr(lst_xtr(plugins, "module"), "path"),
-      chr_xtr(lst_xtr(app_options(), "module"), "path"),
+      chr_xtr(lst_xtr(flat_by_package(app_options()), "module"), "path"),
       "js/board-action-menu.js",
       "js/dataset-block.js",
       "js/head-block.js",
@@ -1486,8 +1487,9 @@ test_that("an app holds the output families that serve() read", {
 
 test_that("serve() stops on a board option that no available package lists", {
 
-  new_nowhere_option <- function(value) new_board_option("nowhere", value)
-  new_elsewhere_option <- function(value) new_board_option("elsewhere", value)
+  # Board options of blockr.test, which lists none of them
+  new_nowhere_option <- option_ctor("nowhere")
+  new_elsewhere_option <- option_ctor("elsewhere")
 
   dir <- withr::local_tempdir()
   writeLines("export const api = 1;", file.path(dir, "needy-block.js"))
@@ -1529,11 +1531,12 @@ test_that("serve() stops on a board option that no available package lists", {
 
   msg <- paste(
     "The UI module of block class needy_block reads the board option",
-    "nowhere, which no available package lists.",
+    "nowhere of blockr.test, which no available package lists.",
     "The request files of block class needy_block reads the board option",
-    "elsewhere, which no available package lists.",
-    "Output family inner_output reads the board options nowhere and",
-    "elsewhere, which no available package lists."
+    "elsewhere of blockr.test, which no available package lists.",
+    "Output family inner_output reads the board options nowhere of",
+    "blockr.test and elsewhere of blockr.test, which no available package",
+    "lists."
   )
 
   # The script registers the class, which then joins every app that it
@@ -1597,8 +1600,9 @@ test_that("serve() stops on a board option that no available package lists", {
   expect_identical(
     conditionMessage(cnd),
     paste(
-      "Output family inner_output reads the board options nowhere and",
-      "elsewhere, which no available package lists."
+      "Output family inner_output reads the board options nowhere of",
+      "blockr.test and elsewhere of blockr.test, which no available package",
+      "lists."
     )
   )
 
@@ -1632,14 +1636,14 @@ test_that("a plugin's board option that no package lists stops the app", {
   testthat::local_mocked_s3_method(
     "plugin_options",
     "needy_plugin",
-    function(x, ...) function(value) new_board_option("nowhere", value)
+    function(x, ...) option_ctor("nowhere")
   )
 
   expect_error(
     serve(served_board()),
     paste(
       "The plugin of class needy_plugin of blockr.test reads the board option",
-      "nowhere, which no available package lists."
+      "nowhere of blockr.test, which no available package lists."
     ),
     fixed = TRUE,
     class = "board_options_unknown"

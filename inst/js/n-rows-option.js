@@ -84,9 +84,11 @@ function setTheme(theme) {
 function preferredTheme() {
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
-function checked(id, takes, sent, value = sent) {
+function checked(name, takes, sent, value = sent) {
   if (takes(value)) return value;
-  throw new TypeError(`The blockr option ${id} is ${JSON.stringify(sent)}, which the board option ${id} does not take.`);
+  throw new TypeError(
+    `The blockr option ${name} is ${JSON.stringify(sent)}, which the board option ${name} of blockr.core does not take.`
+  );
 }
 function takesRows(value) {
   return typeof value === "number" && Number.isInteger(value) && value >= optionSchemas.n_rows.minimum;

@@ -84,8 +84,9 @@ export interface OutputFixtures<T extends BlockOutput = BlockOutput> {
 
 export interface OutputFixture<T extends BlockOutput = BlockOutput> {
   description: string;
-  // The board option values and the parameters the output was asked with.
-  options: Record<string, Json>;
+  // The board option values and the parameters the output was asked with,
+  // the values by the package of each board option and then by its id.
+  options: Record<string, Record<string, Json>>;
   params: Record<string, Json>;
   output: T;
   // The output's binary body, if it has one: its type, as a reply announces

@@ -72,7 +72,7 @@ export interface Delta {
     readonly mod?: Readonly<Record<StackId, Partial<Stack>>>;
     readonly rm?: readonly StackId[];
   };
-  readonly options?: Values<OptionId>;
+  readonly options?: Values;
   readonly name?: string;
   readonly patches?: readonly Patch[];
   // False where undo never takes back what the delta changes. The command
@@ -88,13 +88,15 @@ export function isDeltas(delta: Delta | readonly Delta[]): delta is readonly Del
   return Array.isArray(delta);
 }
 
-// Values by name that a delta sets, and names whose values it removes, as a
-// collection entry's change sets and removes its properties: board option
-// values by id.
+// The board option values that a delta sets, as the board holds them, by the
+// package of each board option and then by its id within the package, as
+// { "blockr.core": { n_rows: 50 } }, and the board options whose values it
+// removes, each by its id, as a collection entry's change sets and removes its
+// properties.
 // Undo and redo leave them as they are (./commit.ts).
-export interface Values<K extends string> {
-  readonly set?: Readonly<Record<K, Json>>;
-  readonly unset?: readonly K[];
+export interface Values {
+  readonly set?: Readonly<Record<string, Readonly<Record<string, Json>>>>;
+  readonly unset?: readonly OptionId[];
 }
 
 export interface BlockMod {

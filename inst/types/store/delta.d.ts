@@ -20,15 +20,15 @@ export interface Delta {
         readonly mod?: Readonly<Record<StackId, Partial<Stack>>>;
         readonly rm?: readonly StackId[];
     };
-    readonly options?: Values<OptionId>;
+    readonly options?: Values;
     readonly name?: string;
     readonly patches?: readonly Patch[];
     readonly undo?: false;
 }
 export declare function isDeltas(delta: Delta | readonly Delta[]): delta is readonly Delta[];
-export interface Values<K extends string> {
-    readonly set?: Readonly<Record<K, Json>>;
-    readonly unset?: readonly K[];
+export interface Values {
+    readonly set?: Readonly<Record<string, Readonly<Record<string, Json>>>>;
+    readonly unset?: readonly OptionId[];
 }
 export interface BlockMod {
     readonly edit?: number;

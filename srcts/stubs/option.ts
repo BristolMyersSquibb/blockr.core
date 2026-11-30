@@ -7,7 +7,7 @@ import type { Raised } from "../types/core-api.ts";
 import type { HostRequestOpts, OptionHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
-import { asError, isObject, jsonEqual } from "../util/index.ts";
+import { asError, idText, isObject, jsonEqual } from "../util/index.ts";
 import { announcer, lineHolder, raisedHolder } from "./util.ts";
 
 // What a request answers, given its name and the args it is called with.
@@ -70,7 +70,7 @@ export function stubOptionHost<V extends Json = Json>(options: StubOptionHostOpt
     ): Promise<T | Blob> {
       requested.push({ name, args });
       if (opts.signal?.aborted === true) return Promise.reject(asError(opts.signal.reason));
-      return answer<T>(options.requests ?? [], name, args, `the board option "${options.option}"`);
+      return answer<T>(options.requests ?? [], name, args, `the board option "${idText(options.option)}"`);
     },
     setValue(next) {
       value = next;

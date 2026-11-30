@@ -10,25 +10,25 @@
 // answers a request that R recorded with that file.
 
 import type { BlockStatus } from "../scheduler/index.ts";
-import type { BlockId, OptionId } from "../types/board.ts";
+import type { BlockId, Board } from "../types/board.ts";
 import type { Raised } from "../types/core-api.ts";
 import type { BlockHost, HostRequestOpts, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import { asError, interned, isObject, jsonEqual, nestedValue, own, without } from "../util/index.ts";
-import { announcer, lineHolder, raisedHolder, stubBlockContext } from "./util.ts";
+import { announcer, holdsValues, lineHolder, raisedHolder, stubBlockContext } from "./util.ts";
 import type { StubContext } from "./util.ts";
 
 // A block class's fixture file: the states that a block of the class may
 // hold, each as the block holds it, and what the class's requests answered in
 // R, each with the args and the values of the board options it was called
-// with.
+// with, by the package of each and then by its id.
 export interface BlockFixture {
   readonly states: readonly State[];
   readonly requests: readonly {
     readonly name: string;
     readonly args: Readonly<Record<string, Json>>;
-    readonly options: Readonly<Record<OptionId, Json>>;
+    readonly options: Board["options"];
     // The file it was sent, where it was sent one, as Shiny's fileInput()
     // gives a file.
     readonly file?: Json;
@@ -146,7 +146,7 @@ export function stubBlockHost<S extends State = State>(
             jsonEqual(Object.hasOwn(given, arg) ? given[arg] : own(state, arg), value),
           ) &&
           (call.file === undefined ? opts.file === undefined : opts.file !== undefined && sameFile(call.file, opts.file)) &&
-          Object.entries(call.options).every(([id, value]) => jsonEqual(own(contextGiven.options ?? {}, id), value)),
+          holdsValues(contextGiven.options ?? {}, call.options),
       );
       if (found === undefined) {
         return Promise.reject(

@@ -73,6 +73,7 @@ export interface OutputHost {
     body(): Blob | null;
     params(): Json;
     option(id: OptionId): Json;
+    id<P extends string | null>(pkg: P, id: string): Id<P>;
     loading(): boolean;
     error(): Condition | CoreFailure | null;
     on(event: "output", fn: () => void): () => void;

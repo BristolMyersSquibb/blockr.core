@@ -747,13 +747,26 @@ describe("the board", () => {
   test("set_option sets a board option that a package registered, whose schema the store checks", async () => {
     const { store, commands } = await setup();
 
-    await commands.run(interned("blockr.core", "set_option"), { id: "n_rows", value: 25 });
-    expect(store.board().options.n_rows).toBe(25);
+    const setOption = interned("blockr.core", "set_option");
 
-    expect(commands.preflight(interned("blockr.core", "set_option"), { id: "zoom", value: 2 })).toBe(false);
-    const refused = commands.run(interned("blockr.core", "set_option"), { id: "n_rows", value: -1 });
+    await commands.run(setOption, { id: interned("blockr.core", "n_rows"), value: 25 });
+    expect(store.board().options["blockr.core"]?.n_rows).toBe(25);
+
+    // The args name the board option by its package and its id, which JSON
+    // holds as a record, as a model gives it.
+    await commands.run(setOption, { id: { package: "blockr.core", id: "n_rows" }, value: 30 });
+    expect(store.board().options["blockr.core"]?.n_rows).toBe(30);
+
+    expect(commands.preflight(setOption, { id: interned("blockr.core", "zoom"), value: 2 })).toBe(false);
+    // A board option of another package's of the same id is another board
+    // option, which no package registered here.
+    expect(commands.preflight(setOption, { id: interned("blockr.test", "n_rows"), value: 2 })).toBe(false);
+    // An id within the package alone names no board option, so the args fail
+    // their schema.
+    await expect(commands.run(setOption, { id: "n_rows", value: 2 })).rejects.toMatchObject({ by: "registry" });
+    const refused = commands.run(setOption, { id: interned("blockr.core", "n_rows"), value: -1 });
     await expect(refused).rejects.toMatchObject({ by: "store" });
-    await expect(refused).rejects.toThrow('The value of the board option "n_rows" fails its schema');
+    await expect(refused).rejects.toThrow('The value of the board option "n_rows of blockr.core" fails its schema');
   });
 });
 

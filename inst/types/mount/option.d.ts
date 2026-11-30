@@ -16,6 +16,5 @@ export interface OptionDeps {
     readonly replied: Replied;
     readonly notify: Notify;
     readonly refused: Refused;
-    readonly optionPackage: (option: OptionId) => string | undefined;
 }
-export declare function mountOption(deps: OptionDeps, el: HTMLElement, option: OptionId): () => void;
+export declare function mountOption(deps: OptionDeps, el: HTMLElement, given: OptionId): () => void;

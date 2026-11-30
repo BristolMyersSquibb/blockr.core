@@ -47,7 +47,7 @@ package's \verb{inst/}, or as given outside a package}
 \item{args}{Further arguments by name, which the renderer passes}
 
 \item{options}{The board option values that the output was asked with, by
-board option id}
+package and then by board option ID}
 
 \item{params}{The parameters that the output was asked with}
 
@@ -97,7 +97,8 @@ R calls a request's function with these arguments, each where the function
 takes it:
 \itemize{
 \item The result that the output was made from, in \code{result}.
-\item The board option values that the output was asked with, in \code{options}.
+\item The board option values that the output was asked with, in \code{options}, by
+package and then by ID.
 \item The parameters that the output was asked with, in \code{params}.
 \item A file that the renderer sends, such as the bitmap of a chart, in \code{file}.
 \item Any other argument, from the \code{args} that the renderer passes.

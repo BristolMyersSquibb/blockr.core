@@ -14,8 +14,8 @@
 // logs it at error, whoever applies the deltas: the command registry, an undo
 // or a redo, or a plugin itself (thrown(), ./error.ts).
 
-import type { Board, PluginClassId, Stack, StackId } from "../types/board.ts";
-import { idAttributes, idText, jsonEqual, nestedEntries, own, quoted } from "../util/index.ts";
+import type { Board, OptionId, PluginClassId, Stack, StackId } from "../types/board.ts";
+import { idAttributes, idText, internedRecord, isIdRecord, jsonEqual, nestedEntries, own, quoted } from "../util/index.ts";
 import type { Delta, Patch } from "./delta.ts";
 import { thrown } from "./error.ts";
 import { malformed, overlap, segmentsFromPath } from "./patch.ts";
@@ -30,7 +30,7 @@ export function expand(
   board: Board,
   registrations: Pick<Registrations, "plugin">,
 ): Delta | { readonly failures: readonly string[] } {
-  let expanded = delta;
+  let expanded = internedOptions(delta);
 
   for (let round = 0; round < ROUNDS; round++) {
     const adding: PluginClassId[] = [];
@@ -122,6 +122,17 @@ export function afterStep(
 
   if (failures.length > 0) return { failures };
   return patches.length === 0 ? undefined : { patches };
+}
+
+// The delta with each board option whose value it removes named by its id as
+// core's table holds it, where a caller in plain JS gave a record of the
+// package and the id, so that what reads the delta finds the board option by
+// ===. What names no board option stays, for commit() to refuse.
+function internedOptions(delta: Delta): Delta {
+  const unset = delta.options?.unset;
+  if (unset === undefined) return delta;
+  const ids = unset.map((id): OptionId => (isIdRecord(id) ? internedRecord(id) : id));
+  return ids.every((id, i) => id === unset[i]) ? delta : { ...delta, options: { ...delta.options, unset: ids } };
 }
 
 // Removing a block removes the links into and out of it and takes it out of

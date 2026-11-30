@@ -1,5 +1,5 @@
 import type { Condition } from "../protocol/index.ts";
-import type { BlockId, OptionId } from "../types/board.ts";
+import type { BlockId, Board } from "../types/board.ts";
 import type { CoreFailure, Raised } from "../types/core-api.ts";
 import type { OutputHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
@@ -12,7 +12,7 @@ export interface StubOutputHostOptions {
     readonly params?: Json;
     readonly block?: BlockId;
     readonly fixtures?: OutputFixtures;
-    readonly options?: Readonly<Record<OptionId, Json>>;
+    readonly options?: Board["options"];
     readonly requests?: readonly (Answered & {
         readonly scope?: "class" | "renderer";
     })[];

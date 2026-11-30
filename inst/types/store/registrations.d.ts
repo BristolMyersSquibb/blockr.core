@@ -75,7 +75,7 @@ export interface Option {
 }
 export interface Options {
     register(option: Option): () => void;
-    registered(): Readonly<Record<OptionId, Option>>;
+    registered(): ReadonlyMap<OptionId, Option>;
 }
 export type Migration = (state: Block["state"], version: number) => Block["state"];
 export interface Checked<T, V extends Validate | undefined = Validate> {

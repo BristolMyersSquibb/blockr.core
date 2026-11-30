@@ -22,12 +22,13 @@ export function optionModule(def: Omit<Option, "id">) {
 }
 
 // The module of each plugin class and board option given, as the CoreApi for
-// tests takes them: each class's by its package and its id in `offered`, and
-// each board option's by its id in `modules`.
+// tests takes them: each by its package and its id in `offered`.
 export function listedModules(classes: readonly PluginClass[] = [], options: readonly Option[] = []) {
   return {
-    offered: nestedRecord(classes.map(({ id, ...def }) => [id, classModule(def)] as const)),
-    modules: Object.fromEntries(options.map(({ id, ...def }) => [id, optionModule(def)])),
+    offered: nestedRecord<{ api: number; default: unknown }>([
+      ...classes.map(({ id, ...def }) => [id, classModule(def)] as const),
+      ...options.map(({ id, ...def }) => [id, optionModule(def)] as const),
+    ]),
   };
 }
 

@@ -1,4 +1,5 @@
 import type { Binding, Followed, FollowOptions } from "../binding/index.ts";
+import type { OptionId } from "../types/board.ts";
 import type { BlockHost, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 export interface NumberField {
@@ -35,7 +36,7 @@ export interface ComboBoxOptions {
     readonly isRequired?: boolean;
     readonly renderEmptyState?: () => string;
 }
-export interface Controls<K extends string = string> {
+export interface Controls<K extends string | OptionId = string> {
     readonly el: HTMLElement;
     add(node: Node): void;
     get(key: K): Json | undefined;
@@ -70,5 +71,5 @@ type Read<S extends State = State> = (state: S) => Json | undefined;
 type Change<S extends State = State> = (value: Json | undefined, state: S) => Partial<S>;
 type Show = (value: Json | undefined) => void;
 export declare function controls<S extends State>(host: BlockHost<S>, signal: AbortSignal): BlockControls<S>;
-export declare function controls<V extends Json>(host: OptionHost<V>, signal: AbortSignal): Controls;
+export declare function controls<V extends Json>(host: OptionHost<V>, signal: AbortSignal): Controls<OptionId>;
 export {};

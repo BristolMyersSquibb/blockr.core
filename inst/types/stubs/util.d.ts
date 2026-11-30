@@ -1,5 +1,5 @@
 import type { BlockStatus } from "../scheduler/index.ts";
-import type { OptionId } from "../types/board.ts";
+import type { Board, OptionId } from "../types/board.ts";
 import type { Raised } from "../types/core-api.ts";
 import type { BlockContext } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
@@ -9,10 +9,11 @@ export interface StubContext {
     readonly name?: string;
     readonly status?: BlockStatus;
     readonly inputs?: BlockContext["inputs"];
-    readonly options?: Readonly<Record<OptionId, Json>>;
+    readonly options?: Board["options"];
 }
 export declare function stubBlockContext(given?: StubContext): BlockContext;
-export declare function optionValue(values: Readonly<Record<OptionId, Json>>, id: OptionId, where: string): Json;
+export declare function optionValue(values: Board["options"], id: OptionId, where: string): Json;
+export declare function holdsValues(values: Board["options"], recorded: Board["options"]): boolean;
 export declare function announcer<E extends string>(events: readonly E[]): {
     listen: (event: E, fn: () => void) => () => void;
     announce: (event: E) => void;

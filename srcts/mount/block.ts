@@ -44,7 +44,7 @@ import type { Commands } from "../commands/index.ts";
 import { unevaluated } from "../scheduler/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import type { Option, Store } from "../store/index.ts";
-import type { Block, BlockId, ModuleId, OptionId } from "../types/board.ts";
+import type { Block, BlockId, Board, ModuleId, OptionId } from "../types/board.ts";
 import type { CoreApi, SourceModule } from "../types/core-api.ts";
 import type {
   BlockContext,
@@ -68,6 +68,10 @@ import {
   givenNotifier,
   idText,
   interned,
+  internedRecord,
+  nestedEntries,
+  nestedRecord,
+  nestedValue,
   notifyNothing,
   raiseNothing,
   refusedNothing,
@@ -155,11 +159,6 @@ export interface MountsOptions {
   // module submitted through its host, or hands that to the submit's
   // notifier (../core/core.ts). It tells nothing unless given.
   readonly refused?: Refused;
-  // The package that lists a board option, from R's reply to `hello`, which
-  // the notifications of the board option's module name, and under which the
-  // browser keeps the user's pick of one that keeps its value with the user
-  // (./user-picks.ts).
-  readonly optionPackage?: (option: OptionId) => string | undefined;
   // The user's picks of the board options that keep their value with the
   // user, which outlive the board (./user-picks.ts). Unless given, the mounts
   // keep each pick for the board alone.
@@ -193,7 +192,6 @@ export function createMounts(options: MountsOptions): Mounts {
   const replied = options.replied ?? repliedNothing;
   const notify = options.notify ?? notifyNothing;
   const refused = options.refused ?? refusedNothing;
-  const optionPackage = options.optionPackage ?? ((): undefined => undefined);
   const onScreen = options.onScreen ?? EVERY_OUTPUT_ON_SCREEN;
 
   // What core keeps of the board, which goes with the mounts as another board
@@ -211,21 +209,15 @@ export function createMounts(options: MountsOptions): Mounts {
   // for a default that it puts on the board, so that a default that reads the
   // system's preference follows that preference until the user picks.
   const userPicks = options.userPicks ?? createUserPicks(memoryStorage());
-  // The package that lists a board option that keeps its value with the user,
-  // under which the browser keeps the user's pick of it, and undefined for any
-  // other board option. Mounts built without R's reply to `hello`, as in a
-  // test, know no package, and keep no pick.
-  const pickPackage = (id: OptionId): string | undefined =>
-    own(store.options.registered(), id)?.scope === "user" ? optionPackage(id) : undefined;
+  // Whether a board option keeps its value with the user.
+  const withUser = (id: OptionId): boolean => store.options.registered().get(id)?.scope === "user";
   store.subscribe((change) => {
     if ("opened" in change || change.origin === CORE) return;
-    for (const [id, value] of Object.entries(change.delta.options?.set ?? {})) {
-      const pkg = pickPackage(id);
-      if (pkg !== undefined) userPicks.set(pkg, id, value);
+    for (const [id, value] of nestedEntries(change.delta.options?.set ?? {})) {
+      if (withUser(id)) userPicks.set(id, value);
     }
     for (const id of change.delta.options?.unset ?? []) {
-      const pkg = pickPackage(id);
-      if (pkg !== undefined) userPicks.remove(pkg, id);
+      if (withUser(id)) userPicks.remove(id);
     }
   });
 
@@ -245,8 +237,8 @@ export function createMounts(options: MountsOptions): Mounts {
     if (!replaced.aborted && !reported.has(message)) {
       reported.add(message);
       log.error(message);
-      const concerns = Object.hasOwn(store.options.registered(), option)
-        ? { module: sourceModule({ option }, optionPackage(option)) }
+      const concerns = store.options.registered().has(option)
+        ? { module: sourceModule({ option }, option.package) }
         : { about: { option } };
       raise(coreNotification("board_option_failed", "error", message, concerns));
     }
@@ -270,10 +262,10 @@ export function createMounts(options: MountsOptions): Mounts {
   async function addOptions(ids: readonly OptionId[], by: string): Promise<readonly string[]> {
     const failures = await Promise.all(
       [...new Set(ids)].map(async (id): Promise<readonly string[]> => {
-        if (Object.hasOwn(store.board().options, id)) return [];
-        const def = own(store.options.registered(), id);
+        if (nestedValue(store.board().options, id) !== undefined) return [];
+        const def = store.options.registered().get(id);
         if (def === undefined) {
-          return failure(id, `The board option "${id}", which ${by} requires, is defined by no package loaded.`);
+          return failure(id, `The board option "${idText(id)}", which ${by} requires, is defined by no package loaded.`);
         }
         // A pick waits a turn, as a default does, since the store may be
         // announcing the board's opening, which no subscriber may change.
@@ -282,18 +274,18 @@ export function createMounts(options: MountsOptions): Mounts {
         try {
           value = await (picked === undefined ? resolveDefault(id, def) : Promise.resolve(picked));
         } catch (error) {
-          return failure(id, `The default of the board option "${id}", which ${by} requires, failed: ${errorMessage(error)}`);
+          return failure(id, `The default of the board option "${idText(id)}", which ${by} requires, failed: ${errorMessage(error)}`);
         }
         // Something may have set it while the default resolved, and another
         // board may have opened, which takes the board options its own mounts
         // require.
-        if (replaced.aborted || Object.hasOwn(store.board().options, id)) return [];
+        if (replaced.aborted || nestedValue(store.board().options, id) !== undefined) return [];
         try {
           await commands.run(SET_OPTION, { id, value }, CORE);
         } catch (error) {
           return failure(
             id,
-            `The default of the board option "${id}", which ${by} requires, did not go onto the board: ${errorMessage(error)}`,
+            `The default of the board option "${idText(id)}", which ${by} requires, did not go onto the board: ${errorMessage(error)}`,
           );
         }
         return [];
@@ -308,17 +300,16 @@ export function createMounts(options: MountsOptions): Mounts {
   // Core forgets a pick that the board refuses, as one that an older version
   // of the board option's package stored, and logs it.
   function boardPick(id: OptionId): Json | undefined {
-    const pkg = pickPackage(id);
-    if (pkg === undefined) return undefined;
-    const picked = userPicks.get(pkg, id);
+    if (!withUser(id)) return undefined;
+    const picked = userPicks.get(id);
     if (picked === undefined) return undefined;
     try {
-      store.dryRun({ options: { set: { [id]: picked } } });
+      store.dryRun({ options: { set: { [id.package]: { [id.id]: picked } } } });
       return picked;
     } catch (error) {
-      userPicks.remove(pkg, id);
+      userPicks.remove(id);
       log.warn(
-        `Core forgot the user's pick of the board option "${id}", which the board refuses, and takes its default instead: ${errorMessage(error)}`,
+        `Core forgot the user's pick of the board option "${idText(id)}", which the board refuses, and takes its default instead: ${errorMessage(error)}`,
       );
       return undefined;
     }
@@ -338,7 +329,7 @@ export function createMounts(options: MountsOptions): Mounts {
     const off = store.subscribe((change, board) => {
       if ("opened" in change) return;
       const removed = (change.delta.options?.unset ?? []).filter(
-        (id) => ids.includes(id) && !Object.hasOwn(board.options, id),
+        (id) => ids.includes(id) && nestedValue(board.options, id) === undefined,
       );
       if (removed.length === 0) return;
       void addOptions(removed, by).then((failures) => {
@@ -466,7 +457,7 @@ export function createMounts(options: MountsOptions): Mounts {
     // class reads and that the board lacks, which concerns the block, beside
     // the notification about each board option.
     function lacking(ids: readonly OptionId[]): void {
-      const missing = ids.filter((id) => !Object.hasOwn(store.board().options, id));
+      const missing = ids.filter((id) => nestedValue(store.board().options, id) === undefined);
       raise(coreNotification("module_failed", "error", withoutOptions(by, missing), { module }));
     }
 
@@ -483,7 +474,7 @@ export function createMounts(options: MountsOptions): Mounts {
       ),
     mountOption: (el, option) =>
       mountOption(
-        { store, commands, scheduler, replaced, keepOptions, raise, replied, notify, refused, optionPackage },
+        { store, commands, scheduler, replaced, keepOptions, raise, replied, notify, refused },
         el,
         option,
       ),
@@ -497,7 +488,7 @@ export function createMounts(options: MountsOptions): Mounts {
 // and those that its requests read.
 function classOptions(entry: RegistryEntry): readonly OptionId[] {
   const read = Object.values(entry.requests).flatMap((request) => request.options);
-  return [...new Set([...(entry.options ?? []), ...read])];
+  return [...new Set([...(entry.options ?? []), ...read].map(internedRecord))];
 }
 
 interface HostDeps {
@@ -531,8 +522,9 @@ interface MountedHost extends BlockHost {
 }
 
 // The values of the board options that the option() of each context gives, by
-// the context, which sameContext() compares.
-const contextValues = new WeakMap<BlockContext, Readonly<Record<OptionId, Json>>>();
+// the context, which sameContext() compares, by package and then by id, as the
+// board holds them.
+const contextValues = new WeakMap<BlockContext, Board["options"]>();
 
 function blockHost(deps: HostDeps): MountedHost {
   const { store, commands, scheduler, block, entry } = deps;
@@ -557,9 +549,9 @@ function blockHost(deps: HostDeps): MountedHost {
   function blockContext(now: Block | undefined): BlockContext {
     const recipe = scheduler.inputs(block)?.recipe ?? [];
     const values = Object.freeze(
-      Object.fromEntries(
-        named.flatMap((id) => {
-          const value = own(seen.options, id);
+      nestedRecord(
+        named.flatMap((id): [OptionId, Json][] => {
+          const value = nestedValue(seen.options, id);
           return value === undefined ? [] : [[id, value]];
         }),
       ),

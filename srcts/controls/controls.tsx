@@ -23,9 +23,10 @@ import * as inputs from "@blockr/ui";
 import type { Bound } from "@blockr/ui";
 import { bind as bindValue, follow as followRequest } from "../binding/index.ts";
 import type { BindOptions, Binding, Followed, FollowOptions } from "../binding/index.ts";
+import type { OptionId } from "../types/board.ts";
 import type { BlockHost, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage, own } from "../util/index.ts";
+import { errorMessage, idText, isIdRecord, own } from "../util/index.ts";
 
 export interface NumberField {
   // Sets the largest number the field takes, or none.
@@ -103,7 +104,7 @@ export interface ComboBoxOptions {
 
 // The controls of a module, by the keys of the values they bind:
 // a block's state args, or the board option's id.
-export interface Controls<K extends string = string> {
+export interface Controls<K extends string | OptionId = string> {
   // The element that holds the controls in the order they were made,
   // each of which says below itself why the host refused what it submitted,
   // and below them the line that alert() fills.
@@ -178,9 +179,10 @@ type Read<S extends State = State> = (state: S) => Json | undefined;
 type Change<S extends State = State> = (value: Json | undefined, state: S) => Partial<S>;
 type Show = (value: Json | undefined) => void;
 
-// What a control binds: the value under a key, or the value that `read`
-// reads, with the change that `change` builds.
-type Target = string | { readonly read: Read; readonly change: Change };
+// What a control binds: the value under a key, a state arg's name or the
+// board option's id, or the value that `read` reads, with the change that
+// `change` builds.
+type Target = string | OptionId | { readonly read: Read; readonly change: Change };
 
 // What a control draws, in the order the controls were made,
 // by an id that keeps its place as React draws them again.
@@ -198,9 +200,10 @@ const ALERT = "bc:m-0 bc:text-sm bc:text-destructive-text bc:whitespace-pre-wrap
 // or of a board option's UI, bound to the board option's value under its id.
 // The module puts `el` in its element and returns `cleanup` from its render().
 export function controls<S extends State>(host: BlockHost<S>, signal: AbortSignal): BlockControls<S>;
-// A board option's controls take its id as their key.
-export function controls<V extends Json>(host: OptionHost<V>, signal: AbortSignal): Controls;
-export function controls(host: BlockHost | OptionHost, signal: AbortSignal): BlockControls {
+// A board option's controls take its id as their key, as the host gives it in
+// `option`.
+export function controls<V extends Json>(host: OptionHost<V>, signal: AbortSignal): Controls<OptionId>;
+export function controls(host: BlockHost | OptionHost, signal: AbortSignal): BlockControls | Controls<OptionId> {
   const el = document.createElement("div");
   const root = createRoot(el);
 
@@ -245,7 +248,9 @@ export function controls(host: BlockHost | OptionHost, signal: AbortSignal): Blo
     const binding =
       typeof target === "string"
         ? bindValue(host as BlockHost, target, show, options)
-        : bindValue(host as BlockHost, target.read, target.change, show, options);
+        : "read" in target
+          ? bindValue(host as BlockHost, target.read, target.change, show, options)
+          : bindValue(host as OptionHost, target, show, options);
     bindings.push(binding);
     return binding;
   }
@@ -298,15 +303,22 @@ export function controls(host: BlockHost | OptionHost, signal: AbortSignal): Blo
     redraw();
   }
 
-  function get(key: string): Json | undefined {
-    if (!("option" in host)) return own(host.state(), key);
-    if (key !== host.option) {
-      throw new Error(`The host of the board option "${host.option}" holds no value "${key}".`);
+  function get(key: string | OptionId): Json | undefined {
+    if (!("option" in host)) {
+      if (typeof key !== "string") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key)}.`);
+      }
+      return own(host.state(), key);
+    }
+    // The controls hold no table of ids (../util/interned.ts), so they compare
+    // the package and the id.
+    if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
+      throw new Error(`The host of the board option "${idText(host.option)}" holds no value ${JSON.stringify(key)}.`);
     }
     return host.value();
   }
 
-  function bind(key: string | Read, next: Change | Show, last?: Show): Binding {
+  function bind(key: string | OptionId | Read, next: Change | Show, last?: Show): Binding {
     const [target, show] = after(key, next, last);
     // The line below the controls shows why the host refused what the widget
     // submitted, so core raises no notification of it.
@@ -319,12 +331,12 @@ export function controls(host: BlockHost | OptionHost, signal: AbortSignal): Blo
     return request;
   }
 
-  function text(key: string | Read, next: Change | TextFieldOptions, last?: TextFieldOptions): void {
+  function text(key: string | OptionId | Read, next: Change | TextFieldOptions, last?: TextFieldOptions): void {
     const [target, options] = after(key, next, last);
     input(target, (bound) => <inputs.TextField bound={bound} spellCheck="false" {...options} />);
   }
 
-  function number(key: string | Read, next: Change | NumberFieldOptions, last?: NumberFieldOptions): NumberField {
+  function number(key: string | OptionId | Read, next: Change | NumberFieldOptions, last?: NumberFieldOptions): NumberField {
     const [target, options] = after(key, next, last);
     let maxValue = options.maxValue;
     let outdated = false;
@@ -341,7 +353,7 @@ export function controls(host: BlockHost | OptionHost, signal: AbortSignal): Blo
     };
   }
 
-  function comboBox(key: string | Read, next: Change | ComboBoxOptions, last?: ComboBoxOptions): ComboBox {
+  function comboBox(key: string | OptionId | Read, next: Change | ComboBoxOptions, last?: ComboBoxOptions): ComboBox {
     const [target, options] = after(key, next, last);
     let items = options.items;
     let outdated = false;
@@ -372,7 +384,7 @@ export function controls(host: BlockHost | OptionHost, signal: AbortSignal): Blo
     };
   }
 
-  function checkbox(key: string | Read, next: Change | { label: string }, last?: { label: string }): void {
+  function checkbox(key: string | OptionId | Read, next: Change | { label: string }, last?: { label: string }): void {
     const [target, options] = after(key, next, last);
     input(target, (bound) => <inputs.Checkbox bound={bound}>{options.label}</inputs.Checkbox>);
   }
@@ -392,7 +404,7 @@ export function controls(host: BlockHost | OptionHost, signal: AbortSignal): Blo
 
 // What a control binds, given its key or the two functions, and what it takes
 // besides, which follows them.
-function after<T>(key: string | Read, next: Change | T, last: T | undefined): [Target, T] {
+function after<T>(key: string | OptionId | Read, next: Change | T, last: T | undefined): [Target, T] {
   return typeof key === "function" ? [{ read: key, change: next as Change }, last as T] : [key, next as T];
 }
 

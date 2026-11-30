@@ -8,7 +8,7 @@ import type { HelloReply } from "../protocol/index.ts";
 import { logged } from "../testing/logged.ts";
 import { coreOptions, hello, noUi, pluginUrl, reply, withOptions, withoutPlugins, withPlugins } from "../testing/store.ts";
 import type { GivenPlugin } from "../testing/store.ts";
-import type { Block, Board, JsonBlock, JsonBoard, PluginClassId, RegistryId } from "../types/board.ts";
+import type { Block, Board, JsonBlock, JsonBoard, OptionId, PluginClassId, RegistryId } from "../types/board.ts";
 import type { PluginModule } from "../types/core-api.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
 import { interned } from "../util/index.ts";
@@ -74,6 +74,12 @@ function heldPlugins(board: Board): PluginClassId[] {
 // The registry ids of core's block classes that the boards here hold.
 const HEAD_BLOCK = interned("blockr.core", "head_block");
 const DATASET_BLOCK = interned("blockr.core", "dataset_block");
+
+// The ids of core's board options, and of a board option of blockr.test's that
+// tests here register.
+const N_ROWS = interned("blockr.core", "n_rows");
+const DARK_MODE = interned("blockr.core", "dark_mode");
+const SEED = interned("blockr.test", "seed");
 
 // What draws a plugin of a class whose UI no test here draws.
 const drawn: PluginModule = { render: () => undefined };
@@ -332,13 +338,13 @@ function recordedVersions(json: JsonBoard): Readonly<Record<string, Readonly<Rec
 // then the id of its class.
 // Each block records version 1 of its class's state unless it gives another,
 // each board option version 1 of its value unless `optionVersions` gives
-// another, with the package that lists it in the fixture hello, if any, and
-// each plugin version 1 of its class's state unless `pluginVersions` gives
-// another, by the package and then the id of the plugin's class.
+// another, by the package and then the id of the board option, and each plugin
+// version 1 of its class's state unless `pluginVersions` gives another, by the
+// package and then the id of the plugin's class.
 function file(
   board: Partial<Board> & Readonly<Record<string, unknown>>,
   packages: Readonly<Record<string, string>> = { "blockr.core": "0.2.0" },
-  optionVersions: Readonly<Record<string, number>> = {},
+  optionVersions: Readonly<Record<string, Readonly<Record<string, number>>>> = {},
   pluginVersions: Readonly<Record<string, Readonly<Record<string, number>>>> = {},
 ): string {
   const given = {
@@ -355,16 +361,18 @@ function file(
     } as Readonly<Record<string, Block & { version?: number }>>,
     links: { ab: { from: "a", to: "b", input: "data" } },
     stacks: { s1: { name: "Input", blocks: ["a", "b"], color: null } },
-    options: { n_rows: 50 },
+    options: { "blockr.core": { n_rows: 50 } },
     plugins: {},
     ...board,
   };
   const entries: readonly [string, Block & { version?: number }][] = Object.entries(given.blocks);
   const blocks = Object.fromEntries(entries.map(([id, block]) => [id, { version: 1, ...block }]));
   const options = Object.fromEntries(
-    Object.entries(given.options).map(([id, value]) => [
-      id,
-      { value, version: optionVersions[id] ?? 1, package: hello.options[id]?.package ?? null },
+    Object.entries(given.options).map(([pkg, byId]) => [
+      pkg,
+      Object.fromEntries(
+        Object.entries(byId).map(([id, value]) => [id, { value, version: optionVersions[pkg]?.[id] ?? 1 }]),
+      ),
     ]),
   );
   const plugins = Object.fromEntries(
@@ -414,7 +422,7 @@ describe("opening a board", () => {
 
     expect(board.name).toBe("Quick wren");
     expect(Object.keys(board.blocks)).toEqual(["tidy_crab"]);
-    expect(board.options).toEqual({ n_rows: 50 });
+    expect(board.options).toEqual({ "blockr.core": { n_rows: 50 } });
   });
 
   test("opens the JSON board that serve() was given, which R passed on as it is", async () => {
@@ -599,8 +607,8 @@ describe("opening a board", () => {
         board: {
           ...docking.board.board,
           options: {
-            n_rows: { value: 20, version: 1, package: "blockr.core" },
-            view_tabs: { value: true, version: 1, package: "blockr.dock" },
+            "blockr.core": { n_rows: { value: 20, version: 1 } },
+            "blockr.dock": { view_tabs: { value: true, version: 1 } },
           },
         },
       }),
@@ -611,13 +619,13 @@ describe("opening a board", () => {
       { about: { package: "blockr.dock", version: "0.2.1" }, package: "blockr.dock" },
       { about: { plugin: dock.id }, package: "blockr.dock" },
       { about: { plugin: dag.id }, package: "blockr.dag" },
-      { about: { option: "view_tabs" }, package: "blockr.dock" },
+      { about: { option: interned("blockr.dock", "view_tabs") }, package: "blockr.dock" },
     ]);
 
     const board = store.board();
     expect(Object.keys(board)).toEqual(["id", "name", "blocks", "links", "stacks", "options", "plugins"]);
     expect(board.plugins).toEqual({});
-    expect(board.options).toEqual({ n_rows: 20 });
+    expect(board.options).toEqual({ "blockr.core": { n_rows: 20 } });
   });
 
   test("drops what core's board does not hold, without naming it", async () => {
@@ -730,9 +738,10 @@ describe("opening a board", () => {
 
   test("gives no board option its default, those that a plugin's class requires included", async () => {
     const read = vi.fn(() => Promise.resolve(25));
+    const pageRows = interned("blockr.dock", "page_rows");
     const store = unopened((store) => {
       store.options.register({
-        id: "page_rows",
+        id: pageRows,
         label: "Rows a page shows",
         category: "Table options",
         schema: { type: "integer" },
@@ -740,13 +749,15 @@ describe("opening a board", () => {
         ui: noUi,
       });
       store.plugins.register(dock);
-    }, withPlugins({ "blockr.dock": { dock_plugin: { name: "Dock", state: { views: {} }, options: ["page_rows"] } } }));
+    }, withPlugins({ "blockr.dock": { dock_plugin: { name: "Dock", state: { views: {} }, options: [pageRows] } } }));
 
-    await store.open(file({ options: { n_rows: 20 }, plugins: { "blockr.dock": { dock_plugin: { views: {} } } } }));
+    await store.open(
+      file({ options: { "blockr.core": { n_rows: 20 } }, plugins: { "blockr.dock": { dock_plugin: { views: {} } } } }),
+    );
 
     // The board options that a plugin's class requires are core's to add as
     // the board opens, rather than the store's.
-    expect(store.board().options).toEqual({ n_rows: 20 });
+    expect(store.board().options).toEqual({ "blockr.core": { n_rows: 20 } });
     expect(read).not.toHaveBeenCalled();
     expect(store.canUndo()).toBe(false);
   });
@@ -863,7 +874,7 @@ describe("opening a board", () => {
             a: { registry_id: DATASET_BLOCK, state: { dataset: "mtcars" }, name: "Cars", locked: null },
             b: head(-1),
           },
-          options: { n_rows: "fifty", dark_mode: "light" },
+          options: { "blockr.core": { n_rows: "fifty", dark_mode: "light" } },
           plugins: { "blockr.dock": { dock_plugin: { views: [] } } },
         }),
       ),
@@ -872,7 +883,7 @@ describe("opening a board", () => {
         "The store refused to open the board",
         'The state of the block "a" fails its schema: Instance does not have required property "package".',
         'The state of the block "b" fails its schema at /n: -1 is less than 0.',
-        'The value of the board option "n_rows" fails its schema: Instance type "string" is invalid. Expected "integer".',
+        'The value of the board option "n_rows of blockr.core" fails its schema: Instance type "string" is invalid. Expected "integer".',
         'The state of the plugin "dock_plugin of blockr.dock" fails its schema at /views: Instance type "array" is invalid. Expected "object".',
       ].join("\n- "),
     );
@@ -882,11 +893,11 @@ describe("opening a board", () => {
 
   test("refuses an opening board that holds a value its schema refuses, as an app script gives one", async () => {
     const store = createStoreWithCoreOptions();
-    const options = { ...hello.board.board.options, n_rows: { value: 0, version: 1, package: "blockr.core" } };
+    const options = { ...hello.board.board.options, "blockr.core": { n_rows: { value: 0, version: 1 } } };
     const given: HelloReply = { ...hello, board: { ...hello.board, board: { ...hello.board.board, options } } };
 
     await expect(store.open(given)).rejects.toThrow(
-      'The value of the board option "n_rows" fails its schema: 0 is less than 1.',
+      'The value of the board option "n_rows of blockr.core" fails its schema: 0 is less than 1.',
     );
     expect(store.hasBoard()).toBe(false);
   });
@@ -894,30 +905,46 @@ describe("opening a board", () => {
   test("drops the value of each board option that no package registers, naming the board option, and saves the board without it", async () => {
     const store = unopened();
     const dropped = await store.open(
-      file({ options: { grid_gap: 4, n_rows: 20, view_tabs: true } }, undefined, { grid_gap: 3 }),
+      file(
+        {
+          options: {
+            "blockr.test": { grid_gap: 4, n_rows: 5 },
+            "blockr.core": { n_rows: 20 },
+            "blockr.dock": { view_tabs: true },
+          },
+        },
+        undefined,
+        { "blockr.test": { grid_gap: 3 } },
+      ),
     );
 
     // The version that the board records of a value that the store drops
-    // refuses nothing.
-    expect(dropped).toEqual([{ about: { option: "grid_gap" }, package: null }, { about: { option: "view_tabs" }, package: null }]);
-    expect(store.board().options).toEqual({ n_rows: 20 });
-    expect(Object.keys(store.jsonBoard().board.options)).toEqual(["n_rows"]);
+    // refuses nothing. The board option n_rows of blockr.test is another board
+    // option than core's of the same id, so the store drops its value, while it
+    // keeps core's, which core registers.
+    expect(dropped).toEqual([
+      { about: { option: interned("blockr.test", "grid_gap") }, package: "blockr.test" },
+      { about: { option: interned("blockr.test", "n_rows") }, package: "blockr.test" },
+      { about: { option: interned("blockr.dock", "view_tabs") }, package: "blockr.dock" },
+    ]);
+    expect(store.board().options).toEqual({ "blockr.core": { n_rows: 20 } });
+    expect(store.jsonBoard().board.options).toEqual({ "blockr.core": { n_rows: { value: 20, version: 1 } } });
   });
 
   test("drops the value of a board option that keeps its value with the user, naming the board option, and saves the board without it", async () => {
     const store = unopened();
-    const dropped = await store.open(file({ options: { dark_mode: "dark", n_rows: 20 } }));
+    const dropped = await store.open(file({ options: { "blockr.core": { dark_mode: "dark", n_rows: 20 } } }));
 
-    expect(dropped).toEqual([{ about: { option: "dark_mode", scope: "user" }, package: "blockr.core" }]);
-    expect(store.board().options).toEqual({ n_rows: 20 });
+    expect(dropped).toEqual([{ about: { option: DARK_MODE, scope: "user" }, package: "blockr.core" }]);
+    expect(store.board().options).toEqual({ "blockr.core": { n_rows: 20 } });
   });
 
   test("holds the value of a board option that keeps its value with the user, and saves no value of it", async () => {
     const store = await opened();
-    store.apply({ options: { set: { dark_mode: "dark" } } });
+    store.apply({ options: { set: { "blockr.core": { dark_mode: "dark" } } } });
 
-    expect(store.board().options).toEqual({ n_rows: 50, dark_mode: "dark" });
-    expect(store.jsonBoard().board.options).toEqual({ n_rows: { value: 50, version: 1, package: "blockr.core" } });
+    expect(store.board().options).toEqual({ "blockr.core": { n_rows: 50, dark_mode: "dark" } });
+    expect(store.jsonBoard().board.options).toEqual({ "blockr.core": { n_rows: { value: 50, version: 1 } } });
     expect(JSON.parse(store.save())).toEqual(store.jsonBoard());
   });
 
@@ -965,13 +992,13 @@ describe("opening a board", () => {
           },
           links: {},
           stacks: {},
-          options: { n_rows: 0 },
+          options: { "blockr.core": { n_rows: 0 } },
         }),
       ),
     ).rejects.toThrow(
       [
         'The state of the block "b" fails its schema at /n: -1 is less than 0.',
-        'The value of the board option "n_rows" fails its schema: 0 is less than 1.',
+        'The value of the board option "n_rows of blockr.core" fails its schema: 0 is less than 1.',
       ].join("\n- "),
     );
     expect(store.board()).toBe(board);
@@ -1152,18 +1179,19 @@ describe("saving a board", () => {
 
   test("records the package of each board option whose value it holds, which an app without the package then names", async () => {
     // A core app that loaded blockr.dock, which lists the board option
-    // view_tabs, whose id names no package.
-    const tabs: Option = { id: "view_tabs", label: "Tabs", category: "Dock options", schema: { type: "boolean" }, default: false, ui: noUi };
-    const replied = withOptions(["view_tabs"], { ...hello, packages: { ...hello.packages, "blockr.dock": "0.2.1" } }, {}, "blockr.dock");
+    // view_tabs.
+    const viewTabs = interned("blockr.dock", "view_tabs");
+    const tabs: Option = { id: viewTabs, label: "Tabs", category: "Dock options", schema: { type: "boolean" }, default: false, ui: noUi };
+    const replied = withOptions([viewTabs], { ...hello, packages: { ...hello.packages, "blockr.dock": "0.2.1" } });
     const store = unopened((store) => store.options.register(tabs), replied);
-    await store.open(file({ options: { n_rows: 50, view_tabs: true } }));
+    await store.open(file({ options: { "blockr.core": { n_rows: 50 }, "blockr.dock": { view_tabs: true } } }));
 
     const text = store.save();
     const saved = store.jsonBoard();
     expect(saved.packages).toEqual({ "blockr.core": "0.2.0", "blockr.dock": "0.2.1" });
     expect(saved.board.options).toEqual({
-      n_rows: { value: 50, version: 1, package: "blockr.core" },
-      view_tabs: { value: true, version: 1, package: "blockr.dock" },
+      "blockr.core": { n_rows: { value: 50, version: 1 } },
+      "blockr.dock": { view_tabs: { value: true, version: 1 } },
     });
 
     // An app without blockr.dock drops the value, and names the package in a
@@ -1171,7 +1199,7 @@ describe("saving a board", () => {
     const dropped = await unopened().open(text);
     expect(dropped).toEqual([
       { about: { package: "blockr.dock", version: "0.2.1" }, package: "blockr.dock" },
-      { about: { option: "view_tabs" }, package: "blockr.dock" },
+      { about: { option: viewTabs }, package: "blockr.dock" },
     ]);
   });
 });
@@ -1438,8 +1466,12 @@ describe("migrations", () => {
     ).rejects.toThrow(
       'The block "a" names its class by "blockr.core-head_block", where it names a package, or null, and an id, as { "package": "blockr.core", "id": "head_block" }.',
     );
-    // A board option's value is recorded with the version of its shape and the
-    // package that lists it, a string or null, but not left out.
+    // A board option's value is recorded under the package that lists the
+    // board option and then under its id, with the version of its shape, but
+    // not left out. A value recorded under its id alone, as before a board
+    // option was named by its package too, reads as the board options of a
+    // package by that name, and one that is no object as no such board
+    // options.
     await expect(
       opening.open(
         JSON.stringify({
@@ -1447,20 +1479,21 @@ describe("migrations", () => {
           board: {
             ...json.board,
             options: {
-              n_rows: 50,
-              seed: { value: 1, package: null },
-              zoom: { value: 1, version: 1 },
-              tabs: { value: true, version: 1, package: 2 },
+              "blockr.core": { n_rows: 50, zoom: { value: 1 } },
+              "blockr.test": { seed: { value: 1, version: 1 } },
+              tabs: { value: true, version: 1 },
+              gap: 4,
             },
           },
         }),
       ),
     ).rejects.toThrow(
       [
-        'The board option "n_rows" is recorded as no value with the version of its shape and the package that lists it.',
-        'The board option "seed" is recorded as no value with the version of its shape and the package that lists it.',
-        'The board option "zoom" is recorded as no value with the version of its shape and the package that lists it.',
-        'The board option "tabs" is recorded as no value with the version of its shape and the package that lists it.',
+        'The board option "n_rows" of blockr.core is recorded as no value with the version of its shape.',
+        'The board option "zoom" of blockr.core is recorded as no value with the version of its shape.',
+        'The board option "value" of tabs is recorded as no value with the version of its shape.',
+        'The board option "version" of tabs is recorded as no value with the version of its shape.',
+        'The board holds board options under "gap", where it holds the board options of a package by their ids.',
       ].join("\n- "),
     );
     await expect(
@@ -1473,7 +1506,7 @@ describe("migrating board option values", () => {
   // A board option whose versions before 2 held its value as a string.
   const fromString = (value: Json, version: number): Json => (version < 2 ? Number(value) : value);
   const seed: Option = {
-    id: "seed",
+    id: SEED,
     label: "Seed",
     category: "Board options",
     schema: { type: "integer" },
@@ -1483,7 +1516,10 @@ describe("migrating board option values", () => {
   };
 
   // A core app whose package gives the seed version 2 of its value.
-  const replied: HelloReply = withOptions(["seed"], hello, { seed: 2 });
+  const replied: HelloReply = withOptions([SEED], hello, { "blockr.test": { seed: 2 } });
+
+  // The versions that a board records of the seed's value.
+  const recorded = (version: number) => ({ "blockr.test": { seed: version } });
 
   function store(option: Option = seed): Store {
     return unopened((store) => store.options.register(option), replied);
@@ -1492,51 +1528,55 @@ describe("migrating board option values", () => {
   test("migrates a value of an older version by the board option's migrate, and saves it at today's", async () => {
     const migrate = vi.fn(fromString);
     const opening = store({ ...seed, migrate });
-    await opening.open(file({ options: { seed: "42", n_rows: 50 } }, undefined, { seed: 1 }));
+    await opening.open(
+      file({ options: { "blockr.test": { seed: "42" }, "blockr.core": { n_rows: 50 } } }, undefined, recorded(1)),
+    );
 
     expect(migrate).toHaveBeenCalledOnce();
     expect(migrate.mock.calls[0]).toEqual(["42", 1]);
-    expect(opening.board().options).toEqual({ seed: 42, n_rows: 50 });
+    expect(opening.board().options).toEqual({ "blockr.test": { seed: 42 }, "blockr.core": { n_rows: 50 } });
 
     const saved = opening.jsonBoard();
     expect(saved.board.options).toEqual({
-      seed: { value: 42, version: 2, package: "blockr.test" },
-      n_rows: { value: 50, version: 1, package: "blockr.core" },
+      "blockr.test": { seed: { value: 42, version: 2 } },
+      "blockr.core": { n_rows: { value: 50, version: 1 } },
     });
   });
 
   test("drops a value of a board option that keeps its value with the user before it migrates the board, so that no migration runs for it", async () => {
     const migrate = vi.fn(fromString);
     const opening = store({ ...seed, scope: "user", migrate });
-    const dropped = await opening.open(file({ options: { seed: "42", n_rows: 50 } }, undefined, { seed: 1 }));
+    const dropped = await opening.open(
+      file({ options: { "blockr.test": { seed: "42" }, "blockr.core": { n_rows: 50 } } }, undefined, recorded(1)),
+    );
 
     expect(migrate).not.toHaveBeenCalled();
-    expect(dropped).toEqual([{ about: { option: "seed", scope: "user" }, package: null }]);
-    expect(opening.board().options).toEqual({ n_rows: 50 });
+    expect(dropped).toEqual([{ about: { option: SEED, scope: "user" }, package: "blockr.test" }]);
+    expect(opening.board().options).toEqual({ "blockr.core": { n_rows: 50 } });
   });
 
   test("keeps a value without a migration, and refuses a board whose value then fails its schema, as one that a migration returns", async () => {
     const opening = store({ ...seed, migrate: undefined });
-    await opening.open(file({ options: { seed: 7 } }, undefined, { seed: 1 }));
-    expect(opening.board().options).toEqual({ seed: 7 });
+    await opening.open(file({ options: { "blockr.test": { seed: 7 } } }, undefined, recorded(1)));
+    expect(opening.board().options).toEqual({ "blockr.test": { seed: 7 } });
 
     const unfit = store({ ...seed, migrate: undefined });
-    await expect(unfit.open(file({ options: { seed: "seven" } }, undefined, { seed: 1 }))).rejects.toThrow(
-      'The value of the board option "seed" fails its schema: Instance type "string" is invalid. Expected "integer".',
+    await expect(unfit.open(file({ options: { "blockr.test": { seed: "seven" } } }, undefined, recorded(1)))).rejects.toThrow(
+      'The value of the board option "seed of blockr.test" fails its schema: Instance type "string" is invalid. Expected "integer".',
     );
     expect(unfit.hasBoard()).toBe(false);
 
     const halved = store({ ...seed, migrate: (value) => Number(value) / 2 });
-    await expect(halved.open(file({ options: { seed: "7" } }, undefined, { seed: 1 }))).rejects.toThrow(
-      'The value of the board option "seed" fails its schema: Instance type "number" is invalid. Expected "integer".',
+    await expect(halved.open(file({ options: { "blockr.test": { seed: "7" } } }, undefined, recorded(1)))).rejects.toThrow(
+      'The value of the board option "seed of blockr.test" fails its schema: Instance type "number" is invalid. Expected "integer".',
     );
   });
 
   test("refuses a board that holds a value above today's version, or that a migration fails on, logging what the migration threw at error and naming the board option", async () => {
     const opening = store();
     await expect(
-      opening.open(file({ options: { seed: 1 } }, undefined, { seed: 3 })),
-    ).rejects.toThrow('The board records version 3 of the value of the board option "seed", while R gives version 2.');
+      opening.open(file({ options: { "blockr.test": { seed: 1 } } }, undefined, recorded(3))),
+    ).rejects.toThrow('The board records version 3 of the value of the board option "seed of blockr.test", while R gives version 2.');
 
     const unreadable = new Error("The seed is unreadable.");
     const failing = store({
@@ -1545,27 +1585,27 @@ describe("migrating board option values", () => {
         throw unreadable;
       },
     });
-    const failure = 'The migration of the board option "seed" failed: The seed is unreadable.';
+    const failure = 'The migration of the board option "seed of blockr.test" failed: The seed is unreadable.';
     const reported = logged();
     await expect(
-      failing.open(file({ options: { seed: "x" } }, undefined, { seed: 1 })),
+      failing.open(file({ options: { "blockr.test": { seed: "x" } } }, undefined, recorded(1))),
     ).rejects.toThrow(failure);
     reported.restore();
     expect(reported.lines().map((line) => [line.level, line.message, line.error?.cause, line.attributes])).toEqual([
-      ["error", failure, unreadable, { "blockr.option.id": "seed" }],
+      ["error", failure, unreadable, { "blockr.option.id": "seed", "blockr.option.package": "blockr.test" }],
     ]);
 
     const empty = store({ ...seed, migrate: () => undefined as unknown as Json });
     await expect(
-      empty.open(file({ options: { seed: "x" } }, undefined, { seed: 1 })),
-    ).rejects.toThrow('The migration of the board option "seed" returned nothing.');
+      empty.open(file({ options: { "blockr.test": { seed: "x" } } }, undefined, recorded(1))),
+    ).rejects.toThrow('The migration of the board option "seed of blockr.test" returned nothing.');
   });
 
   test("takes a board option that R gives no version as at version 1", async () => {
     const opening = unopened((store) => store.options.register(seed));
     await expect(
-      opening.open(file({ options: { seed: 1 } }, undefined, { seed: 2 })),
-    ).rejects.toThrow('The board records version 2 of the value of the board option "seed", while R gives version 1.');
+      opening.open(file({ options: { "blockr.test": { seed: 1 } } }, undefined, recorded(2))),
+    ).rejects.toThrow('The board records version 2 of the value of the board option "seed of blockr.test", while R gives version 1.');
   });
 });
 
@@ -1832,11 +1872,14 @@ describe("applying a delta", () => {
     ["a cycle", { links: { rm: ["ad"], add: { ed: { from: "e", to: "d", input: "data" } } } }, /links form a cycle through the blocks/],
     ["a stack holding a block the board lacks", { stacks: { add: { s2: { name: "More", blocks: ["z"], color: null } } } }, /stack "s2" holds block "z", which the board lacks/],
     ["a block in two stacks", { stacks: { add: { s2: { name: "More", blocks: ["a"], color: null } } } }, /block "a" sits in the stacks "s1" and "s2", where it sits in one/],
-    ["a board option value its schema refuses", { options: { set: { n_rows: -1 } } }, /value of the board option "n_rows" fails its schema: -1 is less than 1\./],
+    ["a board option value its schema refuses", { options: { set: { "blockr.core": { n_rows: -1 } } } }, /value of the board option "n_rows of blockr\.core" fails its schema: -1 is less than 1\./],
     ["a block's state that its class's schema refuses", { blocks: { mod: { b: { state: { n: -1 } } } } }, /state of the block "b" fails its schema at \/n: -1 is less than 0\./],
     ["unsetting a state arg that its class's schema requires", { blocks: { mod: { b: { unset: ["direction"] } } } }, /state of the block "b" fails its schema: Instance does not have required property "direction"\./],
     ["a block whose state its class's schema refuses", { blocks: { add: { g: { ...head(), state: { n: 1, size: 2 } } } } }, /state of the block "g" fails its schema/],
-    ["a value of a board option no package registered", { options: { set: { nope: 1 } } }, /board option "nope", which no package registered/],
+    ["a value of a board option no package registered", { options: { set: { "blockr.core": { nope: 1 } } } }, /board option "nope of blockr\.core", which no package registered/],
+    ["a value of a board option of a package that registers none of that id, where another package does", { options: { set: { "blockr.test": { n_rows: 5 } } } }, /board option "n_rows of blockr\.test", which no package registered/],
+    ["board option values by id alone", { options: { set: { n_rows: 5 } } } as unknown as Delta, /sets board option values under "n_rows", where it sets them by the package of each board option and then by its id/],
+    ["removing a board option that it names by its id alone", { options: { unset: ["n_rows"] } } as unknown as Delta, /removes the value of a board option that it names by "n_rows", where it names one by its id/],
     ["a block of a class the block registry lacks", { blocks: { add: { g: { ...head(), registry_id: interned("blockr.foo", "bar") } } } }, /class "bar of blockr\.foo", which the block registry lacks/],
     ["a block whose registry id holds no package and id", { blocks: { add: { g: { ...head(), registry_id: "blockr.core-head_block" } } } } as unknown as Delta, /block "g" has no registry id as its registry_id/],
     ["an id made of digits alone", { blocks: { add: { 7: head() } } }, /block id "7" is empty or made of digits alone/],
@@ -1844,7 +1887,7 @@ describe("applying a delta", () => {
     ["adding a block the board holds", { blocks: { add: { a: head() } } }, /board holds block "a" already/],
     ["changing a block the board lacks", { blocks: { mod: { z: { name: "Z" } } } }, /board holds no block "z" to change/],
     ["setting and unsetting one state arg", { blocks: { mod: { b: { state: { n: 1 }, unset: ["n"] } } } }, /both sets and unsets "n"/],
-    ["setting and unsetting one board option", { options: { set: { n_rows: 5 }, unset: ["n_rows"] } }, /both sets and unsets the board option "n_rows"/],
+    ["setting and unsetting one board option", { options: { set: { "blockr.core": { n_rows: 5 } }, unset: [N_ROWS] } }, /both sets and unsets the board option "n_rows of blockr\.core"/],
     ["a patch of a plugin's state that the board lacks", { patches: [{ op: "add", path: "/plugins/blockr.dag/dag_plugin/positions/a", value: {} }] }, /The patch 1, add at "\/plugins\/blockr\.dag\/dag_plugin\/positions\/a", finds no "blockr\.dag" in "\/plugins"\./],
     ["a patch of core's properties", { patches: [{ op: "replace", path: "/name", value: "Renamed" }] }, /The patch 1, replace at "\/name", changes "name", where a patch changes the state of the board's plugins alone\./],
     ["a patch of the board's plugins as a whole", { patches: [{ op: "replace", path: "/plugins", value: {} }] }, /changes the board's plugins as a whole, where a patch changes the state of one plugin/],
@@ -2171,7 +2214,7 @@ describe("applying a delta", () => {
         { name: "Iris review" },
         { blocks: { mod: { b: { state: { n: 6 }, unset: ["nothing"], name: "Head" } } } },
         { links: { mod: { ab: { input: "data" } } }, stacks: { mod: { s1: { blocks: ["a", "b"] } } } },
-        { options: { set: { n_rows: 50 }, unset: ["zoom"] } },
+        { options: { set: { "blockr.core": { n_rows: 50 } }, unset: [interned("blockr.core", "zoom")] } },
         {
           patches: [
             { op: "replace", path: "/plugins/blockr.dock/dock_plugin/views/main/panels/0", value: "a" },
@@ -2202,12 +2245,12 @@ describe("applying a delta", () => {
     const store = await opened();
 
     expect(store.apply({ name: "Renamed" })).toBe(true);
-    expect(store.apply([{ options: { set: { n_rows: 20 } } }, { name: "Again" }], "assistant")).toBe(true);
+    expect(store.apply([{ options: { set: { "blockr.core": { n_rows: 20 } } } }, { name: "Again" }], "assistant")).toBe(true);
     expect(store.apply([])).toBe(false);
     expect(store.apply({ name: "Again" })).toBe(false);
-    expect(store.apply({ options: { set: { n_rows: 30 } } }, "assistant")).toBe(false);
+    expect(store.apply({ options: { set: { "blockr.core": { n_rows: 30 } } } }, "assistant")).toBe(false);
     expect(store.apply({ name: "Seen" }, "user", { undo: false })).toBe(false);
-    expect(store.apply([{ options: { set: { n_rows: 40 } } }, { name: "Looked", undo: false }])).toBe(false);
+    expect(store.apply([{ options: { set: { "blockr.core": { n_rows: 40 } } } }, { name: "Looked", undo: false }])).toBe(false);
 
     // The undo list holds the two steps for which apply() returned true.
     expect(store.board().name).toBe("Looked");
@@ -2224,10 +2267,10 @@ describe("applying a delta", () => {
     const seen = changes(store);
 
     // Block b holds { n: 6 } on the board of the fixture hello.
-    const delta: Delta = { blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: { n_rows: 10 } } };
+    const delta: Delta = { blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: { "blockr.core": { n_rows: 10 } } } };
     expect(store.apply(delta, "assistant")).toBe(false);
 
-    expect(store.board().options.n_rows).toBe(10);
+    expect(store.board().options["blockr.core"]?.n_rows).toBe(10);
     expect(seen).toEqual([{ delta, origin: "assistant" }]);
     expect(store.canUndo("assistant")).toBe(false);
   });
@@ -2652,8 +2695,8 @@ describe("the locks", () => {
     store.redo();
     expect(store.board().blocks.b?.state).toEqual({ n: 3, direction: "head" });
 
-    store.apply({ options: { set: { n_rows: 25 } } });
-    expect(store.board().options.n_rows).toBe(25);
+    store.apply({ options: { set: { "blockr.core": { n_rows: 25 } } } });
+    expect(store.board().options["blockr.core"]?.n_rows).toBe(25);
 
     // Setting what a locked block holds already changes nothing, so the lock
     // refuses nothing.
@@ -2789,7 +2832,7 @@ describe("undo", () => {
   test("leaves the board option values that its step set or removed, and so does redo, while both take back and apply again the rest of the step", async () => {
     const store = await opened((store) => {
       store.options.register({
-        id: "seed",
+        id: SEED,
         label: "Seed",
         category: "Board options",
         schema: { type: "integer" },
@@ -2800,11 +2843,11 @@ describe("undo", () => {
     const seen = changes(store);
 
     store.apply([
-      { options: { set: { n_rows: 20, seed: 42, dark_mode: "dark" } } },
-      { blocks: { mod: { b: { state: { n: 7 } } } }, options: { unset: ["dark_mode"] }, name: "Renamed" },
+      { options: { set: { "blockr.core": { n_rows: 20, dark_mode: "dark" }, "blockr.test": { seed: 42 } } } },
+      { blocks: { mod: { b: { state: { n: 7 } } } }, options: { unset: [DARK_MODE] }, name: "Renamed" },
     ]);
     const { options } = store.board();
-    expect(options).toEqual({ n_rows: 20, seed: 42 });
+    expect(options).toEqual({ "blockr.core": { n_rows: 20 }, "blockr.test": { seed: 42 } });
 
     store.undo();
     expect([store.board().blocks.b?.state.n, store.board().name]).toEqual([6, "Iris review"]);
@@ -2829,7 +2872,7 @@ describe("undo", () => {
     const seen = changes(store);
 
     // Core adds the board options that a module requires as such a step.
-    const delta: Delta = { options: { set: { dark_mode: "dark" }, unset: ["n_rows"] } };
+    const delta: Delta = { options: { set: { "blockr.core": { dark_mode: "dark" } }, unset: [N_ROWS] } };
     store.apply(delta, "blockr.core");
     expect(seen).toEqual([{ delta, origin: "blockr.core" }]);
     expect([store.canUndo(), store.canRedo(), store.canUndo("blockr.core")]).toEqual([true, true, false]);
@@ -2840,7 +2883,7 @@ describe("undo", () => {
     store.undo();
     expect(store.board().name).toBe("Iris review");
     expect(store.canUndo()).toBe(false);
-    expect(store.board().options).toEqual({ dark_mode: "dark" });
+    expect(store.board().options).toEqual({ "blockr.core": { dark_mode: "dark" } });
   });
 
   test("a step applied with undo: false is no undo step: it is applied, announced and numbered as any other, with undo: false on each delta, and leaves the undo and redo lists as they are, whoever takes it", async () => {
@@ -2891,8 +2934,8 @@ describe("undo", () => {
     store.apply({ name: "Renamed" });
     store.undo();
 
-    store.apply([{ options: { set: { n_rows: 20 } } }, { blocks: { mod: { b: { state: { n: 7 } } } }, undo: false }]);
-    expect(store.board().options.n_rows).toBe(20);
+    store.apply([{ options: { set: { "blockr.core": { n_rows: 20 } } } }, { blocks: { mod: { b: { state: { n: 7 } } } }, undo: false }]);
+    expect(store.board().options["blockr.core"]?.n_rows).toBe(20);
     expect(store.board().blocks.b?.state.n).toBe(7);
     expect([store.canUndo(), store.canRedo()]).toEqual([false, true]);
 
@@ -3285,11 +3328,38 @@ describe("registering", () => {
     expect(() => store.plugins.register({ ...dock, id: { package: "blockr.dock", id: "dock_plugin" } as PluginClassId })).toThrow(
       'The plugin class "dock_plugin of blockr.dock" is registered already.',
     );
-    expect(() =>
-      store.options.register({ id: "n_rows", label: "Rows", category: "Table options", schema: {}, default: 50, ui: noUi }),
-    ).toThrow(
-      'The board option "n_rows" is registered already.',
+    const rows = { label: "Rows", category: "Table options", schema: {}, default: 50, ui: noUi };
+    expect(() => store.options.register({ ...rows, id: N_ROWS })).toThrow(
+      'The board option "n_rows of blockr.core" is registered already.',
     );
+    // A record of the same package and id names the same board option.
+    expect(() => store.options.register({ ...rows, id: { package: "blockr.core", id: "n_rows" } as OptionId })).toThrow(
+      'The board option "n_rows of blockr.core" is registered already.',
+    );
+    // A board option of another package may have the same id.
+    const other = interned("blockr.test", "n_rows");
+    expect(() => store.options.register({ ...rows, id: other })).not.toThrow();
+    expect(store.options.registered().get(other)?.label).toBe("Rows");
+    expect(store.options.registered().get(N_ROWS)?.label).toBe("Preview rows");
+  });
+
+  test("a board option is named as R names one, by a package and an id, and registered under its id as core's table holds it", () => {
+    const store = createStoreWithCoreOptions();
+    const seed = { label: "Seed", category: "Board options", schema: {}, default: 1, ui: noUi };
+    // As a package that writes its JS without types may register it.
+    const register = (def: unknown) => store.options.register(def as Option);
+
+    expect(() => register({ ...seed, id: "seed" })).toThrow(
+      'The board option id "seed" is not named as R names a board option, as { package: "blockr.core", id: "n_rows" }.',
+    );
+    expect(() => register({ ...seed, id: { package: "blockr.test" } })).toThrow(
+      'The board option id {"package":"blockr.test"} is not named as R names a board option',
+    );
+
+    register({ ...seed, id: { package: "blockr.test", id: "seed" } });
+    const registered = store.options.registered().get(SEED);
+    expect(registered?.id).toBe(SEED);
+    expect([...store.options.registered().keys()]).toEqual([N_ROWS, DARK_MODE, SEED]);
   });
 
   test("a plugin class is named as R names one, by a package and an id that ends in _plugin, and registered under its id as core's table holds it", () => {
@@ -3409,16 +3479,16 @@ describe("registering", () => {
 
   test("a board option without a UI module, or with an onChange that is no function, fails", () => {
     const store = createStoreWithCoreOptions();
-    const seed = { id: "seed", label: "Seed", category: "Board options", schema: {}, default: 1 };
+    const seed = { id: SEED, label: "Seed", category: "Board options", schema: {}, default: 1 };
     // As a package that writes its JS without types may register them.
     const register = (def: unknown) => store.options.register(def as Option);
 
-    expect(() => register(seed)).toThrow('The board option "seed" has no UI module with a render() function.');
+    expect(() => register(seed)).toThrow('The board option "seed of blockr.test" has no UI module with a render() function.');
     expect(() => register({ ...seed, ui: {} })).toThrow(
-      'The board option "seed" has no UI module with a render() function.',
+      'The board option "seed of blockr.test" has no UI module with a render() function.',
     );
     expect(() => register({ ...seed, ui: noUi, onChange: "dark" })).toThrow(
-      'The onChange of the board option "seed" is no function.',
+      'The onChange of the board option "seed of blockr.test" is no function.',
     );
     expect(() => register({ ...seed, ui: noUi, onChange: () => undefined })).not.toThrow();
   });
@@ -3427,7 +3497,7 @@ describe("registering", () => {
     const store = createStoreWithCoreOptions();
     expect(() =>
       store.options.register({
-        id: "seed",
+        id: SEED,
         label: "Seed",
         category: "Board options",
         schema: { type: "integer" },
@@ -3435,7 +3505,7 @@ describe("registering", () => {
         ui: noUi,
       }),
     ).toThrow(
-      'The default of the board option "seed" fails its schema: Instance type "string" is invalid. Expected "integer".',
+      'The default of the board option "seed of blockr.test" fails its schema: Instance type "string" is invalid. Expected "integer".',
     );
     expect(() =>
       store.plugins.register({ ...dock, state: { schema: { type: "object" }, default: [] } }),
@@ -3446,12 +3516,12 @@ describe("registering", () => {
 
   test("a board option whose scope is neither board nor user fails", () => {
     const store = createStoreWithCoreOptions();
-    const seed = { id: "seed", label: "Seed", category: "Board options", schema: {}, default: 1, ui: noUi };
+    const seed = { id: SEED, label: "Seed", category: "Board options", schema: {}, default: 1, ui: noUi };
     // As a package that writes its JS without types may register it.
     const register = (def: unknown) => store.options.register(def as Option);
 
     expect(() => register({ ...seed, scope: "browser" })).toThrow(
-      'The board option "seed" has the scope "browser", where a scope is "board" or "user".',
+      'The board option "seed of blockr.test" has the scope "browser", where a scope is "board" or "user".',
     );
     expect(() => register({ ...seed, scope: "board" })).not.toThrow();
   });
@@ -3460,7 +3530,7 @@ describe("registering", () => {
     const store = createStoreWithCoreOptions();
     expect(() =>
       store.options.register({
-        id: "seed",
+        id: SEED,
         label: "Seed",
         category: "Board options",
         schema: { type: "integer" },
@@ -3468,14 +3538,15 @@ describe("registering", () => {
         ui: noUi,
         migrate: "yes",
       } as unknown as Option),
-    ).toThrow('The board option "seed" has a migrate that is no function.');
+    ).toThrow('The board option "seed of blockr.test" has a migrate that is no function.');
   });
 
   test("leaves a default that is a function to whatever needs the board option first", () => {
     const store = createStoreWithCoreOptions();
     const read = vi.fn(() => Promise.resolve<number>(25));
+    const pageRows = interned("blockr.test", "page_rows");
     store.options.register({
-      id: "page_rows",
+      id: pageRows,
       label: "Rows a page shows",
       category: "Table options",
       schema: { type: "integer" },
@@ -3483,20 +3554,20 @@ describe("registering", () => {
       ui: noUi,
     });
     expect(read).not.toHaveBeenCalled();
-    expect(store.options.registered().page_rows?.default).toBe(read);
+    expect(store.options.registered().get(pageRows)?.default).toBe(read);
   });
 
   test("reads the draft a schema declares", () => {
     const store = createStoreWithCoreOptions();
     store.options.register({
-      id: "seed",
+      id: SEED,
       label: "Seed",
       category: "Board options",
       schema: { $schema: "http://json-schema.org/draft-07/schema#", type: "integer" },
       default: 1,
       ui: noUi,
     });
-    expect(store.options.registered().seed?.default).toBe(1);
+    expect(store.options.registered().get(SEED)?.default).toBe(1);
   });
 });
 

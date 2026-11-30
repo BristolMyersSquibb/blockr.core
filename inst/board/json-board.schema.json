@@ -23,7 +23,10 @@
         "options": {
           "type": "object",
           "additionalProperties": {
-            "$ref": "#/definitions/JsonOption"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/definitions/JsonOption"
+            }
           }
         },
         "plugins": {
@@ -155,18 +158,11 @@
         },
         "version": {
           "type": "number"
-        },
-        "package": {
-          "type": [
-            "string",
-            "null"
-          ]
         }
       },
       "required": [
         "value",
-        "version",
-        "package"
+        "version"
       ]
     },
     "JsonPlugin": {

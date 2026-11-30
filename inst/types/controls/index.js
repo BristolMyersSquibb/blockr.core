@@ -28,6 +28,21 @@ function jsonEqual(a, b) {
   }
   return false;
 }
+function isPackageName(name) {
+  return typeof name === "string" && name !== "";
+}
+
+// srcts/ids/index.ts
+function idText(x) {
+  return x.package === null ? x.id : `${x.id} of ${x.package}`;
+}
+function isIdRecord(x, nullable = false) {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return false;
+  const keys = Object.keys(x);
+  if (keys.length !== 2 || !keys.includes("package") || !keys.includes("id")) return false;
+  const { package: pkg, id } = x;
+  return (pkg === null ? nullable : isPackageName(pkg)) && typeof id === "string" && id !== "";
+}
 
 // srcts/binding/binding.ts
 var PAUSE = 500;
@@ -169,18 +184,19 @@ function createSource(host) {
   if ("option" in host) {
     return {
       value(key) {
+        const named = idText(host.option);
         if (typeof key === "function") {
-          throw new TypeError(`The value of the board option "${host.option}" is bound by its id, not through functions.`);
+          throw new TypeError(`The value of the board option "${named}" is bound by its id, not through functions.`);
         }
-        if (key !== host.option) {
-          throw new Error(`The host of the board option "${host.option}" holds no value "${key}".`);
+        if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
+          throw new Error(`The host of the board option "${named}" holds no value ${JSON.stringify(key)}.`);
         }
         return {
           get: () => host.value(),
           submit(value, opts) {
             if (jsonEqual(host.value(), value)) return null;
             if (value === void 0) {
-              return Promise.reject(new Error(`The board option "${host.option}" always holds a value, so none of it is unset.`));
+              return Promise.reject(new Error(`The board option "${named}" always holds a value, so none of it is unset.`));
             }
             return host.submit(value, opts);
           }
@@ -194,6 +210,9 @@ function createSource(host) {
   }
   return {
     value(key, change) {
+      if (typeof key !== "string" && typeof key !== "function") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key)}.`);
+      }
       const read = typeof key === "function" ? key : (state) => own(state, key);
       const build = typeof key === "function" ? change : (value) => ({ [key]: value });
       if (typeof build !== "function") {
@@ -252,7 +271,7 @@ function controls(host, signal) {
     put(() => /* @__PURE__ */ jsx(Slot, { node }));
   }
   function bindTo(target, show, options) {
-    const binding = typeof target === "string" ? bind(host, target, show, options) : bind(host, target.read, target.change, show, options);
+    const binding = typeof target === "string" ? bind(host, target, show, options) : "read" in target ? bind(host, target.read, target.change, show, options) : bind(host, target, show, options);
     bindings.push(binding);
     return binding;
   }
@@ -298,9 +317,14 @@ function controls(host, signal) {
     redraw();
   }
   function get(key) {
-    if (!("option" in host)) return own(host.state(), key);
-    if (key !== host.option) {
-      throw new Error(`The host of the board option "${host.option}" holds no value "${key}".`);
+    if (!("option" in host)) {
+      if (typeof key !== "string") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key)}.`);
+      }
+      return own(host.state(), key);
+    }
+    if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
+      throw new Error(`The host of the board option "${idText(host.option)}" holds no value ${JSON.stringify(key)}.`);
     }
     return host.value();
   }

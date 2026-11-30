@@ -668,8 +668,9 @@ describe("the toolbar", () => {
     await click(button(el, "Options"));
     await settled();
     // The board holds n_rows, which the table renderer names, and dark_mode,
-    // which core's basic frontend requires.
-    expect(Object.keys(board().options).sort()).toEqual(["dark_mode", "n_rows"]);
+    // which core's basic frontend requires, both under blockr.core.
+    expect(Object.keys(board().options)).toEqual(["blockr.core"]);
+    expect(Object.keys(board().options["blockr.core"] ?? {}).sort()).toEqual(["dark_mode", "n_rows"]);
     expect(texts(dialog(), "h3")).toEqual(["Table options", "Theme options"]);
     // The categories sit in one box, which draws a line between each two.
     const boxes = new Set([...dialog().querySelectorAll("section")].map((section) => section.parentElement));
@@ -677,7 +678,7 @@ describe("the toolbar", () => {
     expect(dialog().textContent).toContain("Preview rows");
 
     await click(toggleButton(find(dialog(), 'section[aria-label="Theme options"]'), "Light/dark mode", "Dark"));
-    expect(board().options.dark_mode).toBe("dark");
+    expect(board().options["blockr.core"]?.dark_mode).toBe("dark");
     expect(document.documentElement.getAttribute("data-bk-mode")).toBe("dark");
   });
 
@@ -1348,7 +1349,7 @@ function droppingHello(): HelloReply {
         ...json.board,
         blocks: { ...json.board.blocks, x: filter },
         plugins: { ...json.board.plugins, "blockr.gone": { gone_plugin: { state: {}, version: 1 } } },
-        options: { ...json.board.options, zoom: { value: 2, version: 1, package: "blockr.zoom" } },
+        options: { ...json.board.options, "blockr.zoom": { zoom: { value: 2, version: 1 } } },
       },
     },
   };
@@ -1365,7 +1366,7 @@ describe("what the user learns", () => {
         [
           'The board opened without the block "Filter", since this app lacks the package blockr.dplyr 0.3.0.',
           'The board opened without the state of the plugin "gone_plugin of blockr.gone", since this app does not run it.',
-          'The board opened without the value of the board option "zoom", since this app lacks the package blockr.zoom 0.1.0.',
+          'The board opened without the value of the board option "zoom of blockr.zoom", since this app lacks the package blockr.zoom 0.1.0.',
         ].join("\n"),
       ],
     ]);
@@ -1700,7 +1701,7 @@ describe("a locked board", () => {
     await click(button(el, "Options"));
     await settled();
     await click(toggleButton(find(dialog(), 'section[aria-label="Theme options"]'), "Light/dark mode", "Dark"));
-    expect(board().options.dark_mode).toBe("dark");
+    expect(board().options["blockr.core"]?.dark_mode).toBe("dark");
   });
 
   test("under the load lock alone, draws every control but the one for opening a board", async () => {

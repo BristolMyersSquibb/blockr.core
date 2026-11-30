@@ -1,5 +1,5 @@
 import type { BlockStatus } from "../scheduler/index.ts";
-import type { BlockId, OptionId } from "../types/board.ts";
+import type { BlockId, Board } from "../types/board.ts";
 import type { Raised } from "../types/core-api.ts";
 import type { BlockHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
@@ -10,7 +10,7 @@ export interface BlockFixture {
     readonly requests: readonly {
         readonly name: string;
         readonly args: Readonly<Record<string, Json>>;
-        readonly options: Readonly<Record<OptionId, Json>>;
+        readonly options: Board["options"];
         readonly file?: Json;
         readonly answer: Json;
     }[];

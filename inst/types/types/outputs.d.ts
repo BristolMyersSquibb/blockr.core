@@ -40,7 +40,7 @@ export interface OutputFixtures<T extends BlockOutput = BlockOutput> {
 }
 export interface OutputFixture<T extends BlockOutput = BlockOutput> {
     description: string;
-    options: Record<string, Json>;
+    options: Record<string, Record<string, Json>>;
     params: Record<string, Json>;
     output: T;
     body?: {

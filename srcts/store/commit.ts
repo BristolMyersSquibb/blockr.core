@@ -111,12 +111,7 @@ export function commit(
     failures,
   );
 
-  const options = values(
-    board.options,
-    delta.options,
-    (id) => `the board option "${id}"`,
-    failures,
-  );
+  const options = optionValues(board.options, delta.options, failures);
 
   let next: Board = {
     ...board,
@@ -453,33 +448,70 @@ function changes(
   };
 }
 
-// Values by name that a delta sets and removes, with the names of those it
-// changes: each that it sets to another value, and each that it removes where
-// the record holds one.
-function values(
-  current: Readonly<Record<string, Json>>,
-  change: Values<string> | undefined,
-  what: (name: string) => string,
+// The board option values that a delta sets and removes, by package and then
+// by id, with the ids of the board options whose values it changes: each that
+// it sets to another value, and each that it removes where the board holds
+// one.
+// The board keeps each package's values in a record of their own, which it
+// drops once the last of them goes, and keeps the record of each package
+// whose values the delta leaves as they are.
+// The delta names each board option whose value it removes by its id, which a
+// caller in plain JS may give as a record of the package and the id.
+function optionValues(
+  current: Board["options"],
+  change: Values | undefined,
   failures: string[],
 ): {
-  next: Readonly<Record<string, Json>>;
-  changed: ReadonlySet<string>;
+  next: Board["options"];
+  changed: ReadonlySet<OptionId>;
 } {
   if (change === undefined) {
     return { next: current, changed: new Set() };
   }
-  const result = changes(
-    current,
-    change.set ?? {},
-    change.unset ?? [],
-    (name) => `The change both sets and unsets ${what(name)}.`,
-    failures,
-  );
+  const set: Readonly<Record<string, unknown>> = change.set ?? {};
+  const unset: readonly unknown[] = change.unset ?? [];
+  const removed = new Map<string, string[]>();
+  for (const given of unset) {
+    if (!isIdRecord(given)) {
+      failures.push(
+        `The change removes the value of a board option that it names by ${JSON.stringify(given)}, where it names one by its id, as { package: "blockr.core", id: "n_rows" }.`,
+      );
+      continue;
+    }
+    const ids = removed.get(given.package) ?? [];
+    ids.push(given.id);
+    removed.set(given.package, ids);
+  }
+  for (const [pkg, values] of Object.entries(set)) {
+    if (!isObject(values) || !isPackageName(pkg)) {
+      failures.push(
+        `The change sets board option values under ${JSON.stringify(pkg)}, where it sets them by the package of each board option and then by its id, as { "blockr.core": { n_rows: 50 } }.`,
+      );
+    }
+  }
+  if (failures.length > 0) return { next: current, changed: new Set() };
 
-  return {
-    next: result.next,
-    changed: new Set([...result.set, ...result.unset]),
-  };
+  const changed = new Set<OptionId>();
+  // The values of each package that the delta changes, and the packages whose
+  // values it all removes.
+  const updated: Record<string, Readonly<Record<string, Json>>> = {};
+  const emptied: string[] = [];
+  for (const pkg of new Set([...Object.keys(set), ...removed.keys()])) {
+    const result = changes(
+      own(current, pkg) ?? {},
+      (own(set, pkg) ?? {}) as Readonly<Record<string, Json>>,
+      removed.get(pkg) ?? [],
+      (id) => `The change both sets and unsets the board option "${idText(interned(pkg, id))}".`,
+      failures,
+    );
+    if (result.set.length === 0 && result.unset.length === 0) continue;
+    for (const id of [...result.set, ...result.unset]) changed.add(interned(pkg, id));
+    if (Object.keys(result.next).length === 0) emptied.push(pkg);
+    else updated[pkg] = result.next;
+  }
+
+  if (changed.size === 0) return { next: current, changed };
+  return { next: { ...without(current, emptied), ...updated }, changed };
 }
 
 function modifyBlock(

@@ -4,16 +4,16 @@
 // emitted and asked for.
 
 import type { Condition } from "../protocol/index.ts";
-import type { BlockId, OptionId } from "../types/board.ts";
+import type { BlockId, Board } from "../types/board.ts";
 import type { CoreFailure, Raised } from "../types/core-api.ts";
 import type { OutputHost, OutputRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputFixtures } from "../types/outputs.ts";
 import type { LogLine } from "../types/log.ts";
-import { asError, jsonEqual } from "../util/index.ts";
+import { asError, interned, jsonEqual } from "../util/index.ts";
 import { answer } from "./option.ts";
 import type { Answered } from "./option.ts";
-import { announcer, lineHolder, optionValue, raisedHolder } from "./util.ts";
+import { announcer, holdsValues, lineHolder, optionValue, raisedHolder } from "./util.ts";
 
 export interface StubOutputHostOptions {
   // The output it holds, with its body and the parameters it was asked with,
@@ -28,7 +28,7 @@ export interface StubOutputHostOptions {
   // throwing for any other id. They are those given, or else those of the
   // first of the fixtures where the host holds it.
   readonly fixtures?: OutputFixtures;
-  readonly options?: Readonly<Record<OptionId, Json>>;
+  readonly options?: Board["options"];
   // What the output class's requests answer, and with the scope "renderer"
   // the renderer's own.
   readonly requests?: readonly (Answered & { readonly scope?: "class" | "renderer" })[];
@@ -81,6 +81,7 @@ export function stubOutputHost(options: StubOutputHostOptions = {}): StubOutputH
     body: () => body,
     params: () => params,
     option: (id) => optionValue(values, id, "output host"),
+    id: interned,
     loading: () => loading,
     error: () => error,
     on: on.listen,
@@ -96,7 +97,7 @@ export function stubOutputHost(options: StubOutputHostOptions = {}): StubOutputH
       const found = options.fixtures?.outputs.find(
         (fixture) =>
           jsonEqual(fixture.params, next) &&
-          Object.entries(fixture.options).every(([id, value]) => jsonEqual(values[id], value)),
+          holdsValues(values, fixture.options),
       );
       if (found === undefined) {
         error = {

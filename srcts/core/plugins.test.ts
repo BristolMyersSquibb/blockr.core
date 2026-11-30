@@ -18,25 +18,31 @@ import type { Option, PluginClass } from "../store/index.ts";
 import { HELLO, stubCore } from "../stubs/index.ts";
 import type { StubCoreOptions } from "../stubs/index.ts";
 import { held } from "../testing/notifications.ts";
-import { classModule, listedModules, noBoard, pluginUi, refusedClass } from "../testing/plugins.ts";
+import { classModule, listedModules, noBoard, optionModule, pluginUi, refusedClass } from "../testing/plugins.ts";
 import { logged } from "../testing/logged.ts";
 import { withOptions, withoutPlugins, withPlugins } from "../testing/store.ts";
 import type { GivenPlugin } from "../testing/store.ts";
-import type { PluginClassId } from "../types/board.ts";
+import type { OptionId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, Notification, Raised } from "../types/core-api.ts";
-import { idText, interned, nestedEntries, nestedValue } from "../util/index.ts";
+import { idText, interned, nestedEntries, nestedRecord, nestedValue } from "../util/index.ts";
 
 // The classes of core's own plugins, which the app of the fixture hello runs.
 const BASIC: PluginClassId = interned("blockr.core", "basic_frontend_plugin");
 const FILE: PluginClassId = interned("blockr.core", "file_storage_plugin");
 const EDIT: PluginClassId = interned("blockr.core", "edit_board_plugin");
 
+// Core's board option n_rows, a board option of blockr.test's, which the
+// tests here register, and one that no package defines.
+const N_ROWS: OptionId = interned("blockr.core", "n_rows");
+const ZOOM: OptionId = interned("blockr.test", "zoom");
+const NOWHERE: OptionId = interned("blockr.test", "nowhere");
+
 const saving: PluginClass = {
   id: interned("blockr.test", "session_plugin"),
   storage: { controls: () => [] },
 };
 const zoom: Option = {
-  id: "zoom",
+  id: ZOOM,
   label: "Zoom",
   category: "View options",
   schema: { type: "number" },
@@ -64,11 +70,13 @@ function stubbed(
   replied: HelloReply = HELLO,
 ) {
   const given = options.options ?? [];
-  const listed = listedModules(classes, given);
-  // The modules of the classes given and those that the test gives, by
-  // package and then by id.
+  const listed = listedModules(classes);
+  // The modules of the board options given, by package and then by id.
+  const optionModules = nestedRecord(given.map(({ id, ...def }) => [id, optionModule(def)] as const));
+  // The modules of the classes and the board options given and those that the
+  // test gives, by package and then by id.
   const offered: Record<string, Record<string, unknown>> = {};
-  for (const source of [listed.offered, options.offered ?? {}]) {
+  for (const source of [listed.offered, optionModules, options.offered ?? {}]) {
     for (const [pkg, byId] of Object.entries(source)) offered[pkg] = { ...offered[pkg], ...byId };
   }
   return stubCore({
@@ -77,7 +85,7 @@ function stubbed(
       given.map(({ id }) => id),
       withPlugins(plugins, replied),
     ),
-    modules: { ...listed.modules, ...options.modules },
+    modules: { ...options.modules },
     offered,
   });
 }
@@ -376,7 +384,7 @@ describe("mounting a plugin's UI", () => {
     const seen: unknown[] = [];
     const ui = {
       render({ core }: { core: CoreApi }) {
-        seen.push(core.store.board().options.zoom);
+        seen.push(nestedValue(core.store.board().options, ZOOM));
         return undefined;
       },
     };
@@ -385,7 +393,7 @@ describe("mounting a plugin's UI", () => {
     const reported = logged();
     const s = await stubbed(
       [zoomed, needy],
-      { "blockr.test": { notes_plugin: { name: "Notes", options: ["zoom"] }, needy_plugin: { name: "Needy", options: ["nowhere"] } } },
+      { "blockr.test": { notes_plugin: { name: "Notes", options: [ZOOM] }, needy_plugin: { name: "Needy", options: [NOWHERE] } } },
       { options: [zoom] },
     );
     const fine = document.createElement("div");
@@ -400,13 +408,13 @@ describe("mounting a plugin's UI", () => {
     expect(held(s.core, (n) => n.source.kind === "core").map((n) => [n.source, n.about, n.message])).toEqual([
       [
         { kind: "core", code: "board_option_failed" },
-        { option: "nowhere" },
-        'The board option "nowhere", which the plugin class "needy_plugin of blockr.test" requires, is defined by no package loaded.',
+        { option: NOWHERE },
+        'The board option "nowhere of blockr.test", which the plugin class "needy_plugin of blockr.test" requires, is defined by no package loaded.',
       ],
       [
         { kind: "core", code: "module_failed", module: { object: { plugin: needy.id }, package: "blockr.test" } },
         { plugin: needy.id },
-        'Without the board option "nowhere", the ui of the plugin class "needy_plugin of blockr.test" cannot draw.',
+        'Without the board option "nowhere of blockr.test", the ui of the plugin class "needy_plugin of blockr.test" cannot draw.',
       ],
     ]);
     s.stop();
@@ -523,7 +531,7 @@ describe("what a frontend offers other plugins", () => {
       notifications.notify(FILE, { ...base, about: { link: "ab" } }),
       notifications.notify(FILE, { ...base, about: { block: "nowhere" } }),
       notifications.notify(FILE, { ...base, about: { stack: "nowhere" } }),
-      notifications.notify(FILE, { ...base, about: { option: "nowhere" } }),
+      notifications.notify(FILE, { ...base, about: { option: NOWHERE } }),
       notifications.notify(FILE, { ...base, about: { plugin: saving.id } }),
       notifications.notify(saving.id, base),
     ];
@@ -539,7 +547,7 @@ describe("what a frontend offers other plugins", () => {
     expect(lines.filter((line) => line.level === "error").map((line) => line.message)).toEqual([
       `Core drops a notification that the plugin "${idText(FILE)}" raised about the block "nowhere", which the board has never held.`,
       `Core drops a notification that the plugin "${idText(FILE)}" raised about the stack "nowhere", which the board has never held.`,
-      `Core drops a notification that the plugin "${idText(FILE)}" raised about the board option "nowhere", which no loaded package defines.`,
+      `Core drops a notification that the plugin "${idText(FILE)}" raised about the board option "nowhere of blockr.test", which no loaded package defines.`,
       `Core drops a notification that the plugin "${idText(FILE)}" raised about the plugin "session_plugin of blockr.test", which the app does not run.`,
       'Core drops a notification that the plugin "session_plugin of blockr.test" raised, which the app does not run.',
     ]);
@@ -797,18 +805,21 @@ describe("the board objects that the user selected", () => {
     // The Edit board plugin keeps no state, which the board would hold, and
     // is selected as a plugin that the app runs.
     const given: { block: string }[] = [{ block: "a" }];
-    core.selection.set([...given, { link: "ab" }, { stack: "s1" }, { option: "n_rows" }, { plugin: EDIT }]);
+    core.selection.set([...given, { link: "ab" }, { stack: "s1" }, { option: N_ROWS }, { plugin: EDIT }]);
     const first = core.selection.get();
-    expect(first).toEqual([{ block: "a" }, { link: "ab" }, { stack: "s1" }, { option: "n_rows" }, { plugin: EDIT }]);
+    expect(first).toEqual([{ block: "a" }, { link: "ab" }, { stack: "s1" }, { option: N_ROWS }, { plugin: EDIT }]);
     expect(Object.isFrozen(first)).toBe(true);
     expect(first.every((object) => Object.isFrozen(object))).toBe(true);
     // Core keeps a copy, which the plugin's objects do not change, and the
     // same array while the plugin selects the same board objects, in
-    // whatever order and however often.
+    // whatever order and however often, a board option named by a record of
+    // its package and its id included, as a plugin in plain JS may name it.
     for (const object of given) object.block = "b";
-    core.selection.set([{ plugin: EDIT }, { option: "n_rows" }, { stack: "s1" }, { link: "ab" }, { block: "a" }, { block: "a" }]);
+    const record = { package: "blockr.core", id: "n_rows" } as OptionId;
+    core.selection.set([{ plugin: EDIT }, { option: record }, { stack: "s1" }, { link: "ab" }, { block: "a" }, { block: "a" }]);
     expect(core.selection.get()).toBe(first);
     expect(first[0]).toEqual({ block: "a" });
+    expect(first.find((object) => "option" in object)).toEqual({ option: N_ROWS });
 
     core.selection.set([{ block: "c" }, { link: "bc" }, { block: "c" }]);
     expect(core.selection.get()).toEqual([{ block: "c" }, { link: "bc" }]);
@@ -842,7 +853,7 @@ describe("the board objects that the user selected", () => {
       [{ stack: "nowhere" }, 'The board holds no stack "nowhere" to select.'],
       // A board option that a package defines, but whose value the board
       // lacks.
-      [{ option: "zoom" }, 'The board holds no board option "zoom" to select.'],
+      [{ option: ZOOM }, 'The board holds no board option "zoom of blockr.test" to select.'],
       [{ plugin: interned("blockr.test", "nowhere_plugin") }, 'The app runs no plugin "nowhere_plugin of blockr.test" to select.'],
     ];
     for (const [object, why] of lacking) {
@@ -860,7 +871,7 @@ describe("the board objects that the user selected", () => {
     const { core } = s;
     const heard: (readonly BoardObject[])[] = [];
     core.selection.subscribe((objects) => heard.push(objects));
-    core.selection.set([{ block: "a" }, { link: "ab" }, { link: "bc" }, { stack: "s1" }, { option: "n_rows" }, { plugin: EDIT }]);
+    core.selection.set([{ block: "a" }, { link: "ab" }, { link: "bc" }, { stack: "s1" }, { option: N_ROWS }, { plugin: EDIT }]);
     heard.length = 0;
 
     // A change that removes no selected board object leaves the selection.
@@ -870,10 +881,10 @@ describe("the board objects that the user selected", () => {
     // Removing a block removes the links into and out of it, as ab.
     core.store.apply({ blocks: { rm: ["a"] } });
     core.store.apply({ stacks: { rm: ["s1"] } });
-    core.store.apply({ options: { unset: ["n_rows"] } });
+    core.store.apply({ options: { unset: [N_ROWS] } });
     expect(heard).toEqual([
-      [{ link: "bc" }, { stack: "s1" }, { option: "n_rows" }, { plugin: EDIT }],
-      [{ link: "bc" }, { option: "n_rows" }, { plugin: EDIT }],
+      [{ link: "bc" }, { stack: "s1" }, { option: N_ROWS }, { plugin: EDIT }],
+      [{ link: "bc" }, { option: N_ROWS }, { plugin: EDIT }],
       [{ link: "bc" }, { plugin: EDIT }],
     ]);
     expect(core.selection.get()).toEqual([{ link: "bc" }, { plugin: EDIT }]);

@@ -2,7 +2,6 @@ import type { Json } from "./json.ts";
 export type BlockId = string;
 export type LinkId = string;
 export type StackId = string;
-export type OptionId = string;
 declare const interned: unique symbol;
 export type Id<P extends string | null = string> = {
     readonly package: P;
@@ -16,13 +15,14 @@ export type RendererId = Id<string | null>;
 export type ModuleId = Id;
 export type CommandId = Id;
 export type BoardActionId = Id;
+export type OptionId = Id;
 export interface Board {
     readonly id: string;
     readonly name: string;
     readonly blocks: Readonly<Record<BlockId, Block>>;
     readonly links: Readonly<Record<LinkId, Link>>;
     readonly stacks: Readonly<Record<StackId, Stack>>;
-    readonly options: Readonly<Record<OptionId, Json>>;
+    readonly options: Readonly<Record<string, Readonly<Record<string, Json>>>>;
     readonly plugins: Readonly<Record<string, Readonly<Record<string, Json>>>>;
 }
 export interface Block {
@@ -49,7 +49,7 @@ export interface JsonBoard {
     readonly packages: Readonly<Record<string, string>>;
     readonly board: Omit<Board, "blocks" | "options" | "plugins"> & {
         readonly blocks: Readonly<Record<BlockId, JsonBlock>>;
-        readonly options: Readonly<Record<OptionId, JsonOption>>;
+        readonly options: Readonly<Record<string, Readonly<Record<string, JsonOption>>>>;
         readonly plugins: Readonly<Record<string, Readonly<Record<string, JsonPlugin>>>>;
     };
 }
@@ -63,7 +63,6 @@ export interface JsonBlock extends Omit<Block, "registry_id"> {
 export interface JsonOption {
     readonly value: Json;
     readonly version: number;
-    readonly package: string | null;
 }
 export interface JsonPlugin {
     readonly state: Json;

@@ -16,6 +16,7 @@ import { stubBlockHost, stubOptionHost } from "../stubs/index.ts";
 import type { BlockFixture } from "../stubs/index.ts";
 import { holdRequests } from "../testing/requests.ts";
 import type { Json } from "../types/json.ts";
+import { interned } from "../util/index.ts";
 import { controls, PAUSE, strings } from "./index.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
@@ -363,9 +364,11 @@ describe("the controls of a block's UI given two functions in place of a key", (
 
 describe("the controls of a board option's UI", () => {
   test("bind the board option's value under its id, and nothing else", async () => {
-    const host = stubOptionHost<number>({ option: "n_rows", value: 25 });
+    const nRows = interned("blockr.core", "n_rows");
+    const darkMode = interned("blockr.core", "dark_mode");
+    const host = stubOptionHost<number>({ option: nRows, value: 25 });
     const ui = controls(host, abort.signal);
-    ui.number("n_rows", { label: "Preview rows", minValue: 1, step: 1 });
+    ui.number(nRows, { label: "Preview rows", minValue: 1, step: 1 });
     document.body.append(ui.el);
     const input = labelled(ui.el, "Preview rows");
 
@@ -383,22 +386,28 @@ describe("the controls of a board option's UI", () => {
 
     expect(host.submitted).toEqual([50]);
     expect(input.value).toBe("10");
-    expect(() => ui.bind("dark_mode", () => undefined)).toThrow(
-      'The host of the board option "n_rows" holds no value "dark_mode".',
+    expect(ui.get(nRows)).toBe(10);
+    expect(() => ui.bind(darkMode, () => undefined)).toThrow(
+      'The host of the board option "n_rows of blockr.core" holds no value {"package":"blockr.core","id":"dark_mode"}.',
     );
     expect(() => {
-      ui.checkbox("dark_mode", { label: "Dark mode" });
-    }).toThrow('The host of the board option "n_rows" holds no value "dark_mode".');
+      ui.checkbox(darkMode, { label: "Dark mode" });
+    }).toThrow('The host of the board option "n_rows of blockr.core" holds no value {"package":"blockr.core","id":"dark_mode"}.');
+    expect(() => {
+      // @ts-expect-error: a board option's value is bound by its id, which names its package.
+      ui.get("n_rows");
+    }).toThrow('The host of the board option "n_rows of blockr.core" holds no value "n_rows".');
     expect(() => {
       // @ts-expect-error: a board option's value is bound by its id alone.
       ui.text((value: Json) => value, (value: Json) => value, { label: "Rows" });
-    }).toThrow('The value of the board option "n_rows" is bound by its id, not through functions.');
+    }).toThrow('The value of the board option "n_rows of blockr.core" is bound by its id, not through functions.');
   });
 
   test("submit a number above the most while setOutdated() says that it may be for older data, and mark none", async () => {
-    const host = stubOptionHost<number>({ option: "n_rows", value: 25 });
+    const nRows = interned("blockr.core", "n_rows");
+    const host = stubOptionHost<number>({ option: nRows, value: 25 });
     const ui = controls(host, abort.signal);
-    const rows = ui.number("n_rows", { label: "Preview rows", minValue: 1, step: 1 });
+    const rows = ui.number(nRows, { label: "Preview rows", minValue: 1, step: 1 });
     rows.setMaxValue(30);
     rows.setOutdated(true);
     document.body.append(ui.el);
@@ -419,9 +428,10 @@ describe("the controls of a board option's UI", () => {
   });
 
   test("submit the picks of several in the order of the items where ordered", async () => {
-    const host = stubOptionHost<string[]>({ option: "severities", value: ["error"] });
+    const severities = interned("blockr.test", "severities");
+    const host = stubOptionHost<string[]>({ option: severities, value: ["error"] });
     const ui = controls(host, abort.signal);
-    ui.comboBox("severities", {
+    ui.comboBox(severities, {
       label: "Severities",
       selectionMode: "multiple",
       items: ids(["message", "warning", "error"]),

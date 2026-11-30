@@ -124,7 +124,9 @@ describe("what a toast names", () => {
   const core = {
     options: {
       registered: () =>
-        ({ n_rows: { label: "Rows shown" } }) as unknown as ReturnType<CoreApi["options"]["registered"]>,
+        new Map([[interned("blockr.core", "n_rows"), { label: "Rows shown" }]]) as unknown as ReturnType<
+          CoreApi["options"]["registered"]
+        >,
     },
     plugins: { appPlugins: () => new Map([[EDIT, { name: "Edit board" }]]) },
   };
@@ -133,8 +135,8 @@ describe("what a toast names", () => {
     expect(
       [
         undefined,
-        { option: "n_rows" },
-        { option: "zoom" },
+        { option: interned("blockr.core", "n_rows") },
+        { option: interned("blockr.zoom", "zoom") },
         { plugin: EDIT },
         { plugin: interned("blockr.gone", "gone_plugin") },
         { stack: "s" },
@@ -146,7 +148,7 @@ describe("what a toast names", () => {
     ).toEqual([
       "Board",
       'Board option "Rows shown"',
-      'Board option "zoom"',
+      'Board option "zoom of blockr.zoom"',
       'Plugin "Edit board"',
       'Plugin "gone_plugin of blockr.gone"',
       'Stack "Inputs"',

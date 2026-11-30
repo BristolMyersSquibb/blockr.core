@@ -32,7 +32,6 @@ export interface MountsOptions {
     readonly replied?: Replied;
     readonly notify?: Notify;
     readonly refused?: Refused;
-    readonly optionPackage?: (option: OptionId) => string | undefined;
     readonly userPicks?: UserPicks;
 }
 export declare function createMounts(options: MountsOptions): Mounts;

@@ -3,5 +3,5 @@
     Code
       opt
     Output
-      test: test
+      test of blockr.core: test
 

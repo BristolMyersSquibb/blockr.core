@@ -138,16 +138,12 @@ export interface Store {
   // from, as the reply to `hello` gives it: the package of the class of each
   // plugin whose state it holds, which the class's id names, the package of
   // each block's class, which its registry id names, and the package of each
-  // board option whose value it holds, which the board option's entry in the
-  // reply's `options` names.
+  // board option whose value it holds, which the board option's id names.
   // It records the version of each shape beside what the board holds in that
   // shape as well: of each plugin's state, as the app's plugin of the class
   // carries it in the reply to `hello`, of each block's state, as the class's
   // entry in the block registry gives it, and of each board option's value, as
   // the reply gives it in `options`, each 1 where none is given.
-  // Beside each board option's value, it also records the package that lists
-  // the board option, as the reply names it in `options`, or null where the
-  // reply names none, since a board option's id holds no package.
   // It leaves out the value of each board option that keeps its value with
   // the user, which the board holds while the page runs but no file saves, as
   // Board options that stay with the user has it
@@ -655,18 +651,15 @@ export function createStore(options: StoreOptions = {}): Store {
     if (next === undefined) {
       throw new Error("The store holds no board until it opens one.");
     }
-    const options = Object.fromEntries(
-      Object.entries(next.options).flatMap(([id, value]) => {
-        if (registrations.option(id)?.def.scope === "user") return [];
-        const entry = own(hello?.options ?? {}, id);
-        return [[id, { value, version: entry?.version ?? 1, package: entry?.package ?? null }]];
-      }),
+    const values = nestedEntries(next.options).filter(([id]) => registrations.option(id)?.def.scope !== "user");
+    const options = nestedRecord(
+      values.map(([id, value]) => [id, { value, version: nestedValue(hello?.options ?? {}, id)?.version ?? 1 }]),
     );
     const held = nestedEntries(next.plugins);
     const owned = new Set([
       ...held.map(([cls]) => cls.package),
       ...Object.values(next.blocks).flatMap(({ registry_id }) => registry_id.package ?? []),
-      ...Object.values(options).flatMap((option) => option.package ?? []),
+      ...values.map(([id]) => id.package),
     ]);
     const recorded = Object.fromEntries(
       [...owned].sort().flatMap((pkg) => {

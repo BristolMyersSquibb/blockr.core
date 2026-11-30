@@ -166,7 +166,7 @@ protocol_r_values <- function() {
               ),
               links = obj(),
               stacks = obj(),
-              options = obj(n_rows = proto_option(50L)),
+              options = obj(blockr.core = obj(n_rows = proto_option(50L))),
               plugins = obj()
             )
           ),
@@ -585,7 +585,7 @@ proto_core_plugins <- function() {
       id = "basic_frontend_plugin",
       name = "Basic frontend",
       version = 1L,
-      options = I("dark_mode"),
+      options = I(list(pkg_id("blockr.core", "dark_mode"))),
       module = proto_js("basic.js", "0f3d8e21"),
       css = proto_js("basic.css", "6a9b2c4e")
     ),
@@ -594,7 +594,7 @@ proto_core_plugins <- function() {
       id = "file_storage_plugin",
       name = "File storage",
       version = 1L,
-      options = I(character()),
+      options = I(list()),
       module = proto_js("file-storage.js", "8e1f0b2d")
     ),
     obj(
@@ -602,24 +602,26 @@ proto_core_plugins <- function() {
       id = "edit_board_plugin",
       name = "Edit board",
       version = 1L,
-      options = I(character()),
+      options = I(list()),
       module = proto_js("edit-board.js", "5c1e7a39")
     )
   )
 }
 
 # Core's board options, as the reply to `hello` of every app gives them, since
-# every app uses core: each under its ID, with the package that lists it,
-# where R serves its module and the version of its shape.
+# every app uses core: under blockr.core, the package that lists them, each
+# under its ID, with where R serves its module and the version of its shape.
 proto_core_options <- function() {
 
   option <- function(file, hash) {
-    obj(package = "blockr.core", module = proto_js(file, hash), version = 1L)
+    obj(module = proto_js(file, hash), version = 1L)
   }
 
   obj(
-    n_rows = option("n-rows-option.js", "2b9c7e14"),
-    dark_mode = option("dark-mode-option.js", "a47e2c19")
+    blockr.core = obj(
+      n_rows = option("n-rows-option.js", "2b9c7e14"),
+      dark_mode = option("dark-mode-option.js", "a47e2c19")
+    )
   )
 }
 
@@ -687,7 +689,7 @@ proto_request <- function(inputs = character(), state_args = character(),
   obj(
     inputs = I(inputs),
     state_args = I(state_args),
-    options = I(character()),
+    options = I(list()),
     ...
   )
 }
@@ -721,11 +723,11 @@ proto_registry <- function(...) {
       ),
       block_name = "Dataset",
       state = obj(package = "datasets"),
-      options = I(character()),
+      options = I(list()),
       requests = obj(
         datasets = proto_request(state_args = "package")
       ),
-      output_options = I("n_rows"),
+      output_options = I(list(pkg_id("blockr.core", "n_rows"))),
       renderers = I(list(proto_renderer("table")))
     ),
     head_block = obj(
@@ -767,9 +769,9 @@ proto_registry <- function(...) {
       ),
       block_name = "Head",
       state = obj(n = 6L, direction = "head"),
-      options = I(character()),
+      options = I(list()),
       requests = obj(n_max = proto_request("data")),
-      output_options = I("n_rows"),
+      output_options = I(list(pkg_id("blockr.core", "n_rows"))),
       renderers = I(list(proto_renderer("table")))
     ),
     merge_block = obj(
@@ -808,9 +810,9 @@ proto_registry <- function(...) {
       ),
       block_name = "Merge",
       state = obj(all_x = FALSE, all_y = FALSE),
-      options = I(character()),
+      options = I(list()),
       requests = obj(shared = proto_request(c("x", "y"))),
-      output_options = I("n_rows"),
+      output_options = I(list(pkg_id("blockr.core", "n_rows"))),
       renderers = I(list(proto_renderer("table")))
     ),
     subset_block = obj(
@@ -841,9 +843,9 @@ proto_registry <- function(...) {
       ),
       block_name = "Subset",
       state = obj(subset = "", select = ""),
-      options = I(character()),
+      options = I(list()),
       requests = obj(),
-      output_options = I("n_rows"),
+      output_options = I(list(pkg_id("blockr.core", "n_rows"))),
       renderers = I(list(proto_renderer("table")))
     ),
     rbind_block = obj(
@@ -866,9 +868,9 @@ proto_registry <- function(...) {
       ),
       block_name = "Rbind",
       state = obj(),
-      options = I(character()),
+      options = I(list()),
       requests = obj(),
-      output_options = I("n_rows"),
+      output_options = I(list(pkg_id("blockr.core", "n_rows"))),
       renderers = I(list(proto_renderer("table")))
     ),
     scatter_block = obj(
@@ -894,9 +896,9 @@ proto_registry <- function(...) {
       ),
       block_name = "Scatter",
       state = obj(),
-      options = I(character()),
+      options = I(list()),
       requests = obj(columns = proto_request("data")),
-      output_options = I(character()),
+      output_options = I(list()),
       renderers = I(list(proto_renderer("plot")))
     ),
     upload_block = obj(
@@ -917,9 +919,9 @@ proto_registry <- function(...) {
       ),
       block_name = "Data upload",
       state = obj(),
-      options = I(character()),
+      options = I(list()),
       requests = obj(upload = proto_request(action = TRUE, file = TRUE)),
-      output_options = I(character()),
+      output_options = I(list()),
       renderers = I(list(proto_renderer("text")))
     )
   )
@@ -967,10 +969,10 @@ proto_declared_board <- function() {
   )
 }
 
-# A board option's value as a JSON board holds it, with the version of its
-# shape and the package that lists the board option, core's unless given.
-proto_option <- function(value, version = 1L, package = "blockr.core") {
-  obj(value = value, version = version, package = package)
+# A board option's value as a JSON board holds it, under the package that
+# lists the board option and its ID, with the version of its shape.
+proto_option <- function(value, version = 1L) {
+  obj(value = value, version = version)
 }
 
 # A plugin's state as a JSON board holds it, with the version of its class's
@@ -1041,7 +1043,7 @@ proto_board <- function() {
         keen_finch = proto_link("a", "f", "data")
       ),
       stacks = obj(s1 = proto_stack("Input", c("a", "b"))),
-      options = obj(n_rows = proto_option(50L)),
+      options = obj(blockr.core = obj(n_rows = proto_option(50L))),
       plugins = obj()
     )
   )
@@ -1069,7 +1071,7 @@ proto_locked_board <- function() {
       ),
       links = obj(ab = proto_link("a", "b", "data")),
       stacks = obj(),
-      options = obj(n_rows = proto_option(50L)),
+      options = obj(blockr.core = obj(n_rows = proto_option(50L))),
       plugins = obj()
     )
   )
@@ -1096,7 +1098,7 @@ proto_served_file <- function() {
       ),
       links = obj(ab = proto_link("a", "b", "data")),
       stacks = obj(),
-      options = obj(n_rows = proto_option(50L)),
+      options = obj(blockr.core = obj(n_rows = proto_option(50L))),
       plugins = obj()
     )
   )
@@ -1151,7 +1153,11 @@ proto_condition <- function(severity, class, message, phase = NULL) {
 # renderer that R picks for table outputs.
 proto_table_output <- function(data, ...) {
   proto_output(
-    table_output(data, options = list(n_rows = 50L), params = list(...))
+    table_output(
+      data,
+      options = list(blockr.core = list(n_rows = 50L)),
+      params = list(...)
+    )
   )[["output"]]
 }
 
@@ -1309,11 +1315,13 @@ local_declared_package <- function(dir, frame = parent.frame()) {
 
   # Linting skips the calls of local_listing(), local_plugin_classes() and
   # plugin_ctor(), helpers of other files, which lintr does not see.
+  # blockr.test gives its board option grid_gap version 2, in its entry of
+  # the listing
   local_listing( # nolint: object_usage_linter.
     "blockr.test",
     list(
       modules = list(picker = "js/picker.js"),
-      options = list(grid_gap = list(module = "js/grid-gap.js"))
+      options = list(grid_gap = list(module = "js/grid-gap.js", version = 2L))
     ),
     frame = frame
   )
@@ -1328,16 +1336,13 @@ local_declared_package <- function(dir, frame = parent.frame()) {
   )
 
   # The methods, from blockr.test's namespace, of `plugin_version()`, by which
-  # blockr.test gives the state of its plugin class grid_plugin version 2, of
-  # `board_option_version()`, by which it gives its board option grid_gap
-  # version 2, and of `frontend_args()`, by which its frontend takes a title
-  # from `serve()`, "Grid" where the script passes none, and refuses any other
-  # argument
+  # blockr.test gives the state of its plugin class grid_plugin version 2, and
+  # of `frontend_args()`, by which its frontend takes a title from `serve()`,
+  # "Grid" where the script passes none, and refuses any other argument
   ns <- list2env(list(.packageName = "blockr.test"))
 
   methods <- list(
     plugin_version.grid_plugin = function(x, ...) 2L,
-    board_option_version.grid_gap_option = function(x, ...) 2L,
     frontend_args.grid_plugin = function(x, ..., title = "Grid") {
       if (...length()) {
         stop("The Grid frontend takes no argument of `serve()` but `title`.")

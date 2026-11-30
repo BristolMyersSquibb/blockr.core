@@ -58,7 +58,6 @@ function renderer() {
     exports: {
       api: 1,
       default: {
-        options: ["n_rows"],
         render({ host }: { host: OutputHost }) {
           hosts.push(host);
         },
@@ -75,7 +74,7 @@ describe("the CoreApi for tests", () => {
     expect([...core.commands.registered().keys()]).toContain(interned("blockr.core", "add_block"));
     expect(Object.keys(core.scheduler).sort()).toEqual(["demand", "evaluate", "invalidate", "status", "subscribe"]);
     expect(core.blockRegistry()).toBe(blockRegistry(HELLO));
-    expect(Object.keys(core.options.registered())).toEqual(["n_rows", "dark_mode"]);
+    expect([...core.options.registered().keys()].map(idText)).toEqual(["n_rows of blockr.core", "dark_mode of blockr.core"]);
     expect(core.lock).toEqual({ board: false, load: false });
     // The second asks for the blockr option behind the default of dark_mode,
     // which core's basic frontend requires and the board lacks.
@@ -140,7 +139,11 @@ describe("the CoreApi for tests", () => {
     core.mountOutput(document.createElement("div"), "b");
     await settled();
 
-    expect(sent.find((request) => request.kind === "output")).toMatchObject({ block: "b", options: { n_rows: 50 }, info: INFO });
+    expect(sent.find((request) => request.kind === "output")).toMatchObject({
+      block: "b",
+      options: { "blockr.core": { n_rows: 50 } },
+      info: INFO,
+    });
     expect(table.hosts[0]?.output()).toMatchObject({ renderer: { package: "blockr.core", id: "table_output" }, total: 7 });
   });
 
@@ -233,7 +236,7 @@ describe("the CoreApi for tests", () => {
     const { core, settled } = await stubCore();
     const el = document.createElement("div");
     await act(async () => {
-      core.mountOption(el, "n_rows");
+      core.mountOption(el, interned("blockr.core", "n_rows"));
       await settled();
     });
 
@@ -288,17 +291,22 @@ describe("the CoreApi for tests", () => {
         changes.push(value);
       },
     };
+    // The test gives the board option's module by its package and its id.
     const { core } = await stubCore({
-      hello: withOptions(["zoom"]),
-      modules: { zoom: optionModule(zoom) },
+      hello: withOptions([interned("blockr.test", "zoom")]),
+      offered: { "blockr.test": { zoom: optionModule(zoom) } },
     });
 
-    expect(Object.keys(core.options.registered())).toEqual(["n_rows", "dark_mode", "zoom"]);
+    expect([...core.options.registered().keys()].map(idText)).toEqual([
+      "n_rows of blockr.core",
+      "dark_mode of blockr.core",
+      "zoom of blockr.test",
+    ]);
     // As the board opened, with the default, which core added to the board.
     expect(changes).toEqual([1]);
-    expect(core.store.board().options.zoom).toBe(1);
-    core.store.apply({ options: { set: { zoom: 2 } } });
-    core.store.apply({ options: { set: { n_rows: 10 } } });
+    expect(core.store.board().options["blockr.test"]?.zoom).toBe(1);
+    core.store.apply({ options: { set: { "blockr.test": { zoom: 2 } } } });
+    core.store.apply({ options: { set: { "blockr.core": { n_rows: 10 } } } });
     expect(changes).toEqual([1, 2]);
   });
 

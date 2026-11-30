@@ -156,7 +156,7 @@ import { fallBack, log, logSettings, serviceName, setUpLogging } from "../log/in
 import type { OtelModule } from "../log/index.ts";
 import { setUpTracing, steps, tracesUrl } from "../trace/index.ts";
 import type { Steps } from "../trace/index.ts";
-import { asError, coreNotification, errorMessage, givenNotifier, idText, isObject, listing, quoted, sourceModule } from "../util/index.ts";
+import { asError, coreNotification, errorMessage, givenNotifier, idText, isObject, listing, nestedEntries, quoted, sourceModule } from "../util/index.ts";
 import type { Raise } from "../util/index.ts";
 import { createBlockrOptions } from "./blockr-options.ts";
 import { createCore } from "./core.ts";
@@ -623,7 +623,6 @@ export function start(options: StartOptions): Started {
       randId,
       lock: (first ?? reply).lock,
       plugins: appPlugins(reply),
-      options: reply.options,
       notifications,
       signal,
       show: (object) => options.frontEnds?.show(object, signal) ?? Promise.resolve(),
@@ -724,7 +723,7 @@ export function start(options: StartOptions): Started {
   ): Promise<void> {
     const [classes, options] = await Promise.all([
       Promise.all([...appPlugins(reply)].map(([id, entry]) => listed(id, entry, id.package))),
-      Promise.all(Object.entries(reply.options).map(([id, entry]) => listed(id, entry, entry.package))),
+      Promise.all(nestedEntries(reply.options).map(([id, entry]) => listed(id, entry, id.package))),
     ]);
     if (signal.aborted) return;
     // Why each module failed, one for each module.
@@ -1042,19 +1041,19 @@ function droppedNotification(dropped: readonly Dropped[], how: "opened" | "read"
     ...went(blocks.map((block) => block.name), "block", "blocks", () => `this app lacks ${lacked}`),
     ...went(plugins, "state of the plugin", "states of the plugins", (many) => `this app does not run ${many ? "them" : "it"}`),
     ...went(
-      lackedOptions.map((option) => option.option),
+      lackedOptions.map((option) => idText(option.option)),
       "value of the board option",
       "values of the board options",
       () => `this app lacks ${listing(withNoun(versions(forOptions), "package", "packages"))}`,
     ),
     ...went(
-      otherOptions.map((option) => option.option),
+      otherOptions.map((option) => idText(option.option)),
       "value of the board option",
       "values of the board options",
       (many) => `no package of this app defines ${many ? "them" : "it"}`,
     ),
     ...went(
-      userOptions.map((option) => option.option),
+      userOptions.map((option) => idText(option.option)),
       "value of the board option",
       "values of the board options",
       (many) => `${many ? "they keep their" : "it keeps its"} value with the user, in the browser`,

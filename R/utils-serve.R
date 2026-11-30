@@ -647,8 +647,7 @@ serve_app <- function(board, registry, data = list(), alone = FALSE,
 
   lock <- lock_board(board, data, registry)
 
-  # Two packages that list one board option, or a family of one class, stop
-  # the app here
+  # Two packages that list a family of one class stop the app here
   options <- app_options()
   offered <- offered_modules()
   families <- app_families()
@@ -687,7 +686,8 @@ serve_app <- function(board, registry, data = list(), alone = FALSE,
 # requires it.
 # The error names each such component, with each board option that it reads
 # and that no available package lists.
-# The board options that the available packages list are `options`, by ID.
+# The board options that the available packages list are `options`, by
+# package and then by ID.
 # The components come from the app's block registry, `registry`, its plugins,
 # `plugins`, and the output families that the available packages list,
 # `families` (see `component_options()`).
@@ -698,7 +698,11 @@ check_component_options <- function(registry, plugins, options, families) {
   faults <- unlst(
     Map(
       function(ids, what) {
-        unknown <- setdiff(ids, names(options))
+        listed <- lgl_ply(
+          ids,
+          function(id) not_null(options[[id[["package"]]]][[id[["id"]]]])
+        )
+        unknown <- chr_ply(ids[!listed], pkg_id_label)
         if (length(unknown)) {
           glue_plur(
             "{what} reads {qty(unknown)}the board option{?s} {unknown}, ",
@@ -815,7 +819,8 @@ check_chosen_renderers <- function(registry, families) {
 # The modules that the page imports as it starts, for the opening board given
 # as JSON.
 # Core imports the module of each of the app's plugins, `plugins`, and of each
-# of its board options, `options`, before it opens the board.
+# of its board options, `options`, by package and then by ID, before it opens
+# the board.
 # It also imports the module that draws the menus of board actions, among the
 # modules that the available packages offer, `offered` (see `menu_module()`).
 # The frontend then imports the UI module of the class of each block on the
@@ -841,7 +846,7 @@ page_modules <- function(board, registry, plugins = list(),
 
   modules <- c(
     lst_xtr(plugins, "module"),
-    lst_xtr(options, "module"),
+    lst_xtr(flat_by_package(options), "module"),
     list(menu_module(offered)),
     lst_xtr(entries, "block_class", "ui"),
     lst_xtr(renderers, "module")

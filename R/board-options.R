@@ -1,19 +1,31 @@
 #' Board options
 #'
 #' A board option is an option that the user sees and changes while the app
-#' runs, such as `n_rows`, the rows of a table output's page. The package that
-#' ships a board option defines it in the client, with its label, category,
-#' schema, UI and default, in a module of its own, which it lists with the
-#' board option's ID in its `._BLOCKR_MODULES_` (see [read_blocks_yml()]). A
-#' board holds only its value, under its ID, once something sets one: the app
-#' script or, while the app runs, a command.
+#' runs, such as `n_rows`, the rows of a table output's page.
+#' The package that ships a board option defines it in the client,
+#' with its label, category, schema, UI and default, in a module of its own.
+#' The package lists that module with the board option's ID in its
+#' `._BLOCKR_MODULES_` (see [read_blocks_yml()]).
+#' A board option is named by that package and that ID,
+#' as `list(package = "blockr.core", id = "n_rows")`,
+#' as a plugin class is (see [pkg_id()]).
+#' So two packages may each list a board option of one ID.
+#' A board holds only its value, under its package and its ID,
+#' once something sets one: the app script or, while the app runs, a command.
 #'
-#' In R, a board option is its ID and the value that a script gives it, which
-#' `new_board_option()` makes. The constructors of core's board options, such
-#' as `new_n_rows_option(25L)`, make one each and compute nothing, neither a
-#' default nor a check. A board option made without a value has none. The board
-#' then holds no value for it, so that whatever needs it takes the default of
-#' its definition in the client.
+#' In R, a board option is its package, its ID and the value that a script
+#' gives it, which `new_board_option()` makes.
+#' Its package is the one that its constructor lives in,
+#' since that package lists the board option,
+#' so `new_board_option()` raises an error where its caller lives outside a
+#' package.
+#' The function `board_option_id()` returns the package and the ID.
+#' The constructors of core's board options, such as `new_n_rows_option(25L)`,
+#' make one each and compute nothing, neither a default nor a check.
+#' A board option made without a value has none.
+#' The board then holds no value for it,
+#' so that whatever needs it takes the default of its definition in the
+#' client.
 #'
 #' Core ships two board options: `n_rows`, the rows of a table output's page,
 #' and `dark_mode`, which switches between the light and the dark mode.
@@ -43,11 +55,13 @@
 #' the user's system prefers.
 #'
 #' Several board options make a `board_options` object, which
-#' `new_board_options()` makes, holding one board option per ID. The predicate
-#' `is_board_options()` tests for one, `as_board_options()` coerces to one and
-#' `validate_board_options()` checks one. The values that it holds, by ID, are
-#' given by `board_option_values()`, and `combine_board_options()` combines
-#' sets of board options, keeping the first for each ID.
+#' `new_board_options()` makes, holding one board option per package and ID.
+#' The predicate `is_board_options()` tests for one, `as_board_options()`
+#' coerces to one and `validate_board_options()` checks one.
+#' The values that it holds are given by `board_option_values()`,
+#' by package and then by ID, as a JSON board holds them,
+#' and `combine_board_options()` combines sets of board options,
+#' keeping the first for each package and ID.
 #'
 #' @param ... Board options
 #'
@@ -58,20 +72,21 @@
 #' )
 #'
 #' is_board_options(opts)
-#' names(opts)
 #'
-#' opts[["n_rows"]]
+#' board_option_id(opts[[1L]])
 #' board_option_values(opts)
 #'
 #' @return Both `new_board_option()` and the constructors of core's board
 #' options return a `board_option` object, while `new_board_options()`,
 #' `as_board_options()` and `combine_board_options()` return a `board_options`
 #' object, as does the validator `validate_board_options()`, which is called
-#' for the errors it throws. The predicates `is_board_option()` and
-#' `is_board_options()` return a scalar logical, `board_option_id()` returns a
-#' string, `board_option_value()` the value, or `NULL` where there is none, and
-#' `board_option_values()` a named list of the values that a set of board
-#' options holds, by ID.
+#' for the errors it throws.
+#' The predicates `is_board_option()` and `is_board_options()` return a scalar
+#' logical, `board_option_id()` returns a list of the board option's `package`
+#' and its `id`, each a string, and `board_option_value()` the value, or `NULL`
+#' where there is none.
+#' The function `board_option_values()` returns the values that a set of board
+#' options holds, a list by package of lists by ID.
 #'
 #' @export
 new_board_options <- function(...) {
@@ -138,9 +153,7 @@ validate_board_options <- function(x) {
     validate_board_option(opt)
   }
 
-  ids <- names(x)
-
-  if (length(unique(ids)) != length(x)) {
+  if (anyDuplicated(lapply(x, board_option_id))) {
     blockr_abort(
       "Non-unique board options IDs are being used.",
       class = "board_options_duplicated_ids"
@@ -152,17 +165,7 @@ validate_board_options <- function(x) {
 
 #' @export
 as.list.board_options <- function(x, ...) {
-
-  res <- unclass(x)
-
-  names(res) <- chr_ply(res, board_option_id)
-
-  res
-}
-
-#' @export
-names.board_options <- function(x) {
-  chr_ply(x, board_option_id)
+  unname(unclass(x))
 }
 
 #' @rdname new_board_options
@@ -170,9 +173,28 @@ names.board_options <- function(x) {
 board_option_values <- function(x) {
 
   x <- as.list(as_board_options(x))
-  x <- x[lgl_ply(x, has_board_option_value)]
 
-  set_names(lapply(x, board_option_value), names(x))
+  options_by_package(x[lgl_ply(x, has_board_option_value)], board_option_value)
+}
+
+# The board options `opts`, a list of them, by package and then by ID, each as
+# `fun()` gives it, as a JSON board holds board option values.
+options_by_package <- function(opts, fun) {
+
+  res <- set_names(list(), character())
+
+  for (opt in opts) {
+
+    id <- board_option_id(opt)
+
+    if (is.null(res[[id[["package"]]]])) {
+      res[[id[["package"]]]] <- set_names(list(), character())
+    }
+
+    res[[id[["package"]]]][id[["id"]]] <- list(fun(opt))
+  }
+
+  res
 }
 
 #' @export
@@ -207,7 +229,7 @@ c.board_options <- function(...) {
 #' @export
 `[.board_options` <- function(x, i, ...) {
 
-  res <- opts_slice(x, vec_as_location(i, length(x), names(x)))
+  res <- opts_slice(x, vec_as_location(i, length(x)))
 
   if (!length(res)) {
     return(new_board_options())
@@ -218,9 +240,7 @@ c.board_options <- function(...) {
 
 #' @export
 `[[.board_options` <- function(x, i, ...) {
-  validate_board_option(
-    .subset2(x, vec_as_location2(i, length(x), names(x)))
-  )
+  validate_board_option(.subset2(x, vec_as_location2(i, length(x))))
 }
 
 opts_slice <- function(...) {
@@ -262,6 +282,6 @@ combine_board_options <- function(...) {
   opts <- list_to_list_of_opts(list(...))
 
   as_board_options(
-    opts[!duplicated(chr_ply(opts, board_option_id))]
+    opts[!duplicated(lapply(opts, board_option_id))]
   )
 }

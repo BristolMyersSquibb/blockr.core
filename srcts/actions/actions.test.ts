@@ -456,11 +456,12 @@ describe("menu()", () => {
       (s.core.boardActions.menu as (...given: unknown[]) => void)(...args);
     };
 
-    s.core.boardActions.menu({ option: "n_rows" }, at);
+    const nRows = interned("blockr.core", "n_rows");
+    s.core.boardActions.menu({ option: nRows }, at);
     expect(s.menu()).toBeUndefined();
     expect(() => {
-      s.menu({ option: "n_rows" });
-    }).toThrow('No board action applies to the target {"option":"n_rows"}, so that no menu opens.');
+      s.menu({ option: nRows });
+    }).toThrow('No board action applies to the target {"option":{"package":"blockr.core","id":"n_rows"}}, so that no menu opens.');
 
     expect(() => {
       menu({ blok: "b" }, at);
