@@ -1,6 +1,8 @@
+# A push to main deploys the site of the released package, and a push to
+# js-state the site of the new stack under dev/.
 on:
   push:
-    branches: main
+    branches: [main, js-state]
 
 name: pkgdown
 
