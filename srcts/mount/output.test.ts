@@ -1243,6 +1243,16 @@ describe("a mount", () => {
     expect(s.notified).toEqual([]);
   });
 
+  test("gives the renderer the CoreApi of the board through its host's core", async () => {
+    const table = renderer();
+    const s = await setup({ [TABLE.module]: table.exports });
+    await ready(s);
+    replyTable(s.r, lastOutput(s.r));
+    await tick();
+
+    expect(table.host().core).toBe(noCore());
+  });
+
   test("logs what the renderer gives its host's log, naming the renderer's package", async () => {
     const table = renderer();
     const s = await setup({ [TABLE.module]: table.exports });
