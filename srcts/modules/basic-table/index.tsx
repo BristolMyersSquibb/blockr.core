@@ -1,7 +1,11 @@
-// Core's plain renderer of table outputs, table_output of blockr.core, which draws
-// every table output unless an app names another renderer for the class in the
-// blockr option `renderers`
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#renderers).
+/**
+ * Core's plain renderer of table outputs, table_output of blockr.core, which draws
+ * every table output unless an app names another renderer for the class in the
+ * blockr option `renderers`
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#renderers).
+ * @module
+ */
+
 // It draws the page of rows that the output holds under the table's columns,
 // in blockr.ui's Table, and pages and sorts through the output's
 // parameters, which it sets through its host, so that R makes the page asked
@@ -33,8 +37,13 @@ import {
 } from "./table.ts";
 import type { Page, Sort } from "./table.ts";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
+/** The renderer, which core mounts for each table output that it draws. */
 export default outputRenderer<TableOutput, TableParams>(Table);
 
 function Table({ output, params, error, host }: OutputProps<TableOutput, TableParams>): ReactElement {

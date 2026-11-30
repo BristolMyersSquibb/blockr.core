@@ -1,11 +1,19 @@
-// The UI of the row-bind block, which draws nothing,
-// since the block has no state args.
+/**
+ * The UI of the row-bind block, which draws nothing,
+ * since the block has no state args.
+ * @module
+ */
 
 import type { BlockModule } from "../../types/hosts.ts";
 import type { State } from "./state.ts";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
+/** The UI module, which core mounts for each row-bind block. */
 const module: BlockModule<State> = {
   render: () => undefined,
 };

@@ -1,8 +1,11 @@
-// The UI of the scatter block: a select for each axis of the columns of its
-// input, which the request columns gives.
-// While the request asks again, as after the input changed,
-// and after an ask failed, the columns are those of older data,
-// so the selects mark no column.
+/**
+ * The UI of the scatter block: a select for each axis of the columns of its
+ * input, which the request columns gives.
+ * While the request asks again, as after the input changed,
+ * and after an ask failed, the columns are those of older data,
+ * so the selects mark no column.
+ * @module
+ */
 
 import type { ReactElement } from "react";
 import { ComboBox, ComboBoxItem, FormLayout } from "@blockr/ui";
@@ -12,6 +15,10 @@ import type { ModuleProps } from "../../react/index.ts";
 import type { BlockHost } from "../../types/hosts.ts";
 import type { State } from "./state.ts";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
 function ScatterBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
@@ -30,4 +37,5 @@ function ScatterBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
   );
 }
 
+/** The UI module, which core mounts for each scatter block. */
 export default reactModule(ScatterBlock);

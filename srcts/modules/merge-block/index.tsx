@@ -1,13 +1,16 @@
-// The UI of the merge block: a select of the columns its inputs share,
-// which the request shared gives, to join by,
-// and a select of the join, of the four that the state args all_x and all_y
-// make together.
-// While the request asks again, as after an input changed,
-// and after an ask failed, the columns are those of older data,
-// so the select marks no column.
-// The select of the join binds both state args, which a pick sets in one
-// submit, so that it is one edit and one undo step, as from a left join to a
-// right join.
+/**
+ * The UI of the merge block: a select of the columns its inputs share,
+ * which the request shared gives, to join by,
+ * and a select of the join, of the four that the state args all_x and all_y
+ * make together.
+ * While the request asks again, as after an input changed,
+ * and after an ask failed, the columns are those of older data,
+ * so the select marks no column.
+ * The select of the join binds both state args, which a pick sets in one
+ * submit, so that it is one edit and one undo step, as from a left join to a
+ * right join.
+ * @module
+ */
 
 import type { ReactElement } from "react";
 import { ComboBox, ComboBoxItem, FormLayout, Select, SelectItem, Text } from "@blockr/ui";
@@ -18,6 +21,10 @@ import type { BlockHost } from "../../types/hosts.ts";
 import type { Json } from "../../types/json.ts";
 import type { State } from "./state.ts";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
 type Args = Pick<State, "all_x" | "all_y">;
@@ -73,4 +80,5 @@ function MergeBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
   );
 }
 
+/** The UI module, which core mounts for each merge block. */
 export default reactModule(MergeBlock);

@@ -6,9 +6,12 @@ import { log } from "../log/index.ts";
 import type { Json } from "../types/json.ts";
 import { errorMessage } from "../util/index.ts";
 
-// What the store throws where it refuses a delta, an undo or redo, or a board
-// to open, with each failure in a sentence.
+/**
+ * What the store throws where it refuses a delta, an undo or redo, or a board
+ * to open, with each failure in a sentence.
+ */
 export class StoreError extends Error {
+  /** Each failure, in a sentence. */
   readonly failures: readonly string[];
 
   constructor(message: string, failures: readonly string[]) {

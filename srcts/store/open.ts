@@ -63,36 +63,59 @@ const COLLECTIONS = ["blocks", "links", "stacks", "options", "plugins"] as const
 // such as one that a later version of core adds, opens without it.
 const PROPERTIES: readonly string[] = ["id", "name", ...COLLECTIONS];
 
-// What the store names of what it dropped as it opened a board, so that the
-// user learns what to install.
-// The member `about` names what the store dropped, as a notification's `about`
-// names a board object, such as `{ block: "a" }`. It also holds what only its
-// kind of record has:
-// - A package that R could not load and that something on the board comes
-//   from, as `{ package, version }`, with the version that the JSON board
-//   records. A package that the JSON board lists for nothing on the board goes
-//   unnamed.
-// - A block whose class the block registry lacks, as
-//   `{ block, name, registry_id }`, with the block's name, by which the user
-//   knows it, and the registry id of its class.
-// - The state of a plugin, as `{ plugin }`, by the id of its class, its package
-//   and its id within the package, which the store drops since the app runs no
-//   plugin of the class or no package registers the class.
-// - The value of a board option that no package registers, as `{ option }`,
-//   by the board option's id.
-// The member `package` names the package that what the store dropped comes
-// from: the package itself, the package of a block's class or of a plugin's
-// class, which their ids hold, or the package that the JSON board records
-// beside a board option's value.
-// It is null where nothing names one, as for a block class that an app script
-// defines, whose id holds no package, or for a board option that no package
-// listed where the board was written.
+/**
+ * What the store names of what it dropped as it opened a board, so that the
+ * user learns what to install.
+ */
 export interface Dropped {
+  /**
+   * What the store dropped, as a notification's `about` names a board object,
+   * such as `{ block: "a" }`, with what only its kind of record has.
+   */
   readonly about:
-    | { readonly package: string; readonly version: string }
-    | { readonly block: BlockId; readonly name: string; readonly registry_id: RegistryId }
-    | { readonly plugin: PluginClassId }
-    | { readonly option: OptionId };
+    | {
+        /**
+         * A package that R could not load and that something on the board
+         * comes from.
+         * A package that the JSON board lists for nothing on the board goes
+         * unnamed.
+         */
+        readonly package: string;
+        /** The version of the package that the JSON board records. */
+        readonly version: string;
+      }
+    | {
+        /** A block whose class the block registry lacks, by its id. */
+        readonly block: BlockId;
+        /** The block's name, by which the user knows it. */
+        readonly name: string;
+        /** The registry id of the block's class. */
+        readonly registry_id: RegistryId;
+      }
+    | {
+        /**
+         * The state of a plugin, by the id of its class, which the store drops
+         * since the app runs no plugin of the class or no package registers the
+         * class.
+         */
+        readonly plugin: PluginClassId;
+      }
+    | {
+        /**
+         * The value of a board option that no package registers, by the board
+         * option's id.
+         */
+        readonly option: OptionId;
+      };
+  /**
+   * The package that what the store dropped comes from: the package itself,
+   * the package of a block's class or of a plugin's class, which their ids
+   * hold, or the package that the JSON board records beside a board option's
+   * value.
+   * It is null where nothing names one, as for a block class that an app
+   * script defines, whose id holds no package, or for a board option that no
+   * package listed where the board was written.
+   */
   readonly package: string | null;
 }
 

@@ -38,8 +38,10 @@ import { optionSchemas } from "./schemas.ts";
 // What a board option's default reads of CoreApi.
 export type BlockrOptions = Pick<CoreApi, "blockrOption">;
 
-// The rows of a table output's page, which the coercion of table outputs
-// reads, so that the table family holds its constructor in R.
+/**
+ * The rows of a table output's page, which the coercion of table outputs
+ * reads, so that the table family holds its constructor in R.
+ */
 export const nRows: Omit<Option, "id"> = {
   label: "Preview rows",
   category: "Table options",
@@ -53,11 +55,13 @@ export const nRows: Omit<Option, "id"> = {
   ui: loadedModule(async () => (await import("./ui.tsx")).numberUi("Preview rows", optionSchemas.n_rows.minimum)),
 };
 
-// Whether the board shows in its light or its dark theme. Today's fallback is
-// NULL, under which the page follows the theme that the user's system
-// prefers, so the default is that theme where no blockr option sets one. As
-// today, TRUE stands for dark and FALSE for light, and so does a string that
-// R's as.logical() reads as one, as an environment variable gives it.
+/**
+ * Whether the board shows in its light or its dark theme. Today's fallback is
+ * NULL, under which the page follows the theme that the user's system
+ * prefers, so the default is that theme where no blockr option sets one. As
+ * today, TRUE stands for dark and FALSE for light, and so does a string that
+ * R's as.logical() reads as one, as an environment variable gives it.
+ */
 export const darkMode: Omit<Option, "id"> = {
   label: "Light/dark mode",
   category: "Theme options",

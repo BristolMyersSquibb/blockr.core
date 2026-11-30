@@ -7,14 +7,37 @@ import type { Json } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import type { Replied } from "../util/index.ts";
 import type { Answers } from "./answers.ts";
+/**
+ * Why a request rejects. Where R replied, the error holds the status and the
+ * conditions of R's reply. Where the request did not go to R, it holds what
+ * kept the request from R, in `notReady` and `unlinked`.
+ */
 export declare class RequestError extends Error {
+    /** The status of R's reply, or null where the request did not go to R. */
     readonly status: Exclude<ReplyStatus, "ok"> | null;
+    /** The conditions of R's reply, none where the request did not go to R. */
     readonly conditions: readonly Condition[];
+    /**
+     * Each block that the request reads and that is not ready, with its status,
+     * whatever the type of the request.
+     * The request of an output reads the block of the output, which is not
+     * ready where no result of it is in sight.
+     */
     readonly notReady: readonly {
+        /** The block's id. */
         readonly block: BlockId;
+        /** The block's status. */
         readonly status: BlockStatus;
+        /**
+         * The input that the block feeds, for a block class's request, which reads
+         * by input.
+         */
         readonly input?: string;
     }[];
+    /**
+     * Each input that the request reads and that no link feeds.
+     * Only a block class's request reads inputs, so only it fills `unlinked`.
+     */
     readonly unlinked: readonly string[];
     constructor(message: string, fields?: {
         status?: Exclude<ReplyStatus, "ok">;

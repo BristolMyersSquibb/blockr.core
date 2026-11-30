@@ -1,5 +1,8 @@
-// The UI of the glue block: a text area for the text that glue::glue() fills
-// in, which refers to each input by the name of its link.
+/**
+ * The UI of the glue block: a text area for the text that glue::glue() fills
+ * in, which refers to each input by the name of its link.
+ * @module
+ */
 
 import type { ReactElement } from "react";
 import { FormLayout, TextField } from "@blockr/ui";
@@ -8,6 +11,10 @@ import type { ModuleProps } from "../../react/index.ts";
 import type { BlockHost } from "../../types/hosts.ts";
 import type { State } from "./state.ts";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
 function GlueBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
@@ -18,4 +25,5 @@ function GlueBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
   );
 }
 
+/** The UI module, which core mounts for each glue block. */
 export default reactModule(GlueBlock);

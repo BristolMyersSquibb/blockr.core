@@ -27,6 +27,10 @@ var imports = {
 };
 var preset = {
   ...ui,
+  /**
+   * The plugins of blockr.ui's preset, after one that leaves each import that
+   * core's import map names an import.
+   */
   plugins: [imports, ...ui.plugins]
 };
 export {

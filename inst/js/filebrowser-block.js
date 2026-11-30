@@ -26,6 +26,51 @@ function jsonEqual(a, b) {
 // srcts/util/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 
+// srcts/modules/filebrowser-block/listing.ts
+function sizeText(bytes) {
+  if (bytes < 1024) return `${String(bytes)} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toFixed(1)} ${units[unit] ?? "TB"}`;
+}
+function modifiedText(modified) {
+  if (modified === null) return "";
+  const at = new Date(modified);
+  if (Number.isNaN(at.getTime())) return modified;
+  const two = (n) => String(n).padStart(2, "0");
+  return `${String(at.getFullYear())}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`;
+}
+function asVolumes(volumes) {
+  if (volumes === void 0) return {};
+  if (isObject(volumes) && Object.values(volumes).every((root) => typeof root === "string")) {
+    return volumes;
+  }
+  throw new TypeError(`The state arg volumes is ${JSON.stringify(volumes)}, where the file browser takes the path of each volume by its name.`);
+}
+function asListing(answer) {
+  if (answer === void 0) return { dirs: [], files: [] };
+  if (isObject(answer) && isEntries(answer.dirs, isDirEntry) && isEntries(answer.files, isFileEntry)) {
+    return { dirs: answer.dirs, files: answer.files };
+  }
+  throw new TypeError(
+    `R answered list_dir with ${JSON.stringify(answer)}, where the file browser takes the dirs and the files that it lists, each with its name and the time it changed last, and each file with its size.`
+  );
+}
+function isEntries(value, is) {
+  return Array.isArray(value) && value.every(is);
+}
+function isDirEntry(entry) {
+  return isObject(entry) && typeof entry.name === "string" && (entry.modified === null || typeof entry.modified === "string");
+}
+function isFileEntry(entry) {
+  return isDirEntry(entry) && isObject(entry) && (entry.size === null || typeof entry.size === "number");
+}
+
 // srcts/modules/filebrowser-block/index.tsx
 import { jsx, jsxs } from "react/jsx-runtime";
 var api = 1;
@@ -164,24 +209,6 @@ var filebrowser_block_default = reactModule(FileBrowserBlock);
 function EntryIcon({ icon, className }) {
   return /* @__PURE__ */ jsx("span", { className: `bc:flex bc:shrink-0 ${className}`, children: /* @__PURE__ */ jsx(Icon, { icon, size: 16 }) });
 }
-function sizeText(bytes) {
-  if (bytes < 1024) return `${String(bytes)} B`;
-  const units = ["KB", "MB", "GB", "TB"];
-  let value = bytes / 1024;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  return `${value.toFixed(1)} ${units[unit] ?? "TB"}`;
-}
-function modifiedText(modified) {
-  if (modified === null) return "";
-  const at = new Date(modified);
-  if (Number.isNaN(at.getTime())) return modified;
-  const two = (n) => String(n).padStart(2, "0");
-  return `${String(at.getFullYear())}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`;
-}
 function locate(file, roots) {
   if (typeof file === "string") {
     for (const [name, root] of Object.entries(roots)) {
@@ -193,39 +220,10 @@ function locate(file, roots) {
   }
   return { volume: Object.keys(roots)[0], dirs: [] };
 }
-function asVolumes(volumes) {
-  if (volumes === void 0) return {};
-  if (isObject(volumes) && Object.values(volumes).every((root) => typeof root === "string")) {
-    return volumes;
-  }
-  throw new TypeError(`The state arg volumes is ${JSON.stringify(volumes)}, where the file browser takes the path of each volume by its name.`);
-}
 function join(root, names) {
   return [root.replace(/\/+$/, ""), ...names].join("/");
 }
-function asListing(answer) {
-  if (answer === void 0) return { dirs: [], files: [] };
-  if (isObject(answer) && isEntries(answer.dirs, isDirEntry) && isEntries(answer.files, isFileEntry)) {
-    return { dirs: answer.dirs, files: answer.files };
-  }
-  throw new TypeError(
-    `R answered list_dir with ${JSON.stringify(answer)}, where the file browser takes the dirs and the files that it lists, each with its name and the time it changed last, and each file with its size.`
-  );
-}
-function isEntries(value, is) {
-  return Array.isArray(value) && value.every(is);
-}
-function isDirEntry(entry) {
-  return isObject(entry) && typeof entry.name === "string" && (entry.modified === null || typeof entry.modified === "string");
-}
-function isFileEntry(entry) {
-  return isDirEntry(entry) && isObject(entry) && (entry.size === null || typeof entry.size === "number");
-}
 export {
   api,
-  asListing,
-  asVolumes,
-  filebrowser_block_default as default,
-  modifiedText,
-  sizeText
+  filebrowser_block_default as default
 };

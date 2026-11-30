@@ -1,20 +1,22 @@
-// The types that the modules of packages are written against, which the build
-// ships inside blockr.core, in inst/types, where a package's build resolves
-// them as `@blockr/core`
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#packaging):
-// the hosts that core gives the modules it mounts, `CoreApi`, the module of a
-// plugin, the module that draws the menus of board actions, the log that each
-// writes its lines through, and the types of the board, of its updates and of
-// core's outputs.
-// A plugin class defines itself as a `PluginClass`, and types the state of its
-// plugins itself, with `type` rather than `interface`, as
-// `type DockState = { views: ... }`, since only such a type is assignable to
-// the `Json` that core holds a plugin's state as.
-// Nothing here runs: a module reaches core's
-// runtime through its host, so that one copy of it runs on the page, and the
-// stubs of the hosts, which tests run, come from `@blockr/core/stubs`.
-//
-// @packageDocumentation
+/**
+ * The types that the modules of packages are written against, which the build
+ * ships inside blockr.core, in inst/types, where a package's build resolves
+ * them as `@blockr/core`
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#packaging).
+ *
+ * They are the hosts that core gives the modules it mounts, `CoreApi`, the
+ * module of a plugin, the module that draws the menus of board actions, the
+ * log that each writes its lines through, and the types of the board, of its
+ * updates and of core's outputs.
+ * A plugin class defines itself as a `PluginClass`, and types the state of its
+ * plugins itself, with `type` rather than `interface`, as
+ * `type DockState = { views: ... }`, since only such a type is assignable to
+ * the `Json` that core holds a plugin's state as.
+ * Nothing here runs: a module reaches core's runtime through its host, so that
+ * one copy of it runs on the page, and the stubs of the hosts, which tests
+ * run, come from `@blockr/core/stubs`.
+ * @module
+ */
 
 export type { Json, JsonSchema } from "./types/json.ts";
 export type {
@@ -76,6 +78,8 @@ export type {
   ModuleSource,
   Notification,
   NotificationSource,
+  Notifier,
+  OnScreen,
   OutputEvents,
   Plugin,
   PluginModule,
@@ -87,6 +91,7 @@ export type {
   SourceModule,
 } from "./types/core-api.ts";
 export type {
+  BlockMod,
   Change,
   Delta,
   Dropped,
@@ -101,6 +106,7 @@ export type {
   StorageControl,
   Store,
   StoreError,
+  Values,
 } from "./store/index.ts";
 export type { Command, CommandContext, CommandError, Commands } from "./commands/index.ts";
 export type {
