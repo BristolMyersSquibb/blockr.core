@@ -147,6 +147,10 @@ export interface Store {
   // Beside each board option's value, it also records the package that lists
   // the board option, as the reply names it in `options`, or null where the
   // reply names none, since a board option's id names no package.
+  // It leaves out the value of each board option that keeps its value with
+  // the user, which the board holds while the page runs but no file saves, as
+  // Board options that stay with the user has it
+  // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#board-options-that-stay-with-the-user).
   jsonBoard(): JsonBoard;
   // The text of the board's file: its JSON board, written with
   // JSON.stringify(), indented by two spaces and ending in a newline, as R
@@ -649,9 +653,10 @@ export function createStore(options: StoreOptions = {}): Store {
       throw new Error("The store holds no board until it opens one.");
     }
     const options = Object.fromEntries(
-      Object.entries(next.options).map(([id, value]) => {
+      Object.entries(next.options).flatMap(([id, value]) => {
+        if (registrations.option(id)?.def.scope === "user") return [];
         const entry = own(hello?.options ?? {}, id);
-        return [id, { value, version: entry?.version ?? 1, package: entry?.package ?? null }];
+        return [[id, { value, version: entry?.version ?? 1, package: entry?.package ?? null }]];
       }),
     );
     const classes = Object.keys(next.plugins);

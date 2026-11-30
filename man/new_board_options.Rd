@@ -102,11 +102,12 @@ Their schemas ship beside their modules, and R writes the value that a
 script gives by them (see \code{\link[=blockr_ser]{blockr_ser()}}).
 
 The mode is a reader's choice rather than the board's,
-so \code{dark_mode} keeps its value with the user rather than on the board.
+so \code{dark_mode} keeps its value with the user.
 The client keeps the user's pick in the browser's local storage,
-so that it holds for every board that they open in that browser.
-No board holds a value of \code{dark_mode}, so no file saves one,
-and \code{new_dark_mode_option()} takes no value.
+so that it holds for every board that they open in that browser,
+and puts it on each board as the board opens.
+No file saves a value of \code{dark_mode},
+so \code{new_dark_mode_option()} takes no value.
 An app sets the default through the blockr option \code{dark_mode} instead,
 as \code{options(blockr.dark_mode = "dark")} does.
 R writes into the page's head a line that sets the mode before the page

@@ -65,9 +65,9 @@
 //   names no plugin whose board action a pick could name.
 // - In step 6, it calls no load(), since R names no plugin for a block that
 //   serve() serves alone, and opens the board that R sent.
-// - In step 9, it adds no board options for plugins. Core still takes the
-//   value of dark_mode, as for every board, since its onChange() switches the
-//   page's mode (./core.ts).
+// - In step 9, it adds no board options for plugins. The board still takes
+//   dark_mode, as every board does, since its onChange() switches the page's
+//   theme (./core.ts).
 // - In step 10, it draws no frontend, but the block in its card, which demands
 //   the block, and starts the scheduler once the card has mounted the block.
 //
@@ -1009,7 +1009,7 @@ function reloadNotification(changed: readonly Changed[]): Omit<Notification, "id
 // The board options' values that went take one sentence for those whose
 // package the app lacks, which names the package, one for those that no
 // package of the app defines, and one for those that keep their value with the
-// user, which no board holds. A last sentence names the other packages that the
+// user, which no file saves. A last sentence names the other packages that the
 // app lacks, such as that of a plugin whose state went.
 // One notification covers the whole opening, or the whole read, and
 // concerns the board.

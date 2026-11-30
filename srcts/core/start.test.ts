@@ -29,7 +29,6 @@ import type { GivenPlugin } from "../testing/store.ts";
 import { startPage } from "../page/index.ts";
 import type { JsonBoard, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Notification, PluginModule } from "../types/core-api.ts";
-import type { OptionHost } from "../types/hosts.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import { own } from "../util/index.ts";
@@ -1655,9 +1654,8 @@ describe("board options", () => {
     expect(reported.errors().map((line) => line.message)).toEqual(["No zoom of 1.", "No zoom of 2."]);
   });
 
-  test("that keep their value with the user have their onChange called as each board opens, with the user's pick or else the default, and go onto no board", async () => {
+  test("that keep their value with the user go onto each board with the user's pick, which whatever sets the value keeps, while no file saves it", async () => {
     const heard: Json[] = [];
-    const hosts: OptionHost[] = [];
     const zoom: Option = {
       id: "zoom",
       label: "Zoom",
@@ -1665,12 +1663,7 @@ describe("board options", () => {
       schema: { type: "number" },
       default: 1,
       scope: "user",
-      ui: {
-        render({ host }) {
-          hosts.push(host);
-          return undefined;
-        },
-      },
+      ui: { render: () => undefined },
       onChange(value) {
         heard.push(value);
       },
@@ -1679,26 +1672,20 @@ describe("board options", () => {
     const s = await started(zoom, { localStorage: storage });
     // Core stores nothing for the default.
     expect(heard).toEqual([1]);
-    expect(s.core.options.value("zoom")).toBe(1);
-    expect(Object.hasOwn(s.core.store.board().options, "zoom")).toBe(false);
+    expect(s.core.store.board().options.zoom).toBe(1);
     expect(storage.getItem(pickKey("zoom"))).toBeNull();
 
-    // A submit of its UI keeps the user's pick, and core calls onChange with
-    // it.
-    s.core.mountOption(document.createElement("div"), "zoom");
-    await tick();
-    await hosts[0]?.submit(2);
+    // A command sets the user's pick, and no saved board holds it.
+    await s.core.commands.run("blockr.core-set_option", { id: "zoom", value: 2 });
     expect(heard).toEqual([1, 2]);
-    expect(s.core.options.value("zoom")).toBe(2);
     expect(storage.getItem(pickKey("zoom"))).toBe("2");
-    expect(s.core.store.canUndo()).toBe(false);
+    expect(Object.keys(s.core.store.jsonBoard().board.options)).not.toContain("zoom");
 
     // A board that opens later takes the user's pick, and opens without the
     // value that it holds, naming it.
     const next = await reopen(s, s.core, { zoom: 3 });
     expect(heard).toEqual([1, 2, 2]);
-    expect(next.options.value("zoom")).toBe(2);
-    expect(Object.hasOwn(next.store.board().options, "zoom")).toBe(false);
+    expect(next.store.board().options.zoom).toBe(2);
     expect(held(next, (n) => notificationCode(n) === "board_objects_dropped")).toEqual([
       {
         severity: "warning",
@@ -1717,8 +1704,7 @@ describe("board options", () => {
     await tick();
 
     expect(document.documentElement.getAttribute("data-bk-mode")).toBe("dark");
-    expect(core.options.value("dark_mode")).toBe("dark");
-    expect(Object.hasOwn(core.store.board().options, "dark_mode")).toBe(false);
+    expect(core.store.board().options.dark_mode).toBe("dark");
     s.started.stop();
     document.documentElement.removeAttribute("data-bk-mode");
   });
@@ -1766,7 +1752,7 @@ describe("the frontend and the plugins", () => {
     const seen: unknown[] = [];
     const frontend: PluginModule = {
       render({ core, plugin }) {
-        seen.push([plugin, ...ids.map((id) => core.options.value(id))]);
+        seen.push([plugin, ...ids.map((id) => core.store.board().options[id])]);
         return undefined;
       },
     };
@@ -1821,11 +1807,9 @@ describe("the frontend and the plugins", () => {
     expect(s.imported).toContain(pluginUrl(GRID));
     expect(s.imported).not.toContain(BASIC);
     // The app runs no basic frontend, so the board takes none of the board
-    // options that it requires. Core still takes the value of dark_mode, whose
-    // onChange it calls as every board opens, but puts nothing on the board,
-    // since dark_mode keeps its value with the user.
-    expect(s.core.store.board().options).toEqual({ zoom: 1 });
-    expect(s.core.options.value("dark_mode")).toBe("light");
+    // options that it requires, but for dark_mode, whose onChange core calls
+    // as every board opens.
+    expect(s.core.store.board().options).toEqual({ zoom: 1, dark_mode: "light" });
     // The frontend's state stays out of the board, since its class keeps none.
     expect(s.core.store.board().plugins).toEqual({});
 
@@ -2495,11 +2479,9 @@ describe("a block that serve() serves alone", () => {
     await tick(100);
     expect(s.r.evaluations().map((request) => request.recipe.inputs)).toEqual([[{ input: "data" }]]);
 
-    // Core takes the value of dark_mode, which switches the page's mode, as
-    // for every board, and puts nothing on the board for it, since dark_mode
-    // keeps its value with the user.
-    expect(Object.keys(core.store.board().options)).toEqual(["n_rows"]);
-    expect(core.options.value("dark_mode")).toBe("light");
+    // The board takes dark_mode, which switches the page's theme, as every
+    // board does.
+    expect(Object.keys(core.store.board().options).sort()).toEqual(["dark_mode", "n_rows"]);
   });
 
   test("takes no pick of board_actions, which names board actions of plugins that do not run, so that core's own play core's roles", async () => {

@@ -371,7 +371,7 @@ describe("asking", () => {
     expect(table.host().loading()).toBe(false);
 
     // A board option that the renderer names, but not one it does not.
-    s.store.apply({ options: { set: { zoom: 2 } } });
+    s.store.apply({ options: { set: { dark_mode: "dark" } } });
     await tick();
     expect(outputs(s.r)).toHaveLength(2);
     s.store.apply({ options: { set: { n_rows: 10 } } });

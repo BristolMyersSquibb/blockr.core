@@ -3,7 +3,6 @@ import type { Scheduler } from "../scheduler/index.ts";
 import type { Store } from "../store/index.ts";
 import type { BlockId, OptionId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import type { Json } from "../types/json.ts";
 import type { Notify, Raise, Refused, Replied } from "../util/index.ts";
 import type { Loader } from "./load.ts";
 import type { Measure } from "./measure.ts";
@@ -13,14 +12,11 @@ export interface Mounts {
     mountBlock(el: HTMLElement, block: BlockId): () => void;
     mountOutput(el: HTMLElement, block: BlockId): () => void;
     mountOption(el: HTMLElement, option: OptionId): () => void;
-    addOptions(ids: readonly OptionId[], by: string, user?: boolean): Promise<readonly string[]>;
-    keepOptions(ids: readonly OptionId[], by: string, failed?: (failures: readonly string[]) => void, user?: boolean): {
+    addOptions(ids: readonly OptionId[], by: string): Promise<readonly string[]>;
+    keepOptions(ids: readonly OptionId[], by: string, failed?: (failures: readonly string[]) => void): {
         readonly added: Promise<readonly string[]>;
         readonly stop: () => void;
     };
-    value(id: OptionId): Json | undefined;
-    pick(id: OptionId, value: Json): void;
-    onPick(fn: (id: OptionId, value: Json) => void): () => void;
 }
 export interface MountsOptions {
     readonly store: Store;

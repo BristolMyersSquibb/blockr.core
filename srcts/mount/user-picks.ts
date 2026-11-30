@@ -4,7 +4,7 @@
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#board-options-that-stay-with-the-user).
 // Core keeps each pick in the browser's local storage, as JSON, so that it
 // holds for every board that the user opens in that browser, and across
-// reloads, while no board holds it.
+// reloads, while no file saves it.
 // The key is the board option's id under the prefix `blockr.board_option.`, as
 // `blockr.board_option.dark_mode`. Every app on the page's origin shares its
 // local storage, as the apps on one Connect server do, so the prefix keeps the
@@ -16,9 +16,10 @@
 // storage, or refuses to keep a pick, as a browser that blocks storage does,
 // core keeps the pick for the page alone, so that it holds for every board
 // that opens on the page, and logs a warning.
-// A pick holds whatever JSON the user picked. The mounts check it against the
-// schema of its board option as a board opens, and forget one that the schema
-// refuses (./block.ts).
+// A pick holds whatever value the board option took. The mounts keep it as
+// anything but core sets the board option's value, and put it on the board as
+// the board opens, in place of the default, where the board takes it. They
+// forget a pick that the board refuses (./block.ts).
 
 import { log } from "../log/index.ts";
 import type { OptionId } from "../types/board.ts";

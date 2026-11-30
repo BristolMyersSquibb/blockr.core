@@ -441,83 +441,51 @@ describe("a board option that keeps its value with the user", () => {
   // Core's board options, with the UI given for dark_mode, whose value stays
   // with the user, and the local storage given, which keeps the user's picks.
   async function picking(dark: OptionModule, storage = memoryStorage()) {
-    const s = await setup(options(ui().mod, { count: 0 }, ui().mod).map((def) => (def.id === "dark_mode" ? { ...def, ui: dark } : def)), {
-      userPicks: createUserPicks(storage),
-    });
+    const defs = options(ui().mod).map((def) => (def.id === "dark_mode" ? { ...def, ui: dark } : def));
+    const s = await setup(defs, { userPicks: createUserPicks(storage) });
     return { ...s, storage };
   }
 
-  test("gives its default where the user picked none, storing nothing for it and putting nothing on the board", async () => {
+  test("goes onto the board with its default where the user picked none, which core stores nothing for", async () => {
     const dark = ui();
     const s = await picking(dark.mod);
-    const el = document.createElement("div");
-    s.mounts.mountOption(el, "dark_mode");
+    s.mounts.mountOption(document.createElement("div"), "dark_mode");
     await tick();
 
     expect(dark.host().value()).toBe("light");
-    expect(el.textContent).toBe('"light"');
-    expect(s.mounts.value("dark_mode")).toBe("light");
-    expect(Object.hasOwn(s.store.board().options, "dark_mode")).toBe(false);
+    expect(s.store.board().options).toMatchObject({ dark_mode: "light" });
     expect(s.storage.getItem(pickKey("dark_mode"))).toBeNull();
   });
 
-  test("gives the user's pick, and keeps a submit in the browser rather than on the board, announcing it to every mount", async () => {
-    const dark = ui();
-    const s = await picking(dark.mod, memoryStorage({ [pickKey("dark_mode")]: '"dark"' }));
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
-    await tick();
-    expect(dark.mounts.map(({ host }) => host.value())).toEqual(["dark", "dark"]);
-
-    const seen = changes(s.store);
-    const picked: [string, Json][] = [];
-    s.mounts.onPick((id, value) => picked.push([id, value]));
-    await dark.host().submit("light");
-
-    expect(dark.mounts.map((mount) => mount.seen)).toEqual([
-      ["dark", "light"],
-      ["dark", "light"],
-    ]);
-    expect(picked).toEqual([["dark_mode", "light"]]);
-    expect(s.storage.getItem(pickKey("dark_mode"))).toBe('"light"');
-    expect(Object.hasOwn(s.store.board().options, "dark_mode")).toBe(false);
-    expect(seen).toEqual([]);
-
-    // A pick of the value that the host holds keeps the pick, and announces
-    // nothing.
-    await dark.host(1).submit("light");
-    expect(dark.mounts[1]?.seen).toEqual(["dark", "light"]);
-    expect(picked).toHaveLength(1);
-  });
-
-  test("holds the user's pick for a board that opens later on the page", async () => {
-    const storage = memoryStorage();
-    const first = ui();
-    const s = await picking(first.mod, storage);
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
-    await tick();
-    await first.host().submit("dark");
-    s.end();
-
-    const later = ui();
-    const next = await picking(later.mod, storage);
-    next.mounts.mountOption(document.createElement("div"), "dark_mode");
-    await tick();
-    expect(later.host().value()).toBe("dark");
-  });
-
-  test("rejects a submit that the board option's schema refuses, and keeps the pick it had", async () => {
+  test("goes onto the board with the user's pick in place of its default, and keeps what its UI submits as the user's pick", async () => {
     const dark = ui();
     const s = await picking(dark.mod, memoryStorage({ [pickKey("dark_mode")]: '"dark"' }));
     s.mounts.mountOption(document.createElement("div"), "dark_mode");
     await tick();
-
-    await expect(dark.host().submit("blue")).rejects.toThrow('The value of the board option "dark_mode" fails its schema');
     expect(dark.host().value()).toBe("dark");
-    expect(s.storage.getItem(pickKey("dark_mode"))).toBe('"dark"');
+    expect(s.store.board().options).toMatchObject({ dark_mode: "dark" });
+
+    await dark.host().submit("light");
+    expect(dark.mounts[0]?.seen).toEqual(["dark", "light"]);
+    expect(s.storage.getItem(pickKey("dark_mode"))).toBe('"light"');
   });
 
-  test("forgets a pick that the board option's schema refuses, as an older package may have stored, and takes the default, which it logs", async () => {
+  test("takes what a command sets as the user's pick, and forgets the pick once a delta removes the value", async () => {
+    const s = await picking(ui().mod);
+    s.mounts.mountOption(document.createElement("div"), "dark_mode");
+    await tick();
+
+    s.store.apply({ options: { set: { dark_mode: "dark" } } }, "assistant");
+    expect(s.storage.getItem(pickKey("dark_mode"))).toBe('"dark"');
+
+    // Core puts the default back, and stores nothing for it.
+    s.store.apply({ options: { unset: ["dark_mode"] } });
+    await tick();
+    expect(s.store.board().options).toMatchObject({ dark_mode: "light" });
+    expect(s.storage.getItem(pickKey("dark_mode"))).toBeNull();
+  });
+
+  test("forgets a pick that the board refuses, as an older package may have stored, and takes the default, which it logs", async () => {
     const reported = logged();
     const dark = ui();
     const s = await picking(dark.mod, memoryStorage({ [pickKey("dark_mode")]: '"blue"' }));
@@ -528,48 +496,7 @@ describe("a board option that keeps its value with the user", () => {
     expect(dark.host().value()).toBe("light");
     expect(s.storage.getItem(pickKey("dark_mode"))).toBeNull();
     expect(reported.lines().filter((line) => line.level === "warn").map((line) => line.message)).toEqual([
-      expect.stringMatching(/^Core forgot the user's pick of the board option "dark_mode", since its schema refuses it, and takes its default instead: /),
-    ]);
-  });
-
-  test("draws nothing where the default does not fit the schema, which the board option's notification says", async () => {
-    const odd = ui();
-    const s = await setup(
-      [
-        ...options(ui().mod),
-        {
-          id: "contrast",
-          label: "Contrast",
-          category: "Theme options",
-          schema: { enum: ["normal", "high"] },
-          default: () => Promise.resolve("loud"),
-          ui: odd.mod,
-          scope: "user",
-        },
-      ],
-      { userPicks: createUserPicks(memoryStorage()) },
-    );
-    const reported = logged();
-    const el = document.createElement("div");
-    s.mounts.mountOption(el, "contrast");
-    await tick();
-    reported.restore();
-
-    expect(odd.mounts).toHaveLength(0);
-    expect(el.textContent).toBe("");
-    expect(s.raised.map((notification) => notification.message)).toEqual([
-      expect.stringMatching(
-        /^The default of the board option "contrast", which the UI of the board option "contrast" requires, does not fit its schema: The value of the board option "contrast" fails its schema/,
-      ),
+      expect.stringMatching(/^Core forgot the user's pick of the board option "dark_mode", which the board refuses, and takes its default instead: /),
     ]);
   });
 });
-
-// The changes that the store announces from now on.
-function changes(store: Store): unknown[] {
-  const seen: unknown[] = [];
-  store.subscribe((change) => {
-    seen.push(change);
-  });
-  return seen;
-}

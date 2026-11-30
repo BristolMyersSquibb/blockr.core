@@ -17,7 +17,7 @@
 //    error (migratedValue(), below).
 // 3. It drops and names each block whose class the block registry lacks, each
 //    board option value that no package registers, and each value of a board
-//    option that keeps its value with the user, which no board holds, as
+//    option that keeps its value with the user, which no file saves, as
 //    Board options that stay with the user has it
 //    (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#board-options-that-stay-with-the-user).
 //    It drops such a value before it migrates the board, so that no migration

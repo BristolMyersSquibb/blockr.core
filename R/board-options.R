@@ -21,11 +21,12 @@
 #' script gives by them (see [blockr_ser()]).
 #'
 #' The mode is a reader's choice rather than the board's,
-#' so `dark_mode` keeps its value with the user rather than on the board.
+#' so `dark_mode` keeps its value with the user.
 #' The client keeps the user's pick in the browser's local storage,
-#' so that it holds for every board that they open in that browser.
-#' No board holds a value of `dark_mode`, so no file saves one,
-#' and `new_dark_mode_option()` takes no value.
+#' so that it holds for every board that they open in that browser,
+#' and puts it on each board as the board opens.
+#' No file saves a value of `dark_mode`,
+#' so `new_dark_mode_option()` takes no value.
 #' An app sets the default through the blockr option `dark_mode` instead,
 #' as `options(blockr.dark_mode = "dark")` does.
 #' R writes into the page's head a line that sets the mode before the page
