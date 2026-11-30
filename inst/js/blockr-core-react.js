@@ -27,6 +27,9 @@ function jsonEqual(a, b) {
   return false;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/react/hooks.ts
 var snapshots = /* @__PURE__ */ new WeakMap();
 function useOutput(host) {
@@ -182,7 +185,9 @@ function useNotified(core, about) {
   const all = useSyncExternalStore(subscribe, () => core.notifications.get());
   const [kind, id] = about === null ? [] : Object.entries(about)[0] ?? [];
   return useMemo(
-    () => kind === void 0 ? all : all.filter((notification) => notification.about !== void 0 && own(notification.about, kind) === id),
+    () => kind === void 0 ? all : all.filter(
+      (notification) => notification.about !== void 0 && notification.about[kind] === id
+    ),
     [all, kind, id]
   );
 }

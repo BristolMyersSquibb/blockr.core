@@ -1026,6 +1026,27 @@
   The app offers these classes like those of its `blocks`, so that a user can add a block of any class that the board shows.
   A board with a block of a class that nothing registers stops the app, naming the block and the class, so a script registers a class that it defines itself before it serves a board with a block of the class.
   Core lists its static and fixed blocks with their metadata, so that an app offers them unless its `blocks` leaves them out (#666).
+* The IDs of block classes, plugin classes, renderers, the modules that packages offer each other, commands and board actions hold their package and their ID within the package apart, as `{ package, id }`, where they joined the two as `{pkg}-{id}`.
+  So nothing takes an ID apart, two packages may give classes, commands or board actions of one ID, and a block class's ID may hold a `-`.
+  A board option's ID and a role's ID name no package, as before.
+  A JSON board names a block's class as `{ "package": "blockr.core", "id": "head_block" }`, with a package of `null` for a class that an app script defines, and holds the state of its plugins by package and then by the ID of each one's class.
+  R's reply to `hello` lists the block registry and the app's plugins as arrays of entries, each with its `package` and its `id`, the plugins in the order of the rows that `serve()` takes, and the modules that packages offer each other by package and then by ID.
+  A renderer, an evaluation's recipe, and the requests of block classes, plugins and renderers name their IDs the same way.
+  In R, `list_blocks()` gives rows of `package` and `id`, as `available_blocks()` does, `registry_id_from_block()` and `plugin_class_id()` give `list(package = , id = )`, `unregister_blocks()` takes such rows or one registry ID, `create_block()` takes the class's package in `package`, and `board_plugins()` gives a board's plugins by package and then by the ID of each one's class.
+  For packages, R exports `pkg_id()`, which makes such an ID, `is_pkg_id()`, which checks one as the client's `core.id()` does, and `pkg_id_label()`, which names one as core's messages do, as `head_block of blockr.core`.
+  A renderer holds its `package` and its `name`, without an ID of its own.
+  In the client, core makes one object for each pair of a package and an ID, so that `===`, a `Set` and a `Map` compare IDs as they compare strings, and `core.blockRegistry()` and `core.plugins.appPlugins()` are maps by ID.
+  Every function of core's takes an ID as such an object, and a package gets the object for a pair from `core.id()`, as `core.id("blockr.dock", "dock_plugin")`, or a block's UI from its host's `id()`.
+  Only JSON holds an ID as a plain record, as a JSON board does, and so does a plugin's state, which a package turns into objects with `core.id()` as it reads it.
+  The type `Id` is a `Json` as well, since the object serializes as the record, so that code puts one where JSON goes, as in a command's args.
+  A plugin names its own steps by the ID of its class, which an origin may be beside a string, so that `store.undo()` and a reader of the store's changes find the plugin by `===`.
+  For a package's tests, `@blockr/core/stubs` exports `id()`, which gives the objects that its stubs give.
+  For code that gets no `core`, such as a plugin's code that reads its state, `@blockr/core/ids` exports `idText()`, which names an ID as core's messages do, and `isIdRecord()`, which checks a plain record as `core.id()` does.
+  The page's import map serves it, as it serves the controls.
+  A plugin class's module defines its commands and its board actions by their IDs alone, and core registers them under the package of the class.
+  A batch names each command by its ID, as `{ id: core.id("blockr.core", "add_block"), args }`, `core.boardActions.trigger()` takes a board action's ID or a role's ID, a string, and a role's `default` names a board action of its own class by its ID alone.
+  The blockr options `board_actions` and `board_action_menu` name a board action and a module as `list(package = , id = )`.
+  A patch names a plugin by two segments of its path, as `/plugins/blockr.dag/dag_plugin/positions/a` (#883).
 * Core draws its UIs with the components of blockr.ui, which it imports, pinned at `BristolMyersSquibb/blockr.ui@js-state`, and drops its own copy of the kit.
   Core's React SDK, `@blockr/core/react`, holds the hooks and the helpers alone, and `useValue()` returns blockr.ui's `Bound`.
   A module imports the inputs, the overlays and the other components from `@blockr/ui`, where `Stack` is `FormLayout`.
@@ -1038,6 +1059,21 @@
   The board option `dark_mode` sets the attribute `data-bk-mode` on the page's root, in place of `data-bc-theme`, and the page's `color-scheme` tag takes `light dark` (#866).
 * The new generic `frontend_theme()` returns a frontend's theme, as `blockr.ui::new_blockr_theme()` makes it, with the values of the theme variables that the frontend wants its own.
   Its method for `frontend_plugin` returns a theme with no values, so a frontend that keeps every default of blockr.ui, as core's basic frontend does, needs no method of its own (#866).
+* Core takes its icons from Lucide, through `@blockr/ui/icons`, and draws them with blockr.ui's `Icon`, in place of the icons that it drew itself.
+  Its board actions write theirs as SVG markup with `iconMarkup()`.
+  The board actions that add show what they add: a box for a block, a link for Create link, and layers for Create stack and for Add to stack.
+  Before, each of them showed the same plus, so a block's menu showed no difference between Append block, Create link and Create stack (#871).
+* Each method of `serve()` takes the app's theme in `theme`, as `blockr.ui::new_blockr_theme()` makes it.
+  A block that `serve()` serves alone draws in the app's theme too.
+  The argument defaults to the blockr option `theme`, and to a theme with no values where nothing sets the option.
+  Only an R option sets the blockr option, since an environment variable gives a string.
+  Each method refuses a `theme` that is not a theme, naming what it got.
+* The methods of `serve()` for a board and for a path call `frontend_theme()` on the app's frontend, and stop the app, naming the frontend, where the method returns anything but a theme.
+  R writes the rules of the frontend's theme and then those of the app's theme into the page's head, after blockr.ui's stylesheet.
+  So the page draws in both themes from the first paint, its loading note included, and the app's values win over the frontend's.
+  For each font of the two themes, R serves the font's file and writes its face with `font-display: swap`.
+  R also names the file in the page's head, so that the browser fetches it as the page loads.
+  A font that R cannot write or serve stops the app, such as one whose file does not exist (#868).
 * A board option whose definition has `scope: "user"` keeps its value with the user.
   The board holds its value while the page runs, and every reader reads it there, as for any board option, but no file saves it, and a board that holds one opens without it, naming it.
   The client keeps the user's pick in the browser's local storage instead, so that it holds for every board that they open in that browser.

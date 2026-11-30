@@ -1,10 +1,11 @@
 // @vitest-environment node
 
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { Pin, TriangleAlert } from "@blockr/ui/icons";
 import { IMPORTS, OTEL_API, importFile } from "../import-map/index.ts";
 import type { Status } from "../scheduler/index.ts";
 import { build, idWords, licenses, outputTypes, schemaFile, schemas, stylesheet } from "./build.ts";
@@ -143,6 +144,46 @@ test("bundles the packages that core's code imports into the vendor file, minifi
   expect(await read("import-map.json")).not.toContain(file);
 });
 
+test("bundles the icons that srcts/icons/index.ts lists into the vendor file, and no others, which the files that draw them import by its name", async () => {
+  await write({
+    // An icon under another name of Lucide's, TriangleAlert, among them.
+    "srcts/icons/index.ts": 'export { Pin, TriangleAlert } from "@blockr/ui/icons";\nexport type { IconNode } from "@blockr/ui/icons";\n',
+    "srcts/runtime/index.ts": 'import { Pin } from "../icons/index.ts";\nimport type { IconNode } from "../icons/index.ts";\nexport const shape: IconNode = Pin;\n',
+    "srcts/modules/note/index.ts": 'import { TriangleAlert as Alert } from "../../icons/index.ts";\nexport const shape = Alert;\n',
+  });
+
+  await build(root);
+
+  const out = join(root, "inst/js");
+  const file = (await readdir(out)).find((name) => /^vendor-[0-9a-f]{8}\.js$/.test(name)) ?? "";
+  const vendor = (await import(pathToFileURL(join(out, file)).href)) as Record<string, unknown>;
+  expect([vendor.Pin, vendor.TriangleAlert]).toEqual([Pin, TriangleAlert]);
+  expect(["X" in vendor, "Trash" in vendor]).toEqual([false, false]);
+  // The runtime and the module import the icons from the vendor file, by its
+  // name beside them, and run on them there.
+  for (const name of ["blockr-core.js", "note.js"]) {
+    expect(await readFile(join(out, name), "utf8")).toContain(`from "./${file}"`);
+  }
+  const runtime = (await import(pathToFileURL(join(out, "blockr-core.js")).href)) as { shape: unknown };
+  expect(runtime.shape).toEqual(Pin);
+});
+
+test("fails where one of core's files imports @blockr/ui/icons itself, rather than from srcts/icons/index.ts, through the vendor check", async () => {
+  await write({
+    "srcts/icons/index.ts": 'export { Pin } from "@blockr/ui/icons";\n',
+    "srcts/runtime/index.ts": 'import { X } from "@blockr/ui/icons";\nexport const shape = X;\n',
+  });
+  // The preset resolves the import from the file's own directory, as in
+  // core's repo, whose node_modules holds blockr.ui's entries and Lucide.
+  await mkdir(join(root, "node_modules/@blockr"), { recursive: true });
+  await symlink(join(repo, "node_modules/@blockr/ui"), join(root, "node_modules/@blockr/ui"));
+  await symlink(join(repo, "node_modules/lucide"), join(root, "node_modules/lucide"));
+
+  await expect(build(root)).rejects.toThrow(
+    "The build put icons of @blockr/ui/icons into inst/js/blockr-core.js. Bundle the icons that the package imports into its vendor file instead, and import them from there.",
+  );
+});
+
 test("fails where one of core's files would bundle a package from node_modules that the vendor file does not hold, through the vendor check", async () => {
   await write({
     "node_modules/@acme/pad/package.json": '{ "name": "@acme/pad", "type": "module", "main": "index.js" }\n',
@@ -155,19 +196,64 @@ test("fails where one of core's files would bundle a package from node_modules t
   );
 });
 
-test("builds the SDK, the binding, the controls and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
+// A table of ids as core's, srcts/util/interned.ts, with a helper beside it
+// that holds none, both under the barrel that core's sources import.
+const TABLE = {
+  "srcts/util/interned.ts": [
+    "const made = /* @__PURE__ */ new Map();",
+    "export function interned(pkg, id) {",
+    "  const key = `${pkg}/${id}`;",
+    "  if (!made.has(key)) made.set(key, Object.freeze({ package: pkg, id }));",
+    "  return made.get(key);",
+    "}",
+    "",
+  ].join("\n"),
+  "srcts/util/index.ts": [
+    'export { interned } from "./interned.ts";',
+    "export const idText = (x) => `${x.id} of ${x.package}`;",
+    "",
+  ].join("\n"),
+  "srcts/runtime/index.ts": 'import { interned } from "../util/index.ts";\nexport const head = interned("blockr.core", "head_block");\n',
+};
+
+test("fails where a file other than core's runtime would bundle core's table of ids, which would make ids of its own", async () => {
+  await write({
+    ...TABLE,
+    "srcts/modules/copy/index.ts": 'import { interned } from "../../util/index.ts";\nexport const head = interned("blockr.core", "head_block");\n',
+  });
+
+  await expect(build(root)).rejects.toThrow(
+    "The build put core's table of ids, srcts/util/interned.ts, into inst/js/copy.js. A copy of the table makes ids of its own, which are never === to core's, so take the ids there from CoreApi's id() or from a host's id().",
+  );
+});
+
+test("bundles a module that takes from core's helpers of ids only what holds no table", async () => {
+  await write({
+    ...TABLE,
+    "srcts/modules/text/index.ts": 'import { idText } from "../../util/index.ts";\nexport const text = idText({ package: "blockr.core", id: "head_block" });\n',
+  });
+
+  await build(root);
+
+  expect(await readFile(join(root, "inst/js/text.js"), "utf8")).not.toContain("made");
+  expect(await readFile(join(root, "inst/js/blockr-core.js"), "utf8")).toContain("made");
+});
+
+test("builds the SDK, the binding, the controls, the helpers for ids and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
   const imports = (up: string) =>
     [
       `import { sdk } from "${up}/react/index.ts";`,
       `import { binding } from "${up}/binding/index.ts";`,
       `import { controls } from "${up}/controls/index.ts";`,
-      "export const all = [sdk, binding, controls];",
+      `import { ids } from "${up}/ids/index.ts";`,
+      "export const all = [sdk, binding, controls, ids];",
       "",
     ].join("\n");
   await write({
     "srcts/react/index.ts": 'import { binding } from "../binding/index.ts";\nexport const sdk = "the sdk " + binding;\n',
     "srcts/binding/index.ts": "export const binding = 'the binding';\n",
     "srcts/controls/index.ts": 'import { sdk } from "../react/index.ts";\nexport const controls = "the controls " + sdk;\n',
+    "srcts/ids/index.ts": "export const ids = 'the ids';\n",
     "srcts/otel/index.ts": "export const otel = 'the otel module';\n",
     "srcts/runtime/index.ts": `${imports("..")}import { trace } from "@opentelemetry/api";\nimport { version } from "react";\nexport const tracer = trace.getTracer("blockr.core", version);\nexport const otel = () => import("../otel/index.ts");\n`,
     "srcts/modules/head-block/index.ts": imports("../.."),
@@ -178,10 +264,10 @@ test("builds the SDK, the binding, the controls and the OpenTelemetry module on 
   const read = (file: string) => readFile(join(root, "inst/js", file), "utf8");
   for (const file of ["blockr-core.js", "head-block.js"]) {
     const code = await read(file);
-    for (const text of ["the sdk", "the binding", "the controls"]) {
+    for (const text of ["the sdk", "the binding", "the controls", "the ids"]) {
       expect(code).not.toContain(text);
     }
-    for (const name of ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls"]) {
+    for (const name of ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/ids"]) {
       expect(code).toContain(`from "${name}"`);
     }
   }
@@ -192,6 +278,7 @@ test("builds the SDK, the binding, the controls and the OpenTelemetry module on 
   // The controls take what they use of the SDK from it.
   expect(await read("blockr-core-controls.js")).toContain('from "@blockr/core/react"');
   expect(await read("blockr-core-controls.js")).not.toContain("the sdk");
+  expect(await read("blockr-core-ids.js")).toContain("the ids");
   // The runtime imports the OpenTelemetry module by its name, as it loads it,
   // which the build bundles on its own.
   expect(await read("blockr-core.js")).toContain('import("@blockr/core/otel")');
@@ -215,7 +302,7 @@ test("builds the SDK, the binding, the controls and the OpenTelemetry module on 
   // module is left out, which the runtime imports only as it loads it.
   const preload = JSON.parse(await read("preload.json")) as Record<string, string[]>;
   expect([...(preload["blockr-core.js"] ?? [])].sort()).toEqual(
-    ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", OTEL_API, "react"].sort(),
+    ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/ids", OTEL_API, "react"].sort(),
   );
   expect(preload["blockr-core-react.js"]).toEqual(["@blockr/core/binding"]);
   expect(Object.keys(preload)).toEqual(Object.keys(preload).sort());
@@ -535,6 +622,32 @@ test("writes the schema of a block's state beside its module, allowing no other 
     additionalProperties: false,
   });
   expect(await read("none-block.schema.json")).toMatchObject({ type: "object", properties: {} });
+}, 60_000);
+
+test("writes an id in a state as JSON holds it, without the brand that only the type checker sees", async () => {
+  const board = join(repo, "srcts", "types", "board.ts");
+  await write({
+    "srcts/modules/notes-plugin/state.ts": [
+      `import type { PluginClassId } from ${JSON.stringify(board)};`,
+      "export type State = Readonly<{",
+      "  about: PluginClassId;",
+      "}>;",
+      "",
+    ].join("\n"),
+  });
+
+  expect(await schemas(root)).toEqual(["inst/js/notes-plugin.schema.json"]);
+
+  const schema = JSON.parse(await readFile(join(root, "inst", "js", "notes-plugin.schema.json"), "utf8")) as {
+    definitions: Record<string, unknown>;
+  };
+  expect(schema).toMatchObject({ properties: { about: { $ref: "#/definitions/PluginClassId" } } });
+  expect(schema.definitions.Id).toEqual({
+    type: "object",
+    properties: { package: { type: "string" }, id: { type: "string" } },
+    required: ["package", "id"],
+    additionalProperties: false,
+  });
 }, 60_000);
 
 test("writes no schemas without the types and modules they come from", async () => {

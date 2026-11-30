@@ -10,6 +10,9 @@ function asLogical(text) {
   return void 0;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/options/schemas.ts
 var optionSchemas = {
   n_rows: {

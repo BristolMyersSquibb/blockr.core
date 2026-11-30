@@ -4,10 +4,11 @@
 // - Core's runtime, srcts/runtime/index.ts, is bundled into blockr-core.js.
 // - A module, srcts/modules/<name>/index.ts or index.tsx, is bundled into
 //   <name>.js on its own, by the build preset of ./preset.ts.
-// - Core's React SDK, srcts/react, its binding, srcts/binding, and its
-//   controls, srcts/controls, are bundled into files of their own,
-//   blockr-core-react.js, blockr-core-binding.js and blockr-core-controls.js,
-//   and so is its OpenTelemetry module, srcts/otel, into blockr-core-otel.js.
+// - Core's React SDK, srcts/react, its binding, srcts/binding, its controls,
+//   srcts/controls, and its helpers for ids, srcts/ids, are bundled into files
+//   of their own, blockr-core-react.js, blockr-core-binding.js,
+//   blockr-core-controls.js and blockr-core-ids.js, and so is its
+//   OpenTelemetry module, srcts/otel, into blockr-core-otel.js.
 // - The parts of OpenTelemetry's SDK that the OpenTelemetry module uses, which
 //   srcts/otel/sdk.ts names, are bundled, minified, into a file of their own,
 //   opentelemetry-<hash>.js, which the module imports by that name, so that
@@ -20,6 +21,9 @@
 //   @preact/signals-core and the JSON Schema validator of @cfworker/json-schema,
 //   are bundled, minified, into one file, vendor-<hash>.js, since the page
 //   loads all of them up front.
+//   The icons of Lucide that core's UIs draw, which srcts/icons/index.ts
+//   lists from `@blockr/ui/icons`, go into that file as well, and no others
+//   of the entry's icons.
 //   The runtime, the modules and the SDK, the binding, the controls and the
 //   OpenTelemetry module import them from that file by its name.
 //   So blockr-core.js holds core's own code alone, and the page runs one copy
@@ -85,6 +89,7 @@
 //   The controls, srcts/controls/index.ts, go there as the SDK does,
 //   as `@blockr/core/controls`, for a package that writes its modules without
 //   React.
+//   So do the helpers for ids, srcts/ids/index.ts, as `@blockr/core/ids`.
 // - The licenses of what the files in inst/js, inst/types and inst/ids hold
 //   from other projects go into LICENSES in each of these directories.
 //   Each has a line for each package from node_modules, with its version, its
@@ -232,12 +237,16 @@ function externalImports(metafile: esbuild.Metafile): string[] {
 // the directory of each package from node_modules whose code it bundles, and
 // each of core's sources that COPIED names. The metafile gives each path from
 // `dir`, the working directory of the build, whose srcts holds core's sources.
+// An input that puts no code into the file counts for none, as a module that
+// only passes on another's exports, such as `@blockr/ui/icons`, which passes
+// on Lucide's icons.
 function licensedSources(metafile: esbuild.Metafile, dir: string): Map<string, string[]> {
   const src = join(dir, "srcts");
   const bundled = new Map<string, string[]>();
   for (const [output, { inputs }] of Object.entries(metafile.outputs)) {
     const sources = new Set(
-      Object.keys(inputs).flatMap((input) => {
+      Object.entries(inputs).flatMap(([input, { bytesInOutput }]) => {
+        if (bytesInOutput === 0) return [];
         const found = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)?.[1];
         if (found !== undefined) return [resolve(dir, found)];
         const file = resolve(dir, input);
@@ -255,15 +264,29 @@ function licensedSources(metafile: esbuild.Metafile, dir: string): Map<string, s
 // fails the build.
 const VENDOR_IMPORTS = ["@preact/signals-core", "@cfworker/json-schema"] as const;
 
-// Bundles the packages that VENDOR_IMPORTS names into one minified file in
-// `out`, as vendor-3f2a9c1d.js, and returns its name and what it holds from
-// other projects.
-// The file exports the names of the packages as they are, which core's code
-// imports.
-async function vendorBundle(out: string): Promise<{ file: string; sources: string[] }> {
+// The module of core's code that lists the icons of Lucide that core's UIs
+// draw, from @blockr/ui/icons, which offers some 2,100 of them, and the one
+// module that imports them
+// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3#the-icons).
+// The build bundles what it exports into vendor-<hash>.js, so that the vendor
+// file holds those icons alone, and core's own files import them from there.
+function iconsEntry(src: string): string {
+  return join(src, "icons", "index.ts");
+}
+
+// Bundles the packages that VENDOR_IMPORTS names, and the icons that
+// srcts/icons/index.ts exports, where srcts holds that file, into one minified
+// file in `out`, as vendor-3f2a9c1d.js, and returns its name and what it holds
+// from other projects.
+// The file exports the names of the packages and of the icons as they are,
+// which core's code imports.
+async function vendorBundle(src: string, out: string): Promise<{ file: string; sources: string[] }> {
+  const icons = iconsEntry(src);
   return vendored(out, "vendor", {
     stdin: {
-      contents: VENDOR_IMPORTS.map((name) => `export * from ${JSON.stringify(name)};`).join("\n"),
+      contents: [...VENDOR_IMPORTS, ...(existsSync(icons) ? [icons] : [])]
+        .map((name) => `export * from ${JSON.stringify(name)};`)
+        .join("\n"),
       resolveDir: repo,
       loader: "js",
     },
@@ -271,18 +294,22 @@ async function vendorBundle(out: string): Promise<{ file: string; sources: strin
   });
 }
 
-// Leaves each import of a package that VENDOR_IMPORTS names an import of the
-// vendor file, `file`, by its name beside the file that imports it.
-// The packages have no side effects, as their package.json files say.
+// Leaves each import of a package that VENDOR_IMPORTS names, and each import
+// of srcts/icons/index.ts, an import of the vendor file, `file`, by its name
+// beside the file that imports it.
+// The packages have no side effects, as their package.json files say, and
+// neither have the icons.
 // So a file that imports none of their names, as from code of core's that it
 // bundles, keeps no import of the vendor file.
-function vendorImports(file: string): esbuild.Plugin {
+function vendorImports(src: string, file: string): esbuild.Plugin {
   const names: readonly string[] = VENDOR_IMPORTS;
+  const icons = iconsEntry(src);
   const vendor = { path: `./${file}`, external: true, sideEffects: false };
   return {
     name: "blockr.core-vendor-imports",
     setup(build) {
       build.onResolve({ filter: /^[^./]/ }, (args) => (names.includes(args.path) ? vendor : undefined));
+      build.onResolve({ filter: /^\.\.?\// }, (args) => (resolve(args.resolveDir, args.path) === icons ? vendor : undefined));
     },
   };
 }
@@ -294,12 +321,13 @@ const LIBRARIES = [
   ["@blockr/core/react", "react"],
   ["@blockr/core/binding", "binding"],
   ["@blockr/core/controls", "controls"],
+  ["@blockr/core/ids", "ids"],
   ["@blockr/core/otel", "otel"],
 ] as const;
 
-// Maps the imports in core's sources of core's React SDK, its binding and its
-// controls, from their sources in srcts, to their names in the import map,
-// which the preset leaves imports.
+// Maps the imports in core's sources of core's React SDK, its binding, its
+// controls and its helpers for ids, from their sources in srcts, to their
+// names in the import map, which the preset leaves imports.
 // The build of a library bundles the library's own sources, which `own` names.
 function sourceImports(src: string, own?: Import): esbuild.Plugin {
   const libraries: readonly (readonly [Import, string])[] = LIBRARIES;
@@ -353,6 +381,25 @@ async function otelApi(out: string): Promise<{ file: string; sources: string[] }
   );
 }
 
+// Fails where a file other than core's runtime holds core's table of ids,
+// srcts/util/interned.ts, as a module or a library of core's would where it
+// made an id itself. A copy of the table makes ids of its own, which are never
+// === to core's, so each file but the runtime takes its ids from CoreApi's id()
+// or from a host's id().
+function tableCheck(root: string, src: string, out: string, runtime: Entry, results: readonly esbuild.BuildResult<{ metafile: true }>[]): void {
+  const table = relative(root, join(src, "util", "interned.ts"));
+  const own = relative(root, join(out, `${runtime.name}.js`));
+  for (const result of results) {
+    for (const [file, output] of Object.entries(result.metafile.outputs)) {
+      if (file !== own && (output.inputs[table]?.bytesInOutput ?? 0) > 0) {
+        throw new Error(
+          `The build put core's table of ids, ${table}, into ${file}. A copy of the table makes ids of its own, which are never === to core's, so take the ids there from CoreApi's id() or from a host's id().`,
+        );
+      }
+    }
+  }
+}
+
 // Leaves the OpenTelemetry module's import of srcts/otel/sdk.ts an import of
 // the file that otelSdk() wrote, by its name beside the module.
 function vendoredSdk(src: string, file: string): esbuild.Plugin {
@@ -382,8 +429,8 @@ export async function build(root: string): Promise<string[]> {
     logLevel: "warning",
     metafile: true,
   } satisfies esbuild.BuildOptions;
-  const vendor = await vendorBundle(out);
-  const plugins = (own?: Import) => [vendorImports(vendor.file), sourceImports(src, own), ...preset.plugins, vendorCheck];
+  const vendor = await vendorBundle(src, out);
+  const plugins = (own?: Import) => [vendorImports(src, vendor.file), sourceImports(src, own), ...preset.plugins, vendorCheck];
   const libraries = LIBRARIES.filter(([, dir]) => existsSync(join(src, dir, "index.ts")));
   const otel = await otelSdk(src, out);
   const sdk = otel?.file;
@@ -417,6 +464,7 @@ export async function build(root: string): Promise<string[]> {
   if (results.some((result) => result.warnings.length > 0)) {
     throw new Error("esbuild warned, as printed above");
   }
+  tableCheck(root, src, out, runtime, results);
 
   const written = results.flatMap((result) => Object.keys(result.metafile.outputs));
   // What each file holds from other projects, by the file's path.
@@ -800,8 +848,9 @@ function packageVersion(name: string): string {
 
 // The package that inst/types is: the types modules are written against, as
 // `@blockr/core`, the stubs of the hosts, as `@blockr/core/stubs`, and core's
-// React SDK, its binding and the build preset, as `@blockr/core/react`,
-// `@blockr/core/binding` and `@blockr/core/build`.
+// React SDK, its binding, the build preset, its controls and its helpers for
+// ids, as `@blockr/core/react`, `@blockr/core/binding`, `@blockr/core/build`,
+// `@blockr/core/controls` and `@blockr/core/ids`.
 // Its bundles leave React an import, so it names the React that blockr.ui's
 // files hold, at that version, as its peer.
 // So npm installs that React with `@blockr/core` where a package has none, and
@@ -842,7 +891,7 @@ export const TYPES_PACKAGE = {
   name: "@blockr/core",
   private: true,
   description:
-    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK, its binding and the build preset that they may be built with, and the controls they may draw with, as the R package blockr.core ships them.",
+    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK, its binding and the build preset that they may be built with, the controls they may draw with, and the helpers for ids, as the R package blockr.core ships them.",
   type: "module",
   exports: {
     ".": { types: "./index.d.ts" },
@@ -851,6 +900,7 @@ export const TYPES_PACKAGE = {
     "./react": { types: "./react/index.d.ts", default: "./react/index.js" },
     "./stubs": { types: "./stubs/index.d.ts", default: "./stubs/index.js" },
     "./controls": { types: "./controls/index.d.ts", default: "./controls/index.js" },
+    "./ids": { types: "./ids/index.d.ts", default: "./ids/index.js" },
   },
   dependencies: {
     "@preact/signals-core": packageVersion("@preact/signals-core"),
@@ -866,7 +916,7 @@ export const TYPES_PACKAGE = {
 
 // The modules of srcts that the types package bundles,
 // each as the export of its name.
-const BUNDLED = ["stubs", "binding", "react", "build", "controls"];
+const BUNDLED = ["stubs", "binding", "react", "build", "controls", "ids"];
 
 // Leaves each import of a package that `names` holds an import.
 // The packages have no side effects, as their package.json files say.
