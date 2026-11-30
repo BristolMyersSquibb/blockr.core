@@ -233,7 +233,7 @@ export function createCore(parts: CoreParts): Core {
     replied: notifications.replied,
     notify: notifications.notify,
     refused,
-    optionPackage,
+    listedOptions: parts.options,
     onScreen: outputOnScreen,
     ...(parts.userPicks === undefined ? {} : { userPicks: parts.userPicks }),
     ...(parts.measure === undefined ? {} : { measure: parts.measure }),

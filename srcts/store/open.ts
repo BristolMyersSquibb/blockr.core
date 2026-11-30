@@ -56,7 +56,7 @@ import { commit } from "./commit.ts";
 import { StoreError, thrown } from "./error.ts";
 import { expand } from "./expand.ts";
 import { droppedPlugins, keptPlugins, pluginsWithDefaults } from "./plugins.ts";
-import type { Registrations } from "./registrations.ts";
+import type { Option, Registrations } from "./registrations.ts";
 
 // The highest format of a JSON board that this client reads and writes.
 export const FORMAT = 1;
@@ -146,7 +146,7 @@ export function checkJsonBoard(json: unknown): JsonBoard {
 }
 
 // Whether a value is a version of a shape, a whole number from 1.
-function isVersion(value: unknown): value is number {
+export function isVersion(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1;
 }
 
@@ -309,18 +309,26 @@ function migrate(
       }
       if (def.migrate === undefined) return [id, value];
       changed.add("options");
-      return [
-        id,
-        migratedValue(`The migration of the board option "${id}"`, { "blockr.option.id": id }, () =>
-          def.migrate?.(frozenCopy(value), from),
-        ),
-      ];
+      return [id, migratedOption(def, value, from)];
     }),
   );
 
   if (failures.size > 0) throw new StoreError(refused, [...failures]);
   if (changed.size === 0) return board;
   return { ...board, plugins, blocks, options };
+}
+
+// The value of a board option, which records the version `from` of its shape,
+// below the one that R gives, as the board option's `migrate` converts it, or
+// as it is for a board option without one, or a StoreError naming the
+// migration where it fails or returns nothing.
+// The store converts so each value that a board records as it opens, and the
+// mounts each pick of the user's from an earlier version (../mount/block.ts).
+export function migratedOption(def: Option, value: Json, from: number): Json {
+  if (def.migrate === undefined) return value;
+  return migratedValue(`The migration of the board option "${def.id}"`, { "blockr.option.id": def.id }, () =>
+    def.migrate?.(frozenCopy(value), from),
+  );
 }
 
 // What a migration returns, frozen, or a StoreError naming the migration where

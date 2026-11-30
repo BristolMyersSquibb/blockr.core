@@ -989,6 +989,15 @@ test_that("a line in the page's head sets the mode before the page paints", {
   expect_gt(pick, 0L)
   expect_gt(given, pick)
   expect_gt(system, given)
+
+  # It takes a pick only of the version of the board option's shape that R
+  # gives
+  expect_match(line, "pick.version === 1 &&", fixed = TRUE)
+  expect_match(
+    as.character(mode_script(version = 3L)),
+    "pick.version === 3 &&",
+    fixed = TRUE
+  )
   expect_match(
     line,
     "document.documentElement.setAttribute(\"data-bk-mode\", mode)",

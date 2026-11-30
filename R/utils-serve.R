@@ -1062,16 +1062,23 @@ font_face <- function(font, url) {
 # (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.2).
 # It runs as the browser reads the head, and takes the first of three:
 # 1. The user's pick of the board option `dark_mode`, which the client keeps
-#    in the browser's local storage, as JSON, under the key that names core
-#    and the board option, `blockr/board_option/blockr.core/dark_mode`
-#    (srcts/mount/user-picks.ts).
-#    A pick that is no mode reads as none, as the client forgets it.
+#    in the browser's local storage under the key that names core and the
+#    board option, `blockr/board_option/blockr.core/dark_mode`, as JSON that
+#    holds the value with the version of its shape, as
+#    `{ "value": "dark", "version": 1 }` (srcts/mount/user-picks.ts).
+#    The line takes a pick only of the version `version` that R gives of the
+#    shape, and only where its value is a mode.
+#    The client leaves a pick of a later version alone and forgets one that
+#    is no mode, as the line reads neither. It converts one of an earlier
+#    version, which the line cannot, so the mode may change as the board
+#    opens.
 # 2. The mode that the blockr option `dark_mode` sets, which R writes into
 #    the line (see `blockr_mode()`).
 # 3. The mode that the user's system prefers.
 # The default of the board option reads the same, so that the board option and
 # the page agree once the board opens (srcts/options/options.ts).
-mode_script <- function(mode = blockr_mode()) {
+mode_script <- function(mode = blockr_mode(),
+                        version = option_version("dark_mode")) {
 
   shiny::tags$script(
     shiny::HTML(
@@ -1081,7 +1088,10 @@ mode_script <- function(mode = blockr_mode()) {
         "  try {\n",
         "    var pick = JSON.parse(localStorage.getItem(",
         "\"blockr/board_option/blockr.core/dark_mode\"));\n",
-        "    if (pick === \"light\" || pick === \"dark\") mode = pick;\n",
+        "    if (pick !== null && pick.version === ", version, " &&\n",
+        "      (pick.value === \"light\" || pick.value === \"dark\")) {\n",
+        "      mode = pick.value;\n",
+        "    }\n",
         "  } catch (e) {}\n",
         if (!is.null(mode)) {
           paste0("  if (mode === null) mode = \"", mode, "\";\n")

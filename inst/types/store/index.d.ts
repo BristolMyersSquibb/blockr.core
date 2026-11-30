@@ -6,7 +6,7 @@ export { pathFromSegments, pluginClassFromPath, segmentsFromPath } from "./patch
 export { inRole } from "./plugins.ts";
 export type { Migration, Option, Options, PluginClass, Plugins, Storage, StorageControl, } from "./registrations.ts";
 export { HEX_COLOR, stateFailures } from "./check.ts";
-export { FORMAT } from "./open.ts";
+export { FORMAT, isVersion, migratedOption } from "./open.ts";
 export type { Dropped } from "./open.ts";
 export { asRandId, isId, isRandId, mintId, RAND_IDS } from "./ids.ts";
 export type { RandId } from "./ids.ts";

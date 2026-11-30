@@ -1703,7 +1703,7 @@ describe("board options", () => {
     // A command sets the user's pick, and no saved board holds it.
     await s.core.commands.run(interned("blockr.core", "set_option"), { id: "zoom", value: 2 });
     expect(heard).toEqual([1, 2]);
-    expect(storage.getItem(pickKey("blockr.test", "zoom"))).toBe("2");
+    expect(storage.getItem(pickKey("blockr.test", "zoom"))).toBe('{"value":2,"version":1}');
     expect(Object.keys(s.core.store.jsonBoard().board.options)).not.toContain("zoom");
 
     // A board that opens later takes the user's pick, and opens without the
@@ -1721,7 +1721,7 @@ describe("board options", () => {
   });
 
   test("switch the page to the mode that the user picked for dark_mode as the board opens", async () => {
-    const s = setup({ [BASIC]: frontEnd().exports }, { localStorage: memoryStorage({ [pickKey("blockr.core", "dark_mode")]: '"dark"' }) });
+    const s = setup({ [BASIC]: frontEnd().exports }, { localStorage: memoryStorage({ [pickKey("blockr.core", "dark_mode")]: JSON.stringify({ value: "dark", version: 1 }) }) });
     s.r.session(hello);
     await tick();
     s.r.options();

@@ -17,7 +17,7 @@ export type {
   StorageControl,
 } from "./registrations.ts";
 export { HEX_COLOR, stateFailures } from "./check.ts";
-export { FORMAT } from "./open.ts";
+export { FORMAT, isVersion, migratedOption } from "./open.ts";
 export type { Dropped } from "./open.ts";
 export { asRandId, isId, isRandId, mintId, RAND_IDS } from "./ids.ts";
 export type { RandId } from "./ids.ts";
