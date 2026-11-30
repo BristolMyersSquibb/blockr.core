@@ -1079,6 +1079,14 @@
 * Core's runtime and the modules of its board options import neither React, blockr.ui's components nor React Aria up front.
   Core loads its dialog, the forms of its board actions and the UIs of `n_rows` and `dark_mode` from one file as it first draws one of them, and the card of a single block that `serve()` serves from another as it draws the card.
   So a page loads blockr.ui's components and React Aria only once something draws with them (#869).
+* Core's components, `@blockr/core/components`, offer the mark of a block class, `BlockMark`, and the status dot of a block, `StatusDot`, so that every plugin that draws a block draws them alike.
+  Each plugin places them itself, as core's basic frontend puts the dot on the mark's upper right corner in its cards, in place of the status badge that they showed.
+  The mark is a square in the color of the class's category, tinted behind the class's icon, at 32, 24, 20 or 16 pixels, and names the class in a tooltip where the plugin asks for one.
+  The dot shows the block's status, filled or as a ring, in the theme variable that core maps the status onto, with a tooltip that says what the status means.
+  It reads `failed` while an error about the block's output concerns the block, unless the block is `stale`.
+* Each category that `suggested_categories()` lists has a color of core's, the same in both modes, and any other category takes the color of `uncategorized`.
+  An app sets colors of its own through the blockr option `category_colors`, a character vector of colors named by their categories, which only an R option sets.
+  R writes the colors into the page's head as CSS variables, as `--bc-color-category-input`, and core's stylesheet no longer holds colors of statuses or categories (#870).
 
 # blockr.core 0.1.4
 

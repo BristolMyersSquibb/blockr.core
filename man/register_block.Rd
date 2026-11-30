@@ -48,8 +48,8 @@ create_block(id, ..., package = NULL)
 
 \item{name, description}{Metadata describing the block}
 
-\item{category}{Useful to sort blocks by topics. If not specified,
-blocks are uncategorized.}
+\item{category}{Useful to sort blocks by topics, and gives the color of
+the class's mark. If not specified, blocks are uncategorized.}
 
 \item{icon}{Icon}
 
@@ -214,6 +214,27 @@ packages, which an app may offer, as rows in the same shape.
 Finally, block construction via a registry id is available as
 \code{create_block()}, which takes the class's id, and its package in \code{package}
 for a class that a package defines.
+
+A class's category gives the color of the class's mark, which every plugin
+that draws a block draws alike, as the cards of core's basic frontend do.
+Core gives each category that \code{suggested_categories()} lists a color of its
+own, the same in light mode and in dark mode, as \code{"#0072b2"} for \code{"input"}.
+Any other category takes the color of \code{"uncategorized"}.
+An app sets colors of its own through the blockr option \code{category_colors},
+a character vector of colors named by their categories, which may name a
+category that \code{suggested_categories()} lacks as well:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{options(blockr.category_colors = c(input = "#1f77b4", clinical = "#7b3294"))
+}\if{html}{\out{</div>}}
+
+Only an R option sets it, as only one sets \code{renderers}, since its value is a
+named vector.
+R writes the colors into the page's head as CSS variables of core's, as
+\code{--bc-color-category-input}, so that every mark draws in them from the
+first paint.
+A value that is not such a vector stops the app as \code{\link[=serve]{serve()}} is called, and
+so does a color that holds \verb{\}} or \code{<}, either of which would end the rule or
+the element that holds it.
 }
 \examples{
 new_identity_block <- block_constructor(

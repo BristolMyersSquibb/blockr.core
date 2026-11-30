@@ -161,8 +161,8 @@ function card(el: HTMLElement, name: string): HTMLElement {
   return find(el, `article[aria-label="${name}"]`);
 }
 
-// The status that the badge in a card's header shows.
-const badge = (card: HTMLElement): string => find(card, "header [data-status]").textContent;
+// The status that the status dot in a card's header reads.
+const dot = (card: HTMLElement): string | undefined => find(card, "header [data-status]").dataset.status;
 
 // The line of a card's footer, a ready block's summary, or null where the card
 // draws no footer.
@@ -395,7 +395,7 @@ describe("the page", () => {
     }
     expect(card(el, "Head").textContent).toContain("UI of b");
     expect(card(el, "Head").textContent).toContain("Output of b");
-    expect(badge(card(el, "Head"))).toBe("ready");
+    expect(dot(card(el, "Head"))).toBe("ready");
   });
 });
 
@@ -415,7 +415,7 @@ describe("a card", () => {
     });
 
     const head = card(el, "Head");
-    expect(badge(head)).toBe("ready");
+    expect(dot(head)).toBe("ready");
     // The footer is the last line of the output's box, whose end holds the
     // handle that resizes the box, and the pills sit below the box.
     const footer = find(head, "footer");
@@ -451,7 +451,7 @@ describe("a card", () => {
     });
 
     const merge = card(el, "Merge");
-    expect(badge(merge)).toBe("invalid");
+    expect(dot(merge)).toBe("invalid");
     expect(summary(merge)).toBeNull();
     expect(pills(merge)).toEqual(["1 message"]);
     expect(banners(merge)).toEqual([]);
@@ -468,7 +468,7 @@ describe("a card", () => {
           ? { status: "error", conditions: [{ severity: "error", class: ["simpleError", "error", "condition"], phase: "expr", message: "No rows" }] }
           : undefined,
     });
-    expect(badge(card(el, "Head"))).toBe("ready");
+    expect(dot(card(el, "Head"))).toBe("ready");
 
     // The user changes the block's state, and R fails to evaluate it.
     fails = true;
@@ -479,7 +479,7 @@ describe("a card", () => {
 
     expect(find(card(el, "Iris"), '[aria-label="Output"]').dataset.ready).toBe("true");
     const head = card(el, "Head");
-    expect(badge(head)).toBe("failed");
+    expect(dot(head)).toBe("failed");
     expect(find(head, '[aria-label="Output"]').dataset.ready).toBe("false");
     expect(find(head, '[aria-label="Output"]').className).toContain("bc:opacity-50");
     expect(find(head, '[aria-label="Output"]').className).toContain("bc:grayscale");
@@ -498,7 +498,7 @@ describe("a card", () => {
     expect(core.scheduler.status("c")?.status).toBe("waiting");
     const why = core.scheduler.status("c")?.reason;
     expect(why).toMatch(/^This block is waiting for/);
-    expect(badge(card(el, "Merge"))).toBe("waiting");
+    expect(dot(card(el, "Merge"))).toBe("waiting");
     expect(pills(card(el, "Merge"))).toEqual(["1 message"]);
     await click(button(card(el, "Merge"), "1 message"));
     expect(banners(card(el, "Merge"))).toEqual([["message", why]]);
@@ -514,13 +514,13 @@ describe("a card", () => {
     });
 
     const output = (name: string): HTMLElement => find(card(el, name), '[aria-label="Output"]');
-    expect(badge(card(el, "Head"))).toBe("failed");
+    expect(dot(card(el, "Head"))).toBe("failed");
     expect(output("Head").className).toContain("bc:h-0");
     expect(output("Head").parentElement?.className).not.toContain("bc:h-104");
     expect(summary(card(el, "Head"))).toBeNull();
     expect(pills(card(el, "Head"))).toEqual(["error"]);
     expect(banners(card(el, "Head"))).toEqual([["error", "No rows"]]);
-    expect(badge(card(el, "Merge"))).toBe("waiting");
+    expect(dot(card(el, "Merge"))).toBe("waiting");
     expect(output("Merge").className).toContain("bc:h-0");
 
     // The user changes the block's state, and R evaluates it.
@@ -530,15 +530,15 @@ describe("a card", () => {
     });
     await settled();
 
-    expect(badge(card(el, "Head"))).toBe("ready");
+    expect(dot(card(el, "Head"))).toBe("ready");
     expect(output("Head").className).toContain("bc:flex-1");
     expect(output("Head").parentElement?.className).toContain("bc:h-104");
     expect(summary(card(el, "Head"))).not.toBeNull();
-    expect(badge(card(el, "Merge"))).toBe("ready");
+    expect(dot(card(el, "Merge"))).toBe("ready");
     expect(output("Merge").className).toContain("bc:flex-1");
   });
 
-  test("draws the dot of its block's status in the colour that core's stylesheet holds for the status, which every plugin draws it in, and the word in the muted text colour", async () => {
+  test("draws the mark of its block's class, with core's status dot on the mark's upper right corner, in the theme variable that core maps the status onto", async () => {
     const { el } = await drawn({
       evaluate: (request) =>
         request.block === "b"
@@ -546,20 +546,32 @@ describe("a card", () => {
           : undefined,
     });
 
-    // The colours of the badge's dot and of its word.
-    // The border takes a quarter of the word's colour.
-    const colours = (name: string): { dot: string[]; word: string[] } => {
-      const shown = find(card(el, name), "header [data-status]");
-      const of = (part: Element): string[] =>
-        part.className.split(" ").filter((cls) => /^bc:(bg|text)-/.test(cls) && cls !== "bc:text-xs");
-      return { dot: of(find(shown, '[aria-hidden="true"]')), word: of(shown) };
-    };
-    expect(badge(card(el, "Iris"))).toBe("ready");
-    expect(colours("Iris")).toEqual({ dot: ["bc:bg-status-ready"], word: ["bc:text-muted-foreground"] });
-    expect(badge(card(el, "Head"))).toBe("failed");
-    expect(colours("Head")).toEqual({ dot: ["bc:bg-status-failed"], word: ["bc:text-muted-foreground"] });
-    expect(badge(card(el, "Merge"))).toBe("waiting");
-    expect(colours("Merge")).toEqual({ dot: ["bc:bg-status-waiting"], word: ["bc:text-muted-foreground"] });
+    // The mark is 32px, in the colour of the class's category, with the
+    // class's icon. The class's name shows beside it, so the mark is hidden
+    // from a screen reader and names the class in no tooltip.
+    const mark = find(card(el, "Head"), "header [data-category]");
+    expect(mark.dataset.category).toBe("transform");
+    expect(mark.dataset.size).toBe("32");
+    expect(mark.style.color).toBe("var(--bc-color-category-transform, var(--bc-color-category-uncategorized))");
+    expect(mark.querySelector("svg")).not.toBeNull();
+    expect(mark.getAttribute("aria-hidden")).toBe("true");
+    expect(mark.tabIndex).toBe(-1);
+    expect(find(card(el, "Iris"), "header [data-category]").dataset.category).toBe("input");
+
+    // The dot sits on the mark's upper right corner, in the colour of the
+    // theme variable for the status that it reads.
+    const tone = (name: string): string[] =>
+      find(card(el, name), "header [data-status]").className.split(" ").filter((cls) => cls.startsWith("bc:text-"));
+    const shown = find(card(el, "Head"), "header [data-status]");
+    expect(shown.parentElement).toBe(mark.parentElement);
+    expect(shown.className).toContain("bc:absolute bc:-top-[2px] bc:-right-[2px]");
+    expect(dot(card(el, "Iris"))).toBe("ready");
+    expect(tone("Iris")).toEqual(["bc:text-success"]);
+    expect(dot(card(el, "Head"))).toBe("failed");
+    expect(tone("Head")).toEqual(["bc:text-destructive"]);
+    expect(dot(card(el, "Merge"))).toBe("waiting");
+    expect(tone("Merge")).toEqual(["bc:text-warning"]);
+    expect(await tipOnFocus(find(card(el, "Merge"), "header [data-status]"))).toBe("Waiting for a data input");
   });
 
   test("opens its block's menu of board actions, which core draws, from its button, so that every board action on the block shows, those of packages too", async () => {

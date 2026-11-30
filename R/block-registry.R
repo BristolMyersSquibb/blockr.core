@@ -138,10 +138,32 @@ block_registry <- new_block_registry()
 #' `create_block()`, which takes the class's id, and its package in `package`
 #' for a class that a package defines.
 #'
+#' A class's category gives the color of the class's mark, which every plugin
+#' that draws a block draws alike, as the cards of core's basic frontend do.
+#' Core gives each category that `suggested_categories()` lists a color of its
+#' own, the same in light mode and in dark mode, as `"#0072b2"` for `"input"`.
+#' Any other category takes the color of `"uncategorized"`.
+#' An app sets colors of its own through the blockr option `category_colors`,
+#' a character vector of colors named by their categories, which may name a
+#' category that `suggested_categories()` lacks as well:
+#'
+#' ```r
+#' options(blockr.category_colors = c(input = "#1f77b4", clinical = "#7b3294"))
+#' ```
+#'
+#' Only an R option sets it, as only one sets `renderers`, since its value is a
+#' named vector.
+#' R writes the colors into the page's head as CSS variables of core's, as
+#' `--bc-color-category-input`, so that every mark draws in them from the
+#' first paint.
+#' A value that is not such a vector stops the app as [serve()] is called, and
+#' so does a color that holds `}` or `<`, either of which would end the rule or
+#' the element that holds it.
+#'
 #' @param ctor Block constructor, made by [block_constructor()]
 #' @param name,description Metadata describing the block
-#' @param category Useful to sort blocks by topics. If not specified,
-#'   blocks are uncategorized.
+#' @param category Useful to sort blocks by topics, and gives the color of
+#'   the class's mark. If not specified, blocks are uncategorized.
 #' @param icon Icon
 #' @param link Optional URL to a block's help or documentation page
 #' @param guidance Optional model-facing construction guidance (do/don't rules,
@@ -385,6 +407,76 @@ suggested_categories <- function() {
     "input", "transform", "structured", "plot", "table", "model", "output",
     "utility", "uncategorized"
   )
+}
+
+# The color of each category of block classes, by the category's name, as R
+# writes it into the page's head (see `category_head()`).
+# Each category that `suggested_categories()` lists takes core's default,
+# unless the blockr option `category_colors` gives it a color.
+# The categories that the option adds follow, with their colors.
+category_colors <- function() {
+
+  given <- blockr_option("category_colors", character())
+
+  check_category_colors(given)
+
+  res <- default_category_colors()
+  res[names(given)] <- given
+
+  res
+}
+
+# Core's color of each category that `suggested_categories()` lists, which
+# stays the same in light mode and in dark mode.
+# These are the Okabe-Ito colors that blockr.ui's design tokens gave the
+# categories on main.
+default_category_colors <- function() {
+  c(
+    input = "#0072b2",
+    transform = "#009e73",
+    structured = "#56b4e9",
+    plot = "#e69f00",
+    table = "#cc79a7",
+    model = "#f0e442",
+    output = "#d55e00",
+    utility = "#cccccc",
+    uncategorized = "#999999"
+  )
+}
+
+# Refuses a value of the blockr option `category_colors` that is not a
+# character vector of colors, each named by its category.
+# An environment variable gives a string without a name, which the check
+# refuses too, so the error says how an app sets the option.
+# R writes each color into the page as it is, so the check also refuses a
+# color that holds `}` or `<`.
+# Either would end the rule or the element that holds it.
+check_category_colors <- function(x) {
+
+  if (!is.character(x) || is.object(x) || anyNA(x) || !all(nzchar(x)) ||
+        !has_unique_names(x)) {
+    blockr_abort(
+      "The blockr option `category_colors` is expected to be a character ",
+      "vector of colors, each named by the category that it colors, as ",
+      "`options(blockr.category_colors = c(input = \"#1f77b4\"))` sets it. ",
+      "It got {value_label(x)}.",
+      class = "category_colors_blockr_option_invalid"
+    )
+  }
+
+  unsafe <- names(x)[grepl("[}<]", x)]
+
+  if (length(unsafe)) {
+    unsafe <- paste0("`", unsafe, "`")
+    blockr_abort(
+      "The blockr option `category_colors` gives {unsafe} a color that ",
+      "holds `}}` or `<`. Either would end the rule or the element that ",
+      "holds it.",
+      class = "category_colors_blockr_option_unsafe"
+    )
+  }
+
+  invisible(x)
 }
 
 new_registry_entry <- function(...) {

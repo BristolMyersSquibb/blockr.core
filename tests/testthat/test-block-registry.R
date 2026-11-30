@@ -767,18 +767,82 @@ test_that("a package's blocks.yml that holds no YAML stops its load", {
   expect_identical(read_blocks_yml("utils"), list())
 })
 
-test_that("core's theme holds a color for each suggested category", {
+test_that("core gives each suggested category a color of its own", {
 
-  css <- readLines(
-    system.file("js", "blockr-core.css", package = "blockr.core")
+  colors <- category_colors()
+
+  expect_identical(names(colors), suggested_categories())
+  expect_identical(colors[["input"]], "#0072b2")
+  expect_identical(colors[["uncategorized"]], "#999999")
+  expect_false(anyDuplicated(colors) > 0L)
+})
+
+test_that("the blockr option `category_colors` replaces colors and adds some", {
+
+  withr::local_options(
+    blockr.category_colors = c(input = "#1f77b4", `clinical data` = "#7b3294")
   )
 
-  # The theme declares each category's color in a variable of its own, as
-  # `--bc-color-category-input: #0072b2;`
-  cats <- regmatches(
-    css,
-    regexpr("(?<=--bc-color-category-)[a-z]+(?=:)", css, perl = TRUE)
+  colors <- category_colors()
+
+  # A category that core colors keeps its place, and one that core lacks
+  # comes last.
+  expect_identical(names(colors), c(suggested_categories(), "clinical data"))
+  expect_identical(colors[["input"]], "#1f77b4")
+  expect_identical(colors[["plot"]], "#e69f00")
+  expect_identical(colors[["clinical data"]], "#7b3294")
+})
+
+test_that("the blockr option `category_colors` is a named vector of colors", {
+
+  expected <- paste0(
+    "The blockr option `category_colors` is expected to be a character ",
+    "vector of colors, each named by the category that it colors"
   )
 
-  expect_setequal(cats, suggested_categories())
+  for (value in list(
+    "#1f77b4",
+    c(input = NA_character_),
+    c(input = ""),
+    c(input = "#1f77b4", input = "#ff7f0e"),
+    list(input = "#1f77b4"),
+    structure(c(input = "#1f77b4"), class = "color")
+  )) {
+    withr::with_options(
+      list(blockr.category_colors = value),
+      expect_error(
+        category_colors(),
+        expected,
+        fixed = TRUE,
+        class = "category_colors_blockr_option_invalid"
+      )
+    )
+  }
+
+  # An environment variable gives a string without a name, so only an R
+  # option sets the colors.
+  withr::with_envvar(
+    c(BLOCKR_CATEGORY_COLORS = "input=#1f77b4"),
+    expect_error(
+      category_colors(),
+      "It got the string \"input=#1f77b4\".",
+      fixed = TRUE,
+      class = "category_colors_blockr_option_invalid"
+    )
+  )
+
+  # R writes a color into the page as it is, so a color cannot end the rule
+  # or the element that holds it.
+  withr::with_options(
+    list(blockr.category_colors = c(input = "red}", plot = "</style>")),
+    expect_error(
+      category_colors(),
+      paste0(
+        "The blockr option `category_colors` gives `input` and `plot` a ",
+        "color that holds `}` or `<`."
+      ),
+      fixed = TRUE,
+      class = "category_colors_blockr_option_unsafe"
+    )
+  )
 })
