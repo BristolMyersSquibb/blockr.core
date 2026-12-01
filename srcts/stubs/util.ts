@@ -4,7 +4,7 @@ import { act } from "react";
 import { writingLog } from "../log/index.ts";
 import type { BlockStatus } from "../scheduler/index.ts";
 import type { OptionId } from "../types/board.ts";
-import type { Raised } from "../types/core-api.ts";
+import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockContext } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { Log, LogLine } from "../types/log.ts";
@@ -69,6 +69,23 @@ export function optionValue(values: Readonly<Record<OptionId, Json>>, id: Option
     throw new Error(`The stub's ${where} holds no board option "${id}", whose value a test gives in its \`options\`.`);
   }
   return values[id] as Json;
+}
+
+// Gives a stub's host the CoreApi that the test gives in the stub's option
+// `core`, such as the `core` of stubCore(). The host carries it as `core`, as
+// a host that core makes does.
+// Where the test gives none, reading `core` throws, naming the option. So a
+// module that reads the board through its host fails its test with what the
+// stub lacks. The host then holds `core` as a property that neither a spread
+// nor a deep comparison reads, such as vitest's toMatchObject(). So a test
+// that compares the host, and reads nothing of `core`, does not throw.
+export function withCore<H extends object>(host: H, core: CoreApi | undefined): H & { readonly core: CoreApi } {
+  if (core !== undefined) return Object.assign(host, { core });
+  return Object.defineProperty(host, "core", {
+    get(): never {
+      throw new Error("The stub's host holds no CoreApi, which a test gives in its `core`, such as the `core` of stubCore().");
+    },
+  }) as H & { readonly core: CoreApi };
 }
 
 // The listeners of a stub's events. A listener that throws throws from what

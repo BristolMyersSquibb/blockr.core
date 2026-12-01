@@ -487,7 +487,7 @@ Its UI draws a new sample by submitting a new seed when a user asks for one.
 ## The UI module
 
 A class's UI is an ES module that its package ships in `inst/`.
-Core loads it the first time it shows a block of the class, and mounts it with a __host__, through which the module reads and edits its one block.
+Core loads it the first time it shows a block of the class, and mounts it with a __host__, through which the module reads and edits its block and reaches the rest of the board.
 The module exports the major of core's JS API that it was built against, and a default with a `render()` function:
 
 ```ts
@@ -524,6 +524,7 @@ The host gives the module everything it may use:
 | `request(name, args, opts)` | a request of the class, with state args and parameters in `args`, whose reply's conditions core shows the user unless `opts.notifier` takes them |
 | `evaluate(params)` | a one-time evaluation of the block with parameters, which its `block_eval()` method reads |
 | `module(id)` | a module that another package offers, by its ID |
+| `core` | the `CoreApi` of the board, which frontends and plugins get too, for what the module reads or does beyond its block, such as the status of another block or a blockr option |
 
 A module meets the contract of a block's UI by these rules:
 
@@ -593,8 +594,10 @@ The SDK holds these:
   It gives the input a `Bound`, the interface through which an input of blockr.ui takes the value that it shows and submits.
 - The hook `useRequest()` follows a request, which it asks again whenever its args or the revisions of the block's inputs change. Its `loading` says whether it is asking, while `answer` keeps the last answer and `error` says why the latest ask failed.
 - For the renderers of output classes, the function `outputRenderer()` and the hook `useOutput()`.
-- For the UIs of plugins, the hooks `useBoard()`, `useStatus()` and `useNotified()`, which follow the board, a block's status and the notifications about a board object through `CoreApi`.
-  A plugin's UI reads those about the plugin itself with `useNotified(core, { plugin })`, given the id of its class.
+- The hooks `useBoard()`, `useStatus()` and `useNotified()`, which follow the board, a block's status and the notifications about a board object through `CoreApi`.
+  A plugin's UI gets `CoreApi` as `core`.
+  A block's UI reaches it through its host, as `useStatus(host.core, id)` follows the status of another block.
+  A plugin's UI reads the notifications about the plugin itself with `useNotified(core, { plugin })`, given the id of its class.
   Given a function that takes plain data from the board, such as each block's name, as in `useBoard(core, (board) => Object.values(board.blocks).map((block) => block.name))`, `useBoard()` gives that data instead.
   The component then draws again only where that data changes, and not for a change of another part of the board, such as a block's state.
 
@@ -1056,6 +1059,10 @@ test("marks n above the rows of its input and submits a pick", async () => {
 
 The stub's `setState()` and `setContext()` change the state or the context from outside the module, as undo or a new revision of an input does.
 A module that reaches other packages' modules through its host gets them from the stub's option `modules`, by package and then by id, such as `{ "blockr.core": { controls } }`, with `controls` imported from `@blockr/core/controls`.
+A module that reads the board through its host's `core` gets the `CoreApi` from the stub's option `core`.
+The function `stubCore()` of `@blockr/core/stubs` gives one in its `core`.
+It starts core on a board whose R replies come from the fixtures of the wire protocol.
+Without the option `core`, reading the host's `core` throws an error that names the option.
 
 ## Porting a block from `new_block()`
 

@@ -30,8 +30,10 @@ export const noUi: OptionModule = { render: () => undefined };
 
 // What a test of the mounts gives them as CoreApi, which a board option's
 // default that is a function gets: nothing, for a default that reads none of
-// it.
-export const noCore = (): CoreApi => ({}) as CoreApi;
+// it. It is the same object every time, so that a test finds it by === as the
+// `core` of every host that the mounts make.
+const NO_CORE = {} as CoreApi;
+export const noCore = (): CoreApi => NO_CORE;
 
 // Core's board options: n_rows, whose value the fixtures' boards hold, and
 // dark_mode, which core's basic frontend requires, with the light theme as its

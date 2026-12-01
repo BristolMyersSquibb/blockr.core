@@ -21,9 +21,9 @@ import type { RegistryEntry } from "./registry.ts";
  * opens, with the signal that the load() of the app's storage plugin, the `ui`
  * and the `frontend` of every plugin class and every plugin class's start get
  * beside it.
- * The modules that core mounts inside a frontend's layout get a host instead,
- * a `BlockHost`, an `OutputHost` or an `OptionHost`, but for the `ui` of a
- * plugin class, which gets CoreApi.
+ * The other modules that core mounts inside a frontend's layout, a block's UI,
+ * a board option's UI and a renderer, get a host, a `BlockHost`, an
+ * `OptionHost` or an `OutputHost`, which carries CoreApi as `core`.
  */
 export interface CoreApi {
   /**

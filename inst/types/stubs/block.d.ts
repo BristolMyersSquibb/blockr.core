@@ -1,6 +1,6 @@
 import type { BlockStatus } from "../scheduler/index.ts";
 import type { BlockId, OptionId } from "../types/board.ts";
-import type { Raised } from "../types/core-api.ts";
+import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
@@ -61,6 +61,11 @@ export interface StubBlockHostOptions<S extends State = State> {
      * `{ "blockr.core": { controls: … } }`.
      */
     readonly modules?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+    /**
+     * The CoreApi that the host carries as `core`, such as the `core` of
+     * stubCore(). Where the test gives none, reading `core` throws.
+     */
+    readonly core?: CoreApi;
 }
 /**
  * The stub of a block's host that stubBlockHost() returns: a `BlockHost` that

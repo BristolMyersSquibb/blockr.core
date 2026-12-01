@@ -1,5 +1,5 @@
 import type { OptionId } from "../types/board.ts";
-import type { Raised } from "../types/core-api.ts";
+import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { OptionHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
@@ -20,6 +20,11 @@ export interface StubOptionHostOptions<V extends Json = Json> {
     readonly value: V;
     /** What the board option's requests answer. */
     readonly requests?: readonly Answered[];
+    /**
+     * The CoreApi that the host carries as `core`, such as the `core` of
+     * stubCore(). Where the test gives none, reading `core` throws.
+     */
+    readonly core?: CoreApi;
 }
 /**
  * The stub of a board option's host that stubOptionHost() returns: an

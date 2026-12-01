@@ -2,12 +2,12 @@
 
 import type { BlockStatus } from "../scheduler/index.ts";
 import type { BlockId, OptionId } from "../types/board.ts";
-import type { Raised } from "../types/core-api.ts";
+import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockHost, HostRequestOpts, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import { asError, interned, isObject, jsonEqual, nestedValue, own, without } from "../util/index.ts";
-import { announcer, lineHolder, raisedHolder, stubBlockContext } from "./util.ts";
+import { announcer, lineHolder, raisedHolder, stubBlockContext, withCore } from "./util.ts";
 import type { StubContext } from "./util.ts";
 
 /**
@@ -67,6 +67,11 @@ export interface StubBlockHostOptions<S extends State = State> {
    * `{ "blockr.core": { controls: … } }`.
    */
   readonly modules?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  /**
+   * The CoreApi that the host carries as `core`, such as the `core` of
+   * stubCore(). Where the test gives none, reading `core` throws.
+   */
+  readonly core?: CoreApi;
 }
 
 /**
@@ -142,7 +147,7 @@ export function stubBlockHost<S extends State = State>(
   const cls = interned(options.class?.package ?? null, options.class?.id ?? "stub");
   const { logged, log } = lineHolder(cls.package);
 
-  return {
+  const host: Omit<StubBlockHost<S>, "core"> = {
     block: options.block ?? "block",
     class: cls,
     id: interned,
@@ -225,6 +230,7 @@ export function stubBlockHost<S extends State = State>(
       on.announce("context");
     },
   };
+  return withCore(host, options.core);
 }
 
 // Whether a file that R recorded for a request,

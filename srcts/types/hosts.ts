@@ -1,9 +1,14 @@
-// The hosts that core gives the modules it mounts inside a frontend's layout,
-// each narrowed to the one thing the module draws: a block's UI gets a
-// BlockHost, a board option's UI an OptionHost, and an output's renderer an
-// OutputHost. A module gets everything it shares with the page
-// through its host, but for a library it imports as it loads, such as React
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract).
+// The hosts that core gives the modules it mounts inside a frontend's layout:
+// a block's UI gets a BlockHost, a board option's UI an OptionHost, and an
+// output's renderer an OutputHost. A module gets everything it shares with the
+// page through its host, but for a library it imports as it loads, such as
+// React (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract).
+// A host holds what concerns the one thing that the module draws, such as the
+// block's state and the submit() that edits it. It also carries the CoreApi of
+// its board as `core`, the one that frontends and plugins get (./core-api.ts).
+// Through `core`, a module reads and edits the rest of the board, as a plugin
+// does: it reads a blockr option or the status of another block, or mounts
+// another block's output.
 //
 // A host follows changes through a getter and a subscription. The getter
 // returns the same object until the event that announces a change fires, since
@@ -12,7 +17,7 @@
 import type { Condition } from "../protocol/index.ts";
 import type { BlockStatus } from "../scheduler/index.ts";
 import type { BlockId, Id, ModuleId, OptionId, RegistryId } from "./board.ts";
-import type { CoreFailure, Notification, Raised, RequestOpts } from "./core-api.ts";
+import type { CoreApi, CoreFailure, Notification, Raised, RequestOpts } from "./core-api.ts";
 import type { Json } from "./json.ts";
 import type { Log } from "./log.ts";
 
@@ -74,9 +79,10 @@ export interface OutputModule {
 export type Rendered = (() => void) | undefined | Promise<(() => void) | undefined>;
 
 /**
- * What core gives the UI module of a block class, narrowed to the block that it
- * draws: the block's state and context, its requests, its notifications and
- * its log.
+ * What core gives the UI module of a block class: what concerns the block that
+ * it draws, its state and context, its requests, its notifications and its
+ * log, and the CoreApi of its board as `core`, through which the module reads
+ * and edits the rest of the board, as a plugin does.
  * A module gets everything that it shares with the page through its host, but
  * for a library that it imports as it loads, such as React
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract).
@@ -148,6 +154,11 @@ export interface BlockHost<S extends State = State> {
    * plugin's.
    */
   readonly log: Log;
+  /**
+   * The CoreApi of the board that the host was made on, as frontends and
+   * plugins get it, for what the module reads or does beyond its own block.
+   */
+  readonly core: CoreApi;
 }
 
 /**
@@ -204,8 +215,9 @@ export interface OutputRequestOpts extends HostRequestOpts {
 }
 
 /**
- * What core gives the UI module of a board option, narrowed to the board
- * option that it draws, as `BlockHost` has it for a block.
+ * What core gives the UI module of a board option: what concerns the board
+ * option that it draws, and the CoreApi of its board as `core`, as
+ * `BlockHost` has it for a block.
  */
 export interface OptionHost<V extends Json = Json> {
   /** The board option's id. */
@@ -241,11 +253,18 @@ export interface OptionHost<V extends Json = Json> {
   notify(notification: Raised): () => void;
   /** A log whose lines name the package that defines the board option. */
   readonly log: Log;
+  /**
+   * The CoreApi of the board that the host was made on, as frontends and
+   * plugins get it, for what the module reads or does beyond its own board
+   * option.
+   */
+  readonly core: CoreApi;
 }
 
 /**
- * What core gives a renderer, narrowed to the output of one block, as
- * `BlockHost` has it for the UI module of a block class.
+ * What core gives a renderer: what concerns the output of one block, and the
+ * CoreApi of its board as `core`, as `BlockHost` has it for the UI module of a
+ * block class.
  */
 export interface OutputHost {
   /** The id of the block whose output it holds. */
@@ -317,4 +336,10 @@ export interface OutputHost {
   notify(notification: Raised): () => void;
   /** A log whose lines name the package of the renderer. */
   readonly log: Log;
+  /**
+   * The CoreApi of the board that the host was made on, as frontends and
+   * plugins get it, for what the renderer reads or does beyond the output it
+   * draws.
+   */
+  readonly core: CoreApi;
 }

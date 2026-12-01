@@ -1,6 +1,6 @@
 import type { Condition } from "../protocol/index.ts";
 import type { BlockId, OptionId } from "../types/board.ts";
-import type { CoreFailure, Raised } from "../types/core-api.ts";
+import type { CoreApi, CoreFailure, Raised } from "../types/core-api.ts";
 import type { OutputHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputFixtures } from "../types/outputs.ts";
@@ -41,6 +41,11 @@ export interface StubOutputHostOptions {
          */
         readonly scope?: "class" | "renderer";
     })[];
+    /**
+     * The CoreApi that the host carries as `core`, such as the `core` of
+     * stubCore(). Where the test gives none, reading `core` throws.
+     */
+    readonly core?: CoreApi;
 }
 /**
  * The stub of an output's host that stubOutputHost() returns: an `OutputHost`
