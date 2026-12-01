@@ -71,7 +71,6 @@ import {
   idText,
   interned,
   internedRecord,
-  nestedEntries,
   nestedRecord,
   nestedValue,
   notifyNothing,
@@ -230,7 +229,7 @@ export function createMounts(options: MountsOptions): Mounts {
     store.options.registered().get(id)?.scope === "user" ? nestedValue(listedOptions, id)?.version : undefined;
   store.subscribe((change) => {
     if ("opened" in change || change.origin === CORE) return;
-    for (const [id, value] of nestedEntries(change.delta.options?.set ?? {})) {
+    for (const { id, value } of change.delta.options?.set ?? []) {
       const version = pickVersion(id);
       if (version !== undefined) userPicks.set(id, { value, version });
     }
@@ -337,7 +336,7 @@ export function createMounts(options: MountsOptions): Mounts {
     }
     try {
       const value = pick.version === version ? pick.value : migratedOption(def, pick.value, pick.version);
-      store.dryRun({ options: { set: { [id.package]: { [id.id]: value } } } });
+      store.dryRun({ options: { set: [{ id, value }] } });
       return value;
     } catch (error) {
       userPicks.remove(id);

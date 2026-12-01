@@ -88,15 +88,20 @@ export function isDeltas(delta: Delta | readonly Delta[]): delta is readonly Del
   return Array.isArray(delta);
 }
 
-// The board option values that a delta sets, as the board holds them, by the
-// package of each board option and then by its id within the package, as
-// { "blockr.core": { n_rows: 50 } }, and the board options whose values it
-// removes, each by its id, as a collection entry's change sets and removes its
-// properties.
+// The board option values that a delta sets, each by the board option's id
+// and its value, as [{ id: core.id("blockr.core", "n_rows"), value: 50 }],
+// and the board options whose values it removes, each by its id.
+// A caller in plain JS may give an id as a record of the package and the id.
 // Undo and redo leave them as they are (./commit.ts).
 export interface Values {
-  readonly set?: Readonly<Record<string, Readonly<Record<string, Json>>>>;
+  readonly set?: readonly OptionValue[];
   readonly unset?: readonly OptionId[];
+}
+
+// A board option's value that a delta sets.
+export interface OptionValue {
+  readonly id: OptionId;
+  readonly value: Json;
 }
 
 export interface BlockMod {

@@ -188,7 +188,7 @@ describe("revisions", () => {
     });
     store.apply({ blocks: { mod: { c: { locked: true } } } });
     store.apply({ stacks: { mod: { s1: { name: "Inputs" } } } });
-    store.apply({ options: { set: { "blockr.core": { n_rows: 20 } } } });
+    store.apply({ options: { set: [{ id: interned("blockr.core", "n_rows"), value: 20 }] } });
     store.apply({ name: "Renamed" });
     store.apply({ patches: [{ op: "replace", path: "/plugins/test.pkg/zoom_plugin/zoom", value: 2 }] });
 

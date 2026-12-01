@@ -404,10 +404,10 @@ describe("asking", () => {
     expect(table.host().loading()).toBe(false);
 
     // A board option that the renderer names, but not one it does not.
-    s.store.apply({ options: { set: { "blockr.core": { dark_mode: "dark" } } } });
+    s.store.apply({ options: { set: [{ id: interned("blockr.core", "dark_mode"), value: "dark" }] } });
     await tick();
     expect(outputs(s.r)).toHaveLength(2);
-    s.store.apply({ options: { set: { "blockr.core": { n_rows: 10 } } } });
+    s.store.apply({ options: { set: [{ id: N_ROWS, value: 10 }] } });
     await tick();
     expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 10 } });
     replyTable(s.r, lastOutput(s.r));
@@ -717,7 +717,7 @@ describe("board options", () => {
 
     s.r.reply({ id: lastOutput(s.r).id, status: "ok", output: { renderer: TEXT, text: "a" }, conditions: [] });
     await tick();
-    s.store.apply({ options: { set: { "blockr.test": { zoom: 2 } } } });
+    s.store.apply({ options: { set: [{ id: ZOOM, value: 2 }] } });
     await tick();
     expect(outputs(s.r)).toHaveLength(2);
     expect(lastOutput(s.r).options).toEqual({ "blockr.test": { zoom: 2 } });
@@ -793,7 +793,7 @@ describe("board options", () => {
 
     // Once the board holds a value, core asks again, and the next output
     // clears the error.
-    s.store.apply({ options: { set: { "blockr.test": { once: 2 } } } });
+    s.store.apply({ options: { set: [{ id: ONCE, value: 2 }] } });
     await tick();
     expect(outputs(s.r)).toHaveLength(2);
     expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 50 }, "blockr.test": { once: 2 } });
@@ -824,7 +824,7 @@ describe("board options", () => {
   test("come onto the board again once a delta removes them, while the output is mounted", async () => {
     const table = renderer();
     const s = await setup({ [TABLE.module]: table.exports });
-    s.store.apply({ options: { set: { "blockr.core": { n_rows: 25 } } } });
+    s.store.apply({ options: { set: [{ id: N_ROWS, value: 25 }] } });
     await ready(s);
     expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 25 } });
     replyTable(s.r, lastOutput(s.r));

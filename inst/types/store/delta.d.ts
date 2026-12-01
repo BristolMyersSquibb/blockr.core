@@ -27,8 +27,12 @@ export interface Delta {
 }
 export declare function isDeltas(delta: Delta | readonly Delta[]): delta is readonly Delta[];
 export interface Values {
-    readonly set?: Readonly<Record<string, Readonly<Record<string, Json>>>>;
+    readonly set?: readonly OptionValue[];
     readonly unset?: readonly OptionId[];
+}
+export interface OptionValue {
+    readonly id: OptionId;
+    readonly value: Json;
 }
 export interface BlockMod {
     readonly edit?: number;

@@ -305,8 +305,8 @@ describe("the CoreApi for tests", () => {
     // As the board opened, with the default, which core added to the board.
     expect(changes).toEqual([1]);
     expect(core.store.board().options["blockr.test"]?.zoom).toBe(1);
-    core.store.apply({ options: { set: { "blockr.test": { zoom: 2 } } } });
-    core.store.apply({ options: { set: { "blockr.core": { n_rows: 10 } } } });
+    core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 2 }] } });
+    core.store.apply({ options: { set: [{ id: interned("blockr.core", "n_rows"), value: 10 }] } });
     expect(changes).toEqual([1, 2]);
   });
 

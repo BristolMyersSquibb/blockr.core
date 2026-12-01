@@ -1644,7 +1644,7 @@ describe("board options", () => {
 
     // A delta that removes the value has core add the default again, which it
     // resolves again, since it keeps none.
-    s.core.store.apply({ options: { set: { "blockr.test": { zoom: 2 } } } });
+    s.core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 2 }] } });
     s.core.store.apply({ options: { unset: [ZOOM] } });
     await tick();
     expect(heard).toEqual([1, 2, 1]);
@@ -1682,11 +1682,11 @@ describe("board options", () => {
     const source = { kind: "core", code: "on_change_failed", module: { object: { option: ZOOM }, package: "blockr.test" } };
     expect(changes()).toEqual([[{ option: ZOOM }, source, 'The onChange of the board option "zoom of blockr.test" failed: No zoom of 1.']]);
 
-    s.core.store.apply({ options: { set: { "blockr.test": { zoom: 2 } } } });
+    s.core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 2 }] } });
     expect(changes()).toEqual([[{ option: ZOOM }, source, 'The onChange of the board option "zoom of blockr.test" failed: No zoom of 2.']]);
 
     failing = false;
-    s.core.store.apply({ options: { set: { "blockr.test": { zoom: 3 } } } });
+    s.core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 3 }] } });
     expect(changes()).toEqual([]);
     reported.restore();
     expect(reported.errors().map((line) => line.message)).toEqual(["No zoom of 1.", "No zoom of 2."]);
@@ -1765,7 +1765,7 @@ describe("board options", () => {
     expect(s.core.options.value(N_ROWS)).toBe(50);
     expect(s.core.options.value(ZOOM)).toBeUndefined();
 
-    s.core.store.apply({ options: { set: { "blockr.test": { zoom: 3 } } } });
+    s.core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 3 }] } });
     expect(s.core.options.value(ZOOM)).toBe(3);
     // A plugin in plain JS may name the board option by a record of its
     // package and its id, but not by its id alone.

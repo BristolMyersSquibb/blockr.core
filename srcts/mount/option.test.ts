@@ -192,8 +192,8 @@ describe("the host", () => {
     expect(rows.host().value()).toBe(50);
     expect(el.textContent).toBe("50");
 
-    s.store.apply({ options: { set: { "blockr.core": { n_rows: 25 } } } });
-    s.store.apply({ options: { set: { "blockr.core": { n_rows: 50 } } } });
+    s.store.apply({ options: { set: [{ id: N_ROWS, value: 25 }] } });
+    s.store.apply({ options: { set: [{ id: N_ROWS, value: 50 }] } });
     expect(rows.mounts[0]?.seen).toEqual([50, 25, 50]);
   });
 
@@ -518,7 +518,7 @@ describe("a board option that keeps its value with the user", () => {
     s.mounts.mountOption(document.createElement("div"), DARK_MODE);
     await tick();
 
-    s.store.apply({ options: { set: { "blockr.core": { dark_mode: "dark" } } } }, "assistant");
+    s.store.apply({ options: { set: [{ id: DARK_MODE, value: "dark" }] } }, "assistant");
     expect(kept(s.storage)).toEqual({ value: "dark", version: 1 });
 
     // Core puts the default back, and stores nothing for it.

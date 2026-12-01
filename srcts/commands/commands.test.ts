@@ -424,7 +424,7 @@ describe("running a command", () => {
     commands.register("test.pkg", {
       id: "set_rows",
       label: "Set the rows",
-      run: () => ({ blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: { "blockr.core": { n_rows: 10 } } } }),
+      run: () => ({ blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: [{ id: interned("blockr.core", "n_rows"), value: 10 }] } }),
     });
 
     await expect(commands.run(interned("blockr.core", "change_board"), { name: "Sepals" })).resolves.toBe(true);

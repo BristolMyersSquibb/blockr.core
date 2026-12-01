@@ -465,7 +465,7 @@ export function coreCommands(store: Store): Command<Json, unknown>[] {
       description: "Sets the value of a board option, which the board option's schema types.",
       args: object({ id: schemas.optionId, value: schemas.value }, ["id", "value"]),
       preflight: (_board, { id }) => store.options.registered().has(interned(id.package, id.id)),
-      run: (_board, { id, value }) => ({ options: { set: { [id.package]: { [id.id]: value } } } }),
+      run: (_board, { id, value }) => ({ options: { set: [{ id: interned(id.package, id.id), value }] } }),
     }),
   ];
 

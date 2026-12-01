@@ -3662,17 +3662,38 @@ function changes(current2, set, unset, both, failures) {
     remove: remove2
   };
 }
+var ID_EXAMPLE = '{ package: "blockr.core", id: "n_rows" }';
+var SET_EXAMPLE = `{ id: ${ID_EXAMPLE}, value: 50 }`;
+function listed(given, what, example, failures) {
+  if (given === void 0) return [];
+  if (Array.isArray(given)) return given;
+  failures.push(`The change ${what} as ${JSON.stringify(given)}, where it gives a list of them, each as ${example}.`);
+  return [];
+}
 function optionValues(current2, change, failures) {
   if (change === void 0) {
     return { next: current2, changed: /* @__PURE__ */ new Set() };
   }
-  const set = change.set ?? {};
-  const unset = change.unset ?? [];
+  const set = /* @__PURE__ */ new Map();
   const removed = /* @__PURE__ */ new Map();
-  for (const given of unset) {
+  for (const given of listed(change.set, "sets board option values", SET_EXAMPLE, failures)) {
+    if (!isObject(given) || !isIdRecord(given.id) || given.value === void 0) {
+      failures.push(
+        `The change sets a board option value that it gives as ${JSON.stringify(given)}, where it gives the board option's id and the value, as ${SET_EXAMPLE}.`
+      );
+      continue;
+    }
+    const values = set.get(given.id.package) ?? /* @__PURE__ */ new Map();
+    if (values.has(given.id.id)) {
+      failures.push(`The change sets the board option "${idText(given.id)}" twice.`);
+    }
+    values.set(given.id.id, given.value);
+    set.set(given.id.package, values);
+  }
+  for (const given of listed(change.unset, "names the board options whose values it removes", ID_EXAMPLE, failures)) {
     if (!isIdRecord(given)) {
       failures.push(
-        `The change removes the value of a board option that it names by ${JSON.stringify(given)}, where it names one by its id, as { package: "blockr.core", id: "n_rows" }.`
+        `The change removes the value of a board option that it names by ${JSON.stringify(given)}, where it names one by its id, as ${ID_EXAMPLE}.`
       );
       continue;
     }
@@ -3680,21 +3701,14 @@ function optionValues(current2, change, failures) {
     ids2.push(given.id);
     removed.set(given.package, ids2);
   }
-  for (const [pkg, values] of Object.entries(set)) {
-    if (!isObject(values) || !isPackageName(pkg)) {
-      failures.push(
-        `The change sets board option values under ${JSON.stringify(pkg)}, where it sets them by the package of each board option and then by its id, as { "blockr.core": { n_rows: 50 } }.`
-      );
-    }
-  }
   if (failures.length > 0) return { next: current2, changed: /* @__PURE__ */ new Set() };
   const changed = /* @__PURE__ */ new Set();
   const updated = {};
   const emptied = [];
-  for (const pkg of /* @__PURE__ */ new Set([...Object.keys(set), ...removed.keys()])) {
+  for (const pkg of /* @__PURE__ */ new Set([...set.keys(), ...removed.keys()])) {
     const result = changes(
       own(current2, pkg) ?? {},
-      own(set, pkg) ?? {},
+      Object.fromEntries(set.get(pkg) ?? []),
       removed.get(pkg) ?? [],
       (id2) => `The change both sets and unsets the board option "${idText(interned(pkg, id2))}".`,
       failures
@@ -3842,10 +3856,25 @@ function afterStep(board, before, registrations) {
   return patches2.length === 0 ? void 0 : { patches: patches2 };
 }
 function internedOptions(delta) {
-  const unset = delta.options?.unset;
-  if (unset === void 0) return delta;
-  const ids2 = unset.map((id2) => isIdRecord(id2) ? internedRecord(id2) : id2);
-  return ids2.every((id2, i) => id2 === unset[i]) ? delta : { ...delta, options: { ...delta.options, unset: ids2 } };
+  const { options } = delta;
+  if (options === void 0) return delta;
+  const set = mapped(options.set, (given) => {
+    if (!isObject(given) || !isIdRecord(given.id)) return given;
+    const id2 = internedRecord(given.id);
+    return id2 === given.id ? given : { ...given, id: id2 };
+  });
+  const unset = mapped(options.unset, (id2) => isIdRecord(id2) ? internedRecord(id2) : id2);
+  if (set === options.set && unset === options.unset) return delta;
+  return {
+    ...delta,
+    options: { ...options, ...set === void 0 ? {} : { set }, ...unset === void 0 ? {} : { unset } }
+  };
+}
+function mapped(given, fn) {
+  if (!Array.isArray(given)) return given;
+  const list = given;
+  const next = list.map(fn);
+  return next.every((x, i) => x === list[i]) ? list : next;
 }
 function expandCore(delta, board) {
   const gone = new Set(delta.blocks?.rm ?? []);
@@ -5291,8 +5320,8 @@ async function evaluateReads(deps, block, entry, name3, names, signal5) {
     return status === void 0 || status.status === "ready" ? [] : [{ block: input2.block, status, input: input2.input }];
   });
   if (notReady.length > 0) {
-    const listed = notReady.map(({ input: input2, status }) => `"${input2}" reads ${status.status}`);
-    throw new RequestError(`${what} did not go to R, since an input it reads is not ready: ${listed.join(", ")}.`, {
+    const listed2 = notReady.map(({ input: input2, status }) => `"${input2}" reads ${status.status}`);
+    throw new RequestError(`${what} did not go to R, since an input it reads is not ready: ${listed2.join(", ")}.`, {
       notReady
     });
   }
@@ -6190,7 +6219,7 @@ function createMounts(options) {
   const pickVersion = (id2) => store.options.registered().get(id2)?.scope === "user" ? nestedValue(listedOptions, id2)?.version : void 0;
   store.subscribe((change) => {
     if ("opened" in change || change.origin === CORE) return;
-    for (const [id2, value2] of nestedEntries(change.delta.options?.set ?? {})) {
+    for (const { id: id2, value: value2 } of change.delta.options?.set ?? []) {
       const version = pickVersion(id2);
       if (version !== void 0) userPicks.set(id2, { value: value2, version });
     }
@@ -6264,7 +6293,7 @@ function createMounts(options) {
     }
     try {
       const value2 = pick2.version === version ? pick2.value : migratedOption(def, pick2.value, pick2.version);
-      store.dryRun({ options: { set: { [id2.package]: { [id2.id]: value2 } } } });
+      store.dryRun({ options: { set: [{ id: id2, value: value2 }] } });
       return value2;
     } catch (error) {
       userPicks.remove(id2);
@@ -7203,7 +7232,7 @@ function coreCommands(store) {
       description: "Sets the value of a board option, which the board option's schema types.",
       args: object({ id: optionId, value }, ["id", "value"]),
       preflight: (_board, { id: id2 }) => store.options.registered().has(interned(id2.package, id2.id)),
-      run: (_board, { id: id2, value: value2 }) => ({ options: { set: { [id2.package]: { [id2.id]: value2 } } } })
+      run: (_board, { id: id2, value: value2 }) => ({ options: { set: [{ id: interned(id2.package, id2.id), value: value2 }] } })
     })
   ];
   const plugins2 = [
@@ -8543,13 +8572,13 @@ function Pills({
   );
 }
 function Banners({ shown: shown2, notifications, open, panel }) {
-  const listed = notifications.filter(
+  const listed2 = notifications.filter(
     (notification) => open.has(notification.severity)
   );
   const reason = shown2?.reason ?? null;
-  if (reason !== null && open.has("message")) listed.push({ severity: "message", message: reason });
-  if (listed.length === 0) return null;
-  return /* @__PURE__ */ jsx3("ul", { id: panel, "aria-label": "Conditions", className: "bc:m-0 bc:grid bc:list-none bc:gap-2 bc:p-0", children: listed.map(({ severity, message }, i) => /* @__PURE__ */ jsx3(Banner, { severity, message }, i)) });
+  if (reason !== null && open.has("message")) listed2.push({ severity: "message", message: reason });
+  if (listed2.length === 0) return null;
+  return /* @__PURE__ */ jsx3("ul", { id: panel, "aria-label": "Conditions", className: "bc:m-0 bc:grid bc:list-none bc:gap-2 bc:p-0", children: listed2.map(({ severity, message }, i) => /* @__PURE__ */ jsx3(Banner, { severity, message }, i)) });
 }
 function isSettled(status, shown2) {
   return status !== void 0 && status === shown2 && !status.running;
@@ -10608,10 +10637,10 @@ function checkedRoles(plugin, given, taken, actions) {
       throw new Error(`${named4}, whose advanced is neither true nor left out.`);
     }
     const checked3 = role;
-    const listed = actions.find((action2) => action2.id === fallback);
-    const found = checkedPlayer(checked3, listed);
+    const listed2 = actions.find((action2) => action2.id === fallback);
+    const found = checkedPlayer(checked3, listed2);
     if ("why" in found) {
-      const why = listed === void 0 ? "it is no board action that the class lists" : found.why;
+      const why = listed2 === void 0 ? "it is no board action that the class lists" : found.why;
       throw new Error(`${named4}, whose default "${fallback}" cannot play it, since ${why}.`);
     }
     return checked3;
@@ -10651,15 +10680,15 @@ function createBoardActions(parts) {
       if (givenActions === void 0 && givenRoles === void 0) return () => void 0;
       const actions = givenActions === void 0 ? [] : checked2(plugin, givenActions, new Set(registered.filter((each) => each.package === plugin.package).map(({ id: id2 }) => id2)));
       const taken = () => new Map([...roles.values()].map(({ role, plugin: by }) => [role.id, by === void 0 ? CORE2 : by.package]));
-      const listed = givenRoles === void 0 ? [] : checkedRoles(plugin, givenRoles, taken(), actions);
+      const listed2 = givenRoles === void 0 ? [] : checkedRoles(plugin, givenRoles, taken(), actions);
       registered = [...registered, ...actions];
       for (const action2 of actions) classes2.set(action2, plugin);
-      for (const role of listed) roles.set(role.id, { role, plugin });
+      for (const role of listed2) roles.set(role.id, { role, plugin });
       offered = void 0;
       return () => {
         registered = registered.filter((action2) => !actions.includes(action2));
         for (const action2 of actions) classes2.delete(action2);
-        for (const role of listed) {
+        for (const role of listed2) {
           if (roles.get(role.id)?.role === role) roles.delete(role.id);
           players.delete(role.id);
         }
@@ -11389,8 +11418,8 @@ async function evaluateReads2(deps, what, blocks, signal5) {
     return status === void 0 || status.status === "ready" ? [] : [{ block, status }];
   });
   if (notReady.length > 0) {
-    const listed = notReady.map(({ block, status }) => `"${block}" reads ${status.status}`);
-    throw new RequestError(`${what} did not go to R, since a block it reads is not ready: ${listed.join(", ")}.`, {
+    const listed2 = notReady.map(({ block, status }) => `"${block}" reads ${status.status}`);
+    throw new RequestError(`${what} did not go to R, since a block it reads is not ready: ${listed2.join(", ")}.`, {
       notReady
     });
   }
@@ -12618,8 +12647,8 @@ function start(options) {
   }
   async function register(reply, store, commands, boardActions, signal5) {
     const [classes2, options2] = await Promise.all([
-      Promise.all([...appPlugins(reply)].map(([id2, entry]) => listed(id2, entry, id2.package))),
-      Promise.all(nestedEntries(reply.options).map(([id2, entry]) => listed(id2, entry, id2.package)))
+      Promise.all([...appPlugins(reply)].map(([id2, entry]) => listed2(id2, entry, id2.package))),
+      Promise.all(nestedEntries(reply.options).map(([id2, entry]) => listed2(id2, entry, id2.package)))
     ]);
     if (signal5.aborted) return;
     const failures = [];
@@ -12664,7 +12693,7 @@ function start(options) {
     }
     if (failures.length > 0) throw new Error([...failures.map(({ message }) => message), noBoard(failures.length)].join("\n"));
   }
-  async function listed(id2, source, pkg) {
+  async function listed2(id2, source, pkg) {
     try {
       const at = source.css === void 0 ? { module: source.module } : { module: source.module, css: source.css };
       return { id: id2, source, pkg, def: listedDefault(await loader.load(at, pkg), source.module, pkg) };

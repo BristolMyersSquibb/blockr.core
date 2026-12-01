@@ -941,7 +941,7 @@ describe("opening a board", () => {
 
   test("holds the value of a board option that keeps its value with the user, and saves no value of it", async () => {
     const store = await opened();
-    store.apply({ options: { set: { "blockr.core": { dark_mode: "dark" } } } });
+    store.apply({ options: { set: [{ id: DARK_MODE, value: "dark" }] } });
 
     expect(store.board().options).toEqual({ "blockr.core": { n_rows: 50, dark_mode: "dark" } });
     expect(store.jsonBoard().board.options).toEqual({ "blockr.core": { n_rows: { value: 50, version: 1 } } });
@@ -1872,13 +1872,17 @@ describe("applying a delta", () => {
     ["a cycle", { links: { rm: ["ad"], add: { ed: { from: "e", to: "d", input: "data" } } } }, /links form a cycle through the blocks/],
     ["a stack holding a block the board lacks", { stacks: { add: { s2: { name: "More", blocks: ["z"], color: null } } } }, /stack "s2" holds block "z", which the board lacks/],
     ["a block in two stacks", { stacks: { add: { s2: { name: "More", blocks: ["a"], color: null } } } }, /block "a" sits in the stacks "s1" and "s2", where it sits in one/],
-    ["a board option value its schema refuses", { options: { set: { "blockr.core": { n_rows: -1 } } } }, /value of the board option "n_rows of blockr\.core" fails its schema: -1 is less than 1\./],
+    ["a board option value its schema refuses", { options: { set: [{ id: N_ROWS, value: -1 }] } }, /value of the board option "n_rows of blockr\.core" fails its schema: -1 is less than 1\./],
     ["a block's state that its class's schema refuses", { blocks: { mod: { b: { state: { n: -1 } } } } }, /state of the block "b" fails its schema at \/n: -1 is less than 0\./],
     ["unsetting a state arg that its class's schema requires", { blocks: { mod: { b: { unset: ["direction"] } } } }, /state of the block "b" fails its schema: Instance does not have required property "direction"\./],
     ["a block whose state its class's schema refuses", { blocks: { add: { g: { ...head(), state: { n: 1, size: 2 } } } } }, /state of the block "g" fails its schema/],
-    ["a value of a board option no package registered", { options: { set: { "blockr.core": { nope: 1 } } } }, /board option "nope of blockr\.core", which no package registered/],
-    ["a value of a board option of a package that registers none of that id, where another package does", { options: { set: { "blockr.test": { n_rows: 5 } } } }, /board option "n_rows of blockr\.test", which no package registered/],
-    ["board option values by id alone", { options: { set: { n_rows: 5 } } } as unknown as Delta, /sets board option values under "n_rows", where it sets them by the package of each board option and then by its id/],
+    ["a value of a board option no package registered", { options: { set: [{ id: interned("blockr.core", "nope"), value: 1 }] } }, /board option "nope of blockr\.core", which no package registered/],
+    ["a value of a board option of a package that registers none of that id, where another package does", { options: { set: [{ id: interned("blockr.test", "n_rows"), value: 5 }] } }, /board option "n_rows of blockr\.test", which no package registered/],
+    ["board option values by package and then by id", { options: { set: { "blockr.core": { n_rows: 5 } } } } as unknown as Delta, /sets board option values as \{"blockr\.core":\{"n_rows":5\}\}, where it gives a list of them, each as \{ id: \{ package: "blockr\.core", id: "n_rows" \}, value: 50 \}\./],
+    ["a board option value by its id alone", { options: { set: [{ id: "n_rows", value: 5 }] } } as unknown as Delta, /sets a board option value that it gives as \{"id":"n_rows","value":5\}, where it gives the board option's id and the value/],
+    ["a board option value without its value", { options: { set: [{ id: N_ROWS }] } } as unknown as Delta, /sets a board option value that it gives as \{"id":\{"package":"blockr\.core","id":"n_rows"\}\}, where it gives the board option's id and the value/],
+    ["setting one board option twice", { options: { set: [{ id: N_ROWS, value: 5 }, { id: N_ROWS, value: 6 }] } }, /sets the board option "n_rows of blockr\.core" twice/],
+    ["the board options to remove, given as no list", { options: { unset: N_ROWS } } as unknown as Delta, /names the board options whose values it removes as \{"package":"blockr\.core","id":"n_rows"\}, where it gives a list of them, each as \{ package: "blockr\.core", id: "n_rows" \}\./],
     ["removing a board option that it names by its id alone", { options: { unset: ["n_rows"] } } as unknown as Delta, /removes the value of a board option that it names by "n_rows", where it names one by its id/],
     ["a block of a class the block registry lacks", { blocks: { add: { g: { ...head(), registry_id: interned("blockr.foo", "bar") } } } }, /class "bar of blockr\.foo", which the block registry lacks/],
     ["a block whose registry id holds no package and id", { blocks: { add: { g: { ...head(), registry_id: "blockr.core-head_block" } } } } as unknown as Delta, /block "g" has no registry id as its registry_id/],
@@ -1887,7 +1891,7 @@ describe("applying a delta", () => {
     ["adding a block the board holds", { blocks: { add: { a: head() } } }, /board holds block "a" already/],
     ["changing a block the board lacks", { blocks: { mod: { z: { name: "Z" } } } }, /board holds no block "z" to change/],
     ["setting and unsetting one state arg", { blocks: { mod: { b: { state: { n: 1 }, unset: ["n"] } } } }, /both sets and unsets "n"/],
-    ["setting and unsetting one board option", { options: { set: { "blockr.core": { n_rows: 5 } }, unset: [N_ROWS] } }, /both sets and unsets the board option "n_rows of blockr\.core"/],
+    ["setting and unsetting one board option", { options: { set: [{ id: N_ROWS, value: 5 }], unset: [N_ROWS] } }, /both sets and unsets the board option "n_rows of blockr\.core"/],
     ["a patch of a plugin's state that the board lacks", { patches: [{ op: "add", path: "/plugins/blockr.dag/dag_plugin/positions/a", value: {} }] }, /The patch 1, add at "\/plugins\/blockr\.dag\/dag_plugin\/positions\/a", finds no "blockr\.dag" in "\/plugins"\./],
     ["a patch of core's properties", { patches: [{ op: "replace", path: "/name", value: "Renamed" }] }, /The patch 1, replace at "\/name", changes "name", where a patch changes the state of the board's plugins alone\./],
     ["a patch of the board's plugins as a whole", { patches: [{ op: "replace", path: "/plugins", value: {} }] }, /changes the board's plugins as a whole, where a patch changes the state of one plugin/],
@@ -2214,7 +2218,7 @@ describe("applying a delta", () => {
         { name: "Iris review" },
         { blocks: { mod: { b: { state: { n: 6 }, unset: ["nothing"], name: "Head" } } } },
         { links: { mod: { ab: { input: "data" } } }, stacks: { mod: { s1: { blocks: ["a", "b"] } } } },
-        { options: { set: { "blockr.core": { n_rows: 50 } }, unset: [interned("blockr.core", "zoom")] } },
+        { options: { set: [{ id: N_ROWS, value: 50 }], unset: [interned("blockr.core", "zoom")] } },
         {
           patches: [
             { op: "replace", path: "/plugins/blockr.dock/dock_plugin/views/main/panels/0", value: "a" },
@@ -2245,12 +2249,12 @@ describe("applying a delta", () => {
     const store = await opened();
 
     expect(store.apply({ name: "Renamed" })).toBe(true);
-    expect(store.apply([{ options: { set: { "blockr.core": { n_rows: 20 } } } }, { name: "Again" }], "assistant")).toBe(true);
+    expect(store.apply([{ options: { set: [{ id: N_ROWS, value: 20 }] } }, { name: "Again" }], "assistant")).toBe(true);
     expect(store.apply([])).toBe(false);
     expect(store.apply({ name: "Again" })).toBe(false);
-    expect(store.apply({ options: { set: { "blockr.core": { n_rows: 30 } } } }, "assistant")).toBe(false);
+    expect(store.apply({ options: { set: [{ id: N_ROWS, value: 30 }] } }, "assistant")).toBe(false);
     expect(store.apply({ name: "Seen" }, "user", { undo: false })).toBe(false);
-    expect(store.apply([{ options: { set: { "blockr.core": { n_rows: 40 } } } }, { name: "Looked", undo: false }])).toBe(false);
+    expect(store.apply([{ options: { set: [{ id: N_ROWS, value: 40 }] } }, { name: "Looked", undo: false }])).toBe(false);
 
     // The undo list holds the two steps for which apply() returned true.
     expect(store.board().name).toBe("Looked");
@@ -2267,12 +2271,27 @@ describe("applying a delta", () => {
     const seen = changes(store);
 
     // Block b holds { n: 6 } on the board of the fixture hello.
-    const delta: Delta = { blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: { "blockr.core": { n_rows: 10 } } } };
+    const delta: Delta = { blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: [{ id: N_ROWS, value: 10 }] } };
     expect(store.apply(delta, "assistant")).toBe(false);
 
     expect(store.board().options["blockr.core"]?.n_rows).toBe(10);
     expect(seen).toEqual([{ delta, origin: "assistant" }]);
     expect(store.canUndo("assistant")).toBe(false);
+  });
+
+  test("names each board option whose value a delta sets or removes by its id as core's table holds it, where a caller in plain JS gives a record of its package and its id", async () => {
+    const store = await opened();
+    const seen = changes(store);
+
+    // The types ask for core's id, which a caller in plain JS may not give.
+    const record = (id: string) => ({ package: "blockr.core", id }) as unknown as OptionId;
+    store.apply({ options: { set: [{ id: record("dark_mode"), value: "dark" }], unset: [record("n_rows")] } });
+
+    expect(store.board().options).toEqual({ "blockr.core": { dark_mode: "dark" } });
+    const change = seen[0];
+    const values = change !== undefined && "delta" in change ? change.delta.options : undefined;
+    expect(values?.set?.[0]?.id).toBe(DARK_MODE);
+    expect(values?.unset?.[0]).toBe(N_ROWS);
   });
 });
 
@@ -2695,7 +2714,7 @@ describe("the locks", () => {
     store.redo();
     expect(store.board().blocks.b?.state).toEqual({ n: 3, direction: "head" });
 
-    store.apply({ options: { set: { "blockr.core": { n_rows: 25 } } } });
+    store.apply({ options: { set: [{ id: N_ROWS, value: 25 }] } });
     expect(store.board().options["blockr.core"]?.n_rows).toBe(25);
 
     // Setting what a locked block holds already changes nothing, so the lock
@@ -2843,7 +2862,7 @@ describe("undo", () => {
     const seen = changes(store);
 
     store.apply([
-      { options: { set: { "blockr.core": { n_rows: 20, dark_mode: "dark" }, "blockr.test": { seed: 42 } } } },
+      { options: { set: [{ id: N_ROWS, value: 20 }, { id: DARK_MODE, value: "dark" }, { id: SEED, value: 42 }] } },
       { blocks: { mod: { b: { state: { n: 7 } } } }, options: { unset: [DARK_MODE] }, name: "Renamed" },
     ]);
     const { options } = store.board();
@@ -2872,7 +2891,7 @@ describe("undo", () => {
     const seen = changes(store);
 
     // Core adds the board options that a module requires as such a step.
-    const delta: Delta = { options: { set: { "blockr.core": { dark_mode: "dark" } }, unset: [N_ROWS] } };
+    const delta: Delta = { options: { set: [{ id: DARK_MODE, value: "dark" }], unset: [N_ROWS] } };
     store.apply(delta, "blockr.core");
     expect(seen).toEqual([{ delta, origin: "blockr.core" }]);
     expect([store.canUndo(), store.canRedo(), store.canUndo("blockr.core")]).toEqual([true, true, false]);
@@ -2934,7 +2953,7 @@ describe("undo", () => {
     store.apply({ name: "Renamed" });
     store.undo();
 
-    store.apply([{ options: { set: { "blockr.core": { n_rows: 20 } } } }, { blocks: { mod: { b: { state: { n: 7 } } } }, undo: false }]);
+    store.apply([{ options: { set: [{ id: N_ROWS, value: 20 }] } }, { blocks: { mod: { b: { state: { n: 7 } } } }, undo: false }]);
     expect(store.board().options["blockr.core"]?.n_rows).toBe(20);
     expect(store.board().blocks.b?.state.n).toBe(7);
     expect([store.canUndo(), store.canRedo()]).toEqual([false, true]);

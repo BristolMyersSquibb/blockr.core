@@ -1682,7 +1682,7 @@ describe("each part of the plugin", () => {
       core.store.apply({ blocks: { mod: { b: { state: { n: 3, direction: "head" } } } } });
     });
     await step(() => {
-      core.store.apply({ options: { set: { "blockr.core": { n_rows: 25 } } } });
+      core.store.apply({ options: { set: [{ id: interned("blockr.core", "n_rows"), value: 25 }] } });
     });
     await step(() => {
       core.store.apply({ patches: [{ op: "replace", path: "/plugins/blockr.test/notes_plugin/text", value: "Done" }] });
@@ -1713,7 +1713,7 @@ describe("each part of the plugin", () => {
     expect(offered()).toEqual([]);
 
     await step(() => {
-      core.store.apply({ options: { set: { "blockr.core": { n_rows: 25 } } } });
+      core.store.apply({ options: { set: [{ id: interned("blockr.core", "n_rows"), value: 25 }] } });
     });
     expect(offered()).toHaveLength(7);
   });

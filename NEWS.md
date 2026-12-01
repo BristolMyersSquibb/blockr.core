@@ -1088,7 +1088,8 @@
   A request and an output carry the values of the board options that they read by package and then by ID, and an output family gets them so in `options`, as `options$blockr.core$n_rows`.
   A board option's request names the board option by its ID.
   In the client, a board option's ID is an `Id`.
-  A delta sets values by package and then by ID and removes them by ID, and `set_option`'s `id`, `core.options.value()`, `core.mountOption()`, a host's `option()`, a notification's `{ option }` and what the store drops name a board option by its ID, while `core.options.registered()` is a map by ID.
+  A delta names a board option by its ID where it sets a value, as `set: [{ id, value }]`, and where it removes one, as `unset: [id]`.
+  The args of `set_option`, `core.options.value()`, `core.mountOption()`, a host's `option()`, a notification's `{ option }` and what the store drops name a board option by its ID as well, while `core.options.registered()` is a map by ID.
   An output host gives `id()`, as a block's host does, so that a renderer names the board options that it reads.
   The test helper `stubCore()` takes a board option's module in `offered`, by package and then by ID.
   In R, `new_board_option()` takes the package from the constructor that calls it, and stops a call from outside a package, as `new_plugin()` does.

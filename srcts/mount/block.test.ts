@@ -393,7 +393,7 @@ describe("board options", () => {
   test("come onto the board as the module of a class that names them loads, each with its default where the board lacks it", async () => {
     const ui = recorder();
     const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading([ZOOM, N_ROWS]), options: [zoom] });
-    store.apply({ options: { set: { "blockr.core": { n_rows: 25 } } } });
+    store.apply({ options: { set: [{ id: N_ROWS, value: 25 }] } });
 
     mounts.mountBlock(document.createElement("div"), "b");
     await tick();
@@ -473,7 +473,7 @@ describe("board options", () => {
 
     mounts.mountBlock(document.createElement("div"), "b");
     await tick();
-    store.apply({ options: { set: { "blockr.test": { zoom: 3 } } } });
+    store.apply({ options: { set: [{ id: ZOOM, value: 3 }] } });
     resolve(2);
     await tick();
 
@@ -483,7 +483,7 @@ describe("board options", () => {
   test("come onto the board again once a delta removes them, while the module of a class that names them is mounted", async () => {
     const ui = recorder();
     const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading([ZOOM]), options: [zoom] });
-    store.apply({ options: { set: { "blockr.test": { zoom: 5 } } } });
+    store.apply({ options: { set: [{ id: ZOOM, value: 5 }] } });
     const unmount = mounts.mountBlock(document.createElement("div"), "b");
     await tick();
     const host = ui.host();
@@ -712,12 +712,12 @@ describe("the host", () => {
     store.apply({ blocks: { mod: { b: { name: "First rows" } } } });
     expect(contexts.at(-1)?.name).toBe("First rows");
 
-    store.apply({ options: { set: { "blockr.core": { n_rows: 10 } } } });
+    store.apply({ options: { set: [{ id: N_ROWS, value: 10 }] } });
     expect(contexts.at(-1)?.option(N_ROWS)).toBe(10);
 
     // A board option that the class does not read is no news to the module.
     const heard = contexts.length;
-    store.apply({ options: { set: { "blockr.core": { dark_mode: "dark" } } } });
+    store.apply({ options: { set: [{ id: interned("blockr.core", "dark_mode"), value: "dark" }] } });
     expect(contexts).toHaveLength(heard);
   });
 
