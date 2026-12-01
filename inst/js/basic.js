@@ -9,7 +9,7 @@ import { Button as Button4, Icon as Icon4, Text as Text3, Toast, ToastContent, T
 // srcts/card/footer.tsx
 import { useCallback, useId, useState } from "react";
 import { Icon } from "@blockr/ui";
-import { CircleX, Info, TriangleExclamationPoint } from "./vendor-64fbb1b0.js";
+import { CircleX, Info, TriangleExclamationPoint } from "./vendor-7a7e87af.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 var SEVERITIES = ["error", "warning", "message"];
 function useFooter(status, notifications) {
@@ -203,7 +203,7 @@ function useSized(status) {
 }
 
 // srcts/modules/basic/board.tsx
-import { X } from "./vendor-64fbb1b0.js";
+import { X } from "./vendor-7a7e87af.js";
 import { useBoard as useBoard2 } from "@blockr/core/react";
 
 // srcts/ui/blocks.tsx
@@ -343,7 +343,7 @@ import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2, TextField } from "@blockr/ui";
-import { Ellipsis } from "./vendor-64fbb1b0.js";
+import { Ellipsis } from "./vendor-7a7e87af.js";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 var classes = {
   // The board's page, in the page's colour and the colour of its text,
@@ -802,7 +802,7 @@ import {
   Tooltip,
   TooltipTrigger
 } from "@blockr/ui";
-import { ChevronDown } from "./vendor-64fbb1b0.js";
+import { ChevronDown } from "./vendor-7a7e87af.js";
 
 // srcts/modules/basic/storage.ts
 var KINDS = /* @__PURE__ */ new Set(["button", "menu", "status"]);

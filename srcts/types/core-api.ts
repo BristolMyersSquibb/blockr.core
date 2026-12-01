@@ -84,10 +84,11 @@ export interface CoreApi {
     // `extend` and the notifier take part until it first ends, and only on the
     // target that it opened on, so that a place that the user pinned, which
     // mounts it again or on another target, runs the batches there without
-    // them. It opens no menu where on() gives the target none, and it closes
-    // the menu that is open. The keyboard's focus returns to `el` as the menu
-    // closes. It throws for what is no target, and for options without `el`
-    // and `anchor`.
+    // them. It opens no menu where on() gives the target none, or for a block
+    // that serve() serves alone, which shows no menu, and it closes the menu
+    // that is open. The keyboard's focus returns to `el` as the menu closes.
+    // It throws for what is no target, and for options without `el` and
+    // `anchor`.
     menu(
       target: Target,
       opts: {
@@ -120,7 +121,8 @@ export interface CoreApi {
     // - Where the board action has a quick action, it opens the quick action
     //   at `anchor`, or at the box of `el`, as a menu of core's, which runs the
     //   batch of a row as menu() does, and closes the menu that is open. The
-    //   keyboard's focus returns to `el` as the menu closes.
+    //   keyboard's focus returns to `el` as the menu closes. For a block that
+    //   serve() serves alone, which shows no menu, the menu closes at once.
     // - Where the board action has an advanced action alone, or its quick
     //   gives no level for the target, it opens the advanced action in its
     //   place: the caller's `advanced`, or else the frontend's place, or else

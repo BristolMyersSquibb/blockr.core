@@ -9,7 +9,8 @@
 // So an app that draws with a UI kit other than blockr.ui's draws the menus of
 // board actions with that kit too.
 // Core asks R for the blockr option as soon as R has answered hello, and loads
-// the module as each board opens, once per page (../core/start.ts).
+// the module as each board opens, once per page, but for a block that serve()
+// serves alone, which shows no menu (../core/start.ts).
 // Core opens no board where the blockr option names no module by its package
 // and id, or
 // names one that no package offers, that fails to load, that declares another
@@ -57,6 +58,14 @@ export interface MenuModule {
 // which it names unless the app names another.
 export const MENU_OPTION = "board_action_menu";
 export const CORE_MENU: ModuleId = interned("blockr.core", "board_action_menu");
+
+// What shows the menus of board actions where core shows none, as for a block
+// that serve() serves alone: it closes each menu as it opens, so that the menu
+// draws nothing, and a trigger() that waits for the menu resolves.
+export const NO_MENUS: ShowMenu = (menu) => {
+  menu.drop();
+  return () => undefined;
+};
 
 // Loads the module that the blockr option names, from its value as R sent it,
 // and resolves with what draws each menu with that module.

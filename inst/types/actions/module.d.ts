@@ -12,5 +12,6 @@ export interface MenuModule {
 }
 export declare const MENU_OPTION = "board_action_menu";
 export declare const CORE_MENU: ModuleId;
+export declare const NO_MENUS: ShowMenu;
 export declare function menuModule(loader: Pick<Loader, "module">, value: Json | undefined): Promise<ShowMenu>;
 export declare function drawWith(module: MenuModule, id?: string): ShowMenu;
