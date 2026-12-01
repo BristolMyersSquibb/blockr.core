@@ -1,13 +1,15 @@
 // The dialog that sets the board options that the board holds.
 // Core mounts the UI of each with mountOption(). The dialog groups them by the
-// category that each definition gives, in the order in which core registered
-// them, and draws a line between each two categories, so that the heading of a
-// category reads as the start of its group rather than the end of the one
-// above.
-// It takes each board option's id from core's registrations, since the frontend
-// bundles no table of ids of its own (../../util/interned.ts).
+// category that each definition gives, and draws a line between each two
+// categories, so that the heading of a category reads as the start of its
+// group rather than the end of the one above.
+// It lists the categories in alphabetical order, and the board options of each
+// in the alphabetical order of their labels. So every board of an app lists
+// them alike, in an order that the user can predict, whatever order the board
+// holds them in and the packages list them in.
 // The board holds a board option once something sets one, as where core's
-// basic frontend requires it or a mounted module names it.
+// basic frontend requires it or a mounted module names it. The board holds no
+// board option that no package registers, since the store drops its value.
 
 import { useCallback } from "react";
 import type { ReactElement } from "react";
@@ -22,11 +24,19 @@ import { Dialog } from "./ui.tsx";
 export function OptionsDialog({ onClose }: { onClose: () => void }): ReactElement {
   const { core } = useFrontEnd();
   const board = useBoard(core);
-  const registered = core.options.registered();
 
+  // Two board options of one label in one category keep the order of their
+  // ids, by package and then by id, so that the order is the same each time.
+  const held = [...core.options.registered()].filter(([id]) => nestedValue(board.options, id) !== undefined);
+  held.sort(
+    ([a, x], [b, y]) =>
+      x.category.localeCompare(y.category) ||
+      x.label.localeCompare(y.label) ||
+      a.package.localeCompare(b.package) ||
+      a.id.localeCompare(b.id),
+  );
   const categories = new Map<string, OptionId[]>();
-  for (const [id, def] of registered) {
-    if (nestedValue(board.options, id) === undefined) continue;
+  for (const [id, def] of held) {
     categories.set(def.category, [...(categories.get(def.category) ?? []), id]);
   }
 

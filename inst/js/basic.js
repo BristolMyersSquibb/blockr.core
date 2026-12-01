@@ -594,10 +594,12 @@ import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
 function OptionsDialog({ onClose }) {
   const { core } = useFrontEnd();
   const board = useBoard(core);
-  const registered = core.options.registered();
+  const held = [...core.options.registered()].filter(([id]) => nestedValue(board.options, id) !== void 0);
+  held.sort(
+    ([a, x], [b, y]) => x.category.localeCompare(y.category) || x.label.localeCompare(y.label) || a.package.localeCompare(b.package) || a.id.localeCompare(b.id)
+  );
   const categories = /* @__PURE__ */ new Map();
-  for (const [id, def] of registered) {
-    if (nestedValue(board.options, id) === void 0) continue;
+  for (const [id, def] of held) {
     categories.set(def.category, [...categories.get(def.category) ?? [], id]);
   }
   return /* @__PURE__ */ jsx8(Dialog, { title: "Board options", onClose, children: categories.size === 0 ? /* @__PURE__ */ jsx8("p", { className: classes.hint, children: "The board holds no board options." }) : /* @__PURE__ */ jsx8("div", { className: "bc:grid bc:divide-y bc:divide-border", children: [...categories].map(([category, ids]) => /* @__PURE__ */ jsxs7("section", { "aria-label": category, className: "bc:grid bc:gap-2 bc:py-4 bc:first:pt-0 bc:last:pb-0", children: [

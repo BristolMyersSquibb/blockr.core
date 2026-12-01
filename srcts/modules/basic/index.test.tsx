@@ -29,17 +29,17 @@ import {
 import { HELLO, stubCore } from "../../stubs/index.ts";
 import type { StubAdvanced, StubCoreOptions, StubMenu } from "../../stubs/index.ts";
 import type { HelloReply, Request } from "../../protocol/index.ts";
-import type { PluginClass, StorageControl } from "../../store/index.ts";
+import type { Option, PluginClass, StorageControl } from "../../store/index.ts";
 import { shownIcon } from "../../testing/icons.ts";
 import { classModule, listedModules, pluginUi } from "../../testing/plugins.ts";
 import { waitForLoaded } from "../../testing/loading.ts";
 import { logged } from "../../testing/logged.ts";
-import { withoutPlugins, withPlugins } from "../../testing/store.ts";
+import { withOptions, withoutPlugins, withPlugins } from "../../testing/store.ts";
 import type { GivenPlugin } from "../../testing/store.ts";
 import type { Board, JsonBoard, PluginClassId } from "../../types/board.ts";
 import type { CoreApi, Notification } from "../../types/core-api.ts";
 import type { LogLine } from "../../types/log.ts";
-import { interned, nestedRecord } from "../../util/index.ts";
+import { idText, interned, nestedRecord } from "../../util/index.ts";
 import * as basic from "./index.tsx";
 
 // A module that writes what it draws and for which block, as a block's UI or
@@ -699,6 +699,57 @@ describe("the toolbar", () => {
     await click(toggleButton(find(dialog(), 'section[aria-label="Theme options"]'), "Light/dark mode", "Dark"));
     expect(board().options["blockr.core"]?.dark_mode).toBe("dark");
     expect(document.documentElement.getAttribute("data-bk-mode")).toBe("dark");
+  });
+
+  test("lists the categories in alphabetical order, and the board options of each by their labels, whatever order the packages list them in and the board holds them in", async () => {
+    // A board option of blockr.test whose UI shows its label.
+    const option = (id: string, label: string, category: string): Option => ({
+      id: interned("blockr.test", id),
+      label,
+      category,
+      schema: { type: "boolean" },
+      default: false,
+      ui: {
+        render({ el }) {
+          el.append(Object.assign(document.createElement("p"), { textContent: label }));
+        },
+      },
+    });
+    const given = [option("zoom", "Zoom", "View options"), option("grid", "Grid", "View options"), option("accent", "Accent color", "Color options")];
+    const json = HELLO.board;
+    const hello = withOptions(
+      given.map(({ id }) => id),
+      {
+        ...HELLO,
+        packages: { ...HELLO.packages, "blockr.test": "0.1.0" },
+        board: {
+          ...json,
+          packages: { ...json.packages, "blockr.test": "0.1.0" },
+          board: {
+            ...json.board,
+            options: { "blockr.test": Object.fromEntries(given.map(({ id }) => [id.id, { value: false, version: 1 }])), ...json.board.options },
+          },
+        },
+      },
+    );
+    const { el, core, board, settled } = await drawn({ hello, ...listedModules([], given) });
+
+    await click(button(el, "Options"));
+    await settled();
+    // R lists the board options of blockr.test after core's, and the board
+    // holds them ahead of core's, each in the order given.
+    expect([...core.options.registered().keys()].map(idText)).toEqual([
+      "n_rows of blockr.core",
+      "dark_mode of blockr.core",
+      "zoom of blockr.test",
+      "grid of blockr.test",
+      "accent of blockr.test",
+    ]);
+    expect(Object.keys(board().options)).toEqual(["blockr.test", "blockr.core"]);
+    expect(texts(dialog(), "h3")).toEqual(["Color options", "Table options", "Theme options", "View options"]);
+    await waitForLoaded(() => {
+      expect(texts(find(dialog(), 'section[aria-label="View options"]'), "p")).toEqual(["Grid", "Zoom"]);
+    });
   });
 
   test("renames the board", async () => {
