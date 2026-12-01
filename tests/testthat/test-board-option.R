@@ -47,7 +47,12 @@ test_that("a board option holds its ID and the value a script gives", {
 
 test_that("a board option's package is that of its constructor", {
 
-  new_grid_gap_option <- option_ctor("grid_gap")
+  ns <- list2env(
+    list(.packageName = "blockr.test"),
+    parent = asNamespace("blockr.core")
+  )
+  new_grid_gap_option <- function(value) new_board_option("grid_gap", value)
+  environment(new_grid_gap_option) <- ns
 
   expect_identical(
     board_option_id(new_grid_gap_option(4L)),
@@ -62,11 +67,23 @@ test_that("a board option's package is that of its constructor", {
     pkg_id("blockr.other", "grid_gap")
   )
 
-  # An app script lists no board option, so it makes none
-  outside <- function(value) new_board_option("grid_gap", value)
+  # A caller outside a package names the package that lists the board option
+  outside <- function(value, ...) new_board_option("grid_gap", value, ...)
   environment(outside) <- globalenv()
 
+  expect_identical(
+    board_option_id(outside(4L, package = "blockr.other")),
+    pkg_id("blockr.other", "grid_gap")
+  )
+
   expect_error(outside(4L), class = "board_option_package_missing")
+
+  for (package in list("", NA_character_, c("a", "b"), 1L)) {
+    expect_error(
+      outside(4L, package = package),
+      class = "board_option_package_invalid"
+    )
+  }
 })
 
 test_that("a board option made without a value has none", {

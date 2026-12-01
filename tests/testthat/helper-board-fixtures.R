@@ -155,19 +155,9 @@ core_option_ids <- function(...) {
 }
 
 # A board option constructor of `package`, which makes board options of the
-# ID `id`, as a constructor that the package defines does, from a namespace of
-# the package.
+# ID `id`, as a constructor that the package defines does.
 option_ctor <- function(id, package = "blockr.test") {
-
-  ns <- list2env(
-    list(.packageName = package),
-    parent = asNamespace("blockr.core")
-  )
-
-  ctor <- function(value) new_board_option(id, value)
-  environment(ctor) <- list2env(list(id = id), parent = ns)
-
-  ctor
+  function(value) new_board_option(id, value, package = package)
 }
 
 # A method of `generic` for `class` that returns `value`, from a namespace of

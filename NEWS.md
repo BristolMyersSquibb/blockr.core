@@ -1097,7 +1097,7 @@
   The args of `set_option`, `core.options.value()`, `core.mountOption()`, a host's `option()`, a notification's `{ option }` and what the store drops name a board option by its ID as well, while `core.options.registered()` is a map by ID.
   An output host gives `id()`, as a block's host does, so that a renderer names the board options that it reads.
   The test helper `stubCore()` takes a board option's module in `offered`, by package and then by ID.
-  In R, `new_board_option()` takes the package from the constructor that calls it, and stops a call from outside a package, as `new_plugin()` does.
+  In R, `new_board_option()` takes the package that lists the board option in its new argument `package`, which defaults to the package that the constructor calling it lives in, so a package's constructors need no change.
   The function `board_option_id()` gives `list(package = , id = )`, `board_option_ids()` a list of them and `board_option_values()` the values by package and then by ID, and a set of board options has no names.
   A board option's class is `board_option` alone, and the generics `board_option_version()` and `board_option_requests()` are gone.
   A package gives a board option's version and its requests in the board option's entry of its `._BLOCKR_MODULES_`, as `version` and `requests` beside its `module` (#914).

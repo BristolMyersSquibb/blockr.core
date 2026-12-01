@@ -21,7 +21,7 @@
 \alias{combine_board_options}
 \title{Board options}
 \usage{
-new_board_option(id, value)
+new_board_option(id, value, package = pkg_name(parent.frame()))
 
 is_board_option(x)
 
@@ -65,6 +65,9 @@ says which board option of the package it is, such as \code{"n_rows"}}
 option's package and ID.
 A board option made without one has none.}
 
+\item{package}{The package that lists the board option, which defaults to
+the package that the caller of \code{new_board_option()} lives in.}
+
 \item{x}{Board options object}
 
 \item{...}{Board options}
@@ -99,10 +102,11 @@ once something sets one: the app script or, while the app runs, a command.
 \details{
 In R, a board option is its package, its ID and the value that a script
 gives it, which \code{new_board_option()} makes.
-Its package is the one that its constructor lives in,
-since that package lists the board option,
-so \code{new_board_option()} raises an error where its caller lives outside a
-package.
+Its package is the one that lists the board option, as \code{package} names it.
+The argument defaults to the package that the constructor calling
+\code{new_board_option()} lives in, so a package's constructors leave it out.
+A caller outside a package, such as a test, names the package,
+since \code{new_board_option()} raises an error where it finds none.
 The function \code{board_option_id()} returns the package and the ID.
 The constructors of core's board options, such as \code{new_n_rows_option(25L)},
 make one each and compute nothing, neither a default nor a check.

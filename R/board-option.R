@@ -3,18 +3,25 @@
 #' @param value The board option's value, which a board holds under the board
 #'   option's package and ID.
 #'   A board option made without one has none.
+#' @param package The package that lists the board option, which defaults to
+#'   the package that the caller of `new_board_option()` lives in.
 
 #' @rdname new_board_options
 #' @export
-new_board_option <- function(id, value) {
-
-  package <- pkg_name(parent.frame())
+new_board_option <- function(id, value, package = pkg_name(parent.frame())) {
 
   if (is.null(package)) {
     blockr_abort(
-      "A board option is made by the constructor of the package that lists ",
-      "it, while this constructor lives outside a package.",
+      "A board option is named by the package that lists it, which its ",
+      "constructor gives in `package` where it lives outside that package.",
       class = "board_option_package_missing"
+    )
+  }
+
+  if (!is_nonempty_string(package)) {
+    blockr_abort(
+      "Expecting the package of a board option to be a non-empty string.",
+      class = "board_option_package_invalid"
     )
   }
 

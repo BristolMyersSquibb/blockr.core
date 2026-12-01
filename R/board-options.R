@@ -15,10 +15,11 @@
 #'
 #' In R, a board option is its package, its ID and the value that a script
 #' gives it, which `new_board_option()` makes.
-#' Its package is the one that its constructor lives in,
-#' since that package lists the board option,
-#' so `new_board_option()` raises an error where its caller lives outside a
-#' package.
+#' Its package is the one that lists the board option, as `package` names it.
+#' The argument defaults to the package that the constructor calling
+#' `new_board_option()` lives in, so a package's constructors leave it out.
+#' A caller outside a package, such as a test, names the package,
+#' since `new_board_option()` raises an error where it finds none.
 #' The function `board_option_id()` returns the package and the ID.
 #' The constructors of core's board options, such as `new_n_rows_option(25L)`,
 #' make one each and compute nothing, neither a default nor a check.
