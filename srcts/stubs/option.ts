@@ -3,12 +3,12 @@
 // answers the board option's requests from the answers a test gives.
 
 import type { OptionId } from "../types/board.ts";
-import type { Raised } from "../types/core-api.ts";
+import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { HostRequestOpts, OptionHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import { asError, idText, isObject, jsonEqual } from "../util/index.ts";
-import { announcer, lineHolder, raisedHolder } from "./util.ts";
+import { announcer, lineHolder, raisedHolder, withCore } from "./util.ts";
 
 // What a request answers, given its name and the args it is called with.
 export interface Answered {
@@ -21,6 +21,9 @@ export interface StubOptionHostOptions<V extends Json = Json> {
   readonly option: OptionId;
   readonly value: V;
   readonly requests?: readonly Answered[];
+  // The CoreApi that the host carries as `core`, such as the `core` of
+  // stubCore(). Where the test gives none, reading `core` throws.
+  readonly core?: CoreApi;
 }
 
 export interface StubOptionHost<V extends Json = Json> extends OptionHost<V> {
@@ -47,7 +50,7 @@ export function stubOptionHost<V extends Json = Json>(options: StubOptionHostOpt
   const { notified, notify } = raisedHolder();
   const { logged, log } = lineHolder();
 
-  return {
+  const host: Omit<StubOptionHost<V>, "core"> = {
     option: options.option,
     value: () => value,
     on: on.listen,
@@ -77,6 +80,7 @@ export function stubOptionHost<V extends Json = Json>(options: StubOptionHostOpt
       on.announce("value");
     },
   };
+  return withCore(host, options.core);
 }
 
 // The answer that a test gives for the request with these args, or a

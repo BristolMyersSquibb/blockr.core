@@ -1,6 +1,6 @@
 import type { BlockStatus } from "../scheduler/index.ts";
 import type { BlockId, Board } from "../types/board.ts";
-import type { Raised } from "../types/core-api.ts";
+import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
@@ -25,6 +25,7 @@ export interface StubBlockHostOptions<S extends State = State> {
     readonly context?: StubContext;
     readonly evaluate?: (params: Record<string, Json>) => BlockStatus | Promise<BlockStatus>;
     readonly modules?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+    readonly core?: CoreApi;
 }
 export interface StubBlockHost<S extends State = State> extends BlockHost<S> {
     readonly submitted: readonly S[];

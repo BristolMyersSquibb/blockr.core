@@ -7,7 +7,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { Pin, TriangleAlert } from "@blockr/ui/icons";
 import { IMPORTS, OTEL_API, importFile } from "../import-map/index.ts";
-import type { Status } from "../scheduler/index.ts";
 import { build, idWords, licenses, outputTypes, schemaFile, schemas, stylesheet } from "./build.ts";
 
 // The fixtures import and reference core's stylesheet, so that they test core's
@@ -613,25 +612,12 @@ test("drops Tailwind's palette, so that a class of it writes nothing, and keys t
   expect(css).not.toContain("data-bc-theme");
 });
 
-test("holds a colour for each status of a block, lighter in dark mode, and for each category of block classes, though no utility uses those", async () => {
+test("holds no colour of a status or of a category, since the status dot draws in the theme variables and R writes the colours of the categories", async () => {
   await write({ "test.css": `@import "${core}";\n` });
 
   const { css } = await stylesheet(join(root, "test.css"));
 
-  // The colours sit in the theme's layer, so that a value set outside a layer
-  // wins over them.
-  const start = css.indexOf("@layer theme {");
-  const theme = css.slice(start, css.indexOf("\n}\n", start));
-  expect(css.replace(theme, "")).not.toMatch(/--bc-color-(status|category)-[a-z]+:/);
-  // Every status, as the type names them.
-  const statuses: Record<Status, null> = { unevaluated: null, stale: null, waiting: null, invalid: null, ready: null, failed: null };
-  for (const status of Object.keys(statuses)) {
-    expect(theme).toMatch(new RegExp(`:root, :host \\{[^}]*--bc-color-status-${status}: #`));
-    expect(theme).toMatch(new RegExp(`:root\\[data-bk-mode="dark"\\] \\{[^}]*--bc-color-status-${status}: #`));
-  }
-  // No UI of core's draws a category, whose colour dark mode keeps.
-  expect(theme).toMatch(/:root, :host \{[^}]*--bc-color-category-uncategorized: #/);
-  expect(theme).not.toMatch(/:root\[data-bk-mode="dark"\] \{[^}]*--bc-color-category-/);
+  expect(css).not.toMatch(/--bc-color-(status|category)-/);
 });
 
 test("fails where core's code names a colour of Tailwind's palette, through the check of blockr.ui's build preset", async () => {

@@ -22,7 +22,8 @@
     "./vendor-7a7e87af.js",
     "react/jsx-runtime",
     "@blockr/core/react",
-    "@blockr/core/ids"
+    "@blockr/core/ids",
+    "@blockr/core/components"
   ],
   "block-78a57ccd.js": [
     "react",
@@ -38,7 +39,9 @@
     "@blockr/core/ids"
   ],
   "blockr-core-components.js": [
-    "react/jsx-runtime"
+    "react/jsx-runtime",
+    "@blockr/ui",
+    "@blockr/core/react"
   ],
   "blockr-core-controls.js": [
     "react",

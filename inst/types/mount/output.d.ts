@@ -2,6 +2,7 @@ import type { Store } from "../store/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import type { OutputInfo, OutputReply, Reply } from "../protocol/index.ts";
 import type { BlockId, Board, OptionId } from "../types/board.ts";
+import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { Notify, Raise, Replied } from "../util/index.ts";
 import type { Answers } from "./answers.ts";
@@ -61,6 +62,7 @@ export interface OutputDeps {
     readonly replied: Replied;
     readonly notify: Notify;
     readonly onScreen: OnScreenOf;
+    readonly core: CoreApi;
 }
 export interface OnScreenOf {
     holds(el: HTMLElement, block: BlockId): boolean;

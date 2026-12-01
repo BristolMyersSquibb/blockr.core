@@ -3,13 +3,15 @@
 // as a frontend or a plugin would use it.
 
 import { act, createElement } from "react";
+import type { ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { describe, expect, test, vi } from "vitest";
 import { find } from "@blockr/ui/stubs";
 import { blockRegistry } from "../protocol/index.ts";
 import type { Condition } from "../protocol/index.ts";
-import { outputRenderer } from "../react/index.ts";
+import { outputRenderer, reactModule, useStatus } from "../react/index.ts";
+import type { ModuleProps } from "../react/index.ts";
 import type { Option } from "../store/index.ts";
 import { waitForLoaded } from "../testing/loading.ts";
 import { logged } from "../testing/logged.ts";
@@ -20,12 +22,14 @@ import { withOptions, withoutPlugins, withPlugins } from "../testing/store.ts";
 import "../testing/react.ts";
 import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import type { OutputHost } from "../types/hosts.ts";
+import type { BlockHost, OptionHost, OutputHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { idText, interned } from "../util/index.ts";
 import { HELLO, INFO, stubCore } from "./index.ts";
 
 const TABLE = "blockr.core/basic-table.js?v=b7e2a915";
+const HEAD = "blockr.core/head-block.js?v=9a41f2c7";
+const ZOOM = interned("blockr.test", "zoom");
 
 // The warnings of an update outside act() that React logged as `fn` ran, in
 // its act() environment, which blockr.ui's stubs set up for a package's tests.
@@ -106,6 +110,81 @@ describe("the CoreApi for tests", () => {
     const output = s.sent.filter((request) => request.kind === "output").slice(outputs);
     expect(output).toHaveLength(1);
     expect(output[0]).toMatchObject({ block: "b", revision: after.scheduler.status("b")?.revision });
+  });
+
+  test("gives each host that core mounts the CoreApi of its board as `core`, and a board opened later its own", async () => {
+    const blocks: BlockHost[] = [];
+    const options: OptionHost[] = [];
+    const table = renderer();
+    const s = await stubCore({
+      hello: withOptions([ZOOM]),
+      modules: {
+        [HEAD]: {
+          api: 1,
+          default: {
+            render({ host }: { host: BlockHost }) {
+              blocks.push(host);
+            },
+          },
+        },
+        [TABLE]: table.exports,
+      },
+      offered: {
+        "blockr.test": {
+          zoom: optionModule({
+            label: "Zoom",
+            category: "View options",
+            schema: { type: "number" },
+            default: 1,
+            ui: {
+              render({ host }: { host: OptionHost }) {
+                options.push(host);
+              },
+            },
+          }),
+        },
+      },
+    });
+    // Mounts b's UI and its output, and the UI of the board option zoom.
+    const mountAll = async (core: CoreApi): Promise<void> => {
+      core.scheduler.demand("test", ["b"]);
+      core.mountBlock(document.createElement("div"), "b");
+      core.mountOutput(document.createElement("div"), "b");
+      core.mountOption(document.createElement("div"), ZOOM);
+      await s.settled();
+    };
+    const before = s.core;
+    await mountAll(before);
+    await before.store.open(JSON.stringify({ ...HELLO.board, board: { ...HELLO.board.board, name: "Opened" } }));
+    const after = s.core;
+    await mountAll(after);
+
+    expect(after).not.toBe(before);
+    expect([blocks.length, table.hosts.length, options.length]).toEqual([2, 2, 2]);
+    for (const hosts of [blocks, table.hosts, options]) {
+      expect(hosts[0]?.core).toBe(before);
+      expect(hosts[1]?.core).toBe(after);
+    }
+    s.stop();
+  });
+
+  test("lets a block's UI drawn with React follow another block through its host's core, with the hooks of the React SDK", async () => {
+    // The UI of b, which shows the status of a, the block that feeds it.
+    function Upstream({ host }: ModuleProps<BlockHost>): ReactElement {
+      return createElement("p", null, useStatus(host.core, "a")?.status ?? "unknown");
+    }
+    const { core, settled, stop } = await stubCore({ modules: { [HEAD]: { api: 1, default: reactModule(Upstream) } } });
+    const el = document.createElement("div");
+    await act(async () => {
+      core.mountBlock(el, "b");
+      await settled();
+    });
+    expect(el.textContent).toBe("unevaluated");
+
+    core.scheduler.demand("test", ["a"]);
+    await settled();
+    expect(el.textContent).toBe("ready");
+    stop();
   });
 
   test("reads a board through the store, as the DAG's Paste reads a copied board, holding nothing", async () => {
@@ -297,7 +376,7 @@ describe("the CoreApi for tests", () => {
     };
     // The test gives the board option's module by its package and its id.
     const { core } = await stubCore({
-      hello: withOptions([interned("blockr.test", "zoom")]),
+      hello: withOptions([ZOOM]),
       offered: { "blockr.test": { zoom: optionModule(zoom) } },
     });
 
@@ -309,7 +388,7 @@ describe("the CoreApi for tests", () => {
     // As the board opened, with the default, which core added to the board.
     expect(changes).toEqual([1]);
     expect(core.store.board().options["blockr.test"]?.zoom).toBe(1);
-    core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 2 }] } });
+    core.store.apply({ options: { set: [{ id: ZOOM, value: 2 }] } });
     core.store.apply({ options: { set: [{ id: interned("blockr.core", "n_rows"), value: 10 }] } });
     expect(changes).toEqual([1, 2]);
   });

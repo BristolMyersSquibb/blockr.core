@@ -2,9 +2,14 @@
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#cores-basic-frontend).
 //
 // A card shows these, top to bottom:
-// - The block's name, its class and its status, and a button that opens the
-//   block's menu of board actions, which core draws
+// - The block icon, 32px, with the block's status dot on its upper right
+//   corner, both of which core offers every plugin that draws a block
+//   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot),
+//   the block's name and its class, and a button that opens the block's menu
+//   of board actions, which core draws
 //   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#the-menus-of-board-objects).
+//   The class's name shows beside the block icon, so the block icon names
+//   the class in no tooltip of its own.
 //   The menu offers core's Append block, Prepend block, Rename, Copy block ID
 //   and Remove block, and the board actions of other packages on a block.
 //   Core shows an advanced action that the menu opens, such as the block
@@ -55,8 +60,8 @@ import { memo, useCallback, useLayoutEffect, useRef, useSyncExternalStore } from
 import type { ReactElement, ReactNode } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 import { Banners, Footer, Mounted, Pills, useFooter, useSized } from "../../card/index.ts";
+import { BlockIcon, StatusDot } from "../../components/index.ts";
 import { useNotified, useStatus } from "../../react/index.ts";
-import type { BlockStatus, Status } from "../../scheduler/index.ts";
 import type { Block, BlockId, Stack, StackId } from "../../types/board.ts";
 import { ActionsButton, classes } from "../../ui/index.ts";
 import { idText } from "../../util/index.ts";
@@ -102,9 +107,12 @@ export const BlockCard = memo(function BlockCard({ id, block }: CardProps): Reac
       onFocus={focus}
     >
       <header className="bc:flex bc:flex-wrap bc:items-center bc:gap-2">
+        <span className="bc:relative bc:inline-flex bc:shrink-0">
+          <BlockIcon core={core} registryId={block.registry_id} size={32} />
+          <StatusDot core={core} block={id} className="bc:absolute bc:-top-[2px] bc:-right-[2px]" />
+        </span>
         <h3 className={classes.heading}>{block.name}</h3>
         <span className="bc:text-xs bc:text-muted-foreground">{entry?.name ?? idText(block.registry_id)}</span>
-        <StatusBadge status={status} />
         {offered ? (
           <div className="bc:ml-auto bc:flex bc:items-center bc:gap-1">
             <ActionsButton
@@ -171,40 +179,5 @@ export function StackGroup({ id, stack, children }: { id: StackId; stack: Stack;
         </DisclosurePanel>
       </Disclosure>
     </section>
-  );
-}
-
-// The colour of each status, which core's stylesheet holds, so that the
-// badge's dot draws a status in the colour that every plugin draws it in
-// (../../runtime/index.css).
-const TONES: Readonly<Record<Status, string>> = {
-  ready: "bc:bg-status-ready",
-  failed: "bc:bg-status-failed",
-  invalid: "bc:bg-status-invalid",
-  waiting: "bc:bg-status-waiting",
-  stale: "bc:bg-status-stale",
-  unevaluated: "bc:bg-status-unevaluated",
-};
-
-// The block's status, and whether R is evaluating it.
-// The dot takes the colour of the status.
-// The word takes the muted text colour, as the class name beside it does.
-// Under the light theme, the status colours fall short of the contrast of
-// 4.5:1 that WCAG AA asks for text this small.
-// The border is a quarter of the word's colour, so it is grey as well.
-function StatusBadge({ status }: { status: BlockStatus | undefined }): ReactElement | null {
-  if (status === undefined) return null;
-  return (
-    <span
-      data-status={status.status}
-      aria-busy={status.running}
-      className="bc:inline-flex bc:items-center bc:gap-1 bc:rounded-full bc:border bc:border-border bc:px-2 bc:py-0.5 bc:text-xs bc:text-muted-foreground"
-    >
-      <span
-        aria-hidden="true"
-        className={`bc:size-2 bc:rounded-full ${TONES[status.status]} ${status.running ? "bc:animate-pulse" : ""}`}
-      />
-      {status.running ? `${status.status}, running` : status.status}
-    </span>
   );
 }

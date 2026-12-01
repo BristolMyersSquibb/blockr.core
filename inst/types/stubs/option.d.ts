@@ -1,5 +1,5 @@
 import type { OptionId } from "../types/board.ts";
-import type { Raised } from "../types/core-api.ts";
+import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { OptionHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
@@ -12,6 +12,7 @@ export interface StubOptionHostOptions<V extends Json = Json> {
     readonly option: OptionId;
     readonly value: V;
     readonly requests?: readonly Answered[];
+    readonly core?: CoreApi;
 }
 export interface StubOptionHost<V extends Json = Json> extends OptionHost<V> {
     readonly submitted: readonly V[];

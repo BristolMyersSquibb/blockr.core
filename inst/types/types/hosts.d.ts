@@ -1,7 +1,7 @@
 import type { Condition } from "../protocol/index.ts";
 import type { BlockStatus } from "../scheduler/index.ts";
 import type { BlockId, Id, ModuleId, OptionId, RegistryId } from "./board.ts";
-import type { CoreFailure, Notification, Raised, RequestOpts } from "./core-api.ts";
+import type { CoreApi, CoreFailure, Notification, Raised, RequestOpts } from "./core-api.ts";
 import type { Json } from "./json.ts";
 import type { Log } from "./log.ts";
 export type State = Readonly<Record<string, Json>>;
@@ -42,6 +42,7 @@ export interface BlockHost<S extends State = State> {
     module<T = unknown>(id: ModuleId): Promise<T>;
     notify(notification: Raised): () => void;
     readonly log: Log;
+    readonly core: CoreApi;
 }
 export interface BlockContext {
     readonly name: string;
@@ -66,6 +67,7 @@ export interface OptionHost<V extends Json = Json> {
     request<T = Json>(name: string, args?: Record<string, Json>, opts?: HostRequestOpts): Promise<T | Blob>;
     notify(notification: Raised): () => void;
     readonly log: Log;
+    readonly core: CoreApi;
 }
 export interface OutputHost {
     readonly block: BlockId;
@@ -82,4 +84,5 @@ export interface OutputHost {
     emit(name: string, payload: Json): void;
     notify(notification: Raised): () => void;
     readonly log: Log;
+    readonly core: CoreApi;
 }

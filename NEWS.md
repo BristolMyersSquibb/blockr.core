@@ -325,6 +325,10 @@
   The package `@blockr/core` names the React that core's runtime bundles, at that version, as its peer, so that npm installs that React with it and a package's tests run on it with no React of their own, while npm refuses a second copy at another version (#440, #504, #505, #560).
   It names `@preact/signals-core` and `@cfworker/json-schema`, which core's code imports beside React, as its dependencies, at the versions that the runtime bundles.
   So npm installs them with it, and the stubs hold core's own code alone (#636).
+  The host that core gives a block's UI, a board option's UI or a renderer carries the `CoreApi` of its board as `core`.
+  Through it, such a module reaches the rest of the board as a plugin does.
+  So the hooks of the React SDK that take `CoreApi` work in it too, as `useStatus(host.core, id)` follows the status of another block.
+  The stubs of the hosts take a `CoreApi` in their option `core`, such as the `core` of `stubCore()` (#913).
 * Opening a board starts core's client again in place, with no reload, so that nothing of the board before outlives the opening.
   The store on the page checks the board first, with its `check()`, and a board that it refuses leaves the page as it was, with the reason.
   One abort then ends everything that core ran for the board before: the frontend and what it mounted, the plugins, the store with its undo history, the command registry, the board options, the scheduler with its demands, which block has focus, and what core kept of outputs and answers.
@@ -1079,6 +1083,14 @@
 * Core's runtime and the modules of its board options import neither React, blockr.ui's components nor React Aria up front.
   Core loads its dialog, the forms of its board actions and the UIs of `n_rows` and `dark_mode` from one file as it first draws one of them, and the card of a single block that `serve()` serves from another as it draws the card.
   So a page loads blockr.ui's components and React Aria only once something draws with them (#869).
+* Core's components, `@blockr/core/components`, offer the block icon of a block class, `BlockIcon`, and the status dot of a block, `StatusDot`, so that every plugin that draws a block draws them alike.
+  Each plugin places them itself, as core's basic frontend puts the dot on the block icon's upper right corner in its cards, in place of the status badge that they showed.
+  The block icon is a square in the color of the class's category, tinted behind the class's icon, at 32, 24, 20 or 16 pixels, and names the class in a tooltip where the plugin asks for one.
+  The dot shows the block's status, filled or as a ring, in the theme variable that core maps the status onto, with a tooltip that says what the status means.
+  It reads `failed` while an error about the block's output concerns the block, unless the block is `stale`.
+* Each category that `suggested_categories()` lists has a color of core's, the same in both modes, and any other category takes the color of `uncategorized`.
+  An app sets colors of its own through the blockr option `category_colors`, a character vector of colors named by their categories, which only an R option sets.
+  R writes the colors into the page's head as CSS variables, as `--bc-color-category-input`, and core's stylesheet no longer holds colors of statuses or categories (#870).
 * A board option whose definition has `scope: "user"` keeps its value with the user.
   The board holds its value while the page runs, and every reader reads it there, as for any board option, but no file saves it, and a board that holds one opens without it, naming it.
   The client keeps the user's pick in the browser's local storage instead, so that it holds for every board that they open in that browser.

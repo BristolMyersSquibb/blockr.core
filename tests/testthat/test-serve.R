@@ -1113,8 +1113,11 @@ test_that("serve() takes the app's theme from the blockr option `theme`", {
   # Where nothing sets the blockr option, the app's theme has no values, and
   # core's basic frontend keeps every default, so no page holds a theme's
   # rules.
+  # Each rule of a theme selects a mode, as `[data-bk-mode="dark"]` does,
+  # while the line that sets the page's mode names the attribute in no
+  # selector (see `mode_script()`).
   for (app in apps()) {
-    expect_no_match(served_head(app), "<style>", fixed = TRUE)
+    expect_no_match(served_head(app), "[data-bk-mode=", fixed = TRUE)
   }
 
   theme <- blockr.ui::new_blockr_theme(
@@ -1213,6 +1216,105 @@ test_that("serve() refuses what a frontend's theme method returns but one", {
   expect_s3_class(
     serve(new_head_block(), data = list(data = datasets::BOD)),
     "shiny.appobj"
+  )
+})
+
+test_that("the page sets the color of each category of block classes", {
+
+  page <- htmltools::renderTags(serve_page())
+
+  # A rule on the page's root sets a variable of core's for each category
+  # that `suggested_categories()` lists, the same in both modes.
+  rule <- paste0(
+    "<style>:root {\n",
+    "  --bc-color-category-input: #0072b2;\n",
+    "  --bc-color-category-transform: #009e73;\n",
+    "  --bc-color-category-structured: #56b4e9;\n",
+    "  --bc-color-category-plot: #e69f00;\n",
+    "  --bc-color-category-table: #cc79a7;\n",
+    "  --bc-color-category-model: #f0e442;\n",
+    "  --bc-color-category-output: #d55e00;\n",
+    "  --bc-color-category-utility: #cccccc;\n",
+    "  --bc-color-category-uncategorized: #999999;\n",
+    "}</style>"
+  )
+
+  expect_match(page$head, rule, fixed = TRUE)
+
+  # The rule follows core's stylesheet, so that the browser has it as it
+  # first paints the page.
+  at <- function(text) regexpr(text, page$head, fixed = TRUE)
+  expect_gt(at(rule), at("blockr.core/js/blockr-core.css?v="))
+})
+
+test_that("serve() writes the colors of the blockr option `category_colors`", {
+
+  path <- local_board_path()
+
+  apps <- function() {
+    list(
+      serve(served_board()),
+      serve(path),
+      serve(new_head_block(), data = list(data = datasets::BOD))
+    )
+  }
+
+  withr::local_options(
+    blockr.category_colors = c(input = "#1f77b4", `clinical data` = "#7b3294")
+  )
+
+  for (app in apps()) {
+
+    head <- served_head(app)
+
+    expect_match(head, "  --bc-color-category-input: #1f77b4;\n", fixed = TRUE)
+    expect_match(head, "  --bc-color-category-plot: #e69f00;\n", fixed = TRUE)
+    # The name of a category's variable escapes what a CSS variable's name
+    # cannot hold as it is, as the client's `categoryVariable()` does.
+    expect_match(
+      head,
+      "  --bc-color-category-clinical\\20 data: #7b3294;\n",
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("each method of serve() refuses colors of categories that are none", {
+
+  path <- local_board_path()
+
+  methods <- list(
+    function() serve(served_board()),
+    function() serve(path),
+    function() serve(new_head_block(), data = list(data = 1L))
+  )
+
+  withr::local_options(blockr.category_colors = c("#1f77b4", "#ff7f0e"))
+
+  for (method in methods) {
+    expect_error(
+      method(),
+      "The blockr option `category_colors` is expected to be a character",
+      fixed = TRUE,
+      class = "category_colors_blockr_option_invalid"
+    )
+  }
+})
+
+test_that("R escapes what a variable's name cannot hold of a category", {
+
+  expect_identical(
+    unname(
+      category_variable(
+        c("input", "data_IO-2", "a b", "Donn\u00e9es/\u00e9co")
+      )
+    ),
+    c(
+      "--bc-color-category-input",
+      "--bc-color-category-data_IO-2",
+      "--bc-color-category-a\\20 b",
+      "--bc-color-category-Donn\\e9 es\\2f \\e9 co"
+    )
   )
 })
 

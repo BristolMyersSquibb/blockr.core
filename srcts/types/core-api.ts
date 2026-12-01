@@ -4,9 +4,9 @@
 // Core makes one for each board that opens, and ends it as the next board
 // opens, with the signal that the load() of the app's storage plugin, the `ui`
 // and the `frontend` of every plugin class and every plugin class's start get
-// beside it. The modules that core mounts inside a frontend's layout get a host
-// instead (./hosts.ts), but for the `ui` of a plugin class, which gets
-// CoreApi.
+// beside it. The other modules that core mounts inside a frontend's layout, a
+// block's UI, a board option's UI and a renderer, get a host (./hosts.ts),
+// which carries CoreApi as `core`.
 
 import type { BoardAction, CommandCall, Target } from "../actions/index.ts";
 import type { Commands } from "../commands/index.ts";

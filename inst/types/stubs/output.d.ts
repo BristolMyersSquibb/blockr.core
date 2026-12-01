@@ -1,6 +1,6 @@
 import type { Condition } from "../protocol/index.ts";
 import type { BlockId, Board } from "../types/board.ts";
-import type { CoreFailure, Raised } from "../types/core-api.ts";
+import type { CoreApi, CoreFailure, Raised } from "../types/core-api.ts";
 import type { OutputHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputFixtures } from "../types/outputs.ts";
@@ -16,6 +16,7 @@ export interface StubOutputHostOptions {
     readonly requests?: readonly (Answered & {
         readonly scope?: "class" | "renderer";
     })[];
+    readonly core?: CoreApi;
 }
 export interface StubOutputHost extends OutputHost {
     readonly emitted: readonly {

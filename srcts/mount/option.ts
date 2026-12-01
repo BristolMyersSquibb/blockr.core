@@ -12,7 +12,9 @@
 //    delta removed the value. The notification that concerns the board option
 //    says why, once for the board.
 // The host gives the value as the board holds it, and announces each change of
-// it. A submit runs core's command that sets a board option, and a request goes
+// it. It carries the CoreApi of the board as `core`, for what the UI reads or
+// does beyond its board option.
+// A submit runs core's command that sets a board option, and a request goes
 // to the board option's requests in R, whose answers core never keeps. Once
 // another board opens, core ends the mount. Where the store or the command
 // registry refuses a submit, core tells the user why through a notification
@@ -33,7 +35,7 @@ import type { Commands } from "../commands/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import type { Store } from "../store/index.ts";
 import type { OptionId } from "../types/board.ts";
-import type { SourceModule } from "../types/core-api.ts";
+import type { CoreApi, SourceModule } from "../types/core-api.ts";
 import type { HostRequestOpts, OptionHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { createLog, log } from "../log/index.ts";
@@ -78,6 +80,8 @@ export interface OptionDeps {
   // Tells the user why the store or the command registry refused a submit,
   // or hands that to the submit's notifier.
   readonly refused: Refused;
+  // The CoreApi of the board, which the host carries as `core`.
+  readonly core: CoreApi;
 }
 
 // Mounts the UI of the board option in the element until the returned cleanup
@@ -170,6 +174,7 @@ export function mountOption(deps: OptionDeps, el: HTMLElement, given: OptionId):
       return mine;
     },
     log: createLog(module.package ?? null),
+    core: deps.core,
   };
 
   const offStore = store.subscribe((_change, board) => {

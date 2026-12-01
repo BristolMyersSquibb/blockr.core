@@ -371,6 +371,17 @@ describe("loading", () => {
     expect(() => ui.host().id("", "filter")).toThrow(TypeError);
   });
 
+  test("gives the module the CoreApi of the board through the host's core", async () => {
+    const ui = recorder();
+    const { mounts } = await setup({ [HEAD]: ui.exports });
+    mounts.mountBlock(document.createElement("div"), "b");
+    mounts.mountBlock(document.createElement("div"), "b");
+    await tick();
+
+    expect(ui.host(0).core).toBe(noCore());
+    expect(ui.host(1).core).toBe(noCore());
+  });
+
   test("resolves a module that another package offers, by its id, through the host", async () => {
     const ui = recorder();
     const filter = { api: 1, filter: "blockr.dplyr's" };
