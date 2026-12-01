@@ -7261,6 +7261,14 @@ function optionValue(values2, id2, where) {
   }
   return values2[id2];
 }
+function withCore(host, core) {
+  if (core !== void 0) return Object.assign(host, { core });
+  return Object.defineProperty(host, "core", {
+    get() {
+      throw new Error("The stub's host holds no CoreApi, which a test gives in its `core`, such as the `core` of stubCore().");
+    }
+  });
+}
 function announcer(events) {
   const listeners = new Map(events.map((event) => [event, /* @__PURE__ */ new Set()]));
   return {
@@ -7333,7 +7341,7 @@ function stubBlockHost(fixture, options = {}) {
   const { notified, notify } = raisedHolder();
   const cls = interned(options.class?.package ?? null, options.class?.id ?? "stub");
   const { logged, log: log2 } = lineHolder(cls.package);
-  return {
+  const host = {
     block: options.block ?? "block",
     class: cls,
     id: interned,
@@ -7404,6 +7412,7 @@ function stubBlockHost(fixture, options = {}) {
       on.announce("context");
     }
   };
+  return withCore(host, options.core);
 }
 function sameFile(recorded, file) {
   return isObject(recorded) && recorded.name === file.name && recorded.type === file.type && recorded.size === file.size;
@@ -7421,7 +7430,7 @@ function stubOptionHost(options) {
   const on = announcer(["value"]);
   const { notified, notify } = raisedHolder();
   const { logged, log: log2 } = lineHolder();
-  return {
+  const host = {
     option: options.option,
     value: () => value2,
     on: on.listen,
@@ -7447,6 +7456,7 @@ function stubOptionHost(options) {
       on.announce("value");
     }
   };
+  return withCore(host, options.core);
 }
 function answer(answers, name2, args, of) {
   if (!isObject(args)) {
@@ -7472,7 +7482,7 @@ function stubOutputHost(options = {}) {
   const on = announcer(["output"]);
   const { notified, notify } = raisedHolder();
   const { logged, log: log2 } = lineHolder();
-  return {
+  const host = {
     block: options.block ?? "block",
     output: () => output,
     body: () => body,
@@ -7533,6 +7543,7 @@ function stubOutputHost(options = {}) {
       on.announce("output");
     }
   };
+  return withCore(host, options.core);
 }
 
 // srcts/scheduler/scheduler.ts
@@ -9201,7 +9212,8 @@ function mountOption(deps, el, option) {
       notified.add(mine);
       return mine;
     },
-    log: createLog(module.package ?? null)
+    log: createLog(module.package ?? null),
+    core: deps.core
   };
   const offStore = store.subscribe((_change, board) => {
     if (board.options === seen) return;
@@ -9775,6 +9787,7 @@ function mountOutput(deps, el, block) {
         return mine;
       },
       log: createLog(module.package ?? null),
+      core: deps.core,
       announce() {
         if (following) announceTo(listeners);
       },
@@ -9991,6 +10004,7 @@ function createMounts(options) {
       scheduler,
       loader,
       answers,
+      core: options.core(),
       block,
       entry,
       module,
@@ -10055,12 +10069,28 @@ function createMounts(options) {
   return {
     mountBlock,
     mountOutput: (el, block) => mountOutput(
-      { store, scheduler, loader, answers, shelves, measure, replaced: replaced2, addOptions, keepOptions, emit, raise, replied: replied2, notify, onScreen },
+      {
+        store,
+        scheduler,
+        loader,
+        answers,
+        shelves,
+        measure,
+        replaced: replaced2,
+        addOptions,
+        keepOptions,
+        emit,
+        raise,
+        replied: replied2,
+        notify,
+        onScreen,
+        core: options.core()
+      },
       el,
       block
     ),
     mountOption: (el, option) => mountOption(
-      { store, commands, scheduler, replaced: replaced2, keepOptions, raise, replied: replied2, notify, refused: refused2, optionPackage },
+      { store, commands, scheduler, replaced: replaced2, keepOptions, raise, replied: replied2, notify, refused: refused2, optionPackage, core: options.core() },
       el,
       option
     ),
@@ -10223,6 +10253,7 @@ function blockHost(deps) {
       return mine;
     },
     log: createLog(deps.module.package ?? null),
+    core: deps.core,
     name(options) {
       named5 = options;
       context4 = blockContext(mountedBlock(seen));

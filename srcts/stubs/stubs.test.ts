@@ -304,3 +304,24 @@ describe("the stub of an output's host", () => {
     expect(host.error()?.message).toBe("boom");
   });
 });
+
+describe("the CoreApi of a stub's host", () => {
+  test("is the one that the test gives as `core`, such as the `core` of stubCore(), for each host", async () => {
+    const { core, stop } = await stubCore();
+
+    expect(stubBlockHost(datasets, { core }).core).toBe(core);
+    expect(stubOptionHost({ option: "n_rows", value: 50, core }).core).toBe(core);
+    expect(stubOutputHost({ fixtures: tables, core }).core).toBe(core);
+    stop();
+  });
+
+  test("throws as the module reads it where the test gives none, naming the option, while a test that compares the host reads nothing of it", () => {
+    const message = "The stub's host holds no CoreApi, which a test gives in its `core`, such as the `core` of stubCore().";
+    const hosts = [stubBlockHost(datasets), stubOptionHost({ option: "n_rows", value: 50 }), stubOutputHost({ fixtures: tables })];
+
+    for (const host of hosts) {
+      expect(() => host.core).toThrow(message);
+      expect({ host }).toMatchObject({ host });
+    }
+  });
+});

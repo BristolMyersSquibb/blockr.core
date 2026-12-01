@@ -4,9 +4,11 @@
 // A component that edits a value of its host binds it,
 // so that it meets the contract of a block's UI as every bound control does,
 // and follows the requests it shows the answers of.
-// A component that holds CoreApi, as the UI of a plugin does, follows the
-// board, or the part of it that the component shows, a block's status and
-// the notifications in the same way.
+// A component that holds CoreApi follows the board, or the part of it that the
+// component shows, a block's status and the notifications in the same way.
+// The UI of a plugin holds CoreApi, and every other module that core mounts
+// reaches it through its host's `core`. So a block's UI follows the status of
+// another block with useStatus(host.core, id).
 // Core's own frontend and cards follow them through these hooks too.
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";

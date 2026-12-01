@@ -5,6 +5,8 @@
 // of the app's storage plugin as the page starts, to the render() of the
 // frontend and of every plugin's UI, and to every plugin class's start
 // (./start.ts, ./plugins.ts). It ends with them, as the next board opens.
+// The modules that core mounts get it too: each host of a block's UI, a board
+// option's UI or a renderer carries it as `core` (../mount/block.ts).
 //
 // Beside what it hands out, it calls the onChange() of each board option whose
 // value changes, as the board opens or a delta sets it, so that a new value of
@@ -217,6 +219,7 @@ export function createCore(parts: CoreParts): Core {
   // the host's block or board option. The inputs that useValue() of core's
   // React SDK and core's controls bind pass a notifier, since they say below
   // themselves why the host refused what they submitted.
+  // Each host carries this CoreApi as `core`.
   const mounts = createMounts({
     store,
     commands,
