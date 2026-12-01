@@ -1,7 +1,7 @@
 // srcts/modules/filebrowser-block/index.tsx
 import { useState } from "react";
 import { Breadcrumb, Breadcrumbs, Button, Cell, Column, FormLayout, Icon, Row, Select, SelectItem, Table, TableBody, TableHeader } from "@blockr/ui";
-import { ArrowUp, File, Folder } from "./vendor-64fbb1b0.js";
+import { ArrowUp, File, Folder } from "./vendor-7a7e87af.js";
 import { reactModule, useRequest, useValue } from "@blockr/core/react";
 
 // srcts/util/util.ts

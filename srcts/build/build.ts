@@ -4,11 +4,12 @@
 // - Core's runtime, srcts/runtime/index.ts, is bundled into blockr-core.js.
 // - A module, srcts/modules/<name>/index.ts or index.tsx, is bundled into
 //   <name>.js on its own, by the build preset of ./preset.ts.
-// - Core's React SDK, srcts/react, its binding, srcts/binding, its controls,
+// - Core's React SDK, srcts/react, the components that core draws,
+//   srcts/components, its binding, srcts/binding, its controls,
 //   srcts/controls, and its helpers for ids, srcts/ids, are bundled into files
-//   of their own, blockr-core-react.js, blockr-core-binding.js,
-//   blockr-core-controls.js and blockr-core-ids.js, and so is its
-//   OpenTelemetry module, srcts/otel, into blockr-core-otel.js.
+//   of their own, blockr-core-react.js, blockr-core-components.js,
+//   blockr-core-binding.js, blockr-core-controls.js and blockr-core-ids.js,
+//   and so is its OpenTelemetry module, srcts/otel, into blockr-core-otel.js.
 // - The parts of OpenTelemetry's SDK that the OpenTelemetry module uses, which
 //   srcts/otel/sdk.ts names, are bundled, minified, into a file of their own,
 //   opentelemetry-<hash>.js, which the module imports by that name, so that
@@ -42,6 +43,23 @@
 //   package's modules.
 //   The runtime leaves its import of the OpenTelemetry module an import as
 //   well, so that a page loads the module only where it imports it.
+// - A source in srcts that one of these files imports with import() is
+//   bundled, as that file is bundled, into the file beside it that holds the
+//   source, and the file imports it by that file's name, as it loads it.
+//   Two files hold those sources, as ON_DEMAND below lays out: the block
+//   file holds the card of a single block that serve() serves, and the board
+//   file what core draws on a board with blockr.ui's components.
+//   A file's name is followed by a hash of its content, as in
+//   block-3f2a9c1d.js, since R serves a file beside a module at its path,
+//   and no browser should run an old copy from its cache.
+//   So a page loads that code, and through it what the code imports up
+//   front, such as blockr.ui's components, only as the code first runs, as
+//   core's runtime loads its forms as it first draws one of them.
+//   Otherwise esbuild would put the code into the file that imports it, and
+//   the code's imports would load up front with that file
+//   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle).
+//   The runtime's import of the OpenTelemetry module is the exception, which
+//   it imports by its name, as above.
 // - What each file imports up front, the static imports of `@blockr/ui/build`,
 //   goes into preload.json.
 //   R names those files in the page's head, so that the browser fetches them at
@@ -70,12 +88,13 @@
 // - The types that modules are written against, srcts/index.ts, and the stubs
 //   of the hosts, srcts/stubs/index.ts, go into inst/types, which a package's
 //   build resolves as `@blockr/core`, and so do core's React SDK, srcts/react,
-//   its binding, srcts/binding, and the build preset, srcts/build, each as the
-//   export of its name, such as `@blockr/core/react`: their declarations, the
-//   SDK and the binding bundled for a package's tests, whose build leaves its
-//   imports of them to the page's import map, the preset bundled for a
-//   package's build, with the preset of blockr.ui left an import, the stubs
-//   bundled for a test runner, and the package.json that names them.
+//   the components that core draws, srcts/components, its binding,
+//   srcts/binding, and the build preset, srcts/build, each as the export of its
+//   name, such as `@blockr/core/react`: their declarations, the SDK, the
+//   components and the binding bundled for a package's tests, whose build
+//   leaves its imports of them to the page's import map, the preset bundled
+//   for a package's build, with the preset of blockr.ui left an import, the
+//   stubs bundled for a test runner, and the package.json that names them.
 //   That package.json names React, React Aria's components and
 //   OpenTelemetry's API as its peers.
 //   The bundles leave their imports of blockr.ui an import, which a package
@@ -217,13 +236,19 @@ async function vendored(
   }
 
   const text = result.outputFiles[0]?.text ?? "";
-  const file = hashed ? `${name}-${createHash("sha256").update(text).digest("hex").slice(0, 8)}.js` : `${name}.js`;
+  const file = hashed ? hashedFile(name, text) : `${name}.js`;
   await writeFile(join(out, file), text);
   return {
     file,
     imports: externalImports(result.metafile),
     sources: [...licensedSources(result.metafile, repo).values()].flat(),
   };
+}
+
+// The name of a file that holds the code given, with a hash of the code, as
+// vendor-3f2a9c1d.js, which changes whenever the code does.
+function hashedFile(name: string, code: string): string {
+  return `${name}-${createHash("sha256").update(code).digest("hex").slice(0, 8)}.js`;
 }
 
 // The imports that the files of a build leave imports, by their specifiers.
@@ -321,13 +346,14 @@ const LIBRARIES = [
   ["@blockr/core/react", "react"],
   ["@blockr/core/binding", "binding"],
   ["@blockr/core/controls", "controls"],
+  ["@blockr/core/components", "components"],
   ["@blockr/core/ids", "ids"],
   ["@blockr/core/otel", "otel"],
 ] as const;
 
-// Maps the imports in core's sources of core's React SDK, its binding, its
-// controls and its helpers for ids, from their sources in srcts, to their
-// names in the import map, which the preset leaves imports.
+// Maps the imports in core's sources of core's React SDK, its components, its
+// binding, its controls and its helpers for ids, from their sources in srcts,
+// to their names in the import map, which the preset leaves imports.
 // The build of a library bundles the library's own sources, which `own` names.
 function sourceImports(src: string, own?: Import): esbuild.Plugin {
   const libraries: readonly (readonly [Import, string])[] = LIBRARIES;
@@ -343,6 +369,147 @@ function sourceImports(src: string, own?: Import): esbuild.Plugin {
         return await build.resolve(name, { kind: args.kind, resolveDir: args.resolveDir });
       });
     },
+  };
+}
+
+// The files that hold the sources in srcts that core's code imports with
+// import(), as the header describes, each by its name, with its sources by
+// their paths in srcts.
+// A page loads such a file as core first draws one of the UIs that it holds,
+// and with it what the file imports up front. So a file holds UIs that a page
+// draws together, and a page draws either a board or a single block that
+// serve() serves:
+// - The block file holds the card in which core draws a single block
+//   (../page/alone.ts), so a board never loads it.
+// - The board file holds what core draws on a board with blockr.ui's
+//   components: its dialog of advanced actions, the advanced actions of its
+//   board actions and the UIs of its board options.
+//   The card draws none of them, so a single block loads the file only where
+//   its UI draws one of them.
+//   The first of them that a page draws loads blockr.ui's components and React
+//   Aria, many times the size of all of them, so a file for each would spare
+//   a page little.
+const ON_DEMAND: Readonly<Record<string, readonly string[]>> = {
+  block: ["page/card.tsx"],
+  board: [
+    "actions/dialog.tsx",
+    "actions/inputs.tsx",
+    "actions/link-form.tsx",
+    "actions/stack-form.tsx",
+    "options/ui.tsx",
+    "picker/index.ts",
+  ],
+};
+
+// Bundles each source in srcts that one of core's files imports with import()
+// into the file of ON_DEMAND that holds it, as the header describes. It gives
+// these:
+// - The plugin that plugin() makes, which leaves each such import an import
+//   of the file that holds the source, by the file's name.
+// - The metafile of each file that it wrote, which metafiles() gives.
+// A file exports what each of its sources exports, by the same names, so that
+// an import() of a source finds what it imports. So a file of which two
+// sources export one name fails the build, where esbuild would silently
+// export neither.
+// So does a source that core's code imports with import() and that no file
+// holds.
+// The build of such a file runs the plugins that `plugins` gives, so that the
+// file imports React, blockr.ui, core's libraries and core's vendor file as
+// the file that imports it does.
+// Those plugins hold this one too, so a source that the file imports with
+// import() comes from the file that holds it in turn, or from the file itself
+// where it holds the source, which then bundles the source as esbuild would.
+// Each file is written once, however many files import its sources, and
+// holds those of its sources that srcts holds.
+// Each build knows the chain of files whose builds led to it. So a file that
+// imports itself with import(), through other files, fails the build, where
+// the builds would otherwise wait on each other without end.
+interface Apart {
+  plugin(chain: readonly string[]): esbuild.Plugin;
+  metafiles(): readonly esbuild.Metafile[];
+}
+
+function apart(
+  root: string,
+  options: esbuild.BuildOptions & { readonly outdir: string; readonly metafile: true },
+  plugins: (chain: readonly string[]) => esbuild.Plugin[],
+): Apart {
+  const src = join(root, "srcts");
+  // The name of the file that holds each source, by the source's path.
+  const holders = new Map(
+    Object.entries(ON_DEMAND).flatMap(([name, sources]) => sources.map((source) => [join(src, source), name] as const)),
+  );
+  const files = new Map<string, Promise<string>>();
+  const metafiles: esbuild.Metafile[] = [];
+
+  async function write(name: string, chain: readonly string[]): Promise<string> {
+    const sources = (ON_DEMAND[name] ?? []).filter((source) => existsSync(join(src, source)));
+    // The source that exports each name, by the name.
+    const exporters = new Map<string, string>();
+    const reexports: string[] = [];
+    for (const source of sources) {
+      const alone = await esbuild.build({ ...options, plugins: plugins(chain), entryPoints: [join(src, source)], write: false });
+      const names = Object.values(alone.metafile.outputs).flatMap((output) => output.exports);
+      for (const exported of names) {
+        const other = exporters.get(exported);
+        if (other !== undefined) {
+          throw new Error(`srcts/${other} and srcts/${source} both export ${exported}, and the ${name} file, which holds both, can export it only once.`);
+        }
+        exporters.set(exported, source);
+      }
+      reexports.push(`export { ${names.join(", ")} } from ${JSON.stringify(`./${source}`)};\n`);
+    }
+    const result = await esbuild.build({
+      ...options,
+      plugins: plugins(chain),
+      stdin: { contents: reexports.join(""), resolveDir: src, sourcefile: name, loader: "ts" },
+      write: false,
+    });
+    if (result.warnings.length > 0) {
+      throw new Error("esbuild warned, as printed above");
+    }
+    const [output, ...others] = result.outputFiles;
+    const [built] = Object.values(result.metafile.outputs);
+    if (output === undefined || built === undefined || others.length > 0) {
+      throw new Error(`The build of the ${name} file, which holds sources that core's code imports with import(), wrote other files than one module.`);
+    }
+    const file = hashedFile(name, output.text);
+    await writeFile(join(options.outdir, file), output.text);
+    metafiles.push({ inputs: result.metafile.inputs, outputs: { [relative(root, join(options.outdir, file))]: built } });
+    return file;
+  }
+
+  return {
+    plugin: (chain) => ({
+      name: "blockr.core-apart",
+      setup(build) {
+        build.onResolve({ filter: /^\.\.?\// }, async (args) => {
+          if (args.kind !== "dynamic-import") return undefined;
+          const source = resolve(args.resolveDir, args.path);
+          if (relative(src, source).startsWith("..")) return undefined;
+          const name = holders.get(source);
+          if (name === undefined) {
+            throw new Error(
+              `${relative(root, args.importer)} imports ${relative(root, source)} with import(), but no file of ON_DEMAND in srcts/build/build.ts holds it.`,
+            );
+          }
+          if (name === chain.at(-1)) return undefined;
+          if (chain.includes(name)) {
+            const through = chain.slice(chain.indexOf(name) + 1);
+            throw new Error(
+              `The ${name} file imports itself with import(), through the ${listing(through)} ${through.length === 1 ? "file" : "files"}, as ${relative(root, args.importer)} imports ${relative(root, source)}, so core's build would wait for it without end.`,
+            );
+          }
+          let file = files.get(name);
+          if (file === undefined) {
+            file = write(name, [...chain, name]);
+            files.set(name, file);
+          }
+          return { path: `./${await file}`, external: true };
+        });
+      },
+    }),
+    metafiles: () => metafiles,
   };
 }
 
@@ -383,14 +550,15 @@ async function otelApi(out: string): Promise<{ file: string; sources: string[] }
 
 // Fails where a file other than core's runtime holds core's table of ids,
 // srcts/util/interned.ts, as a module or a library of core's would where it
-// made an id itself. A copy of the table makes ids of its own, which are never
-// === to core's, so each file but the runtime takes its ids from CoreApi's id()
-// or from a host's id().
-function tableCheck(root: string, src: string, out: string, runtime: Entry, results: readonly esbuild.BuildResult<{ metafile: true }>[]): void {
+// made an id itself, and so would a file of the UIs that core loads as it
+// first draws them (apart(), above). A copy of the table makes ids of its own,
+// which are never === to core's, so each file but the runtime takes its ids
+// from CoreApi's id() or from a host's id().
+function tableCheck(root: string, src: string, out: string, runtime: Entry, metafiles: readonly esbuild.Metafile[]): void {
   const table = relative(root, join(src, "util", "interned.ts"));
   const own = relative(root, join(out, `${runtime.name}.js`));
-  for (const result of results) {
-    for (const [file, output] of Object.entries(result.metafile.outputs)) {
+  for (const metafile of metafiles) {
+    for (const [file, output] of Object.entries(metafile.outputs)) {
       if (file !== own && (output.inputs[table]?.bytesInOutput ?? 0) > 0) {
         throw new Error(
           `The build put core's table of ids, ${table}, into ${file}. A copy of the table makes ids of its own, which are never === to core's, so take the ids there from CoreApi's id() or from a host's id().`,
@@ -430,7 +598,14 @@ export async function build(root: string): Promise<string[]> {
     metafile: true,
   } satisfies esbuild.BuildOptions;
   const vendor = await vendorBundle(src, out);
-  const plugins = (own?: Import) => [vendorImports(src, vendor.file), sourceImports(src, own), ...preset.plugins, vendorCheck];
+  const plugins = (own?: Import, chain: readonly string[] = []) => [
+    vendorImports(src, vendor.file),
+    sourceImports(src, own),
+    apartFiles.plugin(chain),
+    ...preset.plugins,
+    vendorCheck,
+  ];
+  const apartFiles = apart(root, options, (chain) => plugins(undefined, chain));
   const libraries = LIBRARIES.filter(([, dir]) => existsSync(join(src, dir, "index.ts")));
   const otel = await otelSdk(src, out);
   const sdk = otel?.file;
@@ -464,11 +639,14 @@ export async function build(root: string): Promise<string[]> {
   if (results.some((result) => result.warnings.length > 0)) {
     throw new Error("esbuild warned, as printed above");
   }
-  tableCheck(root, src, out, runtime, results);
 
-  const written = results.flatMap((result) => Object.keys(result.metafile.outputs));
+  // The metafiles of every file that the builds above wrote, those that they
+  // bundled apart among them.
+  const metafiles = [...results.map((result) => result.metafile), ...apartFiles.metafiles()];
+  tableCheck(root, src, out, runtime, metafiles);
+  const written = metafiles.flatMap((metafile) => Object.keys(metafile.outputs));
   // What each file holds from other projects, by the file's path.
-  const bundled = new Map(results.flatMap((result) => [...licensedSources(result.metafile, root)]));
+  const bundled = new Map(metafiles.flatMap((metafile) => [...licensedSources(metafile, root)]));
   written.push(relative(root, join(out, vendor.file)));
   bundled.set(join(out, vendor.file), vendor.sources);
   if (otel !== undefined) {
@@ -477,7 +655,7 @@ export async function build(root: string): Promise<string[]> {
   }
   // OpenTelemetry's API, where core's runtime, a module, a library or the
   // bundle of the SDK imports it.
-  if ([...results.flatMap((result) => externalImports(result.metafile)), ...(otel?.imports ?? [])].includes(OTEL_API)) {
+  if ([...metafiles.flatMap(externalImports), ...(otel?.imports ?? [])].includes(OTEL_API)) {
     const api = await otelApi(out);
     written.push(relative(root, join(out, api.file)));
     bundled.set(join(out, api.file), api.sources);
@@ -499,7 +677,7 @@ export async function build(root: string): Promise<string[]> {
   // SDK imports, its API.
   const preload = join(out, "preload.json");
   const imported: Record<string, readonly string[]> = {
-    ...staticImports(results.map((result) => result.metafile)),
+    ...staticImports(metafiles),
     ...(otel === undefined || otel.imports.length === 0 ? {} : { [otel.file]: otel.imports }),
   };
   await writeJson(preload, Object.fromEntries(Object.entries(imported).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))));
@@ -749,7 +927,7 @@ async function optionSchemas(root: string): Promise<string[]> {
 
 // The name of the module of core's board option with the id given, as
 // n-rows-option for n_rows, which core lists in R with the board option.
-function optionModuleName(id: string): string {
+export function optionModuleName(id: string): string {
   return `${id.replaceAll("_", "-")}-option`;
 }
 
@@ -848,8 +1026,9 @@ function packageVersion(name: string): string {
 
 // The package that inst/types is: the types modules are written against, as
 // `@blockr/core`, the stubs of the hosts, as `@blockr/core/stubs`, and core's
-// React SDK, its binding, the build preset, its controls and its helpers for
-// ids, as `@blockr/core/react`, `@blockr/core/binding`, `@blockr/core/build`,
+// React SDK, the components that core draws, its binding, the build preset,
+// its controls and its helpers for ids, as `@blockr/core/react`,
+// `@blockr/core/components`, `@blockr/core/binding`, `@blockr/core/build`,
 // `@blockr/core/controls` and `@blockr/core/ids`.
 // Its bundles leave React an import, so it names the React that blockr.ui's
 // files hold, at that version, as its peer.
@@ -891,13 +1070,14 @@ export const TYPES_PACKAGE = {
   name: "@blockr/core",
   private: true,
   description:
-    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK, its binding and the build preset that they may be built with, the controls they may draw with, and the helpers for ids, as the R package blockr.core ships them.",
+    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK, its binding and the build preset that they may be built with, the components and the controls they may draw with, and the helpers for ids, as the R package blockr.core ships them.",
   type: "module",
   exports: {
     ".": { types: "./index.d.ts" },
     "./binding": { types: "./binding/index.d.ts", default: "./binding/index.js" },
     "./build": { types: "./build/index.d.ts", default: "./build/index.js" },
     "./react": { types: "./react/index.d.ts", default: "./react/index.js" },
+    "./components": { types: "./components/index.d.ts", default: "./components/index.js" },
     "./stubs": { types: "./stubs/index.d.ts", default: "./stubs/index.js" },
     "./controls": { types: "./controls/index.d.ts", default: "./controls/index.js" },
     "./ids": { types: "./ids/index.d.ts", default: "./ids/index.js" },
@@ -916,7 +1096,7 @@ export const TYPES_PACKAGE = {
 
 // The modules of srcts that the types package bundles,
 // each as the export of its name.
-const BUNDLED = ["stubs", "binding", "react", "build", "controls", "ids"];
+const BUNDLED = ["stubs", "binding", "react", "components", "build", "controls", "ids"];
 
 // Leaves each import of a package that `names` holds an import.
 // The packages have no side effects, as their package.json files say.

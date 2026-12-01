@@ -9,7 +9,7 @@ import { Button as Button4, Cell, Column, Disclosure, DisclosureHeader, Disclosu
 // srcts/card/footer.tsx
 import { useCallback, useId, useState } from "react";
 import { Icon } from "@blockr/ui";
-import { CircleX, Info, TriangleExclamationPoint } from "./vendor-64fbb1b0.js";
+import { CircleX, Info, TriangleExclamationPoint } from "./vendor-7a7e87af.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 var MARKS = {
   error: {
@@ -91,8 +91,7 @@ function own(record, key) {
 // srcts/util/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 
-// srcts/ui/blocks.tsx
-import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
+// srcts/util/blocks.ts
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;
 }
@@ -103,6 +102,9 @@ function classInputs(board, registry, block) {
 function isVariadicBlock(board, registry, block) {
   return classInputs(board, registry, block).includes("...");
 }
+
+// srcts/ui/blocks.tsx
+import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
 
 // srcts/ui/edits.ts
 import { useMemo, useState as useState3 } from "react";
@@ -195,7 +197,7 @@ import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2, TextField } from "@blockr/ui";
-import { Ellipsis } from "./vendor-64fbb1b0.js";
+import { Ellipsis } from "./vendor-7a7e87af.js";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 var classes = {
   // The board's page, in the page's colour and the colour of its text,

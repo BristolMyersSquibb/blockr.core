@@ -19,13 +19,26 @@
     "react-dom/client",
     "react",
     "@blockr/ui",
-    "./vendor-64fbb1b0.js",
+    "./vendor-7a7e87af.js",
+    "react/jsx-runtime",
+    "@blockr/core/react",
+    "@blockr/core/ids"
+  ],
+  "block-78a57ccd.js": [
+    "react",
+    "react-dom",
+    "react-dom/client",
+    "@blockr/ui",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime",
     "@blockr/core/react",
     "@blockr/core/ids"
   ],
   "blockr-core-binding.js": [
     "@blockr/core/ids"
+  ],
+  "blockr-core-components.js": [
+    "react/jsx-runtime"
   ],
   "blockr-core-controls.js": [
     "react",
@@ -50,13 +63,17 @@
   ],
   "blockr-core.js": [
     "@opentelemetry/api",
-    "./vendor-64fbb1b0.js",
-    "@blockr/core/ids",
-    "@blockr/ui",
-    "react/jsx-runtime",
-    "react",
+    "./vendor-7a7e87af.js",
+    "@blockr/core/ids"
+  ],
+  "board-2080a916.js": [
     "react-dom",
     "react-dom/client",
+    "@blockr/ui",
+    "react",
+    "./vendor-7a7e87af.js",
+    "react/jsx-runtime",
+    "@blockr/core/ids",
     "@blockr/core/react"
   ],
   "board-action-menu.js": [
@@ -65,7 +82,7 @@
     "react-dom/client",
     "@blockr/ui",
     "react-aria-components",
-    "./vendor-64fbb1b0.js",
+    "./vendor-7a7e87af.js",
     "@blockr/core/ids",
     "react/jsx-runtime"
   ],
@@ -75,10 +92,7 @@
     "react/jsx-runtime"
   ],
   "dark-mode-option.js": [
-    "@blockr/core/ids",
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime"
+    "@blockr/core/ids"
   ],
   "dataset-block.js": [
     "@blockr/ui",
@@ -91,7 +105,7 @@
     "react-dom/client",
     "react",
     "@blockr/ui",
-    "./vendor-64fbb1b0.js",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime",
     "@blockr/core/react",
     "@blockr/core/ids",
@@ -103,7 +117,7 @@
   "filebrowser-block.js": [
     "react",
     "@blockr/ui",
-    "./vendor-64fbb1b0.js",
+    "./vendor-7a7e87af.js",
     "@blockr/core/react",
     "@blockr/core/ids",
     "react/jsx-runtime"
@@ -125,10 +139,7 @@
     "react/jsx-runtime"
   ],
   "n-rows-option.js": [
-    "@blockr/core/ids",
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime"
+    "@blockr/core/ids"
   ],
   "opentelemetry-4144b137.js": [
     "@opentelemetry/api",

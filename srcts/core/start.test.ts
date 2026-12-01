@@ -2437,9 +2437,10 @@ describe("a block that serve() serves alone", () => {
     expect(core.store.board().name).toBe(helloBlock.board.board.name);
     expect(drawn).toEqual([{ core, sent: 0 }]);
     // R names no plugin for a block served alone, so none runs, and core
-    // imports the modules of core's board options alone, with the module that
-    // draws the menus of board actions, as for every board.
-    expect(new Set(s.imported)).toEqual(new Set([...Object.values(helloBlock.options).map((entry) => entry.module), MENU]));
+    // imports the modules of core's board options alone. It imports no module
+    // that draws the menus of board actions, since the block shows no menu.
+    expect(new Set(s.imported)).toEqual(new Set(Object.values(helloBlock.options).map((entry) => entry.module)));
+    expect(s.imported).not.toContain(MENU);
     expect(core.plugins.appPlugins().size).toBe(0);
     expect(core.plugins.storage()).toBeUndefined();
 
@@ -2473,6 +2474,39 @@ describe("a block that serve() serves alone", () => {
 
     const offered = core.boardActions.on({ block: Object.keys(core.store.board().blocks)[0] ?? "" });
     expect(offered.map(({ package: pkg, id }) => ({ package: pkg, id }))).toContainEqual({ package: "blockr.core", id: "append_block_action" });
+  });
+
+  test("opens where board_action_menu names a module that no package offers, since it draws no menu, and closes each menu that a module opens at once", async () => {
+    const s = setup(
+      {},
+      {
+        alone: true,
+        frontEnds: {
+          prepare: () => undefined,
+          render: () => Promise.resolve(),
+          show: () => Promise.resolve(),
+          card: () => undefined,
+        },
+      },
+    );
+    s.r.session(helloBlock);
+    await tick();
+    s.r.options({ board_action_menu: { package: "mykit", id: "menu" } });
+    const core = await s.started.ready;
+    const [block = ""] = Object.keys(core.store.board().blocks);
+    const name = core.store.board().blocks[block]?.name;
+
+    const trigger = document.createElement("button");
+    document.body.append(trigger);
+    core.boardActions.menu({ block }, { el: trigger, anchor: new DOMRect(0, 0, 0, 0) });
+    // Rename has a quick action, which trigger() opens as a menu, so that it
+    // resolves once the menu has closed.
+    await core.boardActions.trigger(core.id("blockr.core", "rename_action"), { block }, { el: trigger });
+    trigger.remove();
+
+    expect(s.imported).not.toContain(MENU);
+    expect(held(core)).toEqual([]);
+    expect(core.store.board().blocks[block]?.name).toBe(name);
   });
 });
 
