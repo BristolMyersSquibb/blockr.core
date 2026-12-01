@@ -379,13 +379,15 @@ const reference: Record<string, Section> = {
 
 // The name of the entry point that a module of TypeDoc's stands for: its name
 // in `entries`, or the name of its folder for one of core's modules.
-// TypeDoc names each module by the path of its file below srcts/, without
-// index.ts: `index` for srcts/index.ts, `react` for srcts/react/index.ts and
-// `modules/head-block` for srcts/modules/head-block/index.tsx.
+// TypeDoc names each module by the path of its file from displayBasePath, the
+// repo's root, without index.ts: `srcts` for srcts/index.ts, `srcts/react`
+// for srcts/react/index.ts and `srcts/modules/head-block` for
+// srcts/modules/head-block/index.tsx.
 function entryName(module: DeclarationReflection): string {
-  if (module.name === "index") return "@blockr/core";
-  if (module.name.startsWith("modules/")) return module.name.slice("modules/".length);
-  return `@blockr/core/${module.name}`;
+  const path = module.name.replace(/^srcts\/?/, "");
+  if (path === "") return "@blockr/core";
+  if (path.startsWith("modules/")) return path.slice("modules/".length);
+  return `@blockr/core/${path}`;
 }
 
 // The entry point that each declaration of the reference comes from, which a
@@ -667,7 +669,30 @@ const config: Partial<TypeDocOptions & PluginOptions> = {
   commentStyle: "jsdoc",
   blockTags: [...OptionDefaults.blockTags, ...schemaTags],
   excludeTags: [...OptionDefaults.excludeTags, ...schemaTags],
-  plugin: ["typedoc-plugin-markdown", referencePages, pkgdownArticles],
+  // The reference documents what core declares, and links what another code
+  // base declares to that code base's docs, rather than repeat them.
+  // So it lists no member that a declaration of core takes from another code
+  // base, such as the members of Error on core's errors, or those of
+  // blockr.ui's build preset on core's.
+  excludeExternals: true,
+  // The paths of the sources, and the names of TypeDoc's modules, start at the
+  // repo's root, as in srcts/store/error.ts, rather than at the folder that
+  // holds all the sources.
+  displayBasePath: ".",
+  // The plugin typedoc-plugin-mdn-links links the types of JavaScript, of the
+  // DOM and of TypeScript, such as Promise, HTMLElement and Record, to MDN and
+  // to TypeScript's handbook, and these the types of other packages that the
+  // pages name.
+  // The types of blockr.ui are left without a link until blockr.ui publishes
+  // its reference.
+  externalSymbolLinkMappings: {
+    esbuild: {
+      Plugin: "https://esbuild.github.io/plugins/",
+      "*": "https://esbuild.github.io/api/",
+    },
+    "@types/react": { "*": "https://react.dev/learn/typescript" },
+  },
+  plugin: ["typedoc-plugin-markdown", "typedoc-plugin-mdn-links", referencePages, pkgdownArticles],
   // The router that referencePages defines, and the order of the source for
   // the members of each declaration.
   router: "reference",
