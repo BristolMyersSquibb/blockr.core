@@ -263,7 +263,7 @@ const reference: Record<string, Section> = {
       {
         title: "Components",
         entry: "@blockr/core/components",
-        members: ["NotificationList", "NotificationListProps"],
+        members: ["NotificationList", "NotificationListProps", "BlockIcon", "BlockIconProps", "StatusDot", "StatusDotProps"],
       },
       {
         title: "Controls",
