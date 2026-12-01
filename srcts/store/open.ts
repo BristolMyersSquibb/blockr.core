@@ -15,8 +15,13 @@
 //    states of the blocks and the values of the board options.
 //    What a migration throws refuses the board, and the store logs it at
 //    error (migratedValue(), below).
-// 3. It drops and names each block whose class the block registry lacks, and
-//    each board option value that no package registers.
+// 3. It drops and names each block whose class the block registry lacks, each
+//    board option value that no package registers, and each value of a board
+//    option that keeps its value with the user, which no file saves, as
+//    Board options that stay with the user has it
+//    (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#board-options-that-stay-with-the-user).
+//    It drops such a value before it migrates the board, so that no migration
+//    runs for it.
 // 4. It gives each other plugin of the app whose class has `state` its class's
 //    default state.
 // 5. It refuses the board where it fails a check, naming every failure, as
@@ -51,7 +56,7 @@ import { commit } from "./commit.ts";
 import { StoreError, thrown } from "./error.ts";
 import { expand } from "./expand.ts";
 import { droppedPlugins, keptPlugins, pluginsWithDefaults } from "./plugins.ts";
-import type { Registrations } from "./registrations.ts";
+import type { Option, Registrations } from "./registrations.ts";
 
 // The highest format of a JSON board that this client reads and writes.
 export const FORMAT = 1;
@@ -80,6 +85,8 @@ const PROPERTIES: readonly string[] = ["id", "name", ...COLLECTIONS];
 //   plugin of the class or no package registers the class.
 // - The value of a board option that no package registers, as `{ option }`,
 //   by the board option's id.
+// - The value of a board option that keeps its value with the user, as
+//   `{ option, scope: "user" }`, by the board option's id.
 // The member `package` names the package that what the store dropped comes
 // from: the package itself, the package of a block's class or of a plugin's
 // class, which their ids hold, or the package that the JSON board records
@@ -92,7 +99,7 @@ export interface Dropped {
     | { readonly package: string; readonly version: string }
     | { readonly block: BlockId; readonly name: string; readonly registry_id: RegistryId }
     | { readonly plugin: PluginClassId }
-    | { readonly option: OptionId };
+    | { readonly option: OptionId; readonly scope?: "user" };
   readonly package: string | null;
 }
 
@@ -139,7 +146,7 @@ export function checkJsonBoard(json: unknown): JsonBoard {
 }
 
 // Whether a value is a version of a shape, a whole number from 1.
-function isVersion(value: unknown): value is number {
+export function isVersion(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1;
 }
 
@@ -302,18 +309,26 @@ function migrate(
       }
       if (def.migrate === undefined) return [id, value];
       changed.add("options");
-      return [
-        id,
-        migratedValue(`The migration of the board option "${id}"`, { "blockr.option.id": id }, () =>
-          def.migrate?.(frozenCopy(value), from),
-        ),
-      ];
+      return [id, migratedOption(def, value, from)];
     }),
   );
 
   if (failures.size > 0) throw new StoreError(refused, [...failures]);
   if (changed.size === 0) return board;
   return { ...board, plugins, blocks, options };
+}
+
+// The value of a board option, which records the version `from` of its shape,
+// below the one that R gives, as the board option's `migrate` converts it, or
+// as it is for a board option without one, or a StoreError naming the
+// migration where it fails or returns nothing.
+// The store converts so each value that a board records as it opens, and the
+// mounts each pick of the user's from an earlier version (../mount/block.ts).
+export function migratedOption(def: Option, value: Json, from: number): Json {
+  if (def.migrate === undefined) return value;
+  return migratedValue(`The migration of the board option "${def.id}"`, { "blockr.option.id": def.id }, () =>
+    def.migrate?.(frozenCopy(value), from),
+  );
 }
 
 // What a migration returns, frozen, or a StoreError naming the migration where
@@ -357,9 +372,18 @@ export function openJsonBoard(
   registrations: Registrations,
 ): { board: Board; dropped: Dropped[] } {
   const registeredClass = (id: PluginClassId) => registrations.plugin(id)?.def;
-  const read = unversioned(json.board);
+  const unread = unversioned(json.board);
   const app = appPlugins(reply);
   const registry = blockRegistry(reply);
+
+  // The values of the board options that keep their value with the user,
+  // which the store drops before anything else reads the board.
+  const withUser = Object.keys(unread.options).filter((id) => registrations.option(id)?.def.scope === "user");
+  const read = { ...unread, options: without(unread.options, withUser) };
+  const userOptions: Dropped[] = withUser.map((id) => ({
+    about: { option: id, scope: "user" },
+    package: own(json.board.options, id)?.package ?? null,
+  }));
 
   const held = keptPlugins(read.plugins, app, registeredClass);
   const plugins: Dropped[] = droppedPlugins(read.plugins, app, registeredClass).map((id) => ({
@@ -400,7 +424,7 @@ export function openJsonBoard(
     .filter(([pkg]) => used.has(pkg) && own(reply.packages, pkg) === undefined)
     .map(([pkg, version]) => ({ about: { package: pkg, version }, package: pkg }));
 
-  return { board, dropped: [...packages, ...blocks, ...plugins, ...options] };
+  return { board, dropped: [...packages, ...blocks, ...plugins, ...options, ...userOptions] };
 }
 
 // The board without the blocks, removed as a delta removes them, so that what

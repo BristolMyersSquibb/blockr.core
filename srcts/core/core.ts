@@ -54,7 +54,7 @@ import type { BoardActions, Place, ShowDialog, ShowMenu } from "../actions/index
 import { isLogged } from "../commands/index.ts";
 import type { CommandCall, Commands } from "../commands/index.ts";
 import { announceTo, createMounts } from "../mount/index.ts";
-import type { Loader, Measure, OnScreenOf, OutputEvent } from "../mount/index.ts";
+import type { Loader, Measure, OnScreenOf, OutputEvent, UserPicks } from "../mount/index.ts";
 import type { Lock, OptionEntry, PluginEntry } from "../protocol/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import { asRandId, isOrigin, mintId } from "../store/index.ts";
@@ -142,6 +142,12 @@ export interface CoreParts {
   // the show() of its module where it has one, as the page's frontends do
   // (./frontends.ts), and resolves once that has.
   readonly show: (object: ShownObject) => Promise<void>;
+  // The user's picks of the board options that keep their value with the
+  // user, which the page keeps for every board that opens on it (./start.ts),
+  // and which the mounts put on the board in place of the defaults
+  // (../mount/block.ts). A CoreApi for tests may leave them out, and core then
+  // keeps each pick for the board alone.
+  readonly userPicks?: UserPicks;
 }
 
 // What CoreApi's show() takes: a block or a plugin, by its id.
@@ -230,8 +236,9 @@ export function createCore(parts: CoreParts): Core {
     replied: notifications.replied,
     notify: notifications.notify,
     refused,
-    optionPackage,
+    listedOptions: parts.options,
     onScreen: outputOnScreen,
+    ...(parts.userPicks === undefined ? {} : { userPicks: parts.userPicks }),
     ...(parts.measure === undefined ? {} : { measure: parts.measure }),
     ...(parts.signal === undefined ? {} : { signal: parts.signal }),
     emit(event) {

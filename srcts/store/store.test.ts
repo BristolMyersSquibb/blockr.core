@@ -904,6 +904,23 @@ describe("opening a board", () => {
     expect(Object.keys(store.jsonBoard().board.options)).toEqual(["n_rows"]);
   });
 
+  test("drops the value of a board option that keeps its value with the user, naming the board option, and saves the board without it", async () => {
+    const store = unopened();
+    const dropped = await store.open(file({ options: { dark_mode: "dark", n_rows: 20 } }));
+
+    expect(dropped).toEqual([{ about: { option: "dark_mode", scope: "user" }, package: "blockr.core" }]);
+    expect(store.board().options).toEqual({ n_rows: 20 });
+  });
+
+  test("holds the value of a board option that keeps its value with the user, and saves no value of it", async () => {
+    const store = await opened();
+    store.apply({ options: { set: { dark_mode: "dark" } } });
+
+    expect(store.board().options).toEqual({ n_rows: 50, dark_mode: "dark" });
+    expect(store.jsonBoard().board.options).toEqual({ n_rows: { value: 50, version: 1, package: "blockr.core" } });
+    expect(JSON.parse(store.save())).toEqual(store.jsonBoard());
+  });
+
   test("checks a JSON board's text as it would open it, holding nothing", async () => {
     const store = createStore();
     for (const option of coreOptions) store.options.register(option);
@@ -1486,6 +1503,16 @@ describe("migrating board option values", () => {
       seed: { value: 42, version: 2, package: "blockr.test" },
       n_rows: { value: 50, version: 1, package: "blockr.core" },
     });
+  });
+
+  test("drops a value of a board option that keeps its value with the user before it migrates the board, so that no migration runs for it", async () => {
+    const migrate = vi.fn(fromString);
+    const opening = store({ ...seed, scope: "user", migrate });
+    const dropped = await opening.open(file({ options: { seed: "42", n_rows: 50 } }, undefined, { seed: 1 }));
+
+    expect(migrate).not.toHaveBeenCalled();
+    expect(dropped).toEqual([{ about: { option: "seed", scope: "user" }, package: null }]);
+    expect(opening.board().options).toEqual({ n_rows: 50 });
   });
 
   test("keeps a value without a migration, and refuses a board whose value then fails its schema, as one that a migration returns", async () => {
@@ -3415,6 +3442,18 @@ describe("registering", () => {
     ).toThrow(
       'The default of the state of the plugin class "dock_plugin of blockr.dock" fails its schema: Instance type "array" is invalid. Expected "object".',
     );
+  });
+
+  test("a board option whose scope is neither board nor user fails", () => {
+    const store = createStoreWithCoreOptions();
+    const seed = { id: "seed", label: "Seed", category: "Board options", schema: {}, default: 1, ui: noUi };
+    // As a package that writes its JS without types may register it.
+    const register = (def: unknown) => store.options.register(def as Option);
+
+    expect(() => register({ ...seed, scope: "browser" })).toThrow(
+      'The board option "seed" has the scope "browser", where a scope is "board" or "user".',
+    );
+    expect(() => register({ ...seed, scope: "board" })).not.toThrow();
   });
 
   test("a board option's migrate that is no function fails", () => {

@@ -46,6 +46,8 @@
 import type { Commands } from "../commands/index.ts";
 import { unevaluated } from "../scheduler/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
+import type { OptionEntry } from "../protocol/index.ts";
+import { migratedOption, StoreError } from "../store/index.ts";
 import type { Option, Store } from "../store/index.ts";
 import type { Block, BlockId, ModuleId, OptionId } from "../types/board.ts";
 import type { CoreApi, SourceModule } from "../types/core-api.ts";
@@ -89,6 +91,8 @@ import { createShelves, mountOutput } from "./output.ts";
 import type { OnScreenOf, OutputEvent } from "./output.ts";
 import { blockRequest } from "./requests.ts";
 import { attempt, mountableModule, onAbort, optionReader, REPLACED, withoutOptions } from "./shared.ts";
+import { createUserPicks, memoryStorage } from "./user-picks.ts";
+import type { UserPicks } from "./user-picks.ts";
 
 export interface Mounts {
   // Mounts the UI module of the block's class in the element until the
@@ -108,6 +112,9 @@ export interface Mounts {
   // Mounts that add a board option at once share one call of a default that
   // is a function, and core keeps nothing of a default once the board holds
   // it. The origin of what it adds is "blockr.core".
+  // A board option that keeps its value with the user goes onto the board
+  // with the user's pick in place of its default, where the browser holds one
+  // that the board takes (./user-picks.ts).
   addOptions(ids: readonly OptionId[], by: string): Promise<readonly string[]>;
   // Keeps the board options on the board while the caller needs them: it adds
   // those that the board lacks now, as addOptions() does, resolving `added`
@@ -120,6 +127,10 @@ export interface Mounts {
     failed?: (failures: readonly string[]) => void,
   ): { readonly added: Promise<readonly string[]>; readonly stop: () => void };
 }
+
+// What R's reply to `hello` lists of a board option that the mounts read: the
+// package that lists it and the version of the shape of its value.
+export type ListedOption = Pick<OptionEntry, "package" | "version">;
 
 export interface MountsOptions {
   readonly store: Store;
@@ -154,9 +165,17 @@ export interface MountsOptions {
   // module submitted through its host, or hands that to the submit's
   // notifier (../core/core.ts). It tells nothing unless given.
   readonly refused?: Refused;
-  // The package that lists a board option, from R's reply to `hello`, which
-  // the notifications of the board option's module name.
-  readonly optionPackage?: (option: OptionId) => string | undefined;
+  // The board options that the loaded packages list, from R's reply to
+  // `hello`, by id: the package that lists each, which the notifications of
+  // the board option's module name, and the version of the shape of its
+  // value. The browser keeps the user's pick of a board option that keeps its
+  // value with the user under its package, with that version
+  // (./user-picks.ts). The mounts know none unless given.
+  readonly listedOptions?: Readonly<Record<OptionId, ListedOption>>;
+  // The user's picks of the board options that keep their value with the
+  // user, which outlive the board (./user-picks.ts). Unless given, the mounts
+  // keep each pick for the board alone.
+  readonly userPicks?: UserPicks;
 }
 
 // The origin of what core changes on the board itself, such as the board
@@ -186,7 +205,8 @@ export function createMounts(options: MountsOptions): Mounts {
   const replied = options.replied ?? repliedNothing;
   const notify = options.notify ?? notifyNothing;
   const refused = options.refused ?? refusedNothing;
-  const optionPackage = options.optionPackage ?? ((): undefined => undefined);
+  const listedOptions = options.listedOptions ?? {};
+  const optionPackage = (option: OptionId): string | undefined => own(listedOptions, option)?.package;
   const onScreen = options.onScreen ?? EVERY_OUTPUT_ON_SCREEN;
 
   // What core keeps of the board, which goes with the mounts as another board
@@ -195,6 +215,32 @@ export function createMounts(options: MountsOptions): Mounts {
   store.subscribe((change) => {
     if ("opened" in change) return;
     for (const id of change.delta.blocks?.rm ?? []) shelves.drop(id);
+  });
+
+  // Keeps the user's pick of each board option that keeps its value with the
+  // user, as anything but core sets the board option's value: its UI, a
+  // command or the assistant. Where anything but core removes the value, core
+  // forgets the pick, so that the default applies again. Core stores nothing
+  // for a default that it puts on the board, so that a default that reads the
+  // system's preference follows that preference until the user picks.
+  const userPicks = options.userPicks ?? createUserPicks(memoryStorage());
+  // What R's reply to `hello` lists of a board option that keeps its value
+  // with the user: its package, under which the browser keeps the user's pick
+  // of it, and the version of its shape, which the pick records. It is
+  // undefined for any other board option. Mounts built without the reply, as
+  // in a test, know neither, and keep no pick.
+  const pickListing = (id: OptionId): ListedOption | undefined =>
+    own(store.options.registered(), id)?.scope === "user" ? own(listedOptions, id) : undefined;
+  store.subscribe((change) => {
+    if ("opened" in change || change.origin === CORE) return;
+    for (const [id, value] of Object.entries(change.delta.options?.set ?? {})) {
+      const listed = pickListing(id);
+      if (listed !== undefined) userPicks.set(listed.package, id, { value, version: listed.version });
+    }
+    for (const id of change.delta.options?.unset ?? []) {
+      const listed = pickListing(id);
+      if (listed !== undefined) userPicks.remove(listed.package, id);
+    }
   });
 
   // The defaults that core resolves, each only until it settles, so that the
@@ -243,9 +289,12 @@ export function createMounts(options: MountsOptions): Mounts {
         if (def === undefined) {
           return failure(id, `The board option "${id}", which ${by} requires, is defined by no package loaded.`);
         }
+        // A pick waits a turn, as a default does, since the store may be
+        // announcing the board's opening, which no subscriber may change.
+        const picked = boardPick(def);
         let value: Json;
         try {
-          value = await resolveDefault(id, def);
+          value = await (picked === undefined ? resolveDefault(id, def) : Promise.resolve(picked));
         } catch (error) {
           return failure(id, `The default of the board option "${id}", which ${by} requires, failed: ${errorMessage(error)}`);
         }
@@ -265,6 +314,43 @@ export function createMounts(options: MountsOptions): Mounts {
       }),
     );
     return failures.flat();
+  }
+
+  // The user's pick of a board option that keeps its value with the user,
+  // where the browser holds one that the board takes, as the store checks it,
+  // and undefined otherwise, as for any other board option.
+  // A pick from an earlier version of the board option's shape goes through
+  // the board option's `migrate`, as a value that a board records does as the
+  // board opens (../store/open.ts), while the browser keeps the pick as it is.
+  // Core leaves a pick from a later version alone, as an app on the origin
+  // that runs a later version of the package stored, and takes the default,
+  // since no migration converts a value back.
+  // Core forgets a pick that the board refuses or whose migration fails, and
+  // logs it.
+  function boardPick(def: Option): Json | undefined {
+    const { id } = def;
+    const listed = pickListing(id);
+    if (listed === undefined) return undefined;
+    const pick = userPicks.get(listed.package, id);
+    if (pick === undefined) return undefined;
+    if (pick.version > listed.version) {
+      log.debug(
+        `Core takes the default of the board option "${id}" and leaves the user's pick of it alone, which records version ${String(pick.version)} of its shape, while R gives version ${String(listed.version)}.`,
+      );
+      return undefined;
+    }
+    try {
+      const value = pick.version === listed.version ? pick.value : migratedOption(def, pick.value, pick.version);
+      store.dryRun({ options: { set: { [id]: value } } });
+      return value;
+    } catch (error) {
+      userPicks.remove(listed.package, id);
+      // The failures of a refusal, without the line that heads them, which
+      // names the delta or the board that the store would refuse.
+      const why = error instanceof StoreError ? error.failures.join(" ") : errorMessage(error);
+      log.warn(`Core forgot the user's pick of the board option "${id}" and takes its default instead: ${why}`);
+      return undefined;
+    }
   }
 
   // Keeps the board options on the board while the caller needs them: it adds
