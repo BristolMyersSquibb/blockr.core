@@ -166,6 +166,10 @@ export interface Store {
      * Beside each board option's value, it also records the package that lists
      * the board option, as the reply names it in `options`, or null where the
      * reply names none, since a board option's id holds no package.
+     * It leaves out the value of each board option that keeps its value with
+     * the user, which the board holds while the page runs but no file saves, as
+     * Board options that stay with the user has it
+     * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#board-options-that-stay-with-the-user).
      */
     jsonBoard(): JsonBoard;
     /**

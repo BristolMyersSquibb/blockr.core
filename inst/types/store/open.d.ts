@@ -1,6 +1,7 @@
 import type { HelloReply } from "../protocol/index.ts";
 import type { BlockId, Board, JsonBoard, OptionId, PluginClassId, RegistryId } from "../types/board.ts";
-import type { Registrations } from "./registrations.ts";
+import type { Json } from "../types/json.ts";
+import type { Option, Registrations } from "./registrations.ts";
 export declare const FORMAT = 1;
 /**
  * What the store names of what it dropped as it opened a board, so that the
@@ -37,10 +38,15 @@ export interface Dropped {
         readonly plugin: PluginClassId;
     } | {
         /**
-         * The value of a board option that no package registers, by the board
-         * option's id.
+         * The value of a board option that no package registers, or that keeps
+         * its value with the user, by the board option's id.
          */
         readonly option: OptionId;
+        /**
+         * "user" where the board option keeps its value with the user, whose
+         * value the store drops from every JSON board that it opens.
+         */
+        readonly scope?: "user";
     };
     /**
      * The package that what the store dropped comes from: the package itself,
@@ -55,6 +61,8 @@ export interface Dropped {
 }
 export declare function parse(text: string): unknown;
 export declare function checkJsonBoard(json: unknown): JsonBoard;
+export declare function isVersion(value: unknown): value is number;
+export declare function migratedOption(def: Option, value: Json, from: number): Json;
 export declare function openJsonBoard(json: JsonBoard, reply: Pick<HelloReply, "packages" | "block_registry" | "plugins" | "options">, registrations: Registrations): {
     board: Board;
     dropped: Dropped[];

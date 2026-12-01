@@ -172,6 +172,10 @@ export interface StubCore {
  * hello, as R does. It evaluates every block as ok, makes a block's output
  * from the sample outputs of its class's renderer, and answers a request with
  * what the test gives.
+ * Core keeps the user's picks of the board options that keep their value with
+ * the user, such as dark_mode, in a local storage of the stub's own, which
+ * holds none as the stub starts. So each such board option starts at its
+ * default, whatever another test picked.
  * Core runs each menu of board actions as on the page, and draws none: the
  * test opens the menu of a target, or takes the menu that is open, and picks
  * its rows by their labels, as `StubMenu` has it.

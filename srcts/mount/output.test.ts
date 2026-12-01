@@ -856,7 +856,7 @@ describe("the renderer", () => {
     const text = renderer();
     const plain: HelloReply = {
       ...bare,
-      board: { ...bare.board, board: { ...bare.board.board, options: { dark_mode: { value: "dark", version: 1, package: "blockr.core" } } } },
+      board: { ...bare.board, board: { ...bare.board.board, options: { zoom: { value: 2, version: 1, package: null } } } },
       block_registry: bare.block_registry.map(
         (entry) => Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "renderers")) as unknown as RegistryEntry,
       ),
@@ -866,7 +866,7 @@ describe("the renderer", () => {
     // The board options that the class's output family reads, which core put
     // on the board, and no other.
     expect(lastOutput(s.r).options).toEqual({ n_rows: 50 });
-    expect(s.store.board().options).toEqual({ dark_mode: "dark", n_rows: 50 });
+    expect(s.store.board().options).toEqual({ zoom: 2, n_rows: 50 });
 
     s.r.reply({ id: lastOutput(s.r).id, status: "ok", output: { renderer: TEXT, text: "a" }, conditions: [] });
     await tick();

@@ -2277,14 +2277,14 @@ function randomLetters(n) {
 function randomBytes(n) {
   return Array.from({ length: n }, () => randomInt(256));
 }
-function hex2(bytes) {
+function hex(bytes) {
   return bytes.map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 function randomUuid() {
   const bytes = randomBytes(16);
   bytes[6] = (bytes[6] ?? 0) & 15 | 64;
   bytes[8] = (bytes[8] ?? 0) & 63 | 128;
-  const text = hex2(bytes);
+  const text = hex(bytes);
   return [text.slice(0, 8), text.slice(8, 12), text.slice(12, 16), text.slice(16, 20), text.slice(20)].join("-");
 }
 var RAND_IDS, draws;
@@ -2311,8 +2311,8 @@ var init_ids3 = __esm({
       letters_6: () => randomLetters(6),
       letters_8: () => randomLetters(8),
       letters_12: () => randomLetters(12),
-      bytes_4: () => hex2(randomBytes(4)),
-      bytes_8: () => hex2(randomBytes(8)),
+      bytes_4: () => hex(randomBytes(4)),
+      bytes_8: () => hex(randomBytes(8)),
       uuid: randomUuid
     };
   }
@@ -3476,19 +3476,20 @@ function migrate(board, json, reply, registrations) {
       }
       if (def.migrate === void 0) return [id2, value2];
       changed.add("options");
-      return [
-        id2,
-        migratedValue(
-          `The migration of the board option "${id2}"`,
-          { "blockr.option.id": id2 },
-          () => def.migrate?.(frozenCopy(value2), from)
-        )
-      ];
+      return [id2, migratedOption(def, value2, from)];
     })
   );
   if (failures.size > 0) throw new StoreError(refused, [...failures]);
   if (changed.size === 0) return board;
   return { ...board, plugins: plugins2, blocks, options };
+}
+function migratedOption(def, value2, from) {
+  if (def.migrate === void 0) return value2;
+  return migratedValue(
+    `The migration of the board option "${def.id}"`,
+    { "blockr.option.id": def.id },
+    () => def.migrate?.(frozenCopy(value2), from)
+  );
 }
 function migrated(what, attributes, fn) {
   const out = migratedValue(what, attributes, fn);
@@ -3507,9 +3508,15 @@ function migratedValue(what, attributes, fn) {
 }
 function openJsonBoard(json, reply, registrations) {
   const registeredClass = (id2) => registrations.plugin(id2)?.def;
-  const read = unversioned(json.board);
+  const unread = unversioned(json.board);
   const app = appPlugins(reply);
   const registry = blockRegistry(reply);
+  const withUser = Object.keys(unread.options).filter((id2) => registrations.option(id2)?.def.scope === "user");
+  const read = { ...unread, options: without(unread.options, withUser) };
+  const userOptions = withUser.map((id2) => ({
+    about: { option: id2, scope: "user" },
+    package: own(json.board.options, id2)?.package ?? null
+  }));
   const held4 = keptPlugins(read.plugins, app, registeredClass);
   const plugins2 = droppedPlugins(read.plugins, app, registeredClass).map((id2) => ({
     about: { plugin: id2 },
@@ -3537,7 +3544,7 @@ function openJsonBoard(json, reply, registrations) {
     ...Object.values(json.board.options).map((option) => option.package)
   ]);
   const packages = Object.entries(json.packages).filter(([pkg]) => used.has(pkg) && own(reply.packages, pkg) === void 0).map(([pkg, version]) => ({ about: { package: pkg, version }, package: pkg }));
-  return { board, dropped: [...packages, ...blocks, ...plugins2, ...options] };
+  return { board, dropped: [...packages, ...blocks, ...plugins2, ...options, ...userOptions] };
 }
 function remove(board, gone, registrations) {
   if (gone.length === 0) return board;
@@ -3675,6 +3682,10 @@ function createRegistrations(migration = () => void 0) {
         }
         if (def.migrate !== void 0 && typeof def.migrate !== "function") {
           throw new Error(`The board option "${def.id}" has a migrate that is no function.`);
+        }
+        const { scope } = def;
+        if (scope !== void 0 && scope !== "board" && scope !== "user") {
+          throw new Error(`The board option "${def.id}" has the scope ${JSON.stringify(scope)}, where a scope is "board" or "user".`);
         }
         const validate = compile(what, def.schema);
         if (typeof def.default !== "function") {
@@ -3980,9 +3991,10 @@ function createStore(options = {}) {
       throw new Error("The store holds no board until it opens one.");
     }
     const options2 = Object.fromEntries(
-      Object.entries(next.options).map(([id3, value2]) => {
+      Object.entries(next.options).flatMap(([id3, value2]) => {
+        if (registrations.option(id3)?.def.scope === "user") return [];
         const entry = own(hello?.options ?? {}, id3);
-        return [id3, { value: value2, version: entry?.version ?? 1, package: entry?.package ?? null }];
+        return [[id3, { value: value2, version: entry?.version ?? 1, package: entry?.package ?? null }]];
       })
     );
     const held4 = nestedEntries(next.plugins);
@@ -8595,6 +8607,7 @@ function priorityError(priority) {
 }
 
 // srcts/mount/block.ts
+init_store2();
 init_log2();
 init_util2();
 
@@ -8901,10 +8914,10 @@ function visibleBackground(el) {
     if (value2 === "") continue;
     const colour = asRgba(value2);
     if (colour === null) return null;
-    if (colour[3] >= 1) return hex(layers.reduceRight(over, colour));
+    if (colour[3] >= 1) return hex2(layers.reduceRight(over, colour));
     if (colour[3] > 0) layers.push(colour);
   }
-  return hex(layers.reduceRight(over, behindPage()));
+  return hex2(layers.reduceRight(over, behindPage()));
 }
 function behindPage() {
   const probe = document.createElement("div");
@@ -8920,7 +8933,7 @@ function over(behind, [r, g, b, alpha]) {
 }
 function asHex(colour) {
   const rgba = asRgba(colour);
-  return rgba === null ? null : hex(rgba);
+  return rgba === null ? null : hex2(rgba);
 }
 var RGB = /^rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)(?:\s*[,/]\s*(\d+(?:\.\d+)?)(%?))?\s*\)$/;
 function asRgba(colour) {
@@ -8939,7 +8952,7 @@ function asRgba(colour) {
   }
   return drawn(text);
 }
-function hex([r, g, b]) {
+function hex2([r, g, b]) {
   return `#${[r, g, b].map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, "0")).join("")}`;
 }
 function drawn(colour) {
@@ -9898,6 +9911,79 @@ function rendererIdOf(renderer) {
   return interned(renderer.package, renderer.id);
 }
 
+// srcts/mount/user-picks.ts
+init_log2();
+init_store2();
+init_util2();
+function pickKey(pkg, id2) {
+  return `blockr/board_option/${pkg}/${id2}`;
+}
+function createUserPicks(storage) {
+  const made2 = /* @__PURE__ */ new Map();
+  function stored(key2) {
+    let text;
+    try {
+      text = storage?.getItem(key2) ?? null;
+    } catch {
+      return void 0;
+    }
+    if (text === null) return void 0;
+    let pick2;
+    try {
+      pick2 = JSON.parse(text);
+    } catch {
+      return void 0;
+    }
+    if (!isObject(pick2) || !Object.hasOwn(pick2, "value") || !isVersion(pick2.version)) return void 0;
+    return { value: pick2.value, version: pick2.version };
+  }
+  return {
+    get(pkg, id2) {
+      const key2 = pickKey(pkg, id2);
+      return made2.has(key2) ? made2.get(key2) : stored(key2);
+    },
+    set(pkg, id2, pick2) {
+      const key2 = pickKey(pkg, id2);
+      made2.set(key2, pick2);
+      try {
+        if (storage === void 0) throw new Error("The browser gives no local storage.");
+        storage.setItem(key2, JSON.stringify({ value: pick2.value, version: pick2.version }));
+      } catch (error) {
+        log.warn(
+          `The browser did not keep the pick of the board option "${id2}", which holds for this page alone: ${errorMessage(error)}`
+        );
+      }
+    },
+    remove(pkg, id2) {
+      const key2 = pickKey(pkg, id2);
+      made2.delete(key2);
+      try {
+        storage?.removeItem(key2);
+      } catch {
+      }
+    }
+  };
+}
+function pageLocalStorage() {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return void 0;
+  }
+}
+function memoryStorage(items = {}) {
+  const held4 = new Map(Object.entries(items));
+  return {
+    getItem: (key2) => held4.get(key2) ?? null,
+    setItem: (key2, value2) => {
+      held4.set(key2, value2);
+    },
+    removeItem: (key2) => {
+      held4.delete(key2);
+    }
+  };
+}
+
 // srcts/mount/block.ts
 var CORE = "blockr.core";
 var SET_OPTION = interned(CORE, "set_option");
@@ -9915,11 +10001,25 @@ function createMounts(options) {
   const replied2 = options.replied ?? repliedNothing;
   const notify = options.notify ?? notifyNothing;
   const refused2 = options.refused ?? refusedNothing;
-  const optionPackage = options.optionPackage ?? (() => void 0);
+  const listedOptions = options.listedOptions ?? {};
+  const optionPackage = (option) => own(listedOptions, option)?.package;
   const onScreen = options.onScreen ?? EVERY_OUTPUT_ON_SCREEN;
   store.subscribe((change) => {
     if ("opened" in change) return;
     for (const id2 of change.delta.blocks?.rm ?? []) shelves.drop(id2);
+  });
+  const userPicks = options.userPicks ?? createUserPicks(memoryStorage());
+  const pickListing = (id2) => own(store.options.registered(), id2)?.scope === "user" ? own(listedOptions, id2) : void 0;
+  store.subscribe((change) => {
+    if ("opened" in change || change.origin === CORE) return;
+    for (const [id2, value2] of Object.entries(change.delta.options?.set ?? {})) {
+      const listed = pickListing(id2);
+      if (listed !== void 0) userPicks.set(listed.package, id2, { value: value2, version: listed.version });
+    }
+    for (const id2 of change.delta.options?.unset ?? []) {
+      const listed = pickListing(id2);
+      if (listed !== void 0) userPicks.remove(listed.package, id2);
+    }
   });
   const resolving = /* @__PURE__ */ new Map();
   const reported = /* @__PURE__ */ new Set();
@@ -9952,9 +10052,10 @@ function createMounts(options) {
         if (def === void 0) {
           return failure(id2, `The board option "${id2}", which ${by} requires, is defined by no package loaded.`);
         }
+        const picked = boardPick(def);
         let value2;
         try {
-          value2 = await resolveDefault(id2, def);
+          value2 = await (picked === void 0 ? resolveDefault(id2, def) : Promise.resolve(picked));
         } catch (error) {
           return failure(id2, `The default of the board option "${id2}", which ${by} requires, failed: ${errorMessage(error)}`);
         }
@@ -9971,6 +10072,29 @@ function createMounts(options) {
       })
     );
     return failures.flat();
+  }
+  function boardPick(def) {
+    const { id: id2 } = def;
+    const listed = pickListing(id2);
+    if (listed === void 0) return void 0;
+    const pick2 = userPicks.get(listed.package, id2);
+    if (pick2 === void 0) return void 0;
+    if (pick2.version > listed.version) {
+      log.debug(
+        `Core takes the default of the board option "${id2}" and leaves the user's pick of it alone, which records version ${String(pick2.version)} of its shape, while R gives version ${String(listed.version)}.`
+      );
+      return void 0;
+    }
+    try {
+      const value2 = pick2.version === listed.version ? pick2.value : migratedOption(def, pick2.value, pick2.version);
+      store.dryRun({ options: { set: { [id2]: value2 } } });
+      return value2;
+    } catch (error) {
+      userPicks.remove(listed.package, id2);
+      const why = error instanceof StoreError ? error.failures.join(" ") : errorMessage(error);
+      log.warn(`Core forgot the user's pick of the board option "${id2}" and takes its default instead: ${why}`);
+      return void 0;
+    }
   }
   function keepOptions(ids2, by, failed3 = () => void 0) {
     if (ids2.length === 0) return { added: Promise.resolve([]), stop: () => void 0 };
@@ -12669,8 +12793,9 @@ function createCore(parts) {
     replied: notifications.replied,
     notify: notifications.notify,
     refused: refused2,
-    optionPackage,
+    listedOptions: parts.options,
     onScreen: outputOnScreen,
+    ...parts.userPicks === void 0 ? {} : { userPicks: parts.userPicks },
     ...parts.measure === void 0 ? {} : { measure: parts.measure },
     ...parts.signal === void 0 ? {} : { signal: parts.signal },
     emit(event) {
@@ -13554,6 +13679,7 @@ var CAPABILITIES = ["cancel", "interrupt", "progress"];
 function start2(options) {
   const page = new AbortController();
   const alone = options.alone === true;
+  const userPicks = createUserPicks(options.localStorage ?? pageLocalStorage());
   const starting = steps("start");
   let helloSent;
   let helloAnswered;
@@ -13776,6 +13902,7 @@ function start2(options) {
       notifications,
       signal: signal5,
       show: (object2) => options.frontEnds?.show(object2, signal5) ?? Promise.resolve(),
+      userPicks,
       ...options.measure === void 0 ? {} : { measure: options.measure },
       ...options.frontEnds?.el === void 0 ? {} : { page: options.frontEnds.el }
     });
@@ -14061,8 +14188,11 @@ function droppedNotification(dropped, how) {
   const others = packages.filter((item2) => !forBlocks.includes(item2) && !forOptions.includes(item2));
   const classes2 = blocks.filter((block) => !forBlocks.some((item2) => item2.package === block.package)).map((block) => idText(block.registry_id));
   const lacked = listing([...withNoun(versions(forBlocks), "package", "packages"), ...withNoun([...new Set(classes2)], "class", "classes")]);
-  const lackedOptions = options.filter((option) => forOptions.some((item2) => item2.package === option.package));
-  const otherOptions = options.filter((option) => !lackedOptions.includes(option));
+  const userOptions = options.filter((option) => option.scope === "user");
+  const lackedOptions = options.filter(
+    (option) => !userOptions.includes(option) && forOptions.some((item2) => item2.package === option.package)
+  );
+  const otherOptions = options.filter((option) => !userOptions.includes(option) && !lackedOptions.includes(option));
   const went = (names, one2, several, why) => {
     if (names.length === 0) return [];
     const many = names.length > 1;
@@ -14083,6 +14213,12 @@ function droppedNotification(dropped, how) {
       "value of the board option",
       "values of the board options",
       (many) => `no package of this app defines ${many ? "them" : "it"}`
+    ),
+    ...went(
+      userOptions.map((option) => option.option),
+      "value of the board option",
+      "values of the board options",
+      (many) => `${many ? "they keep their" : "it keeps its"} value with the user, in the browser`
     ),
     ...withNoun(versions(others), "package", "packages").map((what) => `This app lacks ${what}.`)
   ];
@@ -15803,6 +15939,7 @@ var darkMode = {
   label: "Light/dark mode",
   category: "Theme options",
   schema: optionSchemas.dark_mode,
+  scope: "user",
   default: async (core) => {
     const value2 = await core.blockrOption("dark_mode");
     if (value2 === void 0) return preferredTheme();
@@ -16918,7 +17055,8 @@ async function stubCore(options = {}) {
     ...options.el === void 0 ? {} : { frontEnds: pageFrontEnds(options.el) },
     measure: options.measure ?? { info: () => INFO, watch: () => () => void 0 },
     showMenu: menus.show,
-    showDialog: dialogs.show
+    showDialog: dialogs.show,
+    localStorage: memoryStorage()
   });
   let first;
   try {

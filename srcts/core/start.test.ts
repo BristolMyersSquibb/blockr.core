@@ -15,6 +15,7 @@ import coreMenu from "../modules/board-action-menu/index.tsx";
 // eslint-disable-next-line no-restricted-imports
 import fileStorage from "../modules/file-storage/index.ts";
 import type { EvaluateRequest, HelloReply, Reply, Request, Transport, TransportListener } from "../protocol/index.ts";
+import { memoryStorage, pickKey } from "../mount/index.ts";
 import { coreOptions } from "../options/index.ts";
 import type { Option, PluginClass, Storage } from "../store/index.ts";
 import { held, notificationCode } from "../testing/notifications.ts";
@@ -196,6 +197,9 @@ function setup(modules: Readonly<Record<string, unknown>>, given: Partial<StartO
     },
     frontEnds: pageFrontEnds(el),
     measure: { info: () => null, watch: () => () => undefined },
+    // A local storage of the test's own, so that no test reads a pick of
+    // dark_mode that another made.
+    localStorage: memoryStorage(),
     ...given,
   });
   return { r, el, imported, started };
@@ -1576,8 +1580,8 @@ describe("a board opened later", () => {
 describe("board options", () => {
   // Starts the page on the board of the fixture hello, with a package that
   // lists the board option given.
-  async function started({ id, ...option }: Option) {
-    const s = setup({ [optionUrl(id)]: optionModule(option), [BASIC]: frontEnd().exports });
+  async function started({ id, ...option }: Option, given: Partial<StartOptions> = {}) {
+    const s = setup({ [optionUrl(id)]: optionModule(option), [BASIC]: frontEnd().exports }, given);
     s.r.session(withOptions([id]));
     await tick();
     s.r.options();
@@ -1673,6 +1677,61 @@ describe("board options", () => {
     expect(changes()).toEqual([]);
     reported.restore();
     expect(reported.errors().map((line) => line.message)).toEqual(["No zoom of 1.", "No zoom of 2."]);
+  });
+
+  test("that keep their value with the user go onto each board with the user's pick, which whatever sets the value keeps, while no file saves it", async () => {
+    const heard: Json[] = [];
+    const zoom: Option = {
+      id: "zoom",
+      label: "Zoom",
+      category: "View options",
+      schema: { type: "number" },
+      default: 1,
+      scope: "user",
+      ui: { render: () => undefined },
+      onChange(value) {
+        heard.push(value);
+      },
+    };
+    const storage = memoryStorage();
+    const s = await started(zoom, { localStorage: storage });
+    // Core stores nothing for the default.
+    expect(heard).toEqual([1]);
+    expect(s.core.store.board().options.zoom).toBe(1);
+    expect(storage.getItem(pickKey("blockr.test", "zoom"))).toBeNull();
+
+    // A command sets the user's pick, and no saved board holds it.
+    await s.core.commands.run(interned("blockr.core", "set_option"), { id: "zoom", value: 2 });
+    expect(heard).toEqual([1, 2]);
+    expect(storage.getItem(pickKey("blockr.test", "zoom"))).toBe('{"value":2,"version":1}');
+    expect(Object.keys(s.core.store.jsonBoard().board.options)).not.toContain("zoom");
+
+    // A board that opens later takes the user's pick, and opens without the
+    // value that it holds, naming it.
+    const next = await reopen(s, s.core, { zoom: 3 });
+    expect(heard).toEqual([1, 2, 2]);
+    expect(next.store.board().options.zoom).toBe(2);
+    expect(held(next, (n) => notificationCode(n) === "board_objects_dropped")).toEqual([
+      {
+        severity: "warning",
+        message: 'The board opened without the value of the board option "zoom", since it keeps its value with the user, in the browser.',
+        source: { kind: "core", code: "board_objects_dropped" },
+      },
+    ]);
+  });
+
+  test("switch the page to the mode that the user picked for dark_mode as the board opens", async () => {
+    const s = setup({ [BASIC]: frontEnd().exports }, { localStorage: memoryStorage({ [pickKey("blockr.core", "dark_mode")]: JSON.stringify({ value: "dark", version: 1 }) }) });
+    s.r.session(hello);
+    await tick();
+    s.r.options();
+    const core = await s.started.ready;
+    await tick();
+
+    expect(document.documentElement.getAttribute("data-bk-mode")).toBe("dark");
+    expect(core.store.board().options.dark_mode).toBe("dark");
+    s.started.stop();
+    document.documentElement.removeAttribute("data-bk-mode");
   });
 
   test("give their values as the board holds them through value()", async () => {

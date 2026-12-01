@@ -42,8 +42,7 @@ export interface BlockIconProps {
  *   (https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/R/block-mark.R#L1-L7).
  * - The colour of a category is core's, the same under every theme and in
  *   both modes. R writes it into the page's head as a CSS variable, as
- *   `--bc-color-category-input`, from the blockr option category_colors
- *   (R/utils-serve.R).
+ *   `--bc-color-category-input`, from the blockr option category_colors.
  *   A category that has no variable takes the colour of uncategorized, as one
  *   outside suggested_categories() does unless category_colors names it.
  * - A class that the registry lacks takes the colour of uncategorized, and no

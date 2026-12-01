@@ -1091,6 +1091,13 @@
 * Each category that `suggested_categories()` lists has a color of core's, the same in both modes, and any other category takes the color of `uncategorized`.
   An app sets colors of its own through the blockr option `category_colors`, a character vector of colors named by their categories, which only an R option sets.
   R writes the colors into the page's head as CSS variables, as `--bc-color-category-input`, and core's stylesheet no longer holds colors of statuses or categories (#870).
+* A board option whose definition has `scope: "user"` keeps its value with the user.
+  The board holds its value while the page runs, and every reader reads it there, as for any board option, but no file saves it, and a board that holds one opens without it, naming it.
+  The client keeps the user's pick in the browser's local storage instead, so that it holds for every board that they open in that browser.
+  Whatever sets the value, the board option's UI, a command or the assistant, sets the user's pick, while a default that core puts on the board sets none.
+  As each board opens, core puts the user's pick on it in place of the default.
+  Core's `dark_mode` keeps its value with the user, so `new_dark_mode_option()` takes no value, and an app sets the default through the blockr option `dark_mode`.
+  R writes into the page's head a line that sets `data-bk-mode` before the page first paints, from the user's pick, else the blockr option `dark_mode`, else the mode that the user's system prefers, so that core's loading note draws in the page's mode too (#867).
 
 # blockr.core 0.1.4
 
