@@ -5,7 +5,7 @@
 
 import type { Condition } from "../protocol/index.ts";
 import type { BlockId, OptionId } from "../types/board.ts";
-import type { CoreFailure, Raised } from "../types/core-api.ts";
+import type { CoreApi, CoreFailure, Raised } from "../types/core-api.ts";
 import type { OutputHost, OutputRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputFixtures } from "../types/outputs.ts";
@@ -13,7 +13,7 @@ import type { LogLine } from "../types/log.ts";
 import { asError, jsonEqual } from "../util/index.ts";
 import { answer } from "./option.ts";
 import type { Answered } from "./option.ts";
-import { announcer, lineHolder, optionValue, raisedHolder } from "./util.ts";
+import { announcer, lineHolder, optionValue, raisedHolder, withCore } from "./util.ts";
 
 export interface StubOutputHostOptions {
   // The output it holds, with its body and the parameters it was asked with,
@@ -32,6 +32,9 @@ export interface StubOutputHostOptions {
   // What the output class's requests answer, and with the scope "renderer"
   // the renderer's own.
   readonly requests?: readonly (Answered & { readonly scope?: "class" | "renderer" })[];
+  // The CoreApi that the host carries as `core`, such as the `core` of
+  // stubCore(). Where the test gives none, reading `core` throws.
+  readonly core?: CoreApi;
 }
 
 export interface StubOutputHost extends OutputHost {
@@ -75,7 +78,7 @@ export function stubOutputHost(options: StubOutputHostOptions = {}): StubOutputH
   const { notified, notify } = raisedHolder();
   const { logged, log } = lineHolder();
 
-  return {
+  const host: Omit<StubOutputHost, "core"> = {
     block: options.block ?? "block",
     output: () => output,
     body: () => body,
@@ -142,4 +145,5 @@ export function stubOutputHost(options: StubOutputHostOptions = {}): StubOutputH
       on.announce("output");
     },
   };
+  return withCore(host, options.core);
 }

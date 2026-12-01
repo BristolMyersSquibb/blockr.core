@@ -5407,7 +5407,8 @@ function mountOption(deps, el, option) {
       notified.add(mine);
       return mine;
     },
-    log: createLog(module.package ?? null)
+    log: createLog(module.package ?? null),
+    core: deps.core
   };
   const offStore = store.subscribe((_change, board) => {
     if (board.options === seen) return;
@@ -5978,6 +5979,7 @@ function mountOutput(deps, el, block) {
         return mine;
       },
       log: createLog(module.package ?? null),
+      core: deps.core,
       announce() {
         if (following) announceTo(listeners);
       },
@@ -6302,6 +6304,7 @@ function createMounts(options) {
       scheduler,
       loader,
       answers,
+      core: options.core(),
       block,
       entry,
       module,
@@ -6366,12 +6369,28 @@ function createMounts(options) {
   return {
     mountBlock,
     mountOutput: (el, block) => mountOutput(
-      { store, scheduler, loader, answers, shelves, measure, replaced: replaced2, addOptions, keepOptions, emit, raise, replied: replied2, notify, onScreen },
+      {
+        store,
+        scheduler,
+        loader,
+        answers,
+        shelves,
+        measure,
+        replaced: replaced2,
+        addOptions,
+        keepOptions,
+        emit,
+        raise,
+        replied: replied2,
+        notify,
+        onScreen,
+        core: options.core()
+      },
       el,
       block
     ),
     mountOption: (el, option) => mountOption(
-      { store, commands, scheduler, replaced: replaced2, keepOptions, raise, replied: replied2, notify, refused: refused2, optionPackage },
+      { store, commands, scheduler, replaced: replaced2, keepOptions, raise, replied: replied2, notify, refused: refused2, optionPackage, core: options.core() },
       el,
       option
     ),
@@ -6534,6 +6553,7 @@ function blockHost(deps) {
       return mine;
     },
     log: createLog(deps.module.package ?? null),
+    core: deps.core,
     name(options) {
       named4 = options;
       context4 = blockContext(mountedBlock(seen));

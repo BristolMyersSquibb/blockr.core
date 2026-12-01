@@ -28,7 +28,8 @@
 //    output that names another renderer than the one drawing, as one of a
 //    subclass may, is drawn by that one. The renderer reads the values of
 //    those board options through its host's option(), as the output was
-//    asked with them.
+//    asked with them. Its host carries the CoreApi of the board as `core`,
+//    for what the renderer reads or does beyond the output it draws.
 // 4. It asks again when the revision, one of those board options, the info or
 //    the parameters change, while the block reads ready and the output is on
 //    screen. Meanwhile it keeps drawing the last output, whatever the block's
@@ -70,7 +71,7 @@ import type { Store } from "../store/index.ts";
 import type { BlockStatus, Scheduler } from "../scheduler/index.ts";
 import type { Condition, OutputInfo, OutputReply, Reply } from "../protocol/index.ts";
 import type { BlockId, OptionId, RendererId } from "../types/board.ts";
-import type { CoreFailure, SourceModule } from "../types/core-api.ts";
+import type { CoreApi, CoreFailure, SourceModule } from "../types/core-api.ts";
 import type { OutputHost, OutputRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputRenderer } from "../types/outputs.ts";
@@ -214,6 +215,9 @@ export interface OutputDeps {
   // holds what the output's element sits in, and what calls `fn` as it
   // changes.
   readonly onScreen: OnScreenOf;
+  // The CoreApi of the board. The host of each renderer that the mount draws
+  // with carries it as `core`.
+  readonly core: CoreApi;
 }
 
 // What CoreApi's onScreen says of the output of a block, by the output's
@@ -869,6 +873,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
         return mine;
       },
       log: createLog(module.package ?? null),
+      core: deps.core,
       announce() {
         if (following) announceTo(listeners);
       },

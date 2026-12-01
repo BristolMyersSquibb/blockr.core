@@ -187,6 +187,15 @@ describe("the host", () => {
     expect(rows.mounts[0]?.seen).toEqual([50, 25, 50]);
   });
 
+  test("gives the module the CoreApi of the board through its core", async () => {
+    const rows = ui();
+    const s = await setup(options(rows.mod));
+    s.mounts.mountOption(document.createElement("div"), "n_rows");
+    await tick();
+
+    expect(rows.host().core).toBe(noCore());
+  });
+
   test("adds the board option to the board with its default where the board lacks it, and again once a delta removes it", async () => {
     const calls = { count: 0 };
     const dark = ui();

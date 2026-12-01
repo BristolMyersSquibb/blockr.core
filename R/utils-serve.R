@@ -634,7 +634,10 @@ check_outside_classes <- function(classes) {
 # The page's head holds the `themes` given, the frontend's and then the app's,
 # or the app's alone for a block that `serve()` serves alone (see
 # `theme_head()`).
-# Neither changes while the page runs, so nothing else carries them.
+# It also holds the colors of the categories of block classes, which R reads
+# from the blockr option `category_colors` here, so that a value that is not
+# one stops the app (see `category_head()`).
+# None of these changes while the page runs, so nothing else carries them.
 serve_app <- function(board, registry, data = list(), alone = FALSE,
                       plugins = list(), frontend = as_json_object(list()),
                       themes = list()) {
@@ -656,6 +659,8 @@ serve_app <- function(board, registry, data = list(), alone = FALSE,
   check_component_options(registry, plugins, options, families)
   check_chosen_renderers(registry, families)
 
+  colors <- category_colors()
+
   modules <- page_modules(
     board, registry, plugins, options, families, offered,
     alone = alone
@@ -663,7 +668,7 @@ serve_app <- function(board, registry, data = list(), alone = FALSE,
 
   shiny::shinyApp(
     ui = function(req) {
-      serve_page(alone, modules = modules, themes = themes)
+      serve_page(alone, modules = modules, themes = themes, colors = colors)
     },
     server = function(input, output, session) {
 
@@ -930,8 +935,10 @@ latest_results <- function(ev, alone = FALSE) {
 # Core's comes after it, so that a class of core's that core passes to one of
 # blockr.ui's components wins over the component's own class of the same
 # weight.
-# The rules of the `themes` given follow the two stylesheets, with the faces of
-# their fonts and the links that have the browser fetch the fonts' files (see
+# The colors of the categories of block classes, `colors`, follow the two
+# stylesheets, as CSS variables of core's (see `category_head()`).
+# The rules of the `themes` given follow them, with the faces of their fonts
+# and the links that have the browser fetch the fonts' files (see
 # `theme_head()`).
 # So the page draws in the themes from the first paint, as An app's theme has
 # it (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.5).
@@ -955,7 +962,8 @@ latest_results <- function(ev, alone = FALSE) {
 # A page outside test mode loads none of that module.
 serve_page <- function(alone = FALSE,
                        test = isTRUE(shiny::getShinyOption("testmode")),
-                       modules = list(), themes = list()) {
+                       modules = list(), themes = list(),
+                       colors = category_colors()) {
 
   runtime <- served_module(core_runtime())
   ui_css <- served_url(ui_stylesheet())
@@ -975,11 +983,58 @@ serve_page <- function(alone = FALSE,
       mode_script(),
       shiny::tags$link(rel = "stylesheet", href = ui_css),
       shiny::tags$link(rel = "stylesheet", href = runtime[["css"]]),
+      category_head(colors),
       theme_head(themes),
       preload_links(runtime[["module"]], modules)
     ),
     shiny::tags$div(id = "blockr-page", loading_note()),
     shiny::tags$script(type = "module", shiny::HTML(script))
+  )
+}
+
+# What R writes into the page's head for the colors of the categories of block
+# classes, `colors`, as `category_colors()` gives them: a `<style>` with a rule
+# that sets a CSS variable of core's for each category, as
+# `--bc-color-category-input: #0072b2;`, on the page's root, as The block icon
+# and the status dot has it
+# (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8).
+# So every block icon draws in them from the first paint, in light mode and in
+# dark mode alike.
+# The block icon of a class whose category has no variable takes the color of
+# `uncategorized` (srcts/components/block-icon.tsx).
+category_head <- function(colors) {
+  shiny::tags$style(
+    shiny::HTML(
+      paste0(
+        ":root {\n",
+        paste0(
+          "  ", category_variable(names(colors)), ": ", colors, ";\n",
+          collapse = ""
+        ),
+        "}"
+      )
+    )
+  )
+}
+
+# The CSS variable that holds the color of each category in `x`, as
+# `--bc-color-category-input` for `input`.
+# A category is a string of any characters, while a CSS variable's name holds
+# only some of them as they are.
+# So R escapes every character of the category but an ASCII letter, a digit,
+# `-` and `_` by its code point, as `\20 ` for a space.
+# The client's `categoryVariable()` escapes a category in the same way, so
+# that both name one variable (srcts/components/block-icon.tsx).
+category_variable <- function(x) {
+  chr_ply(
+    x,
+    function(category) {
+      codes <- utf8ToInt(enc2utf8(category))
+      chars <- intToUtf8(codes, multiple = TRUE)
+      plain <- grepl("^[A-Za-z0-9_-]$", chars, perl = TRUE)
+      chars[!plain] <- sprintf("\\%x ", codes[!plain])
+      paste0("--bc-color-category-", paste(chars, collapse = ""))
+    }
   )
 }
 

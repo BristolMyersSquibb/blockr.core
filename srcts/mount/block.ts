@@ -30,6 +30,9 @@
 // at once, each with a host of its own. A host is bound to the board it was
 // made on and to its block. Once another board opens or the block leaves the
 // board, core ends the mount, and the host's submit() and evaluate() reject.
+// Every host that the mounts make carries the CoreApi of the board as `core`:
+// the host of a block's UI, of a board option's UI and of a renderer. Core
+// gives the mounts that CoreApi as it makes them.
 // Where the store or the command registry refuses a submit, core tells the
 // user why through a notification of the code `board_edit_failed` about the
 // block, unless the submit's notifier takes it, and submit() rejects with the
@@ -143,8 +146,9 @@ export interface MountsOptions {
   readonly onScreen?: OnScreenOf;
   // Ends every mount as it aborts, as another board opens.
   readonly signal?: AbortSignal;
-  // The CoreApi that a board option's default gets, where it is a function,
-  // as one that reads a blockr option.
+  // The CoreApi of the board. Every host that the mounts make carries it as
+  // `core`, and a board option's default that is a function gets it, as one
+  // that reads a blockr option does.
   readonly core: () => CoreApi;
   // Raises a notification of the board where a module cannot draw or a board
   // option does not go onto the board (../core/notifications.ts). It raises
@@ -422,6 +426,7 @@ export function createMounts(options: MountsOptions): Mounts {
       scheduler,
       loader,
       answers,
+      core: options.core(),
       block,
       entry,
       module,
@@ -502,13 +507,29 @@ export function createMounts(options: MountsOptions): Mounts {
     mountBlock,
     mountOutput: (el, block) =>
       mountOutput(
-        { store, scheduler, loader, answers, shelves, measure, replaced, addOptions, keepOptions, emit, raise, replied, notify, onScreen },
+        {
+          store,
+          scheduler,
+          loader,
+          answers,
+          shelves,
+          measure,
+          replaced,
+          addOptions,
+          keepOptions,
+          emit,
+          raise,
+          replied,
+          notify,
+          onScreen,
+          core: options.core(),
+        },
         el,
         block,
       ),
     mountOption: (el, option) =>
       mountOption(
-        { store, commands, scheduler, replaced, keepOptions, raise, replied, notify, refused, optionPackage },
+        { store, commands, scheduler, replaced, keepOptions, raise, replied, notify, refused, optionPackage, core: options.core() },
         el,
         option,
       ),
@@ -531,6 +552,8 @@ interface HostDeps {
   readonly scheduler: Pick<Scheduler, "evaluate" | "inputs" | "status" | "subscribe">;
   readonly loader: Loader;
   readonly answers: Answers;
+  // The CoreApi of the board, which the host carries as `core`.
+  readonly core: CoreApi;
   readonly block: BlockId;
   readonly entry: RegistryEntry;
   // The block's UI module, with the package of its class, which a class
@@ -743,6 +766,7 @@ function blockHost(deps: HostDeps): MountedHost {
       return mine;
     },
     log: createLog(deps.module.package ?? null),
+    core: deps.core,
     name(options) {
       named = options;
       context = blockContext(mountedBlock(seen));
