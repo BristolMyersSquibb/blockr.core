@@ -538,7 +538,7 @@ describe("a card", () => {
     expect(output("Merge").className).toContain("bc:flex-1");
   });
 
-  test("draws the mark of its block's class, with core's status dot on the mark's upper right corner, in the theme variable that core maps the status onto", async () => {
+  test("draws the block icon, with core's status dot on its upper right corner, in the theme variable that core maps the status onto", async () => {
     const { el } = await drawn({
       evaluate: (request) =>
         request.block === "b"
@@ -546,24 +546,24 @@ describe("a card", () => {
           : undefined,
     });
 
-    // The mark is 32px, in the colour of the class's category, with the
-    // class's icon. The class's name shows beside it, so the mark is hidden
-    // from a screen reader and names the class in no tooltip.
-    const mark = find(card(el, "Head"), "header [data-category]");
-    expect(mark.dataset.category).toBe("transform");
-    expect(mark.dataset.size).toBe("32");
-    expect(mark.style.color).toBe("var(--bc-color-category-transform, var(--bc-color-category-uncategorized))");
-    expect(mark.querySelector("svg")).not.toBeNull();
-    expect(mark.getAttribute("aria-hidden")).toBe("true");
-    expect(mark.tabIndex).toBe(-1);
+    // The block icon is 32px, in the colour of the class's category, with
+    // the class's icon. The class's name shows beside it, so the block icon
+    // is hidden from a screen reader and names the class in no tooltip.
+    const blockIcon = find(card(el, "Head"), "header [data-category]");
+    expect(blockIcon.dataset.category).toBe("transform");
+    expect(blockIcon.dataset.size).toBe("32");
+    expect(blockIcon.style.color).toBe("var(--bc-color-category-transform, var(--bc-color-category-uncategorized))");
+    expect(blockIcon.querySelector("svg")).not.toBeNull();
+    expect(blockIcon.getAttribute("aria-hidden")).toBe("true");
+    expect(blockIcon.tabIndex).toBe(-1);
     expect(find(card(el, "Iris"), "header [data-category]").dataset.category).toBe("input");
 
-    // The dot sits on the mark's upper right corner, in the colour of the
+    // The dot sits on the block icon's upper right corner, in the colour of the
     // theme variable for the status that it reads.
     const tone = (name: string): string[] =>
       find(card(el, name), "header [data-status]").className.split(" ").filter((cls) => cls.startsWith("bc:text-"));
     const shown = find(card(el, "Head"), "header [data-status]");
-    expect(shown.parentElement).toBe(mark.parentElement);
+    expect(shown.parentElement).toBe(blockIcon.parentElement);
     expect(shown.className).toContain("bc:absolute bc:-top-[2px] bc:-right-[2px]");
     expect(dot(card(el, "Iris"))).toBe("ready");
     expect(tone("Iris")).toEqual(["bc:text-success"]);

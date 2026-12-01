@@ -31,7 +31,7 @@
  * The stylesheet holds no colours of a block's statuses or of the categories of
  * block classes. The status dot draws in the theme variables, and R writes the
  * colours of the categories into the page's head
- * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-blocks-mark-and-the-status-dot).
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot).
  */
 @layer theme;
 @import "tailwindcss/theme.css" layer(theme) prefix(bc);

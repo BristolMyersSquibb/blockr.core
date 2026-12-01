@@ -11,10 +11,10 @@ var SETS = {
   message: "bc:border-border bc:bg-muted"
 };
 
-// srcts/components/mark.tsx
+// srcts/components/block-icon.tsx
 import { Focusable, Tooltip, TooltipTrigger } from "@blockr/ui";
 import { Fragment, jsx as jsx2, jsxs } from "react/jsx-runtime";
-function BlockMark({ core, registryId, size, tooltip = false, className = "" }) {
+function BlockIcon({ core, registryId, size, tooltip = false, className = "" }) {
   const entry = core.blockRegistry().get(registryId);
   const category = entry === void 0 || entry.category === "" ? UNCATEGORIZED : entry.category;
   const style = { color: `var(${categoryVariable(category)}, var(${categoryVariable(UNCATEGORIZED)}))` };
@@ -24,7 +24,7 @@ function BlockMark({ core, registryId, size, tooltip = false, className = "" }) 
     style,
     dangerouslySetInnerHTML: { __html: entry?.icon ?? "" }
   };
-  if (!tooltip) return /* @__PURE__ */ jsx2("span", { ...props, "aria-hidden": "true", className: `${MARK} ${SIZES[size]} ${className}` });
+  if (!tooltip) return /* @__PURE__ */ jsx2("span", { ...props, "aria-hidden": "true", className: `${SQUARE} ${SIZES[size]} ${className}` });
   const name = entry?.name ?? registryId.id;
   const pkg = registryId.package;
   return /* @__PURE__ */ jsxs(TooltipTrigger, { children: [
@@ -34,7 +34,7 @@ function BlockMark({ core, registryId, size, tooltip = false, className = "" }) 
         ...props,
         role: "img",
         "aria-label": pkg === null ? name : `${name}, ${pkg}`,
-        className: `${MARK} ${FOCUS} ${SIZES[size]} ${className}`
+        className: `${SQUARE} ${FOCUS} ${SIZES[size]} ${className}`
       }
     ) }),
     /* @__PURE__ */ jsxs(Tooltip, { children: [
@@ -54,7 +54,7 @@ function categoryVariable(category) {
   }
   return `--bc-color-category-${name}`;
 }
-var MARK = "bc:inline-flex bc:shrink-0 bc:items-center bc:justify-center bc:bg-current/18 bc:*:size-[1em]";
+var SQUARE = "bc:inline-flex bc:shrink-0 bc:items-center bc:justify-center bc:bg-current/18 bc:*:size-[1em]";
 var FOCUS = "bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
 var SIZES = {
   16: "bc:size-[16px] bc:rounded-[4px] bc:text-[10px]",
@@ -144,7 +144,7 @@ var DOT = "bc:inline-block bc:size-[8px] bc:shrink-0 bc:rounded-full bc:ring-2 b
 var FILLED = "bc:bg-current";
 var RING = "bc:bg-card bc:inset-ring-[1.5px] bc:inset-ring-current";
 export {
-  BlockMark,
+  BlockIcon,
   NotificationList,
   StatusDot
 };

@@ -1,9 +1,9 @@
 // The status dot of a block, which core offers every plugin that draws a block,
 // so that each draws a block's status alike, as core's basic frontend, the
 // dock's cards and the DAG's nodes do
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-blocks-mark-and-the-status-dot).
+// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot).
 // The plugin places the dot, as the dock's card puts it on the upper right
-// corner of the block's mark.
+// corner of the block icon.
 // - The dot reads the block's status from the scheduler, except that it reads
 //   failed while an error about the block's output concerns the block: R's,
 //   of the request output, or core's, of the code output_unanswered.
@@ -18,7 +18,7 @@
 //   onto success. The statuses have no colours of their own, so an app's
 //   theme restyles the dot through those variables.
 // - An edge of 2px in the colour of a card sets the dot off from what it sits
-//   on, such as the mark.
+//   on, such as the block icon.
 // - A tooltip of blockr.ui says what the status means, and a screen reader
 //   reads the same as the dot's name.
 //   The dot takes the focus, as blockr.ui's Tooltip asks of the element that it

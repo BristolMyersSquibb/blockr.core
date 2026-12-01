@@ -14072,10 +14072,10 @@ import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 // srcts/components/notifications.tsx
 import { jsx as jsx12 } from "react/jsx-runtime";
 
-// srcts/components/mark.tsx
+// srcts/components/block-icon.tsx
 import { Focusable, Tooltip, TooltipTrigger } from "@blockr/ui";
 import { Fragment, jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
-function BlockMark({ core, registryId: registryId2, size, tooltip = false, className = "" }) {
+function BlockIcon({ core, registryId: registryId2, size, tooltip = false, className = "" }) {
   const entry = core.blockRegistry().get(registryId2);
   const category = entry === void 0 || entry.category === "" ? UNCATEGORIZED2 : entry.category;
   const style = { color: `var(${categoryVariable(category)}, var(${categoryVariable(UNCATEGORIZED2)}))` };
@@ -14085,7 +14085,7 @@ function BlockMark({ core, registryId: registryId2, size, tooltip = false, class
     style,
     dangerouslySetInnerHTML: { __html: entry?.icon ?? "" }
   };
-  if (!tooltip) return /* @__PURE__ */ jsx13("span", { ...props, "aria-hidden": "true", className: `${MARK} ${SIZES[size]} ${className}` });
+  if (!tooltip) return /* @__PURE__ */ jsx13("span", { ...props, "aria-hidden": "true", className: `${SQUARE} ${SIZES[size]} ${className}` });
   const name2 = entry?.name ?? registryId2.id;
   const pkg = registryId2.package;
   return /* @__PURE__ */ jsxs10(TooltipTrigger, { children: [
@@ -14095,7 +14095,7 @@ function BlockMark({ core, registryId: registryId2, size, tooltip = false, class
         ...props,
         role: "img",
         "aria-label": pkg === null ? name2 : `${name2}, ${pkg}`,
-        className: `${MARK} ${FOCUS} ${SIZES[size]} ${className}`
+        className: `${SQUARE} ${FOCUS} ${SIZES[size]} ${className}`
       }
     ) }),
     /* @__PURE__ */ jsxs10(Tooltip, { children: [
@@ -14115,7 +14115,7 @@ function categoryVariable(category) {
   }
   return `--bc-color-category-${name2}`;
 }
-var MARK = "bc:inline-flex bc:shrink-0 bc:items-center bc:justify-center bc:bg-current/18 bc:*:size-[1em]";
+var SQUARE = "bc:inline-flex bc:shrink-0 bc:items-center bc:justify-center bc:bg-current/18 bc:*:size-[1em]";
 var FOCUS = "bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
 var SIZES = {
   16: "bc:size-[16px] bc:rounded-[4px] bc:text-[10px]",
@@ -14219,7 +14219,7 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
       children: [
         /* @__PURE__ */ jsxs12("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
           /* @__PURE__ */ jsxs12("span", { className: "bc:relative bc:inline-flex bc:shrink-0", children: [
-            /* @__PURE__ */ jsx15(BlockMark, { core, registryId: block.registry_id, size: 32 }),
+            /* @__PURE__ */ jsx15(BlockIcon, { core, registryId: block.registry_id, size: 32 }),
             /* @__PURE__ */ jsx15(StatusDot, { core, block: id2, className: "bc:absolute bc:-top-[2px] bc:-right-[2px]" })
           ] }),
           /* @__PURE__ */ jsx15("h3", { className: classes.heading, children: block.name }),

@@ -413,7 +413,7 @@ function ActionsButton({
 // srcts/modules/basic/card.tsx
 import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect2, useRef as useRef3, useSyncExternalStore as useSyncExternalStore2 } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
-import { BlockMark, StatusDot } from "@blockr/core/components";
+import { BlockIcon, StatusDot } from "@blockr/core/components";
 import { useNotified, useStatus } from "@blockr/core/react";
 
 // srcts/modules/basic/context.ts
@@ -460,7 +460,7 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
       children: [
         /* @__PURE__ */ jsxs5("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
           /* @__PURE__ */ jsxs5("span", { className: "bc:relative bc:inline-flex bc:shrink-0", children: [
-            /* @__PURE__ */ jsx6(BlockMark, { core, registryId: block.registry_id, size: 32 }),
+            /* @__PURE__ */ jsx6(BlockIcon, { core, registryId: block.registry_id, size: 32 }),
             /* @__PURE__ */ jsx6(StatusDot, { core, block: id, className: "bc:absolute bc:-top-[2px] bc:-right-[2px]" })
           ] }),
           /* @__PURE__ */ jsx6("h3", { className: classes.heading, children: block.name }),

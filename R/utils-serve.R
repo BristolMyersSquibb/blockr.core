@@ -992,13 +992,13 @@ serve_page <- function(alone = FALSE,
 # What R writes into the page's head for the colors of the categories of block
 # classes, `colors`, as `category_colors()` gives them: a `<style>` with a rule
 # that sets a CSS variable of core's for each category, as
-# `--bc-color-category-input: #0072b2;`, on the page's root, as The block's
-# mark and the status dot has it
+# `--bc-color-category-input: #0072b2;`, on the page's root, as The block icon
+# and the status dot has it
 # (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8).
-# So every mark of a block class draws in them from the first paint, in light
-# mode and in dark mode alike.
-# The mark of a class whose category has no variable takes the color of
-# `uncategorized` (srcts/components/mark.tsx).
+# So every block icon draws in them from the first paint, in light mode and in
+# dark mode alike.
+# The block icon of a class whose category has no variable takes the color of
+# `uncategorized` (srcts/components/block-icon.tsx).
 category_head <- function(colors) {
   shiny::tags$style(
     shiny::HTML(
@@ -1020,8 +1020,8 @@ category_head <- function(colors) {
 # only some of them as they are.
 # So R escapes every character of the category but an ASCII letter, a digit,
 # `-` and `_` by its code point, as `\20 ` for a space.
-# The mark's `categoryVariable()` escapes a category in the same way, so that
-# both name one variable (srcts/components/mark.tsx).
+# The client's `categoryVariable()` escapes a category in the same way, so
+# that both name one variable (srcts/components/block-icon.tsx).
 category_variable <- function(x) {
   chr_ply(
     x,

@@ -138,8 +138,9 @@ block_registry <- new_block_registry()
 #' `create_block()`, which takes the class's id, and its package in `package`
 #' for a class that a package defines.
 #'
-#' A class's category gives the color of the class's mark, which every plugin
-#' that draws a block draws alike, as the cards of core's basic frontend do.
+#' A class's category gives the color of its block icon, the square that shows
+#' the class's icon, which every plugin that draws a block draws alike, as the
+#' cards of core's basic frontend do.
 #' Core gives each category that `suggested_categories()` lists a color of its
 #' own, the same in light mode and in dark mode, as `"#0072b2"` for `"input"`.
 #' Any other category takes the color of `"uncategorized"`.
@@ -154,8 +155,8 @@ block_registry <- new_block_registry()
 #' Only an R option sets it, as only one sets `renderers`, since its value is a
 #' named vector.
 #' R writes the colors into the page's head as CSS variables of core's, as
-#' `--bc-color-category-input`, so that every mark draws in them from the
-#' first paint.
+#' `--bc-color-category-input`, so that every block icon draws in them from
+#' the first paint.
 #' A value that is not such a vector stops the app as [serve()] is called, and
 #' so does a color that holds `}` or `<`, either of which would end the rule or
 #' the element that holds it.
@@ -163,7 +164,7 @@ block_registry <- new_block_registry()
 #' @param ctor Block constructor, made by [block_constructor()]
 #' @param name,description Metadata describing the block
 #' @param category Useful to sort blocks by topics, and gives the color of
-#'   the class's mark. If not specified, blocks are uncategorized.
+#'   the class's block icon. If not specified, blocks are uncategorized.
 #' @param icon Icon
 #' @param link Optional URL to a block's help or documentation page
 #' @param guidance Optional model-facing construction guidance (do/don't rules,

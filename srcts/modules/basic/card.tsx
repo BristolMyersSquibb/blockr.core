@@ -2,14 +2,14 @@
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#cores-basic-frontend).
 //
 // A card shows these, top to bottom:
-// - The mark of the block's class, 32px, with the block's status dot on its
-//   upper right corner, which core offers every plugin that draws a block
-//   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-blocks-mark-and-the-status-dot),
+// - The block icon, 32px, with the block's status dot on its upper right
+//   corner, both of which core offers every plugin that draws a block
+//   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot),
 //   the block's name and its class, and a button that opens the block's menu
 //   of board actions, which core draws
 //   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#the-menus-of-board-objects).
-//   The class's name shows beside the mark, so the mark names the class in
-//   no tooltip of its own.
+//   The class's name shows beside the block icon, so the block icon names
+//   the class in no tooltip of its own.
 //   The menu offers core's Append block, Prepend block, Rename, Copy block ID
 //   and Remove block, and the board actions of other packages on a block.
 //   Core shows an advanced action that the menu opens, such as the block
@@ -60,7 +60,7 @@ import { memo, useCallback, useLayoutEffect, useRef, useSyncExternalStore } from
 import type { ReactElement, ReactNode } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 import { Banners, Footer, Mounted, Pills, useFooter, useSized } from "../../card/index.ts";
-import { BlockMark, StatusDot } from "../../components/index.ts";
+import { BlockIcon, StatusDot } from "../../components/index.ts";
 import { useNotified, useStatus } from "../../react/index.ts";
 import type { Block, BlockId, Stack, StackId } from "../../types/board.ts";
 import { ActionsButton, classes } from "../../ui/index.ts";
@@ -108,7 +108,7 @@ export const BlockCard = memo(function BlockCard({ id, block }: CardProps): Reac
     >
       <header className="bc:flex bc:flex-wrap bc:items-center bc:gap-2">
         <span className="bc:relative bc:inline-flex bc:shrink-0">
-          <BlockMark core={core} registryId={block.registry_id} size={32} />
+          <BlockIcon core={core} registryId={block.registry_id} size={32} />
           <StatusDot core={core} block={id} className="bc:absolute bc:-top-[2px] bc:-right-[2px]" />
         </span>
         <h3 className={classes.heading}>{block.name}</h3>
