@@ -33,6 +33,61 @@ var preset = {
    */
   plugins: [imports, ...ui.plugins]
 };
+
+// srcts/build/schema.ts
+import { createGenerator, createProgram, DEFAULT_CONFIG, ts } from "ts-json-schema-generator";
+function typeSchemas(path, options = {}) {
+  const config = {
+    ...DEFAULT_CONFIG,
+    path,
+    ...options.tsconfig === void 0 ? {} : { tsconfig: options.tsconfig },
+    expose: "export",
+    topRef: false,
+    additionalProperties: options.additionalProperties ?? false,
+    skipTypeCheck: true
+  };
+  const generator = createGenerator({ ...config, tsProgram: ownComments(createProgram(config)) });
+  return (type) => {
+    const schema = generator.createSchema(type);
+    if (Object.keys(schema.definitions ?? {}).length === 0) {
+      delete schema.definitions;
+    }
+    return schema;
+  };
+}
+function ownComments(program) {
+  const options = program.getCompilerOptions();
+  const host = ts.createCompilerHost(options);
+  const read = host.getSourceFile.bind(host);
+  host.getSourceFile = (fileName, languageVersion, onError, shouldCreate) => {
+    const file = program.getSourceFile(fileName);
+    if (file === void 0) return read(fileName, languageVersion, onError, shouldCreate);
+    if (!program.isSourceFileFromExternalLibrary(file)) return file;
+    return ts.createSourceFile(fileName, withoutText(fileName, file.text, languageVersion), languageVersion);
+  };
+  return ts.createProgram({ rootNames: program.getRootFileNames(), options, host, oldProgram: program });
+}
+function withoutText(fileName, original, languageVersion) {
+  const file = ts.createSourceFile(fileName, original, languageVersion, true);
+  const blanks = /* @__PURE__ */ new Map();
+  const visit = (node) => {
+    for (const doc of ts.getJSDocCommentsAndTags(node)) {
+      if (ts.isJSDoc(doc)) {
+        blanks.set(doc.pos + "/**".length, doc.tags?.[0]?.pos ?? doc.end - "*/".length);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  let text = "";
+  let at = 0;
+  for (const [start, end] of [...blanks].sort(([a], [b]) => a - b)) {
+    text += original.slice(at, start) + original.slice(start, end).replace(/[^\n]/g, " ");
+    at = end;
+  }
+  return text + original.slice(at);
+}
 export {
-  preset
+  preset,
+  typeSchemas
 };

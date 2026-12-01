@@ -340,9 +340,9 @@ const reference: Record<string, Section> = {
         modules: ["blockr-test"],
       },
       {
-        title: "Build preset",
+        title: "Build",
         entry: "@blockr/core/build",
-        members: ["preset"],
+        members: { Preset: ["preset"], Schemas: ["typeSchemas", "TypeSchemaOptions"] },
       },
     ],
   },
@@ -745,6 +745,7 @@ const config: Partial<TypeDocOptions & PluginOptions> = {
       "*": "https://esbuild.github.io/api/",
     },
     "@types/react": { "*": "https://react.dev/learn/typescript" },
+    "@types/json-schema": { JSONSchema7: "https://json-schema.org/draft-07" },
   },
   plugin: ["typedoc-plugin-markdown", "typedoc-plugin-mdn-links", referencePages, pkgdownArticles, linkedDocs],
   // The router that referencePages defines, and the order of the source for
