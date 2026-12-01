@@ -656,7 +656,10 @@ serve_app <- function(board, registry, data = list(), alone = FALSE,
   check_component_options(registry, plugins, options, families)
   check_chosen_renderers(registry, families)
 
-  modules <- page_modules(board, registry, plugins, options, families, offered)
+  modules <- page_modules(
+    board, registry, plugins, options, families, offered,
+    alone = alone
+  )
 
   shiny::shinyApp(
     ui = function(req) {
@@ -817,7 +820,8 @@ check_chosen_renderers <- function(registry, families) {
 # Core imports the module of each of the app's plugins, `plugins`, and of each
 # of its board options, `options`, before it opens the board.
 # It also imports the module that draws the menus of board actions, among the
-# modules that the available packages offer, `offered` (see `menu_module()`).
+# modules that the available packages offer, `offered` (see `menu_module()`),
+# but for a block that `serve()` serves alone, `alone`, which shows no menu.
 # The frontend then imports the UI module of the class of each block on the
 # board, and the module of the class's renderer, from the app's block
 # registry, `registry`.
@@ -827,7 +831,7 @@ check_chosen_renderers <- function(registry, families) {
 # to open with it.
 page_modules <- function(board, registry, plugins = list(),
                          options = app_options(), families = app_families(),
-                         offered = offered_modules()) {
+                         offered = offered_modules(), alone = FALSE) {
 
   json <- if (inherits(board, "json")) board else encode_message(board)
   blocks <- decode_message(json)[["board"]][["blocks"]]
@@ -842,7 +846,7 @@ page_modules <- function(board, registry, plugins = list(),
   modules <- c(
     lst_xtr(plugins, "module"),
     lst_xtr(options, "module"),
-    list(menu_module(offered)),
+    if (!alone) list(menu_module(offered)),
     lst_xtr(entries, "block_class", "ui"),
     lst_xtr(renderers, "module")
   )

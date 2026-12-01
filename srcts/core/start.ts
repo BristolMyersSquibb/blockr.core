@@ -59,7 +59,10 @@
 // A block that serve() serves alone comes as a board of one block, which no
 // frontend draws, as Data passed to serve() has it
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.3#data-passed-to-serve).
-// Core then starts in the same order, with four differences:
+// Core then starts in the same order, with five differences:
+// - In step 3, it loads no module for the menus of board actions, since no
+//   menu of board actions shows, and closes at once each menu that a module
+//   opens. So board_action_menu stops no such block from opening.
 // - In step 4, it takes no picks of board_actions, so that core's own board
 //   actions play core's roles, since no menu of board actions shows and R
 //   names no plugin whose board action a pick could name.
@@ -137,7 +140,7 @@
 // (../trace/settings.ts). The span of a later opening goes under the span that
 // was active as the store's open() was called.
 
-import { createBoardActions, MENU_OPTION, menuModule, showDialog } from "../actions/index.ts";
+import { createBoardActions, MENU_OPTION, menuModule, NO_MENUS, showDialog } from "../actions/index.ts";
 import type { BoardActions, Place, ShowDialog, ShowMenu } from "../actions/index.ts";
 import { createCommands } from "../commands/index.ts";
 import type { Commands } from "../commands/index.ts";
@@ -212,9 +215,10 @@ export interface FrontEnds {
   // action in its dialog.
   advanced?(signal: AbortSignal): Place | undefined;
   // Draws the board's one block in its card, for a block that serve() serves
-  // alone, and returns once the card has mounted the block. The card ends as
-  // the signal aborts, as the next board opens.
-  card?(core: CoreApi, signal: AbortSignal): void;
+  // alone, and returns once the card has mounted the block, or a promise that
+  // resolves then, as for a card whose code loads first. The card ends as the
+  // signal aborts, as the next board opens.
+  card?(core: CoreApi, signal: AbortSignal): Promise<void> | undefined;
 }
 
 // A package that a later reply names at another version than the page loaded.
@@ -566,7 +570,9 @@ export function start(options: StartOptions): Started {
     // The module that draws the menus loads while core imports the modules that
     // the reply names, once per page, as the loader keeps what it imported.
     // Its failure fails the opening once those have registered.
-    const drawing = options.showMenu === undefined ? menuModule(loader, boardActionMenu) : Promise.resolve(options.showMenu);
+    // A block that serve() serves alone shows no menu, so core loads none.
+    const drawing =
+      options.showMenu !== undefined || alone ? Promise.resolve(options.showMenu ?? NO_MENUS) : menuModule(loader, boardActionMenu);
     drawing.catch(() => undefined);
 
     const store: Store = createStore({ hello: reply, signal, migration: (id) => migrations.get(id) });
@@ -681,7 +687,7 @@ export function start(options: StartOptions): Started {
 
     if (alone) {
       try {
-        options.frontEnds?.card?.(core, signal);
+        await options.frontEnds?.card?.(core, signal);
       } finally {
         scheduler.start();
       }

@@ -227,6 +227,18 @@ test("fails where a file other than core's runtime would bundle core's table of 
   );
 });
 
+test("fails where a file of the UIs that core loads as it first draws them would bundle core's table of ids", async () => {
+  await write({
+    ...TABLE,
+    "srcts/actions/dialog.tsx": 'import { interned } from "../util/index.ts";\nexport const add = interned("blockr.core", "add_block");\n',
+    "srcts/runtime/index.ts": 'export const dialog = () => import("../actions/dialog.tsx");\n',
+  });
+
+  await expect(build(root)).rejects.toThrow(
+    /^The build put core's table of ids, srcts\/util\/interned\.ts, into inst\/js\/board-[0-9a-f]{8}\.js\. /,
+  );
+});
+
 test("bundles a module that takes from core's helpers of ids only what holds no table", async () => {
   await write({
     ...TABLE,
@@ -239,20 +251,22 @@ test("bundles a module that takes from core's helpers of ids only what holds no 
   expect(await readFile(join(root, "inst/js/blockr-core.js"), "utf8")).toContain("made");
 });
 
-test("builds the SDK, the binding, the controls, the helpers for ids and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
+test("builds the SDK, the components, the binding, the controls, the helpers for ids and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
   const imports = (up: string) =>
     [
       `import { sdk } from "${up}/react/index.ts";`,
       `import { binding } from "${up}/binding/index.ts";`,
       `import { controls } from "${up}/controls/index.ts";`,
+      `import { components } from "${up}/components/index.ts";`,
       `import { ids } from "${up}/ids/index.ts";`,
-      "export const all = [sdk, binding, controls, ids];",
+      "export const all = [sdk, binding, controls, components, ids];",
       "",
     ].join("\n");
   await write({
     "srcts/react/index.ts": 'import { binding } from "../binding/index.ts";\nexport const sdk = "the sdk " + binding;\n',
     "srcts/binding/index.ts": "export const binding = 'the binding';\n",
     "srcts/controls/index.ts": 'import { sdk } from "../react/index.ts";\nexport const controls = "the controls " + sdk;\n',
+    "srcts/components/index.ts": 'import { sdk } from "../react/index.ts";\nexport const components = "the components " + sdk;\n',
     "srcts/ids/index.ts": "export const ids = 'the ids';\n",
     "srcts/otel/index.ts": "export const otel = 'the otel module';\n",
     "srcts/runtime/index.ts": `${imports("..")}import { trace } from "@opentelemetry/api";\nimport { version } from "react";\nexport const tracer = trace.getTracer("blockr.core", version);\nexport const otel = () => import("../otel/index.ts");\n`,
@@ -264,10 +278,10 @@ test("builds the SDK, the binding, the controls, the helpers for ids and the Ope
   const read = (file: string) => readFile(join(root, "inst/js", file), "utf8");
   for (const file of ["blockr-core.js", "head-block.js"]) {
     const code = await read(file);
-    for (const text of ["the sdk", "the binding", "the controls", "the ids"]) {
+    for (const text of ["the sdk", "the binding", "the controls", "the components", "the ids"]) {
       expect(code).not.toContain(text);
     }
-    for (const name of ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/ids"]) {
+    for (const name of ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/components", "@blockr/core/ids"]) {
       expect(code).toContain(`from "${name}"`);
     }
   }
@@ -275,9 +289,12 @@ test("builds the SDK, the binding, the controls, the helpers for ids and the Ope
   expect(await read("blockr-core-react.js")).toContain("the sdk");
   expect(await read("blockr-core-react.js")).toContain('from "@blockr/core/binding"');
   expect(await read("blockr-core-binding.js")).toContain("the binding");
-  // The controls take what they use of the SDK from it.
-  expect(await read("blockr-core-controls.js")).toContain('from "@blockr/core/react"');
-  expect(await read("blockr-core-controls.js")).not.toContain("the sdk");
+  // The controls and the components take what they use of the SDK from it.
+  for (const file of ["blockr-core-controls.js", "blockr-core-components.js"]) {
+    expect(await read(file)).toContain('from "@blockr/core/react"');
+    expect(await read(file)).not.toContain("the sdk");
+  }
+  expect(await read("blockr-core-components.js")).toContain("the components");
   expect(await read("blockr-core-ids.js")).toContain("the ids");
   // The runtime imports the OpenTelemetry module by its name, as it loads it,
   // which the build bundles on its own.
@@ -302,10 +319,101 @@ test("builds the SDK, the binding, the controls, the helpers for ids and the Ope
   // module is left out, which the runtime imports only as it loads it.
   const preload = JSON.parse(await read("preload.json")) as Record<string, string[]>;
   expect([...(preload["blockr-core.js"] ?? [])].sort()).toEqual(
-    ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/ids", OTEL_API, "react"].sort(),
+    ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/components", "@blockr/core/ids", OTEL_API, "react"].sort(),
   );
   expect(preload["blockr-core-react.js"]).toEqual(["@blockr/core/binding"]);
   expect(Object.keys(preload)).toEqual(Object.keys(preload).sort());
+});
+
+test("bundles the sources that core's code imports with import() into the files that hold them, named with a hash of their content, which the importing files import by those names as they load them", async () => {
+  await write({
+    "srcts/actions/dialog.tsx": [
+      'import { version } from "react";',
+      'export const dialog = "the dialog";',
+      "export const react = version;",
+      'export const loadUi = () => import("../options/ui.tsx");',
+      'export const loadCard = () => import("../page/card.tsx");',
+      "",
+    ].join("\n"),
+    "srcts/options/ui.tsx": 'export const ui = "the UIs of the board options";\n',
+    "srcts/page/card.tsx": 'export const card = "the card of a single block";\n',
+    "srcts/runtime/index.ts": 'export const dialog = () => import("../actions/dialog.tsx");\n',
+    "srcts/modules/head-block/index.ts": 'export const ui = () => import("../../options/ui.tsx");\n',
+  });
+
+  const written = await build(root);
+
+  const out = join(root, "inst/js");
+  const read = (file: string) => readFile(join(out, file), "utf8");
+  const files = (await readdir(out)).filter((file) => /^(board|block)-/.test(file));
+  // One file for each file that holds such a source, however many files
+  // import its sources.
+  const board = files.find((file) => /^board-[0-9a-f]{8}\.js$/.test(file)) ?? "";
+  const block = files.find((file) => /^block-[0-9a-f]{8}\.js$/.test(file)) ?? "";
+  expect(files.sort()).toEqual([board, block].sort());
+  expect(written).toEqual(expect.arrayContaining([`inst/js/${board}`, `inst/js/${block}`]));
+
+  // The runtime and the module import the file by its name, as they load it,
+  // and hold none of its code.
+  for (const file of ["blockr-core.js", "head-block.js"]) {
+    const code = await read(file);
+    expect(code).toContain(`import("./${board}")`);
+    expect(code).not.toContain("the dialog");
+    expect(code).not.toContain("the UIs of the board options");
+  }
+  // The file holds the code of each of its sources once, unminified, the one
+  // that it imports with import() itself too, and imports React as the
+  // runtime would, and the source of the other file by that file's name.
+  const code = await read(board);
+  expect(code).toContain('dialog = "the dialog"');
+  expect(code.split("the UIs of the board options")).toHaveLength(2);
+  expect(code).toContain('from "react"');
+  expect(code).not.toContain(`import("./${board}")`);
+  expect(code).toContain(`import("./${block}")`);
+  expect(code).not.toContain("the card of a single block");
+  expect(await read(block)).toContain("the card of a single block");
+
+  // What the file imports up front is listed, and the runtime imports nothing
+  // up front, so that the page loads React only as the runtime loads the file.
+  const preload = JSON.parse(await read("preload.json")) as Record<string, string[]>;
+  expect(preload[board]).toEqual(["react"]);
+  expect(preload["blockr-core.js"]).toBeUndefined();
+  expect(preload["head-block.js"]).toBeUndefined();
+});
+
+test("fails where two sources of one file export one name, which the file could export only once", async () => {
+  await write({
+    "srcts/actions/dialog.tsx": 'export const label = "the dialog";\n',
+    "srcts/options/ui.tsx": 'export const label = "the UIs of the board options";\n',
+    "srcts/runtime/index.ts": 'export const dialog = () => import("../actions/dialog.tsx");\n',
+  });
+
+  await expect(build(root)).rejects.toThrow(
+    "srcts/actions/dialog.tsx and srcts/options/ui.tsx both export label, and the board file, which holds both, can export it only once.",
+  );
+});
+
+test("fails where core's code imports a source with import() that no file holds", async () => {
+  await write({
+    "srcts/later/index.ts": 'export const label = "the later code";\n',
+    "srcts/runtime/index.ts": 'export const later = () => import("../later/index.ts");\n',
+  });
+
+  await expect(build(root)).rejects.toThrow(
+    "srcts/runtime/index.ts imports srcts/later/index.ts with import(), but no file of ON_DEMAND in srcts/build/build.ts holds it.",
+  );
+});
+
+test("fails where a file imports itself with import(), through other files", async () => {
+  await write({
+    "srcts/page/card.tsx": 'export const ui = () => import("../options/ui.tsx");\n',
+    "srcts/options/ui.tsx": 'export const card = () => import("../page/card.tsx");\n',
+    "srcts/runtime/index.ts": 'export const card = () => import("../page/card.tsx");\n',
+  });
+
+  await expect(build(root)).rejects.toThrow(
+    "The block file imports itself with import(), through the board file, as srcts/options/ui.tsx imports srcts/page/card.tsx, so core's build would wait for it without end.",
+  );
 });
 
 test("bundles the parts of OpenTelemetry's SDK that the OpenTelemetry module uses, minified, into a file of their own, which the module imports by its name", async () => {

@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Autocomplete, Icon, Menu, MenuItem, MenuSection, Popover, Text, TextField } from "@blockr/ui";
 import { Input, Separator, TextField as AriaTextField } from "react-aria-components";
-import { SquareArrowUpRightExit } from "./vendor-64fbb1b0.js";
+import { SquareArrowUpRightExit } from "./vendor-7a7e87af.js";
 
 // srcts/util/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
