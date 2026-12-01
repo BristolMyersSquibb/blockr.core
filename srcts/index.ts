@@ -75,6 +75,7 @@ export type {
   CoreSource,
   EvaluatePhase,
   FrontendModule,
+  MenuOpts,
   ModuleSource,
   Notification,
   NotificationSource,

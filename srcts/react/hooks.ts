@@ -20,7 +20,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExterna
 // Aria.
 import type { Bound } from "@blockr/ui";
 import { bind, follow } from "../binding/index.ts";
-import type { Binding } from "../binding/index.ts";
+import type { Binding, Change, Read } from "../binding/index.ts";
 import type { Condition } from "../protocol/index.ts";
 import type { BlockStatus, Scheduler } from "../scheduler/index.ts";
 import type { BlockId, Board } from "../types/board.ts";
@@ -95,11 +95,7 @@ function outputSnapshot(host: OutputHost): OutputSnapshot {
  * so that core raises none, since the component shows why as `error`.
  */
 export function useValue<S extends State>(host: BlockHost<S>, key: Extract<keyof S, string>): Bound;
-export function useValue<S extends State>(
-  host: BlockHost<S>,
-  read: (state: S) => Json | undefined,
-  change: (value: Json | undefined, state: S) => Partial<S>,
-): Bound;
+export function useValue<S extends State>(host: BlockHost<S>, read: Read<S>, change: Change<S>): Bound;
 export function useValue<V extends Json>(host: OptionHost<V>): Bound;
 export function useValue(host: BlockHost | OptionHost, key?: string | Read, change?: Change): Bound {
   const read = typeof key === "function" ? key : null;
@@ -227,8 +223,6 @@ export function useRequest(host: BlockHost | OptionHost, name: string, options: 
 }
 
 // The functions of a binding made with two.
-type Read = (state: State) => Json | undefined;
-type Change = (value: Json | undefined, state: State) => Partial<State>;
 interface Functions {
   readonly current: { readonly read: Read; readonly change: Change } | null;
 }

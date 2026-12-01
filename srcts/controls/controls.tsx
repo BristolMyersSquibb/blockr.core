@@ -22,7 +22,7 @@ import { createRoot } from "react-dom/client";
 import * as inputs from "@blockr/ui";
 import type { Bound } from "@blockr/ui";
 import { bind as bindValue, follow as followRequest } from "../binding/index.ts";
-import type { BindOptions, Binding, Followed, FollowOptions } from "../binding/index.ts";
+import type { BindOptions, Binding, Change, Followed, FollowOptions, Read, Show } from "../binding/index.ts";
 import type { BlockHost, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { errorMessage, own } from "../util/index.ts";
@@ -228,12 +228,6 @@ export interface BlockControls<S extends State = State> extends Controls<Extract
   checkbox(key: Extract<keyof S, string>, options: { label: string }): void;
   checkbox(read: Read<S>, change: Change<S>, options: { label: string }): void;
 }
-
-// The functions that a control takes in place of its key, and what it hands
-// the value it shows.
-type Read<S extends State = State> = (state: S) => Json | undefined;
-type Change<S extends State = State> = (value: Json | undefined, state: S) => Partial<S>;
-type Show = (value: Json | undefined) => void;
 
 // What a control binds: the value under a key, or the value that `read`
 // reads, with the change that `change` builds.

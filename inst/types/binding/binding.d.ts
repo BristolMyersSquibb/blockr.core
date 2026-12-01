@@ -133,6 +133,25 @@ export interface FollowOptions {
     readonly failed?: (error: unknown) => void;
 }
 /**
+ * The first of the two functions that bind(), the controls and useValue()
+ * take in place of a state arg's name: it reads the value that the control
+ * shows from the block's state, such as the join that two state args make.
+ */
+export type Read<S extends State = State> = (state: S) => Json | undefined;
+/**
+ * The second of the two functions that bind(), the controls and useValue()
+ * take in place of a state arg's name: it builds the change of the state that
+ * the control submits, from the value and from the state as the host holds it
+ * then, such as both state args of the join.
+ */
+export type Change<S extends State = State> = (value: Json | undefined, state: S) => Partial<S>;
+/**
+ * What draws the value in a control, which the binding calls with the value as
+ * the host holds it now, and again whenever it changes, but while the user is
+ * typing in the control.
+ */
+export type Show = (value: Json | undefined) => void;
+/**
  * A request that follow() follows.
  * A followed request is asked again whenever what it reads changes,
  * the revisions of a block's linked data inputs among them,
@@ -152,7 +171,7 @@ export interface Followed {
  * calling `show` with the value now and whenever it changes,
  * but while the user is typing in the control.
  */
-export declare function bind<S extends State>(host: BlockHost<S>, key: Extract<keyof S, string>, show: (value: Json | undefined) => void, options?: BindOptions): Binding;
+export declare function bind<S extends State>(host: BlockHost<S>, key: Extract<keyof S, string>, show: Show, options?: BindOptions): Binding;
 /**
  * Binds a control to the value that `read` reads from the block's state,
  * such as the join that two state args make, or one condition of a list.
@@ -162,9 +181,9 @@ export declare function bind<S extends State>(host: BlockHost<S>, key: Extract<k
  * such as both state args of the join, or the list with that condition
  * replaced.
  */
-export declare function bind<S extends State>(host: BlockHost<S>, read: (state: S) => Json | undefined, change: (value: Json | undefined, state: S) => Partial<S>, show: (value: Json | undefined) => void, options?: BindOptions): Binding;
+export declare function bind<S extends State>(host: BlockHost<S>, read: Read<S>, change: Change<S>, show: Show, options?: BindOptions): Binding;
 /** A board option's host holds one value, under the board option's id. */
-export declare function bind<V extends Json>(host: OptionHost<V>, key: OptionId, show: (value: Json | undefined) => void, options?: BindOptions): Binding;
+export declare function bind<V extends Json>(host: OptionHost<V>, key: OptionId, show: Show, options?: BindOptions): Binding;
 /**
  * Follows a request of the block's class or of the board option,
  * asked now and again whenever what it reads changes,

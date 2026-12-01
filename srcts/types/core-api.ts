@@ -105,25 +105,7 @@ export interface CoreApi {
      * It throws for what is no target, and for options without `el` and
      * `anchor`.
      */
-    menu(
-      target: Target,
-      opts: {
-        /**
-         * The element that the user triggered from, and the box at which the
-         * menu opens, such as the pointer of a right click.
-         */
-        el: HTMLElement;
-        anchor: DOMRect;
-        extend?(deltas: readonly Delta[]): readonly CommandCall[];
-        notifier?(notifications: readonly Notification[], action: BoardAction): void;
-        /**
-         * Shows each advanced action that the menu opens in room of the
-         * caller's, in place of the frontend's place, as the frontend's
-         * `advanced` member does (FrontendModule, below).
-         */
-        advanced?: FrontendModule["advanced"];
-      },
-    ): void;
+    menu(target: Target, opts: MenuOpts): void;
     /**
      * Triggers the board action with the id given on the target, as
      * core.id("blockr.core", "rename_action"), as a button or a gesture does,
@@ -853,6 +835,38 @@ export interface OnScreen {
  * gives them.
  */
 export type BlockRegistry = ReadonlyMap<RegistryId, RegistryEntry>;
+
+/**
+ * The options of a menu that the menu() of CoreApi's `boardActions` opens:
+ * where it opens, and what the caller adds to the batches that it runs.
+ */
+export interface MenuOpts {
+  /**
+   * The element that the user triggered from, to which the keyboard's focus
+   * returns as the menu closes.
+   */
+  el: HTMLElement;
+  /** The box at which the menu opens, such as the pointer of a right click. */
+  anchor: DOMRect;
+  /**
+   * The caller's commands, which run after each batch in the same step, for
+   * the deltas that the batch will apply, as core.commands.plan() returns
+   * them, such as the position of a block that the batch adds.
+   */
+  extend?(deltas: readonly Delta[]): readonly CommandCall[];
+  /**
+   * Takes the notification of a batch that the store or the command registry
+   * refuses, or of a `run` that fails, with the board action, in place of
+   * core.
+   */
+  notifier?(notifications: readonly Notification[], action: BoardAction): void;
+  /**
+   * Shows each advanced action that the menu opens in room of the caller's,
+   * in place of the frontend's place, as the member `advanced` of
+   * `FrontendModule` does.
+   */
+  advanced?: FrontendModule["advanced"];
+}
 
 /**
  * The options of a request that a plugin makes of R, through CoreApi's

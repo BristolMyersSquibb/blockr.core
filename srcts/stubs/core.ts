@@ -30,7 +30,7 @@ import type {
 } from "../protocol/index.ts";
 import { appPlugins, blockRegistry } from "../protocol/index.ts";
 import type { BlockId } from "../types/board.ts";
-import type { CoreApi } from "../types/core-api.ts";
+import type { CoreApi, MenuOpts } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import type { BlockOutput, OutputFixtures } from "../types/outputs.ts";
@@ -215,7 +215,7 @@ export interface StubCore {
    * would, picking rows by their labels. It throws where on() gives the target
    * no board action, so that no menu opens.
    */
-  menu(target: Target, opts?: MenuOptions): StubMenu;
+  menu(target: Target, opts?: Omit<MenuOpts, "el" | "anchor">): StubMenu;
   /**
    * The menu that is open, as trigger() or a frontend opened it, or undefined
    * where none is.
@@ -229,10 +229,6 @@ export interface StubCore {
   /** Ends what core started, and what the stub logged with it. */
   readonly stop: () => void;
 }
-
-// What the menu of a target takes beside where it opens: the caller's
-// `extend` and its notifier.
-type MenuOptions = Omit<Parameters<CoreApi["boardActions"]["menu"]>[1], "el" | "anchor">;
 
 /**
  * A CoreApi for tests, whose store, command registry and scheduler are core's
@@ -343,9 +339,9 @@ export async function stubCore(options: StubCoreOptions = {}): Promise<StubCore>
     throw error;
   }
   const core = (): CoreApi => started.core() ?? first;
-  function menu(target: Target, opts?: MenuOptions): StubMenu;
+  function menu(target: Target, opts?: Omit<MenuOpts, "el" | "anchor">): StubMenu;
   function menu(): StubMenu | undefined;
-  function menu(target?: Target, opts: MenuOptions = {}): StubMenu | undefined {
+  function menu(target?: Target, opts: Omit<MenuOpts, "el" | "anchor"> = {}): StubMenu | undefined {
     if (target === undefined) return menus.open();
     const before = menus.open();
     core().boardActions.menu(target, { ...opts, el: document.body, anchor: new DOMRect(0, 0, 0, 0) });

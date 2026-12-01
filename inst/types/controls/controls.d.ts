@@ -1,4 +1,4 @@
-import type { Binding, Followed, FollowOptions } from "../binding/index.ts";
+import type { Binding, Change, Followed, FollowOptions, Read, Show } from "../binding/index.ts";
 import type { BlockHost, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 /**
@@ -201,9 +201,6 @@ export interface BlockControls<S extends State = State> extends Controls<Extract
         label: string;
     }): void;
 }
-type Read<S extends State = State> = (state: S) => Json | undefined;
-type Change<S extends State = State> = (value: Json | undefined, state: S) => Partial<S>;
-type Show = (value: Json | undefined) => void;
 /**
  * The controls of a block's UI, bound to the block's state args,
  * or of a board option's UI, bound to the board option's value under its id.
@@ -212,4 +209,3 @@ type Show = (value: Json | undefined) => void;
 export declare function controls<S extends State>(host: BlockHost<S>, signal: AbortSignal): BlockControls<S>;
 /** A board option's controls take its id as their key. */
 export declare function controls<V extends Json>(host: OptionHost<V>, signal: AbortSignal): Controls;
-export {};

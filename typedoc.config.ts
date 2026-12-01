@@ -2,6 +2,7 @@
 // vignettes/articles/typescript, as Markdown pages that pkgdown builds into
 // articles of core's site.
 // Run: npm run docs
+import { execFileSync } from "node:child_process";
 import {
   Comment,
   Converter,
@@ -139,7 +140,7 @@ const reference: Record<string, Section> = {
         members: {
           Actions: ["BoardAction", "Target", "CommandCall", "Role"],
           "Quick actions": ["QuickLevel", "QuickRow"],
-          Menus: ["MenuModule", "OpenMenu", "ShownLevel", "ShownRow"],
+          Menus: ["MenuOpts", "MenuModule", "OpenMenu", "ShownLevel", "ShownRow"],
           "Advanced actions": ["AdvancedModule"],
         },
       },
@@ -279,13 +280,25 @@ const reference: Record<string, Section> = {
             "ComboBox",
             "Item",
           ],
-          "From the binding": ["Binding", "Followed", "FollowOptions", "PAUSE", "strings"],
+          "From the binding": ["Binding", "Read", "Change", "Show", "Followed", "FollowOptions", "PAUSE", "strings"],
         },
       },
       {
         title: "Binding",
         entry: "@blockr/core/binding",
-        members: ["bind", "BindOptions", "Binding", "follow", "FollowOptions", "Followed", "PAUSE", "strings"],
+        members: [
+          "bind",
+          "BindOptions",
+          "Binding",
+          "Read",
+          "Change",
+          "Show",
+          "follow",
+          "FollowOptions",
+          "Followed",
+          "PAUSE",
+          "strings",
+        ],
       },
       {
         title: "Ids",
@@ -646,6 +659,47 @@ function pkgdownArticles(app: Application): void {
   });
 }
 
+// The types of core's that the pages name, and that another of core's docs
+// documents, which the pages link rather than repeat, as they link the types
+// of other code bases to those code bases' docs:
+// - Each message of the wire protocol links to the section of the protocol's
+//   README that specifies it, at the commit that the reference is built from,
+//   as TypeDoc's links to the source are.
+// - The state of the UI module of one of core's block classes, whose
+//   properties are the block's state args, links to the R reference of the
+//   class's constructor, which documents them as its arguments, as the state
+//   in srcts/modules/static-block/state.ts links new_static_block().
+function linkedDocs(app: Application): void {
+  const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  const protocol = `https://github.com/BristolMyersSquibb/blockr.core/blob/${revision}/inst/protocol/README.md`;
+  app.converter.addUnknownSymbolResolver((_ref, _reflection, _part, symbol) => {
+    if (symbol?.packageName !== "blockr.core") return undefined;
+    if (symbol.packagePath === "srcts/protocol/messages.ts") {
+      const section = messages[symbol.qualifiedName];
+      return section === undefined ? undefined : `${protocol}#${section}`;
+    }
+    const block = /^srcts\/modules\/(\w+)-block\/state\.ts$/.exec(symbol.packagePath)?.[1];
+    if (block === undefined || symbol.qualifiedName !== "State") return undefined;
+    return `../../reference/new_${block}_block.html`;
+  });
+}
+
+// The section of the protocol's README that specifies each message of the wire
+// protocol that the pages name.
+const messages: Readonly<Partial<Record<string, string>>> = {
+  Request: "messages",
+  Reply: "messages",
+  HelloReply: "the-handshake",
+  EvaluateRequest: "evaluating-a-block",
+  EvaluateReply: "evaluating-a-block",
+  BlockClassRequest: "requests",
+  BoardOptionRequest: "requests",
+  OutputClassRequest: "requests",
+  PluginRequest: "requests",
+  RendererRequest: "requests",
+  OutputRequest: "outputs",
+};
+
 // The annotations from which the build writes JSON Schemas, through
 // ts-json-schema-generator, as `@minimum` on a state arg of a block class.
 // TypeDoc accepts them as tags, and leaves them out of the pages, which say in
@@ -692,7 +746,7 @@ const config: Partial<TypeDocOptions & PluginOptions> = {
     },
     "@types/react": { "*": "https://react.dev/learn/typescript" },
   },
-  plugin: ["typedoc-plugin-markdown", "typedoc-plugin-mdn-links", referencePages, pkgdownArticles],
+  plugin: ["typedoc-plugin-markdown", "typedoc-plugin-mdn-links", referencePages, pkgdownArticles, linkedDocs],
   // The router that referencePages defines, and the order of the source for
   // the members of each declaration.
   router: "reference",
@@ -728,42 +782,17 @@ const config: Partial<TypeDocOptions & PluginOptions> = {
   propertyMembersFormat: "table",
   parametersFormat: "table",
   enumMembersFormat: "table",
-  // The types that the exports of the entry points refer to, but which they do
-  // not export themselves, so that the pages name them without a link:
-  // - The messages of the wire protocol, which the transport alone sends, and
-  //   which inst/protocol/README.md specifies.
-  // - The inputs of a block's recipe, which the scheduler gives core alone.
-  // - The functions that a control of `@blockr/core/controls` takes and calls,
-  //   whose comments describe them, as the comments of the controls do.
-  // - The options of a menu that a stub of core opens, which leave out what
-  //   the options of CoreApi's menu() hold but the stub does not take.
-  // - What the basic frontend watches as it demands the blocks in view.
-  // - The state of a block class whose UI module is written without React,
-  //   which the module's default export names, and whose properties the R
-  //   reference documents as the arguments of the class's constructor.
+  // The types that the exports of the entry points refer to, but which no entry
+  // point exports, and no other doc documents (linkedDocs()), so that the
+  // pages name them without a link.
+  // Only what core alone calls names them:
+  // - The inputs of a block's recipe, and the options of a request that the
+  //   transport sends, which the scheduler's inputs() and request() give and
+  //   take. CoreApi's scheduler leaves those two methods out.
+  // - What the show() of the basic frontend takes, which core calls.
   // TypeDoc warns about any other such type, and about a name here that it no
   // longer finds.
-  intentionallyNotExported: [
-    "BlockClassRequest",
-    "BoardOptionRequest",
-    "Change",
-    "EvaluateReply",
-    "EvaluateRequest",
-    "HelloReply",
-    "Inputs",
-    "MenuOptions",
-    "OutputClassRequest",
-    "OutputRequest",
-    "PluginRequest",
-    "Read",
-    "RendererRequest",
-    "Reply",
-    "Request",
-    "RequestOptions",
-    "Show",
-    "State",
-    "Watched",
-  ],
+  intentionallyNotExported: ["Inputs", "RequestOptions", "Watched"],
   // TypeDoc warns about each export of the entry points without a comment, as
   // `R CMD check` warns about an R export without a help page: about each
   // declaration whose kind TypeDoc's option requiredToBeDocumented names, its

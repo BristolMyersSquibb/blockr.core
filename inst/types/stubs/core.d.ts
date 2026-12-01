@@ -1,7 +1,7 @@
 import type { Target } from "../actions/index.ts";
 import type { Measure } from "../mount/index.ts";
 import type { Condition, EvaluateReply, EvaluateRequest, HelloReply, OutputInfo, OutputRequest, Request } from "../protocol/index.ts";
-import type { CoreApi } from "../types/core-api.ts";
+import type { CoreApi, MenuOpts } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import type { BlockOutput } from "../types/outputs.ts";
@@ -134,7 +134,7 @@ export interface StubCore {
      * would, picking rows by their labels. It throws where on() gives the target
      * no board action, so that no menu opens.
      */
-    menu(target: Target, opts?: MenuOptions): StubMenu;
+    menu(target: Target, opts?: Omit<MenuOpts, "el" | "anchor">): StubMenu;
     /**
      * The menu that is open, as trigger() or a frontend opened it, or undefined
      * where none is.
@@ -148,7 +148,6 @@ export interface StubCore {
     /** Ends what core started, and what the stub logged with it. */
     readonly stop: () => void;
 }
-type MenuOptions = Omit<Parameters<CoreApi["boardActions"]["menu"]>[1], "el" | "anchor">;
 /**
  * A CoreApi for tests, whose store, command registry and scheduler are core's
  * own and whose replies from R come from the fixtures of the wire protocol,
@@ -182,4 +181,3 @@ type MenuOptions = Omit<Parameters<CoreApi["boardActions"]["menu"]>[1], "el" | "
  * which core renders it, as `StubAdvanced` has it.
  */
 export declare function stubCore(options?: StubCoreOptions): Promise<StubCore>;
-export {};

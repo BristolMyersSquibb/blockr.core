@@ -1,4 +1,5 @@
 import type { Bound } from "@blockr/ui";
+import type { Change, Read } from "../binding/index.ts";
 import type { Condition } from "../protocol/index.ts";
 import type { BlockStatus, Scheduler } from "../scheduler/index.ts";
 import type { BlockId, Board } from "../types/board.ts";
@@ -45,7 +46,7 @@ export declare function useOutput(host: OutputHost): OutputSnapshot;
  * so that core raises none, since the component shows why as `error`.
  */
 export declare function useValue<S extends State>(host: BlockHost<S>, key: Extract<keyof S, string>): Bound;
-export declare function useValue<S extends State>(host: BlockHost<S>, read: (state: S) => Json | undefined, change: (value: Json | undefined, state: S) => Partial<S>): Bound;
+export declare function useValue<S extends State>(host: BlockHost<S>, read: Read<S>, change: Change<S>): Bound;
 export declare function useValue<V extends Json>(host: OptionHost<V>): Bound;
 /**
  * The last answer of a request, which stays while the request is asked
