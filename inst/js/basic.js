@@ -413,6 +413,7 @@ function ActionsButton({
 // srcts/modules/basic/card.tsx
 import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect2, useRef as useRef3, useSyncExternalStore as useSyncExternalStore2 } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
+import { BlockIcon, StatusDot } from "@blockr/core/components";
 import { useNotified, useStatus } from "@blockr/core/react";
 
 // srcts/modules/basic/context.ts
@@ -458,9 +459,12 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
       onFocus: focus,
       children: [
         /* @__PURE__ */ jsxs5("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
+          /* @__PURE__ */ jsxs5("span", { className: "bc:relative bc:inline-flex bc:shrink-0", children: [
+            /* @__PURE__ */ jsx6(BlockIcon, { core, registryId: block.registry_id, size: 32 }),
+            /* @__PURE__ */ jsx6(StatusDot, { core, block: id, className: "bc:absolute bc:-top-[2px] bc:-right-[2px]" })
+          ] }),
           /* @__PURE__ */ jsx6("h3", { className: classes.heading, children: block.name }),
           /* @__PURE__ */ jsx6("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? idText(block.registry_id) }),
-          /* @__PURE__ */ jsx6(StatusBadge, { status }),
           offered ? /* @__PURE__ */ jsx6("div", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: /* @__PURE__ */ jsx6(
             ActionsButton,
             {
@@ -521,35 +525,6 @@ function StackGroup({ id, stack, children }) {
           ]
         }
       )
-    }
-  );
-}
-var TONES = {
-  ready: "bc:bg-status-ready",
-  failed: "bc:bg-status-failed",
-  invalid: "bc:bg-status-invalid",
-  waiting: "bc:bg-status-waiting",
-  stale: "bc:bg-status-stale",
-  unevaluated: "bc:bg-status-unevaluated"
-};
-function StatusBadge({ status }) {
-  if (status === void 0) return null;
-  return /* @__PURE__ */ jsxs5(
-    "span",
-    {
-      "data-status": status.status,
-      "aria-busy": status.running,
-      className: "bc:inline-flex bc:items-center bc:gap-1 bc:rounded-full bc:border bc:border-border bc:px-2 bc:py-0.5 bc:text-xs bc:text-muted-foreground",
-      children: [
-        /* @__PURE__ */ jsx6(
-          "span",
-          {
-            "aria-hidden": "true",
-            className: `bc:size-2 bc:rounded-full ${TONES[status.status]} ${status.running ? "bc:animate-pulse" : ""}`
-          }
-        ),
-        status.running ? `${status.status}, running` : status.status
-      ]
     }
   );
 }

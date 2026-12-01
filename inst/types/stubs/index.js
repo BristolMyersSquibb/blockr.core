@@ -7163,16 +7163,16 @@ __export(ui_exports, {
   toggleButtonGroupUi: () => toggleButtonGroupUi
 });
 import { NumberField, ToggleButton, ToggleButtonGroup } from "@blockr/ui";
-import { jsx as jsx25 } from "react/jsx-runtime";
+import { jsx as jsx28 } from "react/jsx-runtime";
 function numberUi(label, min) {
   function NumberUi({ host }) {
-    return /* @__PURE__ */ jsx25(NumberField, { bound: useValue(host), label, minValue: min, step: 1 });
+    return /* @__PURE__ */ jsx28(NumberField, { bound: useValue(host), label, minValue: min, step: 1 });
   }
   return reactModule(NumberUi);
 }
 function toggleButtonGroupUi(label, items) {
   function ToggleButtonGroupUi({ host }) {
-    return /* @__PURE__ */ jsx25(ToggleButtonGroup, { bound: useValue(host), label, disallowEmptySelection: true, children: items.map((item2) => /* @__PURE__ */ jsx25(ToggleButton, { id: item2.id, children: item2.name }, item2.id)) });
+    return /* @__PURE__ */ jsx28(ToggleButtonGroup, { bound: useValue(host), label, disallowEmptySelection: true, children: items.map((item2) => /* @__PURE__ */ jsx28(ToggleButton, { id: item2.id, children: item2.name }, item2.id)) });
   }
   return reactModule(ToggleButtonGroupUi);
 }
@@ -14097,11 +14097,114 @@ import { Button as Button9, Icon as Icon5, Text as Text4, Toast, ToastContent, T
 
 // srcts/modules/basic/card.tsx
 init_card();
+import { memo, useCallback as useCallback4, useLayoutEffect as useLayoutEffect3, useRef as useRef4, useSyncExternalStore as useSyncExternalStore3 } from "react";
+import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
+
+// srcts/components/notifications.tsx
+import { jsx as jsx12 } from "react/jsx-runtime";
+
+// srcts/components/block-icon.tsx
+import { Focusable, Tooltip, TooltipTrigger } from "@blockr/ui";
+import { Fragment, jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
+function BlockIcon({ core, registryId: registryId2, size, tooltip = false, className = "" }) {
+  const entry = core.blockRegistry().get(registryId2);
+  const category = entry === void 0 || entry.category === "" ? UNCATEGORIZED2 : entry.category;
+  const style = { color: `var(${categoryVariable(category)}, var(${categoryVariable(UNCATEGORIZED2)}))` };
+  const props = {
+    "data-category": category,
+    "data-size": size,
+    style,
+    dangerouslySetInnerHTML: { __html: entry?.icon ?? "" }
+  };
+  if (!tooltip) return /* @__PURE__ */ jsx13("span", { ...props, "aria-hidden": "true", className: `${SQUARE} ${SIZES[size]} ${className}` });
+  const name2 = entry?.name ?? registryId2.id;
+  const pkg = registryId2.package;
+  return /* @__PURE__ */ jsxs10(TooltipTrigger, { children: [
+    /* @__PURE__ */ jsx13(Focusable, { children: /* @__PURE__ */ jsx13(
+      "span",
+      {
+        ...props,
+        role: "img",
+        "aria-label": pkg === null ? name2 : `${name2}, ${pkg}`,
+        className: `${SQUARE} ${FOCUS} ${SIZES[size]} ${className}`
+      }
+    ) }),
+    /* @__PURE__ */ jsxs10(Tooltip, { children: [
+      name2,
+      pkg === null ? null : /* @__PURE__ */ jsxs10(Fragment, { children: [
+        " ",
+        /* @__PURE__ */ jsx13("span", { className: BADGE2, children: pkg })
+      ] })
+    ] })
+  ] });
+}
+var UNCATEGORIZED2 = "uncategorized";
+function categoryVariable(category) {
+  let name2 = "";
+  for (const char of category) {
+    name2 += /^[A-Za-z0-9_-]$/.test(char) ? char : `\\${(char.codePointAt(0) ?? 0).toString(16)} `;
+  }
+  return `--bc-color-category-${name2}`;
+}
+var SQUARE = "bc:inline-flex bc:shrink-0 bc:items-center bc:justify-center bc:bg-current/18 bc:*:size-[1em]";
+var FOCUS = "bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
+var SIZES = {
+  16: "bc:size-[16px] bc:rounded-[4px] bc:text-[10px]",
+  20: "bc:size-[20px] bc:rounded-[5px] bc:text-[12px]",
+  24: "bc:size-[24px] bc:rounded-[6px] bc:text-[14px]",
+  32: "bc:size-[32px] bc:rounded-[8px] bc:text-[18px]"
+};
+var BADGE2 = "bc:ml-1 bc:rounded-sm bc:bg-muted bc:px-1 bc:text-muted-foreground";
+
+// srcts/components/status-dot.tsx
+init_react();
+import { Focusable as Focusable2, Tooltip as Tooltip2, TooltipTrigger as TooltipTrigger2 } from "@blockr/ui";
+import { jsx as jsx14, jsxs as jsxs11 } from "react/jsx-runtime";
+function StatusDot({ core, block, className = "" }) {
+  const status = useStatus(core, block);
+  const notified = useNotified(core, { block });
+  const dot = statusDot(status, notified);
+  if (dot === null) return null;
+  return /* @__PURE__ */ jsxs11(TooltipTrigger2, { children: [
+    /* @__PURE__ */ jsx14(Focusable2, { children: /* @__PURE__ */ jsx14(
+      "span",
+      {
+        role: "img",
+        "aria-label": dot.tooltip,
+        "data-status": dot.status,
+        "data-ring": dot.ring ? "" : void 0,
+        className: `${DOT} ${dot.ring ? RING : FILLED} ${dot.tone} ${className}`
+      }
+    ) }),
+    /* @__PURE__ */ jsx14(Tooltip2, { children: dot.tooltip })
+  ] });
+}
+function statusDot(status, notifications) {
+  if (status === void 0) return null;
+  const reads = status.status !== "stale" && notifications.some(isOutputError) ? "failed" : status.status;
+  return { status: reads, ...DOTS[reads] };
+}
+var DOTS = {
+  stale: { ring: false, tone: "bc:text-muted-foreground", tooltip: "Inputs changed since this block last ran" },
+  waiting: { ring: true, tone: "bc:text-warning", tooltip: "Waiting for a data input" },
+  invalid: { ring: false, tone: "bc:text-warning", tooltip: "Set this block's inputs" },
+  failed: { ring: false, tone: "bc:text-destructive", tooltip: "Evaluation failed" },
+  ready: { ring: false, tone: "bc:text-success", tooltip: "Up to date" },
+  unevaluated: { ring: true, tone: "bc:text-muted-foreground", tooltip: "Not evaluated yet" }
+};
+function isOutputError({ severity, source }) {
+  if (severity !== "error") return false;
+  if (source.kind === "r") return source.request.type === "output";
+  return source.kind === "core" && source.code === "output_unanswered";
+}
+var DOT = "bc:inline-block bc:size-[8px] bc:shrink-0 bc:rounded-full bc:ring-2 bc:ring-card bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
+var FILLED = "bc:bg-current";
+var RING = "bc:bg-card bc:inset-ring-[1.5px] bc:inset-ring-current";
+
+// srcts/modules/basic/card.tsx
 init_react();
 init_ui2();
 init_util2();
-import { memo, useCallback as useCallback4, useLayoutEffect as useLayoutEffect3, useRef as useRef4, useSyncExternalStore as useSyncExternalStore3 } from "react";
-import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 
 // srcts/modules/basic/context.ts
 import { createContext, useContext } from "react";
@@ -14113,7 +14216,7 @@ function useFrontEnd() {
 }
 
 // srcts/modules/basic/card.tsx
-import { jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx15, jsxs as jsxs12 } from "react/jsx-runtime";
 var BlockCard = memo(function BlockCard2({ id: id2, block }) {
   const front = useFrontEnd();
   const { core, inView: inView2 } = front;
@@ -14136,7 +14239,7 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
   const entry = core.blockRegistry().get(block.registry_id);
   const ready = status?.status === "ready";
   const offered = core.boardActions.on({ block: id2 }).length > 0;
-  return /* @__PURE__ */ jsxs10(
+  return /* @__PURE__ */ jsxs12(
     "article",
     {
       ref,
@@ -14145,11 +14248,14 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
       onPointerDown: focus,
       onFocus: focus,
       children: [
-        /* @__PURE__ */ jsxs10("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
-          /* @__PURE__ */ jsx12("h3", { className: classes.heading, children: block.name }),
-          /* @__PURE__ */ jsx12("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? idText(block.registry_id) }),
-          /* @__PURE__ */ jsx12(StatusBadge, { status }),
-          offered ? /* @__PURE__ */ jsx12("div", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: /* @__PURE__ */ jsx12(
+        /* @__PURE__ */ jsxs12("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
+          /* @__PURE__ */ jsxs12("span", { className: "bc:relative bc:inline-flex bc:shrink-0", children: [
+            /* @__PURE__ */ jsx15(BlockIcon, { core, registryId: block.registry_id, size: 32 }),
+            /* @__PURE__ */ jsx15(StatusDot, { core, block: id2, className: "bc:absolute bc:-top-[2px] bc:-right-[2px]" })
+          ] }),
+          /* @__PURE__ */ jsx15("h3", { className: classes.heading, children: block.name }),
+          /* @__PURE__ */ jsx15("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? idText(block.registry_id) }),
+          offered ? /* @__PURE__ */ jsx15("div", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: /* @__PURE__ */ jsx15(
             ActionsButton,
             {
               ref: actions,
@@ -14161,13 +14267,13 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
             }
           ) }) : null
         ] }),
-        inputs ? /* @__PURE__ */ jsx12(Mounted, { mount: mountUi, label: "Inputs", className: "bc:min-w-0" }) : null,
-        /* @__PURE__ */ jsxs10(
+        inputs ? /* @__PURE__ */ jsx15(Mounted, { mount: mountUi, label: "Inputs", className: "bc:min-w-0" }) : null,
+        /* @__PURE__ */ jsxs12(
           "div",
           {
             className: `bc:min-w-0 ${sized ? "bc:flex bc:h-104 bc:min-h-24 bc:resize-y bc:flex-col bc:gap-2 bc:overflow-hidden" : ""}`,
             children: [
-              /* @__PURE__ */ jsx12(
+              /* @__PURE__ */ jsx15(
                 Mounted,
                 {
                   mount: mountOutput2,
@@ -14176,12 +14282,12 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
                   className: `bc:min-w-0 bc:transition-opacity ${ready ? "" : "bc:opacity-50 bc:grayscale"} ${sized ? "bc:min-h-0 bc:flex-1 bc:overflow-auto" : "bc:h-0 bc:overflow-hidden"}`
                 }
               ),
-              sized ? /* @__PURE__ */ jsx12(Footer, { ...footer }) : null
+              sized ? /* @__PURE__ */ jsx15(Footer, { ...footer }) : null
             ]
           }
         ),
-        /* @__PURE__ */ jsx12(Pills, { ...footer }),
-        /* @__PURE__ */ jsx12(Banners, { ...footer })
+        /* @__PURE__ */ jsx15(Pills, { ...footer }),
+        /* @__PURE__ */ jsx15(Banners, { ...footer })
       ]
     }
   );
@@ -14190,13 +14296,13 @@ function StackGroup({ id: id2, stack, children }) {
   const { groups } = useFrontEnd();
   const collapsed = useSyncExternalStore3(groups.subscribe, () => groups.collapsed(id2));
   const color2 = stack.color ?? void 0;
-  return /* @__PURE__ */ jsx12(
+  return /* @__PURE__ */ jsx15(
     "section",
     {
       "aria-label": stack.name,
       className: "bc:rounded-xl bc:border-2 bc:border-border bc:p-3",
       style: color2 === void 0 ? void 0 : { borderColor: color2 },
-      children: /* @__PURE__ */ jsxs10(
+      children: /* @__PURE__ */ jsxs12(
         Disclosure,
         {
           isExpanded: !collapsed,
@@ -14204,40 +14310,11 @@ function StackGroup({ id: id2, stack, children }) {
             groups.collapse(id2, !expanded);
           },
           children: [
-            /* @__PURE__ */ jsx12(DisclosureHeader, { children: stack.name }),
-            /* @__PURE__ */ jsx12(DisclosurePanel, { children: /* @__PURE__ */ jsx12("div", { hidden: collapsed, children: /* @__PURE__ */ jsx12("div", { className: "bc:grid bc:gap-3 bc:pt-3", children }) }) })
+            /* @__PURE__ */ jsx15(DisclosureHeader, { children: stack.name }),
+            /* @__PURE__ */ jsx15(DisclosurePanel, { children: /* @__PURE__ */ jsx15("div", { hidden: collapsed, children: /* @__PURE__ */ jsx15("div", { className: "bc:grid bc:gap-3 bc:pt-3", children }) }) })
           ]
         }
       )
-    }
-  );
-}
-var TONES = {
-  ready: "bc:bg-status-ready",
-  failed: "bc:bg-status-failed",
-  invalid: "bc:bg-status-invalid",
-  waiting: "bc:bg-status-waiting",
-  stale: "bc:bg-status-stale",
-  unevaluated: "bc:bg-status-unevaluated"
-};
-function StatusBadge({ status }) {
-  if (status === void 0) return null;
-  return /* @__PURE__ */ jsxs10(
-    "span",
-    {
-      "data-status": status.status,
-      "aria-busy": status.running,
-      className: "bc:inline-flex bc:items-center bc:gap-1 bc:rounded-full bc:border bc:border-border bc:px-2 bc:py-0.5 bc:text-xs bc:text-muted-foreground",
-      children: [
-        /* @__PURE__ */ jsx12(
-          "span",
-          {
-            "aria-hidden": "true",
-            className: `bc:size-2 bc:rounded-full ${TONES[status.status]} ${status.running ? "bc:animate-pulse" : ""}`
-          }
-        ),
-        status.running ? `${status.status}, running` : status.status
-      ]
     }
   );
 }
@@ -14277,23 +14354,23 @@ import { useCallback as useCallback5 } from "react";
 // srcts/modules/basic/ui.tsx
 init_ui2();
 import { Button as Button8, Dialog as SdkDialog, Heading as Heading2, Modal as Modal2 } from "@blockr/ui";
-import { jsx as jsx13, jsxs as jsxs11 } from "react/jsx-runtime";
+import { jsx as jsx16, jsxs as jsxs13 } from "react/jsx-runtime";
 function Dialog2({
   title,
   onClose,
   children
 }) {
-  return /* @__PURE__ */ jsx13(
+  return /* @__PURE__ */ jsx16(
     Modal2,
     {
       isOpen: true,
       onOpenChange: (open) => {
         if (!open) onClose();
       },
-      children: /* @__PURE__ */ jsx13(SdkDialog, { children: /* @__PURE__ */ jsxs11("div", { className: "bc:grid bc:gap-3", children: [
-        /* @__PURE__ */ jsxs11("div", { className: "bc:flex bc:items-center bc:justify-between bc:gap-2", children: [
-          /* @__PURE__ */ jsx13(Heading2, { slot: "title", className: classes.heading, children: title }),
-          /* @__PURE__ */ jsx13(Button8, { variant: "secondary", onPress: onClose, children: "Close" })
+      children: /* @__PURE__ */ jsx16(SdkDialog, { children: /* @__PURE__ */ jsxs13("div", { className: "bc:grid bc:gap-3", children: [
+        /* @__PURE__ */ jsxs13("div", { className: "bc:flex bc:items-center bc:justify-between bc:gap-2", children: [
+          /* @__PURE__ */ jsx16(Heading2, { slot: "title", className: classes.heading, children: title }),
+          /* @__PURE__ */ jsx16(Button8, { variant: "secondary", onPress: onClose, children: "Close" })
         ] }),
         children
       ] }) })
@@ -14302,7 +14379,7 @@ function Dialog2({
 }
 
 // srcts/modules/basic/options.tsx
-import { jsx as jsx14, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
 function OptionsDialog({ onClose }) {
   const { core } = useFrontEnd();
   const board = useBoard(core);
@@ -14313,15 +14390,15 @@ function OptionsDialog({ onClose }) {
     if (def === void 0) continue;
     categories.set(def.category, [...categories.get(def.category) ?? [], id2]);
   }
-  return /* @__PURE__ */ jsx14(Dialog2, { title: "Board options", onClose, children: categories.size === 0 ? /* @__PURE__ */ jsx14("p", { className: classes.hint, children: "The board holds no board options." }) : /* @__PURE__ */ jsx14("div", { className: "bc:grid bc:divide-y bc:divide-border", children: [...categories].map(([category, ids2]) => /* @__PURE__ */ jsxs12("section", { "aria-label": category, className: "bc:grid bc:gap-2 bc:py-4 bc:first:pt-0 bc:last:pb-0", children: [
-    /* @__PURE__ */ jsx14("h3", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: category }),
-    ids2.map((id2) => /* @__PURE__ */ jsx14(OptionUi, { id: id2 }, id2))
+  return /* @__PURE__ */ jsx17(Dialog2, { title: "Board options", onClose, children: categories.size === 0 ? /* @__PURE__ */ jsx17("p", { className: classes.hint, children: "The board holds no board options." }) : /* @__PURE__ */ jsx17("div", { className: "bc:grid bc:divide-y bc:divide-border", children: [...categories].map(([category, ids2]) => /* @__PURE__ */ jsxs14("section", { "aria-label": category, className: "bc:grid bc:gap-2 bc:py-4 bc:first:pt-0 bc:last:pb-0", children: [
+    /* @__PURE__ */ jsx17("h3", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: category }),
+    ids2.map((id2) => /* @__PURE__ */ jsx17(OptionUi, { id: id2 }, id2))
   ] }, category)) }) });
 }
 function OptionUi({ id: id2 }) {
   const { core } = useFrontEnd();
   const mount2 = useCallback5((el) => core.mountOption(el, id2), [core, id2]);
-  return /* @__PURE__ */ jsx14(Mounted, { mount: mount2 });
+  return /* @__PURE__ */ jsx17(Mounted, { mount: mount2 });
 }
 
 // srcts/modules/basic/plugins.tsx
@@ -14331,7 +14408,7 @@ init_ui2();
 init_util2();
 import { useCallback as useCallback6, useLayoutEffect as useLayoutEffect4, useRef as useRef5, useSyncExternalStore as useSyncExternalStore4 } from "react";
 import { Disclosure as Disclosure2, DisclosureHeader as DisclosureHeader2, DisclosurePanel as DisclosurePanel2 } from "@blockr/ui";
-import { jsx as jsx15, jsxs as jsxs13 } from "react/jsx-runtime";
+import { jsx as jsx18, jsxs as jsxs15 } from "react/jsx-runtime";
 function createSections() {
   const collapsed = /* @__PURE__ */ new Set();
   const listeners = /* @__PURE__ */ new Set();
@@ -14364,12 +14441,12 @@ function Plugins() {
   const { core } = useFrontEnd();
   const shown2 = placed(core);
   if (shown2.length === 0) return null;
-  return /* @__PURE__ */ jsx15(
+  return /* @__PURE__ */ jsx18(
     "aside",
     {
       "aria-label": "Plugins",
       className: "bc:grid bc:min-w-0 bc:content-start bc:gap-4 bc:md:sticky bc:md:top-4 bc:md:max-h-[calc(100dvh-2rem)] bc:md:w-1/3 bc:md:min-w-md bc:md:shrink-0 bc:md:overflow-auto",
-      children: shown2.map(([id2, plugin]) => /* @__PURE__ */ jsx15(PluginSection, { id: id2, plugin }, idNumber(id2)))
+      children: shown2.map(([id2, plugin]) => /* @__PURE__ */ jsx18(PluginSection, { id: id2, plugin }, idNumber(id2)))
     }
   );
 }
@@ -14384,12 +14461,12 @@ function PluginSection({ id: id2, plugin }) {
     return el === null ? void 0 : inView2.watch({ plugin: id2 }, el);
   }, [inView2, id2]);
   const mount2 = useCallback6((el) => core.mountPlugin(el, id2), [core, id2]);
-  return /* @__PURE__ */ jsx15(
+  return /* @__PURE__ */ jsx18(
     "section",
     {
       "aria-label": plugin.name,
       className: `${classes.card} bc:min-w-0 bc:rounded-lg bc:border bc:border-border bc:p-3`,
-      children: /* @__PURE__ */ jsxs13(
+      children: /* @__PURE__ */ jsxs15(
         Disclosure2,
         {
           isExpanded: !collapsed,
@@ -14397,14 +14474,14 @@ function PluginSection({ id: id2, plugin }) {
             sections.collapse(id2, !expanded);
           },
           children: [
-            /* @__PURE__ */ jsxs13("div", { className: "bc:grid bc:min-w-0 bc:gap-3", children: [
-              /* @__PURE__ */ jsxs13("div", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
-                /* @__PURE__ */ jsx15(DisclosureHeader2, { children: plugin.name }),
-                /* @__PURE__ */ jsx15(Pills, { ...pills, className: "" })
+            /* @__PURE__ */ jsxs15("div", { className: "bc:grid bc:min-w-0 bc:gap-3", children: [
+              /* @__PURE__ */ jsxs15("div", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
+                /* @__PURE__ */ jsx18(DisclosureHeader2, { children: plugin.name }),
+                /* @__PURE__ */ jsx18(Pills, { ...pills, className: "" })
               ] }),
-              /* @__PURE__ */ jsx15(Banners, { ...pills })
+              /* @__PURE__ */ jsx18(Banners, { ...pills })
             ] }),
-            /* @__PURE__ */ jsx15(DisclosurePanel2, { className: "bc:min-w-0", children: /* @__PURE__ */ jsx15("div", { ref, hidden: collapsed, className: "bc:min-w-0 bc:pt-3", children: /* @__PURE__ */ jsx15(Mounted, { mount: mount2, className: "bc:min-w-0" }) }) })
+            /* @__PURE__ */ jsx18(DisclosurePanel2, { className: "bc:min-w-0", children: /* @__PURE__ */ jsx18("div", { ref, hidden: collapsed, className: "bc:min-w-0 bc:pt-3", children: /* @__PURE__ */ jsx18(Mounted, { mount: mount2, className: "bc:min-w-0" }) }) })
           ]
         }
       )
@@ -14484,7 +14561,7 @@ init_util2();
 import { useEffect, useId as useId2, useReducer, useState as useState12 } from "react";
 import {
   Button as SdkButton,
-  Focusable,
+  Focusable as Focusable3,
   Icon as Icon4,
   Keyboard,
   Menu,
@@ -14494,8 +14571,8 @@ import {
   SubmenuTrigger,
   Text as Text3,
   Toolbar as SdkToolbar,
-  Tooltip,
-  TooltipTrigger
+  Tooltip as Tooltip3,
+  TooltipTrigger as TooltipTrigger3
 } from "@blockr/ui";
 
 // srcts/modules/basic/storage.ts
@@ -14547,7 +14624,7 @@ function distinct(list, twice) {
 }
 
 // srcts/modules/basic/toolbar.tsx
-import { Fragment, jsx as jsx16, jsxs as jsxs14 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
@@ -14560,8 +14637,8 @@ function Toolbar({ board, showOptions }) {
     } catch {
     }
   }
-  return /* @__PURE__ */ jsxs14("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2 bc:border-b bc:border-border bc:pb-3", children: [
-    renaming ? /* @__PURE__ */ jsx16(
+  return /* @__PURE__ */ jsxs16("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2 bc:border-b bc:border-border bc:pb-3", children: [
+    renaming ? /* @__PURE__ */ jsx19(
       NameField,
       {
         label: "Board name",
@@ -14573,8 +14650,8 @@ function Toolbar({ board, showOptions }) {
           setRenaming(false);
         }
       }
-    ) : /* @__PURE__ */ jsx16("h1", { className: "bc:m-0 bc:font-sans bc:text-lg bc:font-semibold", children: board.name }),
-    locked2 || renaming ? null : /* @__PURE__ */ jsx16(
+    ) : /* @__PURE__ */ jsx19("h1", { className: "bc:m-0 bc:font-sans bc:text-lg bc:font-semibold", children: board.name }),
+    locked2 || renaming ? null : /* @__PURE__ */ jsx19(
       SdkButton,
       {
         variant: "quiet",
@@ -14585,8 +14662,8 @@ function Toolbar({ board, showOptions }) {
         children: "Rename"
       }
     ),
-    /* @__PURE__ */ jsxs14(SdkToolbar, { "aria-label": "Board", className: "bc:ml-auto", children: [
-      /* @__PURE__ */ jsx16(
+    /* @__PURE__ */ jsxs16(SdkToolbar, { "aria-label": "Board", className: "bc:ml-auto", children: [
+      /* @__PURE__ */ jsx19(
         SdkButton,
         {
           variant: "secondary",
@@ -14596,8 +14673,8 @@ function Toolbar({ board, showOptions }) {
           children: "Options"
         }
       ),
-      /* @__PURE__ */ jsx16(Separator, { orientation: "vertical" }),
-      /* @__PURE__ */ jsx16(
+      /* @__PURE__ */ jsx19(Separator, { orientation: "vertical" }),
+      /* @__PURE__ */ jsx19(
         SdkButton,
         {
           variant: "secondary",
@@ -14609,7 +14686,7 @@ function Toolbar({ board, showOptions }) {
           children: "Undo"
         }
       ),
-      /* @__PURE__ */ jsx16(
+      /* @__PURE__ */ jsx19(
         SdkButton,
         {
           variant: "secondary",
@@ -14621,7 +14698,7 @@ function Toolbar({ board, showOptions }) {
           children: "Redo"
         }
       ),
-      /* @__PURE__ */ jsx16(StorageControls, {})
+      /* @__PURE__ */ jsx19(StorageControls, {})
     ] })
   ] });
 }
@@ -14644,26 +14721,26 @@ function StorageControls() {
     if (problem !== void 0) core.log("blockr.core").error(problem);
   }, [core, problem]);
   if (drawn3 === void 0 || !drawn3.failed && drawn3.controls.length === 0) return null;
-  return /* @__PURE__ */ jsxs14(Fragment, { children: [
-    /* @__PURE__ */ jsx16(Separator, { orientation: "vertical" }),
-    drawn3.failed ? /* @__PURE__ */ jsx16("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx16(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx16(Control, { control }, control.id))
+  return /* @__PURE__ */ jsxs16(Fragment2, { children: [
+    /* @__PURE__ */ jsx19(Separator, { orientation: "vertical" }),
+    drawn3.failed ? /* @__PURE__ */ jsx19("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx19(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx19(Control, { control }, control.id))
   ] });
 }
 function Control({ control }) {
   switch (control.kind) {
     case "button":
-      return /* @__PURE__ */ jsx16(StorageButton, { button: control });
+      return /* @__PURE__ */ jsx19(StorageButton, { button: control });
     case "menu":
-      return /* @__PURE__ */ jsx16(StorageMenu, { label: control.label, items: control.items });
+      return /* @__PURE__ */ jsx19(StorageMenu, { label: control.label, items: control.items });
     case "status":
-      return /* @__PURE__ */ jsx16("span", { role: "status", className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: /* @__PURE__ */ jsx16(Tipped, { tooltip: control.tooltip, children: control.text }) });
+      return /* @__PURE__ */ jsx19("span", { role: "status", className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: /* @__PURE__ */ jsx19(Tipped, { tooltip: control.tooltip, children: control.text }) });
   }
 }
 function StorageButton({ button }) {
   const { core } = useFrontEnd();
   const reason = useId2();
   const off = button.disabled === true;
-  const drawn3 = /* @__PURE__ */ jsx16(
+  const drawn3 = /* @__PURE__ */ jsx19(
     SdkButton,
     {
       variant: "secondary",
@@ -14678,45 +14755,45 @@ function StorageButton({ button }) {
   );
   if (button.tooltip === void 0) return drawn3;
   if (off) {
-    return /* @__PURE__ */ jsxs14(Fragment, { children: [
+    return /* @__PURE__ */ jsxs16(Fragment2, { children: [
       drawn3,
-      /* @__PURE__ */ jsx16("span", { id: reason, className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: button.tooltip })
+      /* @__PURE__ */ jsx19("span", { id: reason, className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: button.tooltip })
     ] });
   }
-  return /* @__PURE__ */ jsxs14(TooltipTrigger, { children: [
+  return /* @__PURE__ */ jsxs16(TooltipTrigger3, { children: [
     drawn3,
-    /* @__PURE__ */ jsx16(Tooltip, { children: button.tooltip })
+    /* @__PURE__ */ jsx19(Tooltip3, { children: button.tooltip })
   ] });
 }
 function Tipped({ tooltip, children }) {
-  if (tooltip === void 0) return /* @__PURE__ */ jsx16(Fragment, { children });
-  return /* @__PURE__ */ jsxs14(TooltipTrigger, { children: [
-    /* @__PURE__ */ jsx16(Focusable, { children: /* @__PURE__ */ jsx16("span", { role: "button", tabIndex: 0, className: "bc:cursor-default bc:rounded-sm bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-ring", children }) }),
-    /* @__PURE__ */ jsx16(Tooltip, { children: tooltip })
+  if (tooltip === void 0) return /* @__PURE__ */ jsx19(Fragment2, { children });
+  return /* @__PURE__ */ jsxs16(TooltipTrigger3, { children: [
+    /* @__PURE__ */ jsx19(Focusable3, { children: /* @__PURE__ */ jsx19("span", { role: "button", tabIndex: 0, className: "bc:cursor-default bc:rounded-sm bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-ring", children }) }),
+    /* @__PURE__ */ jsx19(Tooltip3, { children: tooltip })
   ] });
 }
 function StorageMenu({ label, items }) {
   const { core } = useFrontEnd();
   const mac = onMac(window);
-  return /* @__PURE__ */ jsxs14(MenuTrigger, { placement: "bottom end", children: [
-    /* @__PURE__ */ jsxs14(SdkButton, { variant: "secondary", children: [
+  return /* @__PURE__ */ jsxs16(MenuTrigger, { placement: "bottom end", children: [
+    /* @__PURE__ */ jsxs16(SdkButton, { variant: "secondary", children: [
       label,
-      /* @__PURE__ */ jsx16(Icon4, { icon: ChevronDown, size: 12 })
+      /* @__PURE__ */ jsx19(Icon4, { icon: ChevronDown, size: 12 })
     ] }),
-    /* @__PURE__ */ jsx16(Menu, { "aria-label": label, children: entries(items, core, mac) })
+    /* @__PURE__ */ jsx19(Menu, { "aria-label": label, children: entries(items, core, mac) })
   ] });
 }
 function entries(items, core, mac) {
   return items.map((item2) => {
     if (item2.kind === "menu") {
-      return /* @__PURE__ */ jsxs14(SubmenuTrigger, { children: [
-        /* @__PURE__ */ jsx16(MenuItem, { id: item2.id, textValue: item2.label, children: item2.label }),
-        /* @__PURE__ */ jsx16(Menu, { "aria-label": item2.label, children: entries(item2.items, core, mac) })
+      return /* @__PURE__ */ jsxs16(SubmenuTrigger, { children: [
+        /* @__PURE__ */ jsx19(MenuItem, { id: item2.id, textValue: item2.label, children: item2.label }),
+        /* @__PURE__ */ jsx19(Menu, { "aria-label": item2.label, children: entries(item2.items, core, mac) })
       ] }, item2.id);
     }
     const label = item2.kind === "button" ? item2.label : item2.text;
     const shortcut = item2.kind === "button" ? shortcutLabel(item2.shortcut, mac) : void 0;
-    return /* @__PURE__ */ jsxs14(
+    return /* @__PURE__ */ jsxs16(
       MenuItem,
       {
         id: item2.id,
@@ -14726,9 +14803,9 @@ function entries(items, core, mac) {
           void runButton(core, item2);
         } : void 0,
         children: [
-          /* @__PURE__ */ jsx16(Text3, { slot: "label", children: label }),
-          item2.tooltip === void 0 ? null : /* @__PURE__ */ jsx16(Text3, { slot: "description", children: item2.tooltip }),
-          shortcut === void 0 ? null : /* @__PURE__ */ jsx16(Keyboard, { children: shortcut })
+          /* @__PURE__ */ jsx19(Text3, { slot: "label", children: label }),
+          item2.tooltip === void 0 ? null : /* @__PURE__ */ jsx19(Text3, { slot: "description", children: item2.tooltip }),
+          shortcut === void 0 ? null : /* @__PURE__ */ jsx19(Keyboard, { children: shortcut })
         ]
       },
       item2.id
@@ -14737,9 +14814,9 @@ function entries(items, core, mac) {
 }
 
 // srcts/modules/basic/board.tsx
-import { jsx as jsx17, jsxs as jsxs15 } from "react/jsx-runtime";
+import { jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
 function BasicBoard({ front }) {
-  return /* @__PURE__ */ jsx17(FrontEndContext, { value: front, children: /* @__PURE__ */ jsx17(Page, {}) });
+  return /* @__PURE__ */ jsx20(FrontEndContext, { value: front, children: /* @__PURE__ */ jsx20(Page, {}) });
 }
 function Page() {
   const { core } = useFrontEnd();
@@ -14752,10 +14829,10 @@ function Page() {
   const card = (id2) => {
     const block = board.blocks[id2];
     if (block === void 0) return null;
-    return /* @__PURE__ */ jsx17(BlockCard, { id: id2, block }, `block-${id2}`);
+    return /* @__PURE__ */ jsx20(BlockCard, { id: id2, block }, `block-${id2}`);
   };
-  return /* @__PURE__ */ jsxs15("div", { className: `${classes.page} bc:flex bc:min-h-full bc:flex-col bc:gap-4 bc:p-4 bc:font-sans`, children: [
-    /* @__PURE__ */ jsx17(
+  return /* @__PURE__ */ jsxs17("div", { className: `${classes.page} bc:flex bc:min-h-full bc:flex-col bc:gap-4 bc:p-4 bc:font-sans`, children: [
+    /* @__PURE__ */ jsx20(
       Toolbar,
       {
         board,
@@ -14764,44 +14841,44 @@ function Page() {
         }
       }
     ),
-    /* @__PURE__ */ jsxs15("div", { className: "bc:flex bc:flex-col bc:gap-4 bc:md:flex-row-reverse bc:md:items-start", children: [
-      /* @__PURE__ */ jsx17(Plugins, {}),
-      /* @__PURE__ */ jsxs15("div", { className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-4", children: [
-        items.length === 0 ? /* @__PURE__ */ jsx17("p", { className: classes.hint, children: "The board holds no blocks yet." }) : null,
+    /* @__PURE__ */ jsxs17("div", { className: "bc:flex bc:flex-col bc:gap-4 bc:md:flex-row-reverse bc:md:items-start", children: [
+      /* @__PURE__ */ jsx20(Plugins, {}),
+      /* @__PURE__ */ jsxs17("div", { className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-4", children: [
+        items.length === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "The board holds no blocks yet." }) : null,
         items.map((item2) => {
           if ("block" in item2) return card(item2.block);
           const stack = board.stacks[item2.stack];
           if (stack === void 0) return null;
-          return /* @__PURE__ */ jsx17(StackGroup, { id: item2.stack, stack, children: item2.blocks.length === 0 ? /* @__PURE__ */ jsx17("p", { className: classes.hint, children: "The stack holds no blocks." }) : item2.blocks.map(card) }, `stack-${item2.stack}`);
+          return /* @__PURE__ */ jsx20(StackGroup, { id: item2.stack, stack, children: item2.blocks.length === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "The stack holds no blocks." }) : item2.blocks.map(card) }, `stack-${item2.stack}`);
         })
       ] })
     ] }),
-    options ? /* @__PURE__ */ jsx17(OptionsDialog, { onClose: close }) : null,
-    /* @__PURE__ */ jsx17(Toasts, {})
+    options ? /* @__PURE__ */ jsx20(OptionsDialog, { onClose: close }) : null,
+    /* @__PURE__ */ jsx20(Toasts, {})
   ] });
 }
 function Toasts() {
   const { core, toasts } = useFrontEnd();
   const board = useBoard(core);
-  return /* @__PURE__ */ jsx17(ToastRegion, { queue: toasts.queue, children: ({ toast }) => /* @__PURE__ */ jsx17(ToastItem, { toast, title: concerned(toast.content.about, core, board) }) });
+  return /* @__PURE__ */ jsx20(ToastRegion, { queue: toasts.queue, children: ({ toast }) => /* @__PURE__ */ jsx20(ToastItem, { toast, title: concerned(toast.content.about, core, board) }) });
 }
 function ToastItem({ toast, title }) {
   const notification = toast.content;
   const { severity } = notification;
   const mark = MARKS[severity];
   const pkg = sourcePackage(notification);
-  return /* @__PURE__ */ jsxs15(Toast, { toast, "data-severity": severity, className: `bc:border-l-4 ${LEFT[severity]}`, children: [
-    /* @__PURE__ */ jsx17("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx17(SeverityIcon, { severity }) }),
-    /* @__PURE__ */ jsxs15(ToastContent, { role: severity === "message" ? "status" : void 0, className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-1", children: [
-      /* @__PURE__ */ jsxs15(Text4, { slot: "title", elementType: "p", className: "bc:m-0 bc:text-xs bc:font-semibold", children: [
+  return /* @__PURE__ */ jsxs17(Toast, { toast, "data-severity": severity, className: `bc:border-l-4 ${LEFT[severity]}`, children: [
+    /* @__PURE__ */ jsx20("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx20(SeverityIcon, { severity }) }),
+    /* @__PURE__ */ jsxs17(ToastContent, { role: severity === "message" ? "status" : void 0, className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-1", children: [
+      /* @__PURE__ */ jsxs17(Text4, { slot: "title", elementType: "p", className: "bc:m-0 bc:text-xs bc:font-semibold", children: [
         title,
-        pkg === void 0 ? null : /* @__PURE__ */ jsxs15("span", { className: "bc:font-normal bc:text-muted-foreground", children: [
+        pkg === void 0 ? null : /* @__PURE__ */ jsxs17("span", { className: "bc:font-normal bc:text-muted-foreground", children: [
           " \xB7 ",
           pkg
         ] })
       ] }),
-      /* @__PURE__ */ jsx17(Text4, { slot: "description", elementType: "p", className: "bc:m-0 bc:text-sm bc:break-words bc:whitespace-pre-wrap", children: notification.message }),
-      isReload(notification) ? /* @__PURE__ */ jsx17("div", { children: /* @__PURE__ */ jsx17(
+      /* @__PURE__ */ jsx20(Text4, { slot: "description", elementType: "p", className: "bc:m-0 bc:text-sm bc:break-words bc:whitespace-pre-wrap", children: notification.message }),
+      isReload(notification) ? /* @__PURE__ */ jsx20("div", { children: /* @__PURE__ */ jsx20(
         Button9,
         {
           variant: "secondary",
@@ -14812,7 +14889,7 @@ function ToastItem({ toast, title }) {
         }
       ) }) : null
     ] }),
-    /* @__PURE__ */ jsx17(Button9, { slot: "close", variant: "quiet", children: /* @__PURE__ */ jsx17(Icon5, { icon: X }) })
+    /* @__PURE__ */ jsx20(Button9, { slot: "close", variant: "quiet", children: /* @__PURE__ */ jsx20(Icon5, { icon: X }) })
   ] });
 }
 var LEFT = {
@@ -14927,7 +15004,7 @@ function editable(target2) {
 }
 
 // srcts/modules/basic/index.tsx
-import { jsx as jsx18 } from "react/jsx-runtime";
+import { jsx as jsx21 } from "react/jsx-runtime";
 var basic_default = {
   frontend: { render, show }
 };
@@ -14939,7 +15016,7 @@ function render({ el, core }) {
   const front = { core, toasts, inView: shown2, sections: createSections(), groups: createSections() };
   const root = createRoot4(el);
   flushSync7(() => {
-    root.render(/* @__PURE__ */ jsx18(BasicBoard, { front }));
+    root.render(/* @__PURE__ */ jsx21(BasicBoard, { front }));
   });
   shown2.measure();
   const unbind = bindShortcuts(doc, core);
@@ -14991,7 +15068,7 @@ init_util2();
 import { useCallback as useCallback8, useContext as useContext2, useEffect as useEffect2, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef6, useState as useState14 } from "react";
 import { Button as Button10 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
-import { jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
+import { jsx as jsx22, jsxs as jsxs18 } from "react/jsx-runtime";
 function useMenus(core) {
   const [refusal2, setRefusal] = useState14(null);
   const [shown2, setShown] = useState14(() => /* @__PURE__ */ new Map());
@@ -15067,7 +15144,7 @@ function MenuButton({ menus, target: target2, place, label }) {
   useLayoutEffect5(() => {
     if (back) ref.current?.focus();
   }, [back]);
-  return /* @__PURE__ */ jsx19(
+  return /* @__PURE__ */ jsx22(
     ActionsButton,
     {
       ref,
@@ -15099,10 +15176,10 @@ function PlaceForm({ args, onClose }) {
       el.removeEventListener("keydown", heard);
     };
   }, [onClose]);
-  return /* @__PURE__ */ jsxs16("div", { ref: box, role: "group", "aria-label": args.title, className: "bc:grid bc:gap-2 bc:py-1 bc:whitespace-normal", ...KEPT, children: [
-    /* @__PURE__ */ jsx19(TakesKeys, {}),
-    /* @__PURE__ */ jsx19(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" }),
-    /* @__PURE__ */ jsx19("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx19(Button10, { variant: "secondary", onPress: onClose, children: "Close" }) })
+  return /* @__PURE__ */ jsxs18("div", { ref: box, role: "group", "aria-label": args.title, className: "bc:grid bc:gap-2 bc:py-1 bc:whitespace-normal", ...KEPT, children: [
+    /* @__PURE__ */ jsx22(TakesKeys, {}),
+    /* @__PURE__ */ jsx22(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" }),
+    /* @__PURE__ */ jsx22("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx22(Button10, { variant: "secondary", onPress: onClose, children: "Close" }) })
   ] });
 }
 var KEPT = Object.fromEntries(
@@ -15167,7 +15244,7 @@ function without4(map, key2) {
 }
 
 // srcts/modules/edit-board/blocks.tsx
-import { Fragment as Fragment2, jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx23, jsxs as jsxs19 } from "react/jsx-runtime";
 var ROLE = "add_block_role";
 var COLUMNS = [
   { id: "name", name: "Name", rowHeader: true },
@@ -15180,11 +15257,11 @@ function BlocksSection({ core }) {
   const view = useTableView(blocks, (block) => `${block.name} ${block.id} ${block.cls}`);
   const count2 = blocks.length;
   const menus = useMenus(core);
-  return /* @__PURE__ */ jsxs17(Section, { title: "Blocks", count: count2, children: [
-    adds ? /* @__PURE__ */ jsx20(Part, { title: "Add a block", children: /* @__PURE__ */ jsx20(Advanced, { core, role: ROLE, target: BOARD }) }) : null,
-    /* @__PURE__ */ jsx20(Part, { title: "Blocks on the board", children: count2 === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs17(Fragment2, { children: [
-      /* @__PURE__ */ jsx20(TableSearch, { label: "Search blocks", view }),
-      view.found === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "No block matches the search." }) : /* @__PURE__ */ jsx20(
+  return /* @__PURE__ */ jsxs19(Section, { title: "Blocks", count: count2, children: [
+    adds ? /* @__PURE__ */ jsx23(Part, { title: "Add a block", children: /* @__PURE__ */ jsx23(Advanced, { core, role: ROLE, target: BOARD }) }) : null,
+    /* @__PURE__ */ jsx23(Part, { title: "Blocks on the board", children: count2 === 0 ? /* @__PURE__ */ jsx23("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs19(Fragment3, { children: [
+      /* @__PURE__ */ jsx23(TableSearch, { label: "Search blocks", view }),
+      view.found === 0 ? /* @__PURE__ */ jsx23("p", { className: classes.hint, children: "No block matches the search." }) : /* @__PURE__ */ jsx23(
         ObjectsTable,
         {
           core,
@@ -15197,15 +15274,15 @@ function BlocksSection({ core }) {
             text: block.name,
             menuLabel: `Actions of the block ${block.name}`,
             cells: [
-              { content: /* @__PURE__ */ jsx20("span", { className: "bc:font-medium", children: block.name }), className: WRAP },
+              { content: /* @__PURE__ */ jsx23("span", { className: "bc:font-medium", children: block.name }), className: WRAP },
               { content: block.id, className: "bc:font-mono bc:text-xs bc:whitespace-normal! bc:break-all" },
               { content: block.cls, className: `${WRAP} bc:text-muted-foreground` }
             ]
           }))
         }
       ),
-      /* @__PURE__ */ jsx20(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx20(Pager, { label: "Pages of blocks", view })
+      /* @__PURE__ */ jsx23(Refusal, { refusal: menus.refusal }),
+      /* @__PURE__ */ jsx23(Pager, { label: "Pages of blocks", view })
     ] }) })
   ] });
 }
@@ -15222,7 +15299,7 @@ init_graph2();
 init_react();
 init_ui2();
 init_util2();
-import { Fragment as Fragment3, jsx as jsx21, jsxs as jsxs18 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx24, jsxs as jsxs20 } from "react/jsx-runtime";
 var ROLE2 = "add_link_role";
 var COLUMNS2 = [
   { id: "from", name: "From", rowHeader: true },
@@ -15235,11 +15312,11 @@ function LinksSection({ core, locked: locked2 }) {
   const two = useBoard(core, (board) => Object.keys(board.blocks).length >= 2);
   const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input].join(" "));
   const menus = useMenus(core);
-  return /* @__PURE__ */ jsxs18(Section, { title: "Links", count: links.length, children: [
-    locked2 ? null : /* @__PURE__ */ jsx21(Part, { title: "Add a link", children: adds ? /* @__PURE__ */ jsx21(Advanced, { core, role: ROLE2, target: BOARD }) : /* @__PURE__ */ jsx21("p", { className: classes.hint, children: two ? "No new link can join two blocks of the board." : "A link joins two blocks, so the board needs two blocks first." }) }),
-    /* @__PURE__ */ jsx21(Part, { title: "Links on the board", children: links.length === 0 ? /* @__PURE__ */ jsx21("p", { className: classes.hint, children: "No link joins two blocks yet." }) : /* @__PURE__ */ jsxs18(Fragment3, { children: [
-      /* @__PURE__ */ jsx21(TableSearch, { label: "Search links", view }),
-      view.found === 0 ? /* @__PURE__ */ jsx21("p", { className: classes.hint, children: "No link matches the search." }) : /* @__PURE__ */ jsx21(
+  return /* @__PURE__ */ jsxs20(Section, { title: "Links", count: links.length, children: [
+    locked2 ? null : /* @__PURE__ */ jsx24(Part, { title: "Add a link", children: adds ? /* @__PURE__ */ jsx24(Advanced, { core, role: ROLE2, target: BOARD }) : /* @__PURE__ */ jsx24("p", { className: classes.hint, children: two ? "No new link can join two blocks of the board." : "A link joins two blocks, so the board needs two blocks first." }) }),
+    /* @__PURE__ */ jsx24(Part, { title: "Links on the board", children: links.length === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "No link joins two blocks yet." }) : /* @__PURE__ */ jsxs20(Fragment4, { children: [
+      /* @__PURE__ */ jsx24(TableSearch, { label: "Search links", view }),
+      view.found === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "No link matches the search." }) : /* @__PURE__ */ jsx24(
         ObjectsTable,
         {
           core,
@@ -15252,18 +15329,18 @@ function LinksSection({ core, locked: locked2 }) {
             text: `${link.fromName} \u2192 ${link.toName}`,
             menuLabel: `Actions of the link from ${link.fromName} to ${link.toName}`,
             cells: [
-              { content: /* @__PURE__ */ jsx21(BlockLabel, { id: link.from, name: link.fromName }), className: WRAP },
-              { content: /* @__PURE__ */ jsx21(BlockLabel, { id: link.to, name: link.toName }), className: WRAP },
+              { content: /* @__PURE__ */ jsx24(BlockLabel, { id: link.from, name: link.fromName }), className: WRAP },
+              { content: /* @__PURE__ */ jsx24(BlockLabel, { id: link.to, name: link.toName }), className: WRAP },
               {
-                content: link.place === null ? /* @__PURE__ */ jsx21("span", { className: "bc:font-mono bc:text-xs", children: link.input }) : /* @__PURE__ */ jsx21(VariadicInput2, { input: link.input, place: link.place }),
+                content: link.place === null ? /* @__PURE__ */ jsx24("span", { className: "bc:font-mono bc:text-xs", children: link.input }) : /* @__PURE__ */ jsx24(VariadicInput2, { input: link.input, place: link.place }),
                 className: WRAP
               }
             ]
           }))
         }
       ),
-      /* @__PURE__ */ jsx21(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx21(Pager, { label: "Pages of links", view })
+      /* @__PURE__ */ jsx24(Refusal, { refusal: menus.refusal }),
+      /* @__PURE__ */ jsx24(Pager, { label: "Pages of links", view })
     ] }) })
   ] });
 }
@@ -15280,15 +15357,15 @@ function linkRows(board, registry) {
   }));
 }
 function BlockLabel({ id: id2, name: name2 }) {
-  return /* @__PURE__ */ jsxs18("span", { className: "bc:grid", children: [
-    /* @__PURE__ */ jsx21("span", { children: name2 }),
-    /* @__PURE__ */ jsx21("span", { className: "bc:font-mono bc:text-xs bc:text-muted-foreground bc:break-all", children: id2 })
+  return /* @__PURE__ */ jsxs20("span", { className: "bc:grid", children: [
+    /* @__PURE__ */ jsx24("span", { children: name2 }),
+    /* @__PURE__ */ jsx24("span", { className: "bc:font-mono bc:text-xs bc:text-muted-foreground bc:break-all", children: id2 })
   ] });
 }
 function VariadicInput2({ input: input2, place }) {
-  return /* @__PURE__ */ jsxs18("span", { className: "bc:grid", children: [
-    input2 === "" ? /* @__PURE__ */ jsx21("span", { className: "bc:text-muted-foreground", children: "No name" }) : /* @__PURE__ */ jsx21("span", { className: "bc:font-mono bc:text-xs", children: input2 }),
-    /* @__PURE__ */ jsxs18("span", { className: "bc:text-xs bc:text-muted-foreground", children: [
+  return /* @__PURE__ */ jsxs20("span", { className: "bc:grid", children: [
+    input2 === "" ? /* @__PURE__ */ jsx24("span", { className: "bc:text-muted-foreground", children: "No name" }) : /* @__PURE__ */ jsx24("span", { className: "bc:font-mono bc:text-xs", children: input2 }),
+    /* @__PURE__ */ jsxs20("span", { className: "bc:text-xs bc:text-muted-foreground", children: [
       "Position ",
       place
     ] })
@@ -15337,7 +15414,7 @@ init_react();
 init_ui2();
 init_util2();
 import { ColorSwatch } from "@blockr/ui";
-import { Fragment as Fragment4, jsx as jsx22, jsxs as jsxs19 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx25, jsxs as jsxs21 } from "react/jsx-runtime";
 var ROLE3 = "add_stack_role";
 var COLUMNS3 = [
   { id: "name", name: "Name", rowHeader: true },
@@ -15348,11 +15425,11 @@ function StacksSection({ core, locked: locked2 }) {
   const adds = useBoard(core, () => offers(core, ROLE3, BOARD));
   const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)].join(" "));
   const menus = useMenus(core);
-  return /* @__PURE__ */ jsxs19(Section, { title: "Stacks", count: stacks.length, children: [
-    locked2 || !adds ? null : /* @__PURE__ */ jsx22(Part, { title: "Add a stack", children: /* @__PURE__ */ jsx22(Advanced, { core, role: ROLE3, target: BOARD }) }),
-    /* @__PURE__ */ jsx22(Part, { title: "Stacks on the board", children: stacks.length === 0 ? /* @__PURE__ */ jsx22("p", { className: classes.hint, children: "The board has no stacks yet." }) : /* @__PURE__ */ jsxs19(Fragment4, { children: [
-      /* @__PURE__ */ jsx22(TableSearch, { label: "Search stacks", view }),
-      view.found === 0 ? /* @__PURE__ */ jsx22("p", { className: classes.hint, children: "No stack matches the search." }) : /* @__PURE__ */ jsx22(
+  return /* @__PURE__ */ jsxs21(Section, { title: "Stacks", count: stacks.length, children: [
+    locked2 || !adds ? null : /* @__PURE__ */ jsx25(Part, { title: "Add a stack", children: /* @__PURE__ */ jsx25(Advanced, { core, role: ROLE3, target: BOARD }) }),
+    /* @__PURE__ */ jsx25(Part, { title: "Stacks on the board", children: stacks.length === 0 ? /* @__PURE__ */ jsx25("p", { className: classes.hint, children: "The board has no stacks yet." }) : /* @__PURE__ */ jsxs21(Fragment5, { children: [
+      /* @__PURE__ */ jsx25(TableSearch, { label: "Search stacks", view }),
+      view.found === 0 ? /* @__PURE__ */ jsx25("p", { className: classes.hint, children: "No stack matches the search." }) : /* @__PURE__ */ jsx25(
         ObjectsTable,
         {
           core,
@@ -15366,19 +15443,19 @@ function StacksSection({ core, locked: locked2 }) {
             menuLabel: `Actions of the stack ${stack.name}`,
             cells: [
               {
-                content: /* @__PURE__ */ jsxs19("span", { className: "bc:flex bc:items-center bc:gap-1.5", children: [
-                  /* @__PURE__ */ jsx22(Swatch, { color: stack.color }),
-                  /* @__PURE__ */ jsx22("span", { className: "bc:font-medium", children: stack.name })
+                content: /* @__PURE__ */ jsxs21("span", { className: "bc:flex bc:items-center bc:gap-1.5", children: [
+                  /* @__PURE__ */ jsx25(Swatch, { color: stack.color }),
+                  /* @__PURE__ */ jsx25("span", { className: "bc:font-medium", children: stack.name })
                 ] }),
                 className: WRAP
               },
-              { content: /* @__PURE__ */ jsx22(StackBlocks, { blocks: stack.blocks }), className: WRAP }
+              { content: /* @__PURE__ */ jsx25(StackBlocks, { blocks: stack.blocks }), className: WRAP }
             ]
           }))
         }
       ),
-      /* @__PURE__ */ jsx22(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx22(Pager, { label: "Pages of stacks", view })
+      /* @__PURE__ */ jsx25(Refusal, { refusal: menus.refusal }),
+      /* @__PURE__ */ jsx25(Pager, { label: "Pages of stacks", view })
     ] }) })
   ] });
 }
@@ -15392,15 +15469,15 @@ function stackRows(board) {
 }
 var SHOWN_BLOCKS = 6;
 function StackBlocks({ blocks }) {
-  if (blocks.length === 0) return /* @__PURE__ */ jsx22("span", { className: "bc:text-muted-foreground", children: "No blocks" });
+  if (blocks.length === 0) return /* @__PURE__ */ jsx25("span", { className: "bc:text-muted-foreground", children: "No blocks" });
   const rest = blocks.length - SHOWN_BLOCKS;
-  return /* @__PURE__ */ jsxs19("ul", { "aria-label": "Blocks", className: "bc:m-0 bc:flex bc:list-none bc:flex-wrap bc:gap-1 bc:p-0", children: [
-    blocks.slice(0, SHOWN_BLOCKS).map((block) => /* @__PURE__ */ jsxs19("li", { className: "bc:rounded-sm bc:border bc:border-border bc:px-1 bc:text-xs", children: [
+  return /* @__PURE__ */ jsxs21("ul", { "aria-label": "Blocks", className: "bc:m-0 bc:flex bc:list-none bc:flex-wrap bc:gap-1 bc:p-0", children: [
+    blocks.slice(0, SHOWN_BLOCKS).map((block) => /* @__PURE__ */ jsxs21("li", { className: "bc:rounded-sm bc:border bc:border-border bc:px-1 bc:text-xs", children: [
       block.name,
       " ",
-      /* @__PURE__ */ jsx22("span", { className: "bc:font-mono bc:text-muted-foreground", children: block.id })
+      /* @__PURE__ */ jsx25("span", { className: "bc:font-mono bc:text-muted-foreground", children: block.id })
     ] }, block.id)),
-    rest > 0 ? /* @__PURE__ */ jsxs19("li", { className: "bc:px-1 bc:text-xs bc:text-muted-foreground", children: [
+    rest > 0 ? /* @__PURE__ */ jsxs21("li", { className: "bc:px-1 bc:text-xs bc:text-muted-foreground", children: [
       "and ",
       rest,
       " more"
@@ -15408,20 +15485,20 @@ function StackBlocks({ blocks }) {
   ] });
 }
 function Swatch({ color: color2 }) {
-  return color2 === null ? /* @__PURE__ */ jsx22("span", { "aria-hidden": "true", className: RING }) : /* @__PURE__ */ jsx22(ColorSwatch, { color: color2, className: DOT });
+  return color2 === null ? /* @__PURE__ */ jsx25("span", { "aria-hidden": "true", className: RING2 }) : /* @__PURE__ */ jsx25(ColorSwatch, { color: color2, className: DOT2 });
 }
-var RING = "bc:inline-block bc:size-3 bc:shrink-0 bc:rounded-full bc:border bc:border-border";
-var DOT = "bc:size-3! bc:rounded-full!";
+var RING2 = "bc:inline-block bc:size-3 bc:shrink-0 bc:rounded-full bc:border bc:border-border";
+var DOT2 = "bc:size-3! bc:rounded-full!";
 
 // srcts/modules/edit-board/board.tsx
-import { jsx as jsx23, jsxs as jsxs20 } from "react/jsx-runtime";
+import { jsx as jsx26, jsxs as jsxs22 } from "react/jsx-runtime";
 function EditBoard({ core }) {
   const locked2 = core.lock.board;
-  return /* @__PURE__ */ jsxs20("div", { className: "bc:grid bc:gap-3 bc:font-sans", children: [
-    /* @__PURE__ */ jsx23(SelectionBar, { core }),
-    locked2 ? null : /* @__PURE__ */ jsx23(BlocksSection, { core }),
-    /* @__PURE__ */ jsx23(LinksSection, { core, locked: locked2 }),
-    /* @__PURE__ */ jsx23(StacksSection, { core, locked: locked2 })
+  return /* @__PURE__ */ jsxs22("div", { className: "bc:grid bc:gap-3 bc:font-sans", children: [
+    /* @__PURE__ */ jsx26(SelectionBar, { core }),
+    locked2 ? null : /* @__PURE__ */ jsx26(BlocksSection, { core }),
+    /* @__PURE__ */ jsx26(LinksSection, { core, locked: locked2 }),
+    /* @__PURE__ */ jsx26(StacksSection, { core, locked: locked2 })
   ] });
 }
 var SELECTION = "selection";
@@ -15432,15 +15509,15 @@ function SelectionBar({ core }) {
   const offered = useBoard(core, () => selected.length > 0 && core.boardActions.on(target2).length > 0);
   const form = menus.shown.get(SELECTION);
   if (selected.length === 0 && form === void 0) return null;
-  return /* @__PURE__ */ jsxs20("div", { role: "region", "aria-label": "Selection", className: "bc:grid bc:gap-2", children: [
-    selected.length === 0 ? null : /* @__PURE__ */ jsxs20("div", { className: "bc:flex bc:items-center bc:gap-2 bc:rounded-md bc:border bc:border-border bc:px-3 bc:py-1.5 bc:text-sm", children: [
-      /* @__PURE__ */ jsxs20("span", { "aria-live": "polite", children: [
+  return /* @__PURE__ */ jsxs22("div", { role: "region", "aria-label": "Selection", className: "bc:grid bc:gap-2", children: [
+    selected.length === 0 ? null : /* @__PURE__ */ jsxs22("div", { className: "bc:flex bc:items-center bc:gap-2 bc:rounded-md bc:border bc:border-border bc:px-3 bc:py-1.5 bc:text-sm", children: [
+      /* @__PURE__ */ jsxs22("span", { "aria-live": "polite", children: [
         selected.length,
         " selected"
       ] }),
-      /* @__PURE__ */ jsxs20("span", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: [
-        offered ? /* @__PURE__ */ jsx23(MenuButton, { menus, target: target2, place: SELECTION, label: "Actions of the selection" }) : null,
-        /* @__PURE__ */ jsx23(
+      /* @__PURE__ */ jsxs22("span", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: [
+        offered ? /* @__PURE__ */ jsx26(MenuButton, { menus, target: target2, place: SELECTION, label: "Actions of the selection" }) : null,
+        /* @__PURE__ */ jsx26(
           Button11,
           {
             variant: "quiet",
@@ -15452,7 +15529,7 @@ function SelectionBar({ core }) {
         )
       ] })
     ] }),
-    form === void 0 ? null : /* @__PURE__ */ jsx23(
+    form === void 0 ? null : /* @__PURE__ */ jsx26(
       PlaceForm,
       {
         args: form,
@@ -15461,21 +15538,21 @@ function SelectionBar({ core }) {
         }
       }
     ),
-    /* @__PURE__ */ jsx23(Refusal, { refusal: menus.refusal })
+    /* @__PURE__ */ jsx26(Refusal, { refusal: menus.refusal })
   ] });
 }
 function Section({ title, count: count2, children }) {
-  return /* @__PURE__ */ jsx23("section", { "aria-label": title, className: "bc:rounded-md bc:border bc:border-border", children: /* @__PURE__ */ jsxs20(Disclosure3, { defaultExpanded: true, children: [
-    /* @__PURE__ */ jsxs20(DisclosureHeader3, { className: "bc:text-sm bc:font-semibold bc:[&>button]:gap-2 bc:[&>button]:px-3 bc:[&>button]:py-2", children: [
+  return /* @__PURE__ */ jsx26("section", { "aria-label": title, className: "bc:rounded-md bc:border bc:border-border", children: /* @__PURE__ */ jsxs22(Disclosure3, { defaultExpanded: true, children: [
+    /* @__PURE__ */ jsxs22(DisclosureHeader3, { className: "bc:text-sm bc:font-semibold bc:[&>button]:gap-2 bc:[&>button]:px-3 bc:[&>button]:py-2", children: [
       title,
-      /* @__PURE__ */ jsx23("span", { className: "bc:rounded-full bc:border bc:border-border bc:px-1.5 bc:text-xs bc:font-normal bc:text-muted-foreground", children: count2 })
+      /* @__PURE__ */ jsx26("span", { className: "bc:rounded-full bc:border bc:border-border bc:px-1.5 bc:text-xs bc:font-normal bc:text-muted-foreground", children: count2 })
     ] }),
-    /* @__PURE__ */ jsx23(DisclosurePanel3, { children: /* @__PURE__ */ jsx23("div", { className: "bc:grid bc:gap-4 bc:border-t bc:border-border bc:p-3", children }) })
+    /* @__PURE__ */ jsx26(DisclosurePanel3, { children: /* @__PURE__ */ jsx26("div", { className: "bc:grid bc:gap-4 bc:border-t bc:border-border bc:p-3", children }) })
   ] }) });
 }
 function Part({ title, children }) {
-  return /* @__PURE__ */ jsxs20("div", { role: "group", "aria-label": title, className: "bc:grid bc:gap-2", children: [
-    /* @__PURE__ */ jsx23("h4", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: title }),
+  return /* @__PURE__ */ jsxs22("div", { role: "group", "aria-label": title, className: "bc:grid bc:gap-2", children: [
+    /* @__PURE__ */ jsx26("h4", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: title }),
     children
   ] });
 }
@@ -15493,7 +15570,7 @@ function ObjectsTable({
   const offered = useBoard(core, () => rows.flatMap(({ id: id2 }) => core.boardActions.on(objectOf(kind, id2)).length > 0 ? [id2] : []));
   const actions = offered.length > 0;
   const span = columns.length + (actions ? 1 : 0);
-  return /* @__PURE__ */ jsxs20(
+  return /* @__PURE__ */ jsxs22(
     Table,
     {
       "aria-label": label,
@@ -15508,18 +15585,18 @@ function ObjectsTable({
         );
       },
       children: [
-        /* @__PURE__ */ jsxs20(TableHeader, { children: [
-          columns.map((column) => /* @__PURE__ */ jsx23(Column, { id: column.id, isRowHeader: column.rowHeader === true, children: column.name }, column.id)),
-          actions ? /* @__PURE__ */ jsx23(Column, { id: "actions", textValue: "Actions", className: "bc:w-px", children: /* @__PURE__ */ jsx23("span", { className: "bc:sr-only", children: "Actions" }) }) : null
+        /* @__PURE__ */ jsxs22(TableHeader, { children: [
+          columns.map((column) => /* @__PURE__ */ jsx26(Column, { id: column.id, isRowHeader: column.rowHeader === true, children: column.name }, column.id)),
+          actions ? /* @__PURE__ */ jsx26(Column, { id: "actions", textValue: "Actions", className: "bc:w-px", children: /* @__PURE__ */ jsx26("span", { className: "bc:sr-only", children: "Actions" }) }) : null
         ] }),
-        /* @__PURE__ */ jsx23(TableBody, { children: rows.map((row) => {
+        /* @__PURE__ */ jsx26(TableBody, { children: rows.map((row) => {
           const form = menus.shown.get(row.id);
-          return /* @__PURE__ */ jsx23(Row, { id: row.id, textValue: row.text, children: form === void 0 ? [
-            ...row.cells.map(({ content, className }, i) => /* @__PURE__ */ jsx23(Cell, { className, children: content }, i)),
+          return /* @__PURE__ */ jsx26(Row, { id: row.id, textValue: row.text, children: form === void 0 ? [
+            ...row.cells.map(({ content, className }, i) => /* @__PURE__ */ jsx26(Cell, { className, children: content }, i)),
             ...actions ? [
-              /* @__PURE__ */ jsx23(Cell, { className: "bc:text-right", children: offered.includes(row.id) ? /* @__PURE__ */ jsx23(MenuButton, { menus, target: objectOf(kind, row.id), place: row.id, label: row.menuLabel }) : null }, "actions")
+              /* @__PURE__ */ jsx26(Cell, { className: "bc:text-right", children: offered.includes(row.id) ? /* @__PURE__ */ jsx26(MenuButton, { menus, target: objectOf(kind, row.id), place: row.id, label: row.menuLabel }) : null }, "actions")
             ] : []
-          ] : /* @__PURE__ */ jsx23(Cell, { colSpan: span, className: WRAP, children: /* @__PURE__ */ jsx23(
+          ] : /* @__PURE__ */ jsx26(Cell, { colSpan: span, className: WRAP, children: /* @__PURE__ */ jsx26(
             PlaceForm,
             {
               args: form,
@@ -15540,17 +15617,17 @@ function offers(core, role, target2) {
 function Advanced({ core, role, target: target2 }) {
   const key2 = JSON.stringify(target2);
   const mount2 = useCallback10((el) => core.boardActions.mountAdvanced(el, role, JSON.parse(key2)), [core, role, key2]);
-  return /* @__PURE__ */ jsx23(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" });
+  return /* @__PURE__ */ jsx26(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" });
 }
 
 // srcts/modules/edit-board/index.tsx
-import { jsx as jsx24 } from "react/jsx-runtime";
+import { jsx as jsx27 } from "react/jsx-runtime";
 var edit_board_default = {
   ui: {
     render({ el, core }) {
       const root = createRoot5(el);
       flushSync8(() => {
-        root.render(/* @__PURE__ */ jsx24(EditBoard, { core }));
+        root.render(/* @__PURE__ */ jsx27(EditBoard, { core }));
       });
       return () => {
         root.unmount();

@@ -603,6 +603,7 @@ The SDK holds these:
 
 The SDK holds what draws nothing, so that a page whose UIs use its hooks, but draw with no component of blockr.ui, loads no React Aria.
 What core draws for a UI comes from `@blockr/core/components`, as `NotificationList`, which shows the notifications that `useNotified()` gives.
+A plugin that draws a block draws its block icon with `BlockIcon` and its status dot with `StatusDot`, and places both itself.
 
 The components of blockr.ui are React Aria's, after React Aria's Tailwind starter kit, and draw with blockr.ui's theme variables.
 Those that an input binds take a `bound` from `useValue()`, and keep the contract's rules through it:

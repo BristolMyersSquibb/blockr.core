@@ -10,6 +10,106 @@ var SETS = {
   warning: "bc:border-warning/45 bc:bg-warning/10 bc:text-warning-text",
   message: "bc:border-border bc:bg-muted"
 };
+
+// srcts/components/block-icon.tsx
+import { Focusable, Tooltip, TooltipTrigger } from "@blockr/ui";
+import { Fragment, jsx as jsx2, jsxs } from "react/jsx-runtime";
+function BlockIcon({ core, registryId, size, tooltip = false, className = "" }) {
+  const entry = core.blockRegistry().get(registryId);
+  const category = entry === void 0 || entry.category === "" ? UNCATEGORIZED : entry.category;
+  const style = { color: `var(${categoryVariable(category)}, var(${categoryVariable(UNCATEGORIZED)}))` };
+  const props = {
+    "data-category": category,
+    "data-size": size,
+    style,
+    dangerouslySetInnerHTML: { __html: entry?.icon ?? "" }
+  };
+  if (!tooltip) return /* @__PURE__ */ jsx2("span", { ...props, "aria-hidden": "true", className: `${SQUARE} ${SIZES[size]} ${className}` });
+  const name = entry?.name ?? registryId.id;
+  const pkg = registryId.package;
+  return /* @__PURE__ */ jsxs(TooltipTrigger, { children: [
+    /* @__PURE__ */ jsx2(Focusable, { children: /* @__PURE__ */ jsx2(
+      "span",
+      {
+        ...props,
+        role: "img",
+        "aria-label": pkg === null ? name : `${name}, ${pkg}`,
+        className: `${SQUARE} ${FOCUS} ${SIZES[size]} ${className}`
+      }
+    ) }),
+    /* @__PURE__ */ jsxs(Tooltip, { children: [
+      name,
+      pkg === null ? null : /* @__PURE__ */ jsxs(Fragment, { children: [
+        " ",
+        /* @__PURE__ */ jsx2("span", { className: BADGE, children: pkg })
+      ] })
+    ] })
+  ] });
+}
+var UNCATEGORIZED = "uncategorized";
+function categoryVariable(category) {
+  let name = "";
+  for (const char of category) {
+    name += /^[A-Za-z0-9_-]$/.test(char) ? char : `\\${(char.codePointAt(0) ?? 0).toString(16)} `;
+  }
+  return `--bc-color-category-${name}`;
+}
+var SQUARE = "bc:inline-flex bc:shrink-0 bc:items-center bc:justify-center bc:bg-current/18 bc:*:size-[1em]";
+var FOCUS = "bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
+var SIZES = {
+  16: "bc:size-[16px] bc:rounded-[4px] bc:text-[10px]",
+  20: "bc:size-[20px] bc:rounded-[5px] bc:text-[12px]",
+  24: "bc:size-[24px] bc:rounded-[6px] bc:text-[14px]",
+  32: "bc:size-[32px] bc:rounded-[8px] bc:text-[18px]"
+};
+var BADGE = "bc:ml-1 bc:rounded-sm bc:bg-muted bc:px-1 bc:text-muted-foreground";
+
+// srcts/components/status-dot.tsx
+import { Focusable as Focusable2, Tooltip as Tooltip2, TooltipTrigger as TooltipTrigger2 } from "@blockr/ui";
+import { useNotified, useStatus } from "@blockr/core/react";
+import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
+function StatusDot({ core, block, className = "" }) {
+  const status = useStatus(core, block);
+  const notified = useNotified(core, { block });
+  const dot = statusDot(status, notified);
+  if (dot === null) return null;
+  return /* @__PURE__ */ jsxs2(TooltipTrigger2, { children: [
+    /* @__PURE__ */ jsx3(Focusable2, { children: /* @__PURE__ */ jsx3(
+      "span",
+      {
+        role: "img",
+        "aria-label": dot.tooltip,
+        "data-status": dot.status,
+        "data-ring": dot.ring ? "" : void 0,
+        className: `${DOT} ${dot.ring ? RING : FILLED} ${dot.tone} ${className}`
+      }
+    ) }),
+    /* @__PURE__ */ jsx3(Tooltip2, { children: dot.tooltip })
+  ] });
+}
+function statusDot(status, notifications) {
+  if (status === void 0) return null;
+  const reads = status.status !== "stale" && notifications.some(isOutputError) ? "failed" : status.status;
+  return { status: reads, ...DOTS[reads] };
+}
+var DOTS = {
+  stale: { ring: false, tone: "bc:text-muted-foreground", tooltip: "Inputs changed since this block last ran" },
+  waiting: { ring: true, tone: "bc:text-warning", tooltip: "Waiting for a data input" },
+  invalid: { ring: false, tone: "bc:text-warning", tooltip: "Set this block's inputs" },
+  failed: { ring: false, tone: "bc:text-destructive", tooltip: "Evaluation failed" },
+  ready: { ring: false, tone: "bc:text-success", tooltip: "Up to date" },
+  unevaluated: { ring: true, tone: "bc:text-muted-foreground", tooltip: "Not evaluated yet" }
+};
+function isOutputError({ severity, source }) {
+  if (severity !== "error") return false;
+  if (source.kind === "r") return source.request.type === "output";
+  return source.kind === "core" && source.code === "output_unanswered";
+}
+var DOT = "bc:inline-block bc:size-[8px] bc:shrink-0 bc:rounded-full bc:ring-2 bc:ring-card bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
+var FILLED = "bc:bg-current";
+var RING = "bc:bg-card bc:inset-ring-[1.5px] bc:inset-ring-current";
 export {
-  NotificationList
+  BlockIcon,
+  NotificationList,
+  StatusDot
 };
