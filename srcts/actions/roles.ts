@@ -101,8 +101,8 @@ export const CORE_ROLES: readonly Role[] = [
   // Puts the blocks that the target holds into a stack that the board holds,
   // where no stack holds one of them.
   { id: "add_to_stack_role", on: ["block", "selection"], default: "add_to_stack_action" },
-  // Moves the blocks that the target holds into a stack that holds none of
-  // them, where a stack holds one of them.
+  // Moves the blocks that the target holds into a stack that the board holds,
+  // where a stack holds one of them.
   { id: "move_to_stack_role", on: ["block", "selection"], default: "move_to_stack_action" },
   // Takes the blocks that the target holds out of the stacks that hold them.
   { id: "remove_from_stack_role", on: ["block", "selection"], default: "remove_from_stack_action" },

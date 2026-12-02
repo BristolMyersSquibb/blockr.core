@@ -11695,7 +11695,7 @@ function addToStackAction() {
 function moveToStackAction() {
   return {
     id: MOVE_TO_STACK,
-    label: "Move to different stack",
+    label: "Move to stack",
     icon: STACK,
     on: ["block", "selection"],
     category: "edit",
@@ -11733,7 +11733,7 @@ function joining(board, target2, stacked) {
   const holds2 = (stack) => blocks.some((block) => stack.blocks.includes(block));
   const all = Object.entries(board.stacks);
   if (blocks.length === 0 || all.some(([, stack]) => holds2(stack)) !== stacked) return void 0;
-  const stacks = all.filter(([, stack]) => !holds2(stack));
+  const stacks = all.filter(([, stack]) => blocks.some((block) => !stack.blocks.includes(block)));
   return stacks.length === 0 ? void 0 : { blocks, stacks };
 }
 function joinLevel(board, target2, stacked) {
@@ -11748,7 +11748,7 @@ function joinLevel(board, target2, stacked) {
         label: stack.name,
         icon: swatch(stack.color),
         detail: count(stack.blocks.length),
-        pick: () => [{ id: CHANGE_STACK, args: { id: id2, blocks: [...stack.blocks, ...blocks] } }]
+        pick: () => [{ id: CHANGE_STACK, args: { id: id2, blocks: [...stack.blocks, ...blocks.filter((block) => !stack.blocks.includes(block))] } }]
       })
     )
   };
@@ -11959,8 +11959,8 @@ var CORE_ROLES = [
   // Puts the blocks that the target holds into a stack that the board holds,
   // where no stack holds one of them.
   { id: "add_to_stack_role", on: ["block", "selection"], default: "add_to_stack_action" },
-  // Moves the blocks that the target holds into a stack that holds none of
-  // them, where a stack holds one of them.
+  // Moves the blocks that the target holds into a stack that the board holds,
+  // where a stack holds one of them.
   { id: "move_to_stack_role", on: ["block", "selection"], default: "move_to_stack_action" },
   // Takes the blocks that the target holds out of the stacks that hold them.
   { id: "remove_from_stack_role", on: ["block", "selection"], default: "remove_from_stack_action" },
@@ -15422,7 +15422,7 @@ var CORE_EDITS = {
   edit_link_action: (object2) => `change ${object2}`,
   edit_stack_action: (object2) => `change ${object2}`,
   add_to_stack_action: (object2) => `add ${object2} to a stack`,
-  move_to_stack_action: (object2) => `move ${object2} to a different stack`,
+  move_to_stack_action: (object2) => `move ${object2} to a stack`,
   remove_from_stack_action: (object2) => `remove ${object2} from its stack`,
   remove_block_action: (object2) => `remove ${object2}`,
   remove_link_action: (object2) => `remove ${object2}`,

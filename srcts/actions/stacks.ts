@@ -30,14 +30,15 @@
 //   of the stack.
 //   It fails its offers() where the board holds no stack.
 //   It has no advanced action, and plays add_to_stack_role.
-// - Move to different stack, on a block or on a selection that holds a block,
-//   where a stack holds one of the blocks.
-//   Its quick action lists the board's stacks that hold none of the blocks,
-//   in the way of Add to stack, so that each stack that it lists is a
-//   different one for every block.
-//   Each row runs change_stack of blockr.core, which puts the blocks at the end
-//   of the stack and takes them out of the stacks that held them.
-//   It fails its offers() where no such stack is left.
+// - Move to stack, on a block or on a selection that holds a block, where a
+//   stack holds one of the blocks.
+//   Its quick action lists the board's stacks in the way of Add to stack.
+//   It leaves out a stack that holds every one of the blocks already, since
+//   moving them there would change nothing.
+//   Each row runs change_stack of blockr.core.
+//   The stack keeps the blocks that it holds already in their places, and
+//   takes the others at its end, out of the stacks that held them.
+//   It fails its offers() where no stack is left.
 //   It has no advanced action, and plays move_to_stack_role.
 // - Remove from stack, on a block or on a selection that holds a block, where
 //   a stack holds one of the blocks.
@@ -46,13 +47,13 @@
 //   of blockr.core for each stack that holds one of them.
 //   It plays remove_from_stack_role.
 // So a menu of a block in no stack offers Add to stack, and a menu of a block
-// in a stack offers Move to different stack and Remove from stack.
+// in a stack offers Move to stack and Remove from stack.
 // A selection that holds a block in a stack counts as one in a stack, whatever
 // else it holds.
 // The three take the category edit, since none of them removes anything from
 // the board.
-// Create stack, Add to stack and Move to different stack carry the icon of a
-// stack, Lucide's layers (./icons.ts).
+// Create stack, Add to stack and Move to stack carry the icon of a stack,
+// Lucide's layers (./icons.ts).
 // Under the board lock, all five fail their offers(), since the store refuses
 // what they run.
 
@@ -133,7 +134,7 @@ export function addToStackAction(): Omit<BoardAction, "package"> {
 export function moveToStackAction(): Omit<BoardAction, "package"> {
   return {
     id: MOVE_TO_STACK,
-    label: "Move to different stack",
+    label: "Move to stack",
     icon: STACK,
     on: ["block", "selection"],
     category: "edit",
@@ -171,12 +172,13 @@ function newStack(core: CoreApi, blocks: readonly BlockId[], name: string): Comm
   ];
 }
 
-// The blocks that the target holds, with the board's stacks that hold none of
+// The blocks that the target holds, with the board's stacks that lack one of
 // them, by their IDs, which the blocks may join.
+// A stack that holds every one of the blocks is left out, since joining it
+// would change nothing.
 // Without `stacked`, it is for Add to stack, where no stack holds one of the
 // blocks.
-// With `stacked`, it is for Move to different stack, where a stack holds one of
-// them.
+// With `stacked`, it is for Move to stack, where a stack holds one of them.
 // It gives undefined where the blocks are not of that kind, where the target
 // holds no block, and where no stack is left.
 function joining(
@@ -188,14 +190,15 @@ function joining(
   const holds = (stack: Stack): boolean => blocks.some((block) => stack.blocks.includes(block));
   const all = Object.entries(board.stacks);
   if (blocks.length === 0 || all.some(([, stack]) => holds(stack)) !== stacked) return undefined;
-  const stacks = all.filter(([, stack]) => !holds(stack));
+  const stacks = all.filter(([, stack]) => blocks.some((block) => !stack.blocks.includes(block)));
   return stacks.length === 0 ? undefined : { blocks, stacks };
 }
 
-// The quick action of Add to stack, or with `stacked` of Move to different
-// stack: a row for each stack that joining() gives, with its colour as its icon
-// and how many blocks it holds at its end.
-// Each row puts the blocks at the end of its stack.
+// The quick action of Add to stack, or with `stacked` of Move to stack: a row
+// for each stack that joining() gives, with its colour as its icon and how
+// many blocks it holds at its end.
+// Each row puts the blocks that the stack lacks at its end, and leaves those
+// that it holds in their places.
 function joinLevel(board: Board, target: Target, stacked: boolean): QuickLevel | undefined {
   const joined = joining(board, target, stacked);
   if (joined === undefined) return undefined;
@@ -208,7 +211,7 @@ function joinLevel(board: Board, target: Target, stacked: boolean): QuickLevel |
         label: stack.name,
         icon: swatch(stack.color),
         detail: count(stack.blocks.length),
-        pick: () => [{ id: CHANGE_STACK, args: { id, blocks: [...stack.blocks, ...blocks] } }],
+        pick: () => [{ id: CHANGE_STACK, args: { id, blocks: [...stack.blocks, ...blocks.filter((block) => !stack.blocks.includes(block))] } }],
       }),
     ),
   };

@@ -2,12 +2,12 @@
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#cores-board-actions),
 // in its order: Add block, Append block, Prepend block and Insert block,
 // Create link, Create stack, Rename, Edit link, Edit inputs, Edit stack, Add
-// to stack, Move to different stack, Remove from stack, Copy block ID, Remove
-// block, Remove link, Remove stack, and Remove on a selection.
+// to stack, Move to stack, Remove from stack, Copy block ID, Remove block,
+// Remove link, Remove stack, and Remove on a selection.
 // Their package is blockr.core.
 // Their ids keep the names of the dock's actions, as remove_block_action, but
-// for Rename, Copy block ID, Add to stack, Move to different stack and Remove
-// from stack, which are new.
+// for Rename, Copy block ID, Add to stack, Move to stack and Remove from
+// stack, which are new.
 // - Add block, Append block, Prepend block and Insert block add a block
 //   through a pick in their quick actions, or through the block picker, their
 //   advanced action (./add.ts).
@@ -15,8 +15,9 @@
 //   stack a stack, through their quick actions and their advanced actions,
 //   the forms of a link and of a stack (./links.ts, ./stacks.ts).
 // - Add to stack puts blocks in no stack into a stack that the board holds,
-//   and Move to different stack moves blocks into another stack, each through
-//   its quick action alone.
+//   and Move to stack does so where a stack holds one of the blocks, taking
+//   them out of the stacks that held them, each through its quick action
+//   alone.
 //   Remove from stack takes blocks out of their stacks at once, through its
 //   run() (./stacks.ts).
 // - Rename, on a block or a stack, asks for the name in its quick action, a
@@ -45,7 +46,7 @@
 // they draw with only as a place first shows one of them (../util/modules.ts).
 // Copy block ID and those that remove act at once, through their run(). Those
 // that add carry the icon of what they add, a block, a link or a stack.
-// Add to stack and Move to different stack carry the icon of a stack as well.
+// Add to stack and Move to stack carry the icon of a stack as well.
 // Those that remove carry a bin.
 // Each is an icon of Lucide's (./icons.ts).
 // Under the board lock, every one but Copy block ID fails its offers(), since

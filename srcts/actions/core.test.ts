@@ -83,7 +83,7 @@ function refusingClipboard(): void {
 }
 
 describe("core's board actions", () => {
-  test("are Add block, Create link and Create stack on the board, Append block, Prepend block, Create link, Create stack, Rename, Edit inputs, Add to stack, Move to different stack, Remove from stack, Copy block ID and Remove block on a block, Insert block, Edit link and Remove link on a link, Rename, Edit stack and Remove stack on a stack, and Create stack, Add to stack, Move to different stack, Remove from stack and Remove on a selection, in the order of their table", async () => {
+  test("are Add block, Create link and Create stack on the board, Append block, Prepend block, Create link, Create stack, Rename, Edit inputs, Add to stack, Move to stack, Remove from stack, Copy block ID and Remove block on a block, Insert block, Edit link and Remove link on a link, Rename, Edit stack and Remove stack on a stack, and Create stack, Add to stack, Move to stack, Remove from stack and Remove on a selection, in the order of their table", async () => {
     const s = await stubCore();
     const on = (target: Target) => s.core.boardActions.on(target);
 
@@ -96,8 +96,8 @@ describe("core's board actions", () => {
     // block e, which is variadic.
     // The stack s1 holds b, and no stack holds e, so that Remove from stack
     // applies to b, and Add to stack to e.
-    // Move to different stack applies to neither, since s1 is the board's only
-    // stack.
+    // Move to stack applies to neither, since s1, the board's only stack, holds
+    // b already.
     expect(rows(on({ block: "b" }))).toEqual([
       [APPEND, "Append block", "add"],
       [CREATE_LINK, "Create link", "add"],
@@ -139,9 +139,12 @@ describe("core's board actions", () => {
       [REMOVE_SELECTED, "Remove", "remove"],
     ]);
     // A selection that holds a block in a stack counts as one in a stack, so
-    // that it offers no Add to stack, though e is in no stack.
+    // that it offers Move to stack in place of Add to stack, though e is in no
+    // stack.
+    // Moving the two to s1 adds e, and leaves b where it is.
     expect(rows(on({ selection: [{ block: "b" }, { block: "e" }] }))).toEqual([
       [CREATE_STACK, "Create stack", "add"],
+      [MOVE_TO_STACK, "Move to stack", "edit"],
       [REMOVE_FROM_STACK, "Remove from stack", "edit"],
       [REMOVE_SELECTED, "Remove", "remove"],
     ]);
@@ -158,8 +161,8 @@ describe("core's board actions", () => {
     expect(copy?.detail?.(s.core.store.board(), { block: "b" })).toBe("b");
     // Those that add carry Lucide's icon of what they add: a block, a link or
     // a stack.
-    // Add to stack and Move to different stack carry the icon of a stack as
-    // well, those that remove the bin, and the others no icon.
+    // Add to stack and Move to stack carry the icon of a stack as well, those
+    // that remove the bin, and the others no icon.
     const names = new Map([
       [iconMarkup(Box), "block"],
       [iconMarkup(Link), "link"],
@@ -173,9 +176,10 @@ describe("core's board actions", () => {
     expect(icons({ stack: "s1" })).toEqual(["none", "none", "bin"]);
     expect(icons({ block: "b" })).toEqual(["block", "link", "stack", "none", "none", "none", "none", "bin"]);
     expect(icons({ selection: [{ block: "e" }, { block: "f" }] })).toEqual(["stack", "stack", "bin"]);
+    expect(icons({ selection: [{ block: "b" }, { block: "e" }] })).toEqual(["stack", "stack", "none", "bin"]);
     await s.core.commands.run(interned("blockr.core", "add_stack"), { id: "plots", name: "Plots", blocks: ["f"] });
     expect(rows(on({ block: "b" })).slice(5, 7)).toEqual([
-      [MOVE_TO_STACK, "Move to different stack", "edit"],
+      [MOVE_TO_STACK, "Move to stack", "edit"],
       [REMOVE_FROM_STACK, "Remove from stack", "edit"],
     ]);
     expect(icons({ block: "b" }).slice(5, 7)).toEqual(["stack", "none"]);
@@ -215,7 +219,7 @@ describe("core's board actions", () => {
     s.stop();
   });
 
-  test("but Copy block ID fail their offers under the board lock on a board with two stacks too, where Move to different stack would apply", async () => {
+  test("but Copy block ID fail their offers under the board lock on a board with two stacks too, where Move to stack would apply", async () => {
     const stacks = { ...HELLO.board.board.stacks, plots: { name: "Plots", blocks: ["f"], color: null } };
     const hello = { ...HELLO, lock: { board: true, load: false }, board: { ...HELLO.board, board: { ...HELLO.board.board, stacks } } };
     const s = await stubCore({ hello });

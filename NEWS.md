@@ -1103,12 +1103,13 @@
   As each board opens, core puts the user's pick on it in place of the default.
   Core's `dark_mode` keeps its value with the user, so `new_dark_mode_option()` takes no value, and an app sets the default through the blockr option `dark_mode`.
   R writes into the page's head a line that sets `data-bk-mode` before the page first paints, from the user's pick, else the blockr option `dark_mode`, else the mode that the user's system prefers, so that core's loading note draws in the page's mode too (#867).
-* Core registers two more board actions on a block and on a selection: Move to different stack, `blockr.core-move_to_stack_action`, and Remove from stack, `blockr.core-remove_from_stack_action`.
+* Core registers two more board actions on a block and on a selection: Move to stack, `blockr.core-move_to_stack_action`, and Remove from stack, `blockr.core-remove_from_stack_action`.
   Both apply where a stack holds one of the blocks, while Add to stack now applies only where no stack holds one of them.
-  So the menu of a block in no stack offers Add to stack, and the menu of a block in a stack offers Move to different stack and Remove from stack.
+  So the menu of a block in no stack offers Add to stack, and the menu of a block in a stack offers Move to stack and Remove from stack.
   A selection that holds a block in a stack counts as one in a stack, whatever else it holds.
-  Move to different stack lists the board's stacks that hold none of the blocks, and the blocks move into the one that the user picks, leaving the stacks that held them.
-  It shows the layers of a stack, as Add to stack does.
+  Move to stack lists the board's stacks as Add to stack does, leaving out a stack that holds every one of the blocks already.
+  The stack that the user picks keeps the blocks that it holds already in their places, and takes the others at its end, out of the stacks that held them.
+  Move to stack shows the layers of a stack, as Add to stack does.
   Remove from stack asks nothing, and takes the blocks out of their stacks in one step.
   Each plays a role of its own, `move_to_stack_role` and `remove_from_stack_role`, and both fail their `offers` under the board lock (#921).
 

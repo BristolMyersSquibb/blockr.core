@@ -8,7 +8,7 @@
 // A board action that adds something shows what it adds, so that a menu of a
 // block tells Append block, Create link and Create stack apart: a box for a
 // block, a link for a link and layers for a stack.
-// Add to stack and Move to different stack show the layers as well.
+// Add to stack and Move to stack show the layers as well.
 // The board actions that remove show a bin.
 
 import { Box, iconMarkup, Layers, Link, Trash } from "../icons/index.ts";
@@ -19,7 +19,7 @@ export const BLOCK = iconMarkup(Box);
 // The icon of Create link.
 export const LINK = iconMarkup(Link);
 
-// The icon of Create stack, of Add to stack and of Move to different stack.
+// The icon of Create stack, of Add to stack and of Move to stack.
 export const STACK = iconMarkup(Layers);
 
 // The icon of the board actions that remove.
