@@ -20,6 +20,7 @@ import {
   optionFromLabel,
   picking,
   press,
+  shownIcon,
   step,
   texts,
   tipOnFocus,
@@ -30,7 +31,6 @@ import { HELLO, stubCore } from "../../stubs/index.ts";
 import type { StubAdvanced, StubCoreOptions, StubMenu } from "../../stubs/index.ts";
 import type { HelloReply, Request } from "../../protocol/index.ts";
 import type { Option, PluginClass, StorageControl } from "../../store/index.ts";
-import { shownIcon } from "../../testing/icons.ts";
 import { classModule, listedModules, pluginUi } from "../../testing/plugins.ts";
 import { waitForLoaded } from "../../testing/loading.ts";
 import { logged } from "../../testing/logged.ts";

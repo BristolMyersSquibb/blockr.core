@@ -10,10 +10,9 @@
 import { act } from "react";
 import { describe, expect, test } from "vitest";
 import { SquareArrowUpRightExit } from "@blockr/ui/icons";
-import { find, openMenu as shownMenu, pointerPress, press, step, type } from "@blockr/ui/stubs";
+import { find, openMenu as shownMenu, pointerPress, press, shownIcon, step, type } from "@blockr/ui/stubs";
 import { CORE_MENU, drawWith, openMenu } from "../../actions/index.ts";
 import type { BoardAction, CommandCall, DrivenMenu, MenuStart, QuickLevel, QuickRow } from "../../actions/index.ts";
-import { shownIcon } from "../../testing/icons.ts";
 import { logged } from "../../testing/logged.ts";
 import type { Board } from "../../types/board.ts";
 import type { CoreApi } from "../../types/core-api.ts";
