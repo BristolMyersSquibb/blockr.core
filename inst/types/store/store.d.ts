@@ -96,30 +96,33 @@ export interface Store {
      */
     dryRun(delta: Delta | readonly Delta[]): Board;
     /**
-     * Opens the opening board that R sent with its reply to `hello`, or a JSON
-     * board given as its text, with the block registry of the last such reply,
-     * and resolves with what it dropped.
+     * Opens a JSON board given as its text, or where no text is given, the
+     * opening board that R sent with the reply to `hello` that the store was
+     * created with. It opens either with that reply's block registry, and
+     * resolves with what it dropped.
      * Under the load lock, it opens no JSON board's text, so that the app shows
-     * its opening board alone.
+     * its opening board alone, and it still opens the opening board.
      * A store opens one board, and refuses another once it holds one. Through
-     * `CoreApi`, open() starts core again in place with the board given, in a
-     * new store, once the store on the page has checked the board
+     * `CoreApi`, open() starts core again in place with the board given, or with
+     * the opening board of R's reply to the hello with which core starts again,
+     * in a new store, once the store on the page has checked the board
      * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#opening-a-board).
      * Where that check refuses the board, core tells the user why, or hands
      * that notification to the notifier in `opts`, before open() rejects.
      */
-    open(given: string | HelloReply, opts?: {
+    open(text?: string, opts?: {
         notifier?(notifications: readonly Notification[]): void;
     }): Promise<Dropped[]>;
     /**
-     * Opens a JSON board given as its text as open() would, with what is
-     * registered and the last reply to `hello`, without holding it: it resolves
-     * with what opening the board would drop, or rejects with the StoreError that
-     * would refuse it, having changed nothing. It runs nothing that has to run
-     * before an opening, so that core checks a board this way before it stops the
-     * core on the page for it.
+     * Opens a JSON board given as its text, or where no text is given, the
+     * opening board, as open() would, with what is registered and the store's
+     * reply to `hello`, without holding it: it resolves with what opening the
+     * board would drop, or rejects with the StoreError that would refuse it,
+     * having changed nothing. It runs nothing that has to run before an opening,
+     * so that core checks a board this way before it stops the core on the page
+     * for it.
      */
-    check(text: string): Promise<Dropped[]>;
+    check(text?: string): Promise<Dropped[]>;
     /**
      * The board that opening a JSON board given as its text would give, and
      * what opening it would drop, as the DAG's Paste reads a copied board.

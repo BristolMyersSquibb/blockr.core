@@ -334,6 +334,11 @@
   One abort then ends everything that core ran for the board before: the frontend and what it mounted, the plugins, the store with its undo history, the command registry, the board options, the scheduler with its demands, which block has focus, and what core kept of outputs and answers.
   Core sends another hello, on which R drops every result, queued request and request body of the board before, and starts as the page does, with a new `CoreApi` for the frontend and the plugins.
   A store opens one board, and the scheduler of the next board gives each block a revision above any that the page has given (#497).
+* The store's `open()` opens the board that R sent where it is given no text, so that a plugin opens that board without holding its text, as a storage plugin's New does once the page has opened another board.
+  Through `CoreApi`, core starts again in place for it, as for a board's text, opens the board of R's reply to the new hello, and calls no `load()` of the storage plugin.
+  It opens that board under the load lock too, since the lock fixes the app to it.
+  Given no text, the store's `check()` checks that board.
+  The store takes R's reply to `hello` as it is created, and its `open()` no longer takes a reply (#925).
 * While core starts, as the page starts and as another board opens, the page shows a small gray spinner over the line "Loading the board…" in the middle of the window.
   It fades in after a moment, so that a board that opens at once shows none.
   R's page holds it from the start, so that it shows before the client's code has loaded.
@@ -1084,7 +1089,7 @@
   Core loads its dialog, the forms of its board actions and the UIs of `n_rows` and `dark_mode` from one file as it first draws one of them, and the card of a single block that `serve()` serves from another as it draws the card.
   So a page loads blockr.ui's components and React Aria only once something draws with them (#869).
 * Core's components, `@blockr/core/components`, offer the block icon of a block class, `BlockIcon`, and the status dot of a block, `StatusDot`, so that every plugin that draws a block draws them alike.
-  Each plugin places them itself, as core's basic frontend puts the dot on the block icon's upper right corner in its cards, in place of the status badge that they showed.
+  Each plugin places them itself, as core's basic frontend puts the dot on the block icon's lower right corner in its cards, in place of the status badge that they showed.
   The block icon is a square in the color of the class's category, tinted behind the class's icon, at 32, 24, 20 or 16 pixels, and names the class in a tooltip where the plugin asks for one.
   The dot shows the block's status, filled or as a ring, in the theme variable that core maps the status onto, with a tooltip that says what the status means.
   It reads `failed` while an error about the block's output concerns the block, unless the block is `stale`.

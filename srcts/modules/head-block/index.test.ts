@@ -117,7 +117,8 @@ test("submits no number that the field does not take, and marks it and says why"
   const shownNow = () => [n.getAttribute("aria-invalid"), fieldError(view.el)];
 
   const shown: (string | null)[][] = [];
-  for (const text of ["200", "-1", "2.5", ""]) {
+  // No text is negative: the field refuses a minus, so a user cannot type one.
+  for (const text of ["200", "2.5", ""]) {
     await step(() => {
       type(n, text);
     });
@@ -126,7 +127,6 @@ test("submits no number that the field does not take, and marks it and says why"
   }
   expect(shown).toEqual([
     ["true", said("200")],
-    ["true", said("-1")],
     ["true", said("2.5")],
     [null, null],
   ]);

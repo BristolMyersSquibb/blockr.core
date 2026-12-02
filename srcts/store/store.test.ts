@@ -213,26 +213,29 @@ function pluginNotes(board: Board): NotesState["notes"] {
   return (pluginState(board, noted.id) as NotesState).notes;
 }
 
+// A store without R's reply to `hello`, which opens no board.
 function createStoreWithCoreOptions(): Store {
   const store = createStore();
   for (const option of coreOptions) store.options.register(option);
   return store;
 }
 
+// A store that has opened the opening board of R's reply to `hello`, once
+// what `setup` registers is registered.
 async function opened(
   setup?: (store: Store) => void,
   replied: HelloReply = hello,
 ): Promise<Store> {
-  const store = createStoreWithCoreOptions();
-  setup?.(store);
-  await store.open(replied);
+  const store = unopened(setup, replied);
+  await store.open();
   return store;
 }
 
-// A store that has R's reply to `hello`, with which it opens a JSON board's
-// text, once what `setup` registers is registered, and the migrations of block
-// classes given, by registry id, as core takes them from the classes' UI
-// modules. It holds no board yet, since a store opens one board.
+// A store that has R's reply to `hello`, with which it opens the reply's
+// opening board or a JSON board's text, once what `setup` registers is
+// registered, and the migrations of block classes given, by registry id, as
+// core takes them from the classes' UI modules. It holds no board yet, since a
+// store opens one board.
 function unopened(
   setup?: (store: Store) => void,
   replied: HelloReply = hello,
@@ -379,10 +382,10 @@ function file(
 }
 
 describe("opening a board", () => {
-  test("opens the JSON board R sent, with every id that R drew for it", async () => {
-    const store = createStoreWithCoreOptions();
+  test("opens the JSON board R sent where it is given no text, with every id that R drew for it", async () => {
+    const store = unopened();
     const seen = changes(store);
-    const dropped = await store.open(hello);
+    const dropped = await store.open();
     const board = store.board();
 
     expect(dropped).toEqual([]);
@@ -408,8 +411,8 @@ describe("opening a board", () => {
   });
 
   test("writes in no default of a board option, which core adds for what requires the board option", async () => {
-    const store = createStoreWithCoreOptions();
-    await store.open(reply("hello-block") as HelloReply);
+    const store = unopened(undefined, reply("hello-block") as HelloReply);
+    await store.open();
     const board = store.board();
 
     expect(board.name).toBe("Quick wren");
@@ -418,8 +421,8 @@ describe("opening a board", () => {
   });
 
   test("opens the JSON board that serve() was given, which R passed on as it is", async () => {
-    const store = createStoreWithCoreOptions();
-    await store.open(reply("hello-file") as HelloReply);
+    const store = unopened(undefined, reply("hello-file") as HelloReply);
+    await store.open();
 
     expect(store.board().id).toBe("amber_tapir");
     expect(Object.keys(store.board().links)).toEqual(["ab"]);
@@ -538,7 +541,7 @@ describe("opening a board", () => {
     );
   });
 
-  test("refuses a JSON board's text under the load lock, and before R has answered hello", async () => {
+  test("refuses a JSON board's text under the load lock, but not the opening board, and refuses both before R has answered hello", async () => {
     const store = unopened(undefined, reply("hello-locked") as HelloReply);
 
     const refused = /The load lock fixes the app to its opening board, so the store opens no other board/;
@@ -546,13 +549,16 @@ describe("opening a board", () => {
     await expect(store.check(file({}))).rejects.toThrow(refused);
     expect(store.hasBoard()).toBe(false);
 
-    // It opens the opening board in R's reply to hello all the same.
-    await store.open(reply("hello-locked") as HelloReply);
+    // It checks and opens the opening board of R's reply to hello all the
+    // same, which it is given no text for.
+    await expect(store.check()).resolves.toEqual([]);
+    await store.open();
     expect(store.board().id).toBe("steady_lynx");
 
-    await expect(createStoreWithCoreOptions().open(file({}))).rejects.toThrow(
-      /The store opens a JSON board only once R has answered `hello`/,
-    );
+    const none = /The store opens a board only once R has answered `hello`/;
+    await expect(createStoreWithCoreOptions().open(file({}))).rejects.toThrow(none);
+    await expect(createStoreWithCoreOptions().open()).rejects.toThrow(none);
+    await expect(createStoreWithCoreOptions().check()).rejects.toThrow(none);
   });
 
   test("drops and names the state of each plugin that the app does not run, with the package of its class", async () => {
@@ -709,7 +715,7 @@ describe("opening a board", () => {
 
     // The opening board itself keeps the states of its plugins.
     const again = unopened(dockClasses, docking);
-    await again.open(docking);
+    await again.open();
     expect(again.board().plugins).toEqual({
       "blockr.dock": { dock_plugin: { views: { main: { panels: ["a", "b"] } } } },
       "blockr.dag": { dag_plugin: { positions: { a: { x: 0, y: 0 }, b: { x: 1, y: 1 } } } },
@@ -722,7 +728,7 @@ describe("opening a board", () => {
     // opens holds the dock's alone.
     const replied = withoutPlugins(docking, dag.id);
     const store = unopened(dockClasses, replied);
-    const dropped = await store.open(replied);
+    const dropped = await store.open();
 
     expect(heldPlugins(store.board())).toEqual([dock.id]);
     expect(dropped).toEqual([{ about: { plugin: dag.id }, package: "blockr.dag" }]);
@@ -757,14 +763,14 @@ describe("opening a board", () => {
     const refusal =
       "The store refused to open the board\n- The store holds a board or opens one already: a store opens one board, and core opens the next in a new store as it starts again.";
 
-    await expect(store.open(hello)).rejects.toThrow(refusal);
+    await expect(store.open()).rejects.toThrow(refusal);
     await expect(store.open(file({}))).rejects.toThrow(refusal);
     expect(store.board().name).toBe("Renamed");
     expect(store.canUndo()).toBe(true);
 
-    const other = createStoreWithCoreOptions();
-    const first = other.open(hello);
-    await expect(other.open(hello)).rejects.toThrow(refusal);
+    const other = unopened();
+    const first = other.open();
+    await expect(other.open()).rejects.toThrow(refusal);
     await first;
     expect(other.board().name).toBe("Iris review");
   });
@@ -782,8 +788,8 @@ describe("opening a board", () => {
     const replied: HelloReply = { ...(reply("hello-locked") as HelloReply), lock: { board: false, load: false } };
 
     // As R sent it.
-    const viaR = createStoreWithCoreOptions();
-    await viaR.open(replied);
+    const viaR = unopened(undefined, replied);
+    await viaR.open();
     const board = viaR.board();
     expect(viaR.jsonBoard()).toEqual(replied.board);
 
@@ -792,8 +798,7 @@ describe("opening a board", () => {
     await viaClient.open(viaR.save());
 
     // As a user builds it on an empty board.
-    const built = createStoreWithCoreOptions();
-    await built.open({
+    const built = unopened(undefined, {
       ...replied,
       board: {
         ...replied.board,
@@ -807,6 +812,7 @@ describe("opening a board", () => {
         },
       },
     });
+    await built.open();
     for (const [id, block] of Object.entries(board.blocks)) {
       built.apply({ blocks: { add: { [id]: block } } });
     }
@@ -881,11 +887,11 @@ describe("opening a board", () => {
   });
 
   test("refuses an opening board that holds a value its schema refuses, as an app script gives one", async () => {
-    const store = createStoreWithCoreOptions();
     const options = { ...hello.board.board.options, n_rows: { value: 0, version: 1, package: "blockr.core" } };
     const given: HelloReply = { ...hello, board: { ...hello.board, board: { ...hello.board.board, options } } };
+    const store = unopened(undefined, given);
 
-    await expect(store.open(given)).rejects.toThrow(
+    await expect(store.open()).rejects.toThrow(
       'The value of the board option "n_rows" fails its schema: 0 is less than 1.',
     );
     expect(store.hasBoard()).toBe(false);
@@ -922,10 +928,8 @@ describe("opening a board", () => {
   });
 
   test("checks a JSON board's text as it would open it, holding nothing", async () => {
-    const store = createStore();
-    for (const option of coreOptions) store.options.register(option);
-    dockClasses(store);
-    await store.open(docking);
+    const store = unopened(dockClasses, docking);
+    await store.open();
     const board = store.board();
     const seen = changes(store);
 
@@ -1050,12 +1054,12 @@ describe("opening a board", () => {
     expect(store.hasBoard()).toBe(false);
 
     await expect(createStoreWithCoreOptions().read(file({}))).rejects.toThrow(
-      /The store opens a JSON board only once R has answered `hello`/,
+      /The store opens a board only once R has answered `hello`/,
     );
   });
 
   test("holds no board until it opens one", async () => {
-    const store = createStoreWithCoreOptions();
+    const store = unopened();
     expect(store.hasBoard()).toBe(false);
     expect(() => store.board()).toThrow("The store holds no board until it opens one.");
     expect(() => {
@@ -1064,7 +1068,7 @@ describe("opening a board", () => {
     expect(() => store.save()).toThrow("The store holds no board until it opens one.");
     expect(store.canUndo()).toBe(false);
 
-    await store.open(hello);
+    await store.open();
     expect(store.hasBoard()).toBe(true);
   });
 });
@@ -1075,9 +1079,9 @@ describe("a store that ends", () => {
 
   test("drops its subscribers and refuses every change once its signal aborts", async () => {
     const controller = new AbortController();
-    const store = createStore({ signal: controller.signal });
+    const store = createStore({ hello, signal: controller.signal });
     for (const option of coreOptions) store.options.register(option);
-    await store.open(hello);
+    await store.open();
     store.apply({ name: "Renamed" });
     const seen = changes(store);
 
@@ -1349,7 +1353,7 @@ describe("migrations", () => {
   test("runs no migration of what a JSON board holds at today's version", async () => {
     const head = vi.fn<Migration>((state) => state);
     const viaR = store();
-    await viaR.open(replied);
+    await viaR.open();
     await store(head).open(viaR.save());
     expect(head).not.toHaveBeenCalled();
   });

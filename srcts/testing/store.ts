@@ -63,10 +63,10 @@ export const coreOptions: readonly Option[] = [
 // `hello`, that of the fixture hello unless given, once `setup` has registered
 // what a test needs.
 export async function openedStore(setup?: (store: Store) => void, replied: HelloReply = hello): Promise<Store> {
-  const store = createStore();
+  const store = createStore({ hello: replied });
   for (const option of coreOptions) store.options.register(option);
   setup?.(store);
-  await store.open(replied);
+  await store.open();
   return store;
 }
 

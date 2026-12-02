@@ -28,13 +28,17 @@ import type { RegistryEntry } from "./registry.ts";
 export interface CoreApi {
   /**
    * The store of the board. Its open() starts core again in place for the
-   * board given, which opens with a CoreApi of its own, once this store has
-   * checked the board, and a reply to `hello` given opens its board as a JSON
-   * board's text would. Where this store refuses the board, core tells the
-   * user why through a notification of the code `board_open_failed`, and
-   * open() rejects with the reason. Where it refuses a delta, an undo or a
-   * redo, of whatever origin, core tells the user why through a notification
-   * of the code `board_edit_failed`, and the call still throws the reason.
+   * board given as its text, which opens with a CoreApi of its own, once this
+   * store has checked the board. Given no text, open() opens the board that R
+   * sent in the same way, as a storage plugin's New does, under the load lock
+   * too, since the lock fixes the app to that board. It then opens the board
+   * of R's reply to the hello with which core starts again, and calls no
+   * load() of the storage plugin. Where this store refuses the board, core
+   * tells the user why through a notification of the code
+   * `board_open_failed`, and open() rejects with the reason. Where it refuses
+   * a delta, an undo or a redo, of whatever origin, core tells the user why
+   * through a notification of the code `board_edit_failed`, and the call
+   * still throws the reason.
    * Where its read() leaves anything out of the board that it reads, core
    * tells the user what through a notification of the code
    * `board_objects_dropped`, as it does as a board opens.

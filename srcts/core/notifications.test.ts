@@ -149,7 +149,7 @@ describe("the notifications about a link or a stack", () => {
 describe("what the holder drops", () => {
   test("is logged at debug where core raises a notification, or R replies with conditions, about a block that the board does not hold", async () => {
     const store = createStore({ hello });
-    await store.open(hello);
+    await store.open();
     const holder = createNotifications(store, { plugins: appPlugins(hello) });
     const ui = { object: { block: "nowhere" } };
     const renderer = { object: { block: "nowhere" }, renderer: interned("blockr.core", "table_output"), package: "blockr.core" };
