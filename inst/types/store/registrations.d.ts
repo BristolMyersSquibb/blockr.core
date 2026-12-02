@@ -142,6 +142,8 @@ export interface PluginClass {
  * The controls save and open boards themselves. A control hands the text that
  * core.store.save() writes to where the plugin keeps boards, and opens the
  * text of a board with core.store.open().
+ * A control such as New opens the board that R sent with core.store.open()
+ * given no text, which needs no text of that board.
  * The controls leave out what a lock fixes, such as opening another board
  * under the load lock, since controls() reads core.lock.
  */

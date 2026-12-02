@@ -128,28 +128,31 @@ export interface Store {
    */
   dryRun(delta: Delta | readonly Delta[]): Board;
   /**
-   * Opens the opening board that R sent with its reply to `hello`, or a JSON
-   * board given as its text, with the block registry of the last such reply,
-   * and resolves with what it dropped.
+   * Opens a JSON board given as its text, or where no text is given, the
+   * opening board that R sent with the reply to `hello` that the store was
+   * created with. It opens either with that reply's block registry, and
+   * resolves with what it dropped.
    * Under the load lock, it opens no JSON board's text, so that the app shows
-   * its opening board alone.
+   * its opening board alone, and it still opens the opening board.
    * A store opens one board, and refuses another once it holds one. Through
-   * `CoreApi`, open() starts core again in place with the board given, in a
-   * new store, once the store on the page has checked the board
+   * `CoreApi`, open() starts core again in place with the board given, or with
+   * the opening board of R's reply to the hello with which core starts again,
+   * in a new store, once the store on the page has checked the board
    * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#opening-a-board).
    * Where that check refuses the board, core tells the user why, or hands
    * that notification to the notifier in `opts`, before open() rejects.
    */
-  open(given: string | HelloReply, opts?: { notifier?(notifications: readonly Notification[]): void }): Promise<Dropped[]>;
+  open(text?: string, opts?: { notifier?(notifications: readonly Notification[]): void }): Promise<Dropped[]>;
   /**
-   * Opens a JSON board given as its text as open() would, with what is
-   * registered and the last reply to `hello`, without holding it: it resolves
-   * with what opening the board would drop, or rejects with the StoreError that
-   * would refuse it, having changed nothing. It runs nothing that has to run
-   * before an opening, so that core checks a board this way before it stops the
-   * core on the page for it.
+   * Opens a JSON board given as its text, or where no text is given, the
+   * opening board, as open() would, with what is registered and the store's
+   * reply to `hello`, without holding it: it resolves with what opening the
+   * board would drop, or rejects with the StoreError that would refuse it,
+   * having changed nothing. It runs nothing that has to run before an opening,
+   * so that core checks a board this way before it stops the core on the page
+   * for it.
    */
-  check(text: string): Promise<Dropped[]>;
+  check(text?: string): Promise<Dropped[]>;
   /**
    * The board that opening a JSON board given as its text would give, and
    * what opening it would drop, as the DAG's Paste reads a copied board.
@@ -284,9 +287,9 @@ export interface Store {
 // holds, and core has R drop the results of a board that another replaces with
 // the `hello` with which it starts again.
 export interface StoreOptions {
-  // The reply to `hello` that the store opens a JSON board's text with, where
-  // it opens no reply's board, as core opens the board given as it starts
-  // again.
+  // R's reply to `hello`, whose opening board the store opens where open() is
+  // given no text, and with whose block registry, versions and locks it opens
+  // a board either way. A store without one opens no board.
   readonly hello?: HelloReply;
   // Ends the store as it aborts, as another board opens in a new store: the
   // store drops its subscribers and refuses every change from then on, so that
@@ -329,15 +332,13 @@ export function createStore(options: StoreOptions = {}): Store {
   const registrations = createRegistrations(options.migration);
 
   const board = signal<Board | undefined>(undefined);
-  // The last reply to `hello`, whose block registry, versions and opening board
-  // the store opens its board with, and whose locks say what the store
-  // refuses: its load lock every JSON board's text, and its board lock every
-  // delta but those it leaves open.
-  let hello: HelloReply | undefined = options.hello;
-  const registry = signal<ReadonlyMap<RegistryId, RegistryEntry>>(
-    options.hello === undefined ? new Map() : blockRegistry(options.hello),
-  );
-  const packages = signal<Readonly<Record<string, string>>>(options.hello?.packages ?? {});
+  // The reply to `hello` that the store was created with, whose opening board
+  // and block registry and versions the store opens its board with, and whose
+  // locks say what the store refuses: its load lock every JSON board's text,
+  // and its board lock every delta but those it leaves open.
+  const hello = options.hello;
+  const registry: ReadonlyMap<RegistryId, RegistryEntry> = hello === undefined ? new Map() : blockRegistry(hello);
+  const packages: Readonly<Record<string, string>> = hello?.packages ?? {};
   const history = signal<History>({ undo: [], redo: [] });
   const subscribers = new Set<(change: Change, board: Board) => void>();
   // Whether the store opens a board, or has opened one, which it does once.
@@ -441,7 +442,7 @@ export function createStore(options: StoreOptions = {}): Store {
 
       const failures = check(
         committed.board,
-        registry.value,
+        registry,
         registrations,
         committed.changed,
       );
@@ -622,37 +623,33 @@ export function createStore(options: StoreOptions = {}): Store {
 
   const refusedOpen = "The store refused to open the board";
 
-  // The JSON board given, with the reply to `hello` that the store opens it
-  // with: a reply's opening board with that reply, which the store keeps as
-  // its last, or a JSON board's text with the last reply, which the store
-  // opens none of under the load lock.
-  function prepareOpen(given: string | HelloReply): { json: JsonBoard; reply: HelloReply } {
-    if (typeof given !== "string") {
-      hello = given;
-      registry.value = blockRegistry(given);
-      packages.value = given.packages;
-      return { json: checkJsonBoard(given.board), reply: given };
-    }
-    const reply = lastHello();
+  // The JSON board that open() and check() open: the text given, of which the
+  // store opens none under the load lock, or where no text is given, the
+  // opening board of the store's reply to `hello`.
+  function toOpen(text: string | undefined): JsonBoard {
+    const reply = helloReply();
+    if (text === undefined) return checkJsonBoard(reply.board);
     if (reply.lock.load) {
       throw new StoreError(refusedOpen, [
         "The load lock fixes the app to its opening board, so the store opens no other board.",
       ]);
     }
-    return { json: checkJsonBoard(parse(given)), reply };
+    return checkJsonBoard(parse(text));
   }
 
-  // The last reply to `hello`, with which the store opens a JSON board's text.
-  function lastHello(): HelloReply {
+  // The reply to `hello` that the store was created with, with which it opens
+  // a board.
+  function helloReply(): HelloReply {
     if (hello === undefined) {
-      throw new StoreError(refusedOpen, ["The store opens a JSON board only once R has answered `hello`."]);
+      throw new StoreError(refusedOpen, ["The store opens a board only once R has answered `hello`."]);
     }
     return hello;
   }
 
   // The board that a JSON board opens to, as openJsonBoard() migrates it and
-  // gives it the state of the app's plugins, which the reply names.
-  function build(json: JsonBoard, reply: HelloReply): { board: Board; dropped: Dropped[] } {
+  // gives it the state of the app's plugins, which the store's reply names.
+  function build(json: JsonBoard): { board: Board; dropped: Dropped[] } {
+    const reply = helloReply();
     guard();
     busy = true;
     try {
@@ -666,7 +663,7 @@ export function createStore(options: StoreOptions = {}): Store {
     if (ended()) throw new StoreError(refusedOpen, [ENDED]);
   }
 
-  function open(given: string | HelloReply): Promise<Dropped[]> {
+  function open(text?: string): Promise<Dropped[]> {
     return settled(() => {
       stillOpen();
       if (opening) {
@@ -676,8 +673,7 @@ export function createStore(options: StoreOptions = {}): Store {
       }
       opening = true;
       try {
-        const { json, reply } = prepareOpen(given);
-        const opened = build(json, reply);
+        const opened = build(toOpen(text));
 
         guard();
         busy = true;
@@ -698,21 +694,19 @@ export function createStore(options: StoreOptions = {}): Store {
     });
   }
 
-  function checkText(text: string): Promise<Dropped[]> {
+  function checkBoard(text?: string): Promise<Dropped[]> {
     return settled(() => {
       stillOpen();
-      const { json, reply } = prepareOpen(text);
-      return build(json, reply).dropped;
+      return build(toOpen(text)).dropped;
     });
   }
 
-  // Opens the text as checkText() does, without holding it, but under the
+  // Opens the text as checkBoard() does, without holding it, but under the
   // load lock as well, and resolves with the board and what it dropped.
   function readText(text: string): Promise<{ board: Board; dropped: Dropped[] }> {
     return settled(() => {
       stillOpen();
-      const reply = lastHello();
-      return build(checkJsonBoard(parse(text)), reply);
+      return build(checkJsonBoard(parse(text)));
     });
   }
 
@@ -736,7 +730,7 @@ export function createStore(options: StoreOptions = {}): Store {
     ]);
     const recorded = Object.fromEntries(
       [...owned].sort().flatMap((pkg) => {
-        const version = own(packages.value, pkg);
+        const version = own(packages, pkg);
         return version === undefined ? [] : [[pkg, version]];
       }),
     );
@@ -745,7 +739,7 @@ export function createStore(options: StoreOptions = {}): Store {
         id,
         {
           registry_id: block.registry_id,
-          version: registry.value.get(block.registry_id)?.version ?? 1,
+          version: registry.get(block.registry_id)?.version ?? 1,
           state: block.state,
           name: block.name,
           locked: block.locked,
@@ -797,7 +791,7 @@ export function createStore(options: StoreOptions = {}): Store {
     apply,
     dryRun,
     open,
-    check: checkText,
+    check: checkBoard,
     read: readText,
     undo: (origin) => {
       revert(true, origin);
@@ -811,8 +805,8 @@ export function createStore(options: StoreOptions = {}): Store {
     options: registrations.options,
     jsonBoard,
     save,
-    blockRegistry: () => registry.value,
-    packages: () => packages.value,
+    blockRegistry: () => registry,
+    packages: () => packages,
     editId: (of) => edits.get(target(of)),
   };
 }
