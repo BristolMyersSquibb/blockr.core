@@ -192,7 +192,7 @@ test.each(names)("the store opens %s, saves it as R wrote it, and opens the text
   };
   const store = app();
 
-  await store.open(replied);
+  await store.open();
 
   // The text holds each value as R wrote it, an array as an array and an
   // object as an object, with the properties in R's order.

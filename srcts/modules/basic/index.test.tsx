@@ -538,7 +538,7 @@ describe("a card", () => {
     expect(output("Merge").className).toContain("bc:flex-1");
   });
 
-  test("draws the block icon, with core's status dot on its upper right corner, in the theme variable that core maps the status onto", async () => {
+  test("draws the block icon, with core's status dot on its lower right corner, in the theme variable that core maps the status onto", async () => {
     const { el } = await drawn({
       evaluate: (request) =>
         request.block === "b"
@@ -558,13 +558,13 @@ describe("a card", () => {
     expect(blockIcon.tabIndex).toBe(-1);
     expect(find(card(el, "Iris"), "header [data-category]").dataset.category).toBe("input");
 
-    // The dot sits on the block icon's upper right corner, in the colour of the
+    // The dot sits on the block icon's lower right corner, in the colour of the
     // theme variable for the status that it reads.
     const tone = (name: string): string[] =>
       find(card(el, name), "header [data-status]").className.split(" ").filter((cls) => cls.startsWith("bc:text-"));
     const shown = find(card(el, "Head"), "header [data-status]");
     expect(shown.parentElement).toBe(blockIcon.parentElement);
-    expect(shown.className).toContain("bc:absolute bc:-top-[2px] bc:-right-[2px]");
+    expect(shown.className).toContain("bc:absolute bc:-bottom-[2px] bc:-right-[2px]");
     expect(dot(card(el, "Iris"))).toBe("ready");
     expect(tone("Iris")).toEqual(["bc:text-success"]);
     expect(dot(card(el, "Head"))).toBe("failed");

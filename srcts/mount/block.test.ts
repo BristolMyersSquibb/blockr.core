@@ -172,9 +172,9 @@ async function setup(
   async function open(given: HelloReply): Promise<Setup> {
     const controller = new AbortController();
     const { signal } = controller;
-    const store = createStore({ signal });
+    const store = createStore({ hello: given, signal });
     for (const option of [...coreOptions, ...options]) store.options.register(option);
-    await store.open(given);
+    await store.open();
     const commands = createCommands(store, { signal });
     const scheduler = createScheduler({ store, client: r.client, nextRevision: page, signal });
     scheduler.start();
@@ -965,9 +965,9 @@ describe("a mount", () => {
     let load: (exports: unknown) => void = () => undefined;
     const r = playR();
     r.connect();
-    const store = createStore();
+    const store = createStore({ hello });
     for (const option of coreOptions) store.options.register(option);
-    await store.open(hello);
+    await store.open();
     const scheduler = createScheduler({ store, client: r.client });
     const mounts = createMounts({ core: noCore,
       store,

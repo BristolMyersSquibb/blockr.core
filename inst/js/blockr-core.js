@@ -4531,11 +4531,9 @@ var ENDED = "Another board opened in a new store, so this store changes its boar
 function createStore(options = {}) {
   const registrations = createRegistrations(options.migration);
   const board = signal3(void 0);
-  let hello = options.hello;
-  const registry = signal3(
-    options.hello === void 0 ? /* @__PURE__ */ new Map() : blockRegistry(options.hello)
-  );
-  const packages = signal3(options.hello?.packages ?? {});
+  const hello = options.hello;
+  const registry = hello === void 0 ? /* @__PURE__ */ new Map() : blockRegistry(hello);
+  const packages = hello?.packages ?? {};
   const history = signal3({ undo: [], redo: [] });
   const subscribers = /* @__PURE__ */ new Set();
   let opening2 = false;
@@ -4589,7 +4587,7 @@ function createStore(options = {}) {
       if (inverse === void 0 && committed.changed.options.size === 0) return;
       const failures = check(
         committed.board,
-        registry.value,
+        registry,
         registrations,
         committed.changed
       );
@@ -4720,28 +4718,24 @@ function createStore(options = {}) {
     }
   }
   const refusedOpen = "The store refused to open the board";
-  function prepareOpen(given) {
-    if (typeof given !== "string") {
-      hello = given;
-      registry.value = blockRegistry(given);
-      packages.value = given.packages;
-      return { json: checkJsonBoard(given.board), reply: given };
-    }
-    const reply = lastHello();
+  function toOpen(text) {
+    const reply = helloReply();
+    if (text === void 0) return checkJsonBoard(reply.board);
     if (reply.lock.load) {
       throw new StoreError(refusedOpen, [
         "The load lock fixes the app to its opening board, so the store opens no other board."
       ]);
     }
-    return { json: checkJsonBoard(parse(given)), reply };
+    return checkJsonBoard(parse(text));
   }
-  function lastHello() {
+  function helloReply() {
     if (hello === void 0) {
-      throw new StoreError(refusedOpen, ["The store opens a JSON board only once R has answered `hello`."]);
+      throw new StoreError(refusedOpen, ["The store opens a board only once R has answered `hello`."]);
     }
     return hello;
   }
-  function build(json, reply) {
+  function build(json) {
+    const reply = helloReply();
     guard2();
     busy = true;
     try {
@@ -4753,7 +4747,7 @@ function createStore(options = {}) {
   function stillOpen() {
     if (ended()) throw new StoreError(refusedOpen, [ENDED]);
   }
-  function open(given) {
+  function open(text) {
     return settled(() => {
       stillOpen();
       if (opening2) {
@@ -4763,8 +4757,7 @@ function createStore(options = {}) {
       }
       opening2 = true;
       try {
-        const { json, reply } = prepareOpen(given);
-        const opened = build(json, reply);
+        const opened = build(toOpen(text));
         guard2();
         busy = true;
         try {
@@ -4782,18 +4775,16 @@ function createStore(options = {}) {
       }
     });
   }
-  function checkText(text) {
+  function checkBoard(text) {
     return settled(() => {
       stillOpen();
-      const { json, reply } = prepareOpen(text);
-      return build(json, reply).dropped;
+      return build(toOpen(text)).dropped;
     });
   }
   function readText(text) {
     return settled(() => {
       stillOpen();
-      const reply = lastHello();
-      return build(checkJsonBoard(parse(text)), reply);
+      return build(checkJsonBoard(parse(text)));
     });
   }
   function jsonBoard() {
@@ -4813,7 +4804,7 @@ function createStore(options = {}) {
     ]);
     const recorded = Object.fromEntries(
       [...owned].sort().flatMap((pkg) => {
-        const version = own(packages.value, pkg);
+        const version = own(packages, pkg);
         return version === void 0 ? [] : [[pkg, version]];
       })
     );
@@ -4822,7 +4813,7 @@ function createStore(options = {}) {
         id3,
         {
           registry_id: block.registry_id,
-          version: registry.value.get(block.registry_id)?.version ?? 1,
+          version: registry.get(block.registry_id)?.version ?? 1,
           state: block.state,
           name: block.name,
           locked: block.locked
@@ -4871,7 +4862,7 @@ function createStore(options = {}) {
     apply,
     dryRun,
     open,
-    check: checkText,
+    check: checkBoard,
     read: readText,
     undo: (origin) => {
       revert(true, origin);
@@ -4885,8 +4876,8 @@ function createStore(options = {}) {
     options: registrations.options,
     jsonBoard,
     save,
-    blockRegistry: () => registry.value,
-    packages: () => packages.value,
+    blockRegistry: () => registry,
+    packages: () => packages,
     editId: (of) => edits.get(target(of))
   };
 }
@@ -11111,7 +11102,7 @@ function start(options) {
       return drawing;
     });
     boardActions.choosePlayers(alone ? void 0 : picks);
-    const bound = later === void 0 ? reply.bound : void 0;
+    const bound = later?.text === void 0 ? reply.bound : void 0;
     const scheduler = createScheduler({
       store,
       client,
@@ -11125,8 +11116,8 @@ function start(options) {
     const { api: core, plugins: plugins2 } = createCore({
       store: {
         ...store,
-        open: (given, opts) => reopen(given, controller, opts),
-        check: (text) => afterMigrations(text, store, () => store.check(text)),
+        open: (text, opts) => reopen(text, controller, opts),
+        check: (text) => afterMigrations(text ?? reply.board, store, () => store.check(text)),
         read: (text, opts) => readBoard(text, store, notifications, opts)
       },
       commands,
@@ -11155,7 +11146,7 @@ function start(options) {
       const instead = alone ? void 0 : await named4(reply, store, core, signal5, raise, opening2);
       await migrations.prepare(instead?.text ?? reply.board, blockRegistry(reply));
       if (instead === void 0) {
-        dropped = await opening2.step("store.open", () => store.open(reply));
+        dropped = await opening2.step("store.open", () => store.open());
       } else {
         try {
           dropped = await opening2.step("store.open", () => store.open(instead.text));
@@ -11170,12 +11161,12 @@ function start(options) {
             )
           );
           await migrations.prepare(reply.board, blockRegistry(reply));
-          dropped = await opening2.step("store.open", () => store.open(reply));
+          dropped = await opening2.step("store.open", () => store.open());
         }
       }
     } else {
       try {
-        await migrations.prepare(later.text, blockRegistry(reply));
+        await migrations.prepare(later.text ?? reply.board, blockRegistry(reply));
         dropped = await opening2.step("store.open", () => store.open(later.text));
       } catch (error) {
         failure = asError(error);
@@ -11310,8 +11301,8 @@ function start(options) {
     }
     return { text, plugin };
   }
-  async function afterMigrations(text, store, run) {
-    await migrations.prepare(text, store.blockRegistry());
+  async function afterMigrations(board, store, run) {
+    await migrations.prepare(board, store.blockRegistry());
     return run();
   }
   async function readBoard(text, store, notifications, opts) {
@@ -11321,7 +11312,7 @@ function start(options) {
     return read;
   }
   let queue = Promise.resolve();
-  function reopen(given, of, opts) {
+  function reopen(text, of, opts) {
     let notifier;
     try {
       notifier = givenNotifier(opts, "open()");
@@ -11329,11 +11320,11 @@ function start(options) {
       return Promise.reject(asError(error));
     }
     const opening2 = steps("open");
-    const run = queue.then(() => reopening(given, of, opening2, notifier));
+    const run = queue.then(() => reopening(text, of, opening2, notifier));
     queue = run.catch(() => void 0);
     return run;
   }
-  async function reopening(given, of, opening2, notifier) {
+  async function reopening(text, of, opening2, notifier) {
     const refused2 = "The store refused to open the board";
     const current2 = running2;
     if (current2?.controller !== of || of.signal.aborted) {
@@ -11346,11 +11337,10 @@ function start(options) {
       opening2.record(tracing, error);
       throw error;
     }
-    const text = typeof given === "string" ? given : JSON.stringify(given.board);
     let before;
     try {
       try {
-        await afterMigrations(text, current2.store, () => current2.store.check(text));
+        await current2.core.store.check(text);
       } catch (error) {
         const why = errorMessage(error);
         log.debug(why);

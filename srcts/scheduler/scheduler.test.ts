@@ -60,10 +60,10 @@ async function setup(
 ): Promise<{ r: PlayedR; store: Store; scheduler: Scheduler }> {
   const r = playR();
   r.connect(capabilities);
-  const store = createStore();
+  const store = createStore({ hello: reply });
   for (const option of coreOptions) store.options.register(option);
   prepare?.(store);
-  await store.open(reply);
+  await store.open();
   const scheduler = createScheduler({ store, client: r.client, ...options });
   return { r, store, scheduler };
 }
@@ -277,12 +277,12 @@ describe("revisions", () => {
   test("start with the first board the store opens, where the scheduler is created before the store holds one", async () => {
     const r = playR();
     r.connect();
-    const store = createStore();
+    const store = createStore({ hello });
     for (const option of coreOptions) store.options.register(option);
     const scheduler = createScheduler({ store, client: r.client });
     expect(blockRevisions(scheduler)).toEqual({});
 
-    await store.open(hello);
+    await store.open();
 
     expect(Object.keys(blockRevisions(scheduler))).toEqual(["a", "b", "c", "d", "e", "f"]);
     for (const id of ["a", "b", "c", "d", "e", "f"]) {

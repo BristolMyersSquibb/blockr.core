@@ -97,12 +97,12 @@
   position: relative;
 }
 
-.bc\:-top-\[2px\] {
-  top: -2px;
-}
-
 .bc\:-right-\[2px\] {
   right: -2px;
+}
+
+.bc\:-bottom-\[2px\] {
+  bottom: -2px;
 }
 
 .bc\:spinner {

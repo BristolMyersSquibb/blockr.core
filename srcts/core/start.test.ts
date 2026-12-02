@@ -1032,11 +1032,12 @@ describe("a board opened later", () => {
   }
 
   // Opens the board through the store's open(), with the options given, and
-  // answers the hello with which core starts again.
+  // answers the hello with which core starts again. Without text, it opens the
+  // board that R sent.
   async function reopen(
     s: Setup,
     core: CoreApi,
-    text: string,
+    text: string | undefined,
     reply: HelloReply = hello,
     opts?: Parameters<CoreApi["store"]["open"]>[1],
   ): Promise<unknown> {
@@ -1585,6 +1586,110 @@ describe("a board opened later", () => {
 
     expect(s.started.core()?.store.board().name).toBe("Opened");
     expect(storage.loads).toHaveLength(1);
+  });
+
+  test("is the board that R sent where open() is given no text, as a storage plugin's New opens it, with an empty undo history and no load() of the storage plugin", async () => {
+    // The page opens the board that the storage plugin names in place of R's.
+    // Then a plugin opens another board, which the user edits.
+    const storage = session(() => Promise.resolve(named("From the URL")));
+    const s = await started({ [pluginUrl(SESSION)]: storage.exports, [BASIC]: frontEnd().exports }, withSession());
+    await reopen(s, s.core, named("Opened"), withSession());
+    const opened = s.started.core();
+    if (opened === undefined) throw new Error("No board opened.");
+    opened.store.apply({ name: "Edited" });
+    expect(opened.store.canUndo()).toBe(true);
+    const sent = s.r.sent.length;
+
+    expect(await reopen(s, opened, undefined, withSession())).toEqual([]);
+
+    // Core started again with a hello, and opened the board of R's reply to
+    // it in a new store.
+    expect(s.r.sent[sent]?.kind).toBe("hello");
+    const next = s.started.core();
+    expect(next).not.toBe(opened);
+    expect(next?.store.board().name).toBe("Iris review");
+    expect(Object.keys(next?.store.board().blocks ?? {})).toEqual(Object.keys(hello.board.board.blocks));
+    expect(next?.store.canUndo()).toBe(false);
+    expect(s.el.textContent).toBe("Iris review");
+    expect(storage.loads).toHaveLength(1);
+  });
+
+  test("is the board that R sent under the load lock, which refuses the text of every other board", async () => {
+    const locked: HelloReply = { ...hello, lock: { board: false, load: true } };
+    const s = await started({ [BASIC]: frontEnd().exports }, locked);
+    s.core.store.apply({ name: "Edited" });
+    const refusal = "The load lock fixes the app to its opening board, so the store opens no other board.";
+    const reported = logged();
+
+    await expect(s.core.store.check(named("Other"))).rejects.toThrow(refusal);
+    await expect(s.core.store.open(named("Other"))).rejects.toThrow(refusal);
+    expect(s.started.core()).toBe(s.core);
+    await expect(s.core.store.check()).resolves.toEqual([]);
+    await reopen(s, s.core, undefined, locked);
+    reported.restore();
+
+    const next = s.started.core();
+    expect(next).not.toBe(s.core);
+    expect(next?.store.board().name).toBe("Iris review");
+    expect(next?.store.canUndo()).toBe(false);
+  });
+
+  test("leaves the page as it was where the store on the page refuses the board that R sent, with the reason, which core tells the user", async () => {
+    // The app script's board holds values of the wrong shape. The page never
+    // opened it, since the storage plugin named another board.
+    const storage = session(() => Promise.resolve(named("From the URL")));
+    const s = await started(
+      { [pluginUrl(SESSION)]: storage.exports, [BASIC]: frontEnd().exports },
+      withSession({ ...hello, board: unfit() }),
+    );
+    expect(s.core.store.board().name).toBe("From the URL");
+    const sent = s.r.sent.length;
+    const reported = logged();
+
+    await expect(s.core.store.open()).rejects.toThrow(unfitness);
+    reported.restore();
+
+    expect(s.r.sent.slice(sent)).toEqual([]);
+    expect(s.started.core()).toBe(s.core);
+    expect(s.el.textContent).toBe("From the URL");
+    const failed = s.core.notifications.get().filter((n) => notificationCode(n) === "board_open_failed");
+    expect(failed.map((n) => [n.severity, n.source, n.about])).toEqual([["error", { kind: "core", code: "board_open_failed" }, undefined]]);
+    expect(failed[0]?.message).toContain(unfitness);
+    s.core.store.apply({ name: "Still open" });
+    expect(s.core.store.board().name).toBe("Still open");
+  });
+
+  test("that is the board that R sent and fails to open after all opens no board under the load lock, which refuses the board before, and shows why", async () => {
+    // As above, the module of a plugin class that the next session serves
+    // takes only a number as the zoom, while R's board holds a string.
+    const lax = classModule({
+      state: { schema: { type: "object", properties: { zoom: {} } }, default: { zoom: 1 } },
+    });
+    const strict = classModule({
+      state: { schema: { type: "object", properties: { zoom: { type: "number" } as JsonSchema } }, default: { zoom: 1 } },
+    });
+    const reply: HelloReply = {
+      ...withPlugins({ "blockr.strict": { zoom_plugin: { name: "Zoom", state: { zoom: "big" } } } }),
+      lock: { board: false, load: true },
+    };
+    const entry = reply.plugins.find((each) => each.package === "blockr.strict" && each.id === "zoom_plugin");
+    if (entry === undefined) throw new Error("The reply names no zoom plugin.");
+    const rebuilt: HelloReply = {
+      ...reply,
+      plugins: reply.plugins.map((each) => (each === entry ? { ...entry, module: `${entry.module}?v=2` } : each)),
+    };
+    let failed: Error | undefined;
+    const s = await started({ [entry.module]: lax, [`${entry.module}?v=2`]: strict, [BASIC]: frontEnd().exports }, reply, {
+      fail: (error) => (failed = error),
+    });
+    const reported = logged();
+
+    const opening = reopen(s, s.core, undefined, rebuilt);
+    await expect(opening).rejects.toThrow('The state of the plugin "zoom_plugin of blockr.strict"');
+    reported.restore();
+
+    expect(failed?.message).toContain('The state of the plugin "zoom_plugin of blockr.strict"');
+    expect(s.started.core()?.store.hasBoard()).toBe(false);
   });
 });
 
@@ -2493,6 +2598,43 @@ describe("a block that serve() serves alone", () => {
   // The reply to the hello of an app that serves the head block alone, with
   // R binding its input data, which runs no plugin.
   const helloBlock = reply("hello-block") as HelloReply;
+
+  test("opens R's board again where the store's open() is given no text, with the input that R binds", async () => {
+    const s = setup(
+      {},
+      {
+        alone: true,
+        frontEnds: {
+          prepare: () => {
+            throw new Error("Core prepares no frontend.");
+          },
+          render: () => Promise.reject(new Error("Core renders no frontend.")),
+          show: () => Promise.reject(new Error("Core shows nothing through a frontend.")),
+          card(core) {
+            core.scheduler.demand("blockr.core", Object.keys(core.store.board().blocks));
+          },
+        },
+      },
+    );
+    s.r.session(helloBlock);
+    await tick();
+    s.r.options();
+    const core = await s.started.ready;
+    await tick(100);
+    const sent = s.r.evaluations().length;
+
+    const opening = core.store.open();
+    await tick();
+    s.r.answer(helloBlock);
+    await opening;
+    await tick(100);
+
+    expect(s.started.core()).not.toBe(core);
+    expect(s.started.core()?.store.board().name).toBe(helloBlock.board.board.name);
+    // The scheduler of the board that opened names the input that R binds by
+    // the input alone, as the first did.
+    expect(s.r.evaluations().slice(sent).map((request) => request.recipe.inputs)).toEqual([[{ input: "data" }]]);
+  });
 
   test("opens R's board, runs no plugin, and draws the block in its card before the scheduler sends", async () => {
     const drawn: { core: CoreApi; sent: number }[] = [];

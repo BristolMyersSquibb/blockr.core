@@ -238,9 +238,9 @@ async function setup(
   async function open(given: HelloReply): Promise<Setup> {
     const controller = new AbortController();
     const { signal } = controller;
-    const store = createStore({ signal });
+    const store = createStore({ hello: given, signal });
     for (const option of [...coreOptions, zoom, ...options]) store.options.register(option);
-    await store.open(given);
+    await store.open();
     const commands = createCommands(store, { signal });
     const scheduler = createScheduler({ store, client: r.client, nextRevision: page, signal });
     scheduler.start();

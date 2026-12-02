@@ -2,7 +2,7 @@
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#cores-basic-frontend).
 //
 // A card shows these, top to bottom:
-// - The block icon, 32px, with the block's status dot on its upper right
+// - The block icon, 32px, with the block's status dot on its lower right
 //   corner, both of which core offers every plugin that draws a block
 //   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot),
 //   the block's name and its class, and a button that opens the block's menu
@@ -109,7 +109,7 @@ export const BlockCard = memo(function BlockCard({ id, block }: CardProps): Reac
       <header className="bc:flex bc:flex-wrap bc:items-center bc:gap-2">
         <span className="bc:relative bc:inline-flex bc:shrink-0">
           <BlockIcon core={core} registryId={block.registry_id} size={32} />
-          <StatusDot core={core} block={id} className="bc:absolute bc:-top-[2px] bc:-right-[2px]" />
+          <StatusDot core={core} block={id} className="bc:absolute bc:-bottom-[2px] bc:-right-[2px]" />
         </span>
         <h3 className={classes.heading}>{block.name}</h3>
         <span className="bc:text-xs bc:text-muted-foreground">{entry?.name ?? idText(block.registry_id)}</span>
