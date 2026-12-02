@@ -17,10 +17,20 @@ import { coreOptions, hello, noCore, withOptions } from "../testing/store.ts";
 import type { Notification, Raised, SourceModule } from "../types/core-api.ts";
 import type { OptionHost, OptionModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
+import { interned, nestedValue } from "../util/index.ts";
 import type { LogLine } from "../types/log.ts";
 import type { Replied } from "../util/index.ts";
 import { createLoader, createMounts, createUserPicks, memoryStorage, pickKey, RequestError } from "./index.ts";
 import type { LocalStorage, Mounts, UserPicks } from "./index.ts";
+
+// Core's board options, n_rows and dark_mode, and those that the tests define,
+// as a package blockr.test lists them.
+const N_ROWS = interned("blockr.core", "n_rows");
+const DARK_MODE = interned("blockr.core", "dark_mode");
+const THEME = interned("blockr.test", "theme");
+const BROKEN = interned("blockr.test", "broken");
+const ONCE = interned("blockr.test", "once");
+const ZOOM = interned("blockr.test", "zoom");
 
 // A UI that keeps each host it is mounted with, and each value its host held
 // as it announced one.
@@ -138,8 +148,8 @@ async function tick(ms = 0): Promise<void> {
 }
 
 // The board options n_rows and dark_mode of core, with the UI given for
-// n_rows, and a board option theme whose default is a function, which core's
-// basic frontend does not require.
+// n_rows, and a board option theme of blockr.test whose default is a
+// function, which core's basic frontend does not require.
 function options(nRows: OptionModule, calls: { count: number } = { count: 0 }, dark: OptionModule = nRows): Option[] {
   const [rows, darkMode] = coreOptions;
   if (rows === undefined || darkMode === undefined) {
@@ -149,7 +159,7 @@ function options(nRows: OptionModule, calls: { count: number } = { count: 0 }, d
     { ...rows, ui: nRows },
     darkMode,
     {
-      id: "theme",
+      id: THEME,
       label: "Theme",
       category: "Theme options",
       schema: { enum: ["light", "dark"] },
@@ -175,22 +185,22 @@ describe("the host", () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
     const el = document.createElement("div");
-    s.mounts.mountOption(el, "n_rows");
+    s.mounts.mountOption(el, N_ROWS);
     await tick();
 
-    expect(rows.host().option).toBe("n_rows");
+    expect(rows.host().option).toBe(N_ROWS);
     expect(rows.host().value()).toBe(50);
     expect(el.textContent).toBe("50");
 
-    s.store.apply({ options: { set: { n_rows: 25 } } });
-    s.store.apply({ options: { set: { n_rows: 50 } } });
+    s.store.apply({ options: { set: [{ id: N_ROWS, value: 25 }] } });
+    s.store.apply({ options: { set: [{ id: N_ROWS, value: 50 }] } });
     expect(rows.mounts[0]?.seen).toEqual([50, 25, 50]);
   });
 
   test("gives the module the CoreApi of the board through its core", async () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
-    s.mounts.mountOption(document.createElement("div"), "n_rows");
+    s.mounts.mountOption(document.createElement("div"), N_ROWS);
     await tick();
 
     expect(rows.host().core).toBe(noCore());
@@ -200,17 +210,17 @@ describe("the host", () => {
     const calls = { count: 0 };
     const dark = ui();
     const s = await setup(options(ui().mod, calls, dark.mod));
-    s.mounts.mountOption(document.createElement("div"), "theme");
-    s.mounts.mountOption(document.createElement("div"), "theme");
+    s.mounts.mountOption(document.createElement("div"), THEME);
+    s.mounts.mountOption(document.createElement("div"), THEME);
     await tick();
 
     // The mounts that add it at once share one call of the default.
     expect(dark.mounts.map(({ host }) => host.value())).toEqual(["light", "light"]);
-    expect(s.store.board().options).toMatchObject({ theme: "light" });
+    expect(s.store.board().options).toMatchObject({ "blockr.test": { theme: "light" } });
     expect(calls.count).toBe(1);
 
     await dark.host().submit("dark");
-    expect(s.store.board().options).toMatchObject({ theme: "dark" });
+    expect(s.store.board().options).toMatchObject({ "blockr.test": { theme: "dark" } });
     // The submit is no undo step, since undo leaves board option values as
     // they are, and neither is what core adds.
     expect(s.store.canUndo()).toBe(false);
@@ -218,9 +228,9 @@ describe("the host", () => {
 
     // Core keeps no default, so it calls the default again, and the host
     // keeps the value it gave meanwhile.
-    s.store.apply({ options: { unset: ["theme"] } });
+    s.store.apply({ options: { unset: [THEME] } });
     await tick();
-    expect(s.store.board().options).toMatchObject({ theme: "light" });
+    expect(s.store.board().options).toMatchObject({ "blockr.test": { theme: "light" } });
     expect(dark.mounts.map(({ seen }) => seen)).toEqual([
       ["light", "dark", "light"],
       ["light", "dark", "light"],
@@ -234,7 +244,7 @@ describe("the host", () => {
     const s = await setup([
       ...options(ui().mod),
       {
-        id: "broken",
+        id: BROKEN,
         label: "Broken",
         category: "Test options",
         schema: { type: "number" },
@@ -243,39 +253,40 @@ describe("the host", () => {
       },
     ]);
     const el = document.createElement("div");
-    s.mounts.mountOption(el, "broken");
+    s.mounts.mountOption(el, BROKEN);
     await tick();
     reported.restore();
 
-    const why = 'The default of the board option "broken", which the UI of the board option "broken" requires, failed: No value today.';
+    const why =
+      'The default of the board option "broken of blockr.test", which the UI of the board option "broken of blockr.test" requires, failed: No value today.';
     expect(el.textContent).toBe("");
     expect(s.raised).toEqual([
       {
         severity: "error",
         message: why,
-        source: { kind: "core", code: "board_option_failed", module: { object: { option: "broken" } } },
-        about: { option: "broken" },
+        source: { kind: "core", code: "board_option_failed", module: { object: { option: BROKEN }, package: "blockr.test" } },
+        about: { option: BROKEN },
       },
     ]);
     expect(reported.errors().map((line) => line.message)).toEqual([why]);
     expect(broken.mounts).toHaveLength(0);
-    expect(Object.hasOwn(s.store.board().options, "broken")).toBe(false);
+    expect(nestedValue(s.store.board().options, BROKEN)).toBeUndefined();
   });
 
   test("rejects a submit with what refused it", async () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
-    s.mounts.mountOption(document.createElement("div"), "n_rows");
+    s.mounts.mountOption(document.createElement("div"), N_ROWS);
     await tick();
 
     await expect(rows.host().submit(0)).rejects.toThrow();
-    expect(s.store.board().options).toMatchObject({ n_rows: 50 });
+    expect(s.store.board().options).toMatchObject({ "blockr.core": { n_rows: 50 } });
   });
 
   test("sends the board option's requests to R, whose answers core never keeps", async () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
-    s.mounts.mountOption(document.createElement("div"), "n_rows");
+    s.mounts.mountOption(document.createElement("div"), N_ROWS);
     await tick();
 
     const first = rows.host().request("list_dir", { path: "a" });
@@ -283,8 +294,8 @@ describe("the host", () => {
     await tick();
     const sent = s.r.asked("request");
     expect(sent).toMatchObject([
-      { kind: "request", type: "option", option: "n_rows", name: "list_dir", args: { path: "a" } },
-      { kind: "request", type: "option", option: "n_rows", name: "list_dir", args: { path: "a" } },
+      { kind: "request", type: "option", option: N_ROWS, name: "list_dir", args: { path: "a" } },
+      { kind: "request", type: "option", option: N_ROWS, name: "list_dir", args: { path: "a" } },
     ]);
     const warning = { severity: "warning" as const, class: ["simpleWarning", "warning", "condition"], phase: "request" as const, message: "NAs introduced by coercion" };
     s.r.reply({ id: sent[0]?.id ?? "", status: "ok", value: ["x"], conditions: [warning] });
@@ -297,9 +308,9 @@ describe("the host", () => {
     await expect(second).rejects.toBeInstanceOf(RequestError);
     // Each reply goes on as R's latest to a request of its name.
     expect(s.replies).toEqual([
-      [{ object: { option: "n_rows" }, package: "blockr.core" }, { type: "option", name: "list_dir" }, [warning]],
+      [{ object: { option: N_ROWS }, package: "blockr.core" }, { type: "option", name: "list_dir" }, [warning]],
       [
-        { object: { option: "n_rows" }, package: "blockr.core" },
+        { object: { option: N_ROWS }, package: "blockr.core" },
         { type: "option", name: "list_dir" },
         [{ severity: "error", class: ["simpleError", "error", "condition"], phase: "request", message: "gone" }],
       ],
@@ -309,14 +320,14 @@ describe("the host", () => {
   test("raises what the module gives its notify(), naming the board option's module, with the package that lists it, until the mount ends", async () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
-    const unmount = s.mounts.mountOption(document.createElement("div"), "n_rows");
+    const unmount = s.mounts.mountOption(document.createElement("div"), N_ROWS);
     await tick();
     const given: Raised = { severity: "warning", code: "large", message: "Many rows slow the table.", about: null };
     const withdraw = rows.host().notify(given);
     rows.host().notify({ ...given, code: "other" });
     expect(s.notified).toEqual([
-      { module: { object: { option: "n_rows" }, package: "blockr.core" }, notification: given },
-      { module: { object: { option: "n_rows" }, package: "blockr.core" }, notification: { ...given, code: "other" } },
+      { module: { object: { option: N_ROWS }, package: "blockr.core" }, notification: given },
+      { module: { object: { option: N_ROWS }, package: "blockr.core" }, notification: { ...given, code: "other" } },
     ]);
     withdraw();
     withdraw();
@@ -334,7 +345,7 @@ describe("the host", () => {
   test("logs what the module gives its host's log, naming the package that lists the board option", async () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
-    s.mounts.mountOption(document.createElement("div"), "n_rows");
+    s.mounts.mountOption(document.createElement("div"), N_ROWS);
     await tick();
     const reported = logged();
     rows.host().log.debug("Paged.", { n: 10 });
@@ -352,11 +363,11 @@ describe("a mount", () => {
     const s = await setup(options(ui().mod, { count: 0 }, dark.mod), {
       reply: { ...hello, board: { ...hello.board, board: { ...hello.board.board, options: {} } } },
     });
-    s.mounts.mountOption(document.createElement("div"), "theme");
+    s.mounts.mountOption(document.createElement("div"), THEME);
     await tick();
 
     // The board holds the value of theme alone.
-    expect(s.store.board().options).toEqual({ theme: "light" });
+    expect(s.store.board().options).toEqual({ "blockr.test": { theme: "light" } });
   });
 
   test("ends its UI and leaves its element empty once a delta removes the value and the default does not go onto the board again, which the board option's notification says", async () => {
@@ -364,7 +375,7 @@ describe("a mount", () => {
     const shown = ui();
     let calls = 0;
     const once: Option = {
-      id: "once",
+      id: ONCE,
       label: "Once",
       category: "Test options",
       schema: { type: "number" },
@@ -373,18 +384,19 @@ describe("a mount", () => {
     };
     const s = await setup([...options(ui().mod), once]);
     const el = document.createElement("div");
-    s.mounts.mountOption(el, "once");
+    s.mounts.mountOption(el, ONCE);
     await tick();
     expect(shown.host().value()).toBe(1);
 
-    s.store.apply({ options: { unset: ["once"] } });
+    s.store.apply({ options: { unset: [ONCE] } });
     await tick();
     reported.restore();
 
-    const why = 'The default of the board option "once", which the UI of the board option "once" requires, failed: No value any more.';
+    const why =
+      'The default of the board option "once of blockr.test", which the UI of the board option "once of blockr.test" requires, failed: No value any more.';
     expect(el.textContent).toBe("");
     expect(s.raised.map((n) => [n.source, n.about, n.message])).toEqual([
-      [{ kind: "core", code: "board_option_failed", module: { object: { option: "once" } } }, { option: "once" }, why],
+      [{ kind: "core", code: "board_option_failed", module: { object: { option: ONCE }, package: "blockr.test" } }, { option: ONCE }, why],
     ]);
     expect(shown.cleanups()).toBe(1);
     expect(reported.errors().map((line) => line.message)).toEqual([why]);
@@ -399,18 +411,18 @@ describe("a mount", () => {
     const reported = logged();
     const s = await setup(options(failing));
     const el = document.createElement("div");
-    s.mounts.mountOption(el, "n_rows");
+    s.mounts.mountOption(el, N_ROWS);
     await tick();
     reported.restore();
 
-    const message = 'The UI of the board option "n_rows" failed in render(): boom';
+    const message = 'The UI of the board option "n_rows of blockr.core" failed in render(): boom';
     expect(el.textContent).toBe("");
     expect(s.raised).toEqual([
       {
         severity: "error",
         message,
-        source: { kind: "core", code: "module_failed", module: { object: { option: "n_rows" }, package: "blockr.core" } },
-        about: { option: "n_rows" },
+        source: { kind: "core", code: "module_failed", module: { object: { option: N_ROWS }, package: "blockr.core" } },
+        about: { option: N_ROWS },
       },
     ]);
     expect(reported.errors().map((line) => line.message)).toEqual([message]);
@@ -420,7 +432,7 @@ describe("a mount", () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
     const el = document.createElement("div");
-    s.mounts.mountOption(el, "n_rows");
+    s.mounts.mountOption(el, N_ROWS);
     await tick();
     const host = rows.host();
 
@@ -429,7 +441,7 @@ describe("a mount", () => {
     expect(rows.mounts[0]?.signal.aborted).toBe(true);
     expect(el.textContent).toBe("");
     await expect(host.submit(10)).rejects.toThrow("Another board opened");
-    expect(() => s.mounts.mountOption(document.createElement("div"), "n_rows")).toThrow(
+    expect(() => s.mounts.mountOption(document.createElement("div"), N_ROWS)).toThrow(
       "Another board opened, so core mounts nothing more of the board before.",
     );
   });
@@ -437,19 +449,19 @@ describe("a mount", () => {
   test("ends as its cleanup runs, and throws for a board option that no package registers", async () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
-    const unmount = s.mounts.mountOption(document.createElement("div"), "n_rows");
+    const unmount = s.mounts.mountOption(document.createElement("div"), N_ROWS);
     await tick();
     unmount();
     expect(rows.cleanups()).toBe(1);
 
-    expect(() => s.mounts.mountOption(document.createElement("div"), "zoom")).toThrow(
-      'No package registers the board option "zoom" whose UI to mount.',
+    expect(() => s.mounts.mountOption(document.createElement("div"), ZOOM)).toThrow(
+      'No package registers the board option "zoom of blockr.test" whose UI to mount.',
     );
   });
 });
 
 describe("a board option that keeps its value with the user", () => {
-  const key = pickKey("blockr.core", "dark_mode");
+  const key = pickKey(DARK_MODE);
 
   // Core's board options, with the UI given for dark_mode, whose value stays
   // with the user, and the local storage given, which keeps the user's picks.
@@ -461,9 +473,9 @@ describe("a board option that keeps its value with the user", () => {
     { version = 1, migrate }: { version?: number; migrate?: Option["migrate"] } = {},
   ) {
     const defs = options(ui().mod).map((def) =>
-      def.id === "dark_mode" ? { ...def, ui: dark, ...(migrate === undefined ? {} : { migrate }) } : def,
+      def.id === DARK_MODE ? { ...def, ui: dark, ...(migrate === undefined ? {} : { migrate }) } : def,
     );
-    const reply = withOptions(["dark_mode"], hello, { dark_mode: version }, "blockr.core");
+    const reply = withOptions([DARK_MODE], hello, { "blockr.core": { dark_mode: version } });
     const s = await setup(defs, { reply, userPicks: createUserPicks(storage) });
     return { ...s, storage };
   }
@@ -489,21 +501,21 @@ describe("a board option that keeps its value with the user", () => {
   test("goes onto the board with its default where the user picked none, which core stores nothing for", async () => {
     const dark = ui();
     const s = await picking(dark.mod);
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
+    s.mounts.mountOption(document.createElement("div"), DARK_MODE);
     await tick();
 
     expect(dark.host().value()).toBe("light");
-    expect(s.store.board().options).toMatchObject({ dark_mode: "light" });
+    expect(s.store.board().options).toMatchObject({ "blockr.core": { dark_mode: "light" } });
     expect(kept(s.storage)).toBeNull();
   });
 
   test("goes onto the board with the user's pick in place of its default, and keeps what its UI submits as the user's pick, with the version of its shape", async () => {
     const dark = ui();
     const s = await picking(dark.mod, holding("dark"));
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
+    s.mounts.mountOption(document.createElement("div"), DARK_MODE);
     await tick();
     expect(dark.host().value()).toBe("dark");
-    expect(s.store.board().options).toMatchObject({ dark_mode: "dark" });
+    expect(s.store.board().options).toMatchObject({ "blockr.core": { dark_mode: "dark" } });
 
     await dark.host().submit("light");
     expect(dark.mounts[0]?.seen).toEqual(["dark", "light"]);
@@ -512,16 +524,16 @@ describe("a board option that keeps its value with the user", () => {
 
   test("takes what a command sets as the user's pick, and forgets the pick once a delta removes the value", async () => {
     const s = await picking(ui().mod);
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
+    s.mounts.mountOption(document.createElement("div"), DARK_MODE);
     await tick();
 
-    s.store.apply({ options: { set: { dark_mode: "dark" } } }, "assistant");
+    s.store.apply({ options: { set: [{ id: DARK_MODE, value: "dark" }] } }, "assistant");
     expect(kept(s.storage)).toEqual({ value: "dark", version: 1 });
 
     // Core puts the default back, and stores nothing for it.
-    s.store.apply({ options: { unset: ["dark_mode"] } });
+    s.store.apply({ options: { unset: [DARK_MODE] } });
     await tick();
-    expect(s.store.board().options).toMatchObject({ dark_mode: "light" });
+    expect(s.store.board().options).toMatchObject({ "blockr.core": { dark_mode: "light" } });
     expect(kept(s.storage)).toBeNull();
   });
 
@@ -529,14 +541,14 @@ describe("a board option that keeps its value with the user", () => {
     const reported = logged();
     const dark = ui();
     const s = await picking(dark.mod, holding("blue"));
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
+    s.mounts.mountOption(document.createElement("div"), DARK_MODE);
     await tick();
     reported.restore();
 
     expect(dark.host().value()).toBe("light");
     expect(kept(s.storage)).toBeNull();
     expect(at(reported, "warn")).toEqual([
-      expect.stringMatching(/^Core forgot the user's pick of the board option "dark_mode" and takes its default instead: /),
+      expect.stringMatching(/^Core forgot the user's pick of the board option "dark_mode of blockr.core" and takes its default instead: /),
     ]);
   });
 
@@ -550,7 +562,7 @@ describe("a board option that keeps its value with the user", () => {
         return value === true ? "dark" : "light";
       },
     });
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
+    s.mounts.mountOption(document.createElement("div"), DARK_MODE);
     await tick();
 
     expect(converted).toEqual([[true, 1]]);
@@ -566,7 +578,7 @@ describe("a board option that keeps its value with the user", () => {
     const reported = logged();
     const dark = ui();
     const s = await picking(dark.mod, holding("dark", 2));
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
+    s.mounts.mountOption(document.createElement("div"), DARK_MODE);
     await tick();
     reported.restore();
 
@@ -574,7 +586,7 @@ describe("a board option that keeps its value with the user", () => {
     expect(kept(s.storage)).toEqual({ value: "dark", version: 2 });
     expect(at(reported, "warn")).toEqual([]);
     expect(at(reported, "debug")).toContain(
-      'Core takes the default of the board option "dark_mode" and leaves the user\'s pick of it alone, which records version 2 of its shape, while R gives version 1.',
+      'Core takes the default of the board option "dark_mode of blockr.core" and leaves the user\'s pick of it alone, which records version 2 of its shape, while R gives version 1.',
     );
   });
 
@@ -587,14 +599,14 @@ describe("a board option that keeps its value with the user", () => {
         throw new Error("No mode.");
       },
     });
-    s.mounts.mountOption(document.createElement("div"), "dark_mode");
+    s.mounts.mountOption(document.createElement("div"), DARK_MODE);
     await tick();
     reported.restore();
 
     expect(dark.host().value()).toBe("light");
     expect(kept(s.storage)).toBeNull();
     expect(at(reported, "warn")).toEqual([
-      'Core forgot the user\'s pick of the board option "dark_mode" and takes its default instead: The migration of the board option "dark_mode" failed: No mode.',
+      'Core forgot the user\'s pick of the board option "dark_mode of blockr.core" and takes its default instead: The migration of the board option "dark_mode of blockr.core" failed: No mode.',
     ]);
   });
 });

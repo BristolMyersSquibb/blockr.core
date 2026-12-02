@@ -8,9 +8,9 @@
 # id of its class, the class's name and version, and where R serves the
 # class's module, as `app_plugins()` gives them, what the app's frontend reads
 # of the arguments of `serve()`, `frontend`, as `frontend_reply()` writes it,
-# the app's board options, `options`, each with its package, where R serves
-# its module and the version of its shape, as `app_options()` gives them, and
-# the versions of the packages that all of these come from.
+# the app's board options, `options`, by package and then by ID, each with
+# where R serves its module and the version of its shape, as `app_options()`
+# gives them, and the versions of the packages that all of these come from.
 # The entry of a class whose output family is open names the board options
 # and renderers of the families that the available packages list, `families`,
 # as `app_families()` gives them.
@@ -32,14 +32,17 @@ loaded_reply <- function(registry = block_registry, plugins = list(),
   drawn <- lapply(entries, entry_renderers, families)
 
   # The packages that the reply's parts come from, whose versions it names
-  sources <- unlst(
-    lapply(
-      list(lst_xtr(entries, "block_class"), flat_by_package(modules), options,
-           unlist(drawn, recursive = FALSE, use.names = FALSE), plugins),
-      lst_xtr,
-      "package"
+  sources <- c(
+    unlst(
+      lapply(
+        list(lst_xtr(entries, "block_class"), flat_by_package(modules),
+             unlist(drawn, recursive = FALSE, use.names = FALSE), plugins),
+        lst_xtr,
+        "package"
+      ),
+      recursive = TRUE
     ),
-    recursive = TRUE
+    names(options)
   )
 
   list(
@@ -56,7 +59,9 @@ loaded_reply <- function(registry = block_registry, plugins = list(),
     ),
     plugins = lapply(unname(plugins), plugin_entry_reply),
     frontend = frontend,
-    options = as_json_object(lapply(options, option_entry_reply))
+    options = as_json_object(
+      lapply(options, function(x) as_json_object(lapply(x, option_entry_reply)))
+    )
   )
 }
 
@@ -186,15 +191,11 @@ plugin_entry_reply <- function(x) {
   )
 }
 
-# A board option as the client gets it, the `OptionEntry` of
-# srcts/protocol/messages.ts: the package that lists it, where R serves its
-# module, and the version of its shape.
+# A board option as the client gets it, under its package and its ID, the
+# `OptionEntry` of srcts/protocol/messages.ts: where R serves its module, and
+# the version of its shape.
 option_entry_reply <- function(x) {
-  c(
-    list(package = x[["package"]]),
-    served_module(x[["module"]]),
-    list(version = x[["version"]])
-  )
+  c(served_module(x[["module"]]), list(version = x[["version"]]))
 }
 
 # The renderer of an output as R sends it in the output: the package of its

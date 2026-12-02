@@ -50,7 +50,7 @@ var nRows = {
     if (value === void 0) return 10;
     return checked("n_rows", takesRows, value, typeof value === "string" ? asNumber(value) : value);
   },
-  ui: loadedModule(async () => (await import("./board-2080a916.js")).numberUi("Preview rows", optionSchemas.n_rows.minimum))
+  ui: loadedModule(async () => (await import("./board-c2f16d37.js")).numberUi("Preview rows", optionSchemas.n_rows.minimum))
 };
 var darkMode = {
   label: "Light/dark mode",
@@ -65,7 +65,7 @@ var darkMode = {
     return checked("dark_mode", takesTheme, value);
   },
   ui: loadedModule(
-    async () => (await import("./board-2080a916.js")).toggleButtonGroupUi("Light/dark mode", [
+    async () => (await import("./board-c2f16d37.js")).toggleButtonGroupUi("Light/dark mode", [
       { id: "light", name: "Light" },
       { id: "dark", name: "Dark" }
     ])
@@ -80,9 +80,11 @@ function setTheme(theme) {
 function preferredTheme() {
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
-function checked(id, takes, sent, value = sent) {
+function checked(name, takes, sent, value = sent) {
   if (takes(value)) return value;
-  throw new TypeError(`The blockr option ${id} is ${JSON.stringify(sent)}, which the board option ${id} does not take.`);
+  throw new TypeError(
+    `The blockr option ${name} is ${JSON.stringify(sent)}, which the board option ${name} of blockr.core does not take.`
+  );
 }
 function takesRows(value) {
   return typeof value === "number" && Number.isInteger(value) && value >= optionSchemas.n_rows.minimum;

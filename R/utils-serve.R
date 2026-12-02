@@ -650,8 +650,7 @@ serve_app <- function(board, registry, data = list(), alone = FALSE,
 
   lock <- lock_board(board, data, registry)
 
-  # Two packages that list one board option, or a family of one class, stop
-  # the app here
+  # Two packages that list a family of one class stop the app here
   options <- app_options()
   offered <- offered_modules()
   families <- app_families()
@@ -695,7 +694,8 @@ serve_app <- function(board, registry, data = list(), alone = FALSE,
 # requires it.
 # The error names each such component, with each board option that it reads
 # and that no available package lists.
-# The board options that the available packages list are `options`, by ID.
+# The board options that the available packages list are `options`, by
+# package and then by ID.
 # The components come from the app's block registry, `registry`, its plugins,
 # `plugins`, and the output families that the available packages list,
 # `families` (see `component_options()`).
@@ -706,7 +706,11 @@ check_component_options <- function(registry, plugins, options, families) {
   faults <- unlst(
     Map(
       function(ids, what) {
-        unknown <- setdiff(ids, names(options))
+        listed <- lgl_ply(
+          ids,
+          function(id) not_null(options[[id[["package"]]]][[id[["id"]]]])
+        )
+        unknown <- chr_ply(ids[!listed], pkg_id_label)
         if (length(unknown)) {
           glue_plur(
             "{what} reads {qty(unknown)}the board option{?s} {unknown}, ",
@@ -823,7 +827,8 @@ check_chosen_renderers <- function(registry, families) {
 # The modules that the page imports as it starts, for the opening board given
 # as JSON.
 # Core imports the module of each of the app's plugins, `plugins`, and of each
-# of its board options, `options`, before it opens the board.
+# of its board options, `options`, by package and then by ID, before it opens
+# the board.
 # It also imports the module that draws the menus of board actions, among the
 # modules that the available packages offer, `offered` (see `menu_module()`),
 # but for a block that `serve()` serves alone, `alone`, which shows no menu.
@@ -850,7 +855,7 @@ page_modules <- function(board, registry, plugins = list(),
 
   modules <- c(
     lst_xtr(plugins, "module"),
-    lst_xtr(options, "module"),
+    lst_xtr(flat_by_package(options), "module"),
     if (!alone) list(menu_module(offered)),
     lst_xtr(entries, "block_class", "ui"),
     lst_xtr(renderers, "module")
@@ -1125,8 +1130,8 @@ font_face <- function(font, url) {
 #    board option, `blockr/board_option/blockr.core/dark_mode`, as JSON that
 #    holds the value with the version of its shape, as
 #    `{ "value": "dark", "version": 1 }` (srcts/mount/user-picks.ts).
-#    The line takes a pick only of the version `version` that R gives of the
-#    shape, and only where its value is a mode.
+#    The line takes a pick only of the version `version` of the shape, which
+#    core's listing gives unless given, and only where its value is a mode.
 #    The client leaves a pick of a later version alone and forgets one that
 #    is no mode, as the line reads neither. It converts one of an earlier
 #    version, which the line cannot, so the mode may change as the board
@@ -1136,8 +1141,12 @@ font_face <- function(font, url) {
 # 3. The mode that the user's system prefers.
 # The default of the board option reads the same, so that the board option and
 # the page agree once the board opens (srcts/options/options.ts).
-mode_script <- function(mode = blockr_mode(),
-                        version = option_version("dark_mode")) {
+mode_script <- function(mode = blockr_mode(), version = NULL) {
+
+  version <- coal(
+    version,
+    listed_options("blockr.core")[["dark_mode"]][["version"]]
+  )
 
   shiny::tags$script(
     shiny::HTML(

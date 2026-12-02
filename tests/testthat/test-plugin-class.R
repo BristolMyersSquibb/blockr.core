@@ -360,11 +360,11 @@ test_that("the app holds the board options that each plugin's class reads", {
   # reads none
   expect_identical(
     app_plugin(plugins, "blockr.core", "basic_frontend_plugin")$options,
-    "dark_mode"
+    core_option_ids("dark_mode")
   )
   expect_identical(
     app_plugin(plugins, "blockr.test", "notes_plugin")$options,
-    character()
+    list()
   )
   expect_null(plugin_options(new_file_storage_plugin()))
 
@@ -376,7 +376,7 @@ test_that("the app holds the board options that each plugin's class reads", {
 
   expect_identical(
     app_plugin(app_plugins(rows), "blockr.test", "notes_plugin")$options,
-    "n_rows"
+    core_option_ids("n_rows")
   )
 
   # A method that gives anything but board option constructors stops the app

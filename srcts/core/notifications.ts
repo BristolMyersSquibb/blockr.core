@@ -53,7 +53,7 @@ import type { Store } from "../store/index.ts";
 import type { BlockId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, EvaluatePhase, Notification, NotificationSource, Notifier, RRequest, SourceModule } from "../types/core-api.ts";
 import { log } from "../log/index.ts";
-import { asError, checkRaised, givenPluginClassId, idText, internedRecord, jsonEqual, sourceModule } from "../util/index.ts";
+import { asError, checkRaised, givenPluginClassId, idText, internedRecord, jsonEqual, nestedValue, sourceModule } from "../util/index.ts";
 import type { Notify, Raise, Replied } from "../util/index.ts";
 
 export interface Holder {
@@ -150,9 +150,10 @@ export function createNotifications(
   // that the board holds a value of, or one of the app's plugins.
   function known(object: BoardObject): boolean {
     if ("option" in object) {
+      const option = internedRecord(object.option);
       return (
-        Object.hasOwn(store.options.registered(), object.option) ||
-        (store.hasBoard() && Object.hasOwn(store.board().options, object.option))
+        store.options.registered().has(option) ||
+        (store.hasBoard() && nestedValue(store.board().options, option) !== undefined)
       );
     }
     if ("plugin" in object) return plugins.has(internedRecord(object.plugin));
@@ -418,7 +419,7 @@ function named(object: BoardObject): string {
   if ("block" in object) return `the block "${object.block}"`;
   if ("link" in object) return `the link "${object.link}"`;
   if ("stack" in object) return `the stack "${object.stack}"`;
-  if ("option" in object) return `the board option "${object.option}"`;
+  if ("option" in object) return `the board option "${idText(object.option)}"`;
   return `the plugin "${idText(object.plugin)}"`;
 }
 
@@ -484,12 +485,12 @@ function objectCopy(object: BoardObject): BoardObject {
   return moduleObjectCopy(object);
 }
 
-// A plugin's board object holds the id of the plugin's class as core's table
-// holds it, whatever record the module gave, so that === compares it with
-// core's ids.
+// A board option's board object holds its id, and a plugin's the id of the
+// plugin's class, as core's table holds it, whatever record the module gave,
+// so that === compares it with core's ids.
 function moduleObjectCopy(object: SourceModule["object"]): SourceModule["object"] {
   if ("block" in object) return { block: object.block };
-  if ("option" in object) return { option: object.option };
+  if ("option" in object) return { option: internedRecord(object.option) };
   return { plugin: internedRecord(object.plugin) };
 }
 

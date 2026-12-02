@@ -40,7 +40,7 @@ test_that("a request's args are bound by name", {
 
   expect_error(
     run_block_request(cls, "n_max", list(data = iris),
-                      options = list(n_rows = 5L)),
+                      options = list(blockr.core = list(n_rows = 5L))),
     class = "block_request_args_invalid"
   )
 
@@ -73,16 +73,19 @@ test_that("a request takes the values of the board options it reads", {
 
   iris <- datasets::iris
 
+  # The values come by package and then by ID, as a board holds them
+  core <- function(...) list(blockr.core = list(...))
+
   expect_identical(
     run_block_request(cls, "page", list(data = iris),
-                      options = list(n_rows = 5L)),
+                      options = core(n_rows = 5L)),
     utils::head(iris, 5L)
   )
 
   expect_identical(
     run_block_request(
       cls, "shown",
-      options = list(n_rows = 5L, dark_mode = "dark")
+      options = core(n_rows = 5L, dark_mode = "dark")
     ),
     list(rows = 5L, mode = "dark")
   )
@@ -90,17 +93,26 @@ test_that("a request takes the values of the board options it reads", {
   expect_identical(
     run_block_request(
       cls, "shown",
-      options = list(n_rows = NULL, dark_mode = list(a = 1))
+      options = core(n_rows = NULL, dark_mode = list(a = 1))
     ),
     list(rows = NULL, mode = list(a = 1))
   )
 
   expect_true(run_block_request(cls, "unset"))
-  expect_false(run_block_request(cls, "unset", options = list(n_rows = NULL)))
+  expect_false(run_block_request(cls, "unset", options = core(n_rows = NULL)))
 
   expect_error(
     run_block_request(cls, "page", list(data = iris),
-                      options = list(dark_mode = "dark")),
+                      options = core(dark_mode = "dark")),
+    "The request reads no board option dark_mode of blockr.core.",
+    fixed = TRUE,
+    class = "block_request_args_invalid"
+  )
+
+  # A board option of another package's of the same ID is another board option
+  expect_error(
+    run_block_request(cls, "page", list(data = iris),
+                      options = list(blockr.test = list(n_rows = 5L))),
     class = "block_request_args_invalid"
   )
 
@@ -139,7 +151,10 @@ test_that("a request made by new_block_request() says what it reads and does", {
   expect_s3_class(req, "block_request")
   expect_identical(req$fun, f)
   expect_identical(req$options, list(options = new_n_rows_option))
-  expect_identical(request_option_ids(req), c(options = "n_rows"))
+  expect_identical(
+    request_option_ids(req),
+    list(options = pkg_id("blockr.core", "n_rows"))
+  )
   expect_true(req$volatile)
   expect_false(req$action)
 
@@ -151,7 +166,7 @@ test_that("a request made by new_block_request() says what it reads and does", {
   plain <- new_block_request(function(data) nrow(data))
 
   expect_null(plain$options)
-  expect_identical(request_option_ids(plain), character())
+  expect_identical(request_option_ids(plain), list())
 
   act <- new_block_request(function(upload) upload, action = TRUE,
                            file = "upload")
@@ -278,20 +293,21 @@ test_that("a registry entry describes each request", {
 
   expect_identical(
     request_entry(cls$requests$values, cls),
-    list(inputs = "data", state_args = "column", options = c(rows = "n_rows"),
+    list(inputs = "data", state_args = "column",
+         options = list(rows = pkg_id("blockr.core", "n_rows")),
          volatile = FALSE, action = FALSE, file = NULL)
   )
 
   expect_identical(
     request_entry(cls$requests$dirs, cls),
     list(inputs = character(), state_args = character(),
-         options = character(), volatile = TRUE, action = FALSE, file = NULL)
+         options = list(), volatile = TRUE, action = FALSE, file = NULL)
   )
 
   expect_identical(
     request_entry(cls$requests$upload, cls),
     list(inputs = character(), state_args = "column",
-         options = character(), volatile = FALSE, action = TRUE,
+         options = list(), volatile = FALSE, action = TRUE,
          file = "sent")
   )
 })

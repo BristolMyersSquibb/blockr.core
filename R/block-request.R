@@ -16,11 +16,13 @@
 #' by their constructors. Given one constructor, the request takes the board
 #' option's value in its argument `options`, and given a named list of them,
 #' it takes each value in the argument of that name. A value comes whole,
-#' whatever its shape, a single value, several, `NULL` or a list. The client
-#' sends exactly the values of the board options a request reads, by id, and
-#' keeps its answers by them, so that a board option it does not read changes
-#' none of them, and an argument whose board option the client sends no value
-#' for is left missing.
+#' whatever its shape, a single value, several, `NULL` or a list.
+#' The client sends exactly the values of the board options a request reads,
+#' by the package of each and then by its ID, as a board holds them,
+#' and keeps its answers by them,
+#' so that a board option it does not read changes none of them,
+#' and an argument whose board option the client sends no value for is left
+#' missing.
 #'
 #' A request's answer is kept by the client, but for a `volatile` request,
 #' which goes to R every time and suits a cheap lookup outside the board, such
@@ -41,7 +43,8 @@
 #' @param options For `new_block_request()`, the constructor of the board
 #'   option the request reads, or a list of constructors named by the
 #'   arguments that take their values, and for `run_block_request()`, the
-#'   values of the board options it reads, by id
+#'   values of the board options it reads, by package and then by ID, as
+#'   `list(blockr.core = list(n_rows = 5L))`
 #' @param volatile,action Whether the request is volatile or an action
 #' @param file For `new_block_request()`, the name of the argument of `fun`
 #'   that takes a file that the client sends, or `NULL` for a request that
@@ -49,23 +52,22 @@
 #'   `datapath`, `name`, `type` and `size`, or `NULL`
 #'
 #' @examples
-#' new_dir_option <- function(value) {
-#'   new_board_option("dir", value)
-#' }
-#'
 #' dir_block <- new_block_class(
 #'   "dir_block",
 #'   expr = function(path = character()) bbquote(readLines(.(path))),
 #'   ui = js_module("dir-block.js"),
 #'   requests = list(
 #'     files = new_block_request(
-#'       function(options, pattern = "") list.files(options, pattern),
-#'       options = new_dir_option,
+#'       function(dir = ".", pattern = "") list.files(dir, pattern),
 #'       volatile = TRUE
 #'     ),
 #'     preview = new_block_request(
-#'       function(path, dir, n = 3L) readLines(file.path(dir, path), n),
-#'       options = list(dir = new_dir_option)
+#'       function(path, options) readLines(path, options),
+#'       options = new_n_rows_option
+#'     ),
+#'     head = new_block_request(
+#'       function(path, rows) readLines(path, rows),
+#'       options = list(rows = new_n_rows_option)
 #'     ),
 #'     count = new_block_request(
 #'       function(upload) length(readLines(upload$datapath)),
@@ -74,14 +76,19 @@
 #'   )
 #' )
 #'
-#' dir_block$requests$preview
+#' dir_block$requests$head
 #' dir_block$requests$count
 #'
 #' pkg <- system.file(package = "blockr.core")
+#' rows <- list(blockr.core = list(n_rows = 3L))
 #'
-#' run_block_request(dir_block, "files", options = list(dir = pkg))
-#' run_block_request(dir_block, "preview", args = list(path = "DESCRIPTION"),
-#'                   options = list(dir = pkg))
+#' run_block_request(dir_block, "files", args = list(dir = pkg))
+#' run_block_request(dir_block, "preview",
+#'                   args = list(path = file.path(pkg, "DESCRIPTION")),
+#'                   options = rows)
+#' run_block_request(dir_block, "head",
+#'                   args = list(path = file.path(pkg, "DESCRIPTION")),
+#'                   options = rows)
 #' run_block_request(dir_block, "count",
 #'                   file = list(datapath = file.path(pkg, "DESCRIPTION"),
 #'                               name = "DESCRIPTION"))
@@ -245,13 +252,17 @@ request_option_args <- function(x) {
   coal(names(x[["options"]]), character(), fail_all = FALSE)
 }
 
+# The IDs of the board options that the request `x` reads, by the arguments
+# that take their values, each a list of the package that lists the board
+# option and its ID within it.
 request_option_ids <- function(x) {
-  chr_ply(call_option_ctors(x[["options"]]), board_option_id, use_names = TRUE)
+  lapply(call_option_ctors(x[["options"]]), board_option_id)
 }
 
 # The arguments that R calls a block class's request with: its inputs, the
 # state args and parameters that `args` gives, the values of the board options
-# it reads, into the arguments that `bound` names, and the file that the client
+# it reads, which `options` gives by package and then by ID, into the
+# arguments that `bound` names for their IDs, and the file that the client
 # sends, into the argument that the request names for it.
 request_args <- function(req, bound, inputs, args, options, file) {
 
@@ -266,9 +277,12 @@ request_args <- function(req, bound, inputs, args, options, file) {
     )
   }
 
-  unread <- setdiff(names(options), bound)
+  given_ids <- nested_ids(options)
+  read <- lgl_ply(given_ids, function(x) not_null(find_pkg_id(bound, x)))
+  unread <- given_ids[!read]
 
   if (length(unread)) {
+    unread <- chr_ply(unread, pkg_id_label)
     blockr_abort(
       "The request reads no {qty(unread)}board option{?s} {unread}.",
       class = "block_request_args_invalid"
@@ -286,8 +300,14 @@ request_args <- function(req, bound, inputs, args, options, file) {
   given <- c(inputs[setdiff(names(inputs), "...")], args)
   res <- given[intersect(fmls, names(given))]
 
-  for (arg in names(bound)[bound %in% names(options)]) {
-    res[arg] <- list(options[[bound[[arg]]]])
+  for (arg in names(bound)) {
+
+    id <- bound[[arg]]
+    values <- options[[id[["package"]]]]
+
+    if (id[["id"]] %in% names(values)) {
+      res[arg] <- list(values[[id[["id"]]]])
+    }
   }
 
   if (not_null(file)) {

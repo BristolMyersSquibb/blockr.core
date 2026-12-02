@@ -99,6 +99,7 @@ export type {
   Migration,
   Option,
   Options,
+  OptionValue,
   Origin,
   Patch,
   PluginClass,

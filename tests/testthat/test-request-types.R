@@ -1,17 +1,36 @@
-test_that("a board option has no requests unless its package gives them", {
+test_that("R finds a board option's request by its package and its ID", {
 
-  expect_identical(board_option_requests(new_board_option("data_dir")), list())
-
-  testthat::local_mocked_s3_method(
-    "board_option_requests",
-    "data_dir_option",
-    function(x, ...) list(list_dir = function(path = ".") path)
+  # The board options of an app, by package and then by ID, as R reads them
+  # from the listings
+  options <- list(
+    blockr.io = list(
+      data_dir = list(requests = list(list_dir = function(path = ".") path))
+    ),
+    blockr.other = list(data_dir = list(requests = list()))
   )
 
-  requests <- board_option_requests(new_board_option("data_dir"))
+  read <- function(pkg) {
+    structure(
+      list(
+        option = pkg_id(pkg, "data_dir"),
+        name = "list_dir",
+        args = list(path = "~")
+      ),
+      class = c("option_request", "request")
+    )
+  }
 
-  expect_named(requests, "list_dir")
-  expect_identical(requests$list_dir("~"), "~")
+  call <- request_call(read("blockr.io"), list(), options = options)
+
+  expect_identical(do.call(call$fun, call$args), "~")
+
+  # Another package's board option of the same ID has requests of its own
+  expect_error(
+    request_call(read("blockr.other"), list(), options = options),
+    "Board option data_dir of blockr.other has no request list_dir.",
+    fixed = TRUE,
+    class = "option_request_unknown"
+  )
 })
 
 test_that("R binds what it passes a request itself", {

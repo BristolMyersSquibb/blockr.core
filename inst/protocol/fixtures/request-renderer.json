@@ -9,7 +9,7 @@
       "renderer": { "package": "mypkg", "id": "labelled_table" },
       "name": "labels",
       "args": {},
-      "options": { "n_rows": 50 },
+      "options": { "blockr.core": { "n_rows": 50 } },
       "params": {}
     }
   ],

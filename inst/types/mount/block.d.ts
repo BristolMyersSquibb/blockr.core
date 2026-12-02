@@ -19,7 +19,7 @@ export interface Mounts {
         readonly stop: () => void;
     };
 }
-export type ListedOption = Pick<OptionEntry, "package" | "version">;
+export type ListedOption = Pick<OptionEntry, "version">;
 export interface MountsOptions {
     readonly store: Store;
     readonly commands: Pick<Commands, "run">;
@@ -34,7 +34,7 @@ export interface MountsOptions {
     readonly replied?: Replied;
     readonly notify?: Notify;
     readonly refused?: Refused;
-    readonly listedOptions?: Readonly<Record<OptionId, ListedOption>>;
+    readonly listedOptions?: Readonly<Record<string, Readonly<Record<string, ListedOption>>>>;
     readonly userPicks?: UserPicks;
 }
 export declare function createMounts(options: MountsOptions): Mounts;

@@ -34,7 +34,7 @@ export interface StubCoreOptions {
     readonly blockrOptions?: Readonly<Record<string, Json>>;
     /**
      * What each module that core imports exports, by the URL that R serves it
-     * at, or by the id of a board option, for its module.
+     * at.
      * The stub gives the modules of core's own plugin classes and board options,
      * as the page imports them, unless the test gives its own. A module that the
      * test leaves out fails to load, so that stubCore() rejects with why core
@@ -44,10 +44,12 @@ export interface StubCoreOptions {
     /**
      * What each module exports that R's reply names by a package and an id, by
      * the package and then by the id: the module of the class of one of the
-     * app's plugins, and a module that packages offer each other's UIs, as
-     * { "blockr.test": { notes_plugin: { api: 1, default: … }, menu: … } }.
-     * R serves a module that the test gives here and that R's reply does not
-     * name as one that packages offer each other, which it then names so.
+     * app's plugins, the module of a board option, and a module that packages
+     * offer each other's UIs, as
+     * { "blockr.test": { notes_plugin: { api: 1, default: … }, compact: …, menu: … } }.
+     * R serves a module that the test gives here and that R's reply names
+     * neither for a plugin nor for a board option nor as one that packages offer
+     * each other, which it then names so.
      */
     readonly offered?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
     /**

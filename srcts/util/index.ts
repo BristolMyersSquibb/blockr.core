@@ -23,6 +23,7 @@ export {
 } from "./util.ts";
 export {
   givenModuleId,
+  givenOptionId,
   givenPluginClassId,
   idAttributes,
   idNumber,

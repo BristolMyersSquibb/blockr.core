@@ -1,13 +1,13 @@
 // A stub of the host of a block's UI module, for the module's tests.
 
 import type { BlockStatus } from "../scheduler/index.ts";
-import type { BlockId, OptionId } from "../types/board.ts";
+import type { BlockId, Board } from "../types/board.ts";
 import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockHost, HostRequestOpts, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import { asError, interned, isObject, jsonEqual, nestedValue, own, without } from "../util/index.ts";
-import { announcer, lineHolder, raisedHolder, stubBlockContext, withCore } from "./util.ts";
+import { announcer, holdsValues, lineHolder, raisedHolder, stubBlockContext, withCore } from "./util.ts";
 import type { StubContext } from "./util.ts";
 
 /**
@@ -25,8 +25,11 @@ export interface BlockFixture {
     readonly name: string;
     /** The args that it was called with. */
     readonly args: Readonly<Record<string, Json>>;
-    /** The values of the board options that it was called with. */
-    readonly options: Readonly<Record<OptionId, Json>>;
+    /**
+     * The values of the board options that it was called with, by the package
+     * of each and then by its id.
+     */
+    readonly options: Board["options"];
     /**
      * The file it was sent, where it was sent one, as Shiny's fileInput()
      * gives a file.
@@ -196,7 +199,7 @@ export function stubBlockHost<S extends State = State>(
             jsonEqual(Object.hasOwn(given, arg) ? given[arg] : own(state, arg), value),
           ) &&
           (call.file === undefined ? opts.file === undefined : opts.file !== undefined && sameFile(call.file, opts.file)) &&
-          Object.entries(call.options).every(([id, value]) => jsonEqual(own(contextGiven.options ?? {}, id), value)),
+          holdsValues(contextGiven.options ?? {}, call.options),
       );
       if (found === undefined) {
         return Promise.reject(

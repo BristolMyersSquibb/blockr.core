@@ -78,6 +78,18 @@ export function givenPluginClassId(given: unknown, call: string): Id {
   return interned(given.package, given.id);
 }
 
+// The id of a board option that a caller gives, as core's table holds it, so
+// that core finds the board option under it whoever made the record, or a
+// TypeError that names the call for what holds no package and id.
+export function givenOptionId(given: unknown, call: string): Id {
+  if (!isIdRecord(given)) {
+    throw new TypeError(
+      `${call} names a board option by its id, as core.id("blockr.core", "n_rows") gives it, not by ${JSON.stringify(given)}.`,
+    );
+  }
+  return interned(given.package, given.id);
+}
+
 // The id of a module that a package offers, as a caller gives it, as core's
 // table holds it, or a TypeError for what holds no package and id, as a caller
 // in plain JS may give.

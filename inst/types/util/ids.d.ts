@@ -14,4 +14,5 @@ export declare function idAttributes(of: string, x: {
     readonly id: string;
 }): Record<string, string>;
 export declare function givenPluginClassId(given: unknown, call: string): Id;
+export declare function givenOptionId(given: unknown, call: string): Id;
 export declare function givenModuleId(given: unknown): Id;

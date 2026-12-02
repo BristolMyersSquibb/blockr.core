@@ -309,7 +309,7 @@ function named(board: Board, target: Target): string {
     return link === undefined ? `the link "${target.link}"` : `the link from "${blockName(board, link.from)}" to "${blockName(board, link.to)}"`;
   }
   if ("stack" in target) return `the stack "${own(board.stacks, target.stack)?.name ?? target.stack}"`;
-  if ("option" in target) return `the board option "${target.option}"`;
+  if ("option" in target) return `the board option "${idText(target.option)}"`;
   return `the plugin "${idText(target.plugin)}"`;
 }
 

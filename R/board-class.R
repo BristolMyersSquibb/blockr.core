@@ -495,10 +495,12 @@ is_acyclic.board <- function(x) {
 #' the corresponding classes `blocks`, `links`, `stacks` and `board_options`,
 #' and `board_plugins()` a list by package of lists of plugins by the ids of
 #' their classes,
-#' while ID getters (`board_block_ids()`, `board_link_ids()`,
-#' `board_stack_ids()` and `board_option_ids()`) return character vectors, as
+#' while ID getters (`board_block_ids()`, `board_link_ids()` and
+#' `board_stack_ids()`) return character vectors, as
 #' does `available_stack_blocks()`, and `board_id()` and `board_name()` return
 #' a string.
+#' The getter `board_option_ids()` returns a list of the IDs of the board
+#' options, each a list of a `package` and an `id`.
 #'
 #' @export
 board_blocks <- function(x) {
@@ -551,9 +553,11 @@ board_stack_ids <- function(x) {
 }
 
 #' @section Options:
-#' Board options can be retrieved using `board_options()`. If only the option
-#' IDs are of interest, this is available as `board_option_ids()`, which calls
-#' [board_option_id()] on each board option.
+#' Board options can be retrieved using `board_options()`.
+#' If only the option IDs are of interest, this is available as
+#' `board_option_ids()`, which calls [board_option_id()] on each board option,
+#' so that each ID names the package that lists the board option and its ID
+#' within it.
 #'
 #' @rdname board_blocks
 #' @export
@@ -572,7 +576,7 @@ board_options.board <- function(x) {
 #' @export
 board_option_ids <- function(x) {
   check_board(x)
-  chr_ply(board_options(x), board_option_id)
+  lapply(board_options(x), board_option_id)
 }
 
 #' @section Plugins:

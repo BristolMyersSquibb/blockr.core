@@ -18,16 +18,34 @@ import type { Option, PluginClass } from "../store/index.ts";
 import { HELLO, stubCore } from "../stubs/index.ts";
 import type { StubCoreOptions } from "../stubs/index.ts";
 import { concerning, held, notificationCode } from "../testing/notifications.ts";
-import { listedModules, pluginUi } from "../testing/plugins.ts";
+import { classModule, listedModules, optionModule, pluginUi } from "../testing/plugins.ts";
 import { logged } from "../testing/logged.ts";
 import { hello, withOptions, withPlugins } from "../testing/store.ts";
-import type { PluginClassId } from "../types/board.ts";
+import type { OptionId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, Notification } from "../types/core-api.ts";
 import type { BlockHost, OptionHost, OutputHost } from "../types/hosts.ts";
-import { coreNotification, interned } from "../util/index.ts";
+import { coreNotification, interned, nestedRecord } from "../util/index.ts";
 import { createNotifications } from "./notifications.ts";
 
 const FILE: PluginClassId = interned("blockr.core", "file_storage_plugin");
+
+// Core's board option n_rows, the board options of blockr.test's that the
+// tests here register, and one that no package defines.
+const N_ROWS: OptionId = interned("blockr.core", "n_rows");
+const ZOOM: OptionId = interned("blockr.test", "zoom");
+const UNFIT: OptionId = interned("blockr.test", "unfit");
+const NOWHERE: OptionId = interned("blockr.test", "nowhere");
+
+// The modules of the plugin classes and the board options given, as the
+// CoreApi for tests takes them, each by its package and its id in `offered`.
+function offeredModules(classes: readonly PluginClass[], options: readonly Option[]) {
+  return {
+    offered: nestedRecord<unknown>([
+      ...classes.map(({ id, ...def }) => [id, classModule(def)] as const),
+      ...options.map(({ id, ...def }) => [id, optionModule(def)] as const),
+    ]),
+  };
+}
 
 // The URL of the UI module of the class of block b, the head block, and of
 // the renderer of its output.
@@ -250,7 +268,7 @@ describe("the notifications of R's replies to requests", () => {
   test("of a host's request whose module passes a notifier go to the notifier, for the block's UI module, the renderer of its output and the board option's module alike, and core holds none", async () => {
     const hosts: { block?: BlockHost; output?: OutputHost; option?: OptionHost } = {};
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -262,9 +280,9 @@ describe("the notifications of R's replies to requests", () => {
       },
     };
     const s = await stubCore({
-      hello: withOptions(["zoom"]),
+      hello: withOptions([ZOOM]),
+      ...offeredModules([], [zoom]),
       modules: {
-        ...listedModules([], [zoom]).modules,
         [HEAD]: {
           api: 1,
           default: {
@@ -290,7 +308,7 @@ describe("the notifications of R's replies to requests", () => {
     s.core.scheduler.demand("test", ["b"]);
     s.core.mountBlock(document.createElement("div"), "b");
     s.core.mountOutput(document.createElement("div"), "b");
-    s.core.mountOption(document.createElement("div"), "zoom");
+    s.core.mountOption(document.createElement("div"), ZOOM);
     await s.settled();
     const taken: Notification[] = [];
     const notifier = (notifications: readonly Notification[]): void => {
@@ -305,7 +323,7 @@ describe("the notifications of R's replies to requests", () => {
     expect(taken.map(({ message, source, about }) => [message, source.module?.object, about])).toEqual([
       ["No answer.", { block: "b" }, { block: "b" }],
       ["No answer.", { block: "b" }, { block: "b" }],
-      ["No answer.", { option: "zoom" }, { option: "zoom" }],
+      ["No answer.", { option: ZOOM }, { option: ZOOM }],
     ]);
     await expect(hosts.block?.request("n_max", {}, { notifier: "quiet" as never })).rejects.toThrow(
       'The `notifier` of the request "n_max" of block "b" is a function.',
@@ -316,7 +334,7 @@ describe("the notifications of R's replies to requests", () => {
   test("name the module that made the request: the block's UI module, the renderer of the block's output, whichever scope its request has, and the board option's module", async () => {
     const hosts: { block?: BlockHost; output?: OutputHost; option?: OptionHost } = {};
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -328,9 +346,9 @@ describe("the notifications of R's replies to requests", () => {
       },
     };
     const s = await stubCore({
-      hello: withOptions(["zoom"]),
+      hello: withOptions([ZOOM]),
+      ...offeredModules([], [zoom]),
       modules: {
-        ...listedModules([], [zoom]).modules,
         [HEAD]: {
           api: 1,
           default: {
@@ -356,7 +374,7 @@ describe("the notifications of R's replies to requests", () => {
     s.core.scheduler.demand("test", ["b"]);
     s.core.mountBlock(document.createElement("div"), "b");
     s.core.mountOutput(document.createElement("div"), "b");
-    s.core.mountOption(document.createElement("div"), "zoom");
+    s.core.mountOption(document.createElement("div"), ZOOM);
     await s.settled();
 
     await expect(hosts.block?.request("n_max")).rejects.toMatchObject({ status: "error" });
@@ -369,7 +387,7 @@ describe("the notifications of R's replies to requests", () => {
       [{ type: "block_class", name: "n_max" }, { object: { block: "b" }, package: "blockr.core" }, { block: "b" }],
       [{ type: "output_class", name: "download" }, renderer, { block: "b" }],
       [{ type: "renderer", name: "labels" }, renderer, { block: "b" }],
-      [{ type: "option", name: "list_dir" }, { object: { option: "zoom" }, package: "blockr.test" }, { option: "zoom" }],
+      [{ type: "option", name: "list_dir" }, { object: { option: ZOOM }, package: "blockr.test" }, { option: ZOOM }],
     ]);
     s.stop();
   });
@@ -505,7 +523,7 @@ describe("the notifications of the modules of packages", () => {
 
   test("that a board option's onChange() raises name the board option's module, with the package that lists it, until its next call returns", async () => {
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -515,19 +533,19 @@ describe("the notifications of the modules of packages", () => {
         if (value === 3) notify({ severity: "warning", code: "zoomed", message: "Text may not fit." });
       },
     };
-    const s = await stubCore({ hello: withOptions(["zoom"]), ...listedModules([], [zoom]) });
+    const s = await stubCore({ hello: withOptions([ZOOM]), ...offeredModules([], [zoom]) });
     await s.settled();
 
-    await s.core.commands.run(interned("blockr.core", "set_option"), { id: "zoom", value: 3 });
+    await s.core.commands.run(interned("blockr.core", "set_option"), { id: ZOOM, value: 3 });
     expect(held(s.core, fromModules)).toEqual([
       {
         severity: "warning",
         message: "Text may not fit.",
-        source: { kind: "module", module: { object: { option: "zoom" }, package: "blockr.test" }, code: "zoomed" },
-        about: { option: "zoom" },
+        source: { kind: "module", module: { object: { option: ZOOM }, package: "blockr.test" }, code: "zoomed" },
+        about: { option: ZOOM },
       },
     ]);
-    await s.core.commands.run(interned("blockr.core", "set_option"), { id: "zoom", value: 2 });
+    await s.core.commands.run(interned("blockr.core", "set_option"), { id: ZOOM, value: 2 });
     expect(held(s.core, fromModules)).toEqual([]);
     s.stop();
   });
@@ -586,7 +604,7 @@ describe("core's notifications", () => {
   test("of a board option's UI that fails in render() name the board option's module, with the package that lists it, and concern the board option", async () => {
     const reported = logged();
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -597,9 +615,9 @@ describe("core's notifications", () => {
         },
       },
     };
-    const s = await stubCore({ hello: withOptions(["zoom"]), ...listedModules([], [zoom]) });
+    const s = await stubCore({ hello: withOptions([ZOOM]), ...offeredModules([], [zoom]) });
     const el = document.createElement("div");
-    s.core.mountOption(el, "zoom");
+    s.core.mountOption(el, ZOOM);
     await s.settled();
     reported.restore();
 
@@ -607,9 +625,9 @@ describe("core's notifications", () => {
     expect(held(s.core, (n) => notificationCode(n) === "module_failed")).toEqual([
       {
         severity: "error",
-        message: 'The UI of the board option "zoom" failed in render(): No slider.',
-        source: { kind: "core", code: "module_failed", module: { object: { option: "zoom" }, package: "blockr.test" } },
-        about: { option: "zoom" },
+        message: 'The UI of the board option "zoom of blockr.test" failed in render(): No slider.',
+        source: { kind: "core", code: "module_failed", module: { object: { option: ZOOM }, package: "blockr.test" } },
+        about: { option: ZOOM },
       },
     ]);
     s.stop();
@@ -667,7 +685,7 @@ describe("core's notifications", () => {
   test("of a board option whose default fails name the board option's module, with the package that lists it, and concern the board option", async () => {
     const reported = logged();
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -678,8 +696,8 @@ describe("core's notifications", () => {
     };
     const zoomed: PluginClass = { id: interned("blockr.test", "zoomed_plugin"), ui: pluginUi().ui };
     const s = await stubCore({
-      hello: withOptions(["zoom"], withPlugins({ "blockr.test": { zoomed_plugin: { name: "Zoomed", options: ["zoom"] } } })),
-      ...listedModules([zoomed], [zoom]),
+      hello: withOptions([ZOOM], withPlugins({ "blockr.test": { zoomed_plugin: { name: "Zoomed", options: [ZOOM] } } })),
+      ...offeredModules([zoomed], [zoom]),
     });
     s.core.mountPlugin(document.createElement("div"), zoomed.id);
     await s.settled();
@@ -688,9 +706,9 @@ describe("core's notifications", () => {
     expect(held(s.core, (n) => notificationCode(n) === "board_option_failed")).toEqual([
       {
         severity: "error",
-        message: 'The default of the board option "zoom", which the plugin class "zoomed_plugin of blockr.test" requires, failed: No zoom today.',
-        source: { kind: "core", code: "board_option_failed", module: { object: { option: "zoom" }, package: "blockr.test" } },
-        about: { option: "zoom" },
+        message: 'The default of the board option "zoom of blockr.test", which the plugin class "zoomed_plugin of blockr.test" requires, failed: No zoom today.',
+        source: { kind: "core", code: "board_option_failed", module: { object: { option: ZOOM }, package: "blockr.test" } },
+        about: { option: ZOOM },
       },
     ]);
     s.stop();
@@ -700,7 +718,7 @@ describe("core's notifications", () => {
     const reported = logged();
     const needy: PluginClass = { id: interned("blockr.test", "needy_plugin"), ui: pluginUi().ui };
     const s = await stubCore({
-      hello: withPlugins({ "blockr.test": { needy_plugin: { name: "Needy", options: ["nowhere"] } } }),
+      hello: withPlugins({ "blockr.test": { needy_plugin: { name: "Needy", options: [NOWHERE] } } }),
       ...listedModules([needy]),
     });
     s.core.mountPlugin(document.createElement("div"), needy.id);
@@ -708,12 +726,12 @@ describe("core's notifications", () => {
     await s.settled();
     reported.restore();
 
-    expect(held(s.core, (n) => n.about !== undefined && "option" in n.about && n.about.option === "nowhere")).toEqual([
+    expect(held(s.core, (n) => n.about !== undefined && "option" in n.about && n.about.option === NOWHERE)).toEqual([
       {
         severity: "error",
-        message: 'The board option "nowhere", which the plugin class "needy_plugin of blockr.test" requires, is defined by no package loaded.',
+        message: 'The board option "nowhere of blockr.test", which the plugin class "needy_plugin of blockr.test" requires, is defined by no package loaded.',
         source: { kind: "core", code: "board_option_failed" },
-        about: { option: "nowhere" },
+        about: { option: NOWHERE },
       },
     ]);
     s.stop();
@@ -855,7 +873,7 @@ describe("core's notifications", () => {
     // A default that the store checks only as core adds it to the board, since
     // it refuses a board option whose value of a default fails the schema.
     const unfit: Option = {
-      id: "unfit",
+      id: UNFIT,
       label: "Unfit",
       category: "View options",
       schema: { type: "number" },
@@ -864,8 +882,8 @@ describe("core's notifications", () => {
     };
     const needy: PluginClass = { id: interned("blockr.test", "needy_plugin"), ui: pluginUi().ui };
     const s = await stubCore({
-      hello: withOptions(["unfit"], withPlugins({ "blockr.test": { needy_plugin: { name: "Needy", options: ["unfit"] } } })),
-      ...listedModules([needy], [unfit]),
+      hello: withOptions([UNFIT], withPlugins({ "blockr.test": { needy_plugin: { name: "Needy", options: [UNFIT] } } })),
+      ...offeredModules([needy], [unfit]),
     });
     await s.settled();
     reported.restore();
@@ -897,7 +915,7 @@ describe("core's notifications", () => {
     expect(quiet.lines().map((line) => [line.level, line.message])).toEqual(refused.map((n) => ["debug", n.message]));
     // The store refused core's edit of the default, which core names as the
     // board option's failure alone.
-    expect(held(s.core, (n) => notificationCode(n) === "board_option_failed").map((n) => n.about)).toEqual([{ option: "unfit" }]);
+    expect(held(s.core, (n) => notificationCode(n) === "board_option_failed").map((n) => n.about)).toEqual([{ option: UNFIT }]);
     s.stop();
   });
 
@@ -999,7 +1017,7 @@ describe("core's notifications", () => {
     expect(s.core.store.apply({ name: "Sepals" })).toBe(true);
     expect(s.core.store.apply({ name: "Petals" }, "assistant", { undo: false, notifier })).toBe(false);
     await expect(s.core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }, "assistant", { notifier })).resolves.toBe(true);
-    await expect(s.core.commands.run(interned("blockr.core", "set_option"), { id: "n_rows", value: 30 })).resolves.toBe(false);
+    await expect(s.core.commands.run(interned("blockr.core", "set_option"), { id: N_ROWS, value: 30 })).resolves.toBe(false);
     await expect(s.core.commands.run([{ id: interned("blockr.core", "change_board"), args: { name: "Petals" } }], "assistant", { notifier })).resolves.toBe(true);
     await expect(s.core.commands.run([], "assistant")).resolves.toBe(false);
     await s.settled();
@@ -1083,7 +1101,7 @@ describe("core's notifications", () => {
   test("of a block's or a board option's UI module whose submit() the store refuses concern the block or the board option, unless the module takes them through its notifier, as core's inputs do, and submit() rejects with the reason either way", async () => {
     const blocks: BlockHost[] = [];
     const options: OptionHost[] = [];
-    const rows = HELLO.options.n_rows?.module ?? "";
+    const rows = HELLO.options["blockr.core"]?.n_rows?.module ?? "";
     const s = await stubCore({
       modules: {
         [HEAD]: {
@@ -1097,7 +1115,6 @@ describe("core's notifications", () => {
         [rows]: {
           api: 1,
           default: {
-            id: "n_rows",
             label: "Rows",
             category: "Table options",
             schema: { type: "integer", minimum: 1 },
@@ -1112,21 +1129,21 @@ describe("core's notifications", () => {
       },
     });
     s.core.mountBlock(document.createElement("div"), "b");
-    s.core.mountOption(document.createElement("div"), "n_rows");
+    s.core.mountOption(document.createElement("div"), N_ROWS);
     await s.settled();
 
     const reported = logged();
     await expect(blocks[0]?.submit({ n: -1 })).rejects.toThrow('The state of block "b" fails its schema at /n');
-    await expect(options[0]?.submit(0)).rejects.toThrow('The value of the board option "n_rows" fails its schema');
+    await expect(options[0]?.submit(0)).rejects.toThrow('The value of the board option "n_rows of blockr.core" fails its schema');
 
     const refused = s.core.notifications.get().filter((n) => notificationCode(n) === "board_edit_failed");
     expect(refused.map(({ severity, source, about }) => [severity, source, about])).toEqual([
       ["error", { kind: "core", code: "board_edit_failed" }, { block: "b" }],
-      ["error", { kind: "core", code: "board_edit_failed" }, { option: "n_rows" }],
+      ["error", { kind: "core", code: "board_edit_failed" }, { option: N_ROWS }],
     ]);
     expect(refused.map((n) => n.message)).toEqual([
       expect.stringContaining('The state of block "b" fails its schema at /n'),
-      expect.stringContaining('The value of the board option "n_rows" fails its schema'),
+      expect.stringContaining('The value of the board option "n_rows of blockr.core" fails its schema'),
     ]);
 
     // The same refusals, taken through a notifier, which gets the same
@@ -1136,7 +1153,7 @@ describe("core's notifications", () => {
       taken.push(...notifications);
     };
     await expect(blocks[0]?.submit({ n: -1 }, { notifier })).rejects.toThrow('The state of block "b" fails its schema at /n');
-    await expect(options[0]?.submit(0, { notifier })).rejects.toThrow('The value of the board option "n_rows" fails its schema');
+    await expect(options[0]?.submit(0, { notifier })).rejects.toThrow('The value of the board option "n_rows of blockr.core" fails its schema');
     expect(taken).toEqual(refused);
     expect(s.core.notifications.get().filter((n) => notificationCode(n) === "board_edit_failed")).toEqual(refused);
 
@@ -1145,7 +1162,7 @@ describe("core's notifications", () => {
       new TypeError('The `notifier` of a submit of block "b" is a function.'),
     );
     await expect(options[0]?.submit(2, { notifier: "quiet" as never })).rejects.toThrow(
-      new TypeError('The `notifier` of a submit of the board option "n_rows" is a function.'),
+      new TypeError('The `notifier` of a submit of the board option "n_rows of blockr.core" is a function.'),
     );
     expect(s.core.store.board().blocks.b?.state).not.toMatchObject({ n: 2 });
     reported.restore();

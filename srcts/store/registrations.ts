@@ -3,8 +3,8 @@
 // app uses, each from the module that its package lists in R, whose default
 // export core registers under the id that R names.
 // A plugin class is registered under its id, its package and its id within
-// the package, as R names the class.
-// A plugin class or a board option id registered twice fails.
+// the package, as R names the class, and so is a board option.
+// A plugin class or a board option registered twice under one id fails.
 // The migrations of block classes' states come from the classes' UI modules,
 // which core imports as a board that needs them opens (../core/migrations.ts).
 
@@ -254,15 +254,19 @@ export interface Plugins {
 }
 
 /**
- * A board option, whose value the board holds under its id, while the package
- * that ships it defines the rest. Where something needs the board option and
- * the board lacks its value, core adds it to the board with its `default`: a
- * value, or what the function that is its default resolves with.
+ * A board option, whose value the board holds under its package and its id,
+ * while the package that ships it defines the rest. Where something needs the
+ * board option and the board lacks its value, core adds it to the board with
+ * its `default`: a value, or what the function that is its default resolves
+ * with.
  * A board option whose `scope` is "user" keeps its value with the user
  * instead: no file saves it, and the browser keeps the user's pick.
  */
 export interface Option {
-  /** Its id, under which the board holds its value, as "n_rows". */
+  /**
+   * Its id, as `{ package: "blockr.core", id: "n_rows" }`, under whose package
+   * and id the board holds its value.
+   */
   readonly id: OptionId;
   /** What its UI's label says, as "Preview rows". */
   readonly label: string;
@@ -304,8 +308,9 @@ export interface Option {
   onChange?(value: Json, core: CoreApi, notify: (notification: Raised) => () => void): void;
   /**
    * Converts the value, as a JSON board holds it, from the version of its
-   * shape that the board records to the one that the package's method of R's
-   * `board_option_version()` gives, and returns it as the board then holds it.
+   * shape that the board records to the one that the board option's entry in
+   * its package's listing gives in R, and returns it as the board then holds
+   * it.
    * The store calls it as it opens a board whose recorded version of the value
    * is below R's, with that version, and core calls it so for a user's pick of
    * a board option that keeps its value with the user.
@@ -313,7 +318,7 @@ export interface Option {
   migrate?(value: Json, version: number): Json;
 }
 
-/** The board options packages define, by id. */
+/** The board options packages define, by id, in the order registered. */
 export interface Options {
   /**
    * Registers a board option, until the function that it returns runs.
@@ -322,8 +327,8 @@ export interface Options {
    * the wrong kind, as a module written without types may give them.
    */
   register(option: Option): () => void;
-  /** The board options registered now, by their ids. */
-  registered(): Readonly<Record<OptionId, Option>>;
+  /** The board options registered now, by their ids, in the order registered. */
+  registered(): ReadonlyMap<OptionId, Option>;
 }
 
 /**
@@ -373,13 +378,13 @@ export function createRegistrations(
   const options = signal<readonly Checked<Option>[]>([]);
 
   const optionIndex = computed(
-    () => new Map(options.value.map((option) => [option.def.id, option])),
+    (): ReadonlyMap<OptionId, Checked<Option>> => new Map(options.value.map((option) => [option.def.id, option])),
   );
   const classDefs = computed(
     (): ReadonlyMap<PluginClassId, PluginClass> => new Map([...classes.value].map(([id, cls]) => [id, cls.def])),
   );
-  const optionDefs = computed(() =>
-    Object.fromEntries(options.value.map((option) => [option.def.id, option.def])),
+  const optionDefs = computed(
+    (): ReadonlyMap<OptionId, Option> => new Map(options.value.map((option) => [option.def.id, option.def])),
   );
 
   function checkInitial(
@@ -478,32 +483,43 @@ export function createRegistrations(
     },
     options: {
       register(def) {
-        const what = `the board option "${def.id}"`;
-        if (optionIndex.value.has(def.id)) {
-          throw new Error(`The board option "${def.id}" is registered already.`);
+        const given: unknown = def.id;
+        if (!isIdRecord(given)) {
+          throw new Error(
+            `The board option id ${JSON.stringify(given)} is not named as R names a board option, as { package: "blockr.core", id: "n_rows" }.`,
+          );
+        }
+        // The id as core's table holds it, which a record of the same package
+        // and id written by hand is not, so that the board option is found
+        // under it.
+        const id = interned(given.package, given.id);
+        const named = `The board option "${idText(id)}"`;
+        const what = `the board option "${idText(id)}"`;
+        if (optionIndex.value.has(id)) {
+          throw new Error(`${named} is registered already.`);
         }
         // A package that writes its JS without types may give no UI module,
         // or an onChange or a migrate that is no function.
         const ui: unknown = def.ui;
         if (!isObject(ui) || typeof ui.render !== "function") {
-          throw new Error(`The board option "${def.id}" has no UI module with a render() function.`);
+          throw new Error(`${named} has no UI module with a render() function.`);
         }
         const { onChange } = def as { readonly onChange?: unknown };
         if (onChange !== undefined && typeof onChange !== "function") {
-          throw new Error(`The onChange of the board option "${def.id}" is no function.`);
+          throw new Error(`The onChange of ${what} is no function.`);
         }
         if (def.migrate !== undefined && typeof def.migrate !== "function") {
-          throw new Error(`The board option "${def.id}" has a migrate that is no function.`);
+          throw new Error(`${named} has a migrate that is no function.`);
         }
         const { scope } = def as { readonly scope?: unknown };
         if (scope !== undefined && scope !== "board" && scope !== "user") {
-          throw new Error(`The board option "${def.id}" has the scope ${JSON.stringify(scope)}, where a scope is "board" or "user".`);
+          throw new Error(`${named} has the scope ${JSON.stringify(scope)}, where a scope is "board" or "user".`);
         }
         const validate = compile(what, def.schema);
         if (typeof def.default !== "function") {
           checkInitial(what, validate, def.default, "default");
         }
-        const item = { def, validate };
+        const item = { def: def.id === id ? def : { ...def, id }, validate };
         options.value = [...options.value, item];
         return () => {
           options.value = options.value.filter((x) => x !== item);

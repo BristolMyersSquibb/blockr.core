@@ -700,7 +700,10 @@ test_that("R draws an open family's outputs by the families the app read", {
   entry <- reply_entry(last_reply(session)$block_registry, "table_any_block")
 
   expect_identical(ref_labels(entry$renderers), "table_output of blockr.core")
-  expect_identical(as.character(entry$output_options), "n_rows")
+  expect_identical(
+    chr_ply(entry$output_options, pkg_id_label),
+    "n_rows of blockr.core"
+  )
 
   hold_result(
     session, "t", 1L,
@@ -709,7 +712,7 @@ test_that("R draws an open family's outputs by the families the app read", {
   )
 
   session$receive(
-    list(output_request("2", "t", 1L, options = list(n_rows = 2L)))
+    list(output_request("2", "t", 1L, options = core_options(n_rows = 2L)))
   )
   session$run()
 
@@ -913,7 +916,7 @@ test_that("R refuses a body for a request that names no argument for one", {
   expect_identical(condition_class(reply), "block_request_args_invalid")
 })
 
-test_that("R answers a board option's request by the board option's class", {
+test_that("R answers a board option's request by its package and its ID", {
 
   local_request_types()
 
@@ -937,8 +940,9 @@ test_that("R answers a board option's request with the function it holds", {
 
   session$receive(
     list(
-      list(id = "2", kind = "request", type = "option", option = "probe_gap",
-           name = "ping", args = obj())
+      list(id = "2", kind = "request", type = "option",
+           option = pkg_id("optprobe", "probe_gap"), name = "ping",
+           args = obj())
     )
   )
   session$run()
@@ -1100,7 +1104,7 @@ test_that("R answers the requests of an output class and of a renderer", {
     )
   )
 
-  make_output(session, "a", 3L, list(n_rows = 50L))
+  make_output(session, "a", 3L, core_options(n_rows = 50L))
 
   expect_fixture_replies(session, "request-renderer")
 })
@@ -1339,7 +1343,7 @@ test_that("a forget drops results and the queued requests that read them", {
   session$receive(
     list(
       output_request("35", "d", 6L),
-      output_request("36", "b", 3L, list(n_rows = 50L))
+      output_request("36", "b", 3L, core_options(n_rows = 50L))
     )
   )
   session$run()
@@ -1756,7 +1760,7 @@ test_that("R calls a plugin's request with its args, reads and body", {
   session <- local_evaluator()
 
   hold_result(session, "a", 2L)
-  make_output(session, "a", 2L, list(n_rows = 50L))
+  make_output(session, "a", 2L, core_options(n_rows = 50L))
 
   dir <- withr::local_tempdir()
 
@@ -1878,8 +1882,9 @@ test_that("R replies error to a type that is not core's", {
   session$receive(
     list(
       plugin("2", pkg_id("blockr.notes", "notes_plugin")),
-      list(id = "3", kind = "request", type = "option", option = "data_dir",
-           name = "list_dir", args = obj()),
+      list(id = "3", kind = "request", type = "option",
+           option = pkg_id("blockr.io", "data_dir"), name = "list_dir",
+           args = obj()),
       list(id = "4", kind = "request", type = "code", name = "x"),
       list(id = "5", kind = "request", name = "x", registry_id = "a"),
       # A plugin's class named by one string, as R named it before, by a
@@ -1888,7 +1893,10 @@ test_that("R replies error to a type that is not core's", {
       plugin("6", "blockr.notes-notes_plugin"),
       plugin("7", pkg_id("blockr.notes", "frontend_plugin")),
       plugin("8", pkg_id("blockr.notes", "notes")),
-      plugin("9", pkg_id(NULL, "notes_plugin"))
+      plugin("9", pkg_id(NULL, "notes_plugin")),
+      # A board option named by its id alone, as R named it before
+      list(id = "10", kind = "request", type = "option", option = "data_dir",
+           name = "list_dir", args = obj())
     )
   )
 
@@ -1899,14 +1907,14 @@ test_that("R replies error to a type that is not core's", {
   # R refuses at once what it cannot read, and in turn what no package gives.
   expect_identical(
     chr_xtr(replies, "id"),
-    c("4", "5", "6", "7", "8", "9", "2", "3")
+    c("4", "5", "6", "7", "8", "9", "10", "2", "3")
   )
   expect_identical(
     chr_ply(replies, condition_class),
-    c(rep("protocol_request_invalid", 6L), "plugin_request_unknown",
+    c(rep("protocol_request_invalid", 7L), "plugin_request_unknown",
       "option_request_unknown")
   )
-  expect_null(replies[[7L]]$conditions[[1L]]$phase)
+  expect_null(replies[[8L]]$conditions[[1L]]$phase)
 })
 
 test_that("an evaluator is an object of the class session_evaluator", {

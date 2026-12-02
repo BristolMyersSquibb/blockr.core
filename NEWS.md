@@ -1103,6 +1103,21 @@
   As each board opens, core puts the user's pick on it in place of the default.
   Core's `dark_mode` keeps its value with the user, so `new_dark_mode_option()` takes no value, and an app sets the default through the blockr option `dark_mode`.
   R writes into the page's head a line that sets `data-bk-mode` before the page first paints, from the user's pick, else the blockr option `dark_mode`, else the mode that the user's system prefers, so that core's loading note draws in the page's mode too (#867).
+* A board option is named by the package that lists it and its ID within that package, as `{ package, id }`, as block classes, plugin classes, renderers, modules, commands and board actions are (#883).
+  So two packages may each list a board option of one ID, where R stopped every app served from a library that held two such packages.
+  A board and a JSON board hold the values of board options by package and then by ID, as `{ "blockr.core": { "n_rows": 50 } }`, and a JSON board no longer records a package beside each value.
+  R's reply to `hello` lists the board options the same way, and names the board options that a block class, its requests, its output families and a plugin read by their IDs, as `{ "package": "blockr.core", "id": "n_rows" }`.
+  A request and an output carry the values of the board options that they read by package and then by ID, and an output family gets them so in `options`, as `options$blockr.core$n_rows`.
+  A board option's request names the board option by its ID.
+  In the client, a board option's ID is an `Id`.
+  A delta names a board option by its ID where it sets a value, as `set: [{ id, value }]`, and where it removes one, as `unset: [id]`.
+  The args of `set_option`, `core.options.value()`, `core.mountOption()`, a host's `option()`, a notification's `{ option }` and what the store drops name a board option by its ID as well, while `core.options.registered()` is a map by ID.
+  An output host gives `id()`, as a block's host does, so that a renderer names the board options that it reads.
+  The test helper `stubCore()` takes a board option's module in `offered`, by package and then by ID.
+  In R, `new_board_option()` takes the package that lists the board option in its new argument `package`, which defaults to the package that the constructor calling it lives in, so a package's constructors need no change.
+  The function `board_option_id()` gives `list(package = , id = )`, `board_option_ids()` a list of them and `board_option_values()` the values by package and then by ID, and a set of board options has no names.
+  A board option's class is `board_option` alone, and the generics `board_option_version()` and `board_option_requests()` are gone.
+  A package gives a board option's version and its requests in the board option's entry of its `._BLOCKR_MODULES_`, as `version` and `requests` beside its `module` (#914).
 
 # blockr.core 0.1.4
 

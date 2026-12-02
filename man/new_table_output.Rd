@@ -41,7 +41,8 @@ adds, and otherwise passed on to methods}
 
 \item{result}{The result to make an output from}
 
-\item{options}{The values of the board options, by board option id}
+\item{options}{The values of the board options, by package and then by
+board option ID, as \code{list(blockr.core = list(n_rows = 5L))}}
 
 \item{info}{What the client measured for the output's element}
 
@@ -64,11 +65,13 @@ then draws it.
 }
 \details{
 The family takes the result and what the renderer asks with: the board
-option values in \code{options}, what the client measured for the output's
-element in \code{info}, and the output's parameters in \code{params}. The method for
+option values in \code{options}, by package and then by ID, what the client
+measured for the output's element in \code{info}, and the output's parameters in
+\code{params}. The method for
 data frames reads three parameters. It shows page \code{params$page}, the first
-by default. A page holds \code{params$page_size} rows, or else as many as the
-board option \code{n_rows} gives.
+by default.
+A page holds \code{params$page_size} rows, or else as many as core's board option
+\code{n_rows} gives, \code{options$blockr.core$n_rows}.
 The family holds the constructor of \code{n_rows} (see \code{\link[=new_output_family]{new_output_family()}}), so
 that the client puts it on the board before it asks for the first table
 output of a block, and sends its value with every output request.
@@ -105,7 +108,7 @@ new_table_output(
 
 out <- table_output(
   datasets::iris,
-  options = list(n_rows = 5L),
+  options = list(blockr.core = list(n_rows = 5L)),
   params = list(page = 2L, sort = list(column = "Sepal.Length"))
 )
 

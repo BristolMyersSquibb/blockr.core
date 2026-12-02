@@ -3,12 +3,12 @@
 import { act } from "react";
 import { writingLog } from "../log/index.ts";
 import type { BlockStatus } from "../scheduler/index.ts";
-import type { OptionId } from "../types/board.ts";
+import type { Board, OptionId } from "../types/board.ts";
 import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockContext } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { Log, LogLine } from "../types/log.ts";
-import { checkRaised } from "../util/index.ts";
+import { checkRaised, idText, isIdRecord, jsonEqual, nestedValue, own } from "../util/index.ts";
 
 /**
  * The status of a block that R evaluated at its first revision, with no
@@ -31,7 +31,8 @@ export const READY: BlockStatus = Object.freeze({
 /**
  * What a test gives a stub's block context: the block's name, status and
  * linked inputs, and in `options` the values of the board options that the
- * block's class reads, by id.
+ * block's class reads, by the package of each and then by its id, as the board
+ * holds them, as `{ "blockr.core": { n_rows: 5 } }`.
  */
 export interface StubContext {
   /** The block's name, "Block" unless given. */
@@ -41,10 +42,10 @@ export interface StubContext {
   /** The block's linked inputs, none unless given. */
   readonly inputs?: BlockContext["inputs"];
   /**
-   * The values of the board options that the block's class reads, by id, none
-   * unless given.
+   * The values of the board options that the block's class reads, by the
+   * package of each and then by its id, none unless given.
    */
-  readonly options?: Readonly<Record<OptionId, Json>>;
+  readonly options?: Board["options"];
 }
 
 // A block's context, a ready block named "Block" with no linked inputs and no
@@ -62,13 +63,25 @@ export function stubBlockContext(given: StubContext = {}): BlockContext {
   });
 }
 
-// The value of a board option that a stub host holds among `values`. It throws
-// for any other id, naming `where` in the stub, where a test gives the values.
-export function optionValue(values: Readonly<Record<OptionId, Json>>, id: OptionId, where: string): Json {
-  if (!Object.hasOwn(values, id)) {
-    throw new Error(`The stub's ${where} holds no board option "${id}", whose value a test gives in its \`options\`.`);
+// The value of a board option that a stub host holds among `values`, by
+// package and then by id. It throws for any other id, naming `where` in the
+// stub, where a test gives the values.
+export function optionValue(values: Board["options"], id: OptionId, where: string): Json {
+  const value = isIdRecord(id) ? nestedValue(values, id) : undefined;
+  if (value === undefined) {
+    const named = isIdRecord(id) ? idText(id) : JSON.stringify(id);
+    throw new Error(`The stub's ${where} holds no board option "${named}", whose value a test gives in its \`options\`.`);
   }
-  return values[id] as Json;
+  return value;
+}
+
+// Whether `values` holds each board option value that `recorded` holds, as a
+// fixture records the values that R was asked with, both by package and then
+// by id.
+export function holdsValues(values: Board["options"], recorded: Board["options"]): boolean {
+  return Object.entries(recorded).every(([pkg, byId]) =>
+    Object.entries(byId).every(([id, value]) => jsonEqual(own(own(values, pkg) ?? {}, id), value)),
+  );
 }
 
 // Gives a stub's host the CoreApi that the test gives in the stub's option

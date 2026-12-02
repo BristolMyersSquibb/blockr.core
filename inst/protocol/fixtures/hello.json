@@ -1,5 +1,5 @@
 {
-  "description": "The handshake of a core app. The client names every capability, and R, which runs requests in the session's process, names cancel and progress but not interrupt. Its reply carries everything the client needs before it draws the board: the block registry, an array that holds the entry of every class registered, each with the package and the id of its class, the upload block's included, each with the board options that its UI module reads, none for core's classes, and the renderers of its outputs, each with the package of its module and its name as its id, where the modules that core offers other packages' UIs are served, by package and then by name, the app's plugins, an array in the order of the rows that serve() takes, core's basic frontend, its storage plugin and its Edit board plugin, each with the package and the id of its class, its class's name and version, the board options that it reads, dark_mode for core's basic frontend, and where the module of its class is served, since the script passes serve() no plugins and no other package lists a plugin class, nothing in frontend, since core's basic frontend takes no argument of serve(), core's board options, each with where its module is served and the version of its shape, since every app uses core, no lock, and the opening board that the app script built, as a JSON board. R drew the ids that the script left out, that of the link from a to f and the board's, which the script gave a name but no id, so the JSON board holds every id, as one that the client saves does.",
+  "description": "The handshake of a core app. The client names every capability, and R, which runs requests in the session's process, names cancel and progress but not interrupt. Its reply carries everything the client needs before it draws the board: the block registry, an array that holds the entry of every class registered, each with the package and the id of its class, the upload block's included, each with the board options that its UI module reads, each by its package and its id, none for core's classes, and those of its outputs, and the renderers of its outputs, each with the package of its module and its name as its id, where the modules that core offers other packages' UIs are served, by package and then by name, the app's plugins, an array in the order of the rows that serve() takes, core's basic frontend, its storage plugin and its Edit board plugin, each with the package and the id of its class, its class's name and version, the board options that it reads, dark_mode of blockr.core for core's basic frontend, and where the module of its class is served, since the script passes serve() no plugins and no other package lists a plugin class, nothing in frontend, since core's basic frontend takes no argument of serve(), core's board options, by package and then by id, each with where its module is served and the version of its shape, since every app uses core, no lock, and the opening board that the app script built, as a JSON board, which holds the value of n_rows under blockr.core and then under its id. R drew the ids that the script left out, that of the link from a to f and the board's, which the script gave a name but no id, so the JSON board holds every id, as one that the client saves does.",
   "client": [
     {
       "id": "1",
@@ -53,7 +53,7 @@
                 "options": []
               }
             },
-            "output_options": ["n_rows"],
+            "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -98,7 +98,7 @@
             "requests": {
               "n_max": { "inputs": ["data"], "state_args": [], "options": [] }
             },
-            "output_options": ["n_rows"],
+            "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -155,7 +155,7 @@
                 "options": []
               }
             },
-            "output_options": ["n_rows"],
+            "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -191,7 +191,7 @@
             "state": {},
             "options": [],
             "requests": {},
-            "output_options": ["n_rows"],
+            "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -287,7 +287,7 @@
             "state": { "subset": "", "select": "" },
             "options": [],
             "requests": {},
-            "output_options": ["n_rows"],
+            "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -350,7 +350,7 @@
             "id": "basic_frontend_plugin",
             "name": "Basic frontend",
             "version": 1,
-            "options": ["dark_mode"],
+            "options": [{ "package": "blockr.core", "id": "dark_mode" }],
             "module": "blockr.core/basic.js?v=0f3d8e21",
             "css": "blockr.core/basic.css?v=6a9b2c4e"
           },
@@ -373,15 +373,15 @@
         ],
         "frontend": {},
         "options": {
-          "n_rows": {
-            "package": "blockr.core",
-            "module": "blockr.core/n-rows-option.js?v=2b9c7e14",
-            "version": 1
-          },
-          "dark_mode": {
-            "package": "blockr.core",
-            "module": "blockr.core/dark-mode-option.js?v=a47e2c19",
-            "version": 1
+          "blockr.core": {
+            "n_rows": {
+              "module": "blockr.core/n-rows-option.js?v=2b9c7e14",
+              "version": 1
+            },
+            "dark_mode": {
+              "module": "blockr.core/dark-mode-option.js?v=a47e2c19",
+              "version": 1
+            }
           }
         },
         "lock": { "board": false, "load": false },
@@ -449,7 +449,7 @@
             },
             "stacks": { "s1": { "name": "Input", "blocks": ["a", "b"], "color": null } },
             "options": {
-              "n_rows": { "value": 50, "version": 1, "package": "blockr.core" }
+              "blockr.core": { "n_rows": { "value": 50, "version": 1 } }
             },
             "plugins": {}
           }

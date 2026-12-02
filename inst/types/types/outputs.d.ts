@@ -109,8 +109,11 @@ export interface OutputFixtures<T extends BlockOutput = BlockOutput> {
 export interface OutputFixture<T extends BlockOutput = BlockOutput> {
     /** What the sample output shows. */
     description: string;
-    /** The values of the board options that the output was asked with. */
-    options: Record<string, Json>;
+    /**
+     * The values of the board options that the output was asked with, by the
+     * package of each board option and then by its id.
+     */
+    options: Record<string, Record<string, Json>>;
     /** The parameters that the output was asked with. */
     params: Record<string, Json>;
     /** The output. */

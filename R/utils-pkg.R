@@ -184,3 +184,15 @@ match_rows <- function(x, table) {
 flat_by_package <- function(x) {
   unlst(lapply(unname(x), unname))
 }
+
+# The ids of what `x`, a list by package of lists by id, holds, as a list of
+# ids, in the order of their packages and, within each package, in their order
+# there.
+nested_ids <- function(x) {
+  unlst(
+    lapply(
+      names(x),
+      function(pkg) lapply(names(x[[pkg]]), pkg_id, package = pkg)
+    )
+  )
+}

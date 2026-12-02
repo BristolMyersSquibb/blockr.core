@@ -1,5 +1,5 @@
 import type { Condition } from "../protocol/index.ts";
-import type { BlockId, OptionId } from "../types/board.ts";
+import type { BlockId, Board } from "../types/board.ts";
 import type { CoreApi, CoreFailure, Raised } from "../types/core-api.ts";
 import type { OutputHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
@@ -26,10 +26,10 @@ export interface StubOutputHostOptions {
     readonly fixtures?: OutputFixtures;
     /**
      * The values of the board options, which option() gives, throwing for any
-     * other id: those given, or else those of the first of the fixtures where
-     * the host holds it.
+     * other id, by the package of each and then by its id: those given, or else
+     * those of the first of the fixtures where the host holds it.
      */
-    readonly options?: Readonly<Record<OptionId, Json>>;
+    readonly options?: Board["options"];
     /**
      * What the output class's requests answer, and with the scope "renderer"
      * the renderer's own.

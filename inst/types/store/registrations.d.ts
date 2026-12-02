@@ -239,15 +239,19 @@ export interface Plugins {
     registered(): ReadonlyMap<PluginClassId, PluginClass>;
 }
 /**
- * A board option, whose value the board holds under its id, while the package
- * that ships it defines the rest. Where something needs the board option and
- * the board lacks its value, core adds it to the board with its `default`: a
- * value, or what the function that is its default resolves with.
+ * A board option, whose value the board holds under its package and its id,
+ * while the package that ships it defines the rest. Where something needs the
+ * board option and the board lacks its value, core adds it to the board with
+ * its `default`: a value, or what the function that is its default resolves
+ * with.
  * A board option whose `scope` is "user" keeps its value with the user
  * instead: no file saves it, and the browser keeps the user's pick.
  */
 export interface Option {
-    /** Its id, under which the board holds its value, as "n_rows". */
+    /**
+     * Its id, as `{ package: "blockr.core", id: "n_rows" }`, under whose package
+     * and id the board holds its value.
+     */
     readonly id: OptionId;
     /** What its UI's label says, as "Preview rows". */
     readonly label: string;
@@ -289,15 +293,16 @@ export interface Option {
     onChange?(value: Json, core: CoreApi, notify: (notification: Raised) => () => void): void;
     /**
      * Converts the value, as a JSON board holds it, from the version of its
-     * shape that the board records to the one that the package's method of R's
-     * `board_option_version()` gives, and returns it as the board then holds it.
+     * shape that the board records to the one that the board option's entry in
+     * its package's listing gives in R, and returns it as the board then holds
+     * it.
      * The store calls it as it opens a board whose recorded version of the value
      * is below R's, with that version, and core calls it so for a user's pick of
      * a board option that keeps its value with the user.
      */
     migrate?(value: Json, version: number): Json;
 }
-/** The board options packages define, by id. */
+/** The board options packages define, by id, in the order registered. */
 export interface Options {
     /**
      * Registers a board option, until the function that it returns runs.
@@ -306,8 +311,8 @@ export interface Options {
      * the wrong kind, as a module written without types may give them.
      */
     register(option: Option): () => void;
-    /** The board options registered now, by their ids. */
-    registered(): Readonly<Record<OptionId, Option>>;
+    /** The board options registered now, by their ids, in the order registered. */
+    registered(): ReadonlyMap<OptionId, Option>;
 }
 /**
  * A block class's migration, which converts a block's state, as a JSON board

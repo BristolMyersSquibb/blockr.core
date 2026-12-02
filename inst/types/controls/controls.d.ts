@@ -1,4 +1,5 @@
 import type { Binding, Change, Followed, FollowOptions, Read, Show } from "../binding/index.ts";
+import type { OptionId } from "../types/board.ts";
 import type { BlockHost, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 /**
@@ -107,7 +108,7 @@ export interface ComboBoxOptions {
  * The controls of a module, by the keys of the values they bind:
  * a block's state args, or the board option's id.
  */
-export interface Controls<K extends string = string> {
+export interface Controls<K extends string | OptionId = string> {
     /**
      * The element that holds the controls in the order they were made,
      * each of which says below itself why the host refused what it submitted,
@@ -207,5 +208,8 @@ export interface BlockControls<S extends State = State> extends Controls<Extract
  * The module puts `el` in its element and returns `cleanup` from its render().
  */
 export declare function controls<S extends State>(host: BlockHost<S>, signal: AbortSignal): BlockControls<S>;
-/** A board option's controls take its id as their key. */
-export declare function controls<V extends Json>(host: OptionHost<V>, signal: AbortSignal): Controls;
+/**
+ * A board option's controls take its id as their key, as the host gives it in
+ * `option`.
+ */
+export declare function controls<V extends Json>(host: OptionHost<V>, signal: AbortSignal): Controls<OptionId>;

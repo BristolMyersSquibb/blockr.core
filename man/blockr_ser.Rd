@@ -71,8 +71,8 @@ package that the board's content comes from, by package.
 Those are the packages of the plugins' classes and of the blocks' classes,
 which each block and each plugin records apart from its class's id.
 A block class that an app script defines records no package.
-They are also the packages that list the board options that the board holds
-a value of, since a board option's ID names no package.
+They are also the packages of the board options that the board holds a
+value of.
 The board holds its \code{id} and \code{name}, its blocks, links and stacks, each by
 ID, in their order, and the state of its plugins, by the package of each
 plugin's class and then by the id of the class.
@@ -80,12 +80,12 @@ Each block holds the version of its class's state in \code{version} (see
 \code{\link[=new_block_class]{new_block_class()}}), and so does each plugin, beside its state (see
 \code{\link[=plugin_version]{plugin_version()}}), so that the client migrates by the versions of the
 shapes that a JSON board holds.
-It holds each board option that the script gives a value, by ID, as its
-\code{value} with the \code{version} of the value's shape (see
-\code{\link[=board_option_version]{board_option_version()}}), and no other.
-Beside the value, it holds the \code{package} that lists the board option, or
-\code{null} where no available package lists it, since a board option's ID names
-no package.
+It holds each board option that the script gives a value, by the package
+that lists the board option and then by its ID, as its \code{value} with the
+\code{version} of the value's shape, and no other.
+The board option's entry in its package's listing gives the version, which
+is 1 where no available package lists the board option (see
+\code{\link[=read_blocks_yml]{read_blocks_yml()}}).
 
 A plugin is written under the package and the id of its class, as
 \code{plugins$blockr.dag$dag_plugin}, as its \code{state}, with the \code{version} of its
