@@ -79,9 +79,9 @@ async function setup(
   r.connect();
   const controller = new AbortController();
   const { signal } = controller;
-  const store = createStore({ signal });
+  const store = createStore({ hello: reply, signal });
   for (const option of options) store.options.register(option);
-  await store.open(reply);
+  await store.open();
   const commands = createCommands(store, { signal });
   const scheduler = createScheduler({ store, client: r.client, signal });
   scheduler.start();

@@ -334,6 +334,11 @@
   One abort then ends everything that core ran for the board before: the frontend and what it mounted, the plugins, the store with its undo history, the command registry, the board options, the scheduler with its demands, which block has focus, and what core kept of outputs and answers.
   Core sends another hello, on which R drops every result, queued request and request body of the board before, and starts as the page does, with a new `CoreApi` for the frontend and the plugins.
   A store opens one board, and the scheduler of the next board gives each block a revision above any that the page has given (#497).
+* The store's `open()` opens the board that R sent where it is given no text, so that a plugin opens that board without holding its text, as a storage plugin's New does once the page has opened another board.
+  Through `CoreApi`, core starts again in place for it, as for a board's text, opens the board of R's reply to the new hello, and calls no `load()` of the storage plugin.
+  It opens that board under the load lock too, since the lock fixes the app to it.
+  Given no text, the store's `check()` checks that board.
+  The store takes R's reply to `hello` as it is created, and its `open()` no longer takes a reply (#925).
 * While core starts, as the page starts and as another board opens, the page shows a small gray spinner over the line "Loading the board…" in the middle of the window.
   It fades in after a moment, so that a board that opens at once shows none.
   R's page holds it from the start, so that it shows before the client's code has loaded.

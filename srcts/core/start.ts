@@ -76,7 +76,10 @@
 //
 // A board opened later, through the store's open() that CoreApi gives, starts
 // core again in place, as Opening a board has it
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#opening-a-board):
+// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#opening-a-board).
+// The board is the JSON board whose text open() is given, or where open() is
+// given no text, the board that R sent, as a storage plugin's New opens it.
+// That board opens under the load lock too, since the lock fixes the app to it.
 // 1. The store on the page checks the board as it would open it, once core
 //    has imported the UI modules of the block classes that it migrates. A
 //    board that it refuses leaves the page as it was: core raises a
@@ -89,12 +92,15 @@
 //    has focus, and what core keeps of outputs and answers.
 // 3. Core sends another hello, which R takes as a fresh start of the session,
 //    so that R drops every result and request of the board before.
-// 4. Once R has answered it, core starts as the page does, from step 2 on,
-//    with the board given in place of R's, which no load() replaces. Where that
-//    board fails to open after all, core opens the board before in the new
-//    store, raises a notification of why, and open() rejects with the reason.
+// 4. Once R has answered it, core starts as the page does, from step 2 on.
+//    It opens the board given, or where open() was given no text, the board
+//    of R's reply, and no load() replaces either. Where that board fails to
+//    open after all, core opens the board before in the new store, raises a
+//    notification of why, and open() rejects with the reason.
 //    It raises that notification whatever notifier the caller passed, since
 //    the opening has ended the code that called open().
+//    Under the load lock, the store refuses the text of the board before, so
+//    core then opens no board and shows why.
 // Only what is fixed for the page outlives an opening: the code and
 // stylesheets that have loaded, the page's element, the transport with its
 // session, the protocol's client, the blockr options that core has read, the
@@ -152,7 +158,7 @@ import { counter, createScheduler } from "../scheduler/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import { createStore, StoreError } from "../store/index.ts";
 import type { Dropped, Option, PluginClass, Store } from "../store/index.ts";
-import type { PluginClassId } from "../types/board.ts";
+import type { JsonBoard, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Notification, Notifier } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { fallBack, log, logSettings, serviceName, setUpLogging } from "../log/index.ts";
@@ -291,10 +297,11 @@ interface Running {
   readonly controller: AbortController;
 }
 
-// A board that opens later, as its text, and the text of the board before,
-// which core opens in its place where it fails to open after all.
+// A board that opens later, as its text, or undefined for the board of R's
+// reply to the hello with which core starts again, and the text of the board
+// before, which core opens in its place where it fails to open after all.
 interface Later {
-  readonly text: string;
+  readonly text: string | undefined;
   readonly before: string;
 }
 
@@ -599,8 +606,9 @@ export function start(options: StartOptions): Started {
     // A wrong pick of board_actions opens no board, as a module that cannot
     // draw the menus does.
     boardActions.choosePlayers(alone ? undefined : picks);
-    // R binds inputs itself for the board that it sent alone.
-    const bound = later === undefined ? reply.bound : undefined;
+    // R binds inputs itself on the board that it sent, for a block that
+    // serve() serves alone, which no load() replaces.
+    const bound = later?.text === undefined ? reply.bound : undefined;
     const scheduler = createScheduler({
       store,
       client,
@@ -614,8 +622,8 @@ export function start(options: StartOptions): Started {
     const { api: core, plugins } = createCore({
       store: {
         ...store,
-        open: (given, opts) => reopen(given, controller, opts),
-        check: (text) => afterMigrations(text, store, () => store.check(text)),
+        open: (text, opts) => reopen(text, controller, opts),
+        check: (text) => afterMigrations(text ?? reply.board, store, () => store.check(text)),
         read: (text, opts) => readBoard(text, store, notifications, opts),
       },
       commands,
@@ -645,7 +653,7 @@ export function start(options: StartOptions): Started {
       const instead = alone ? undefined : await named(reply, store, core, signal, raise, opening);
       await migrations.prepare(instead?.text ?? reply.board, blockRegistry(reply));
       if (instead === undefined) {
-        dropped = await opening.step("store.open", () => store.open(reply));
+        dropped = await opening.step("store.open", () => store.open());
       } else {
         try {
           dropped = await opening.step("store.open", () => store.open(instead.text));
@@ -660,12 +668,12 @@ export function start(options: StartOptions): Started {
             ),
           );
           await migrations.prepare(reply.board, blockRegistry(reply));
-          dropped = await opening.step("store.open", () => store.open(reply));
+          dropped = await opening.step("store.open", () => store.open());
         }
       }
     } else {
       try {
-        await migrations.prepare(later.text, blockRegistry(reply));
+        await migrations.prepare(later.text ?? reply.board, blockRegistry(reply));
         dropped = await opening.step("store.open", () => store.open(later.text));
       } catch (error) {
         failure = asError(error);
@@ -848,10 +856,10 @@ export function start(options: StartOptions): Started {
   }
 
   // What the store's check() or read() resolves with, once core has imported
-  // the UI modules of the block classes whose older states the text holds, as
-  // it does before an opening.
-  async function afterMigrations<T>(text: string, store: Store, run: () => Promise<T>): Promise<T> {
-    await migrations.prepare(text, store.blockRegistry());
+  // the UI modules of the block classes whose older states the board holds, as
+  // it does before an opening. The board is a JSON board or its text.
+  async function afterMigrations<T>(board: string | JsonBoard, store: Store, run: () => Promise<T>): Promise<T> {
+    await migrations.prepare(board, store.blockRegistry());
     return run();
   }
 
@@ -872,10 +880,11 @@ export function start(options: StartOptions): Started {
   let queue: Promise<unknown> = Promise.resolve();
 
   // Opens a board in place of the one that the store of the opening holds,
-  // whose controller is given, by starting core again for it. Where the store
-  // on the page refuses the board, the notifier in `opts` takes why, in place
-  // of core raising it.
-  function reopen(given: string | HelloReply, of: AbortController, opts: Parameters<Store["open"]>[1]): Promise<Dropped[]> {
+  // whose controller is given, by starting core again for it: the JSON board
+  // whose text is given, or without text the board that R sent. Where the
+  // store on the page refuses the board, the notifier in `opts` takes why, in
+  // place of core raising it.
+  function reopen(text: string | undefined, of: AbortController, opts: Parameters<Store["open"]>[1]): Promise<Dropped[]> {
     let notifier: Notifier | undefined;
     try {
       notifier = givenNotifier(opts, "open()");
@@ -884,12 +893,12 @@ export function start(options: StartOptions): Started {
     }
     // The span of the opening runs from now, under the span active now.
     const opening = steps("open");
-    const run = queue.then(() => reopening(given, of, opening, notifier));
+    const run = queue.then(() => reopening(text, of, opening, notifier));
     queue = run.catch(() => undefined);
     return run;
   }
 
-  async function reopening(given: string | HelloReply, of: AbortController, opening: Steps, notifier: Notifier | undefined): Promise<Dropped[]> {
+  async function reopening(text: string | undefined, of: AbortController, opening: Steps, notifier: Notifier | undefined): Promise<Dropped[]> {
     const refused = "The store refused to open the board";
     const current = running;
     if (current?.controller !== of || of.signal.aborted) {
@@ -902,12 +911,10 @@ export function start(options: StartOptions): Started {
       opening.record(tracing, error);
       throw error;
     }
-    const text = typeof given === "string" ? given : JSON.stringify(given.board);
-
     let before: string;
     try {
       try {
-        await afterMigrations(text, current.store, () => current.store.check(text));
+        await current.core.store.check(text);
       } catch (error) {
         // The board on the page stays open. Core tells the user why the store
         // refused the board, anew for each refusal, so that no caller of
