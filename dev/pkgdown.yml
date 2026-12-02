@@ -1,0 +1,41 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/typescript/Basic-frontend-and-plugins: typescript/Basic-frontend-and-plugins.html
+  articles/typescript/Binding: typescript/Binding.html
+  block-expressions: block-expressions.html
+  articles/typescript/Block-UIs: typescript/Block-UIs.html
+  articles/typescript/Blocks: typescript/Blocks.html
+  articles/typescript/Board-actions: typescript/Board-actions.html
+  articles/typescript/Board-option-UIs: typescript/Board-option-UIs.html
+  articles/typescript/Board-options: typescript/Board-options.html
+  articles/typescript/Board: typescript/Board.html
+  articles/typescript/Build: typescript/Build.html
+  articles/typescript/Commands: typescript/Commands.html
+  articles/typescript/Components: typescript/Components.html
+  articles/typescript/Controls: typescript/Controls.html
+  articles/typescript/Core-API: typescript/Core-API.html
+  create-block: create-block.html
+  articles/typescript/Evaluation: typescript/Evaluation.html
+  get-started: get-started.html
+  articles/typescript/Ids: typescript/Ids.html
+  articles/typescript/index: typescript/index.html
+  articles/typescript/JSON: typescript/JSON.html
+  articles/typescript/Log: typescript/Log.html
+  migration-notes: migration-notes.html
+  articles/typescript/Notifications: typescript/Notifications.html
+  opentelemetry: opentelemetry.html
+  articles/typescript/Outputs: typescript/Outputs.html
+  articles/typescript/Plugins: typescript/Plugins.html
+  articles/typescript/React-SDK: typescript/React-SDK.html
+  articles/typescript/Renderers: typescript/Renderers.html
+  articles/typescript/Requests: typescript/Requests.html
+  articles/typescript/Saving-and-opening: typescript/Saving-and-opening.html
+  articles/typescript/Store: typescript/Store.html
+  articles/typescript/Stubs: typescript/Stubs.html
+  articles/typescript/Test-mode: typescript/Test-mode.html
+last_built: 2026-12-02T07:57Z
+urls:
+  reference: https://bristolmyerssquibb.github.io/blockr.core/reference
+  article: https://bristolmyerssquibb.github.io/blockr.core/articles

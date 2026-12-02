@@ -1,0 +1,207 @@
+# Components
+
+The components that core offers modules written in React, which core
+ships to packages as `@blockr/core/components`.
+
+They are what core draws, such as the list in which a UI shows
+notifications, as useNotified() of core’s React SDK gives them, the
+block icon of a block class and the status dot of a block. Core’s React
+SDK, `@blockr/core/react`, holds what draws nothing, so that a page
+whose UIs use its hooks alone loads nothing that core draws
+(<https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle>).
+
+## NotificationList()
+
+> **NotificationList**(`__namedParameters`):
+> [`ReactElement`](https://react.dev/learn/typescript)\<`unknown`,
+> `string` \|
+> [`JSXElementConstructor`](https://react.dev/learn/typescript)\<`any`\>\>
+> \| `null`
+
+Defined in:
+[srcts/components/notifications.tsx:37](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/notifications.tsx#L37)
+
+The list of notifications that core offers a UI, in the message style of
+blockr.ui’s design system
+(<https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/vignettes/articles/design-system.Rmd#L1374-L1377>).
+A UI hands it the notifications as useNotified() gives them. The UI
+places the list, and wraps it in what it needs, such as a live region or
+a fold. - The list holds an item for each notification, in the order
+given. Each item holds the notification’s severity in `data-severity`,
+and its message as text. - An error takes the colour of an error,
+`destructive`: its text, `destructive-text`, on a tint of the colour at
+10%, with an edge of the colour at 35%. A warning takes the colour of a
+warning, `warning`, in the same way, with an edge at 45%. The design
+system gives a message no colour, so a message takes neutral colours:
+the text around it on the quiet fill `muted`, with an edge of
+`border`. - Each item is 13px, with a radius of 6px. It keeps the
+message’s line breaks, and wraps a long word, such as a path. - The
+caller names the list, as “Errors”. - Where no notification is given,
+the list draws nothing.
+
+### Parameters
+
+| Parameter           | Type                                              |
+|---------------------|---------------------------------------------------|
+| `__namedParameters` | [`NotificationListProps`](#notificationlistprops) |
+
+### Returns
+
+[`ReactElement`](https://react.dev/learn/typescript)\<`unknown`,
+`string` \|
+[`JSXElementConstructor`](https://react.dev/learn/typescript)\<`any`\>\>
+\| `null`
+
+------------------------------------------------------------------------
+
+## NotificationListProps
+
+Defined in:
+[srcts/components/notifications.tsx:7](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/notifications.tsx#L7)
+
+What [NotificationList](#notificationlist) takes.
+
+### Properties
+
+| Property | Modifier | Type | Description | Defined in |
+|----|----|----|----|----|
+|  `notifications` | `readonly` | readonly [`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\[\] | The notifications, in the order to show them in. | [srcts/components/notifications.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/notifications.tsx#L9) |
+|  `aria-label?` | `readonly` | `string` | The name by which a screen reader reads the list. | [srcts/components/notifications.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/notifications.tsx#L11) |
+
+------------------------------------------------------------------------
+
+## BlockIcon()
+
+> **BlockIcon**(`__namedParameters`):
+> [`ReactElement`](https://react.dev/learn/typescript)
+
+Defined in:
+[srcts/components/block-icon.tsx:61](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/block-icon.tsx#L61)
+
+The block icon, which core offers every plugin that draws a block or a
+list of block classes, so that each draws a class’s block icon alike, as
+core’s basic frontend, the dock’s cards and the DAG’s nodes do
+(<https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot>).
+The plugin places the block icon. - The block icon is a square in the
+colour of the class’s category, with the class’s icon in that colour on
+a tint of it at 18%. The class’s entry in the block registry holds the
+icon as SVG markup, which R makes with bsicons, and which the block icon
+draws as it is, since the registry is the app’s own. The tint is
+translucent, so the square sits at 18% on whatever is under it. - It
+comes in the sizes of the design system: 32px in a card’s header, 24px
+in a row of a list, 20px in a compact header and 16px in a tab. The
+class’s icon is half the square plus 2px, and the corners round by a
+quarter of the square, as blockr.ui’s block_mark() drew them on main
+(<https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/R/block-mark.R#L1-L7>). -
+The colour of a category is core’s, the same under every theme and in
+both modes. R writes it into the page’s head as a CSS variable, as
+`--bc-color-category-input`, from the blockr option category_colors. A
+category that has no variable takes the colour of uncategorized, as one
+outside suggested_categories() does unless category_colors names it. - A
+class that the registry lacks takes the colour of uncategorized, and no
+icon. - With `tooltip`, a tooltip of blockr.ui names the class: the
+entry’s name, with the package of its registry id after it as a badge,
+as “head/tail block · blockr.core”, or the registry id’s own id for a
+class that the registry lacks. A screen reader reads the same as the
+block icon’s name. The block icon then takes the focus, as blockr.ui’s
+Tooltip asks of the element that it names, so that the user reaches the
+tooltip with the keyboard too. Without it, the block icon is hidden from
+a screen reader, as where the class’s name shows beside it.
+
+### Parameters
+
+| Parameter           | Type                                |
+|---------------------|-------------------------------------|
+| `__namedParameters` | [`BlockIconProps`](#blockiconprops) |
+
+### Returns
+
+[`ReactElement`](https://react.dev/learn/typescript)
+
+------------------------------------------------------------------------
+
+## BlockIconProps
+
+Defined in:
+[srcts/components/block-icon.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/block-icon.tsx#L9)
+
+What [BlockIcon](#blockicon) takes.
+
+### Properties
+
+| Property | Modifier | Type | Description | Defined in |
+|----|----|----|----|----|
+|  `core` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi), `"blockRegistry"`\> | What the block icon reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the block registry, which holds the class. | [srcts/components/block-icon.tsx:14](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/block-icon.tsx#L14) |
+|  `registryId` | `readonly` | [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid) | The registry id of the class, as a block’s registry_id gives it. | [srcts/components/block-icon.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/block-icon.tsx#L16) |
+|  `size` | `readonly` | `16` \| `20` \| `24` \| `32` | The side of the block icon, in pixels. | [srcts/components/block-icon.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/block-icon.tsx#L18) |
+|  `tooltip?` | `readonly` | `boolean` | Whether the block icon names the class in a tooltip. | [srcts/components/block-icon.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/block-icon.tsx#L20) |
+|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the block icon. | [srcts/components/block-icon.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/block-icon.tsx#L22) |
+
+------------------------------------------------------------------------
+
+## StatusDot()
+
+> **StatusDot**(`__namedParameters`):
+> [`ReactElement`](https://react.dev/learn/typescript)\<`unknown`,
+> `string` \|
+> [`JSXElementConstructor`](https://react.dev/learn/typescript)\<`any`\>\>
+> \| `null`
+
+Defined in:
+[srcts/components/status-dot.tsx:57](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/status-dot.tsx#L57)
+
+The status dot of a block, which core offers every plugin that draws a
+block, so that each draws a block’s status alike, as core’s basic
+frontend, the dock’s cards and the DAG’s nodes do
+(<https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot>).
+The plugin places the dot, as the dock’s card puts it on the upper right
+corner of the block icon. - The dot reads the block’s status from the
+scheduler, except that it reads failed while an error about the block’s
+output concerns the block: R’s, of the request output, or core’s, of the
+code output_unanswered. So the dot of a block whose output R could not
+make reads failed, though the block’s status is ready. - A stale block
+is the exception, since its errors were raised for inputs that it no
+longer has. - The dot is 8px across, filled, or a ring of 1.5px for a
+block that is waiting or unevaluated. So the two grey dots differ by
+shape, as the two amber ones do. - It draws in the theme variable that
+core maps the status onto, as ready onto success. The statuses have no
+colours of their own, so an app’s theme restyles the dot through those
+variables. - An edge of 2px in the colour of a card sets the dot off
+from what it sits on, such as the block icon. - A tooltip of blockr.ui
+says what the status means, and a screen reader reads the same as the
+dot’s name. The dot takes the focus, as blockr.ui’s Tooltip asks of the
+element that it names, so that the user reaches the tooltip with the
+keyboard too. - The dot shows no evaluation that is running. - While the
+scheduler holds no status of the block, the dot draws nothing.
+
+### Parameters
+
+| Parameter           | Type                                |
+|---------------------|-------------------------------------|
+| `__namedParameters` | [`StatusDotProps`](#statusdotprops) |
+
+### Returns
+
+[`ReactElement`](https://react.dev/learn/typescript)\<`unknown`,
+`string` \|
+[`JSXElementConstructor`](https://react.dev/learn/typescript)\<`any`\>\>
+\| `null`
+
+------------------------------------------------------------------------
+
+## StatusDotProps
+
+Defined in:
+[srcts/components/status-dot.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/status-dot.tsx#L11)
+
+What [StatusDot](#statusdot) takes.
+
+### Properties
+
+| Property | Modifier | Type | Description | Defined in |
+|----|----|----|----|----|
+|  `core` | `readonly` | `object` | What the dot reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the status of the block, and the notifications about it. | [srcts/components/status-dot.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/status-dot.tsx#L16) |
+| `core.scheduler` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`Scheduler`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#scheduler), `"status"` \| `"subscribe"`\> | The scheduler, which holds the block’s status. | [srcts/components/status-dot.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/status-dot.tsx#L18) |
+| `core.notifications` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"notifications"\`\$\$, `"get"` \| `"subscribe"`\> | The notifications, of which the dot reads those about the block. | [srcts/components/status-dot.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/status-dot.tsx#L20) |
+|  `block` | `readonly` | `string` | The block whose status the dot shows. | [srcts/components/status-dot.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/status-dot.tsx#L23) |
+|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the dot. | [srcts/components/status-dot.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/components/status-dot.tsx#L25) |
