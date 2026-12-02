@@ -6,7 +6,7 @@ to the board passes through it.
 ## Store
 
 Defined in:
-[srcts/store/store.ts:61](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L61)
+[srcts/store/store.ts:61](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L61)
 
 The store, which holds a board, and through which every change to it
 passes, as a delta, whoever makes it. There is one per board, which core
@@ -20,8 +20,8 @@ that replaces it is announced, as React’s `useSyncExternalStore` needs.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `plugins` | `readonly` | [`Plugins`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#plugins) | The plugin classes packages define, by id. | [srcts/store/store.ts:261](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L261) |
-|  `options` | `readonly` | [`Options`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#options) | The board options packages define, by id. | [srcts/store/store.ts:263](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L263) |
+|  `plugins` | `readonly` | [`Plugins`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#plugins) | The plugin classes packages define, by id. | [srcts/store/store.ts:261](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L261) |
+|  `options` | `readonly` | [`Options`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#options) | The board options packages define, by id. | [srcts/store/store.ts:263](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L263) |
 
 ### Methods
 
@@ -31,7 +31,7 @@ that replaces it is announced, as React’s `useSyncExternalStore` needs.
 > [`Board`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#board)
 
 Defined in:
-[srcts/store/store.ts:66](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L66)
+[srcts/store/store.ts:66](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L66)
 
 The current board, whose changes subscribe() announces. The store holds
 none until it opens one, and throws until then.
@@ -45,7 +45,7 @@ none until it opens one, and throws until then.
 > **hasBoard**(): `boolean`
 
 Defined in:
-[srcts/store/store.ts:68](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L68)
+[srcts/store/store.ts:68](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L68)
 
 Whether the store holds a board. It holds one once it has opened one.
 
@@ -58,7 +58,7 @@ Whether the store holds a board. It holds one once it has opened one.
 > **locked**(`block`): `boolean`
 
 Defined in:
-[srcts/store/store.ts:75](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L75)
+[srcts/store/store.ts:75](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L75)
 
 Whether a lock fixes the block’s state: the board lock is on and the
 block’s `locked` is not false, so that a block whose `locked` is null
@@ -80,7 +80,7 @@ follows the board lock. A frontend reads it, rather than the block’s
 > **subscribe**(`fn`): () =\> `void`
 
 Defined in:
-[srcts/store/store.ts:80](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L80)
+[srcts/store/store.ts:80](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L80)
 
 Calls `fn` after every commit, once for each delta as expanded, and
 after every opening of a board, with the board as it then is.
@@ -100,7 +100,7 @@ after every opening of a board, with the board as it then is.
 > **apply**(`delta`, `origin?`, `opts?`): `boolean`
 
 Defined in:
-[srcts/store/store.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L113)
+[srcts/store/store.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L113)
 
 Expands, checks, commits and announces the deltas as one step of the
 origin, “user” unless given, or throws a [StoreError](#storeerror)
@@ -151,7 +151,7 @@ itself ignores the notifier, as it does for undo(), redo() and open().
 > [`Board`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#board)
 
 Defined in:
-[srcts/store/store.ts:129](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L129)
+[srcts/store/store.ts:129](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L129)
 
 The board that the deltas leave as apply() applies them: it expands and
 checks them as apply() does, or throws the [StoreError](#storeerror)
@@ -179,7 +179,7 @@ no afterStep has run yet.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`Dropped`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#dropped)\[\]\>
 
 Defined in:
-[srcts/store/store.ts:143](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L143)
+[srcts/store/store.ts:143](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L143)
 
 Opens the opening board that R sent with its reply to `hello`, or a JSON
 board given as its text, with the block registry of the last such reply,
@@ -197,7 +197,7 @@ that notification to the notifier in `opts`, before open() rejects.
 
 | Parameter | Type |
 |----|----|
-| `given` | `string` \| [`HelloReply`](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/inst/protocol/README.md#the-handshake) |
+| `given` | `string` \| [`HelloReply`](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/inst/protocol/README.md#the-handshake) |
 | `opts?` | { `notifier?`(`notifications`): `void`; } |
 | `opts.notifier?` | (`notifications`) =\> `void` |
 
@@ -211,7 +211,7 @@ that notification to the notifier in `opts`, before open() rejects.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`Dropped`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#dropped)\[\]\>
 
 Defined in:
-[srcts/store/store.ts:152](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L152)
+[srcts/store/store.ts:152](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L152)
 
 Opens a JSON board given as its text as open() would, with what is
 registered and the last reply to `hello`, without holding it: it
@@ -241,7 +241,7 @@ board this way before it stops the core on the page for it.
 > }\>
 
 Defined in:
-[srcts/store/store.ts:172](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L172)
+[srcts/store/store.ts:172](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L172)
 
 The board that opening a JSON board given as its text would give, and
 what opening it would drop, as the DAG’s Paste reads a copied board. It
@@ -282,7 +282,7 @@ ignores the notifier, as it does for open().
 > [`JsonBoard`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#jsonboard)
 
 Defined in:
-[srcts/store/store.ts:205](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L205)
+[srcts/store/store.ts:205](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L205)
 
 The board as a JSON board, as a file holds it. It records the version of
 each package that the board’s content comes from, as the reply to
@@ -312,7 +312,7 @@ as Board options that stay with the user has it
 > **save**(): `string`
 
 Defined in:
-[srcts/store/store.ts:215](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L215)
+[srcts/store/store.ts:215](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L215)
 
 The text of the board’s file: its JSON board, written with
 JSON.stringify(), indented by two spaces and ending in a newline, as R
@@ -330,7 +330,7 @@ nothing, so a board saves while R is busy or gone.
 > **undo**(`origin?`, `opts?`): `void`
 
 Defined in:
-[srcts/store/store.ts:245](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L245)
+[srcts/store/store.ts:245](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L245)
 
 Takes back a step. The store keeps one undo list and one redo list for
 the steps of every origin, in the order the board took them, so that the
@@ -374,7 +374,7 @@ board option never changes what the board computes.
 > **redo**(`opts?`): `void`
 
 Defined in:
-[srcts/store/store.ts:254](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L254)
+[srcts/store/store.ts:254](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L254)
 
 Applies again the redo list’s last step, the one that the last undo took
 back, and puts it back onto the end of the undo list. A step keeps its
@@ -399,7 +399,7 @@ is and a step of its own, and it throws as undo() does.
 > **canUndo**(`origin?`): `boolean`
 
 Defined in:
-[srcts/store/store.ts:256](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L256)
+[srcts/store/store.ts:256](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L256)
 
 Whether the undo list holds a step, of the origin given if any.
 
@@ -418,7 +418,7 @@ Whether the undo list holds a step, of the origin given if any.
 > **canRedo**(): `boolean`
 
 Defined in:
-[srcts/store/store.ts:258](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L258)
+[srcts/store/store.ts:258](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L258)
 
 Whether the redo list holds a step.
 
@@ -433,7 +433,7 @@ Whether the redo list holds a step.
 > [`RegistryEntry`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#registryentry)\>
 
 Defined in:
-[srcts/store/store.ts:268](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L268)
+[srcts/store/store.ts:268](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L268)
 
 The block registry’s entries that the store opened the board with, from
 the reply to `hello`.
@@ -450,7 +450,7 @@ the reply to `hello`.
 > `string`\>\>
 
 Defined in:
-[srcts/store/store.ts:273](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L273)
+[srcts/store/store.ts:273](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L273)
 
 The versions of the packages that R loaded, by name, from the reply to
 `hello`.
@@ -465,7 +465,7 @@ The versions of the packages that R loaded, by name, from the reply to
 > **editId**(`of`): `number` \| `undefined`
 
 Defined in:
-[srcts/store/store.ts:280](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L280)
+[srcts/store/store.ts:280](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L280)
 
 The edit id of a block or of a plugin, by the id of its class, which
 only their own edits change and which a delta names to be refused where
@@ -493,7 +493,7 @@ another edit came first.
 > }
 
 Defined in:
-[srcts/store/store.ts:39](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L39)
+[srcts/store/store.ts:39](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L39)
 
 What subscribe() announces: a delta that the store committed, with its
 origin, or a board that the store opened, with what it dropped.
@@ -506,8 +506,8 @@ origin, or a board that the store opened, with what it dropped.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `delta` | [`Delta`](#delta) | The delta, as expanded. | [srcts/store/store.ts:42](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L42) |
-| `origin` | [`Origin`](#origin) | Who made the step that the delta is of. | [srcts/store/store.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L44) |
+| `delta` | [`Delta`](#delta) | The delta, as expanded. | [srcts/store/store.ts:42](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L42) |
+| `origin` | [`Origin`](#origin) | Who made the step that the delta is of. | [srcts/store/store.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L44) |
 
 ------------------------------------------------------------------------
 
@@ -521,8 +521,8 @@ origin, or a board that the store opened, with what it dropped.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `opened` | [`Board`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#board) | The board that the store opened. | [srcts/store/store.ts:48](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L48) |
-| `dropped` | readonly [`Dropped`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#dropped)\[\] | What the store dropped as it opened the board. | [srcts/store/store.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/store.ts#L50) |
+| `opened` | [`Board`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#board) | The board that the store opened. | [srcts/store/store.ts:48](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L48) |
+| `dropped` | readonly [`Dropped`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#dropped)\[\] | What the store dropped as it opened the board. | [srcts/store/store.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/store.ts#L50) |
 
 ------------------------------------------------------------------------
 
@@ -532,7 +532,7 @@ origin, or a board that the store opened, with what it dropped.
 > [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid)
 
 Defined in:
-[srcts/store/delta.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L32)
+[srcts/store/delta.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L32)
 
 Who made a change: “user” unless its maker names another. A plugin names
 its own steps by the id of its class, as the dock names the delta that
@@ -550,7 +550,7 @@ origin takes back that origin’s last step, as
 ## Delta
 
 Defined in:
-[srcts/store/delta.ts:60](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L60)
+[srcts/store/delta.ts:60](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L60)
 
 A change to the board, the one shape in which every change to the board
 travels, whoever makes it: core’s objects, the board options and the
@@ -566,30 +566,30 @@ back in its place. The patches apply in their order, after core’s parts.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `blocks?` | `readonly` | `object` | What it changes of the board’s blocks. | [srcts/store/delta.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L62) |
-| `blocks.add?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block)\>\> | The blocks that it adds, by their ids. | [srcts/store/delta.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L64) |
-| `blocks.mod?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`BlockMod`](#blockmod)\>\> | What it changes of blocks that the board holds, by their ids. | [srcts/store/delta.ts:66](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L66) |
-| `blocks.rm?` | `readonly` | readonly `string`\[\] | The blocks that it removes, by their ids. | [srcts/store/delta.ts:68](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L68) |
-|  `links?` | `readonly` | `object` | What it changes of the board’s links. | [srcts/store/delta.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L71) |
-| `links.add?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Link`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#link)\>\> | The links that it adds, by their ids. | [srcts/store/delta.ts:73](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L73) |
-| `links.mod?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Partial`](https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype)\<[`Link`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#link)\>\>\> | The properties that it sets of links that the board holds, by their ids. | [srcts/store/delta.ts:77](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L77) |
-| `links.rm?` | `readonly` | readonly `string`\[\] | The links that it removes, by their ids. | [srcts/store/delta.ts:79](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L79) |
-| `links.before?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `string` \| `null`\>\> | Where a link goes among the links, as a variadic target takes its inputs in link order: before the link named, or last for null. An added link goes there as the delta adds it. A link that the board holds moves there, keeping its id and its ends, in the order that `before` names the links. A link that the delta removes leaves its place to the one named to go before it. | [srcts/store/delta.ts:89](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L89) |
-|  `stacks?` | `readonly` | `object` | What it changes of the board’s stacks. | [srcts/store/delta.ts:92](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L92) |
-| `stacks.add?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Stack`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#stack)\>\> | The stacks that it adds, by their ids. | [srcts/store/delta.ts:94](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L94) |
-| `stacks.mod?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Partial`](https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype)\<[`Stack`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#stack)\>\>\> | The properties that it sets of stacks that the board holds, by their ids. | [srcts/store/delta.ts:98](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L98) |
-| `stacks.rm?` | `readonly` | readonly `string`\[\] | The stacks that it removes, by their ids. | [srcts/store/delta.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L100) |
-|  `options?` | `readonly` | [`Values`](#values)\<`string`\> | The values of board options that it sets and removes, by the board options’ ids. | [srcts/store/delta.ts:106](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L106) |
-|  `name?` | `readonly` | `string` | The board’s new name. | [srcts/store/delta.ts:108](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L108) |
-|  `patches?` | `readonly` | readonly [`Patch`](#patch)\[\] | What it changes of the state of the board’s plugins, in the order that they apply. | [srcts/store/delta.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L113) |
-|  `undo?` | `readonly` | `false` | False where undo never takes back what the delta changes. The command registry sets it on each delta of a command with `undo: false`. The store keeps no inverse of such a delta, as it keeps no board option values. | [srcts/store/delta.ts:119](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L119) |
+|  `blocks?` | `readonly` | `object` | What it changes of the board’s blocks. | [srcts/store/delta.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L62) |
+| `blocks.add?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block)\>\> | The blocks that it adds, by their ids. | [srcts/store/delta.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L64) |
+| `blocks.mod?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`BlockMod`](#blockmod)\>\> | What it changes of blocks that the board holds, by their ids. | [srcts/store/delta.ts:66](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L66) |
+| `blocks.rm?` | `readonly` | readonly `string`\[\] | The blocks that it removes, by their ids. | [srcts/store/delta.ts:68](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L68) |
+|  `links?` | `readonly` | `object` | What it changes of the board’s links. | [srcts/store/delta.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L71) |
+| `links.add?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Link`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#link)\>\> | The links that it adds, by their ids. | [srcts/store/delta.ts:73](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L73) |
+| `links.mod?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Partial`](https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype)\<[`Link`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#link)\>\>\> | The properties that it sets of links that the board holds, by their ids. | [srcts/store/delta.ts:77](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L77) |
+| `links.rm?` | `readonly` | readonly `string`\[\] | The links that it removes, by their ids. | [srcts/store/delta.ts:79](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L79) |
+| `links.before?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `string` \| `null`\>\> | Where a link goes among the links, as a variadic target takes its inputs in link order: before the link named, or last for null. An added link goes there as the delta adds it. A link that the board holds moves there, keeping its id and its ends, in the order that `before` names the links. A link that the delta removes leaves its place to the one named to go before it. | [srcts/store/delta.ts:89](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L89) |
+|  `stacks?` | `readonly` | `object` | What it changes of the board’s stacks. | [srcts/store/delta.ts:92](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L92) |
+| `stacks.add?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Stack`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#stack)\>\> | The stacks that it adds, by their ids. | [srcts/store/delta.ts:94](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L94) |
+| `stacks.mod?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Partial`](https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype)\<[`Stack`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#stack)\>\>\> | The properties that it sets of stacks that the board holds, by their ids. | [srcts/store/delta.ts:98](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L98) |
+| `stacks.rm?` | `readonly` | readonly `string`\[\] | The stacks that it removes, by their ids. | [srcts/store/delta.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L100) |
+|  `options?` | `readonly` | [`Values`](#values)\<`string`\> | The values of board options that it sets and removes, by the board options’ ids. | [srcts/store/delta.ts:106](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L106) |
+|  `name?` | `readonly` | `string` | The board’s new name. | [srcts/store/delta.ts:108](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L108) |
+|  `patches?` | `readonly` | readonly [`Patch`](#patch)\[\] | What it changes of the state of the board’s plugins, in the order that they apply. | [srcts/store/delta.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L113) |
+|  `undo?` | `readonly` | `false` | False where undo never takes back what the delta changes. The command registry sets it on each delta of a command with `undo: false`. The store keeps no inverse of such a delta, as it keeps no board option values. | [srcts/store/delta.ts:119](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L119) |
 
 ------------------------------------------------------------------------
 
 ## BlockMod
 
 Defined in:
-[srcts/store/delta.ts:142](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L142)
+[srcts/store/delta.ts:142](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L142)
 
 What a delta changes of a block that the board holds.
 
@@ -597,18 +597,18 @@ What a delta changes of a block that the board holds.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `edit?` | `readonly` | `number` | The block’s edit id that the change was built on, which a command leaves out and the command registry fills in. | [srcts/store/delta.ts:147](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L147) |
-|  `state?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The state args that it sets, by name, while the block keeps its others. | [srcts/store/delta.ts:149](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L149) |
-|  `unset?` | `readonly` | readonly `string`\[\] | State args to remove, since an arg without a default starts unset and a null would reach `expr` as NULL. | [srcts/store/delta.ts:154](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L154) |
-|  `name?` | `readonly` | `string` | The block’s new name. | [srcts/store/delta.ts:156](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L156) |
-|  `locked?` | `readonly` | `boolean` \| `null` | The block’s lock: true, false or null, which follows the board lock. | [srcts/store/delta.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L158) |
+|  `edit?` | `readonly` | `number` | The block’s edit id that the change was built on, which a command leaves out and the command registry fills in. | [srcts/store/delta.ts:147](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L147) |
+|  `state?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The state args that it sets, by name, while the block keeps its others. | [srcts/store/delta.ts:149](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L149) |
+|  `unset?` | `readonly` | readonly `string`\[\] | State args to remove, since an arg without a default starts unset and a null would reach `expr` as NULL. | [srcts/store/delta.ts:154](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L154) |
+|  `name?` | `readonly` | `string` | The block’s new name. | [srcts/store/delta.ts:156](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L156) |
+|  `locked?` | `readonly` | `boolean` \| `null` | The block’s lock: true, false or null, which follows the board lock. | [srcts/store/delta.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L158) |
 
 ------------------------------------------------------------------------
 
 ## Values
 
 Defined in:
-[srcts/store/delta.ts:134](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L134)
+[srcts/store/delta.ts:134](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L134)
 
 Values by name that a delta sets, and names whose values it removes, as
 a collection entry’s change sets and removes its properties: board
@@ -624,15 +624,15 @@ option values by id. Undo and redo leave them as they are.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `set?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`K`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The values that it sets, by name. | [srcts/store/delta.ts:136](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L136) |
-|  `unset?` | `readonly` | readonly `K`\[\] | The names whose values it removes. | [srcts/store/delta.ts:138](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L138) |
+|  `set?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`K`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The values that it sets, by name. | [srcts/store/delta.ts:136](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L136) |
+|  `unset?` | `readonly` | readonly `K`\[\] | The names whose values it removes. | [srcts/store/delta.ts:138](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L138) |
 
 ------------------------------------------------------------------------
 
 ## Patch
 
 Defined in:
-[srcts/store/delta.ts:171](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L171)
+[srcts/store/delta.ts:171](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L171)
 
 A change to the state of the board’s plugins, in the shape of a JSON
 Patch operation (RFC 6902): its path is a JSON Pointer from the board’s
@@ -647,17 +647,17 @@ app sets the plugins that run.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `op` | `readonly` | `"add"` \| `"remove"` \| `"replace"` | Whether it adds, removes or replaces the value at the path. | [srcts/store/delta.ts:173](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L173) |
-|  `path` | `readonly` | `string` | The JSON Pointer of the value that it changes, from the board’s root. | [srcts/store/delta.ts:175](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L175) |
-|  `value?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What an `add` or a `replace` puts at the path. | [srcts/store/delta.ts:177](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L177) |
-|  `edit?` | `readonly` | `number` | The plugin’s edit id that the patch was built on, which a command leaves out and the command registry fills in. | [srcts/store/delta.ts:182](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/delta.ts#L182) |
+|  `op` | `readonly` | `"add"` \| `"remove"` \| `"replace"` | Whether it adds, removes or replaces the value at the path. | [srcts/store/delta.ts:173](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L173) |
+|  `path` | `readonly` | `string` | The JSON Pointer of the value that it changes, from the board’s root. | [srcts/store/delta.ts:175](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L175) |
+|  `value?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What an `add` or a `replace` puts at the path. | [srcts/store/delta.ts:177](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L177) |
+|  `edit?` | `readonly` | `number` | The plugin’s edit id that the patch was built on, which a command leaves out and the command registry fills in. | [srcts/store/delta.ts:182](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/delta.ts#L182) |
 
 ------------------------------------------------------------------------
 
 ## StoreError
 
 Defined in:
-[srcts/store/error.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/error.ts#L13)
+[srcts/store/error.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/error.ts#L13)
 
 What the store throws where it refuses a delta, an undo or redo, or a
 board to open, with each failure in a sentence.
@@ -670,4 +670,4 @@ board to open, with each failure in a sentence.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `failures` | `readonly` | readonly `string`\[\] | Each failure, in a sentence. | [srcts/store/error.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/store/error.ts#L15) |
+|  `failures` | `readonly` | readonly `string`\[\] | Each failure, in a sentence. | [srcts/store/error.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/store/error.ts#L15) |

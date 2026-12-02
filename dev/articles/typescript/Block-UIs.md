@@ -15,7 +15,7 @@ marks no dataset.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/dataset-block/index.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/dataset-block/index.tsx#L22)
+[srcts/modules/dataset-block/index.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/dataset-block/index.tsx#L22)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -27,7 +27,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/dataset-block/index.tsx:45](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/dataset-block/index.tsx#L45)
+[srcts/modules/dataset-block/index.tsx:45](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/dataset-block/index.tsx#L45)
 
 The UI module, which core mounts for each dataset block.
 
@@ -35,7 +35,7 @@ The UI module, which core mounts for each dataset block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
 
 ## static-block
 
@@ -47,7 +47,7 @@ block its expression, since no UI sets the code a block runs.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/static-block/index.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/static-block/index.ts#L15)
+[srcts/modules/static-block/index.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/static-block/index.ts#L15)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -60,7 +60,7 @@ checks as it loads the module.
 > [`BlockModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockmodule)\<[`State`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_static_block.md)\>
 
 Defined in:
-[srcts/modules/static-block/index.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/static-block/index.ts#L18)
+[srcts/modules/static-block/index.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/static-block/index.ts#L18)
 
 The UI module, which core mounts for each static block.
 
@@ -76,7 +76,7 @@ file_path.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/filebrowser-block/index.tsx:44](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/filebrowser-block/index.tsx#L44)
+[srcts/modules/filebrowser-block/index.tsx:44](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/filebrowser-block/index.tsx#L44)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -88,7 +88,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/filebrowser-block/index.tsx:238](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/filebrowser-block/index.tsx#L238)
+[srcts/modules/filebrowser-block/index.tsx:238](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/filebrowser-block/index.tsx#L238)
 
 The UI module, which core mounts for each file browser block.
 
@@ -96,7 +96,7 @@ The UI module, which core mounts for each file browser block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
 
 ## upload-block
 
@@ -110,7 +110,7 @@ Button.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/upload-block/index.tsx:32](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/upload-block/index.tsx#L32)
+[srcts/modules/upload-block/index.tsx:32](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/upload-block/index.tsx#L32)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -122,7 +122,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/upload-block/index.tsx:118](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/upload-block/index.tsx#L118)
+[srcts/modules/upload-block/index.tsx:118](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/upload-block/index.tsx#L118)
 
 The UI module, which core mounts for each upload block.
 
@@ -130,7 +130,7 @@ The UI module, which core mounts for each upload block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
 
 ## csv-block
 
@@ -142,7 +142,7 @@ for the quoting characters, which utils::read.table() takes.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/csv-block/index.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/csv-block/index.tsx#L18)
+[srcts/modules/csv-block/index.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/csv-block/index.tsx#L18)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -154,7 +154,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/csv-block/index.tsx:30](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/csv-block/index.tsx#L30)
+[srcts/modules/csv-block/index.tsx:30](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/csv-block/index.tsx#L30)
 
 The UI module, which core mounts for each CSV block.
 
@@ -162,7 +162,7 @@ The UI module, which core mounts for each CSV block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
 
 ## head-block
 
@@ -178,7 +178,7 @@ data, so the number field marks no number above it.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/head-block/index.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/head-block/index.tsx#L23)
+[srcts/modules/head-block/index.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/head-block/index.tsx#L23)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -190,7 +190,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/head-block/index.tsx:49](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/head-block/index.tsx#L49)
+[srcts/modules/head-block/index.tsx:49](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/head-block/index.tsx#L49)
 
 The UI module, which core mounts for each head block.
 
@@ -198,7 +198,7 @@ The UI module, which core mounts for each head block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
 
 ## merge-block
 
@@ -216,7 +216,7 @@ a right join.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/merge-block/index.tsx:28](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/merge-block/index.tsx#L28)
+[srcts/modules/merge-block/index.tsx:28](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/merge-block/index.tsx#L28)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -228,7 +228,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/merge-block/index.tsx:84](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/merge-block/index.tsx#L84)
+[srcts/modules/merge-block/index.tsx:84](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/merge-block/index.tsx#L84)
 
 The UI module, which core mounts for each merge block.
 
@@ -236,7 +236,7 @@ The UI module, which core mounts for each merge block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
 
 ## rbind-block
 
@@ -248,7 +248,7 @@ no state args.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/rbind-block/index.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/rbind-block/index.ts#L14)
+[srcts/modules/rbind-block/index.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/rbind-block/index.ts#L14)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -261,7 +261,7 @@ checks as it loads the module.
 > [`BlockModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockmodule)\<[`State`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_rbind_block.md)\>
 
 Defined in:
-[srcts/modules/rbind-block/index.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/rbind-block/index.ts#L17)
+[srcts/modules/rbind-block/index.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/rbind-block/index.ts#L17)
 
 The UI module, which core mounts for each row-bind block.
 
@@ -276,7 +276,7 @@ does not check the spelling of.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/subset-block/index.tsx:19](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/subset-block/index.tsx#L19)
+[srcts/modules/subset-block/index.tsx:19](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/subset-block/index.tsx#L19)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -288,7 +288,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/subset-block/index.tsx:31](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/subset-block/index.tsx#L31)
+[srcts/modules/subset-block/index.tsx:31](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/subset-block/index.tsx#L31)
 
 The UI module, which core mounts for each subset block.
 
@@ -296,7 +296,7 @@ The UI module, which core mounts for each subset block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
 
 ## fixed-block
 
@@ -308,7 +308,7 @@ block the code it applies, since no UI sets the code a block runs.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/fixed-block/index.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/fixed-block/index.ts#L15)
+[srcts/modules/fixed-block/index.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/fixed-block/index.ts#L15)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -321,7 +321,7 @@ checks as it loads the module.
 > [`BlockModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockmodule)\<[`State`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_fixed_block.md)\>
 
 Defined in:
-[srcts/modules/fixed-block/index.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/fixed-block/index.ts#L18)
+[srcts/modules/fixed-block/index.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/fixed-block/index.ts#L18)
 
 The UI module, which core mounts for each fixed block.
 
@@ -337,7 +337,7 @@ are those of older data, so the selects mark no column.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/scatter-block/index.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/scatter-block/index.tsx#L22)
+[srcts/modules/scatter-block/index.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/scatter-block/index.tsx#L22)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -349,7 +349,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/scatter-block/index.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/scatter-block/index.tsx#L41)
+[srcts/modules/scatter-block/index.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/scatter-block/index.tsx#L41)
 
 The UI module, which core mounts for each scatter block.
 
@@ -357,7 +357,7 @@ The UI module, which core mounts for each scatter block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
 
 ## glue-block
 
@@ -369,7 +369,7 @@ fills in, which refers to each input by the name of its link.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/glue-block/index.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/glue-block/index.tsx#L18)
+[srcts/modules/glue-block/index.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/glue-block/index.tsx#L18)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -381,7 +381,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/glue-block/index.tsx:29](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/modules/glue-block/index.tsx#L29)
+[srcts/modules/glue-block/index.tsx:29](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/modules/glue-block/index.tsx#L29)
 
 The UI module, which core mounts for each glue block.
 
@@ -389,4 +389,4 @@ The UI module, which core mounts for each glue block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/522e859445feda9e20244006e77582640add895d/srcts/react/module.tsx#L41) |
+| `render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:41](https://github.com/BristolMyersSquibb/blockr.core/blob/9f26ba991b3e4e132acfdd1ad5f2300cda7c63e6/srcts/react/module.tsx#L41) |
