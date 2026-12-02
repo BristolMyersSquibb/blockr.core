@@ -15,7 +15,7 @@ that reads the plugin’s state.
 > **idText**(`x`): `string`
 
 Defined in:
-[srcts/ids/index.ts:19](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/ids/index.ts#L19)
+[srcts/ids/index.ts:19](https://github.com/BristolMyersSquibb/blockr.core/blob/77f088bca641835996b375f4d25572e90be0ff78/srcts/ids/index.ts#L19)
 
 How a message names an id, as “head_block of blockr.core”, or by the id
 alone for what an app script defines.
@@ -42,7 +42,7 @@ alone for what an app script defines.
 > `x is { package: string; id: string }`
 
 Defined in:
-[srcts/ids/index.ts:29](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/ids/index.ts#L29)
+[srcts/ids/index.ts:29](https://github.com/BristolMyersSquibb/blockr.core/blob/77f088bca641835996b375f4d25572e90be0ff78/srcts/ids/index.ts#L29)
 
 Whether `x` holds a package and an id as an id does, as JSON gives one:
 an object of exactly `package`, a non-empty string, or null where
@@ -69,7 +69,7 @@ id() takes.
 > string }
 
 Defined in:
-[srcts/ids/index.ts:42](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/ids/index.ts#L42)
+[srcts/ids/index.ts:42](https://github.com/BristolMyersSquibb/blockr.core/blob/77f088bca641835996b375f4d25572e90be0ff78/srcts/ids/index.ts#L42)
 
 Whether `x` holds a package and an id, or null and an id, where
 `nullable` is true.
