@@ -34,6 +34,7 @@ const ON_BLOCK = ofCore(
   "add_stack_action",
   "rename_action",
   "edit_inputs_action",
+  "remove_from_stack_action",
   "copy_block_id_action",
   "remove_block_action",
 );

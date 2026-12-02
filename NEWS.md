@@ -1118,6 +1118,15 @@
   The function `board_option_id()` gives `list(package = , id = )`, `board_option_ids()` a list of them and `board_option_values()` the values by package and then by ID, and a set of board options has no names.
   A board option's class is `board_option` alone, and the generics `board_option_version()` and `board_option_requests()` are gone.
   A package gives a board option's version and its requests in the board option's entry of its `._BLOCKR_MODULES_`, as `version` and `requests` beside its `module` (#914).
+* Core registers two more board actions on a block and on a selection: Move to stack, `blockr.core-move_to_stack_action`, and Remove from stack, `blockr.core-remove_from_stack_action`.
+  Both apply where a stack holds one of the blocks, while Add to stack now applies only where no stack holds one of them.
+  So the menu of a block in no stack offers Add to stack, and the menu of a block in a stack offers Move to stack and Remove from stack.
+  A selection that holds a block in a stack counts as one in a stack, whatever else it holds.
+  Move to stack lists the board's stacks as Add to stack does, leaving out a stack that holds every one of the blocks already.
+  The stack that the user picks keeps the blocks that it holds already in their places, and takes the others at its end, out of the stacks that held them.
+  Move to stack shows the layers of a stack, as Add to stack does.
+  Remove from stack asks nothing, and takes the blocks out of their stacks in one step.
+  Each plays a role of its own, `move_to_stack_role` and `remove_from_stack_role`, and both fail their `offers` under the board lock (#921).
 
 # blockr.core 0.1.4
 

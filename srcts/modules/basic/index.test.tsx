@@ -585,7 +585,17 @@ describe("a card", () => {
     // The button shows Lucide's ellipsis.
     expect(shownIcon(actions)).toEqual(Ellipsis);
     // Links feed every input of the head block, so it offers no Prepend block.
-    expect(labels(head)).toEqual(["Append block", "Create link", "Create stack", "Rename", "Edit inputs", "Copy block ID", "Remove block"]);
+    // The stack Input holds it, so it offers Remove from stack.
+    expect(labels(head)).toEqual([
+      "Append block",
+      "Create link",
+      "Create stack",
+      "Rename",
+      "Edit inputs",
+      "Remove from stack",
+      "Copy block ID",
+      "Remove block",
+    ]);
     head.escape();
     // The bind block is variadic, so it takes one more link, and no stack
     // holds it, as the stack Input holds the head block, so it joins one.
