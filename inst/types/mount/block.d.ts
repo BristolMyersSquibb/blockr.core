@@ -1,5 +1,6 @@
 import type { Commands } from "../commands/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
+import type { OptionEntry } from "../protocol/index.ts";
 import type { Store } from "../store/index.ts";
 import type { BlockId, OptionId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
@@ -7,6 +8,7 @@ import type { Notify, Raise, Refused, Replied } from "../util/index.ts";
 import type { Loader } from "./load.ts";
 import type { Measure } from "./measure.ts";
 import type { OnScreenOf, OutputEvent } from "./output.ts";
+import type { UserPicks } from "./user-picks.ts";
 export interface Mounts {
     mountBlock(el: HTMLElement, block: BlockId): () => void;
     mountOutput(el: HTMLElement, block: BlockId): () => void;
@@ -17,6 +19,7 @@ export interface Mounts {
         readonly stop: () => void;
     };
 }
+export type ListedOption = Pick<OptionEntry, "version">;
 export interface MountsOptions {
     readonly store: Store;
     readonly commands: Pick<Commands, "run">;
@@ -31,6 +34,7 @@ export interface MountsOptions {
     readonly replied?: Replied;
     readonly notify?: Notify;
     readonly refused?: Refused;
-    readonly optionPackage?: (option: OptionId) => string | undefined;
+    readonly listedOptions?: Readonly<Record<string, Readonly<Record<string, ListedOption>>>>;
+    readonly userPicks?: UserPicks;
 }
 export declare function createMounts(options: MountsOptions): Mounts;

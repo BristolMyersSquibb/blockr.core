@@ -1,161 +1,224 @@
-// The binding of a control to one value that the host holds:
-// a state arg of a block, by its name,
-// the value of a board option, by the board option's id,
-// or a value that a function reads from a block's state,
-// for a control that sets several state args or edits part of one,
-// such as the join that two state args make, or one condition of a list.
-// It needs neither the DOM nor React,
-// so that any widget meets the contract of a block's UI once it is bound
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract),
-// whether core's React inputs, a module's own or blockr.ui's:
-// - A binding shows the value as the host holds it,
-//   and shows it again whenever it changes,
-//   since undo, the assistant and plugins change it too,
-//   but not while the user is typing in the control.
-// - A binding submits only when the user acts,
-//   never to fill in a value once data arrives.
-//   A pick, such as in a select, it submits at once, and so it unsets a state
-//   arg that the user clears.
-//   Typing, which changes the control with every keystroke,
-//   it submits once the user pauses, presses Enter or leaves the control,
-//   so that a burst of typing is one edit and one undo step,
-//   and typing still pending as the binding ends it submits then.
-//   That suits a control whose text is the start of what the user means
-//   while the user types, such as a text field.
-//   A control whose value passes through wrong values as the user types,
-//   as a number passes through 15 on the way to 150, hands the binding
-//   nothing until the user ends the edit by pressing Enter or leaving the
-//   control, so that no pause submits a wrong value.
-//   Such a control drops an edit that the user has not ended as its binding
-//   ends.
-// - A binding builds each change that it submits from the state as the host
-//   holds it then, after the pause for typing too,
-//   so that a control that edits part of a state arg, such as one condition
-//   of a list, keeps an edit made in the meantime, such as a condition that
-//   the assistant added.
-//   It submits nothing that the host holds already.
-// - Where the host refuses a submit, core tells the user why through a
-//   notification about the block or the board option, unless the binding
-//   passes the host a notifier, as one does for a control that shows why
-//   itself, as core's inputs do below themselves.
-//   Where the second of two functions fails to build a change, which no host
-//   then sees, the binding tells the user why itself in the same way, and
-//   logs what the function threw.
-// A followed request is asked again whenever what it reads changes,
-// the revisions of a block's linked data inputs among them,
-// and hands on only the answer of the latest request asked.
-// It says each time that it asks,
-// so that a module can tell that the last answer it got is for older data
-// until that ask answers or fails.
+// The binding of a control to one value that the host holds, and the requests
+// that a module follows, for core's inputs, a module's own and blockr.ui's.
 
 import type { OptionId } from "../types/board.ts";
 import type { Notifier } from "../types/core-api.ts";
 import type { BlockHost, HostRequestOpts, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { asError, errorMessage, jsonEqual, own } from "../util/index.ts";
+import { asError, errorMessage, idText, isIdRecord, jsonEqual, own } from "../util/index.ts";
 
-// How long a binding waits after the last keystroke before it submits,
-// in milliseconds.
+/**
+ * How long a binding waits after the last keystroke before it submits,
+ * in milliseconds.
+ */
 export const PAUSE = 500;
 
+/**
+ * The binding of a control to one value that the host holds:
+ * a state arg of a block, by its name,
+ * the value of a board option, by the board option's id,
+ * or a value that a function reads from a block's state,
+ * for a control that sets several state args or edits part of one,
+ * such as the join that two state args make, or one condition of a list.
+ * It needs neither the DOM nor React,
+ * so that any widget meets the contract of a block's UI once it is bound
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract),
+ * whether core's React inputs, a module's own or blockr.ui's:
+ * - A binding shows the value as the host holds it,
+ *   and shows it again whenever it changes,
+ *   since undo, the assistant and plugins change it too,
+ *   but not while the user is typing in the control.
+ * - A binding submits only when the user acts,
+ *   never to fill in a value once data arrives.
+ *   A pick, such as in a select, it submits at once, and so it unsets a state
+ *   arg that the user clears.
+ *   Typing, which changes the control with every keystroke,
+ *   it submits once the user pauses, presses Enter or leaves the control,
+ *   so that a burst of typing is one edit and one undo step,
+ *   and typing still pending as the binding ends it submits then.
+ *   That suits a control whose text is the start of what the user means
+ *   while the user types, such as a text field.
+ *   A control whose value passes through wrong values as the user types,
+ *   as a number passes through 15 on the way to 150, hands the binding
+ *   nothing until the user ends the edit by pressing Enter or leaving the
+ *   control, so that no pause submits a wrong value.
+ *   Such a control drops an edit that the user has not ended as its binding
+ *   ends.
+ * - A binding builds each change that it submits from the state as the host
+ *   holds it then, after the pause for typing too,
+ *   so that a control that edits part of a state arg, such as one condition
+ *   of a list, keeps an edit made in the meantime, such as a condition that
+ *   the assistant added.
+ *   It submits nothing that the host holds already.
+ * - Where the host refuses a submit, core tells the user why through a
+ *   notification about the block or the board option, unless the binding
+ *   passes the host a notifier, as one does for a control that shows why
+ *   itself, as core's inputs do below themselves.
+ *   Where the second of two functions fails to build a change, which no host
+ *   then sees, the binding tells the user why itself in the same way, and
+ *   logs what the function threw.
+ */
 export interface Binding {
-  // The value as the host holds it now.
+  /** The value as the host holds it now. */
   get(): Json | undefined;
-  // Submits a value that the user picked, at once,
-  // unless the host holds it already,
-  // and resolves with whether the host took it.
-  // Where the host refused it, the control is shown the value the host holds
-  // again.
+  /**
+   * Submits a value that the user picked, at once,
+   * unless the host holds it already,
+   * and resolves with whether the host took it.
+   * Where the host refused it, the control is shown the value the host holds
+   * again.
+   */
   commit(value: Json): Promise<boolean>;
-  // Unsets the state arg, as the user clears an arg without a default, at
-  // once, unless the host holds no value under it already, and resolves with
-  // whether the host took it, as commit() does.
-  // A binding made with two functions submits the change that the second
-  // builds from undefined.
-  // A board option always holds a value, so that of a board option refuses.
+  /**
+   * Unsets the state arg, as the user clears an arg without a default, at
+   * once, unless the host holds no value under it already, and resolves with
+   * whether the host took it, as commit() does.
+   * A binding made with two functions submits the change that the second
+   * builds from undefined.
+   * A board option always holds a value, so that of a board option refuses.
+   */
   unset(): Promise<boolean>;
-  // Takes what the user typed, which it submits once the user pauses,
-  // unless the user types on.
-  // Until then, the control is shown nothing the host announces.
-  // Given undefined, as for a number out of range, it submits nothing.
+  /**
+   * Takes what the user typed, which it submits once the user pauses,
+   * unless the user types on.
+   * Until then, the control is shown nothing the host announces.
+   * Given undefined, as for a number out of range, it submits nothing.
+   */
   type(value: Json | undefined): void;
-  // Submits what the user typed at once,
-  // as on Enter or as the user leaves the control.
+  /**
+   * Submits what the user typed at once,
+   * as on Enter or as the user leaves the control.
+   */
   flush(): void;
-  // Submits what the user typed, and stops following the host,
-  // as the control goes.
+  /**
+   * Submits what the user typed, and stops following the host,
+   * as the control goes.
+   */
   release(): void;
 }
 
+/** What bind() takes beside the host, the value that it binds and `show`. */
 export interface BindOptions {
-  // Hears how each submit ended: null where the host took it,
-  // and otherwise what refused it, or what the second of two functions threw.
+  /**
+   * Hears how each submit ended: null where the host took it,
+   * and otherwise what refused it, or what the second of two functions threw.
+   */
   readonly settled?: (error: unknown) => void;
-  // Takes the notification of each submit that the host refuses, which core
-  // then does not raise, for a control that shows why itself, through
-  // `settled`. The binding passes it to the host's submit().
-  // Given one, the binding raises no notification either where the second of
-  // two functions fails to build a change.
+  /**
+   * Takes the notification of each submit that the host refuses, which core
+   * then does not raise, for a control that shows why itself, through
+   * `settled`. The binding passes it to the host's submit().
+   * Given one, the binding raises no notification either where the second of
+   * two functions fails to build a change.
+   */
   readonly notifier?: Notifier;
 }
 
+/** What follow() takes beside the host and the request's name. */
 export interface FollowOptions {
-  // The parameters it passes, and what else it reads,
-  // such as a state arg that its function names.
-  // The request is asked again whenever these change,
-  // or the revisions of a block's linked data inputs.
+  /**
+   * The args that the request passes.
+   * The request is asked again whenever they change, or what `reads` gives,
+   * or the revisions of a block's linked data inputs.
+   */
   readonly args?: () => Readonly<Record<string, Json>>;
+  /**
+   * What else the request reads, such as a state arg that its function names.
+   */
   readonly reads?: () => Json;
-  // What it does each time it asks, until that ask answers or fails,
-  // such as keep a module's inputs from marking the state
-  // against the last answer, which is for older data meanwhile.
+  /**
+   * What it does each time it asks, until that ask answers or fails,
+   * such as keep a module's inputs from marking the state
+   * against the last answer, which is for older data meanwhile.
+   */
   readonly loading?: () => void;
-  // What it does with an answer, and with why a request failed,
-  // where it does more than keep the last answer it had.
+  /** What it does with an answer. */
   readonly answer: (answer: Json | Blob) => void;
+  /**
+   * What it does with why a request failed, where it does more than keep the
+   * last answer it had.
+   */
   readonly failed?: (error: unknown) => void;
 }
 
+/**
+ * The first of the two functions that bind(), the controls and useValue()
+ * take in place of a state arg's name: it reads the value that the control
+ * shows from the block's state, such as the join that two state args make.
+ */
+export type Read<S extends State = State> = (state: S) => Json | undefined;
+
+/**
+ * The second of the two functions that bind(), the controls and useValue()
+ * take in place of a state arg's name: it builds the change of the state that
+ * the control submits, from the value and from the state as the host holds it
+ * then, such as both state args of the join.
+ */
+export type Change<S extends State = State> = (value: Json | undefined, state: S) => Partial<S>;
+
+/**
+ * What draws the value in a control, which the binding calls with the value as
+ * the host holds it now, and again whenever it changes, but while the user is
+ * typing in the control.
+ */
+export type Show = (value: Json | undefined) => void;
+
+/**
+ * A request that follow() follows.
+ * A followed request is asked again whenever what it reads changes,
+ * the revisions of a block's linked data inputs among them,
+ * and hands on only the answer of the latest request asked.
+ * It says each time that it asks,
+ * so that a module can tell that the last answer it got is for older data
+ * until that ask answers or fails.
+ */
 export interface Followed {
-  // Asks again, as after the user acted, such as by opening a directory.
+  /** Asks again, as after the user acted, such as by opening a directory. */
   refresh(): void;
-  // Gives up the request in flight, and stops following the host.
+  /** Gives up the request in flight, and stops following the host. */
   release(): void;
 }
 
-// Binds a control to the value under the key,
-// calling `show` with the value now and whenever it changes,
-// but while the user is typing in the control.
+/**
+ * Binds a control to the value under the key,
+ * calling `show` with the value now and whenever it changes,
+ * but while the user is typing in the control.
+ */
 export function bind<S extends State>(
   host: BlockHost<S>,
   key: Extract<keyof S, string>,
-  show: (value: Json | undefined) => void,
+  show: Show,
   options?: BindOptions,
 ): Binding;
-// Binds a control to the value that `read` reads from the block's state,
-// such as the join that two state args make, or one condition of a list.
-// The binding calls `change` only as it submits a value,
-// with the state as the host holds it then,
-// for the change of the state that it submits,
-// such as both state args of the join, or the list with that condition
-// replaced.
+/**
+ * Binds a control to the value that `read` reads from the block's state,
+ * such as the join that two state args make, or one condition of a list.
+ * The binding calls `change` only as it submits a value,
+ * with the state as the host holds it then,
+ * for the change of the state that it submits,
+ * such as both state args of the join, or the list with that condition
+ * replaced.
+ */
 export function bind<S extends State>(
   host: BlockHost<S>,
-  read: (state: S) => Json | undefined,
-  change: (value: Json | undefined, state: S) => Partial<S>,
-  show: (value: Json | undefined) => void,
+  read: Read<S>,
+  change: Change<S>,
+  show: Show,
   options?: BindOptions,
 ): Binding;
-// A board option's host holds one value, under the board option's id.
+/**
+ * A board option's host holds one value, under the board option's id, as the
+ * host gives it in `option`.
+ */
 export function bind<V extends Json>(
   host: OptionHost<V>,
   key: OptionId,
-  show: (value: Json | undefined) => void,
+  show: Show,
   options?: BindOptions,
 ): Binding;
 export function bind(
   host: BlockHost | OptionHost,
-  key: string | Read,
+  key: string | OptionId | Read,
   next: Change | Show,
   last?: Show | BindOptions,
   given?: BindOptions,
@@ -280,10 +343,12 @@ export function bind(
   };
 }
 
-// Follows a request of the block's class or of the board option,
-// asked now and again whenever what it reads changes,
-// giving the last one asked up,
-// and calls `loading` each time it asks.
+/**
+ * Follows a request of the block's class or of the board option,
+ * asked now and again whenever what it reads changes,
+ * giving the last one asked up,
+ * and calls `loading` each time it asks.
+ */
 export function follow(host: BlockHost | OptionHost, name: string, options: FollowOptions): Followed {
   const source = createSource(host);
 
@@ -336,11 +401,6 @@ export function follow(host: BlockHost | OptionHost, name: string, options: Foll
 // The options that a binding passes to its host's submit().
 type SubmitOpts = Parameters<OptionHost["submit"]>[1];
 
-// The functions of a binding made with two, and what shows its value.
-type Read = (state: State) => Json | undefined;
-type Change = (value: Json | undefined, state: State) => Partial<State>;
-type Show = (value: Json | undefined) => void;
-
 // What a binding shows and submits.
 interface Value {
   // The value as the host holds it now.
@@ -358,7 +418,7 @@ interface Source {
   // Given a function in place of the key, the value is what that function
   // reads from a block's state, and `change` builds the change that sets it.
   // Throws where the host holds no value under the key.
-  value(key: string | Read, change: Change | undefined): Value;
+  value(key: string | OptionId | Read, change: Change | undefined): Value;
   // Follows the values, and what a request reads besides them.
   onValues(fn: () => void): () => void;
   onContext(fn: () => void): () => void;
@@ -371,18 +431,21 @@ function createSource(host: BlockHost | OptionHost): Source {
   if ("option" in host) {
     return {
       value(key) {
+        const named = idText(host.option);
         if (typeof key === "function") {
-          throw new TypeError(`The value of the board option "${host.option}" is bound by its id, not through functions.`);
+          throw new TypeError(`The value of the board option "${named}" is bound by its id, not through functions.`);
         }
-        if (key !== host.option) {
-          throw new Error(`The host of the board option "${host.option}" holds no value "${key}".`);
+        // The binding holds no table of ids (../util/interned.ts), so it
+        // compares the package and the id.
+        if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
+          throw new Error(`The host of the board option "${named}" holds no value ${JSON.stringify(key)}.`);
         }
         return {
           get: () => host.value(),
           submit(value, opts) {
             if (jsonEqual(host.value(), value)) return null;
             if (value === undefined) {
-              return Promise.reject(new Error(`The board option "${host.option}" always holds a value, so none of it is unset.`));
+              return Promise.reject(new Error(`The board option "${named}" always holds a value, so none of it is unset.`));
             }
             return host.submit(value, opts);
           },
@@ -396,6 +459,9 @@ function createSource(host: BlockHost | OptionHost): Source {
   }
   return {
     value(key, change) {
+      if (typeof key !== "string" && typeof key !== "function") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key)}.`);
+      }
       const read: Read = typeof key === "function" ? key : (state) => own(state, key);
       const build: Change | undefined = typeof key === "function" ? change : (value) => ({ [key]: value });
       if (typeof build !== "function") {
@@ -425,8 +491,10 @@ function holds(state: State, change: Partial<State>): boolean {
   return Object.entries(change).every(([arg, value]) => jsonEqual(own(state, arg), value));
 }
 
-// The strings in an array, such as the answer of a request that R writes from
-// a character vector, or none where it is no array.
+/**
+ * The strings in an array, such as the answer of a request that R writes from
+ * a character vector, or none where it is no array.
+ */
 export function strings(value: unknown): readonly string[] {
   return Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : [];
 }

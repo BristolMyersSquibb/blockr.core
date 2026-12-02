@@ -22,7 +22,8 @@ adds, and otherwise passed on to methods}
 
 \item{result}{The result to make an output from}
 
-\item{options}{The values of the board options, by board option id}
+\item{options}{The values of the board options, by package and then by
+board option ID, as \code{list(blockr.core = list(n_rows = 5L))}}
 
 \item{info}{What the client measured for the output's element}
 

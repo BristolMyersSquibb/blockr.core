@@ -2,7 +2,7 @@
 // inst/protocol/README.md gives them, which the fixtures in
 // inst/protocol/fixtures are checked against.
 
-import type { BlockId, JsonBoard, OptionId, PluginClassId, RegistryId } from "../types/board.ts";
+import type { BlockId, JsonBoard, OptionId, PluginClassId, RegistryId, RendererId } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
 import type { BlockOutput } from "../types/outputs.ts";
 import type { RegistryEntry } from "../types/registry.ts";
@@ -86,15 +86,20 @@ export interface HelloReply {
   // The version of each package that R has loaded and the client needs to know
   // of.
   packages: Record<string, string>;
-  block_registry: Record<RegistryId, RegistryEntry>;
+  // The block registry's entries, each with the package and the id of its
+  // class, in R's order.
+  block_registry: RegistryEntry[];
   // Where each module that the loaded packages offer each other's UIs is
-  // served, by the module's id, as "blockr.core-controls", which
-  // `host.module()` and `CoreApi.module()` load.
-  modules: Record<string, { module: string; css?: string }>;
+  // served, by the module's package and then by its id within the package, as
+  // { "blockr.core": { controls: { module: "…" } } }, which `host.module()`
+  // and `CoreApi.module()` load.
+  modules: Record<string, Record<string, { module: string; css?: string }>>;
   // The app's plugins, which run on every board that the app opens, each
-  // under the id of its class, in the order of the rows that `serve()` takes,
-  // and none for a block that `serve()` serves alone.
-  plugins: Record<PluginClassId, PluginEntry>;
+  // with the package and the id of its class, in the order of the rows that
+  // `serve()` takes, and none for a block that `serve()` serves alone.
+  // A list rather than a map by package keeps that order, by which core
+  // orders the board actions of the packages in menus.
+  plugins: PluginEntry[];
   // What the app's frontend reads of the arguments that `serve()` hands it,
   // by name, as the method of R's `frontend_args()` for the frontend's class
   // returns them, which core passes to the frontend's render() in `args`. It
@@ -102,8 +107,9 @@ export interface HelloReply {
   // `serve()` serves alone, which has no frontend.
   frontend: Record<string, Json>;
   // The board options that the packages loaded in R list, core's among them,
-  // each under its id.
-  options: Record<OptionId, OptionEntry>;
+  // by the package that lists each and then by its id within the package, as
+  // { "blockr.core": { n_rows: { module: "…", version: 1 } } }.
+  options: Record<string, Record<string, OptionEntry>>;
   // The locks that the app sets.
   lock: Lock;
   // The opening board, as a JSON board: the one an app script built, which R
@@ -115,40 +121,44 @@ export interface HelloReply {
   bound?: string[];
 }
 
-// One of the app's plugins, under the id of its class in the reply to `hello`:
-// the name of its class, which titles its panel, as "Document", the version
-// of its class's state, which the class's method of R's `plugin_version()`
-// gives, 1 for a class without one, the ids of the board options that its
-// plugin reads, which the class's method of R's `plugin_options()` names, and
-// where R serves the module of its class, whose default export is the class's
-// PluginClass without its id.
+// One of the app's plugins in the reply to `hello`: the package and the id of
+// its class, the name of its class, which titles its panel, as "Document", the
+// version of its class's state, which the class's method of R's
+// `plugin_version()` gives, 1 for a class without one, the board options that
+// its plugin reads, each by its package and its id, which the class's method
+// of R's `plugin_options()` names, and where R serves the module of its class,
+// whose default export is the class's PluginClass without its id.
 export interface PluginEntry {
+  package: string;
+  id: string;
   name: string;
   version: number;
-  options?: OptionId[];
+  options?: { package: string; id: string }[];
   module: string;
   css?: string;
 }
 
-// A board option, under its id in the reply to `hello`: the package that lists
-// it in R, where R serves its module, whose default export is the board
-// option's Option without its id, and the version of the shape of its value,
-// which the method of R's `board_option_version()` for the board option gives,
-// 1 for one without.
+// A board option, under its package and its id in the reply to `hello`: where
+// R serves its module, whose default export is the board option's Option
+// without its id, and the version of the shape of its value, which the board
+// option's entry in its package's listing gives in R, 1 for one without.
 export interface OptionEntry {
-  package: string;
   module: string;
   css?: string;
   version: number;
 }
 
-// The locks that the app sets, each true where the app sets it: the board lock,
-// the blockr option `locked`, which fixes what a board holds but its blocks'
-// state, its board options and its plugins' state, and the load lock, the
-// blockr option `lock_load`, which fixes the app to its opening board. Each
-// block's `locked` says whether the board lock leaves the block open.
+/**
+ * The locks that the app sets, each true where the app sets it: the board lock,
+ * the blockr option `locked`, which fixes what a board holds but its blocks'
+ * state, its board options and its plugins' state, and the load lock, the
+ * blockr option `lock_load`, which fixes the app to its opening board. Each
+ * block's `locked` says whether the board lock leaves the block open.
+ */
 export interface Lock {
+  /** Whether the board lock is on. */
   board: boolean;
+  /** Whether the load lock is on. */
   load: boolean;
 }
 
@@ -224,17 +234,27 @@ export interface EvaluateReply {
   stderr: string;
 }
 
+/**
+ * A condition that R raised for what the client asked of it, as R's reply
+ * holds it.
+ */
 export interface Condition {
+  /** Whether it is an error, a warning or a message. */
   severity: "error" | "warning" | "message";
-  // The class vector it has in R, as ["simpleWarning", "warning", "condition"].
+  /**
+   * The class vector it has in R, as ["simpleWarning", "warning", "condition"].
+   */
   class: string[];
-  // What raised it. A condition that R raises itself, such as for an
-  // evaluation that a lock refuses, has none.
+  /**
+   * What raised it. A condition that R raises itself, such as for an
+   * evaluation that a lock refuses, has none.
+   */
   phase?: Phase;
+  /** Its message, as conditionMessage() gives it in R. */
   message: string;
 }
 
-// What raised a condition in R.
+/** What raised a condition in R. */
 export type Phase = "expr" | "inputs" | "block_eval" | "result_summary" | "output" | "request";
 
 // Requests. Each names one of core's types: block_class, output_class,
@@ -258,16 +278,18 @@ export interface BlockClassRequest extends Traced {
   args: Record<string, Json>;
   // The results it reads, by the input each feeds.
   reads: RecipeInput[];
-  // The values of the board options that it reads, where it reads any.
-  options?: Record<OptionId, Json>;
+  // The values of the board options that it reads, where it reads any, by
+  // the package of each and then by its id, as the board holds them.
+  options?: Record<string, Record<string, Json>>;
   body?: Body;
   option?: never;
   output?: never;
   renderer?: never;
 }
 
-// A board option's request, which R finds among the requests that
-// board_option_requests() returns for the board option's class.
+// A board option's request, which R finds among the requests that the board
+// option's entry in its package's listing gives. It names the board option by
+// its package and its id, as { package: "blockr.io", id: "data_dir" }.
 export interface BoardOptionRequest extends Traced {
   id: string;
   kind: "request";
@@ -283,8 +305,9 @@ export interface BoardOptionRequest extends Traced {
 
 // A plugin's request, which R finds among the requests that
 // plugin_requests() returns for the plugin's class. It names the class by the
-// class's id, as "blockr.md-md_plugin", since R holds no board. R calls the
-// request's function with its args by name, and with the results it reads.
+// class's package and id, as { package: "blockr.md", id: "md_plugin" }, since R
+// holds no board. R calls the request's function with its args by name, and
+// with the results it reads.
 export interface PluginRequest extends Traced {
   id: string;
   kind: "request";
@@ -311,8 +334,9 @@ export interface OutputClassRequest extends Traced {
   output: BlockRevision;
   name: string;
   args: Record<string, Json>;
-  // The board option values and parameters that its output was asked with.
-  options: Record<OptionId, Json>;
+  // The board option values and parameters that its output was asked with,
+  // the values by the package of each board option and then by its id.
+  options: Record<string, Record<string, Json>>;
   params: Record<string, Json>;
   body?: Body;
   registry_id?: never;
@@ -327,13 +351,14 @@ export interface RendererRequest extends Traced {
   id: string;
   kind: "request";
   type: "renderer";
-  // The renderer's id.
-  renderer: string;
+  // The renderer's package and id.
+  renderer: RendererId;
   output: BlockRevision;
   name: string;
   args: Record<string, Json>;
-  // The board option values and parameters that its output was asked with.
-  options: Record<OptionId, Json>;
+  // The board option values and parameters that its output was asked with,
+  // the values by the package of each board option and then by its id.
+  options: Record<string, Record<string, Json>>;
   params: Record<string, Json>;
   body?: Body;
   registry_id?: never;
@@ -353,20 +378,33 @@ export interface OutputRequest extends Traced {
   kind: "output";
   block: BlockId;
   revision: number;
-  options: Record<OptionId, Json>;
+  // The values of the board options of the block's outputs, by the package of
+  // each and then by its id, as the board holds them.
+  options: Record<string, Record<string, Json>>;
   info: OutputInfo;
   params: Record<string, Json>;
 }
 
-// What the client measured for the output's element: its size in CSS pixels,
-// pixel ratio, colours and font.
+/**
+ * What the client measured for the output's element: its size in CSS pixels,
+ * pixel ratio, colours and font.
+ */
 export interface OutputInfo {
+  /** The element's width, in CSS pixels. */
   width: number;
+  /** The element's height, in CSS pixels. */
   height: number;
+  /** The display's pixel ratio, as the browser's devicePixelRatio gives it. */
   pixel_ratio: number;
+  /**
+   * The colour of the element's background, as a hex colour, such as "#ffffff".
+   */
   bg: string;
+  /** The colour of the element's text, as a hex colour. */
   fg: string;
+  /** The brand colour of the page's theme, as a hex colour. */
   accent: string;
+  /** The element's font, as CSS's font-family gives it. */
   font: string;
 }
 

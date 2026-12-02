@@ -5,6 +5,8 @@
 // of the app's storage plugin as the page starts, to the render() of the
 // frontend and of every plugin's UI, and to every plugin class's start
 // (./start.ts, ./plugins.ts). It ends with them, as the next board opens.
+// The modules that core mounts get it too: each host of a block's UI, a board
+// option's UI or a renderer carries it as `core` (../mount/block.ts).
 //
 // Beside what it hands out, it calls the onChange() of each board option whose
 // value changes, as the board opens or a delta sets it, so that a new value of
@@ -50,14 +52,14 @@
 import { boardActionsApi } from "../actions/index.ts";
 import type { BoardActions, Place, ShowDialog, ShowMenu } from "../actions/index.ts";
 import { isLogged } from "../commands/index.ts";
-import type { Commands } from "../commands/index.ts";
+import type { CommandCall, Commands } from "../commands/index.ts";
 import { announceTo, createMounts } from "../mount/index.ts";
-import type { Loader, Measure, OnScreenOf, OutputEvent } from "../mount/index.ts";
-import type { Lock, OptionEntry, PluginEntry } from "../protocol/index.ts";
+import type { Loader, Measure, OnScreenOf, OutputEvent, UserPicks } from "../mount/index.ts";
+import type { HelloReply, Lock, PluginEntry } from "../protocol/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
-import { asRandId, mintId } from "../store/index.ts";
+import { asRandId, isOrigin, mintId } from "../store/index.ts";
 import type { Origin, Store } from "../store/index.ts";
-import type { BlockId, Board, OptionId, PluginClassId } from "../types/board.ts";
+import type { BlockId, Board, CommandId, ModuleId, OptionId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, Notification, Notifier, OnScreen, OutputEvents, Raised } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { createLog, log } from "../log/index.ts";
@@ -66,11 +68,19 @@ import {
   coreNotification,
   errorMessage,
   givenNotifier,
+  givenModuleId,
+  givenOptionId,
   holdsObject,
+  idText,
+  interned,
+  internedObject,
+  internedRecord,
   isBoardObject,
+  isIdRecord,
   isPackageName,
   jsonEqual,
-  own,
+  nestedEntries,
+  nestedValue,
   sourceModule,
 } from "../util/index.ts";
 import type { Refused } from "../util/index.ts";
@@ -83,7 +93,7 @@ import { pluginRequest } from "./requests.ts";
 export interface CoreParts {
   // The store as frontends and plugins see it, and the command registry.
   // The store's open() starts core again for the board it opens, and its
-  // check() and read() first import the migrations that the text needs
+  // check() and read() first import the migrations that the board needs
   // (./start.ts). Its read() then tells the user what it left out of the
   // board, as opening a board does.
   // CoreApi hands out both with what tells the user why they refused an edit
@@ -111,11 +121,12 @@ export interface CoreParts {
   // The locks that the app sets, from R's reply to `hello`.
   readonly lock: Lock;
   // The app's plugins, which run on the board, from the reply to `hello` that
-  // core starts with for it, by the ids of their classes.
-  readonly plugins: Readonly<Record<PluginClassId, PluginEntry>>;
+  // core starts with for it, by the ids of their classes, in the order of the
+  // rows that `serve()` takes.
+  readonly plugins: ReadonlyMap<PluginClassId, PluginEntry>;
   // The board options that the loaded packages list, from the same reply, by
-  // id, which name the package of each.
-  readonly options: Readonly<Record<OptionId, OptionEntry>>;
+  // package and then by id, each with the version of the shape of its value.
+  readonly options: HelloReply["options"];
   // The notifications of the board, which core made with its store before it
   // imported the modules that the reply names (./notifications.ts).
   readonly notifications: Holder;
@@ -133,6 +144,12 @@ export interface CoreParts {
   // the show() of its module where it has one, as the page's frontends do
   // (./frontends.ts), and resolves once that has.
   readonly show: (object: ShownObject) => Promise<void>;
+  // The user's picks of the board options that keep their value with the
+  // user, which the page keeps for every board that opens on it (./start.ts),
+  // and which the mounts put on the board in place of the defaults
+  // (../mount/block.ts). A CoreApi for tests may leave them out, and core then
+  // keeps each pick for the board alone.
+  readonly userPicks?: UserPicks;
 }
 
 // What CoreApi's show() takes: a block or a plugin, by its id.
@@ -157,8 +174,6 @@ export function createCore(parts: CoreParts): Core {
   // what a frontend reads of them as the scheduler announces a status holds
   // that status's conditions.
   notifications.follow(scheduler);
-  // The package that lists a board option, from R's reply.
-  const optionPackage = (id: OptionId): string | undefined => own(parts.options, id)?.package;
 
   const listeners = new Set<(event: OutputEvent) => void>();
   parts.signal?.addEventListener(
@@ -210,6 +225,7 @@ export function createCore(parts: CoreParts): Core {
   // the host's block or board option. The inputs that useValue() of core's
   // React SDK and core's controls bind pass a notifier, since they say below
   // themselves why the host refused what they submitted.
+  // Each host carries this CoreApi as `core`.
   const mounts = createMounts({
     store,
     commands,
@@ -220,8 +236,9 @@ export function createCore(parts: CoreParts): Core {
     replied: notifications.replied,
     notify: notifications.notify,
     refused,
-    optionPackage,
+    listedOptions: parts.options,
     onScreen: outputOnScreen,
+    ...(parts.userPicks === undefined ? {} : { userPicks: parts.userPicks }),
     ...(parts.measure === undefined ? {} : { measure: parts.measure }),
     ...(parts.signal === undefined ? {} : { signal: parts.signal }),
     emit(event) {
@@ -279,7 +296,10 @@ export function createCore(parts: CoreParts): Core {
     options: {
       register: (def) => store.options.register(def),
       registered: () => store.options.registered(),
-      value: (id) => (store.hasBoard() ? own(store.board().options, id) : undefined),
+      value: (id) => {
+        const option = givenOptionId(id, "core.options.value()");
+        return store.hasBoard() ? nestedValue(store.board().options, option) : undefined;
+      },
     },
     plugins: {
       appPlugins: () => plugins.appPlugins(),
@@ -309,13 +329,14 @@ export function createCore(parts: CoreParts): Core {
         }
         focus.set(shown.block);
       } else if (plugins.pluginClass(shown.plugin).ui === undefined) {
-        throw new Error(`The class of the plugin "${shown.plugin}" has no ui to show.`);
+        throw new Error(`The class of the plugin "${idText(shown.plugin)}" has no ui to show.`);
       }
       return parts.show(shown);
     },
     request: <T = Json>(plugin: PluginClassId, name: string, args: Readonly<Record<string, Json>> = {}, opts = {}) =>
       pluginRequest({ plugins, scheduler, replied: notifications.replied }, plugin, name, args, opts) as Promise<T | Blob>,
-    module: <T = unknown>(id: string) => loader.module(id) as Promise<T>,
+    id: interned,
+    module: <T = unknown>(id: ModuleId) => loader.module(givenModuleId(id)) as Promise<T>,
     blockrOption: (name) => blockrOptions.read(name),
     mintId: (taken) => mintId(taken, randId),
     mountBlock: (el, block) => mounts.mountBlock(el, block),
@@ -331,13 +352,13 @@ export function createCore(parts: CoreParts): Core {
     if (board.options !== heard || opened) {
       const before = opened ? {} : heard;
       heard = board.options;
-      for (const [id, value] of Object.entries(board.options)) {
-        if (!jsonEqual(own(before, id), value)) changed(id, value);
+      for (const [id, value] of nestedEntries(board.options)) {
+        if (!jsonEqual(nestedValue(before, id), value)) changed(id, value);
       }
     }
     if (opened || (change.delta.options?.unset?.length ?? 0) > 0) {
-      const lacking = Object.values(store.options.registered())
-        .filter((def) => def.onChange !== undefined && !Object.hasOwn(board.options, def.id))
+      const lacking = [...store.options.registered().values()]
+        .filter((def) => def.onChange !== undefined && nestedValue(board.options, def.id) === undefined)
         .map((def) => def.id);
       if (lacking.length > 0) void mounts.addOptions(lacking, "its onChange");
     }
@@ -351,11 +372,11 @@ export function createCore(parts: CoreParts): Core {
   const raisedBy = new Map<OptionId, (() => void)[]>();
 
   function changed(id: OptionId, value: Json): void {
-    const def = own(store.options.registered(), id);
+    const def = store.options.registered().get(id);
     if (def?.onChange === undefined) return;
     const raisedNow: (() => void)[] = [];
     // The board option's module, which defines its onChange().
-    const module = sourceModule({ option: id }, optionPackage(id));
+    const module = sourceModule({ option: id }, id.package);
     const notify = (notification: Raised): (() => void) => {
       const withdraw = notifications.notify(module, notification);
       raisedNow.push(withdraw);
@@ -367,7 +388,7 @@ export function createCore(parts: CoreParts): Core {
     } catch (error) {
       log.error(asError(error));
       failure = raise(
-        coreNotification("on_change_failed", "error", `The onChange of the board option "${id}" failed: ${errorMessage(error)}`, {
+        coreNotification("on_change_failed", "error", `The onChange of the board option "${idText(id)}" failed: ${errorMessage(error)}`, {
           module,
         }),
       );
@@ -452,18 +473,13 @@ function refusing(store: Store, commands: Commands, refused: Refused): { store: 
       ...commands,
       // A batch comes with its origin second, in place of the args, and its
       // options third, as the command registry takes it.
-      run(
-        target: string | readonly { readonly id: string; readonly args?: Json }[],
-        given?: Json,
-        third?: Origin | NotifierOpts,
-        fourth?: NotifierOpts,
-      ) {
-        if (typeof target === "string") {
-          const origin = typeof third === "string" ? third : undefined;
-          return ran(fourth, () => commands.run(target, given, origin));
+      run(target: CommandId | readonly CommandCall[], second?: Json | Origin, third?: Origin | NotifierOpts, fourth?: NotifierOpts) {
+        if (!Array.isArray(target)) {
+          const origin = isOrigin(third) ? third : undefined;
+          return ran(fourth, () => commands.run(target as CommandId, second, origin));
         }
-        const batchOrigin = typeof given === "string" ? given : undefined;
-        return ran(typeof third === "string" ? undefined : third, () => commands.run(target, batchOrigin));
+        const batchOrigin = isOrigin(second) ? second : undefined;
+        return ran(isOrigin(third) ? undefined : third, () => commands.run(target, batchOrigin));
       },
     },
   };
@@ -476,12 +492,14 @@ function shownObject(given: unknown): ShownObject {
   if (typeof given === "object" && given !== null && !Array.isArray(given)) {
     const entries = Object.entries(given);
     const [entry] = entries;
-    if (entries.length === 1 && entry !== undefined && typeof entry[1] === "string") {
-      if (entry[0] === "block") return Object.freeze({ block: entry[1] });
-      if (entry[0] === "plugin") return Object.freeze({ plugin: entry[1] });
+    if (entries.length === 1 && entry !== undefined) {
+      if (entry[0] === "block" && typeof entry[1] === "string") return Object.freeze({ block: entry[1] });
+      if (entry[0] === "plugin" && isIdRecord(entry[1])) return Object.freeze({ plugin: internedRecord(entry[1]) });
     }
   }
-  throw new TypeError(`Core shows a block or a plugin, as { block: "a" } or { plugin: "blockr.md-md_plugin" }, not ${JSON.stringify(given)}.`);
+  throw new TypeError(
+    `Core shows a block or a plugin, as { block: "a" } or { plugin: core.id("blockr.md", "md_plugin") }, not ${JSON.stringify(given)}.`,
+  );
 }
 
 // Which blocks and plugins are on screen, as the frontend last set them, or
@@ -520,15 +538,19 @@ function createOnScreen(signal: AbortSignal | undefined): OnScreen {
 // The blocks and plugins that a frontend gives onScreen.set(), copied, so that
 // they change only as the frontend sets them again. It throws for anything
 // else, as a frontend in plain JS may give.
+// Each plugin is named by the id of its class, as core's table holds it.
 function seenGiven(given: unknown): Seen {
   if (typeof given === "object" && given !== null) {
     const { blocks, plugins } = given as { blocks?: unknown; plugins?: unknown };
-    if (isIds(blocks) && isIds(plugins)) {
-      return Object.freeze({ blocks: Object.freeze([...blocks]), plugins: Object.freeze([...plugins]) });
+    if (isIds(blocks) && Array.isArray(plugins) && plugins.every((plugin) => isIdRecord(plugin))) {
+      return Object.freeze({
+        blocks: Object.freeze([...blocks]),
+        plugins: Object.freeze(plugins.map((plugin) => internedRecord(plugin))),
+      });
     }
   }
   throw new TypeError(
-    `A frontend says what is on screen as { blocks: ["a"], plugins: ["blockr.md-md_plugin"] }, not ${JSON.stringify(given)}.`,
+    `A frontend says what is on screen as { blocks: ["a"], plugins: [core.id("blockr.md", "md_plugin")] }, not ${JSON.stringify(given)}.`,
   );
 }
 
@@ -536,9 +558,10 @@ function isIds(given: unknown): given is string[] {
   return Array.isArray(given) && given.every((id) => typeof id === "string");
 }
 
-// Whether two lists hold the same ids, in whatever order.
-function sameIds(a: readonly string[], b: readonly string[]): boolean {
-  const inB = new Set(b);
+// Whether two lists hold the same ids, in whatever order: the ids of blocks,
+// or those of plugins' classes, which === compares as core's table holds them.
+function sameIds<T>(a: readonly T[], b: readonly T[]): boolean {
+  const inB = new Set<T>(b);
   return new Set(a).size === inB.size && a.every((id) => inB.has(id));
 }
 
@@ -684,7 +707,7 @@ function selectionGiven(given: unknown): readonly BoardObject[] {
   }
   const copies = new Map<string, BoardObject>();
   for (const object of given) {
-    const copy = Object.freeze({ ...object });
+    const copy = Object.freeze(internedObject({ ...object }));
     const key = objectKey(copy);
     if (!copies.has(key)) copies.set(key, copy);
   }
@@ -702,6 +725,6 @@ function unheld(object: BoardObject): string {
   if ("block" in object) return `The board holds no block ${JSON.stringify(object.block)} to select.`;
   if ("link" in object) return `The board holds no link ${JSON.stringify(object.link)} to select.`;
   if ("stack" in object) return `The board holds no stack ${JSON.stringify(object.stack)} to select.`;
-  if ("option" in object) return `The board holds no board option ${JSON.stringify(object.option)} to select.`;
-  return `The app runs no plugin ${JSON.stringify(object.plugin)} to select.`;
+  if ("option" in object) return `The board holds no board option "${idText(object.option)}" to select.`;
+  return `The app runs no plugin "${idText(object.plugin)}" to select.`;
 }

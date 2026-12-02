@@ -5,27 +5,41 @@
     "renderer": {
       "type": "object",
       "properties": {
+        "package": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The renderer's package, or null for one whose module an app script serves."
+        },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "The renderer's id within its package, its name, which a request of its own names."
         },
         "module": {
-          "type": "string"
+          "type": "string",
+          "description": "Where R serves the renderer's module."
         },
         "css": {
-          "type": "string"
+          "type": "string",
+          "description": "Where R serves the stylesheet beside the module, where it has one."
         }
       },
       "required": [
+        "package",
         "id",
         "module"
-      ]
+      ],
+      "description": "The renderer that draws the output, which R adds to every output it sends, as the method of the output's class gives it in R, so that the client loads the renderer the first time that an output names it."
     },
     "text": {
-      "type": "string"
+      "type": "string",
+      "description": "The text that print() shows."
     }
   },
   "required": [
     "renderer",
     "text"
-  ]
+  ],
+  "description": "A text output: a result as print() shows it, at R's own width, which the renderer scrolls."
 }

@@ -2,8 +2,8 @@
 # lists first until `frame` ends, and unloads the package then.
 # The package imports none, and lists the board option probe_gap, with its
 # module, in the `._BLOCKR_MODULES_` that it exports.
-# It gives the board option the request ping, which answers "pong", through a
-# method of `board_option_requests()` that R registers as the package loads.
+# It gives the board option the request ping, which answers "pong", in the
+# board option's entry of that listing.
 # It is installed rather than loaded by `pkgload::load_all()`, so that R loads
 # it by its name as it reads its listing, as it loads any installed package,
 # and a test can unload it.
@@ -29,19 +29,16 @@ local_installed_package <- function(frame = parent.frame()) {
       "License: MIT",
       "Encoding: UTF-8"
     ),
-    NAMESPACE = c(
-      "export(._BLOCKR_MODULES_)",
-      "S3method(blockr.core::board_option_requests, probe_gap_option)"
-    ),
+    NAMESPACE = "export(._BLOCKR_MODULES_)",
     `R/listing.R` = c(
       "._BLOCKR_MODULES_ <- list(",
-      "  options = list(probe_gap = list(module = \"js/probe-gap.js\"))",
+      "  options = list(",
+      "    probe_gap = list(",
+      "      module = \"js/probe-gap.js\",",
+      "      requests = list(ping = function() \"pong\")",
+      "    )",
+      "  )",
       ")"
-    ),
-    `R/requests.R` = c(
-      "board_option_requests.probe_gap_option <- function(x, ...) {",
-      "  list(ping = function() \"pong\")",
-      "}"
     ),
     `inst/js/probe-gap.js` = "export default {};"
   )

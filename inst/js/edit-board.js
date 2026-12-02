@@ -9,7 +9,7 @@ import { Button as Button4, Cell, Column, Disclosure, DisclosureHeader, Disclosu
 // srcts/card/footer.tsx
 import { useCallback, useId, useState } from "react";
 import { Icon } from "@blockr/ui";
-import { CircleX, Info, TriangleExclamationPoint } from "./vendor-64fbb1b0.js";
+import { CircleX, Info, TriangleExclamationPoint } from "./vendor-7a7e87af.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 var MARKS = {
   error: {
@@ -88,18 +88,23 @@ function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
 }
 
-// srcts/ui/blocks.tsx
-import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
+// srcts/util/blocks.ts
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;
 }
 function classInputs(board, registry, block) {
   const held = own(board.blocks, block);
-  return (held === void 0 ? void 0 : own(registry, held.registry_id)?.inputs) ?? [];
+  return (held === void 0 ? void 0 : registry.get(held.registry_id)?.inputs) ?? [];
 }
 function isVariadicBlock(board, registry, block) {
   return classInputs(board, registry, block).includes("...");
 }
+
+// srcts/ui/blocks.tsx
+import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
 
 // srcts/ui/edits.ts
 import { useMemo, useState as useState3 } from "react";
@@ -192,7 +197,7 @@ import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2, TextField } from "@blockr/ui";
-import { Ellipsis } from "./vendor-64fbb1b0.js";
+import { Ellipsis } from "./vendor-7a7e87af.js";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 var classes = {
   // The board's page, in the page's colour and the colour of its text,
@@ -390,23 +395,25 @@ function TakesKeys() {
 }
 function editTitle(board, action, target) {
   const object = named(board, target);
-  const edit = own(CORE_EDITS, action.id);
+  const edit = action.package === "blockr.core" ? own(CORE_EDITS, action.id) : void 0;
   return edit === void 0 ? `${action.label} failed for ${object}.` : `Could not ${edit(object)}.`;
 }
 var CORE_EDITS = {
-  "blockr.core-append_block_action": (object) => `append a block to ${object}`,
-  "blockr.core-prepend_block_action": (object) => `prepend a block to ${object}`,
-  "blockr.core-insert_block_action": (object) => `insert a block into ${object}`,
-  "blockr.core-add_link_action": (object) => `add a link for ${object}`,
-  "blockr.core-add_stack_action": (object) => `put ${object} in a new stack`,
-  "blockr.core-rename_action": (object) => `rename ${object}`,
-  "blockr.core-edit_link_action": (object) => `change ${object}`,
-  "blockr.core-edit_stack_action": (object) => `change ${object}`,
-  "blockr.core-add_to_stack_action": (object) => `add ${object} to a stack`,
-  "blockr.core-remove_block_action": (object) => `remove ${object}`,
-  "blockr.core-remove_link_action": (object) => `remove ${object}`,
-  "blockr.core-remove_stack_action": (object) => `remove ${object}`,
-  "blockr.core-remove_selected_action": (object) => `remove ${object}`
+  append_block_action: (object) => `append a block to ${object}`,
+  prepend_block_action: (object) => `prepend a block to ${object}`,
+  insert_block_action: (object) => `insert a block into ${object}`,
+  add_link_action: (object) => `add a link for ${object}`,
+  add_stack_action: (object) => `put ${object} in a new stack`,
+  rename_action: (object) => `rename ${object}`,
+  edit_link_action: (object) => `change ${object}`,
+  edit_stack_action: (object) => `change ${object}`,
+  add_to_stack_action: (object) => `add ${object} to a stack`,
+  move_to_stack_action: (object) => `move ${object} to a stack`,
+  remove_from_stack_action: (object) => `remove ${object} from its stack`,
+  remove_block_action: (object) => `remove ${object}`,
+  remove_link_action: (object) => `remove ${object}`,
+  remove_stack_action: (object) => `remove ${object}`,
+  remove_selected_action: (object) => `remove ${object}`
 };
 function named(board, target) {
   if ("selection" in target) return "the selection";
@@ -417,8 +424,8 @@ function named(board, target) {
     return link === void 0 ? `the link "${target.link}"` : `the link from "${blockName(board, link.from)}" to "${blockName(board, link.to)}"`;
   }
   if ("stack" in target) return `the stack "${own(board.stacks, target.stack)?.name ?? target.stack}"`;
-  if ("option" in target) return `the board option "${target.option}"`;
-  return `the plugin "${target.plugin}"`;
+  if ("option" in target) return `the board option "${idText(target.option)}"`;
+  return `the plugin "${idText(target.plugin)}"`;
 }
 function without2(map, key) {
   const next = new Map(map);
@@ -473,7 +480,7 @@ function blockRows(board, registry) {
   return Object.entries(board.blocks).map(([id, block]) => ({
     id,
     name: block.name,
-    cls: own(registry, block.registry_id)?.name ?? block.registry_id
+    cls: registry.get(block.registry_id)?.name ?? idText(block.registry_id)
   }));
 }
 
@@ -914,7 +921,12 @@ function Advanced({ core, role, target }) {
 import { jsx as jsx11 } from "react/jsx-runtime";
 var api = 1;
 var edit_board_default = {
+  /**
+   * The plugin's UI, which every frontend places as it places any plugin whose
+   * class has a `ui`.
+   */
   ui: {
+    /** Draws the plugin in `el`, and returns the cleanup that unmounts it. */
     render({ el, core }) {
       const root = createRoot2(el);
       flushSync2(() => {

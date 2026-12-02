@@ -14,9 +14,9 @@
 // logs it at error, whoever applies the deltas: the command registry, an undo
 // or a redo, or a plugin itself (thrown(), ./error.ts).
 
-import type { Board, PluginClassId, Stack, StackId } from "../types/board.ts";
-import { jsonEqual, own, quoted } from "../util/index.ts";
-import type { Delta, Patch } from "./delta.ts";
+import type { Board, OptionId, PluginClassId, Stack, StackId } from "../types/board.ts";
+import { idAttributes, idText, internedRecord, isIdRecord, isObject, jsonEqual, nestedEntries, own, quoted } from "../util/index.ts";
+import type { Delta, OptionValue, Patch } from "./delta.ts";
 import { thrown } from "./error.ts";
 import { malformed, overlap, segmentsFromPath } from "./patch.ts";
 import type { Registrations } from "./registrations.ts";
@@ -30,7 +30,7 @@ export function expand(
   board: Board,
   registrations: Pick<Registrations, "plugin">,
 ): Delta | { readonly failures: readonly string[] } {
-  let expanded = delta;
+  let expanded = internedOptions(delta);
 
   for (let round = 0; round < ROUNDS; round++) {
     const adding: PluginClassId[] = [];
@@ -40,7 +40,7 @@ export function expand(
     const grew = core !== expanded;
     expanded = core;
 
-    for (const id of Object.keys(board.plugins)) {
+    for (const [id] of nestedEntries(board.plugins)) {
       const def = registrations.plugin(id)?.def;
       if (def?.state?.update === undefined) continue;
       let patches: unknown;
@@ -48,11 +48,15 @@ export function expand(
         patches = def.state.update(expanded, board, id);
       } catch (error) {
         failures.push(
-          thrown(`The plugin class "${id}" failed to update the delta for its plugin`, error, { "blockr.plugin.class_id": id }),
+          thrown(
+            `The plugin class "${idText(id)}" failed to update the delta for its plugin`,
+            error,
+            idAttributes("blockr.plugin.class_id", id),
+          ),
         );
         continue;
       }
-      const wrong = misplaced(id, patches, `The plugin class "${id}" updated the delta for its plugin with`);
+      const wrong = misplaced(id, patches, `The plugin class "${idText(id)}" updated the delta for its plugin with`);
       if (wrong.length > 0) {
         failures.push(...wrong);
         continue;
@@ -67,7 +71,7 @@ export function expand(
     if (round === ROUNDS - 1) {
       return {
         failures: [
-          `The delta kept expanding after ${String(ROUNDS)} rounds, through the update of the plugin${adding.length > 1 ? "s" : ""} ${quoted(adding)}.`,
+          `The delta kept expanding after ${String(ROUNDS)} rounds, through the update of the plugin${adding.length > 1 ? "s" : ""} ${quoted(adding.map(idText))}.`,
         ],
       };
     }
@@ -96,17 +100,19 @@ export function afterStep(
   const patches: Patch[] = [];
   const failures: string[] = [];
 
-  for (const id of Object.keys(board.plugins)) {
+  for (const [id] of nestedEntries(board.plugins)) {
     const def = registrations.plugin(id)?.def;
     if (def?.state?.afterStep === undefined) continue;
     let returned: unknown;
     try {
       returned = def.state.afterStep(board, before, id);
     } catch (error) {
-      failures.push(thrown(`The afterStep of the plugin class "${id}" failed`, error, { "blockr.plugin.class_id": id }));
+      failures.push(
+        thrown(`The afterStep of the plugin class "${idText(id)}" failed`, error, idAttributes("blockr.plugin.class_id", id)),
+      );
       continue;
     }
-    const wrong = misplaced(id, returned, `The afterStep of the plugin class "${id}" returned`);
+    const wrong = misplaced(id, returned, `The afterStep of the plugin class "${idText(id)}" returned`);
     if (wrong.length > 0) {
       failures.push(...wrong);
       continue;
@@ -116,6 +122,36 @@ export function afterStep(
 
   if (failures.length > 0) return { failures };
   return patches.length === 0 ? undefined : { patches };
+}
+
+// The delta with each board option whose value it sets or removes named by
+// its id as core's table holds it, where a caller in plain JS gave a record of
+// the package and the id, so that what reads the delta finds the board option
+// by ===. What names no board option stays, for commit() to refuse, as does
+// what a delta gives where it gives no list.
+function internedOptions(delta: Delta): Delta {
+  const { options } = delta;
+  if (options === undefined) return delta;
+  const set = mapped(options.set, (given): OptionValue => {
+    if (!isObject(given) || !isIdRecord(given.id)) return given;
+    const id = internedRecord(given.id);
+    return id === given.id ? given : { ...given, id };
+  });
+  const unset = mapped(options.unset, (id): OptionId => (isIdRecord(id) ? internedRecord(id) : id));
+  if (set === options.set && unset === options.unset) return delta;
+  return {
+    ...delta,
+    options: { ...options, ...(set === undefined ? {} : { set }), ...(unset === undefined ? {} : { unset }) },
+  };
+}
+
+// The list given with `fn` applied to each entry, or the list itself where
+// `fn` gives back each entry. What is no list, such as none, stays as given.
+function mapped<T>(given: readonly T[] | undefined, fn: (x: T) => T): readonly T[] | undefined {
+  if (!Array.isArray(given)) return given;
+  const list = given as readonly T[];
+  const next = list.map(fn);
+  return next.every((x, i) => x === list[i]) ? list : next;
 }
 
 // Removing a block removes the links into and out of it and takes it out of
@@ -168,8 +204,8 @@ function misplaced(id: PluginClassId, patches: unknown, of: string): string[] {
       continue;
     }
     const { path } = patch as Patch;
-    const [boardProperty, plugin] = segmentsFromPath(path) ?? [];
-    if (boardProperty !== "plugins" || plugin !== id) {
+    const [boardProperty, pkg, cls] = segmentsFromPath(path) ?? [];
+    if (boardProperty !== "plugins" || pkg !== id.package || cls !== id.id) {
       failures.push(`${of} a patch at "${path}", outside that plugin's state.`);
     }
   }

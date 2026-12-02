@@ -6,7 +6,7 @@
       "kind": "output",
       "block": "n",
       "revision": 3,
-      "options": { "n_rows": 50 },
+      "options": { "blockr.core": { "n_rows": 50 } },
       "info": {
         "width": 640,
         "height": 400,
@@ -26,7 +26,8 @@
         "status": "ok",
         "output": {
           "renderer": {
-            "id": "blockr.core-table_output",
+            "package": "blockr.core",
+            "id": "table_output",
             "module": "blockr.core/basic-table.js?v=b7e2a915"
           },
           "columns": [{ "name": "n", "class": "integer" }],

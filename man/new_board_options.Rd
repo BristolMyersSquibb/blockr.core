@@ -21,7 +21,7 @@
 \alias{combine_board_options}
 \title{Board options}
 \usage{
-new_board_option(id, value)
+new_board_option(id, value, package = pkg_name(parent.frame()))
 
 is_board_option(x)
 
@@ -35,7 +35,7 @@ board_option_value(x)
 
 new_n_rows_option(value)
 
-new_dark_mode_option(value)
+new_dark_mode_option()
 
 new_board_options(...)
 
@@ -58,11 +58,15 @@ board_option_values(x)
 combine_board_options(...)
 }
 \arguments{
-\item{id}{Board option ID, which says which board option it is, such as
-\code{"n_rows"}}
+\item{id}{The board option's ID within the package that lists it, which
+says which board option of the package it is, such as \code{"n_rows"}}
 
-\item{value}{The board option's value, which a board holds under its ID.
+\item{value}{The board option's value, which a board holds under the board
+option's package and ID.
 A board option made without one has none.}
+
+\item{package}{The package that lists the board option, which defaults to
+the package that the caller of \code{new_board_option()} lives in.}
 
 \item{x}{Board options object}
 
@@ -73,36 +77,61 @@ Both \code{new_board_option()} and the constructors of core's board
 options return a \code{board_option} object, while \code{new_board_options()},
 \code{as_board_options()} and \code{combine_board_options()} return a \code{board_options}
 object, as does the validator \code{validate_board_options()}, which is called
-for the errors it throws. The predicates \code{is_board_option()} and
-\code{is_board_options()} return a scalar logical, \code{board_option_id()} returns a
-string, \code{board_option_value()} the value, or \code{NULL} where there is none, and
-\code{board_option_values()} a named list of the values that a set of board
-options holds, by ID.
+for the errors it throws.
+The predicates \code{is_board_option()} and \code{is_board_options()} return a scalar
+logical, \code{board_option_id()} returns a list of the board option's \code{package}
+and its \code{id}, each a string, and \code{board_option_value()} the value, or \code{NULL}
+where there is none.
+The function \code{board_option_values()} returns the values that a set of board
+options holds, a list by package of lists by ID.
 }
 \description{
 A board option is an option that the user sees and changes while the app
-runs, such as \code{n_rows}, the rows of a table output's page. The package that
-ships a board option defines it in the client, with its label, category,
-schema, UI and default, in a module of its own, which it lists with the
-board option's ID in its \code{._BLOCKR_MODULES_} (see \code{\link[=read_blocks_yml]{read_blocks_yml()}}). A
-board holds only its value, under its ID, once something sets one: the app
-script or, while the app runs, a command.
+runs, such as \code{n_rows}, the rows of a table output's page.
+The package that ships a board option defines it in the client,
+with its label, category, schema, UI and default, in a module of its own.
+The package lists that module with the board option's ID in its
+\code{._BLOCKR_MODULES_} (see \code{\link[=read_blocks_yml]{read_blocks_yml()}}).
+A board option is named by that package and that ID,
+as \code{list(package = "blockr.core", id = "n_rows")},
+as a plugin class is (see \code{\link[=pkg_id]{pkg_id()}}).
+So two packages may each list a board option of one ID.
+A board holds only its value, under its package and its ID,
+once something sets one: the app script or, while the app runs, a command.
 }
 \details{
-In R, a board option is its ID and the value that a script gives it, which
-\code{new_board_option()} makes. The constructors of core's board options, such
-as \code{new_n_rows_option(25L)}, make one each and compute nothing, neither a
-default nor a check. A board option made without a value has none. The board
-then holds no value for it, so that whatever needs it takes the default of
-its definition in the client.
+In R, a board option is its package, its ID and the value that a script
+gives it, which \code{new_board_option()} makes.
+Its package is the one that lists the board option, as \code{package} names it.
+The argument defaults to the package that the constructor calling
+\code{new_board_option()} lives in, so a package's constructors leave it out.
+A caller outside a package, such as a test, names the package,
+since \code{new_board_option()} raises an error where it finds none.
+The function \code{board_option_id()} returns the package and the ID.
+The constructors of core's board options, such as \code{new_n_rows_option(25L)},
+make one each and compute nothing, neither a default nor a check.
+A board option made without a value has none.
+The board then holds no value for it,
+so that whatever needs it takes the default of its definition in the
+client.
 
 Core ships two board options: \code{n_rows}, the rows of a table output's page,
-and \code{dark_mode}, which switches between the light and the dark theme.
-Core's basic frontend requires \code{dark_mode}.
-So the client puts the default of \code{dark_mode} on every board that lacks a
-value of it, as the board opens.
+and \code{dark_mode}, which switches between the light and the dark mode.
 Their schemas ship beside their modules, and R writes the value that a
 script gives by them (see \code{\link[=blockr_ser]{blockr_ser()}}).
+
+The mode is a reader's choice rather than the board's,
+so \code{dark_mode} keeps its value with the user.
+The client keeps the user's pick in the browser's local storage,
+so that it holds for every board that they open in that browser,
+and puts it on each board as the board opens.
+No file saves a value of \code{dark_mode},
+so \code{new_dark_mode_option()} takes no value.
+An app sets the default through the blockr option \code{dark_mode} instead,
+as \code{options(blockr.dark_mode = "dark")} does.
+R writes into the page's head a line that sets the mode before the page
+first paints: the user's pick, else the blockr option,
+else the mode that the user's system prefers.
 
 Each of core's board options takes its default from the blockr option of
 its name, which the client asks R for the first time that something on the
@@ -114,11 +143,13 @@ Without a blockr option, \code{n_rows} takes 10, and \code{dark_mode} the theme 
 the user's system prefers.
 
 Several board options make a \code{board_options} object, which
-\code{new_board_options()} makes, holding one board option per ID. The predicate
-\code{is_board_options()} tests for one, \code{as_board_options()} coerces to one and
-\code{validate_board_options()} checks one. The values that it holds, by ID, are
-given by \code{board_option_values()}, and \code{combine_board_options()} combines
-sets of board options, keeping the first for each ID.
+\code{new_board_options()} makes, holding one board option per package and ID.
+The predicate \code{is_board_options()} tests for one, \code{as_board_options()}
+coerces to one and \code{validate_board_options()} checks one.
+The values that it holds are given by \code{board_option_values()},
+by package and then by ID, as a JSON board holds them,
+and \code{combine_board_options()} combines sets of board options,
+keeping the first for each package and ID.
 }
 \examples{
 opts <- new_board_options(
@@ -127,9 +158,8 @@ opts <- new_board_options(
 )
 
 is_board_options(opts)
-names(opts)
 
-opts[["n_rows"]]
+board_option_id(opts[[1L]])
 board_option_values(opts)
 
 }

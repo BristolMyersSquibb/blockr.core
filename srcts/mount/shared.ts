@@ -3,11 +3,11 @@
 // names for it, saying why a module cannot draw without them, showing why core
 // cannot draw the page, and running a cleanup.
 
-import type { OptionId } from "../types/board.ts";
+import type { Board, OptionId } from "../types/board.ts";
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { asError, isObject, own, quoted } from "../util/index.ts";
+import { asError, givenOptionId, idText, isObject, nestedValue, quoted } from "../util/index.ts";
 import { API, ModuleError } from "./load.ts";
 
 // What a module that core mounts exports as its default: its render().
@@ -42,19 +42,23 @@ export function mountableModule<A>(exports: unknown, module: string, pkg: string
   return mod as unknown as Mountable<A>;
 }
 
-// What gives a module the value of a board option that R names for it, by id,
-// from `values`, the values that the board holds of those that `named` holds.
+// What gives a module the value of a board option that R names for it, by its
+// id, from `values`, the values that the board holds, by package and then by
+// id, of those that `named` holds.
 // It throws for any other id, a misspelled one included, with what `unnamed`
-// says of the id: that what the module draws for names no such board option
-// in R.
+// says of the id, as idText() names it: that what the module draws for names
+// no such board option in R.
+// It takes the id that core gives, and a record of the package and the id
+// that a module in plain JS may give.
 export function optionReader(
-  values: Readonly<Record<OptionId, Json>>,
+  values: Board["options"],
   named: readonly OptionId[],
   unnamed: (id: string) => string,
 ): (id: OptionId) => Json {
-  return (id) => {
-    if (!named.includes(id)) throw new Error(unnamed(id));
-    return own(values, id) as Json;
+  return (given) => {
+    const id = givenOptionId(given, "option()");
+    if (!named.includes(id)) throw new Error(unnamed(idText(id)));
+    return nestedValue(values, id) as Json;
   };
 }
 
@@ -63,7 +67,7 @@ export function optionReader(
 // beside the notification about each board option, which says why that is not
 // on the board.
 export function withoutOptions(module: string, ids: readonly OptionId[]): string {
-  return `Without the board option${ids.length === 1 ? "" : "s"} ${quoted(ids)}, ${module} cannot draw.`;
+  return `Without the board option${ids.length === 1 ? "" : "s"} ${quoted(ids.map(idText))}, ${module} cannot draw.`;
 }
 
 // Shows why core cannot draw the page in the page's element, in place of

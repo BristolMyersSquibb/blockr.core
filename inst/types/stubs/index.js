@@ -1,46 +1,17 @@
-// srcts/stubs/index.ts
-import "@blockr/ui/stubs";
-
-// srcts/testing/dom.ts
-if (typeof navigator !== "undefined" && navigator.userAgent.includes("HappyDOM")) {
-  globalThis.IntersectionObserver = class InView {
-    root = null;
-    rootMargin = "0px";
-    scrollMargin = "0px";
-    thresholds = [0];
-    #callback;
-    #observed = /* @__PURE__ */ new Set();
-    constructor(callback) {
-      this.#callback = callback;
-    }
-    observe(target2) {
-      this.#observed.add(target2);
-      queueMicrotask(() => {
-        if (!this.#observed.has(target2)) return;
-        const rect = target2.getBoundingClientRect();
-        const entry = {
-          target: target2,
-          isIntersecting: true,
-          intersectionRatio: 1,
-          boundingClientRect: rect,
-          intersectionRect: rect,
-          rootBounds: null,
-          time: performance.now()
-        };
-        this.#callback([entry], this);
-      });
-    }
-    unobserve(target2) {
-      this.#observed.delete(target2);
-    }
-    disconnect() {
-      this.#observed.clear();
-    }
-    takeRecords() {
-      return [];
-    }
-  };
-}
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target2, all) => {
+  for (var name2 in all)
+    __defProp(target2, name2, { get: all[name2], enumerable: true });
+};
 
 // srcts/util/util.ts
 function own(record, key2) {
@@ -89,14 +60,8 @@ function listing(items) {
 function quoted(items) {
   return listing(items.map((item2) => `"${item2}"`));
 }
-function packageFromId(id2) {
-  const at = id2.indexOf("-");
-  if (at < 0) return null;
-  const pkg = id2.slice(0, at);
-  return isPackageName(pkg) ? pkg : null;
-}
 function isPackageName(name2) {
-  return typeof name2 === "string" && /^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$/.test(name2);
+  return typeof name2 === "string" && name2 !== "";
 }
 function asNumber(text) {
   const number = text.trim() === "" ? NaN : Number(text);
@@ -108,12 +73,122 @@ function asLogical(text) {
   if (["FALSE", "false", "False", "F"].includes(trimmed)) return false;
   return void 0;
 }
+var init_util = __esm({
+  "srcts/util/util.ts"() {
+  }
+});
+
+// srcts/ids/index.ts
+function idText(x) {
+  return x.package === null ? x.id : `${x.id} of ${x.package}`;
+}
+function isIdRecord(x, nullable = false) {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return false;
+  const keys = Object.keys(x);
+  if (keys.length !== 2 || !keys.includes("package") || !keys.includes("id")) return false;
+  const { package: pkg, id: id2 } = x;
+  return (pkg === null ? nullable : isPackageName(pkg)) && typeof id2 === "string" && id2 !== "";
+}
+var init_ids = __esm({
+  "srcts/ids/index.ts"() {
+    init_util2();
+  }
+});
+
+// srcts/util/interned.ts
+function interned(pkg, id2) {
+  if (pkg !== null && !isPackageName(pkg)) {
+    throw new TypeError(`The package ${JSON.stringify(pkg)} is no non-empty string.`);
+  }
+  if (typeof id2 !== "string" || id2 === "") {
+    throw new TypeError(`The id ${JSON.stringify(id2)} of ${pkg ?? "an app script"} is no non-empty string.`);
+  }
+  let ids2 = made.get(pkg);
+  if (ids2 === void 0) {
+    ids2 = /* @__PURE__ */ new Map();
+    made.set(pkg, ids2);
+  }
+  let found = ids2.get(id2);
+  if (found === void 0) {
+    found = Object.freeze({ package: pkg, id: id2 });
+    ids2.set(id2, found);
+  }
+  return found;
+}
+var made;
+var init_interned = __esm({
+  "srcts/util/interned.ts"() {
+    init_util();
+    made = /* @__PURE__ */ new Map();
+  }
+});
+
+// srcts/util/ids.ts
+function internedRecord(record) {
+  return interned(record.package, record.id);
+}
+function idNumber(x) {
+  let number = numbers.get(x);
+  if (number === void 0) {
+    number = numbers.size;
+    numbers.set(x, number);
+  }
+  return number;
+}
+function nestedEntries(record) {
+  return Object.entries(record).flatMap(
+    ([pkg, byId]) => Object.entries(byId).map(([id2, value2]) => [interned(pkg, id2), value2])
+  );
+}
+function nestedValue(record, id2) {
+  const byId = Object.hasOwn(record, id2.package) ? record[id2.package] : void 0;
+  return byId !== void 0 && Object.hasOwn(byId, id2.id) ? byId[id2.id] : void 0;
+}
+function nestedRecord(entries2) {
+  const record = {};
+  for (const [id2, value2] of entries2) {
+    (record[id2.package] ??= {})[id2.id] = value2;
+  }
+  return record;
+}
+function idAttributes(of, x) {
+  const pkg = of.replace(/\.[a-z_]+$/, ".package");
+  return { [of]: x.id, ...x.package === null ? {} : { [pkg]: x.package } };
+}
+function givenPluginClassId(given, call2) {
+  if (!isIdRecord(given)) {
+    throw new TypeError(
+      `${call2} names a plugin by the id of its class, as core.id("blockr.dag", "dag_plugin") gives it, not by ${JSON.stringify(given)}.`
+    );
+  }
+  return interned(given.package, given.id);
+}
+function givenOptionId(given, call2) {
+  if (!isIdRecord(given)) {
+    throw new TypeError(
+      `${call2} names a board option by its id, as core.id("blockr.core", "n_rows") gives it, not by ${JSON.stringify(given)}.`
+    );
+  }
+  return interned(given.package, given.id);
+}
+function givenModuleId(given) {
+  if (!isIdRecord(given)) {
+    throw new TypeError(
+      `Core loads a module that a package offers by its id, as core.id("blockr.core", "controls") gives it, not by ${JSON.stringify(given)}.`
+    );
+  }
+  return interned(given.package, given.id);
+}
+var numbers;
+var init_ids2 = __esm({
+  "srcts/util/ids.ts"() {
+    init_ids();
+    init_interned();
+    numbers = /* @__PURE__ */ new Map();
+  }
+});
 
 // srcts/util/notification.ts
-var raiseNothing = () => () => void 0;
-var repliedNothing = () => void 0;
-var notifyNothing = () => () => void 0;
-var refusedNothing = () => void 0;
 function givenNotifier(opts, call2) {
   if (opts?.notifier === void 0) return void 0;
   if (typeof opts.notifier !== "function") throw new TypeError(`The \`notifier\` of ${call2} is a function.`);
@@ -136,22 +211,32 @@ function coreNotification(code, severity, message, concerns = {}) {
     ...about === void 0 ? {} : { about }
   };
 }
-var SEVERITIES = ["message", "warning", "error"];
-var KINDS = ["block", "link", "stack", "option", "plugin"];
 function isBoardObject(value2) {
   if (!isObject(value2)) return false;
   const keys = Object.keys(value2);
   const [kind] = keys;
   if (keys.length !== 1 || kind === void 0 || !KINDS.includes(kind)) return false;
   const id2 = value2[kind];
+  if (kind === "plugin" || kind === "option") return isIdRecord(id2);
   return typeof id2 === "string" && id2 !== "";
 }
-function holdsObject(board, object2, plugins) {
+function internedObject(object2) {
+  if ("plugin" in object2) {
+    const id2 = internedRecord(object2.plugin);
+    return id2 === object2.plugin ? object2 : { ...object2, plugin: id2 };
+  }
+  if ("option" in object2) {
+    const id2 = internedRecord(object2.option);
+    return id2 === object2.option ? object2 : { ...object2, option: id2 };
+  }
+  return object2;
+}
+function holdsObject(board, object2, plugins2) {
   if ("block" in object2) return Object.hasOwn(board.blocks, object2.block);
   if ("link" in object2) return Object.hasOwn(board.links, object2.link);
   if ("stack" in object2) return Object.hasOwn(board.stacks, object2.stack);
-  if ("option" in object2) return Object.hasOwn(board.options, object2.option);
-  return Object.hasOwn(plugins, object2.plugin);
+  if ("option" in object2) return nestedValue(board.options, internedRecord(object2.option)) !== void 0;
+  return plugins2.has(internedRecord(object2.plugin));
 }
 function checkRaised(notification) {
   const given = notification;
@@ -179,6 +264,19 @@ function checkRaised(notification) {
   }
   return notification;
 }
+var raiseNothing, repliedNothing, notifyNothing, refusedNothing, SEVERITIES, KINDS;
+var init_notification = __esm({
+  "srcts/util/notification.ts"() {
+    init_ids2();
+    init_util();
+    raiseNothing = () => () => void 0;
+    repliedNothing = () => void 0;
+    notifyNothing = () => () => void 0;
+    refusedNothing = () => void 0;
+    SEVERITIES = ["message", "warning", "error"];
+    KINDS = ["block", "link", "stack", "option", "plugin"];
+  }
+});
 
 // srcts/util/shortcuts.ts
 function matchesShortcut(text, event) {
@@ -223,7 +321,6 @@ function onMac(win) {
   const nav = win.navigator;
   return /mac|iphone|ipad/i.test(nav.userAgentData?.platform ?? nav.platform);
 }
-var MODIFIERS = ["mod", "ctrl", "alt", "shift", "meta"];
 function readShortcut(text) {
   const at = text.length < 2 ? -1 : text.lastIndexOf("+", text.length - 2);
   const key2 = text.slice(at + 1);
@@ -235,6 +332,75 @@ function readShortcut(text) {
   if (has("mod") && (has("ctrl") || has("meta"))) return void 0;
   return { key: key2, mod: has("mod"), ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), meta: has("meta") };
 }
+var MODIFIERS;
+var init_shortcuts = __esm({
+  "srcts/util/shortcuts.ts"() {
+    MODIFIERS = ["mod", "ctrl", "alt", "shift", "meta"];
+  }
+});
+
+// srcts/util/blocks.ts
+function blockName(board, block) {
+  return own(board.blocks, block)?.name ?? block;
+}
+function classInputs(board, registry, block) {
+  const held4 = own(board.blocks, block);
+  return (held4 === void 0 ? void 0 : registry.get(held4.registry_id)?.inputs) ?? [];
+}
+function isVariadicBlock(board, registry, block) {
+  return classInputs(board, registry, block).includes("...");
+}
+function namesInto(board, to, except) {
+  return Object.entries(board.links).filter(([id2, link]) => id2 !== except && link.to === to && link.input !== "").map(([, link]) => link.input);
+}
+function inputNameError(value2, taken) {
+  const trimmed = value2.trim();
+  if (trimmed === "") return void 0;
+  if (taken.includes(trimmed)) return `Another link gives the input the name "${trimmed}" already.`;
+  return void 0;
+}
+function blockClasses(registry, keep = () => true) {
+  return [...registry].filter(([, entry]) => keep(entry)).map(([registryId2, entry]) => classItem(registryId2, entry)).sort(byGroupAndName);
+}
+function classItem(registryId2, entry) {
+  return {
+    registryId: registryId2,
+    key: idNumber(registryId2),
+    name: entry.name,
+    description: entry.description,
+    icon: entry.icon,
+    pkg: entry.package,
+    category: entry.category === "" ? UNCATEGORIZED : entry.category,
+    keywords: entry.keywords
+  };
+}
+function byGroupAndName(a, b) {
+  const last = (item2) => item2.category.toLowerCase() === UNCATEGORIZED ? 1 : 0;
+  return last(a) - last(b) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
+}
+var UNCATEGORIZED;
+var init_blocks = __esm({
+  "srcts/util/blocks.ts"() {
+    init_ids2();
+    init_util();
+    UNCATEGORIZED = "uncategorized";
+  }
+});
+
+// srcts/util/modules.ts
+function loadedModule(load) {
+  return {
+    async render(args) {
+      const module = await load();
+      if (args.signal.aborted) return void 0;
+      return module.render(args);
+    }
+  };
+}
+var init_modules = __esm({
+  "srcts/util/modules.ts"() {
+  }
+});
 
 // srcts/util/validate.ts
 import { Validator } from "@cfworker/json-schema";
@@ -259,26 +425,43 @@ function schemaDraft(schema) {
   if (declared.includes("2019-09")) return "2019-09";
   return "2020-12";
 }
-var wrappers = /* @__PURE__ */ new Set([
-  "properties",
-  "items",
-  "prefixItems",
-  "additionalItems",
-  "$ref",
-  "$dynamicRef",
-  "$recursiveRef",
-  "allOf",
-  "false"
-]);
 function describe(errors, fails) {
   return errors.filter((error) => !wrappers.has(error.keyword)).map((error) => {
     const at = error.instanceLocation.replace(/^#/, "");
     return `${fails}${at === "" ? "" : ` at ${at}`}: ${error.error}`;
   });
 }
+var wrappers;
+var init_validate = __esm({
+  "srcts/util/validate.ts"() {
+    init_util();
+    wrappers = /* @__PURE__ */ new Set([
+      "properties",
+      "items",
+      "prefixItems",
+      "additionalItems",
+      "$ref",
+      "$dynamicRef",
+      "$recursiveRef",
+      "allOf",
+      "false"
+    ]);
+  }
+});
 
-// srcts/stubs/util.ts
-import { act } from "react";
+// srcts/util/index.ts
+var init_util2 = __esm({
+  "srcts/util/index.ts"() {
+    init_util();
+    init_ids2();
+    init_interned();
+    init_notification();
+    init_shortcuts();
+    init_blocks();
+    init_modules();
+    init_validate();
+  }
+});
 
 // srcts/log/line.ts
 function writingLog(pkg, write2) {
@@ -311,13 +494,13 @@ function writingLog(pkg, write2) {
     }
   });
 }
+var init_line = __esm({
+  "srcts/log/line.ts"() {
+    init_util2();
+  }
+});
 
 // srcts/log/log.ts
-var THRESHOLDS = ["fatal", "error", "warn", "info", "debug", "trace"];
-var logging;
-var awaited = false;
-var held = [];
-var replaced = [];
 function reaches(level, lowest) {
   return THRESHOLDS.indexOf(level) <= THRESHOLDS.indexOf(lowest);
 }
@@ -348,18 +531,6 @@ function fallBack() {
 function createLog(pkg) {
   return writingLog(pkg, write);
 }
-var log = /* @__PURE__ */ createLog("blockr.core");
-var consoleLogger = (line) => {
-  const write2 = consoleWriter(line.level);
-  const prefix = line.package === null ? void 0 : `[${line.package}]`;
-  if (line.error === void 0) {
-    write2("%s", prefix === void 0 ? line.message : `${prefix} ${line.message}`);
-  } else if (prefix === void 0) {
-    write2(line.error);
-  } else {
-    write2("%s", prefix, line.error);
-  }
-};
 function consoleWriter(level) {
   switch (level) {
     case "error":
@@ -389,13 +560,34 @@ function replaceLogger(logger, passOn = false) {
     if (at >= 0) replaced.splice(at, 1);
   };
 }
+var THRESHOLDS, logging, awaited, held, replaced, log, consoleLogger;
+var init_log = __esm({
+  "srcts/log/log.ts"() {
+    init_line();
+    THRESHOLDS = ["fatal", "error", "warn", "info", "debug", "trace"];
+    awaited = false;
+    held = [];
+    replaced = [];
+    log = /* @__PURE__ */ createLog("blockr.core");
+    consoleLogger = (line) => {
+      const write2 = consoleWriter(line.level);
+      const prefix = line.package === null ? void 0 : `[${line.package}]`;
+      if (line.error === void 0) {
+        write2("%s", prefix === void 0 ? line.message : `${prefix} ${line.message}`);
+      } else if (prefix === void 0) {
+        write2(line.error);
+      } else {
+        write2("%s", prefix, line.error);
+      }
+    };
+  }
+});
 
 // srcts/log/settings.ts
-var LOGGERS = ["console", "otel", "condition"];
-function logSettings(values2, base) {
-  const lowest = logLevel(values2.logLevel);
-  const endpoint = values2.otelClientEndpoint === void 0 ? void 0 : collectorUrl(values2.otelClientEndpoint, "v1/logs", base);
-  const logger = values2.logger;
+function logSettings(values, base) {
+  const lowest = logLevel(values.logLevel);
+  const endpoint = values.otelClientEndpoint === void 0 ? void 0 : collectorUrl(values.otelClientEndpoint, "v1/logs", base);
+  const logger = values.logger;
   if (logger !== void 0 && (typeof logger !== "string" || !LOGGERS.includes(logger))) {
     throw new TypeError(`The blockr option logger is ${JSON.stringify(logger)}, where it takes "console", "otel" or "condition".`);
   }
@@ -463,309 +655,23 @@ function setUpLogging(settings, serviceName2, sessionId, load) {
     setLogging(lowest, logger);
   })();
 }
-
-// srcts/stubs/util.ts
-var READY = Object.freeze({
-  status: "ready",
-  revision: 1,
-  evaluated: 1,
-  running: false,
-  conditions: Object.freeze([]),
-  stdout: "",
-  stderr: "",
-  summary: null,
-  reason: null,
-  keptWaiting: null,
-  unsent: null
+var LOGGERS;
+var init_settings = __esm({
+  "srcts/log/settings.ts"() {
+    init_util2();
+    init_log();
+    LOGGERS = ["console", "otel", "condition"];
+  }
 });
-function stubBlockContext(given = {}) {
-  const values2 = given.options ?? {};
-  return Object.freeze({
-    name: given.name ?? "Block",
-    status: given.status ?? READY,
-    inputs: given.inputs ?? [],
-    option: (id2) => optionValue(values2, id2, "context")
-  });
-}
-function optionValue(values2, id2, where) {
-  if (!Object.hasOwn(values2, id2)) {
-    throw new Error(`The stub's ${where} holds no board option "${id2}", whose value a test gives in its \`options\`.`);
+
+// srcts/log/index.ts
+var init_log2 = __esm({
+  "srcts/log/index.ts"() {
+    init_log();
+    init_line();
+    init_settings();
   }
-  return values2[id2];
-}
-function announcer(events) {
-  const listeners = new Map(events.map((event) => [event, /* @__PURE__ */ new Set()]));
-  return {
-    listen: (event, fn) => {
-      const heard = listeners.get(event);
-      if (heard === void 0) {
-        throw new Error(`The host announces ${events.map((name2) => `"${name2}"`).join(" and ")}, not ${JSON.stringify(event)}.`);
-      }
-      const wrapped = () => {
-        fn();
-      };
-      heard.add(wrapped);
-      return () => {
-        heard.delete(wrapped);
-      };
-    },
-    announce: (event) => {
-      for (const fn of [...listeners.get(event) ?? []]) fn();
-    }
-  };
-}
-function raisedHolder() {
-  const notified = [];
-  return {
-    notified,
-    notify(notification) {
-      const given = checkRaised(notification);
-      notified.push(given);
-      let withdrawn = false;
-      return () => {
-        if (withdrawn) return;
-        withdrawn = true;
-        notified.splice(notified.indexOf(given), 1);
-      };
-    }
-  };
-}
-function lineHolder(pkg = null) {
-  const logged = [];
-  return {
-    logged,
-    log: writingLog(pkg, (line) => {
-      logged.push(line);
-    })
-  };
-}
-function reactActs() {
-  return globalThis.IS_REACT_ACT_ENVIRONMENT === true;
-}
-async function acting(fn) {
-  return reactActs() ? await act(async () => await fn()) : await fn();
-}
-function actingNow(fn) {
-  if (reactActs()) {
-    act(fn);
-  } else {
-    fn();
-  }
-}
-
-// srcts/stubs/block.ts
-function stubBlockHost(fixture, options = {}) {
-  let state2 = options.state ?? fixture.states[0] ?? {};
-  let contextGiven = options.context ?? {};
-  let context4 = stubBlockContext(contextGiven);
-  const submitted = [];
-  const requested2 = [];
-  const evaluated = [];
-  const on = announcer(["state", "context"]);
-  const { notified, notify } = raisedHolder();
-  const { logged, log: log2 } = lineHolder(packageFromId(options.class ?? "stub"));
-  return {
-    block: options.block ?? "block",
-    class: options.class ?? "stub",
-    state: () => state2,
-    context: () => context4,
-    on: on.listen,
-    submitted,
-    requested: requested2,
-    evaluated,
-    notified,
-    notify,
-    logged,
-    log: log2,
-    submit(change) {
-      if (!isObject(change)) {
-        return Promise.reject(new TypeError("A submit takes the state args it changes, as an object."));
-      }
-      const unset = Object.entries(change).flatMap(([arg, value2]) => value2 === void 0 ? [arg] : []);
-      const next = without({ ...state2, ...defined(change) }, unset);
-      submitted.push(next);
-      if (!fixture.states.some((listed) => jsonEqual(listed, next))) {
-        return Promise.reject(
-          new Error(`The module submitted the state ${JSON.stringify(next)}, which the fixture does not list.`)
-        );
-      }
-      state2 = next;
-      on.announce("state");
-      return Promise.resolve();
-    },
-    request(name2, args = {}, opts = {}) {
-      const given = defined(args);
-      requested2.push({ name: name2, args: given, ...opts.file === void 0 ? {} : { file: opts.file } });
-      if (opts.signal?.aborted === true) return Promise.reject(asError(opts.signal.reason));
-      const found = fixture.requests.find(
-        (call2) => call2.name === name2 && Object.keys(given).every((arg) => Object.hasOwn(call2.args, arg)) && // The host fills in a state arg from the block's state
-        // where the module passes none.
-        Object.entries(call2.args).every(
-          ([arg, value2]) => jsonEqual(Object.hasOwn(given, arg) ? given[arg] : own(state2, arg), value2)
-        ) && (call2.file === void 0 ? opts.file === void 0 : opts.file !== void 0 && sameFile(call2.file, opts.file)) && Object.entries(call2.options).every(([id2, value2]) => jsonEqual(own(contextGiven.options ?? {}, id2), value2))
-      );
-      if (found === void 0) {
-        return Promise.reject(
-          new Error(
-            `The fixture records no answer of the request "${name2}" with the args ${JSON.stringify(given)}, on the state ${JSON.stringify(state2)} and the board options ${JSON.stringify(contextGiven.options ?? {})}.`
-          )
-        );
-      }
-      return Promise.resolve(found.answer);
-    },
-    async evaluate(params) {
-      if (!isObject(params)) {
-        throw new TypeError("A host's evaluate() takes the parameters that the block's block_eval() method reads, as an object.");
-      }
-      evaluated.push(params);
-      return options.evaluate === void 0 ? context4.status : await options.evaluate(params);
-    },
-    module(id2) {
-      const modules = options.modules ?? {};
-      return Object.hasOwn(modules, id2) ? Promise.resolve(modules[id2]) : Promise.reject(new Error(`No package offers a module "${id2}".`));
-    },
-    setState(next) {
-      state2 = next;
-      on.announce("state");
-    },
-    setContext(changes2) {
-      contextGiven = { ...contextGiven, ...changes2 };
-      context4 = stubBlockContext(contextGiven);
-      on.announce("context");
-    }
-  };
-}
-function sameFile(recorded, file) {
-  return isObject(recorded) && recorded.name === file.name && recorded.type === file.type && recorded.size === file.size;
-}
-function defined(x) {
-  return Object.fromEntries(Object.entries(x).filter(([, value2]) => value2 !== void 0));
-}
-
-// srcts/stubs/option.ts
-function stubOptionHost(options) {
-  let value2 = options.value;
-  const submitted = [];
-  const requested2 = [];
-  const on = announcer(["value"]);
-  const { notified, notify } = raisedHolder();
-  const { logged, log: log2 } = lineHolder();
-  return {
-    option: options.option,
-    value: () => value2,
-    on: on.listen,
-    submitted,
-    requested: requested2,
-    notified,
-    notify,
-    logged,
-    log: log2,
-    submit(next) {
-      submitted.push(next);
-      value2 = next;
-      on.announce("value");
-      return Promise.resolve();
-    },
-    request(name2, args = {}, opts = {}) {
-      requested2.push({ name: name2, args });
-      if (opts.signal?.aborted === true) return Promise.reject(asError(opts.signal.reason));
-      return answer(options.requests ?? [], name2, args, `the board option "${options.option}"`);
-    },
-    setValue(next) {
-      value2 = next;
-      on.announce("value");
-    }
-  };
-}
-function answer(answers, name2, args, of) {
-  if (!isObject(args)) {
-    return Promise.reject(new TypeError(`The args of the request "${name2}" are an object.`));
-  }
-  const found = answers.find((call2) => call2.name === name2 && jsonEqual(call2.args ?? {}, args));
-  return found === void 0 ? Promise.reject(new Error(`No answer is given for the request "${name2}" of ${of} with the args ${JSON.stringify(args)}.`)) : Promise.resolve(found.answer);
-}
-
-// srcts/stubs/output.ts
-function stubOutputHost(options = {}) {
-  const first = options.fixtures?.outputs[0];
-  let output = options.output ?? first?.output ?? null;
-  let body = options.body ?? null;
-  let params = options.params ?? (options.output === void 0 ? first?.params ?? {} : {});
-  const values2 = options.options ?? (options.output === void 0 ? first?.options ?? {} : {});
-  let loading = false;
-  let error = null;
-  const emitted = [];
-  const asked = [];
-  const requested2 = [];
-  const on = announcer(["output"]);
-  const { notified, notify } = raisedHolder();
-  const { logged, log: log2 } = lineHolder();
-  return {
-    block: options.block ?? "block",
-    output: () => output,
-    body: () => body,
-    params: () => params,
-    option: (id2) => optionValue(values2, id2, "output host"),
-    loading: () => loading,
-    error: () => error,
-    on: on.listen,
-    emitted,
-    asked,
-    requested: requested2,
-    notified,
-    notify,
-    logged,
-    log: log2,
-    setParams(next) {
-      asked.push(next);
-      const found = options.fixtures?.outputs.find(
-        (fixture) => jsonEqual(fixture.params, next) && Object.entries(fixture.options).every(([id2, value2]) => jsonEqual(values2[id2], value2))
-      );
-      if (found === void 0) {
-        error = {
-          severity: "error",
-          class: ["blockr_error", "error", "condition"],
-          message: `The fixtures hold no output asked with the parameters ${JSON.stringify(next)}.`
-        };
-      } else {
-        output = found.output;
-        params = next;
-        error = null;
-      }
-      on.announce("output");
-    },
-    request(name2, args = {}, opts = {}) {
-      const scope = opts.scope ?? "class";
-      requested2.push({ name: name2, args, scope });
-      if (opts.signal?.aborted === true) return Promise.reject(asError(opts.signal.reason));
-      const answers = (options.requests ?? []).filter((call2) => (call2.scope ?? "class") === scope);
-      return answer(answers, name2, args, scope === "class" ? "the output class" : "the renderer");
-    },
-    emit(name2, payload) {
-      emitted.push({ name: name2, payload });
-    },
-    setOutput(next, nextBody = null, nextParams) {
-      output = next;
-      body = nextBody;
-      if (nextParams !== void 0) params = nextParams;
-      loading = false;
-      error = null;
-      on.announce("output");
-    },
-    setLoading(next) {
-      loading = next;
-      on.announce("output");
-    },
-    setError(next) {
-      error = next;
-      on.announce("output");
-    }
-  };
-}
-
-// srcts/scheduler/scheduler.ts
-import { ROOT_CONTEXT } from "@opentelemetry/api";
-import { action, batch, computed, effect, signal, untracked } from "@preact/signals-core";
+});
 
 // srcts/graph/graph.ts
 function createGraph(board) {
@@ -878,13 +784,20 @@ function findPath(from, to, downstream) {
   }
   return void 0;
 }
+var init_graph = __esm({
+  "srcts/graph/graph.ts"() {
+  }
+});
 
-// srcts/protocol/client.ts
-import { context as context3, SpanKind, SpanStatusCode as SpanStatusCode2 } from "@opentelemetry/api";
+// srcts/graph/index.ts
+var init_graph2 = __esm({
+  "srcts/graph/index.ts"() {
+    init_graph();
+  }
+});
 
 // srcts/trace/trace.ts
 import { context, isSpanContextValid, SpanStatusCode, trace } from "@opentelemetry/api";
-var SCOPE = "blockr.core";
 function tracer() {
   return trace.getTracer(SCOPE);
 }
@@ -909,6 +822,13 @@ function failSpan(span, error) {
   span.recordException(failure);
   span.setStatus({ code: SpanStatusCode.ERROR, message: failure.message });
 }
+var SCOPE;
+var init_trace = __esm({
+  "srcts/trace/trace.ts"() {
+    init_util2();
+    SCOPE = "blockr.core";
+  }
+});
 
 // srcts/trace/steps.ts
 import { context as context2, trace as trace2 } from "@opentelemetry/api";
@@ -950,6 +870,11 @@ function steps(name2, start3 = performance.now(), parent = context2.active()) {
     }
   };
 }
+var init_steps = __esm({
+  "srcts/trace/steps.ts"() {
+    init_trace();
+  }
+});
 
 // srcts/trace/settings.ts
 function tracesUrl(otelClientEndpoint, base) {
@@ -967,14 +892,24 @@ async function setUpTracing(url, serviceName2, sessionId, load) {
     );
   }
 }
+var init_settings2 = __esm({
+  "srcts/trace/settings.ts"() {
+    init_log2();
+    init_util2();
+  }
+});
+
+// srcts/trace/index.ts
+var init_trace2 = __esm({
+  "srcts/trace/index.ts"() {
+    init_trace();
+    init_steps();
+    init_settings2();
+  }
+});
 
 // srcts/protocol/client.ts
-var SessionEndedError = class extends Error {
-  constructor(id2) {
-    super(`The session ended before R replied to request ${id2}.`);
-    this.name = "SessionEndedError";
-  }
-};
+import { context as context3, SpanKind, SpanStatusCode as SpanStatusCode2 } from "@opentelemetry/api";
 function sameMajor(a, b) {
   return a.split(".")[0] === b.split(".")[0];
 }
@@ -1241,7 +1176,7 @@ function requestAttributes(request) {
       return {
         "blockr.block.id": request.block,
         "blockr.block.revision": request.revision,
-        "blockr.block.registry_id": request.recipe.registry_id
+        ...idAttributes("blockr.block.registry_id", request.recipe.registry_id)
       };
     case "output":
       return { "blockr.block.id": request.block, "blockr.block.revision": request.revision };
@@ -1249,11 +1184,11 @@ function requestAttributes(request) {
       const named5 = { "blockr.request.type": request.type, "blockr.request.name": request.name };
       switch (request.type) {
         case "block_class":
-          return { ...named5, "blockr.block.id": request.block, "blockr.block.registry_id": request.registry_id };
+          return { ...named5, "blockr.block.id": request.block, ...idAttributes("blockr.block.registry_id", request.registry_id) };
         case "option":
-          return { ...named5, "blockr.option.id": request.option };
+          return { ...named5, ...idAttributes("blockr.option.id", request.option) };
         case "plugin":
-          return { ...named5, "blockr.plugin.class_id": request.plugin };
+          return { ...named5, ...idAttributes("blockr.plugin.class_id", request.plugin) };
         case "output_class":
           return { ...named5, "blockr.block.id": request.output.block, "blockr.block.revision": request.output.revision };
         case "renderer":
@@ -1261,7 +1196,7 @@ function requestAttributes(request) {
             ...named5,
             "blockr.block.id": request.output.block,
             "blockr.block.revision": request.output.revision,
-            "blockr.renderer.id": request.renderer
+            ...idAttributes("blockr.renderer.id", request.renderer)
           };
       }
       break;
@@ -1301,11 +1236,6463 @@ function guard(fn) {
 function quietly(sent2) {
   sent2.catch(() => void 0);
 }
+var SessionEndedError;
+var init_client = __esm({
+  "srcts/protocol/client.ts"() {
+    init_log2();
+    init_trace2();
+    init_util2();
+    SessionEndedError = class extends Error {
+      constructor(id2) {
+        super(`The session ended before R replied to request ${id2}.`);
+        this.name = "SessionEndedError";
+      }
+    };
+  }
+});
+
+// srcts/protocol/reply.ts
+function blockRegistry(reply) {
+  const list = reply.block_registry;
+  let map = registries.get(list);
+  if (map === void 0) {
+    map = new Map(list.map((entry) => [interned(entry.package, entry.id), entry]));
+    registries.set(list, map);
+  }
+  return map;
+}
+function appPlugins(reply) {
+  const list = reply.plugins;
+  let map = plugins.get(list);
+  if (map === void 0) {
+    map = new Map(list.map((entry) => [interned(entry.package, entry.id), entry]));
+    plugins.set(list, map);
+  }
+  return map;
+}
+var registries, plugins;
+var init_reply = __esm({
+  "srcts/protocol/reply.ts"() {
+    init_util2();
+    registries = /* @__PURE__ */ new WeakMap();
+    plugins = /* @__PURE__ */ new WeakMap();
+  }
+});
 
 // srcts/protocol/messages.ts
-var PROTOCOL_VERSION = "1.0";
+var PROTOCOL_VERSION;
+var init_messages = __esm({
+  "srcts/protocol/messages.ts"() {
+    PROTOCOL_VERSION = "1.0";
+  }
+});
+
+// srcts/protocol/index.ts
+var init_protocol = __esm({
+  "srcts/protocol/index.ts"() {
+    init_client();
+    init_reply();
+    init_messages();
+  }
+});
+
+// srcts/store/words.ts
+var adjectives, animals;
+var init_words = __esm({
+  "srcts/store/words.ts"() {
+    adjectives = [
+      "ablaze",
+      "able",
+      "acid",
+      "acidic",
+      "active",
+      "actual",
+      "added",
+      "adept",
+      "adored",
+      "adroit",
+      "aerial",
+      "agile",
+      "agreed",
+      "airy",
+      "alert",
+      "alive",
+      "allied",
+      "almond",
+      "amber",
+      "ample",
+      "amused",
+      "apt",
+      "arcane",
+      "arctic",
+      "ardent",
+      "arid",
+      "artful",
+      "arty",
+      "ash",
+      "astral",
+      "astute",
+      "atomic",
+      "auburn",
+      "avian",
+      "awake",
+      "aware",
+      "azure",
+      "balmy",
+      "basic",
+      "beachy",
+      "beige",
+      "benign",
+      "beryl",
+      "best",
+      "big",
+      "binary",
+      "bionic",
+      "black",
+      "blithe",
+      "blocky",
+      "blond",
+      "blowy",
+      "blue",
+      "bold",
+      "bonny",
+      "boreal",
+      "bouncy",
+      "brainy",
+      "brass",
+      "brave",
+      "breezy",
+      "brick",
+      "brief",
+      "bright",
+      "briny",
+      "brisk",
+      "broad",
+      "bronze",
+      "brown",
+      "bubbly",
+      "bumpy",
+      "bushy",
+      "busy",
+      "calm",
+      "candid",
+      "carbon",
+      "caring",
+      "catchy",
+      "cerise",
+      "chalky",
+      "chatty",
+      "cheeky",
+      "cheery",
+      "chewy",
+      "chic",
+      "chief",
+      "chilly",
+      "choral",
+      "chosen",
+      "chummy",
+      "chunky",
+      "citric",
+      "civic",
+      "civil",
+      "classy",
+      "clay",
+      "clean",
+      "clever",
+      "cloudy",
+      "cocoa",
+      "cold",
+      "comfy",
+      "comic",
+      "common",
+      "cool",
+      "copper",
+      "coral",
+      "cosmic",
+      "cotton",
+      "covert",
+      "coy",
+      "cozy",
+      "crafty",
+      "craggy",
+      "cream",
+      "creamy",
+      "crispy",
+      "cubic",
+      "cuddly",
+      "curly",
+      "curved",
+      "cushy",
+      "cute",
+      "cyan",
+      "dainty",
+      "dapper",
+      "daring",
+      "dark",
+      "dear",
+      "decent",
+      "deep",
+      "deft",
+      "demure",
+      "denim",
+      "dense",
+      "dewy",
+      "divine",
+      "diving",
+      "docile",
+      "dogged",
+      "dotted",
+      "dovish",
+      "downy",
+      "dreamy",
+      "dressy",
+      "droll",
+      "dry",
+      "dusky",
+      "dusty",
+      "eager",
+      "earthy",
+      "easy",
+      "ebony",
+      "edgy",
+      "edible",
+      "elated",
+      "elder",
+      "elfin",
+      "elite",
+      "elvish",
+      "equal",
+      "even",
+      "exact",
+      "exotic",
+      "expert",
+      "extra",
+      "fab",
+      "fabled",
+      "fair",
+      "famed",
+      "famous",
+      "fancy",
+      "far",
+      "fast",
+      "feisty",
+      "ferny",
+      "fierce",
+      "fiery",
+      "final",
+      "fine",
+      "firm",
+      "first",
+      "fit",
+      "fixed",
+      "fizzy",
+      "flashy",
+      "flat",
+      "flax",
+      "fleecy",
+      "flinty",
+      "floaty",
+      "floppy",
+      "floral",
+      "fluent",
+      "fluffy",
+      "fluid",
+      "flying",
+      "foamy",
+      "foggy",
+      "fond",
+      "forest",
+      "formal",
+      "frank",
+      "free",
+      "fresh",
+      "frilly",
+      "frisky",
+      "frizzy",
+      "frosty",
+      "frothy",
+      "frozen",
+      "frugal",
+      "fruity",
+      "full",
+      "fun",
+      "funny",
+      "furry",
+      "future",
+      "fuzzy",
+      "garnet",
+      "gauzy",
+      "gem",
+      "genial",
+      "genius",
+      "gentle",
+      "giant",
+      "giddy",
+      "gifted",
+      "giggly",
+      "glad",
+      "glass",
+      "glassy",
+      "glazed",
+      "global",
+      "glossy",
+      "gnarly",
+      "gold",
+      "golden",
+      "good",
+      "goodly",
+      "goofy",
+      "gothic",
+      "grainy",
+      "grand",
+      "grassy",
+      "great",
+      "green",
+      "grey",
+      "groovy",
+      "grown",
+      "gutsy",
+      "handy",
+      "happy",
+      "hasty",
+      "hazy",
+      "heavy",
+      "herbal",
+      "herby",
+      "heroic",
+      "hidden",
+      "high",
+      "hilly",
+      "hip",
+      "hollow",
+      "homey",
+      "honest",
+      "huge",
+      "humane",
+      "humble",
+      "humid",
+      "hungry",
+      "iced",
+      "iconic",
+      "icy",
+      "ideal",
+      "idle",
+      "immune",
+      "impish",
+      "indigo",
+      "indoor",
+      "inky",
+      "inland",
+      "inner",
+      "intact",
+      "ionic",
+      "ironic",
+      "ivory",
+      "jade",
+      "jagged",
+      "jaunty",
+      "jazzy",
+      "jet",
+      "jewel",
+      "jolly",
+      "jovial",
+      "joyful",
+      "joyous",
+      "juicy",
+      "jumpy",
+      "junior",
+      "just",
+      "keen",
+      "key",
+      "khaki",
+      "kind",
+      "kindly",
+      "kingly",
+      "knotty",
+      "known",
+      "lace",
+      "lacy",
+      "lapis",
+      "large",
+      "lavish",
+      "lawful",
+      "leafy",
+      "lean",
+      "legal",
+      "lemon",
+      "lemony",
+      "level",
+      "light",
+      "liked",
+      "lilac",
+      "lime",
+      "limpid",
+      "linear",
+      "linen",
+      "little",
+      "live",
+      "lively",
+      "living",
+      "local",
+      "long",
+      "loved",
+      "lovely",
+      "loving",
+      "low",
+      "lowkey",
+      "loyal",
+      "lucid",
+      "lucky",
+      "lunar",
+      "lupine",
+      "lush",
+      "magic",
+      "main",
+      "maize",
+      "major",
+      "marble",
+      "marine",
+      "maroon",
+      "marshy",
+      "mauve",
+      "medium",
+      "meek",
+      "mega",
+      "mellow",
+      "merry",
+      "metal",
+      "mica",
+      "mid",
+      "middle",
+      "mighty",
+      "mild",
+      "milky",
+      "mini",
+      "minor",
+      "minute",
+      "misty",
+      "mobile",
+      "modern",
+      "modest",
+      "modish",
+      "mossy",
+      "moving",
+      "mutual",
+      "myrtle",
+      "narrow",
+      "naval",
+      "navy",
+      "near",
+      "nearby",
+      "neat",
+      "neon",
+      "new",
+      "newsy",
+      "next",
+      "nice",
+      "nickel",
+      "nifty",
+      "nimble",
+      "noble",
+      "noir",
+      "normal",
+      "novel",
+      "nylon",
+      "oblong",
+      "ochre",
+      "olive",
+      "onyx",
+      "opal",
+      "open",
+      "optic",
+      "orange",
+      "ornate",
+      "outer",
+      "oval",
+      "paper",
+      "papery",
+      "peach",
+      "peachy",
+      "pearl",
+      "pearly",
+      "pebbly",
+      "peppy",
+      "perky",
+      "pine",
+      "pink",
+      "placid",
+      "plaid",
+      "plain",
+      "plucky",
+      "plush",
+      "poetic",
+      "polar",
+      "polite",
+      "postal",
+      "potent",
+      "pretty",
+      "prim",
+      "prime",
+      "proper",
+      "proud",
+      "public",
+      "pure",
+      "purple",
+      "quaint",
+      "quartz",
+      "quick",
+      "rainy",
+      "random",
+      "rapid",
+      "rapt",
+      "rare",
+      "ready",
+      "real",
+      "recent",
+      "red",
+      "reedy",
+      "regal",
+      "rich",
+      "right",
+      "ripe",
+      "ritzy",
+      "robust",
+      "rocky",
+      "roomy",
+      "rosy",
+      "round",
+      "royal",
+      "rubber",
+      "ruby",
+      "runic",
+      "rural",
+      "russet",
+      "rust",
+      "rustic",
+      "safe",
+      "saline",
+      "salmon",
+      "salted",
+      "salty",
+      "sand",
+      "sandy",
+      "sane",
+      "sassy",
+      "satin",
+      "satiny",
+      "savvy",
+      "secret",
+      "secure",
+      "sedate",
+      "select",
+      "sepia",
+      "serene",
+      "shaded",
+      "shaggy",
+      "shared",
+      "sharp",
+      "sheer",
+      "shiny",
+      "short",
+      "shrewd",
+      "shy",
+      "sienna",
+      "silk",
+      "silken",
+      "silky",
+      "silly",
+      "silver",
+      "simple",
+      "single",
+      "slate",
+      "sleepy",
+      "slick",
+      "slight",
+      "slow",
+      "sly",
+      "small",
+      "smart",
+      "smoky",
+      "smooth",
+      "snappy",
+      "snazzy",
+      "snowy",
+      "snug",
+      "soapy",
+      "social",
+      "soft",
+      "solar",
+      "sole",
+      "solemn",
+      "solid",
+      "sonic",
+      "sound",
+      "spare",
+      "sparse",
+      "speedy",
+      "spicy",
+      "spiky",
+      "spiny",
+      "sporty",
+      "square",
+      "stable",
+      "starry",
+      "static",
+      "steamy",
+      "steel",
+      "steep",
+      "still",
+      "stoic",
+      "stone",
+      "stony",
+      "stormy",
+      "stout",
+      "strict",
+      "stripy",
+      "strong",
+      "suave",
+      "subtle",
+      "sudden",
+      "sudsy",
+      "suede",
+      "sugar",
+      "sugary",
+      "sunlit",
+      "sunny",
+      "super",
+      "superb",
+      "sure",
+      "sweet",
+      "swift",
+      "swirly",
+      "tall",
+      "tame",
+      "tamed",
+      "tan",
+      "tangy",
+      "tasty",
+      "taupe",
+      "taut",
+      "teal",
+      "techy",
+      "tender",
+      "thick",
+      "thin",
+      "thorny",
+      "tidal",
+      "tidy",
+      "timely",
+      "timid",
+      "tin",
+      "tinted",
+      "tiny",
+      "topaz",
+      "tough",
+      "toy",
+      "trendy",
+      "tricky",
+      "tweed",
+      "tweedy",
+      "twill",
+      "undyed",
+      "unique",
+      "united",
+      "unlit",
+      "upbeat",
+      "upper",
+      "urban",
+      "urbane",
+      "usable",
+      "useful",
+      "usual",
+      "valid",
+      "valued",
+      "varied",
+      "vast",
+      "vellum",
+      "velour",
+      "velvet",
+      "vernal",
+      "vinyl",
+      "violet",
+      "vital",
+      "vivid",
+      "wacky",
+      "warm",
+      "wavy",
+      "wax",
+      "waxy",
+      "wee",
+      "well",
+      "wheat",
+      "white",
+      "wide",
+      "wild",
+      "windy",
+      "winged",
+      "wintry",
+      "wise",
+      "wispy",
+      "witty",
+      "wood",
+      "wooded",
+      "wooden",
+      "woodsy",
+      "woody",
+      "wool",
+      "woolly",
+      "worthy",
+      "yellow",
+      "young",
+      "yummy",
+      "zany",
+      "zippy",
+      "zircon"
+    ];
+    animals = [
+      "addax",
+      "adder",
+      "agouti",
+      "alpaca",
+      "anole",
+      "ant",
+      "ape",
+      "auk",
+      "avocet",
+      "baboon",
+      "badger",
+      "bass",
+      "bat",
+      "beagle",
+      "bear",
+      "beaver",
+      "bee",
+      "beetle",
+      "bilby",
+      "bird",
+      "bison",
+      "boa",
+      "boar",
+      "bobcat",
+      "bongo",
+      "bonobo",
+      "borzoi",
+      "bream",
+      "bronco",
+      "buck",
+      "budgie",
+      "bug",
+      "bull",
+      "bunny",
+      "burro",
+      "caiman",
+      "calf",
+      "camel",
+      "canary",
+      "carp",
+      "cat",
+      "cicada",
+      "civet",
+      "clam",
+      "coati",
+      "cobra",
+      "cod",
+      "collie",
+      "colt",
+      "conch",
+      "condor",
+      "coot",
+      "cow",
+      "coyote",
+      "coypu",
+      "crab",
+      "crane",
+      "crow",
+      "cub",
+      "cuckoo",
+      "curlew",
+      "cygnet",
+      "deer",
+      "degu",
+      "dikdik",
+      "dingo",
+      "dipper",
+      "dodo",
+      "doe",
+      "dog",
+      "donkey",
+      "dove",
+      "drake",
+      "drongo",
+      "duck",
+      "dugong",
+      "dunlin",
+      "eagle",
+      "eel",
+      "egret",
+      "eider",
+      "eland",
+      "elk",
+      "emu",
+      "ermine",
+      "ewe",
+      "falcon",
+      "fawn",
+      "ferret",
+      "finch",
+      "fish",
+      "fly",
+      "foal",
+      "fossa",
+      "fowl",
+      "fox",
+      "frog",
+      "fulmar",
+      "galago",
+      "galah",
+      "gander",
+      "gannet",
+      "gaur",
+      "gecko",
+      "gelada",
+      "genet",
+      "gerbil",
+      "gibbon",
+      "gnu",
+      "goat",
+      "godwit",
+      "goose",
+      "gopher",
+      "grebe",
+      "grouse",
+      "gull",
+      "guppy",
+      "hake",
+      "hare",
+      "hawk",
+      "hen",
+      "heron",
+      "hog",
+      "hoopoe",
+      "hornet",
+      "horse",
+      "hound",
+      "husky",
+      "hyena",
+      "ibex",
+      "ibis",
+      "iguana",
+      "impala",
+      "jackal",
+      "jaguar",
+      "jay",
+      "jerboa",
+      "joey",
+      "junco",
+      "kakapo",
+      "kite",
+      "kitten",
+      "kiwi",
+      "koala",
+      "koi",
+      "krill",
+      "kudu",
+      "lamb",
+      "langur",
+      "lark",
+      "lemur",
+      "liger",
+      "limpet",
+      "lion",
+      "lizard",
+      "llama",
+      "loon",
+      "loris",
+      "lynx",
+      "macaw",
+      "magpie",
+      "mamba",
+      "manta",
+      "mantis",
+      "mare",
+      "marlin",
+      "marmot",
+      "marten",
+      "martin",
+      "mayfly",
+      "merlin",
+      "mink",
+      "minnow",
+      "mole",
+      "monkey",
+      "moose",
+      "moray",
+      "morpho",
+      "moth",
+      "mouse",
+      "mule",
+      "mullet",
+      "muskox",
+      "mussel",
+      "myna",
+      "nene",
+      "newt",
+      "numbat",
+      "nutria",
+      "nyala",
+      "ocelot",
+      "okapi",
+      "orca",
+      "oriole",
+      "oryx",
+      "osprey",
+      "otter",
+      "owl",
+      "ox",
+      "oyster",
+      "paca",
+      "panda",
+      "parrot",
+      "perch",
+      "phoebe",
+      "pig",
+      "pigeon",
+      "piglet",
+      "pika",
+      "pike",
+      "pipit",
+      "plover",
+      "pony",
+      "poodle",
+      "possum",
+      "prawn",
+      "puffer",
+      "puffin",
+      "pug",
+      "puma",
+      "puppy",
+      "python",
+      "quagga",
+      "quail",
+      "quokka",
+      "quoll",
+      "rabbit",
+      "ram",
+      "raven",
+      "ray",
+      "rhea",
+      "rhino",
+      "robin",
+      "rook",
+      "sable",
+      "saiga",
+      "salmon",
+      "scarab",
+      "seal",
+      "serval",
+      "shark",
+      "sheep",
+      "shrew",
+      "shrike",
+      "shrimp",
+      "siskin",
+      "skink",
+      "skua",
+      "skunk",
+      "sloth",
+      "snail",
+      "snake",
+      "snipe",
+      "spider",
+      "squid",
+      "stag",
+      "steed",
+      "steer",
+      "stilt",
+      "stoat",
+      "stork",
+      "swan",
+      "swift",
+      "takin",
+      "tapir",
+      "teal",
+      "tenrec",
+      "tern",
+      "thrush",
+      "tiger",
+      "toad",
+      "topi",
+      "toucan",
+      "towhee",
+      "trout",
+      "tuna",
+      "turaco",
+      "turkey",
+      "turtle",
+      "urchin",
+      "vervet",
+      "vicuna",
+      "viper",
+      "vole",
+      "walrus",
+      "wasp",
+      "weasel",
+      "whale",
+      "wisent",
+      "wolf",
+      "wombat",
+      "wrasse",
+      "wren",
+      "yak",
+      "zebra",
+      "zebu"
+    ];
+  }
+});
+
+// srcts/store/ids.ts
+function isRandId(value2) {
+  return typeof value2 === "string" && RAND_IDS.includes(value2);
+}
+function asRandId(randId) {
+  if (randId === void 0) return "adjective_animal";
+  if (isRandId(randId)) return randId;
+  throw new RangeError(`The blockr option rand_id is ${JSON.stringify(randId)}, where it takes one of ${quoted(RAND_IDS)}.`);
+}
+function isId(id2) {
+  return typeof id2 === "string" && id2 !== "" && !/^\d+$/.test(id2);
+}
+function mintId(taken, randId = "adjective_animal") {
+  const draw = draws[randId];
+  for (let i = 0; i < 100; i++) {
+    const id3 = draw();
+    if (isId(id3) && !taken(id3)) return id3;
+  }
+  const id2 = draw();
+  let n = 2;
+  while (taken(`${id2}_${String(n)}`)) n++;
+  return `${id2}_${String(n)}`;
+}
+function randomInt(n) {
+  return Math.floor(Math.random() * n);
+}
+function pick(words) {
+  return words[randomInt(words.length)] ?? "";
+}
+function pickTwo(words) {
+  const i = randomInt(words.length);
+  let j = randomInt(words.length - 1);
+  if (j >= i) j++;
+  return [words[i] ?? "", words[j] ?? ""];
+}
+function randomLetters(n) {
+  return Array.from({ length: n }, () => String.fromCharCode(97 + randomInt(26))).join("");
+}
+function randomBytes(n) {
+  return Array.from({ length: n }, () => randomInt(256));
+}
+function hex(bytes) {
+  return bytes.map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+function randomUuid() {
+  const bytes = randomBytes(16);
+  bytes[6] = (bytes[6] ?? 0) & 15 | 64;
+  bytes[8] = (bytes[8] ?? 0) & 63 | 128;
+  const text = hex(bytes);
+  return [text.slice(0, 8), text.slice(8, 12), text.slice(12, 16), text.slice(16, 20), text.slice(20)].join("-");
+}
+var RAND_IDS, draws;
+var init_ids3 = __esm({
+  "srcts/store/ids.ts"() {
+    init_util2();
+    init_words();
+    RAND_IDS = [
+      "adjective_animal",
+      "adjective_adjective_animal",
+      "letters_6",
+      "letters_8",
+      "letters_12",
+      "bytes_4",
+      "bytes_8",
+      "uuid"
+    ];
+    draws = {
+      adjective_animal: () => `${pick(adjectives)}_${pick(animals)}`,
+      adjective_adjective_animal: () => {
+        const [first, second] = pickTwo(adjectives);
+        return `${first}_${second}_${pick(animals)}`;
+      },
+      letters_6: () => randomLetters(6),
+      letters_8: () => randomLetters(8),
+      letters_12: () => randomLetters(12),
+      bytes_4: () => hex(randomBytes(4)),
+      bytes_8: () => hex(randomBytes(8)),
+      uuid: randomUuid
+    };
+  }
+});
+
+// srcts/store/check.ts
+function stateFailures(entry, state2) {
+  let validate = validators.get(entry);
+  if (validate === void 0) {
+    validate = compile(`the state of the block class "${idText(entry)}"`, entry.schema);
+    validators.set(entry, validate);
+  }
+  return validate(state2);
+}
+function check(board, registry, registrations, changed) {
+  const failures = [];
+  if (!isId(board.id)) {
+    failures.push(`The board's id "${board.id}" is empty or made of digits alone.`);
+  }
+  if (typeof board.name !== "string") {
+    failures.push("The board's name is no string.");
+  }
+  checkBlocks(board, registry, registrations, changed, failures);
+  checkLinks(board, registry, changed, failures);
+  checkStacks(board, changed, failures);
+  checkValues(board, registrations, changed, failures);
+  checkPlugins(board, registrations, changed, failures);
+  return failures;
+}
+function ids(what, record, failures) {
+  for (const id2 of Object.keys(record)) {
+    if (!isId(id2)) failures.push(`The ${what} id "${id2}" is empty or made of digits alone.`);
+  }
+}
+function checkBlocks(board, registry, registrations, changed, failures) {
+  ids("block", board.blocks, failures);
+  for (const [id2, block] of Object.entries(board.blocks)) {
+    if (changed !== void 0 && !changed.blocks.has(id2)) continue;
+    const fields = shape(block, {
+      registry_id: "registry id",
+      state: "object",
+      name: "string",
+      locked: "boolean or null"
+    });
+    if (fields.length > 0) {
+      failures.push(`The block "${id2}" ${fields.join(", ")}.`);
+      continue;
+    }
+    const entry = registry.get(internedRecord(block.registry_id));
+    if (entry === void 0) {
+      failures.push(
+        `The block "${id2}" is of the class "${idText(block.registry_id)}", which the block registry lacks.`
+      );
+      continue;
+    }
+    for (const failure of stateFailures(entry, block.state)) {
+      failures.push(`The state of the block "${id2}" ${failure}`);
+    }
+  }
+}
+function checkLinks(board, registry, changed, failures) {
+  ids("link", board.links, failures);
+  const fed = /* @__PURE__ */ new Map();
+  for (const [id2, link] of Object.entries(board.links)) {
+    if (changed === void 0 || changed.links.has(id2)) {
+      const fields = shape(link, { from: "string", to: "string", input: "string" });
+      if (fields.length > 0) {
+        failures.push(`The link "${id2}" ${fields.join(", ")}.`);
+        continue;
+      }
+    }
+    const from = own(board.blocks, link.from);
+    const to = own(board.blocks, link.to);
+    if (from === void 0) {
+      failures.push(`The link "${id2}" comes from block "${link.from}", which the board lacks.`);
+    }
+    if (to === void 0) {
+      failures.push(`The link "${id2}" goes to block "${link.to}", which the board lacks.`);
+      continue;
+    }
+    const inputs = isIdRecord(to.registry_id, true) ? registry.get(internedRecord(to.registry_id))?.inputs : void 0;
+    if (inputs === void 0 || inputs.includes("...")) continue;
+    if (!inputs.includes(link.input)) {
+      failures.push(
+        `The link "${id2}" feeds the input "${link.input}" of block "${link.to}", whose class has no such input.`
+      );
+      continue;
+    }
+    const at = JSON.stringify([link.to, link.input]);
+    fed.set(at, [...fed.get(at) ?? [], id2]);
+  }
+  for (const [at, links] of fed) {
+    if (links.length < 2) continue;
+    const [to, input2] = JSON.parse(at);
+    failures.push(
+      `The input "${input2}" of block "${to}" takes the links ${quoted(links)}, where it takes one.`
+    );
+  }
+  const cycle = createGraph(board).cycle();
+  if (cycle !== void 0) {
+    failures.push(`The links form a cycle through the blocks ${quoted(cycle)}.`);
+  }
+}
+function checkStacks(board, changed, failures) {
+  ids("stack", board.stacks, failures);
+  const holder = /* @__PURE__ */ new Map();
+  for (const [id2, stack] of Object.entries(board.stacks)) {
+    if (changed === void 0 || changed.stacks.has(id2)) {
+      const fields = shape(stack, { name: "string", blocks: "array", color: "string or null" });
+      if (fields.length > 0) {
+        failures.push(`The stack "${id2}" ${fields.join(", ")}.`);
+        continue;
+      }
+      if (stack.color !== null && !hexColor.test(stack.color)) {
+        failures.push(
+          `The stack "${id2}" has the colour "${stack.color}", which is no hex colour of six digits, such as "#66c2a5".`
+        );
+      }
+    }
+    for (const block of stack.blocks) {
+      if (own(board.blocks, block) === void 0) {
+        failures.push(`The stack "${id2}" holds block "${block}", which the board lacks.`);
+        continue;
+      }
+      const other = holder.get(block);
+      if (other === id2) {
+        failures.push(`The stack "${id2}" holds block "${block}" twice.`);
+      } else if (other !== void 0) {
+        failures.push(`The block "${block}" sits in the stacks "${other}" and "${id2}", where it sits in one.`);
+      }
+      holder.set(block, id2);
+    }
+  }
+}
+function checkValues(board, registrations, changed, failures) {
+  for (const [pkg, byId] of Object.entries(board.options)) {
+    if (!isPackageName(pkg) || !isObject(byId)) {
+      failures.push(`The board holds board option values under "${pkg}", where it holds an object by the ids of the board options of a package.`);
+      continue;
+    }
+    for (const [name2, value2] of Object.entries(byId)) {
+      if (name2 === "") {
+        failures.push(`The board holds a value of a board option of ${pkg} under an empty id.`);
+        continue;
+      }
+      const id2 = interned(pkg, name2);
+      if (changed !== void 0 && !changed.options.has(id2)) continue;
+      const option = registrations.option(id2);
+      if (option === void 0) {
+        failures.push(`The board holds a value of the board option "${idText(id2)}", which no package registered.`);
+        continue;
+      }
+      for (const failure of option.validate(value2)) {
+        failures.push(`The value of the board option "${idText(id2)}" ${failure}`);
+      }
+    }
+  }
+}
+function checkPlugins(board, registrations, changed, failures) {
+  for (const [pkg, byId] of Object.entries(board.plugins)) {
+    if (!isPackageName(pkg) || !isObject(byId)) {
+      failures.push(`The board holds the state of plugins under "${pkg}", where it holds an object by the ids of the classes of a package.`);
+      continue;
+    }
+    for (const [cls, state2] of Object.entries(byId)) {
+      if (cls === "") {
+        failures.push(`The board holds the state of a plugin of ${pkg} under an empty id.`);
+        continue;
+      }
+      const id2 = interned(pkg, cls);
+      if (changed !== void 0 && !changed.plugins.has(id2)) continue;
+      const registered = registrations.plugin(id2);
+      if (registered === void 0) {
+        failures.push(`The board holds the state of a plugin of the class "${idText(id2)}", which no package registered.`);
+        continue;
+      }
+      if (registered.validate === void 0) {
+        failures.push(`The board holds the state of a plugin of the class "${idText(id2)}", which keeps none.`);
+        continue;
+      }
+      for (const failure of registered.validate(state2)) {
+        failures.push(`The state of the plugin "${idText(id2)}" ${failure}`);
+      }
+    }
+  }
+}
+function shape(value2, fields) {
+  if (!isObject(value2)) return ["is no object"];
+  const problems = [];
+  for (const [field, kind] of Object.entries(fields)) {
+    if (!fits(value2[field], kind)) problems.push(`has no ${kind} as its ${field}`);
+  }
+  for (const field of Object.keys(value2)) {
+    if (!Object.hasOwn(fields, field)) problems.push(`holds "${field}", which core does not keep`);
+  }
+  return problems;
+}
+function fits(x, kind) {
+  switch (kind) {
+    case "array":
+      return Array.isArray(x);
+    case "object":
+      return isObject(x);
+    case "string or null":
+      return x === null || typeof x === "string";
+    case "boolean or null":
+      return x === null || typeof x === "boolean";
+    case "string":
+      return typeof x === "string";
+    case "registry id":
+      return isIdRecord(x, true);
+  }
+}
+var HEX_COLOR, hexColor, validators;
+var init_check = __esm({
+  "srcts/store/check.ts"() {
+    init_graph2();
+    init_util2();
+    init_ids3();
+    HEX_COLOR = "^#[0-9a-fA-F]{6}$";
+    hexColor = new RegExp(HEX_COLOR);
+    validators = /* @__PURE__ */ new WeakMap();
+  }
+});
+
+// srcts/store/patch.ts
+function segmentsFromPath(path) {
+  if (!path.startsWith("/")) return void 0;
+  const segments = path.slice(1).split("/");
+  if (segments.some((segment) => /~(?![01])/.test(segment))) return void 0;
+  return segments.map((segment) => segment.replaceAll("~1", "/").replaceAll("~0", "~"));
+}
+function pluginClassFromPath(path) {
+  const [boardProperty, pkg, cls] = segmentsFromPath(path) ?? [];
+  if (boardProperty !== "plugins" || pkg === void 0 || !isPackageName(pkg) || cls === void 0 || cls === "") {
+    return void 0;
+  }
+  return interned(pkg, cls);
+}
+function pathFromSegments(segments) {
+  return segments.map((segment) => `/${segment.replaceAll("~", "~0").replaceAll("/", "~1")}`).join("");
+}
+function overlap(a, b, board) {
+  let at = board;
+  for (const [i, segment] of a.slice(0, b.length).entries()) {
+    if (Array.isArray(at) || segment !== b[i]) return false;
+    at = isObject(at) ? own(at, segment) : void 0;
+  }
+  return true;
+}
+function malformed(patch2) {
+  if (!isObject(patch2)) return ["is no object"];
+  const problems = [];
+  const { op, path, edit } = patch2;
+  if (op !== "add" && op !== "remove" && op !== "replace") {
+    problems.push(`has the op ${JSON.stringify(op)}, where it takes "add", "remove" or "replace"`);
+  }
+  if (typeof path !== "string" || segmentsFromPath(path) === void 0) {
+    problems.push(`has the path ${JSON.stringify(path)}, which is no JSON Pointer below the board's root`);
+  }
+  if ((op === "add" || op === "replace") && patch2.value === void 0) {
+    problems.push("has no value");
+  }
+  if (edit !== void 0 && (typeof edit !== "number" || !Number.isInteger(edit))) {
+    problems.push(`has the edit id ${JSON.stringify(edit)}, which is no whole number`);
+  }
+  for (const field of Object.keys(patch2)) {
+    if (!["op", "path", "value", "edit"].includes(field)) {
+      problems.push(`holds "${field}", which a patch does not keep`);
+    }
+  }
+  return problems;
+}
+function applyPatch(board, patch2, segments, place) {
+  const result = step(board, segments, patch2, [], place);
+  if (typeof result === "string") return { failure: result };
+  return { ...result, next: result.next };
+}
+function step(at, segments, patch2, done, place) {
+  const [segment = "", ...rest] = segments;
+  if (Array.isArray(at)) {
+    const items = at;
+    const last = rest.length === 0;
+    const index = last && segment === "-" && patch2.op === "add" ? items.length : arrayIndex(segment);
+    const bound = last && patch2.op === "add" ? items.length : items.length - 1;
+    if (index === void 0 || index > bound) {
+      return `finds no element "${segment}" in the array at "${pathFromSegments(done)}"`;
+    }
+    const here2 = pathFromSegments([...done, String(index)]);
+    if (!last) {
+      const inner = step(items[index], rest, patch2, [...done, String(index)], place);
+      if (typeof inner === "string") return inner;
+      if (inner.next === items[index]) return { ...inner, next: at };
+      return { ...inner, next: spliced(items, index, 1, inner.next) };
+    }
+    const old2 = items[index];
+    switch (patch2.op) {
+      case "add":
+        return {
+          next: spliced(items, index, 0, patch2.value),
+          inverse: { op: "remove", path: here2 }
+        };
+      case "remove":
+        return {
+          next: spliced(items, index, 1),
+          inverse: { op: "add", path: here2, value: old2 }
+        };
+      case "replace":
+        if (jsonEqual(old2, patch2.value)) return { next: at, inverse: void 0 };
+        return {
+          next: spliced(items, index, 1, patch2.value),
+          inverse: { op: "replace", path: here2, value: old2 }
+        };
+    }
+  }
+  if (!isObject(at)) {
+    return `finds neither an object nor an array at "${pathFromSegments(done)}"`;
+  }
+  const has = Object.hasOwn(at, segment);
+  const old = has ? at[segment] : void 0;
+  const here = pathFromSegments([...done, segment]);
+  if (rest.length > 0) {
+    if (!has) return `finds no "${segment}" in "${pathFromSegments(done)}"`;
+    const inner = step(old, rest, patch2, [...done, segment], place);
+    if (typeof inner === "string") return inner;
+    if (inner.next === old) return { ...inner, next: at };
+    return { ...inner, next: { ...at, [segment]: inner.next } };
+  }
+  switch (patch2.op) {
+    case "add":
+    case "replace":
+      if (!has && patch2.op === "replace") return `finds no "${segment}" in "${pathFromSegments(done)}" to replace`;
+      if (!has) {
+        return { next: inserted(at, segment, patch2.value, place), inverse: { op: "remove", path: here } };
+      }
+      if (jsonEqual(old, patch2.value)) return { next: at, inverse: void 0 };
+      return {
+        next: { ...at, [segment]: patch2.value },
+        inverse: { op: "replace", path: here, value: old }
+      };
+    case "remove": {
+      if (!has) return `finds no "${segment}" in "${pathFromSegments(done)}" to remove`;
+      const members = Object.keys(at);
+      return {
+        next: without(at, [segment]),
+        inverse: { op: "add", path: here, value: old },
+        place: members[members.indexOf(segment) + 1] ?? null
+      };
+    }
+  }
+}
+function inserted(record, key2, value2, before) {
+  if (typeof before !== "string" || !Object.hasOwn(record, before)) {
+    return { ...record, [key2]: value2 };
+  }
+  const members = Object.entries(record);
+  members.splice(members.findIndex(([name2]) => name2 === before), 0, [key2, value2]);
+  return Object.fromEntries(members);
+}
+function spliced(items, index, count2, ...added) {
+  const copy = [...items];
+  copy.splice(index, count2, ...added);
+  return copy;
+}
+function arrayIndex(segment) {
+  return /^(0|[1-9]\d*)$/.test(segment) ? Number(segment) : void 0;
+}
+var init_patch = __esm({
+  "srcts/store/patch.ts"() {
+    init_util2();
+  }
+});
+
+// srcts/store/commit.ts
+function target(of) {
+  return "block" in of ? of.block : interned(of.plugin.package, of.plugin.id);
+}
+function commit(board, delta, places = {}) {
+  const failures = [];
+  const targets = /* @__PURE__ */ new Set();
+  const blocks = collection(
+    (id2) => `block "${id2}"`,
+    board.blocks,
+    internedBlocks(delta.blocks),
+    (old, mod, id2) => modifyBlock(old, mod, id2, failures),
+    places.blocks,
+    void 0,
+    failures
+  );
+  for (const id2 of blocks.touched) targets.add(target({ block: id2 }));
+  const links = collection(
+    (id2) => `link "${id2}"`,
+    board.links,
+    delta.links,
+    modifyFields,
+    places.links,
+    delta.links?.before,
+    failures
+  );
+  const stacks = collection(
+    (id2) => `stack "${id2}"`,
+    board.stacks,
+    delta.stacks,
+    modifyFields,
+    places.stacks,
+    void 0,
+    failures
+  );
+  const options = optionValues(board.options, delta.options, failures);
+  let next = {
+    ...board,
+    name: delta.name ?? board.name,
+    blocks: blocks.next,
+    links: links.next,
+    stacks: stacks.next,
+    options: options.next
+  };
+  const patched = patch(next, delta.patches ?? [], places.patches ?? {}, failures);
+  for (const plugin of patched.plugins) targets.add(target({ plugin }));
+  next = patched.board;
+  if (failures.length > 0) return { failures };
+  const inverse = {
+    ...empty(blocks.inverse) ? {} : { blocks: blocks.inverse },
+    ...empty(links.inverse) ? {} : { links: links.inverse },
+    ...empty(stacks.inverse) ? {} : { stacks: stacks.inverse },
+    ...delta.name === void 0 || delta.name === board.name ? {} : { name: board.name },
+    ...patched.inverse.length === 0 ? {} : { patches: patched.inverse }
+  };
+  return {
+    board: next,
+    inverse: {
+      delta: inverse,
+      places: {
+        blocks: blocks.places,
+        links: links.places,
+        stacks: stacks.places,
+        patches: patched.places
+      }
+    },
+    changed: {
+      blocks: new Set(blocks.changed),
+      links: new Set(links.changed),
+      stacks: new Set(stacks.changed),
+      options: options.changed,
+      plugins: patched.plugins,
+      targets
+    }
+  };
+}
+function patch(board, patches2, placed2, failures) {
+  let next = board;
+  const inverse = [];
+  const places = {};
+  const plugins2 = /* @__PURE__ */ new Set();
+  for (const [i, given] of patches2.entries()) {
+    const name2 = `The patch ${String(i + 1)}`;
+    const problems = malformed(given);
+    if (problems.length > 0) {
+      failures.push(`${name2} ${problems.join(", ")}.`);
+      continue;
+    }
+    const segments = segmentsFromPath(given.path) ?? [];
+    const misplaced2 = outside(segments, given.op);
+    if (misplaced2 !== void 0) {
+      failures.push(`${name2}, ${given.op} at "${given.path}", ${misplaced2}.`);
+      continue;
+    }
+    const place = given.op === "add" ? own(placed2, given.path) : void 0;
+    const applied = applyPatch(next, given, segments, place);
+    if ("failure" in applied) {
+      failures.push(`${name2}, ${given.op} at "${given.path}", ${applied.failure}.`);
+      continue;
+    }
+    next = applied.next;
+    if (applied.inverse === void 0) continue;
+    inverse.unshift(applied.inverse);
+    if (applied.place !== void 0) places[applied.inverse.path] = applied.place;
+    plugins2.add(interned(segments[1] ?? "", segments[2] ?? ""));
+  }
+  return { board: next, inverse, places, plugins: plugins2 };
+}
+function internedBlocks(part) {
+  if (part?.add === void 0) return part;
+  const given = Object.entries(part.add);
+  const entries2 = given.map(([id2, block]) => {
+    const held4 = block;
+    if (!isObject(held4) || !isIdRecord(held4.registry_id, true)) return [id2, block];
+    const registryId2 = internedRecord(held4.registry_id);
+    return registryId2 === block.registry_id ? [id2, block] : [id2, { ...block, registry_id: registryId2 }];
+  });
+  const same2 = entries2.every(([, block], i) => block === given[i]?.[1]);
+  return same2 ? part : { ...part, add: Object.fromEntries(entries2) };
+}
+function outside(segments, op) {
+  const [boardProperty, pkg, cls] = segments;
+  if (boardProperty !== "plugins") return `changes "${boardProperty ?? ""}", where a patch changes the state of the board's plugins alone`;
+  if (pkg === void 0) return "changes the board's plugins as a whole, where a patch changes the state of one plugin";
+  if (!isPackageName(pkg)) return "names a package by an empty name";
+  if (cls === void 0) return `changes the plugins of ${pkg} as a whole, where a patch changes the state of one plugin`;
+  if (cls === "") return `names a plugin of ${pkg} by an empty id`;
+  if (segments.length === 3 && op !== "replace") {
+    return `${op === "add" ? "adds" : "removes"} what the board holds for the plugin "${idText(interned(pkg, cls))}", where a patch changes a plugin's state alone, since the app sets the plugins that run`;
+  }
+  return void 0;
+}
+function collection(name2, current2, part, modify, places, before, failures) {
+  if (part === void 0) {
+    return { next: current2, inverse: {}, places: {}, changed: [], touched: [] };
+  }
+  const order = Object.keys(current2);
+  const removed = /* @__PURE__ */ new Set();
+  for (const id2 of part.rm ?? []) {
+    if (Object.hasOwn(current2, id2)) removed.add(id2);
+    else failures.push(`The board holds no ${name2(id2)} to remove.`);
+  }
+  const readd = {};
+  const readdPlaces = {};
+  for (const id2 of removed) {
+    readd[id2] = current2[id2];
+    const after = order.slice(order.indexOf(id2) + 1);
+    readdPlaces[id2] = after.find((other) => !removed.has(other)) ?? null;
+  }
+  const kept = order.filter((id2) => !removed.has(id2)).map((id2) => [id2, current2[id2]]);
+  const keptSuccessor = (named5) => named5 === null ? null : removed.has(named5) ? own(readdPlaces, named5) ?? null : named5;
+  const moves2 = [];
+  for (const [id2, named5] of Object.entries(before ?? {})) {
+    if (Object.hasOwn(part.add ?? {}, id2)) continue;
+    const at = kept.findIndex(([other]) => other === id2);
+    const entry = kept[at];
+    if (entry === void 0) {
+      failures.push(`The board holds no ${name2(id2)} to move.`);
+      continue;
+    }
+    const to = keptSuccessor(named5);
+    const was = kept[at + 1]?.[0] ?? null;
+    if (to === was || to === id2) continue;
+    if (to !== null && !kept.some(([other]) => other === to)) {
+      failures.push(`The board holds no ${name2(to)} for ${name2(id2)} to go before.`);
+      continue;
+    }
+    kept.splice(at, 1);
+    if (to === null) kept.push(entry);
+    else kept.splice(kept.findIndex(([other]) => other === to), 0, entry);
+    moves2.unshift([id2, was]);
+  }
+  const added = [];
+  for (const [id2, value2] of Object.entries(part.add ?? {})) {
+    if (kept.some(([other]) => other === id2)) {
+      failures.push(`The board holds ${name2(id2)} already.`);
+      continue;
+    }
+    const named5 = own(before ?? {}, id2);
+    const successor = named5 === void 0 ? own(places ?? {}, id2) ?? null : keptSuccessor(named5);
+    const at = successor === null ? -1 : kept.findIndex(([other]) => other === successor);
+    if (at < 0 && successor !== null && named5 !== void 0) {
+      failures.push(
+        `The board holds no ${name2(successor)} for ${name2(id2)} to go before.`
+      );
+      continue;
+    }
+    if (at < 0) kept.push([id2, value2]);
+    else kept.splice(at, 0, [id2, value2]);
+    added.push(id2);
+  }
+  const remod = {};
+  const modded = [];
+  for (const [id2, mod] of Object.entries(part.mod ?? {})) {
+    const at = kept.findIndex(([other]) => other === id2);
+    const entry = kept[at];
+    if (entry === void 0) {
+      failures.push(`The board holds no ${name2(id2)} to change.`);
+      continue;
+    }
+    const { value: value2, inverse } = modify(entry[1], mod, id2);
+    if (Object.keys(inverse).length === 0) continue;
+    kept[at] = [id2, value2];
+    if (!added.includes(id2)) remod[id2] = inverse;
+    modded.push(id2);
+  }
+  return {
+    next: Object.fromEntries(kept),
+    inverse: {
+      ...added.length === 0 ? {} : { rm: added },
+      ...removed.size === 0 ? {} : { add: readd },
+      ...Object.keys(remod).length === 0 ? {} : { mod: remod },
+      ...moves2.length === 0 ? {} : { before: Object.fromEntries(moves2) }
+    },
+    places: readdPlaces,
+    changed: [.../* @__PURE__ */ new Set([...added, ...modded])],
+    touched: [.../* @__PURE__ */ new Set([...removed, ...added, ...modded])]
+  };
+}
+function empty(part) {
+  return Object.keys(part).length === 0;
+}
+function changes(current2, set, unset, both, failures) {
+  const setting2 = Object.entries(set).filter(
+    ([name2, value2]) => !jsonEqual(own(current2, name2), value2)
+  );
+  const restore = {};
+  const remove2 = [];
+  const removing2 = [];
+  for (const name2 of unset) {
+    if (Object.hasOwn(set, name2)) failures.push(both(name2));
+    const was = own(current2, name2);
+    if (was === void 0) continue;
+    removing2.push(name2);
+    restore[name2] = was;
+  }
+  for (const [name2] of setting2) {
+    const was = own(current2, name2);
+    if (was === void 0) remove2.push(name2);
+    else restore[name2] = was;
+  }
+  return {
+    next: setting2.length === 0 && removing2.length === 0 ? current2 : { ...without(current2, removing2), ...Object.fromEntries(setting2) },
+    set: setting2.map(([name2]) => name2),
+    unset: removing2,
+    restore,
+    remove: remove2
+  };
+}
+function listed(given, what, example, failures) {
+  if (given === void 0) return [];
+  if (Array.isArray(given)) return given;
+  failures.push(`The change ${what} as ${JSON.stringify(given)}, where it gives a list of them, each as ${example}.`);
+  return [];
+}
+function optionValues(current2, change, failures) {
+  if (change === void 0) {
+    return { next: current2, changed: /* @__PURE__ */ new Set() };
+  }
+  const set = /* @__PURE__ */ new Map();
+  const removed = /* @__PURE__ */ new Map();
+  for (const given of listed(change.set, "sets board option values", SET_EXAMPLE, failures)) {
+    if (!isObject(given) || !isIdRecord(given.id) || given.value === void 0) {
+      failures.push(
+        `The change sets a board option value that it gives as ${JSON.stringify(given)}, where it gives the board option's id and the value, as ${SET_EXAMPLE}.`
+      );
+      continue;
+    }
+    const values = set.get(given.id.package) ?? /* @__PURE__ */ new Map();
+    if (values.has(given.id.id)) {
+      failures.push(`The change sets the board option "${idText(given.id)}" twice.`);
+    }
+    values.set(given.id.id, given.value);
+    set.set(given.id.package, values);
+  }
+  for (const given of listed(change.unset, "names the board options whose values it removes", ID_EXAMPLE, failures)) {
+    if (!isIdRecord(given)) {
+      failures.push(
+        `The change removes the value of a board option that it names by ${JSON.stringify(given)}, where it names one by its id, as ${ID_EXAMPLE}.`
+      );
+      continue;
+    }
+    const ids2 = removed.get(given.package) ?? [];
+    ids2.push(given.id);
+    removed.set(given.package, ids2);
+  }
+  if (failures.length > 0) return { next: current2, changed: /* @__PURE__ */ new Set() };
+  const changed = /* @__PURE__ */ new Set();
+  const updated = {};
+  const emptied = [];
+  for (const pkg of /* @__PURE__ */ new Set([...set.keys(), ...removed.keys()])) {
+    const result = changes(
+      own(current2, pkg) ?? {},
+      Object.fromEntries(set.get(pkg) ?? []),
+      removed.get(pkg) ?? [],
+      (id2) => `The change both sets and unsets the board option "${idText(interned(pkg, id2))}".`,
+      failures
+    );
+    if (result.set.length === 0 && result.unset.length === 0) continue;
+    for (const id2 of [...result.set, ...result.unset]) changed.add(interned(pkg, id2));
+    if (Object.keys(result.next).length === 0) emptied.push(pkg);
+    else updated[pkg] = result.next;
+  }
+  if (changed.size === 0) return { next: current2, changed };
+  return { next: { ...without(current2, emptied), ...updated }, changed };
+}
+function modifyBlock(old, mod, id2, failures) {
+  const state2 = changes(
+    old.state,
+    mod.state ?? {},
+    mod.unset ?? [],
+    (arg) => `The change to block "${id2}" both sets and unsets "${arg}".`,
+    failures
+  );
+  const name2 = mod.name === old.name ? void 0 : mod.name;
+  const locked2 = mod.locked === void 0 || mod.locked === old.locked ? void 0 : mod.locked;
+  return {
+    value: {
+      ...old,
+      state: state2.next,
+      name: name2 ?? old.name,
+      locked: locked2 === void 0 ? old.locked : locked2
+    },
+    inverse: {
+      ...Object.keys(state2.restore).length === 0 ? {} : { state: state2.restore },
+      ...state2.remove.length === 0 ? {} : { unset: state2.remove },
+      ...name2 === void 0 ? {} : { name: old.name },
+      ...locked2 === void 0 ? {} : { locked: old.locked }
+    }
+  };
+}
+function modifyFields(old, mod) {
+  const inverse = {};
+  const changed = {};
+  for (const field of Object.keys(mod)) {
+    if (jsonEqual(old[field], mod[field])) continue;
+    inverse[field] = old[field];
+    changed[field] = mod[field];
+  }
+  return { value: { ...old, ...changed }, inverse };
+}
+var ID_EXAMPLE, SET_EXAMPLE;
+var init_commit = __esm({
+  "srcts/store/commit.ts"() {
+    init_util2();
+    init_patch();
+    ID_EXAMPLE = '{ package: "blockr.core", id: "n_rows" }';
+    SET_EXAMPLE = `{ id: ${ID_EXAMPLE}, value: 50 }`;
+  }
+});
+
+// srcts/store/delta.ts
+function isOrigin(x) {
+  return typeof x === "string" || isIdRecord(x);
+}
+function originOf(given) {
+  return typeof given === "object" && isIdRecord(given) ? internedRecord(given) : given;
+}
+function isDeltas(delta) {
+  return Array.isArray(delta);
+}
+var init_delta = __esm({
+  "srcts/store/delta.ts"() {
+    init_util2();
+  }
+});
+
+// srcts/store/error.ts
+function thrown(of, error, attributes) {
+  const failure = `${of}: ${errorMessage(error)}`;
+  log.error(new Error(failure, { cause: error }), attributes);
+  return failure;
+}
+var StoreError;
+var init_error = __esm({
+  "srcts/store/error.ts"() {
+    init_log2();
+    init_util2();
+    StoreError = class extends Error {
+      /** Each failure, in a sentence. */
+      failures;
+      constructor(message, failures) {
+        super([message, ...failures.map((failure) => `- ${failure}`)].join("\n"));
+        this.name = "StoreError";
+        this.failures = failures;
+      }
+    };
+  }
+});
+
+// srcts/store/expand.ts
+function expand(delta, board, registrations) {
+  let expanded = internedOptions(delta);
+  for (let round = 0; round < ROUNDS; round++) {
+    const adding = [];
+    const failures = [];
+    const core = expandCore(expanded, board);
+    const grew = core !== expanded;
+    expanded = core;
+    for (const [id2] of nestedEntries(board.plugins)) {
+      const def = registrations.plugin(id2)?.def;
+      if (def?.state?.update === void 0) continue;
+      let patches2;
+      try {
+        patches2 = def.state.update(expanded, board, id2);
+      } catch (error) {
+        failures.push(
+          thrown(
+            `The plugin class "${idText(id2)}" failed to update the delta for its plugin`,
+            error,
+            idAttributes("blockr.plugin.class_id", id2)
+          )
+        );
+        continue;
+      }
+      const wrong = misplaced(id2, patches2, `The plugin class "${idText(id2)}" updated the delta for its plugin with`);
+      if (wrong.length > 0) {
+        failures.push(...wrong);
+        continue;
+      }
+      const merged = merge(expanded, delta, patches2, board);
+      if (merged !== expanded) adding.push(id2);
+      expanded = merged;
+    }
+    if (failures.length > 0) return { failures };
+    if (!grew && adding.length === 0) return expanded;
+    if (round === ROUNDS - 1) {
+      return {
+        failures: [
+          `The delta kept expanding after ${String(ROUNDS)} rounds, through the update of the plugin${adding.length > 1 ? "s" : ""} ${quoted(adding.map(idText))}.`
+        ]
+      };
+    }
+  }
+  return expanded;
+}
+function afterStep(board, before, registrations) {
+  const patches2 = [];
+  const failures = [];
+  for (const [id2] of nestedEntries(board.plugins)) {
+    const def = registrations.plugin(id2)?.def;
+    if (def?.state?.afterStep === void 0) continue;
+    let returned;
+    try {
+      returned = def.state.afterStep(board, before, id2);
+    } catch (error) {
+      failures.push(
+        thrown(`The afterStep of the plugin class "${idText(id2)}" failed`, error, idAttributes("blockr.plugin.class_id", id2))
+      );
+      continue;
+    }
+    const wrong = misplaced(id2, returned, `The afterStep of the plugin class "${idText(id2)}" returned`);
+    if (wrong.length > 0) {
+      failures.push(...wrong);
+      continue;
+    }
+    patches2.push(...returned);
+  }
+  if (failures.length > 0) return { failures };
+  return patches2.length === 0 ? void 0 : { patches: patches2 };
+}
+function internedOptions(delta) {
+  const { options } = delta;
+  if (options === void 0) return delta;
+  const set = mapped(options.set, (given) => {
+    if (!isObject(given) || !isIdRecord(given.id)) return given;
+    const id2 = internedRecord(given.id);
+    return id2 === given.id ? given : { ...given, id: id2 };
+  });
+  const unset = mapped(options.unset, (id2) => isIdRecord(id2) ? internedRecord(id2) : id2);
+  if (set === options.set && unset === options.unset) return delta;
+  return {
+    ...delta,
+    options: { ...options, ...set === void 0 ? {} : { set }, ...unset === void 0 ? {} : { unset } }
+  };
+}
+function mapped(given, fn) {
+  if (!Array.isArray(given)) return given;
+  const list = given;
+  const next = list.map(fn);
+  return next.every((x, i) => x === list[i]) ? list : next;
+}
+function expandCore(delta, board) {
+  const gone = new Set(delta.blocks?.rm ?? []);
+  if (gone.size === 0) return delta;
+  const linksRm = delta.links?.rm ?? [];
+  const incident = Object.entries(board.links).filter(([id2, link]) => (gone.has(link.from) || gone.has(link.to)) && !linksRm.includes(id2)).map(([id2]) => id2);
+  const stacksRm = delta.stacks?.rm ?? [];
+  const stacksMod = delta.stacks?.mod ?? {};
+  const placed2 = {};
+  for (const [id2, stack] of Object.entries(board.stacks)) {
+    if (stacksRm.includes(id2)) continue;
+    const mod = own(stacksMod, id2);
+    const blocks = mod?.blocks ?? stack.blocks;
+    if (blocks.some((block) => gone.has(block))) {
+      placed2[id2] = { ...mod, blocks: blocks.filter((block) => !gone.has(block)) };
+    }
+  }
+  if (incident.length === 0 && Object.keys(placed2).length === 0) return delta;
+  return {
+    ...delta,
+    ...incident.length === 0 ? {} : { links: { ...delta.links, rm: [...linksRm, ...incident] } },
+    ...Object.keys(placed2).length === 0 ? {} : { stacks: { ...delta.stacks, mod: { ...stacksMod, ...placed2 } } }
+  };
+}
+function misplaced(id2, patches2, of) {
+  if (!Array.isArray(patches2)) return [`${of} no array of patches.`];
+  const failures = [];
+  for (const patch2 of patches2) {
+    const problems = malformed(patch2);
+    if (problems.length > 0) {
+      failures.push(`${of} a patch that ${problems.join(", ")}.`);
+      continue;
+    }
+    const { path } = patch2;
+    const [boardProperty, pkg, cls] = segmentsFromPath(path) ?? [];
+    if (boardProperty !== "plugins" || pkg !== id2.package || cls !== id2.id) {
+      failures.push(`${of} a patch at "${path}", outside that plugin's state.`);
+    }
+  }
+  return failures;
+}
+function merge(delta, given, patches2, board) {
+  const held4 = delta.patches ?? [];
+  const fixed2 = (given.patches ?? []).map(({ path }) => segmentsFromPath(path) ?? []);
+  const added = [];
+  for (const patch2 of patches2) {
+    const segments = segmentsFromPath(patch2.path) ?? [];
+    if ([...held4, ...added].some((other) => same(other, patch2))) continue;
+    if (fixed2.some((other) => overlap(other, segments, board))) continue;
+    added.push(patch2);
+  }
+  if (added.length === 0) return delta;
+  return { ...delta, patches: [...held4, ...added] };
+}
+function same(a, b) {
+  return a.op === b.op && a.path === b.path && jsonEqual(a.value, b.value);
+}
+var ROUNDS;
+var init_expand = __esm({
+  "srcts/store/expand.ts"() {
+    init_util2();
+    init_error();
+    init_patch();
+    ROUNDS = 10;
+  }
+});
+
+// srcts/store/lock.ts
+function fixes(board, block, boardLock) {
+  if (!boardLock) return false;
+  const held4 = board === void 0 ? void 0 : own(board.blocks, block);
+  return held4?.locked !== false;
+}
+function lockFailures(before, inverse) {
+  const failures = [];
+  const refuse2 = (verb, one2, several, ids2) => {
+    if (ids2.length === 0) return;
+    failures.push(`The board lock refuses to ${verb} ${ids2.length === 1 ? one2 : several} ${quoted(ids2)}.`);
+  };
+  const blocks = inverse.blocks;
+  const mods = Object.entries(blocks?.mod ?? {});
+  refuse2("add", "block", "blocks", blocks?.rm ?? []);
+  refuse2("remove", "block", "blocks", Object.keys(blocks?.add ?? {}));
+  refuse2("rename", "block", "blocks", mods.filter(([, mod]) => mod.name !== void 0).map(([id2]) => id2));
+  refuse2(
+    "change",
+    "the lock of block",
+    "the locks of the blocks",
+    mods.filter(([, mod]) => mod.locked !== void 0).map(([id2]) => id2)
+  );
+  for (const [id2, mod] of mods) {
+    if (mod.state === void 0 && mod.unset === void 0) continue;
+    const locked2 = own(before.blocks, id2)?.locked;
+    if (locked2 === true) {
+      failures.push(`The lock of block "${id2}" fixes its state under the board lock.`);
+    } else if (locked2 === null) {
+      failures.push(`The board lock fixes the state of block "${id2}", whose lock follows the board lock.`);
+    }
+  }
+  for (const [part, one2, several] of [
+    [inverse.links, "link", "links"],
+    [inverse.stacks, "stack", "stacks"]
+  ]) {
+    refuse2("add", one2, several, part?.rm ?? []);
+    refuse2("change", one2, several, Object.keys(part?.mod ?? {}));
+    refuse2("remove", one2, several, Object.keys(part?.add ?? {}));
+  }
+  refuse2("move", "link", "links", Object.keys(inverse.links?.before ?? {}));
+  if (inverse.name !== void 0) failures.push("The board lock refuses to rename the board.");
+  return failures;
+}
+var init_lock = __esm({
+  "srcts/store/lock.ts"() {
+    init_util2();
+  }
+});
+
+// srcts/store/undo.ts
+function fit(delta, board) {
+  const blocks = collection2(board.blocks, delta.blocks);
+  const kept = /* @__PURE__ */ new Set([
+    ...Object.keys(board.blocks).filter((id2) => !(blocks.rm ?? []).includes(id2)),
+    ...Object.keys(blocks.add ?? {})
+  ]);
+  const holds2 = (id2) => kept.has(id2);
+  const links = collection2(
+    board.links,
+    delta.links,
+    (link) => (link.from === void 0 || holds2(link.from)) && (link.to === void 0 || holds2(link.to))
+  );
+  const held4 = (id2) => Object.hasOwn(board.links, id2) && !(links.rm ?? []).includes(id2);
+  const before = Object.fromEntries(
+    Object.entries(delta.links?.before ?? {}).flatMap(([id2, named5]) => {
+      if (Object.hasOwn(links.add ?? {}, id2)) return [[id2, named5]];
+      if (!held4(id2)) return [];
+      return [[id2, named5 !== null && Object.hasOwn(board.links, named5) ? named5 : null]];
+    })
+  );
+  const stacks = collection2(board.stacks, delta.stacks);
+  const placed2 = (stack) => stack.blocks === void 0 ? stack : { ...stack, blocks: stack.blocks.filter(holds2) };
+  return prune({
+    blocks,
+    links: { ...links, ...Object.keys(before).length === 0 ? {} : { before } },
+    stacks: {
+      ...stacks.rm === void 0 ? {} : { rm: stacks.rm },
+      ...stacks.add === void 0 ? {} : { add: Object.fromEntries(Object.entries(stacks.add).map(([id2, s]) => [id2, placed2(s)])) },
+      ...stacks.mod === void 0 ? {} : { mod: Object.fromEntries(Object.entries(stacks.mod).map(([id2, s]) => [id2, placed2(s)])) }
+    },
+    ...delta.options === void 0 ? {} : { options: delta.options },
+    ...delta.name === void 0 ? {} : { name: delta.name },
+    patches: patches(delta.patches ?? [], board)
+  });
+}
+function patches(given, board) {
+  let at = board;
+  const fitted = [];
+  for (const patch2 of given) {
+    const segments = segmentsFromPath(patch2.path) ?? [];
+    if (segments[0] !== "plugins") continue;
+    const applied = applyPatch(at, patch2, segments);
+    if ("failure" in applied) continue;
+    at = applied.next;
+    fitted.push(patch2);
+  }
+  return fitted;
+}
+function collection2(current2, part, keep = () => true) {
+  if (part === void 0) return {};
+  const rm = (part.rm ?? []).filter((id2) => Object.hasOwn(current2, id2));
+  const there = (id2) => Object.hasOwn(current2, id2) && !rm.includes(id2);
+  const add = Object.entries(part.add ?? {}).filter(([id2, entry]) => !there(id2) && keep(entry));
+  const mod = Object.entries(part.mod ?? {}).filter(([id2, change]) => there(id2) && keep(change));
+  return {
+    ...rm.length === 0 ? {} : { rm },
+    ...add.length === 0 ? {} : { add: Object.fromEntries(add) },
+    ...mod.length === 0 ? {} : { mod: Object.fromEntries(mod) }
+  };
+}
+function prune(delta) {
+  const parts = Object.entries(delta);
+  return Object.fromEntries(
+    parts.filter(
+      ([, part]) => Array.isArray(part) ? part.length > 0 : !isObject(part) || Object.keys(part).length > 0
+    )
+  );
+}
+function isEmpty(delta) {
+  return Object.keys(prune(delta)).length === 0;
+}
+var init_undo = __esm({
+  "srcts/store/undo.ts"() {
+    init_util2();
+    init_patch();
+  }
+});
+
+// srcts/store/plugins.ts
+function inRole(plugins2, registeredClass, role) {
+  return [...plugins2].filter((id2) => registeredClass(id2)?.[role] !== void 0);
+}
+function keptPlugins(board, app, registeredClass) {
+  return nestedRecord(
+    nestedEntries(board).filter(
+      (entry) => app.has(entry[0]) && registeredClass(entry[0])?.state !== void 0
+    )
+  );
+}
+function droppedPlugins(board, app, registeredClass) {
+  return nestedEntries(board).map(([id2]) => id2).filter((id2) => !app.has(id2) || registeredClass(id2) === void 0);
+}
+function pluginsWithDefaults(kept, app, registeredClass) {
+  const plugins2 = [];
+  for (const id2 of app.keys()) {
+    const state2 = registeredClass(id2)?.state;
+    if (state2 === void 0) continue;
+    const held4 = nestedValue(kept, id2);
+    plugins2.push([id2, held4 === void 0 ? frozenCopy(state2.default) : held4]);
+  }
+  return nestedRecord(plugins2);
+}
+var init_plugins = __esm({
+  "srcts/store/plugins.ts"() {
+    init_util2();
+  }
+});
+
+// srcts/store/open.ts
+function parse(text) {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new StoreError(refused, [`The text holds no JSON: ${errorMessage(error)}`]);
+  }
+}
+function checkJsonBoard(json) {
+  if (!isObject(json)) throw new StoreError(refused, ["The JSON is no JSON board."]);
+  if (!Object.hasOwn(json, "format")) {
+    throw new StoreError(refused, [
+      "The JSON board has no format, as a file of today's stack has none, which a conversion outside core turns into a JSON board first."
+    ]);
+  }
+  if (typeof json.format !== "number" || !Number.isInteger(json.format)) {
+    throw new StoreError(refused, [`The JSON board's format ${JSON.stringify(json.format)} is no whole number.`]);
+  }
+  if (json.format > FORMAT) {
+    throw new StoreError(refused, [
+      `The JSON board's format is ${String(json.format)}, while this client reads format ${String(FORMAT)} at most.`
+    ]);
+  }
+  if (!isObject(json.packages) || !Object.values(json.packages).every((v) => typeof v === "string")) {
+    throw new StoreError(refused, ["The JSON board names no packages with their versions."]);
+  }
+  if (!isObject(json.board)) throw new StoreError(refused, ["The JSON board holds no board."]);
+  const board = json.board;
+  const lacking = COLLECTIONS.filter((name2) => !isObject(board[name2]));
+  if (lacking.length > 0) {
+    throw new StoreError(refused, [`The board holds its ${listing(lacking)} in no object by id.`]);
+  }
+  checkRecorded(board);
+  return json;
+}
+function isVersion(value2) {
+  return typeof value2 === "number" && Number.isInteger(value2) && value2 >= 1;
+}
+function checkRecorded(board) {
+  const failures = [];
+  for (const [pkg, byId] of Object.entries(board.plugins)) {
+    if (!isPackageName(pkg) || !isObject(byId)) {
+      failures.push(`The board holds plugins under "${pkg}", where it holds the plugins of a package by the ids of their classes.`);
+      continue;
+    }
+    for (const [cls, plugin] of Object.entries(byId)) {
+      if (cls === "" || !isObject(plugin) || !Object.hasOwn(plugin, "state") || !isVersion(plugin.version)) {
+        failures.push(`The plugin "${cls}" of ${pkg} is recorded as no state with the version of its class's state.`);
+      }
+    }
+  }
+  for (const [id2, block] of Object.entries(board.blocks)) {
+    if (isObject(block) && !isVersion(block.version)) {
+      failures.push(`The block "${id2}" records no version of its class's state.`);
+    }
+    if (isObject(block) && !isIdRecord(block.registry_id, true)) {
+      failures.push(
+        `The block "${id2}" names its class by ${JSON.stringify(block.registry_id)}, where it names a package, or null, and an id, as { "package": "blockr.core", "id": "head_block" }.`
+      );
+    }
+  }
+  for (const [pkg, byId] of Object.entries(board.options)) {
+    if (!isPackageName(pkg) || !isObject(byId)) {
+      failures.push(
+        `The board holds board options under "${pkg}", where it holds the board options of a package by their ids.`
+      );
+      continue;
+    }
+    for (const [id2, option] of Object.entries(byId)) {
+      if (id2 === "" || !isObject(option) || !Object.hasOwn(option, "value") || !isVersion(option.version)) {
+        failures.push(`The board option "${id2}" of ${pkg} is recorded as no value with the version of its shape.`);
+      }
+    }
+  }
+  if (failures.length > 0) throw new StoreError(refused, failures);
+}
+function unversioned(board) {
+  const record = board;
+  return {
+    ...Object.fromEntries(Object.entries(record).filter(([name2]) => PROPERTIES.includes(name2))),
+    blocks: Object.fromEntries(
+      Object.entries(board.blocks).map(([id2, block]) => [
+        id2,
+        {
+          ...without(block, ["version"]),
+          registry_id: internedRecord(block.registry_id)
+        }
+      ])
+    ),
+    options: nestedRecord(nestedEntries(board.options).map(([id2, option]) => [id2, option.value])),
+    plugins: nestedRecord(nestedEntries(board.plugins).map(([cls, plugin]) => [cls, plugin.state]))
+  };
+}
+function migrate(board, json, reply, registrations) {
+  const failures = /* @__PURE__ */ new Set();
+  const changed = /* @__PURE__ */ new Set();
+  const app = appPlugins(reply);
+  const plugins2 = nestedRecord(
+    nestedEntries(board.plugins).map(([cls, state2]) => {
+      const def = registrations.plugin(cls)?.def;
+      if (def === void 0) return [cls, state2];
+      const from = nestedValue(json.plugins, cls)?.version;
+      const to = app.get(cls)?.version ?? 1;
+      if (from === void 0 || from === to) return [cls, state2];
+      if (from > to) {
+        failures.add(
+          `The board records version ${String(from)} of the plugin class "${idText(cls)}", while R gives version ${String(to)}.`
+        );
+        return [cls, state2];
+      }
+      if (def.state?.migrate === void 0) return [cls, state2];
+      changed.add("plugins");
+      return [
+        cls,
+        migratedValue(
+          `The migration of the plugin class "${idText(cls)}"`,
+          idAttributes("blockr.plugin.class_id", cls),
+          () => def.state?.migrate?.(frozenCopy(state2), from)
+        )
+      ];
+    })
+  );
+  const registry = blockRegistry(reply);
+  const blocks = Object.fromEntries(
+    Object.entries(board.blocks).map(([id2, block]) => {
+      const from = own(json.blocks, id2)?.version;
+      const to = registry.get(block.registry_id)?.version;
+      if (from === void 0 || to === void 0 || from === to) return [id2, block];
+      if (from > to) {
+        failures.add(
+          `The block "${id2}" records version ${String(from)} of the state of "${idText(block.registry_id)}", while its class is at version ${String(to)}.`
+        );
+        return [id2, block];
+      }
+      const fn = registrations.migration(block.registry_id);
+      if (fn === void 0) return [id2, block];
+      changed.add("blocks");
+      const state2 = migrated(
+        `The migration of the block class "${idText(block.registry_id)}"`,
+        idAttributes("blockr.block.registry_id", block.registry_id),
+        () => fn(frozenCopy(block.state), from)
+      );
+      return [id2, { ...block, state: state2 }];
+    })
+  );
+  const options = nestedRecord(
+    nestedEntries(board.options).map(([id2, value2]) => {
+      const def = registrations.option(id2)?.def;
+      if (def === void 0) return [id2, value2];
+      const from = nestedValue(json.options, id2)?.version;
+      const to = nestedValue(reply.options, id2)?.version ?? 1;
+      if (from === void 0 || from === to) return [id2, value2];
+      if (from > to) {
+        failures.add(
+          `The board records version ${String(from)} of the value of the board option "${idText(id2)}", while R gives version ${String(to)}.`
+        );
+        return [id2, value2];
+      }
+      if (def.migrate === void 0) return [id2, value2];
+      changed.add("options");
+      return [id2, migratedOption(def, value2, from)];
+    })
+  );
+  if (failures.size > 0) throw new StoreError(refused, [...failures]);
+  if (changed.size === 0) return board;
+  return { ...board, plugins: plugins2, blocks, options };
+}
+function migratedOption(def, value2, from) {
+  if (def.migrate === void 0) return value2;
+  return migratedValue(
+    `The migration of the board option "${idText(def.id)}"`,
+    idAttributes("blockr.option.id", def.id),
+    () => def.migrate?.(frozenCopy(value2), from)
+  );
+}
+function migrated(what, attributes, fn) {
+  const out = migratedValue(what, attributes, fn);
+  if (!isObject(out)) throw new StoreError(refused, [`${what} returned no object.`]);
+  return out;
+}
+function migratedValue(what, attributes, fn) {
+  let out;
+  try {
+    out = fn();
+  } catch (error) {
+    throw new StoreError(refused, [thrown(`${what} failed`, error, attributes)]);
+  }
+  if (out === void 0) throw new StoreError(refused, [`${what} returned nothing.`]);
+  return frozenCopy(out);
+}
+function openJsonBoard(json, reply, registrations) {
+  const registeredClass = (id2) => registrations.plugin(id2)?.def;
+  const unread = unversioned(json.board);
+  const app = appPlugins(reply);
+  const registry = blockRegistry(reply);
+  const withUser = new Set(
+    nestedEntries(unread.options).map(([id2]) => id2).filter((id2) => registrations.option(id2)?.def.scope === "user")
+  );
+  const read = { ...unread, options: valuesWithout(unread.options, withUser) };
+  const userOptions = [...withUser].map((id2) => ({
+    about: { option: id2, scope: "user" },
+    package: id2.package
+  }));
+  const held4 = keptPlugins(read.plugins, app, registeredClass);
+  const plugins2 = droppedPlugins(read.plugins, app, registeredClass).map((id2) => ({
+    about: { plugin: id2 },
+    package: id2.package
+  }));
+  const migrated2 = migrate({ ...read, plugins: held4 }, json.board, reply, registrations);
+  const lacking = Object.entries(migrated2.blocks).filter(([, block]) => !registry.has(block.registry_id));
+  const blocks = lacking.map(([id2, block]) => ({
+    about: { block: id2, name: block.name, registry_id: block.registry_id },
+    package: block.registry_id.package
+  }));
+  const gone = lacking.map(([id2]) => id2);
+  const unclaimed = new Set(
+    nestedEntries(migrated2.options).map(([id2]) => id2).filter((id2) => registrations.option(id2) === void 0)
+  );
+  const options = [...unclaimed].map((id2) => ({
+    about: { option: id2 },
+    package: id2.package
+  }));
+  const kept = remove({ ...migrated2, options: valuesWithout(migrated2.options, unclaimed) }, gone, registrations);
+  const board = { ...kept, plugins: pluginsWithDefaults(kept.plugins, app, registeredClass) };
+  const failures = check(board, registry, registrations);
+  if (failures.length > 0) throw new StoreError(refused, failures);
+  const used = /* @__PURE__ */ new Set([
+    ...Object.values(read.blocks).map((block) => block.registry_id.package),
+    ...nestedEntries(read.plugins).map(([cls]) => cls.package),
+    ...nestedEntries(unread.options).map(([id2]) => id2.package)
+  ]);
+  const packages = Object.entries(json.packages).filter(([pkg]) => used.has(pkg) && own(reply.packages, pkg) === void 0).map(([pkg, version]) => ({ about: { package: pkg, version }, package: pkg }));
+  return { board, dropped: [...packages, ...blocks, ...plugins2, ...options, ...userOptions] };
+}
+function remove(board, gone, registrations) {
+  if (gone.length === 0) return board;
+  const delta = expand({ blocks: { rm: gone } }, board, registrations);
+  if ("failures" in delta) throw new StoreError(refused, delta.failures);
+  const committed = commit(board, delta);
+  if ("failures" in committed) throw new StoreError(refused, committed.failures);
+  return committed.board;
+}
+function valuesWithout(options, ids2) {
+  if (ids2.size === 0) return options;
+  return nestedRecord(nestedEntries(options).filter(([id2]) => !ids2.has(id2)));
+}
+var FORMAT, COLLECTIONS, PROPERTIES, refused;
+var init_open = __esm({
+  "srcts/store/open.ts"() {
+    init_protocol();
+    init_util2();
+    init_check();
+    init_commit();
+    init_error();
+    init_expand();
+    init_plugins();
+    FORMAT = 1;
+    COLLECTIONS = ["blocks", "links", "stacks", "options", "plugins"];
+    PROPERTIES = ["id", "name", ...COLLECTIONS];
+    refused = "The store refused to open the board";
+  }
+});
+
+// srcts/store/registrations.ts
+import { computed as computed2, signal as signal2 } from "@preact/signals-core";
+function createRegistrations(migration = () => void 0) {
+  const classes2 = signal2(/* @__PURE__ */ new Map());
+  const options = signal2([]);
+  const optionIndex = computed2(
+    () => new Map(options.value.map((option) => [option.def.id, option]))
+  );
+  const classDefs = computed2(
+    () => new Map([...classes2.value].map(([id2, cls]) => [id2, cls.def]))
+  );
+  const optionDefs = computed2(
+    () => new Map(options.value.map((option) => [option.def.id, option.def]))
+  );
+  function checkInitial(what, validate, initial, field) {
+    if (initial === void 0) return;
+    const failures = validate(initial);
+    if (failures.length > 0) {
+      throw new Error(`The ${field} of ${what} ${failures.join(" ")}`);
+    }
+  }
+  function registerPlugin(def) {
+    const given = def;
+    if (!isPluginClassId(given.id)) {
+      throw new Error(
+        `The plugin class id ${JSON.stringify(given.id)} is not named as R names a plugin class, as { package: "blockr.dag", id: "dag_plugin" }.`
+      );
+    }
+    const id2 = interned(given.id.package, given.id.id);
+    const named5 = `The plugin class "${idText(id2)}"`;
+    if (classes2.value.has(id2)) {
+      throw new Error(`${named5} is registered already.`);
+    }
+    for (const [member, article] of STATE_FUNCTIONS) {
+      if (given[member] !== void 0) {
+        throw new Error(`${named5} gives ${article} ${member} outside its state.`);
+      }
+    }
+    if (given.start !== void 0 && typeof given.start !== "function") {
+      throw new Error(`${named5} has a start that is no function.`);
+    }
+    for (const member of ["ui", "frontend"]) {
+      const drawn3 = given[member];
+      if (drawn3 !== void 0 && (!isObject(drawn3) || typeof drawn3.render !== "function")) {
+        throw new Error(`${named5} has a ${member} without a render() function.`);
+      }
+    }
+    const frontend = given.frontend;
+    if (isObject(frontend) && frontend.advanced !== void 0 && typeof frontend.advanced !== "function") {
+      throw new Error(`${named5} has a frontend whose advanced is no function.`);
+    }
+    const storage = given.storage;
+    if (storage !== void 0) {
+      if (!isObject(storage) || typeof storage.controls !== "function") {
+        throw new Error(`${named5} has a storage without a controls() function.`);
+      }
+      if (storage.subscribe !== void 0 && typeof storage.subscribe !== "function") {
+        throw new Error(`${named5} has a storage whose subscribe is no function.`);
+      }
+      if (storage.load !== void 0 && typeof storage.load !== "function") {
+        throw new Error(`${named5} has a storage whose load is no function.`);
+      }
+    }
+    if (given.commands !== void 0 && !Array.isArray(given.commands)) {
+      throw new Error(`${named5} gives commands that are no array.`);
+    }
+    const what = `the state of the plugin class "${idText(id2)}"`;
+    let validate;
+    const state2 = given.state;
+    if (state2 !== void 0) {
+      if (!isObject(state2) || !isObject(state2.schema) || !Object.hasOwn(state2, "default")) {
+        throw new Error(`${named5} gives a state without a schema and a default.`);
+      }
+      for (const [member] of STATE_FUNCTIONS) {
+        if (state2[member] !== void 0 && typeof state2[member] !== "function") {
+          throw new Error(`${named5} has a state whose ${member} is no function.`);
+        }
+      }
+      validate = compile(what, state2.schema);
+      checkInitial(what, validate, state2.default, "default");
+    }
+    const item2 = { def: def.id === id2 ? def : { ...def, id: id2 }, validate };
+    classes2.value = new Map([...classes2.value, [id2, item2]]);
+    return () => {
+      if (classes2.value.get(id2) !== item2) return;
+      const rest = new Map(classes2.value);
+      rest.delete(id2);
+      classes2.value = rest;
+    };
+  }
+  return {
+    plugins: {
+      register: registerPlugin,
+      registered: () => classDefs.value
+    },
+    options: {
+      register(def) {
+        const given = def.id;
+        if (!isIdRecord(given)) {
+          throw new Error(
+            `The board option id ${JSON.stringify(given)} is not named as R names a board option, as { package: "blockr.core", id: "n_rows" }.`
+          );
+        }
+        const id2 = interned(given.package, given.id);
+        const named5 = `The board option "${idText(id2)}"`;
+        const what = `the board option "${idText(id2)}"`;
+        if (optionIndex.value.has(id2)) {
+          throw new Error(`${named5} is registered already.`);
+        }
+        const ui = def.ui;
+        if (!isObject(ui) || typeof ui.render !== "function") {
+          throw new Error(`${named5} has no UI module with a render() function.`);
+        }
+        const { onChange } = def;
+        if (onChange !== void 0 && typeof onChange !== "function") {
+          throw new Error(`The onChange of ${what} is no function.`);
+        }
+        if (def.migrate !== void 0 && typeof def.migrate !== "function") {
+          throw new Error(`${named5} has a migrate that is no function.`);
+        }
+        const { scope } = def;
+        if (scope !== void 0 && scope !== "board" && scope !== "user") {
+          throw new Error(`${named5} has the scope ${JSON.stringify(scope)}, where a scope is "board" or "user".`);
+        }
+        const validate = compile(what, def.schema);
+        if (typeof def.default !== "function") {
+          checkInitial(what, validate, def.default, "default");
+        }
+        const item2 = { def: def.id === id2 ? def : { ...def, id: id2 }, validate };
+        options.value = [...options.value, item2];
+        return () => {
+          options.value = options.value.filter((x) => x !== item2);
+        };
+      },
+      registered: () => optionDefs.value
+    },
+    plugin: (id2) => classes2.value.get(id2),
+    option: (id2) => optionIndex.value.get(id2),
+    migration
+  };
+}
+function isPluginClassId(id2) {
+  return isIdRecord(id2) && /^.+_plugin$/.test(id2.id);
+}
+var STATE_FUNCTIONS;
+var init_registrations = __esm({
+  "srcts/store/registrations.ts"() {
+    init_util2();
+    STATE_FUNCTIONS = [["update", "an"], ["afterStep", "an"], ["migrate", "a"]];
+  }
+});
+
+// srcts/store/store.ts
+import { signal as signal3 } from "@preact/signals-core";
+function createStore(options = {}) {
+  const registrations = createRegistrations(options.migration);
+  const board = signal3(void 0);
+  const hello = options.hello;
+  const registry = hello === void 0 ? /* @__PURE__ */ new Map() : blockRegistry(hello);
+  const packages = hello?.packages ?? {};
+  const history = signal3({ undo: [], redo: [] });
+  const subscribers = /* @__PURE__ */ new Set();
+  let opening2 = false;
+  const ended = () => options.signal?.aborted === true;
+  options.signal?.addEventListener(
+    "abort",
+    () => {
+      subscribers.clear();
+    },
+    { once: true }
+  );
+  const edits = /* @__PURE__ */ new Map();
+  let lastStep = 0;
+  let busy = false;
+  function guard2() {
+    if (busy) {
+      throw new Error(
+        "The store is applying or announcing a change, which a subscriber, a plugin class's update or a migration may not change, since what follows from a delta is a plugin class's update."
+      );
+    }
+  }
+  function current2(refused2) {
+    if (ended()) throw new StoreError(refused2, [ENDED]);
+    if (board.value !== void 0) return board.value;
+    throw new StoreError(refused2, ["The store holds no board until it opens one."]);
+  }
+  function announce2(change, next) {
+    for (const fn of [...subscribers]) {
+      try {
+        fn(change, next);
+      } catch (error) {
+        log.error(asError(error));
+      }
+    }
+  }
+  function run(start3, deltas, how, refused2) {
+    const applied = [];
+    const inverses = [];
+    let current3 = start3;
+    function applyOne(given, delta, places, prefix) {
+      const fail = (failures2) => new StoreError(refused2, failures2.map((failure) => prefix + failure));
+      const expanded = expand(delta, current3, registrations);
+      if ("failures" in expanded) throw fail(expanded.failures);
+      const committed = commit(current3, expanded, places);
+      if ("failures" in committed) throw fail(committed.failures);
+      if (hello?.lock.board === true) {
+        const locked2 = lockFailures(current3, committed.inverse.delta);
+        if (locked2.length > 0) throw fail(locked2);
+      }
+      const inverse = isEmpty(committed.inverse.delta) ? void 0 : committed.inverse;
+      if (inverse === void 0 && committed.changed.options.size === 0) return;
+      const failures = check(
+        committed.board,
+        registry,
+        registrations,
+        committed.changed
+      );
+      if (failures.length > 0) throw fail(failures);
+      applied.push({ delta: expanded, board: committed.board, changed: committed.changed });
+      if (inverse !== void 0 && given.undo !== false) inverses.unshift(inverse);
+      current3 = committed.board;
+    }
+    for (const [i, given] of deltas.entries()) {
+      const delta = how.fit === true ? fit(given, current3) : given;
+      if (how.fit === true && isEmpty(delta)) continue;
+      applyOne(given, delta, how.places?.[i], deltas.length > 1 ? `Delta ${String(i + 1)}: ` : "");
+    }
+    if (how.afterStep === true && applied.length > 0) {
+      const after = afterStep(current3, start3, registrations);
+      if (after !== void 0 && "failures" in after) throw new StoreError(refused2, after.failures);
+      if (after !== void 0) {
+        const delta = inverses.length > 0 ? after : { ...after, undo: false };
+        applyOne(delta, delta, void 0, "What afterStep returned: ");
+      }
+    }
+    return { applied, inverses };
+  }
+  function exists(next, key2) {
+    return typeof key2 === "string" ? Object.hasOwn(next.blocks, key2) : nestedValue(next.plugins, key2) !== void 0;
+  }
+  function describe2(key2) {
+    return typeof key2 === "string" ? `block "${key2}"` : `the plugin "${idText(key2)}"`;
+  }
+  function named5(deltas) {
+    const failures = [];
+    const compare = (key2, edit) => {
+      if (edit === void 0) return;
+      const id2 = edits.get(key2);
+      if (id2 !== edit) {
+        failures.push(
+          id2 === void 0 ? `The delta was built on edit ${String(edit)} of ${describe2(key2)}, which the board lacks.` : `The delta was built on edit ${String(edit)} of ${describe2(key2)}, which another edit has replaced with edit ${String(id2)}.`
+        );
+      }
+    };
+    for (const delta of deltas) {
+      for (const [id2, mod] of Object.entries(delta.blocks?.mod ?? {})) {
+        compare(target({ block: id2 }), mod.edit);
+      }
+      for (const patch2 of delta.patches ?? []) {
+        const plugin = pluginClassFromPath(patch2.path);
+        if (plugin !== void 0) compare(target({ plugin }), patch2.edit);
+      }
+    }
+    return [...new Set(failures)];
+  }
+  function number(applied, last) {
+    const step2 = ++lastStep;
+    for (const key2 of new Set(applied.flatMap(({ changed }) => [...changed.targets]))) {
+      if (exists(last, key2)) edits.set(key2, step2);
+      else edits.delete(key2);
+    }
+  }
+  function runOnBoard(deltas, how) {
+    const refused2 = "The store rejected the delta";
+    const start3 = current2(refused2);
+    const failures = named5(deltas);
+    if (failures.length > 0) throw new StoreError(refused2, failures);
+    return { start: start3, ...run(start3, deltas, how, refused2) };
+  }
+  function apply(delta, by = "user", opts = {}) {
+    guard2();
+    const origin = originOf(by);
+    const given = isDeltas(delta) ? delta : [delta];
+    if (given.length === 0) return false;
+    const deltas = opts.undo === false ? given.map((each) => ({ ...each, undo: false })) : given;
+    busy = true;
+    try {
+      const { start: start3, applied, inverses } = runOnBoard(deltas, { afterStep: true });
+      if (applied.length === 0) return false;
+      number(applied, applied.at(-1)?.board ?? start3);
+      const undoStep = inverses.length > 0;
+      if (undoStep) {
+        history.value = { undo: [...history.value.undo, { origin, inverses }], redo: [] };
+      }
+      for (const { delta: delta2, board: next } of applied) {
+        board.value = next;
+        announce2({ delta: delta2, origin }, next);
+      }
+      return undoStep;
+    } finally {
+      busy = false;
+    }
+  }
+  function dryRun(delta) {
+    const deltas = isDeltas(delta) ? delta : [delta];
+    const was = busy;
+    busy = true;
+    try {
+      const { start: start3, applied } = runOnBoard(deltas, { afterStep: false });
+      return applied.at(-1)?.board ?? start3;
+    } finally {
+      busy = was;
+    }
+  }
+  function revert(back, by) {
+    guard2();
+    const origin = originOf(by);
+    const { undo, redo } = history.value;
+    const at = back ? lastStepIndex(undo, origin) : redo.length - 1;
+    const step2 = (back ? undo : redo)[at];
+    if (step2 === void 0) return;
+    busy = true;
+    try {
+      const refused2 = back ? "The store refused to undo the step" : "The store refused to redo the step";
+      const start3 = current2(refused2);
+      const { applied, inverses } = run(
+        start3,
+        step2.inverses.map(({ delta }) => delta),
+        { fit: true, places: step2.inverses.map(({ places }) => places), afterStep: true },
+        refused2
+      );
+      number(applied, applied.at(-1)?.board ?? start3);
+      const kept = { origin: step2.origin, inverses };
+      history.value = back ? { undo: [...undo.slice(0, at), ...undo.slice(at + 1)], redo: [...redo, kept] } : { undo: [...undo, kept], redo: redo.slice(0, -1) };
+      const asking = origin ?? "user";
+      for (const { delta, board: next } of applied) {
+        board.value = next;
+        announce2({ delta, origin: asking }, next);
+      }
+    } finally {
+      busy = false;
+    }
+  }
+  const refusedOpen = "The store refused to open the board";
+  function toOpen(text) {
+    const reply = helloReply();
+    if (text === void 0) return checkJsonBoard(reply.board);
+    if (reply.lock.load) {
+      throw new StoreError(refusedOpen, [
+        "The load lock fixes the app to its opening board, so the store opens no other board."
+      ]);
+    }
+    return checkJsonBoard(parse(text));
+  }
+  function helloReply() {
+    if (hello === void 0) {
+      throw new StoreError(refusedOpen, ["The store opens a board only once R has answered `hello`."]);
+    }
+    return hello;
+  }
+  function build(json) {
+    const reply = helloReply();
+    guard2();
+    busy = true;
+    try {
+      return openJsonBoard(json, reply, registrations);
+    } finally {
+      busy = false;
+    }
+  }
+  function stillOpen() {
+    if (ended()) throw new StoreError(refusedOpen, [ENDED]);
+  }
+  function open(text) {
+    return settled(() => {
+      stillOpen();
+      if (opening2) {
+        throw new StoreError(refusedOpen, [
+          "The store holds a board or opens one already: a store opens one board, and core opens the next in a new store as it starts again."
+        ]);
+      }
+      opening2 = true;
+      try {
+        const opened = build(toOpen(text));
+        guard2();
+        busy = true;
+        try {
+          board.value = opened.board;
+          const step2 = ++lastStep;
+          for (const key2 of everyTarget(opened.board)) edits.set(key2, step2);
+          announce2({ opened: opened.board, dropped: opened.dropped }, opened.board);
+          return opened.dropped;
+        } finally {
+          busy = false;
+        }
+      } catch (error) {
+        opening2 = board.value !== void 0;
+        throw error;
+      }
+    });
+  }
+  function checkBoard(text) {
+    return settled(() => {
+      stillOpen();
+      return build(toOpen(text)).dropped;
+    });
+  }
+  function readText(text) {
+    return settled(() => {
+      stillOpen();
+      return build(checkJsonBoard(parse(text)));
+    });
+  }
+  function jsonBoard() {
+    const next = board.value;
+    if (next === void 0) {
+      throw new Error("The store holds no board until it opens one.");
+    }
+    const values = nestedEntries(next.options).filter(([id3]) => registrations.option(id3)?.def.scope !== "user");
+    const options2 = nestedRecord(
+      values.map(([id3, value2]) => [id3, { value: value2, version: nestedValue(hello?.options ?? {}, id3)?.version ?? 1 }])
+    );
+    const held4 = nestedEntries(next.plugins);
+    const owned = /* @__PURE__ */ new Set([
+      ...held4.map(([cls]) => cls.package),
+      ...Object.values(next.blocks).flatMap(({ registry_id }) => registry_id.package ?? []),
+      ...values.map(([id3]) => id3.package)
+    ]);
+    const recorded = Object.fromEntries(
+      [...owned].sort().flatMap((pkg) => {
+        const version = own(packages, pkg);
+        return version === void 0 ? [] : [[pkg, version]];
+      })
+    );
+    const blocks = Object.fromEntries(
+      Object.entries(next.blocks).map(([id3, block]) => [
+        id3,
+        {
+          registry_id: block.registry_id,
+          version: registry.get(block.registry_id)?.version ?? 1,
+          state: block.state,
+          name: block.name,
+          locked: block.locked
+        }
+      ])
+    );
+    const app = hello === void 0 ? /* @__PURE__ */ new Map() : appPlugins(hello);
+    const plugins2 = nestedRecord(held4.map(([cls, state2]) => [cls, { state: state2, version: app.get(cls)?.version ?? 1 }]));
+    const { id: id2, name: name2, links, stacks } = next;
+    return {
+      format: FORMAT,
+      packages: recorded,
+      board: { id: id2, name: name2, blocks, links, stacks, options: options2, plugins: plugins2 }
+    };
+  }
+  function save() {
+    return `${JSON.stringify(jsonBoard(), null, 2)}
+`;
+  }
+  function everyTarget(next) {
+    const targets = [
+      ...Object.keys(next.blocks).map((id2) => ({ block: id2 })),
+      ...nestedEntries(next.plugins).map(([id2]) => ({ plugin: id2 }))
+    ];
+    return targets.map(target);
+  }
+  return {
+    board() {
+      if (board.value === void 0) {
+        throw new Error("The store holds no board until it opens one.");
+      }
+      return board.value;
+    },
+    hasBoard: () => board.value !== void 0,
+    locked: (block) => fixes(board.value, block, hello?.lock.board === true),
+    subscribe(fn) {
+      if (ended()) return () => void 0;
+      const wrapped = (change, next) => {
+        fn(change, next);
+      };
+      subscribers.add(wrapped);
+      return () => {
+        subscribers.delete(wrapped);
+      };
+    },
+    apply,
+    dryRun,
+    open,
+    check: checkBoard,
+    read: readText,
+    undo: (origin) => {
+      revert(true, origin);
+    },
+    redo: () => {
+      revert(false);
+    },
+    canUndo: (origin) => lastStepIndex(history.value.undo, originOf(origin)) >= 0,
+    canRedo: () => history.value.redo.length > 0,
+    plugins: registrations.plugins,
+    options: registrations.options,
+    jsonBoard,
+    save,
+    blockRegistry: () => registry,
+    packages: () => packages,
+    editId: (of) => edits.get(target(of))
+  };
+}
+function lastStepIndex(steps2, origin) {
+  return origin === void 0 ? steps2.length - 1 : steps2.map((step2) => step2.origin).lastIndexOf(origin);
+}
+function settled(fn) {
+  try {
+    return Promise.resolve(fn());
+  } catch (error) {
+    return Promise.reject(asError(error));
+  }
+}
+var ENDED;
+var init_store = __esm({
+  "srcts/store/store.ts"() {
+    init_protocol();
+    init_log2();
+    init_util2();
+    init_check();
+    init_commit();
+    init_delta();
+    init_error();
+    init_expand();
+    init_lock();
+    init_patch();
+    init_undo();
+    init_open();
+    init_registrations();
+    ENDED = "Another board opened in a new store, so this store changes its board no more.";
+  }
+});
+
+// srcts/store/index.ts
+var init_store2 = __esm({
+  "srcts/store/index.ts"() {
+    init_store();
+    init_delta();
+    init_patch();
+    init_plugins();
+    init_check();
+    init_open();
+    init_ids3();
+    init_error();
+  }
+});
+
+// srcts/commands/schemas.ts
+var id, blockId, linkId, stackId, packageName, registryId, name, input, state, stateArgs, blockIds, locked, color, optionId, value, pluginClassId, statePatches;
+var init_schemas = __esm({
+  "srcts/commands/schemas.ts"() {
+    init_store2();
+    id = { type: "string", pattern: "\\D" };
+    blockId = {
+      ...id,
+      description: "The id of a block, unique among the board's blocks."
+    };
+    linkId = {
+      ...id,
+      description: "The id of a link, unique among the board's links."
+    };
+    stackId = {
+      ...id,
+      description: "The id of a stack, unique among the board's stacks."
+    };
+    packageName = { type: "string", minLength: 1 };
+    registryId = {
+      type: "object",
+      properties: {
+        package: {
+          anyOf: [packageName, { type: "null" }],
+          description: "The package that defines the class, or null for a class that the app script defines."
+        },
+        id: { type: "string", minLength: 1, description: "The class's id within its package." }
+      },
+      required: ["package", "id"],
+      additionalProperties: false,
+      description: `A block class's id in the block registry, its package and its id within the package, such as { "package": "blockr.core", "id": "head_block" }.`
+    };
+    name = {
+      type: "string",
+      description: "A name that the user sees and may change, which nothing refers to."
+    };
+    input = {
+      type: "string",
+      description: 'An input of the block a link goes to, such as "data", or empty for a variadic block, which takes such links in their order.'
+    };
+    state = {
+      type: "object",
+      description: "Values of a block's state args, which the schema of its class types."
+    };
+    stateArgs = {
+      type: "array",
+      items: { type: "string" },
+      uniqueItems: true,
+      description: "Names of a block's state args."
+    };
+    blockIds = {
+      type: "array",
+      items: blockId,
+      uniqueItems: true,
+      description: "Ids of blocks, in order."
+    };
+    locked = {
+      type: ["boolean", "null"],
+      description: "A block's lock, which fixes its state where the board lock is on: true locks the block, false leaves it open, and null follows the board lock."
+    };
+    color = {
+      type: ["string", "null"],
+      pattern: HEX_COLOR,
+      description: 'A hex colour, such as "#66c2a5", which frontends draw a stack in, or null for none. A frontend draws a stack without a colour in a default of its own.'
+    };
+    optionId = {
+      type: "object",
+      properties: {
+        package: { ...packageName, description: "The package that lists the board option." },
+        id: { type: "string", minLength: 1, description: "The board option's id within its package." }
+      },
+      required: ["package", "id"],
+      additionalProperties: false,
+      description: 'The id of a board option, its package and its id within the package, such as { "package": "blockr.core", "id": "n_rows" }.'
+    };
+    value = {
+      description: "A JSON value, which the schema of what it is set on types."
+    };
+    pluginClassId = {
+      type: "object",
+      properties: {
+        package: { ...packageName, description: "The package that lists the class." },
+        id: { type: "string", minLength: 1, description: "The class's id within its package." }
+      },
+      required: ["package", "id"],
+      additionalProperties: false,
+      description: `The id of a plugin's class, its package and its id within the package, such as { "package": "blockr.dag", "id": "dag_plugin" }, which identifies the plugin, since an app runs at most one plugin of each class.`
+    };
+    statePatches = {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          op: { enum: ["add", "remove", "replace"] },
+          path: {
+            type: "string",
+            pattern: "^(/.*)?$",
+            description: `A JSON Pointer within the plugin's state, such as "/positions/a", or "" for the whole state.`
+          },
+          value: { description: "What an add or a replace puts at the path." }
+        },
+        required: ["op", "path"],
+        additionalProperties: false
+      },
+      description: "Changes of a plugin's state, as JSON Patch operations, which apply in their order and which the schema of the plugin's class types."
+    };
+  }
+});
+
+// srcts/commands/core.ts
+function refuse(command2, failures) {
+  return refusal(interned(CORE2, command2), failures);
+}
+function coreCommands(store) {
+  function registryEntry(command2, registryId2) {
+    const entry = store.blockRegistry().get(registryId2);
+    if (entry === void 0) {
+      throw refuse(command2, [`The block registry has no block class "${idText(registryId2)}".`]);
+    }
+    return entry;
+  }
+  function added(command2, board2, args, mintId2) {
+    const registryId2 = internedRecord(args.registry_id);
+    const entry = registryEntry(command2, registryId2);
+    const state2 = { ...entry.state, ...args.state };
+    const failures = stateFailures(entry, state2);
+    if (failures.length > 0) {
+      throw refuse(command2, failures.map((failure) => `The state of the new block ${failure}`));
+    }
+    const id2 = args.id ?? mintId2((id3) => Object.hasOwn(board2.blocks, id3));
+    return [id2, { registry_id: registryId2, state: state2, name: args.name ?? entry.block_name, locked: null }];
+  }
+  function inputFailures(board2, to, given) {
+    const registry = store.blockRegistry();
+    if (!named(given)) {
+      const free = freeInputs(board2, registry, to) ?? [];
+      return free.length > 0 ? [] : [noFreeInput(board2, to)];
+    }
+    const other = linkFeeding(board2, registry, to, given);
+    return other === void 0 ? [] : [`The link "${other}" feeds the input "${given}" of block "${to}" already.`];
+  }
+  function noFreeInput(board2, to) {
+    const block = own(board2.blocks, to);
+    if (block === void 0) return `The board holds no block "${to}".`;
+    const entry = store.blockRegistry().get(block.registry_id);
+    if (entry === void 0) return `The block registry has no block class "${idText(block.registry_id)}".`;
+    if (entry.inputs.length === 0) {
+      return `The block "${to}" takes no input, since its class "${idText(entry)}" has none.`;
+    }
+    return `Every input of the block "${to}" takes a link already.`;
+  }
+  function linkInput(command2, board2, to, given, except) {
+    if (named(given)) return given;
+    const free = freeInputs(board2, store.blockRegistry(), to, except) ?? [];
+    return one(
+      command2,
+      free,
+      noFreeInput(board2, to),
+      `The block "${to}" has the free inputs ${quoted(free)}, so the args have to name the one to use.`
+    );
+  }
+  const blocks = [
+    command({
+      id: "add_block",
+      label: "Add block",
+      description: "Adds a block of a class from the block registry, with the state its class starts a block with, changed by the state args given. To add a block that reads from another, give the new block an id, and link it with add_link of blockr.core in the same batch, after this command.",
+      args: object(newBlock, ["registry_id"]),
+      run(board2, args, { mintId: mintId2 }) {
+        const [id2, block] = added(this.id, board2, args, mintId2);
+        return { blocks: { add: { [id2]: block } } };
+      }
+    }),
+    command({
+      id: "remove_block",
+      label: "Remove block",
+      description: "Removes a block, with its links and its place in its stack.",
+      args: object({ id: blockId }, ["id"]),
+      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.blocks, id2),
+      run: (_board, { id: id2 }) => ({ blocks: { rm: [id2] } })
+    }),
+    command({
+      id: "change_block",
+      label: "Change block",
+      description: "Changes a block's name, its lock or its state. It sets the state args given, which the schema of the block's class types, and unsets those named, as a block's UI submits an edit. The block keeps what the args leave out.",
+      args: object(
+        {
+          id: blockId,
+          name: { ...name, description: "The block's name, which it keeps where this is left out." },
+          locked: {
+            ...locked,
+            description: "The block's lock, which fixes its state where the board lock is on: true locks the block, false leaves it open to readers, and null has it follow the board lock. The block keeps its lock where this is left out."
+          },
+          state: { ...state, description: "Values of the block's state args to set." },
+          unset: { ...stateArgs, description: "Names of the block's state args to unset." }
+        },
+        ["id"]
+      ),
+      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.blocks, id2),
+      // The args but the id are the block's change, as the schema admits no
+      // other args.
+      run(board2, { id: id2, ...change }) {
+        const block = own(board2.blocks, id2);
+        if (block === void 0) return [];
+        const { state: state2, unset } = change;
+        if (state2 !== void 0 || unset !== void 0) {
+          const entry = registryEntry(this.id, block.registry_id);
+          const failures = stateFailures(entry, { ...without(block.state, unset ?? []), ...state2 });
+          if (failures.length > 0) {
+            throw refuse(this.id, failures.map((failure) => `The state of block "${id2}" ${failure}`));
+          }
+        }
+        return { blocks: { mod: { [id2]: change } } };
+      }
+    })
+  ];
+  const links = [
+    command({
+      id: "add_link",
+      label: "Add link",
+      description: "Adds a link, through which a block takes the result of another as one of its inputs.",
+      args: object(
+        {
+          from: { ...blockId, description: "The block whose result the link carries." },
+          to: { ...blockId, description: "The block that takes the result." },
+          input: {
+            ...input,
+            description: "The input of the block that takes the result, which may be left out where only one of its inputs is free or it is variadic."
+          },
+          id: {
+            ...linkId,
+            description: "The new link's id, which is minted where it is left out."
+          }
+        },
+        ["from", "to"]
+      ),
+      preflight: (board2, { from, to, input: input2 }, { refusal: refusal2 }) => Object.hasOwn(board2.blocks, from) && Object.hasOwn(board2.blocks, to) && passes([...cycleFailures(board2, from, to), ...inputFailures(board2, to, input2)], refusal2),
+      run(board2, { from, to, input: input2, id: id2 }, { mintId: mintId2 }) {
+        const link = id2 ?? mintId2((id3) => Object.hasOwn(board2.links, id3));
+        const resolved = linkInput(this.id, board2, to, input2);
+        return { links: { add: { [link]: { from, to, input: resolved } } } };
+      }
+    }),
+    command({
+      id: "change_link",
+      label: "Change link",
+      description: "Changes the block a link comes from, the block it goes to, the input it feeds or its place among the links into its block, keeping its id. Where the link keeps its block and another link feeds the input given, that other link takes the link's old input, so that the two links swap their inputs, as the links into a merge block's x and y. A variadic block takes its links in their order on the board, so an rbind block binds first the rows of the block that its first link comes from.",
+      args: object(
+        {
+          id: linkId,
+          from: { ...blockId, description: "The block whose result the link carries." },
+          to: { ...blockId, description: "The block that takes the result." },
+          input: {
+            ...input,
+            description: "The input of the block that takes the result, which the link keeps where it is left out, unless the link goes to another block, where it may be left out only if one input of that block is free or the block is variadic. Where the link keeps its block, an input that another link feeds swaps the inputs of the two links."
+          },
+          before: {
+            ...linkId,
+            type: ["string", "null"],
+            description: "The link that the link goes before, among the links into the block that it goes to, or null to put it last among them. The link keeps its place where this is left out. A block that is not variadic takes each input by its name, so the command refuses this for a link into one."
+          }
+        },
+        ["id"]
+      ),
+      preflight(board2, args, { refusal: refusal2 }) {
+        const link = own(board2.links, args.id);
+        if (link === void 0) return false;
+        const from = args.from ?? link.from;
+        const to = args.to ?? link.to;
+        if (!Object.hasOwn(board2.blocks, from) || !Object.hasOwn(board2.blocks, to)) return false;
+        const inputs = to === link.to ? [] : inputFailures(board2, to, args.input);
+        return passes([...cycleFailures(board2, from, to, args.id), ...inputs], refusal2);
+      },
+      run(board2, args) {
+        const link = own(board2.links, args.id);
+        if (link === void 0) return [];
+        const to = args.to ?? link.to;
+        const input2 = args.input === void 0 && to === link.to ? link.input : linkInput(this.id, board2, to, args.input, args.id);
+        const changed = { [args.id]: { from: args.from ?? link.from, to, input: input2 } };
+        const other = to === link.to ? linkFeeding(board2, store.blockRegistry(), to, input2, args.id) : void 0;
+        const mod = other === void 0 ? changed : { ...changed, [other]: { input: link.input } };
+        const { before } = args;
+        if (before === void 0) return { links: { mod } };
+        const block = own(board2.blocks, to);
+        if (block !== void 0 && !registryEntry(this.id, block.registry_id).inputs.includes("...")) {
+          throw refuse(this.id, [
+            `The block "${to}" is not variadic and takes each input by its name, so the order of its links changes nothing that it computes. The arg "input" changes the input that a link into it feeds, and "before" has to be left out.`
+          ]);
+        }
+        if (before !== null) {
+          if (before === args.id) {
+            throw refuse(this.id, [`The link "${args.id}" cannot go before itself.`]);
+          }
+          const next = own(board2.links, before);
+          if (next !== void 0 && next.to !== to) {
+            throw refuse(this.id, [
+              `The link "${args.id}" goes into block "${to}" and the link "${before}" into block "${next.to}", so the args have to name a link into block "${to}".`
+            ]);
+          }
+        }
+        const place = before ?? lastPlace(board2, to, args.id);
+        return { links: { mod, ...place === void 0 ? {} : { before: { [args.id]: place } } } };
+      }
+    }),
+    command({
+      id: "remove_link",
+      label: "Remove link",
+      description: "Removes a link.",
+      args: object({ id: linkId }, ["id"]),
+      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.links, id2),
+      run: (_board, { id: id2 }) => ({ links: { rm: [id2] } })
+    })
+  ];
+  const stacks = [
+    command({
+      id: "add_stack",
+      label: "Add stack",
+      description: "Adds a stack of blocks, taking each out of the stack it is in, since a block sits in one stack at most.",
+      args: object({
+        id: {
+          ...stackId,
+          description: "The new stack's id, which is minted where it is left out."
+        },
+        name: {
+          ...name,
+          description: `The new stack's name, the first free "Stack n" where it is left out.`
+        },
+        blocks: { ...blockIds, description: "The blocks of the new stack, in order." },
+        color: {
+          ...color,
+          description: "The new stack's colour, which frontends draw it in, or null for none. The stack gets null where this is left out, and a frontend draws a stack without a colour in a default of its own."
+        }
+      }),
+      run(board2, { id: id2, name: name2, blocks: blocks2 = [], color: color2 = null }, { mintId: mintId2 }) {
+        const stack = id2 ?? mintId2((id3) => Object.hasOwn(board2.stacks, id3));
+        const left2 = leave(board2, stack, blocks2);
+        return {
+          stacks: {
+            add: {
+              [stack]: { name: name2 ?? suggestedName(Object.values(board2.stacks)), blocks: blocks2, color: color2 }
+            },
+            ...Object.keys(left2).length === 0 ? {} : { mod: left2 }
+          }
+        };
+      }
+    }),
+    command({
+      id: "change_stack",
+      label: "Change stack",
+      description: "Changes the name of a stack, its blocks or its colour, taking each block out of the stack it is in, since a block sits in one stack at most.",
+      args: object(
+        {
+          id: stackId,
+          name: { ...name, description: "The stack's name, which it keeps where this is left out." },
+          blocks: {
+            ...blockIds,
+            description: "The blocks of the stack, in order, which it keeps where they are left out."
+          },
+          color: {
+            ...color,
+            description: "The stack's colour, which frontends draw it in, or null to clear it. A frontend draws a stack without a colour in a default of its own. The stack keeps its colour where this is left out."
+          }
+        },
+        ["id"]
+      ),
+      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.stacks, id2),
+      // The args but the id are the stack's change, as for change_block.
+      run: (board2, { id: id2, ...change }) => ({
+        stacks: { mod: { ...change.blocks === void 0 ? {} : leave(board2, id2, change.blocks), [id2]: change } }
+      })
+    }),
+    command({
+      id: "remove_stack",
+      label: "Remove stack",
+      description: "Removes a stack, leaving its blocks on the board.",
+      args: object({ id: stackId }, ["id"]),
+      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.stacks, id2),
+      run: (_board, { id: id2 }) => ({ stacks: { rm: [id2] } })
+    })
+  ];
+  const board = [
+    command({
+      id: "change_board",
+      label: "Change board",
+      description: "Changes the board's name. The board keeps what the args leave out.",
+      args: object({ name: { ...name, description: "The board's name, which it keeps where this is left out." } }),
+      run: (_board, change) => change
+    }),
+    command({
+      id: "set_option",
+      label: "Set board option",
+      description: "Sets the value of a board option, which the board option's schema types.",
+      args: object({ id: optionId, value }, ["id", "value"]),
+      preflight: (_board, { id: id2 }) => store.options.registered().has(interned(id2.package, id2.id)),
+      run: (_board, { id: id2, value: value2 }) => ({ options: { set: [{ id: interned(id2.package, id2.id), value: value2 }] } })
+    })
+  ];
+  const plugins2 = [
+    command({
+      id: "set_plugin_state",
+      label: "Set plugin state",
+      description: "Changes a plugin's state by patches at paths within that state, as JSON Patch has them, which the schema of the plugin's class types. It fails its preflight on a locked board, where only the commands of a plugin's class know what the plugin locks.",
+      args: object(
+        {
+          plugin: {
+            ...pluginClassId,
+            description: "The id of the class of the plugin whose state the patches change."
+          },
+          patches: statePatches
+        },
+        ["plugin", "patches"]
+      ),
+      preflight: (board2, { plugin }, { lock }) => !lock.board && plugin.package !== null && nestedValue(board2.plugins, interned(plugin.package, plugin.id)) !== void 0,
+      run: (_board, { plugin, patches: patches2 }) => ({
+        patches: patches2.map((patch2) => ({
+          ...patch2,
+          path: `${pathFromSegments(["plugins", plugin.package ?? "", plugin.id])}${patch2.path}`
+        }))
+      })
+    })
+  ];
+  return [...blocks, ...links, ...stacks, ...board, ...plugins2];
+}
+function freeInputs(board, registry, to, except) {
+  const block = own(board.blocks, to);
+  if (block === void 0) return void 0;
+  const inputs = registry.get(block.registry_id)?.inputs;
+  if (inputs === void 0) return void 0;
+  if (inputs.includes("...")) return [""];
+  const fed = new Set(
+    Object.entries(board.links).filter(([id2, link]) => id2 !== except && link.to === to).map(([, link]) => link.input)
+  );
+  return inputs.filter((input2) => !fed.has(input2));
+}
+function takesLink(board, registry, to) {
+  return (freeInputs(board, registry, to)?.length ?? 0) > 0;
+}
+function linkFeeding(board, registry, to, input2, except) {
+  const block = own(board.blocks, to);
+  const inputs = block === void 0 ? void 0 : registry.get(block.registry_id)?.inputs;
+  if (inputs === void 0 || inputs.includes("...")) return void 0;
+  return Object.entries(board.links).find(([id2, link]) => id2 !== except && link.to === to && link.input === input2)?.[0];
+}
+function suggestedName(stacks) {
+  const names = new Set(stacks.map((stack) => stack.name));
+  let n = 1;
+  while (names.has(`Stack ${String(n)}`)) n++;
+  return `Stack ${String(n)}`;
+}
+function cycleFailures(board, from, to, except) {
+  if (from === to) return [`The link would join block "${to}" to itself.`];
+  const links = except === void 0 ? board.links : without(board.links, [except]);
+  const cycle = createGraph({ blocks: board.blocks, links }).path(to, from);
+  return cycle === void 0 ? [] : [`The link would close a cycle through the blocks ${quoted(cycle)}.`];
+}
+function passes(failures, refusal2) {
+  if (failures.length > 0) throw refusal2(failures);
+  return true;
+}
+function lastPlace(board, to, id2) {
+  const others = Object.keys(board.links).filter((other) => other !== id2);
+  const last = others.filter((other) => own(board.links, other)?.to === to).at(-1);
+  if (last === void 0) return void 0;
+  return others[others.indexOf(last) + 1] ?? null;
+}
+function leave(board, id2, blocks) {
+  const moving = new Set(blocks);
+  return Object.fromEntries(
+    Object.entries(board.stacks).filter(([other, stack]) => other !== id2 && stack.blocks.some((block) => moving.has(block))).map(([other, stack]) => [
+      other,
+      { blocks: stack.blocks.filter((block) => !moving.has(block)) }
+    ])
+  );
+}
+function object(properties, required = []) {
+  return { type: "object", properties, required, additionalProperties: false };
+}
+function named(input2) {
+  return input2 !== void 0 && input2 !== "";
+}
+function one(command2, inputs, none, several) {
+  const [input2, ...rest] = inputs;
+  if (input2 === void 0) throw refuse(command2, [none]);
+  if (rest.length > 0) throw refuse(command2, [several]);
+  return input2;
+}
+function command(def) {
+  return {
+    ...def,
+    run: def.run.bind(def),
+    ...def.preflight === void 0 ? {} : { preflight: def.preflight.bind(def) }
+  };
+}
+var CORE2, newBlock;
+var init_core = __esm({
+  "srcts/commands/core.ts"() {
+    init_graph2();
+    init_store2();
+    init_util2();
+    init_commands();
+    init_schemas();
+    CORE2 = "blockr.core";
+    newBlock = {
+      registry_id: { ...registryId, description: "The class of the new block." },
+      id: {
+        ...blockId,
+        description: "The new block's id, which is minted where it is left out."
+      },
+      name: {
+        ...name,
+        description: "The new block's name, which its class gives where it is left out."
+      },
+      state: {
+        ...state,
+        description: "Values of the new block's state args, which the schema of its class types, in place of those its class starts a block with."
+      }
+    };
+  }
+});
+
+// srcts/commands/commands.ts
+import { context as otelContext, trace as trace3 } from "@opentelemetry/api";
+import { computed as computed3, signal as signal4 } from "@preact/signals-core";
+function firstLine({ command: command2, by, index }) {
+  if (command2 === void 0) {
+    return by === "store" ? "The store refused the batch as a whole, after the deltas of each command had passed" : "The command registry refused a command that it cannot name";
+  }
+  const named5 = idText(command2);
+  if (index !== void 0) return `The batch was refused at command ${String(index + 1)}, "${named5}"`;
+  if (by === "code") return `The command "${named5}" failed`;
+  if (by === "store") return `The store refused the deltas of the command "${named5}"`;
+  return `The command "${named5}" refused to run`;
+}
+function refusal(id2, failures, by = "command") {
+  return new CommandError({ command: id2, by, failures });
+}
+function createCommands(store, options = {}) {
+  const commands = signal4(/* @__PURE__ */ new Map());
+  const registered = computed3(
+    () => new Map([...commands.value].map(([id2, { command: command2 }]) => [id2, command2]))
+  );
+  const ended = () => options.signal?.aborted === true;
+  const randId = asRandId(options.randId);
+  const shared = {
+    lock: options.lock ?? { board: false, load: false },
+    mintId: (taken) => mintId(taken, randId),
+    blockrOption: options.blockrOption ?? (() => Promise.resolve(void 0))
+  };
+  function register(pkg, command2) {
+    if (!isPackageName(pkg)) {
+      throw new Error(`A command is registered under the package that gives it, a non-empty string, not ${JSON.stringify(pkg)}.`);
+    }
+    const given = command2.id;
+    if (typeof given !== "string" || given === "") {
+      throw new Error(`The command id ${JSON.stringify(given)} of ${pkg} is no non-empty string, as "remove_block".`);
+    }
+    const id2 = interned(pkg, given);
+    const named5 = `The command "${idText(id2)}"`;
+    if (typeof command2.label !== "string" || command2.label === "") {
+      throw new Error(`${named5} has no label.`);
+    }
+    if (typeof command2.run !== "function") {
+      throw new Error(`${named5} has no run().`);
+    }
+    if (commands.value.has(id2)) {
+      throw new Error(`${named5} is registered already.`);
+    }
+    const validate = command2.args === void 0 ? void 0 : compile(`the args of the command "${idText(id2)}"`, command2.args, "fail their schema");
+    const item2 = {
+      id: id2,
+      command: command2,
+      validate,
+      context: { ...shared, refusal: (failures) => refusal(id2, failures) }
+    };
+    commands.value = new Map([...commands.value, [id2, item2]]);
+    return () => {
+      if (commands.value.get(id2) !== item2) return;
+      const rest = new Map(commands.value);
+      rest.delete(id2);
+      commands.value = rest;
+    };
+  }
+  function lookup(name2, given) {
+    const id2 = nameOf(name2);
+    if (id2 === void 0) {
+      throw new CommandError({
+        by: "registry",
+        failures: [
+          `No command is named ${JSON.stringify(name2)}, where a command is named by its id, as core.id("blockr.core", "remove_block") gives it.`
+        ]
+      });
+    }
+    const item2 = commands.value.get(id2);
+    if (item2 === void 0) {
+      throw refusal(id2, [`No command "${idText(id2)}" is registered.`], "registry");
+    }
+    const args = given ?? {};
+    const failures = item2.validate?.(args) ?? [];
+    if (failures.length > 0) {
+      throw refusal(id2, failures.map((failure) => `The args ${failure}`), "registry");
+    }
+    return { item: item2, args };
+  }
+  function current2(id2) {
+    if (ended()) {
+      throw refusal(id2, ["Another board opened in a new store, so this command registry runs no command."], "registry");
+    }
+    if (!store.hasBoard()) {
+      throw refusal(id2, ["The store holds no board until it opens one."], "registry");
+    }
+    return store.board();
+  }
+  function allow(item2, board, args) {
+    const { command: command2, context: context4 } = item2;
+    const passes2 = attempt2(item2, () => command2.preflight?.(board, args, context4) ?? true);
+    if (!passes2) {
+      throw refusal(
+        item2.id,
+        [`It fails its preflight on the board as it is, with the args ${JSON.stringify(args)}.`],
+        "preflight"
+      );
+    }
+  }
+  function build(item2, board, args) {
+    const { command: command2, context: context4 } = item2;
+    const returned = attempt2(item2, () => command2.run(board, args, context4));
+    const deltas2 = isDeltas(returned) ? returned : [returned];
+    return deltas2.map((delta) => withEdits(command2.undo === false ? { ...delta, undo: false } : delta));
+  }
+  function deltas(item2, args) {
+    const board = current2(item2.id);
+    allow(item2, board, args);
+    if (item2.command.prepare === void 0) return build(item2, board, args);
+    return prepared(item2, board, args);
+  }
+  async function prepared(item2, board, args) {
+    const input2 = await prepare(item2, board, args);
+    if (ended()) throw refusal(item2.id, [DROPPED], "registry");
+    const now = current2(item2.id);
+    allow(item2, now, args);
+    return build(item2, now, input2);
+  }
+  async function prepare(item2, board, args) {
+    try {
+      return await item2.command.prepare?.(board, args, item2.context);
+    } catch (error) {
+      throw failed(item2, error);
+    }
+  }
+  async function planned(batch2, then) {
+    const within = keepContext();
+    const checked4 = batch2.map((call2, index) => {
+      const name2 = isObject(call2) ? call2.id : call2;
+      try {
+        return lookup(name2, call2.args);
+      } catch (error) {
+        throw inBatch(index, nameOf(name2), error);
+      }
+    });
+    const [first] = checked4;
+    if (first === void 0) return then([]);
+    const inputs = /* @__PURE__ */ new Map();
+    let built = [];
+    let again = true;
+    while (again) {
+      again = false;
+      built = [];
+      let start3;
+      try {
+        start3 = current2(first.item.id);
+      } catch (error) {
+        throw inBatch(0, first.item.id, error);
+      }
+      let board = start3;
+      for (const [index, { item: item2, args }] of checked4.entries()) {
+        try {
+          allow(item2, board, args);
+          if (item2.command.prepare !== void 0 && !inputs.has(index)) {
+            inputs.set(index, await within(() => prepare(item2, board, args)));
+            if (ended()) throw refusal(item2.id, [DROPPED], "registry");
+            if (store.board() !== start3) {
+              again = true;
+              break;
+            }
+          }
+          built.push(...build(item2, board, inputs.has(index) ? inputs.get(index) : args));
+          board = byStore(item2.id, () => store.dryRun(built));
+        } catch (error) {
+          throw inBatch(index, item2.id, error);
+        }
+      }
+    }
+    return within(() => then(built));
+  }
+  function runBatch(batch2, origin) {
+    const names = batch2.map((call2) => nameOf(isObject(call2) ? call2.id : void 0));
+    const attributes = {
+      "blockr.command.packages": names.map((name2) => name2?.package),
+      "blockr.command.ids": names.map((name2) => name2?.id),
+      ...originAttributes(origin)
+    };
+    return traced("command batch", attributes, () => planned(batch2, (built) => byStore(void 0, () => store.apply(built, origin))));
+  }
+  async function traced(name2, attributes, run) {
+    const span = tracer().startSpan(name2, { attributes });
+    try {
+      return await otelContext.with(trace3.setSpan(otelContext.active(), span), run);
+    } catch (error) {
+      failSpan(span, error);
+      throw error;
+    } finally {
+      span.end();
+    }
+  }
+  function withEdits(delta) {
+    const blocks = delta.blocks?.mod;
+    const patches2 = delta.patches;
+    if (blocks === void 0 && patches2 === void 0) return delta;
+    const edit = (change, id2) => change.edit !== void 0 || id2 === void 0 ? change : { ...change, edit: id2 };
+    return {
+      ...delta,
+      ...blocks === void 0 ? {} : {
+        blocks: {
+          ...delta.blocks,
+          mod: Object.fromEntries(
+            Object.entries(blocks).map(([id2, mod]) => [
+              id2,
+              edit(mod, store.editId({ block: id2 }))
+            ])
+          )
+        }
+      },
+      ...patches2 === void 0 ? {} : {
+        patches: patches2.map((patch2) => {
+          const plugin = pluginClassFromPath(patch2.path);
+          return plugin === void 0 ? patch2 : edit(patch2, store.editId({ plugin }));
+        })
+      }
+    };
+  }
+  const registry = {
+    register,
+    registered: () => registered.value,
+    preflight(id2, given) {
+      try {
+        const { item: item2, args } = lookup(id2, given);
+        allow(item2, current2(item2.id), args);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    // A batch comes with its origin second, in place of the args, and its
+    // options third, in place of the origin. The command registry ignores the
+    // notifier in the options, which CoreApi acts on (../core/core.ts).
+    async run(target2, second, third) {
+      if (isBatch(target2)) return runBatch(target2, isOrigin(second) ? second : "user");
+      const given = second;
+      const origin = isOrigin(third) ? third : "user";
+      const named5 = nameOf(target2);
+      const attributes = { ...named5 === void 0 ? {} : idAttributes("blockr.command.id", named5), ...originAttributes(origin) };
+      return traced(`command ${named5 === void 0 ? "unnamed" : named5.id}`, attributes, async () => {
+        const within = keepContext();
+        const { item: item2, args } = lookup(target2, given);
+        const step2 = deltas(item2, args);
+        const ready = Array.isArray(step2) ? step2 : await step2;
+        return within(() => byStore(item2.id, () => store.apply(ready, origin)));
+      });
+    },
+    async plan(target2, given) {
+      if (isBatch(target2)) return planned(target2, (built) => built);
+      const { item: item2, args } = lookup(target2, given);
+      return deltas(item2, args);
+    }
+  };
+  for (const command2 of coreCommands(store)) {
+    registry.register(CORE2, command2);
+  }
+  return registry;
+}
+function nameOf(name2) {
+  return isIdRecord(name2) ? interned(name2.package, name2.id) : void 0;
+}
+function originAttributes(origin) {
+  return typeof origin === "string" ? { "blockr.delta.origin": origin } : idAttributes("blockr.delta.origin", origin);
+}
+function isBatch(target2) {
+  return Array.isArray(target2);
+}
+function isLogged(error) {
+  return error instanceof CommandError && error.by === "code";
+}
+function inBatch(index, id2, error) {
+  if (!(error instanceof CommandError)) return error;
+  return new CommandError({ command: id2, by: error.by, failures: error.failures, index, cause: error.cause });
+}
+function byStore(id2, fn) {
+  try {
+    return fn();
+  } catch (error) {
+    if (!(error instanceof StoreError)) throw error;
+    throw new CommandError({ command: id2, by: "store", failures: error.failures, cause: error });
+  }
+}
+function failed(item2, error) {
+  if (error instanceof CommandError) return error;
+  const failure = new CommandError({ command: item2.id, by: "code", failures: [errorMessage(error)], cause: error });
+  log.error(failure);
+  return failure;
+}
+function attempt2(item2, fn) {
+  try {
+    return fn();
+  } catch (error) {
+    throw failed(item2, error);
+  }
+}
+var CommandError, DROPPED;
+var init_commands = __esm({
+  "srcts/commands/commands.ts"() {
+    init_log2();
+    init_store2();
+    init_trace2();
+    init_util2();
+    init_core();
+    CommandError = class extends Error {
+      /**
+       * The id of the command that was stopped, such as
+       * { package: "blockr.core", id: "remove_block" }. It is left out only where
+       * the store refused a batch as a whole, after the dry run of each command's
+       * deltas had passed, which the first line says. There, a plugin class's
+       * afterStep failed, or returned what the store refuses, and the failures name
+       * the class.
+       */
+      command;
+      /**
+       * What stopped the command:
+       * - "registry": the command registry refused to run it, as where no command
+       *   has its id, its args fail their schema or the store holds no board.
+       * - "preflight": its preflight() answered false. The assistant's edit tool
+       *   reads this to tell the model what to check.
+       * - "command": the command refused, throwing the refusal() of its context.
+       * - "code": the command's own preflight(), prepare() or run() threw
+       *   anything else. That is the cause, and the command registry has logged
+       *   it at error.
+       * - "store": the store refused its deltas. The StoreError is the cause.
+       */
+      by;
+      /** Each failure, in a sentence. */
+      failures;
+      /**
+       * The command's place in the batch that run() or plan() was given, counted
+       * from 0, where it was stopped as one of a batch.
+       */
+      index;
+      constructor(fields) {
+        super(
+          [firstLine(fields), ...fields.failures.map((failure) => `- ${failure}`)].join("\n"),
+          fields.cause === void 0 ? void 0 : { cause: fields.cause }
+        );
+        this.name = "CommandError";
+        this.by = fields.by;
+        this.failures = fields.failures;
+        if (fields.command !== void 0) this.command = fields.command;
+        if (fields.index !== void 0) this.index = fields.index;
+      }
+    };
+    DROPPED = "A board opened while it prepared, which drops it.";
+  }
+});
+
+// srcts/commands/index.ts
+var init_commands2 = __esm({
+  "srcts/commands/index.ts"() {
+    init_commands();
+    init_core();
+    init_schemas();
+  }
+});
+
+// srcts/icons/index.ts
+import {
+  ArrowUp,
+  Box,
+  ChevronDown,
+  CircleX,
+  Ellipsis,
+  File as File2,
+  Folder,
+  Info,
+  Layers,
+  Link,
+  SquareArrowUpRightExit,
+  Trash,
+  TriangleExclamationPoint,
+  X
+} from "@blockr/ui/icons";
+import { iconMarkup } from "@blockr/ui/icons";
+var init_icons = __esm({
+  "srcts/icons/index.ts"() {
+  }
+});
+
+// srcts/card/footer.tsx
+import { useCallback, useId, useState } from "react";
+import { Icon } from "@blockr/ui";
+import { jsx, jsxs } from "react/jsx-runtime";
+function useFooter(status, notifications) {
+  const shown2 = useShown(status);
+  const opened = useOpened(OPEN_AT_START);
+  return { status, shown: shown2, settled: isSettled(status, shown2), notifications, ...opened };
+}
+function usePills(notifications) {
+  const opened = useOpened(NONE_OPEN);
+  return { status: void 0, shown: void 0, settled: true, notifications, ...opened };
+}
+function useOpened(atStart) {
+  const [open, setOpen] = useState(atStart);
+  const panel = useId();
+  const toggle = useCallback((severity) => {
+    setOpen((was) => {
+      const next = new Set(was);
+      if (!next.delete(severity)) next.add(severity);
+      return next;
+    });
+  }, []);
+  return { open, toggle, panel };
+}
+function Footer({ status, shown: shown2, settled: settled2 }) {
+  return /* @__PURE__ */ jsx(
+    "footer",
+    {
+      "aria-busy": status?.running === true,
+      "data-status": shown2?.status,
+      className: `bc:min-h-4 bc:shrink-0 bc:px-5 bc:pb-1 bc:text-center bc:font-mono bc:text-xs bc:text-muted-foreground bc:transition-opacity ${settled2 ? "" : "bc:opacity-50"}`,
+      children: shown2?.status === "ready" ? shown2.summary : null
+    }
+  );
+}
+function Pills({
+  status,
+  shown: shown2,
+  settled: settled2,
+  notifications,
+  open,
+  toggle,
+  panel,
+  className = "bc:justify-center bc:px-5"
+}) {
+  const pills = SEVERITIES2.flatMap((severity) => {
+    const n = counted(shown2, notifications, severity);
+    return n === 0 ? [] : [{ severity, n }];
+  });
+  if (pills.length === 0) return null;
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      role: "group",
+      "aria-label": "Status",
+      "aria-busy": status?.running === true,
+      className: `bc:flex bc:flex-wrap bc:items-center bc:gap-2 bc:font-mono bc:text-xs bc:transition-opacity ${className} ${settled2 ? "" : "bc:opacity-50"}`,
+      children: pills.map(({ severity, n }) => {
+        const mark = MARKS[severity];
+        return /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            "aria-expanded": open.has(severity),
+            "aria-controls": panel,
+            onClick: () => {
+              toggle(severity);
+            },
+            className: `bc:inline-flex bc:cursor-pointer bc:items-center bc:gap-1 bc:rounded-full bc:border-0 bc:px-1.5 bc:py-0.5 bc:font-mono bc:text-xs bc:hover:underline bc:aria-expanded:ring-1 bc:aria-expanded:ring-current ${mark.tint} ${mark.text}`,
+            children: [
+              /* @__PURE__ */ jsx(SeverityIcon, { severity }),
+              severity === "error" ? mark.noun : `${String(n)} ${mark.noun}${n === 1 ? "" : "s"}`
+            ]
+          },
+          severity
+        );
+      })
+    }
+  );
+}
+function Banners({ shown: shown2, notifications, open, panel }) {
+  const listed2 = notifications.filter(
+    (notification) => open.has(notification.severity)
+  );
+  const reason = shown2?.reason ?? null;
+  if (reason !== null && open.has("message")) listed2.push({ severity: "message", message: reason });
+  if (listed2.length === 0) return null;
+  return /* @__PURE__ */ jsx("ul", { id: panel, "aria-label": "Conditions", className: "bc:m-0 bc:grid bc:list-none bc:gap-2 bc:p-0", children: listed2.map(({ severity, message }, i) => /* @__PURE__ */ jsx(Banner, { severity, message }, i)) });
+}
+function isSettled(status, shown2) {
+  return status !== void 0 && status === shown2 && !status.running;
+}
+function counted(status, notifications, severity) {
+  const n = notifications.filter((notification) => notification.severity === severity).length;
+  return severity === "message" && (status?.reason ?? null) !== null ? n + 1 : n;
+}
+function Banner({ severity, message }) {
+  const mark = MARKS[severity];
+  return /* @__PURE__ */ jsxs(
+    "li",
+    {
+      "data-severity": severity,
+      className: `bc:flex bc:items-start bc:gap-2 bc:rounded-md bc:border-0 bc:border-l-4 bc:px-3 bc:py-2 ${mark.border} ${mark.tint}`,
+      children: [
+        /* @__PURE__ */ jsx("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx(SeverityIcon, { severity }) }),
+        /* @__PURE__ */ jsxs("span", { className: "bc:grid bc:min-w-0 bc:gap-0.5", children: [
+          /* @__PURE__ */ jsx("span", { className: `bc:font-sans bc:text-xs bc:font-semibold ${mark.text}`, children: mark.label }),
+          /* @__PURE__ */ jsx("span", { className: "bc:font-mono bc:text-xs bc:whitespace-pre-wrap", children: message })
+        ] })
+      ]
+    }
+  );
+}
+function SeverityIcon({ severity }) {
+  return /* @__PURE__ */ jsx(Icon, { icon: SEVERITY_ICONS[severity], size: 12 });
+}
+function useShown(status) {
+  const [kept, setKept] = useState(void 0);
+  const now = status !== void 0 && status.status !== "stale" && status.status !== "unevaluated" ? status : void 0;
+  if (now !== void 0 && now !== kept) setKept(now);
+  return now ?? kept;
+}
+var SEVERITIES2, MARKS, SEVERITY_ICONS, OPEN_AT_START, NONE_OPEN;
+var init_footer = __esm({
+  "srcts/card/footer.tsx"() {
+    init_icons();
+    SEVERITIES2 = ["error", "warning", "message"];
+    MARKS = {
+      error: {
+        label: "Error",
+        noun: "error",
+        text: "bc:text-destructive-text",
+        tint: "bc:bg-destructive/10",
+        border: "bc:border-destructive"
+      },
+      warning: {
+        label: "Warning",
+        noun: "warning",
+        text: "bc:text-warning-text",
+        tint: "bc:bg-warning/10",
+        border: "bc:border-warning"
+      },
+      message: {
+        label: "Message",
+        noun: "message",
+        text: "bc:text-primary-text",
+        tint: "bc:bg-primary/10",
+        border: "bc:border-primary"
+      }
+    };
+    SEVERITY_ICONS = {
+      error: CircleX,
+      warning: TriangleExclamationPoint,
+      message: Info
+    };
+    OPEN_AT_START = /* @__PURE__ */ new Set(["error"]);
+    NONE_OPEN = /* @__PURE__ */ new Set();
+  }
+});
+
+// srcts/card/mounted.tsx
+import { useLayoutEffect, useRef } from "react";
+import { jsx as jsx2 } from "react/jsx-runtime";
+function Mounted({
+  mount: mount2,
+  label,
+  className,
+  data,
+  deferred = false
+}) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el === null) return;
+    let cleanup;
+    let gone = false;
+    const start3 = () => {
+      if (!gone) cleanup = mount2(el);
+    };
+    if (deferred) queueMicrotask(start3);
+    else start3();
+    return () => {
+      gone = true;
+      queueMicrotask(() => {
+        cleanup?.();
+      });
+    };
+  }, [mount2, deferred]);
+  return /* @__PURE__ */ jsx2("div", { ref, role: label === void 0 ? void 0 : "region", "aria-label": label, className, ...data });
+}
+var init_mounted = __esm({
+  "srcts/card/mounted.tsx"() {
+  }
+});
+
+// srcts/card/status.ts
+import { useState as useState2 } from "react";
+function useSized(status) {
+  const ready = status?.status === "ready";
+  const [sized, setSized] = useState2(ready);
+  if (ready && !sized) setSized(true);
+  return sized || ready;
+}
+var init_status = __esm({
+  "srcts/card/status.ts"() {
+  }
+});
+
+// srcts/card/index.ts
+var init_card = __esm({
+  "srcts/card/index.ts"() {
+    init_footer();
+    init_mounted();
+    init_status();
+  }
+});
+
+// srcts/actions/dialog.tsx
+var dialog_exports = {};
+__export(dialog_exports, {
+  drawDialog: () => drawDialog
+});
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { Button, Dialog, Heading, Modal } from "@blockr/ui";
+import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
+function drawDialog(el, args, onClose) {
+  const root = createRoot(el);
+  flushSync(() => {
+    root.render(/* @__PURE__ */ jsx3(CoreDialog, { args, onClose }));
+  });
+  return () => {
+    root.unmount();
+  };
+}
+function CoreDialog({ args, onClose }) {
+  const { mount: mount2 } = args;
+  return /* @__PURE__ */ jsx3(
+    Modal,
+    {
+      isOpen: true,
+      onOpenChange: (isOpen) => {
+        if (!isOpen) onClose();
+      },
+      className: WIDTH,
+      children: /* @__PURE__ */ jsx3(Dialog, { children: /* @__PURE__ */ jsxs2("div", { className: "bc:grid bc:gap-3", children: [
+        /* @__PURE__ */ jsxs2("div", { className: "bc:flex bc:items-center bc:justify-between bc:gap-2", children: [
+          /* @__PURE__ */ jsx3(Heading, { slot: "title", className: "bc:m-0 bc:font-sans bc:text-base bc:font-semibold", children: args.title }),
+          /* @__PURE__ */ jsx3(Button, { variant: "secondary", onPress: onClose, children: "Close" })
+        ] }),
+        /* @__PURE__ */ jsx3(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" })
+      ] }) })
+    }
+  );
+}
+var WIDTH;
+var init_dialog = __esm({
+  "srcts/actions/dialog.tsx"() {
+    init_card();
+    WIDTH = "bc:min-w-[min(420px,100%)]";
+  }
+});
+
+// srcts/actions/targets.ts
+function kindsFailure(on, empty2) {
+  if (!Array.isArray(on)) return "is no array of the kinds of target that it applies to";
+  if (on.length === 0) return empty2;
+  const other = on.find((kind) => typeof kind !== "string" || !Object.hasOwn(KINDS2, kind));
+  return other === void 0 ? void 0 : `names ${JSON.stringify(other)}, which is none of the kinds of target, ${quoted(Object.keys(KINDS2))}`;
+}
+function idOf(target2, kind) {
+  if (kind === "block") return "block" in target2 ? target2.block : void 0;
+  if (kind === "link") return "link" in target2 ? target2.link : void 0;
+  return "stack" in target2 ? target2.stack : void 0;
+}
+function blockOf(target2) {
+  return idOf(target2, "block");
+}
+function inputOf(target2) {
+  return "input" in target2 ? target2.input : void 0;
+}
+function heldBlock(board, target2) {
+  const block = blockOf(target2);
+  return block !== void 0 && Object.hasOwn(board.blocks, block) ? block : void 0;
+}
+function held2(board, target2, kind) {
+  const objects = "selection" in target2 ? target2.selection : [target2];
+  const kept = { block: board.blocks, link: board.links, stack: board.stacks }[kind];
+  const ids2 = objects.flatMap((object2) => {
+    const id2 = idOf(object2, kind);
+    return id2 !== void 0 && Object.hasOwn(kept, id2) ? [id2] : [];
+  });
+  return [...new Set(ids2)];
+}
+function heldBlocks(board, target2) {
+  return held2(board, target2, "block");
+}
+var KINDS2;
+var init_targets = __esm({
+  "srcts/actions/targets.ts"() {
+    init_util2();
+    KINDS2 = {
+      board: true,
+      block: true,
+      input: true,
+      link: true,
+      stack: true,
+      option: true,
+      plugin: true,
+      selection: true
+    };
+  }
+});
+
+// srcts/binding/binding.ts
+function bind(host, key2, next, last, given) {
+  const [change, show2, options] = typeof key2 === "function" ? [next, last, given ?? {}] : [void 0, next, last ?? {}];
+  const source = createSource(host);
+  const held4 = source.value(key2, change);
+  const submitting = options.notifier === void 0 ? {} : { notifier: options.notifier };
+  let shown2;
+  let typed;
+  let timer;
+  let released = false;
+  const display = (again = false) => {
+    if (released || timer !== void 0) return;
+    const value2 = held4.get();
+    if (!again && shown2 !== void 0 && jsonEqual(shown2.value, value2)) return;
+    shown2 = { value: value2 };
+    show2(value2);
+  };
+  let unbuilt;
+  const unbuild = (error) => {
+    host.log.error(asError(error));
+    unbuilt?.();
+    unbuilt = options.notifier === void 0 ? host.notify({
+      severity: "error",
+      code: "change_failed",
+      message: `The control failed to build the change it submits: ${errorMessage(error)}`
+    }) : void 0;
+  };
+  const submit = async (value2) => {
+    let submitted;
+    try {
+      submitted = held4.submit(value2, submitting);
+    } catch (error) {
+      unbuild(error);
+      options.settled?.(error);
+      return false;
+    }
+    unbuilt?.();
+    unbuilt = void 0;
+    try {
+      if (submitted !== null) await submitted;
+    } catch (error) {
+      options.settled?.(error);
+      return false;
+    }
+    options.settled?.(null);
+    return true;
+  };
+  const send = () => {
+    const value2 = typed;
+    typed = void 0;
+    if (value2 !== void 0) void submit(value2);
+  };
+  const flush = () => {
+    if (timer === void 0) return;
+    clearTimeout(timer);
+    timer = void 0;
+    send();
+  };
+  const off = source.onValues(() => {
+    display();
+  });
+  display(true);
+  return {
+    get: () => held4.get(),
+    async commit(value2) {
+      const took = await submit(value2);
+      if (!took) display(true);
+      return took;
+    },
+    async unset() {
+      const took = await submit(void 0);
+      if (!took) display(true);
+      return took;
+    },
+    type(value2) {
+      if (released) return;
+      typed = value2;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = void 0;
+        send();
+      }, PAUSE);
+    },
+    flush,
+    release() {
+      if (released) return;
+      released = true;
+      off();
+      flush();
+    }
+  };
+}
+function createSource(host) {
+  if ("option" in host) {
+    return {
+      value(key2) {
+        const named5 = idText(host.option);
+        if (typeof key2 === "function") {
+          throw new TypeError(`The value of the board option "${named5}" is bound by its id, not through functions.`);
+        }
+        if (!isIdRecord(key2) || key2.package !== host.option.package || key2.id !== host.option.id) {
+          throw new Error(`The host of the board option "${named5}" holds no value ${JSON.stringify(key2)}.`);
+        }
+        return {
+          get: () => host.value(),
+          submit(value2, opts) {
+            if (jsonEqual(host.value(), value2)) return null;
+            if (value2 === void 0) {
+              return Promise.reject(new Error(`The board option "${named5}" always holds a value, so none of it is unset.`));
+            }
+            return host.submit(value2, opts);
+          }
+        };
+      },
+      onValues: (fn) => host.on("value", fn),
+      onContext: () => () => void 0,
+      inputs: () => null,
+      request: (name2, args, opts) => host.request(name2, args, opts)
+    };
+  }
+  return {
+    value(key2, change) {
+      if (typeof key2 !== "string" && typeof key2 !== "function") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key2)}.`);
+      }
+      const read = typeof key2 === "function" ? key2 : (state2) => own(state2, key2);
+      const build = typeof key2 === "function" ? change : (value2) => ({ [key2]: value2 });
+      if (typeof build !== "function") {
+        throw new TypeError("A binding made with a function that reads its value takes a second, which builds the change it submits.");
+      }
+      return {
+        get: () => read(host.state()),
+        submit(value2, opts) {
+          const state2 = host.state();
+          const next = build(value2, state2);
+          return holds(state2, next) ? null : host.submit(next, opts);
+        }
+      };
+    },
+    onValues: (fn) => host.on("state", fn),
+    onContext: (fn) => host.on("context", fn),
+    inputs: () => host.context().inputs.map((input2) => ({ input: input2.input, revision: input2.revision })),
+    request: (name2, args, opts) => host.request(name2, args, opts)
+  };
+}
+function holds(state2, change) {
+  return Object.entries(change).every(([arg, value2]) => jsonEqual(own(state2, arg), value2));
+}
+var PAUSE;
+var init_binding = __esm({
+  "srcts/binding/binding.ts"() {
+    init_util2();
+    PAUSE = 500;
+  }
+});
+
+// srcts/binding/index.ts
+var init_binding2 = __esm({
+  "srcts/binding/index.ts"() {
+    init_binding();
+  }
+});
+
+// srcts/react/hooks.ts
+import { useCallback as useCallback2, useLayoutEffect as useLayoutEffect2, useMemo, useRef as useRef2, useState as useState3, useSyncExternalStore } from "react";
+function useValue(host, key2, change) {
+  const read = typeof key2 === "function" ? key2 : null;
+  const name2 = typeof key2 === "function" ? null : key2 ?? "";
+  const given = read === null || change === void 0 ? null : { read, change };
+  const [value2, setValue] = useState3(() => held3(host, name2, { current: given }));
+  const [error, setError] = useState3(null);
+  const binding = useRef2(null);
+  const functions = useRef2(given);
+  useLayoutEffect2(() => {
+    binding.current = start(host, name2, functions, setValue, setError);
+    return () => {
+      const bound = binding.current;
+      binding.current = null;
+      bound?.release();
+    };
+  }, [host, name2]);
+  useLayoutEffect2(() => {
+    if (read === null || change === void 0) return;
+    const last = functions.current;
+    if (last !== null && last.read === read && last.change === change) return;
+    const moved = last === null || !readAlike(last.read, read, host.state());
+    if (moved) binding.current?.release();
+    functions.current = { read, change };
+    if (moved) binding.current = start(host, name2, functions, setValue, setError);
+  }, [read, change, host, name2]);
+  return useMemo(
+    () => ({
+      value: value2,
+      error,
+      get: () => binding.current?.get() ?? held3(host, name2, functions),
+      commit: (next) => binding.current?.commit(next) ?? Promise.resolve(false),
+      unset: () => binding.current?.unset() ?? Promise.resolve(false),
+      type: (next) => {
+        binding.current?.type(next);
+      },
+      flush: () => {
+        binding.current?.flush();
+      }
+    }),
+    [value2, error, host, name2]
+  );
+}
+function start(host, name2, functions, show2, refused2) {
+  const options = {
+    settled: (error) => {
+      refused2(error === null ? null : errorMessage(error));
+    },
+    notifier: () => void 0
+  };
+  if ("option" in host) return bind(host, host.option, show2, options);
+  if (name2 !== null) return bind(host, name2, show2, options);
+  return bind(
+    host,
+    (state2) => functions.current?.read(state2),
+    (value2, state2) => functions.current?.change(value2, state2) ?? {},
+    show2,
+    options
+  );
+}
+function held3(host, name2, functions) {
+  if ("option" in host) return host.value();
+  return name2 === null ? functions.current?.read(host.state()) : own(host.state(), name2);
+}
+function readAlike(a, b, state2) {
+  try {
+    return jsonEqual(a(state2), b(state2));
+  } catch {
+    return false;
+  }
+}
+function useBoard(core, select) {
+  const subscribe = useCallback2(
+    (notify) => core.store.subscribe(() => {
+      notify();
+    }),
+    [core]
+  );
+  const read = useMemo(() => {
+    if (select === void 0) return () => core.store.board();
+    let last;
+    return () => {
+      const board = core.store.board();
+      if (last?.board !== board) {
+        const value2 = select(board);
+        last = { board, value: last !== void 0 && jsonEqual(last.value, value2) ? last.value : value2 };
+      }
+      return last.value;
+    };
+  }, [core, select]);
+  return useSyncExternalStore(subscribe, read);
+}
+function useStatus(core, block) {
+  const subscribe = useCallback2(
+    (notify) => core.scheduler.subscribe((changed) => {
+      if (changed.includes(block)) notify();
+    }),
+    [core, block]
+  );
+  return useSyncExternalStore(subscribe, () => core.scheduler.status(block));
+}
+function useNotified(core, about) {
+  const subscribe = useCallback2(
+    (notify) => core.notifications.subscribe(() => {
+      notify();
+    }),
+    [core]
+  );
+  const all = useSyncExternalStore(subscribe, () => core.notifications.get());
+  const [kind, id2] = about === null ? [] : Object.entries(about)[0] ?? [];
+  return useMemo(
+    () => kind === void 0 ? all : all.filter(
+      (notification) => notification.about !== void 0 && notification.about[kind] === id2
+    ),
+    [all, kind, id2]
+  );
+}
+var init_hooks = __esm({
+  "srcts/react/hooks.ts"() {
+    init_binding2();
+    init_util2();
+  }
+});
+
+// srcts/react/module.tsx
+import { Component } from "react";
+import { flushSync as flushSync2 } from "react-dom";
+import { createRoot as createRoot2 } from "react-dom/client";
+import { jsx as jsx4 } from "react/jsx-runtime";
+function reactModule(Draw) {
+  return {
+    render({ el, host, signal: signal5 }) {
+      const root = createRoot2(el);
+      flushSync2(() => {
+        root.render(/* @__PURE__ */ jsx4(Draw, { host, signal: signal5 }));
+      });
+      return () => {
+        root.unmount();
+      };
+    }
+  };
+}
+var init_module = __esm({
+  "srcts/react/module.tsx"() {
+    init_util2();
+    init_hooks();
+  }
+});
+
+// srcts/react/index.ts
+var init_react = __esm({
+  "srcts/react/index.ts"() {
+    init_hooks();
+    init_module();
+  }
+});
+
+// srcts/ui/blocks.tsx
+import { ComboBoxItem, Text } from "@blockr/ui";
+import { jsx as jsx5, jsxs as jsxs3 } from "react/jsx-runtime";
+function blockItem(board, registry, id2) {
+  const block = own(board.blocks, id2);
+  const cls = block === void 0 ? void 0 : registry.get(block.registry_id)?.name ?? idText(block.registry_id);
+  return { id: id2, name: block?.name ?? id2, detail: cls === void 0 ? id2 : `${id2} \xB7 ${cls}` };
+}
+function blockTexts(item2) {
+  return [item2.name, item2.detail, item2.id];
+}
+function blockRow(item2) {
+  return /* @__PURE__ */ jsxs3(ComboBoxItem, { id: item2.id, textValue: item2.name, children: [
+    /* @__PURE__ */ jsx5(Text, { slot: "label", className: "bc:shrink-0 bc:truncate", children: item2.name }),
+    /* @__PURE__ */ jsx5(Text, { slot: "description", children: item2.detail })
+  ] });
+}
+var init_blocks2 = __esm({
+  "srcts/ui/blocks.tsx"() {
+    init_util2();
+  }
+});
+
+// srcts/ui/edits.ts
+import { useMemo as useMemo2, useState as useState4 } from "react";
+function runCommand(core, target2, args) {
+  const running3 = isCommandName(target2) ? core.commands.run(target2, args) : core.commands.run(target2);
+  return running3.then(
+    () => true,
+    () => false
+  );
+}
+function useEdits(core) {
+  const [refusal2, setRefusal] = useState4(null);
+  return useMemo2(() => {
+    const opts = { notifier: () => void 0 };
+    function run(title, target2, given) {
+      setRefusal(null);
+      const running3 = isCommandName(target2) ? core.commands.run(target2, given, "user", opts) : typeof given === "function" ? given(target2, opts) : core.commands.run(target2, "user", opts);
+      return running3.then(
+        () => true,
+        (error) => {
+          setRefusal({ title, reasons: reasons(error) });
+          return false;
+        }
+      );
+    }
+    return {
+      refusal: refusal2,
+      run,
+      clear: () => {
+        setRefusal(null);
+      }
+    };
+  }, [core, refusal2]);
+}
+function reasons(error) {
+  const failures = error instanceof Error && "failures" in error ? error.failures : void 0;
+  return isSentences(failures) ? failures : [errorMessage(error)];
+}
+function notifiedReasons(notifications) {
+  return notifications.flatMap(({ message }) => {
+    const [, ...lines] = message.split("\n");
+    const failures = lines.filter((line) => line.startsWith("- "));
+    return failures.length > 0 && failures.length === lines.length ? failures.map((line) => line.slice(2)) : [message];
+  });
+}
+function isSentences(x) {
+  return Array.isArray(x) && x.length > 0 && x.every((item2) => typeof item2 === "string");
+}
+function isCommandName(target2) {
+  return !Array.isArray(target2);
+}
+var init_edits = __esm({
+  "srcts/ui/edits.ts"() {
+    init_util2();
+  }
+});
+
+// srcts/ui/hooks.ts
+import { useCallback as useCallback3, useSyncExternalStore as useSyncExternalStore2 } from "react";
+function useHistory(core) {
+  const subscribe = useCallback3(
+    (notify) => core.store.subscribe(() => {
+      notify();
+    }),
+    [core]
+  );
+  const canUndo = useSyncExternalStore2(subscribe, () => core.store.canUndo());
+  const canRedo = useSyncExternalStore2(subscribe, () => core.store.canRedo());
+  return { canUndo, canRedo };
+}
+var init_hooks2 = __esm({
+  "srcts/ui/hooks.ts"() {
+  }
+});
+
+// srcts/ui/search.ts
+import { useState as useState5 } from "react";
+import { useFilter } from "@blockr/ui";
+function useSearch(all, texts, none = "No options", start3 = "") {
+  const { contains } = useFilter({ sensitivity: "base" });
+  const [query, setQuery] = useState5(start3);
+  const [started, setStarted] = useState5(start3 !== "");
+  return {
+    items: query === "" ? all : all.filter((item2) => texts(item2).some((text) => contains(text, query))),
+    onInputChange: (text) => {
+      setStarted(false);
+      setQuery(text);
+    },
+    onOpenChange: (isOpen, trigger) => {
+      if (isOpen && trigger === "manual" && !started) setQuery("");
+    },
+    renderEmptyState: () => all.length === 0 ? none : "No matches"
+  };
+}
+var init_search = __esm({
+  "srcts/ui/search.ts"() {
+  }
+});
+
+// srcts/ui/table.tsx
+import { useState as useState6 } from "react";
+import { Button as Button2, SearchField } from "@blockr/ui";
+import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
+function useTableView(rows, text, size = PAGE_SIZE) {
+  const [query, setQueryState] = useState6("");
+  const [page, setPage] = useState6(0);
+  const needle = query.trim().toLowerCase();
+  const matching = needle === "" ? rows : rows.filter((row) => text(row).toLowerCase().includes(needle));
+  const pages = Math.max(1, Math.ceil(matching.length / size));
+  const shown2 = Math.min(page, pages - 1);
+  const first = shown2 * size;
+  return {
+    rows: matching.slice(first, first + size),
+    query,
+    setQuery: (next) => {
+      setQueryState(next);
+      setPage(0);
+    },
+    page: shown2,
+    pages,
+    setPage,
+    found: matching.length,
+    first
+  };
+}
+function TableSearch({ label, view }) {
+  return /* @__PURE__ */ jsx6("search", { children: /* @__PURE__ */ jsx6(SearchField, { label, spellCheck: "false", autoComplete: "off", value: view.query, onChange: view.setQuery }) });
+}
+function Pager({ label, view }) {
+  const { page, pages, found, first, rows } = view;
+  if (pages < 2) return null;
+  return /* @__PURE__ */ jsxs4("nav", { "aria-label": label, className: "bc:flex bc:items-center bc:justify-between bc:gap-2 bc:text-xs bc:text-muted-foreground", children: [
+    /* @__PURE__ */ jsxs4("span", { "aria-live": "polite", children: [
+      "Rows ",
+      first + 1,
+      "\u2013",
+      first + rows.length,
+      " of ",
+      found
+    ] }),
+    /* @__PURE__ */ jsxs4("span", { className: "bc:flex bc:gap-1", children: [
+      /* @__PURE__ */ jsx6(
+        Button2,
+        {
+          variant: "secondary",
+          isDisabled: page === 0,
+          onPress: () => {
+            view.setPage(page - 1);
+          },
+          children: "Previous"
+        }
+      ),
+      /* @__PURE__ */ jsx6(
+        Button2,
+        {
+          variant: "secondary",
+          isDisabled: page >= pages - 1,
+          onPress: () => {
+            view.setPage(page + 1);
+          },
+          children: "Next"
+        }
+      )
+    ] })
+  ] });
+}
+var PAGE_SIZE;
+var init_table = __esm({
+  "srcts/ui/table.tsx"() {
+    PAGE_SIZE = 10;
+  }
+});
+
+// srcts/ui/ui.tsx
+import { useRef as useRef3, useState as useState7 } from "react";
+import { flushSync as flushSync3 } from "react-dom";
+import { createRoot as createRoot3 } from "react-dom/client";
+import { Button as Button3, Icon as Icon2, TextField } from "@blockr/ui";
+import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
+function NameField({
+  label,
+  name: name2,
+  onSubmit,
+  onDone
+}) {
+  const [text, setText] = useState7(name2);
+  const done = useRef3(false);
+  function finish(submit) {
+    if (done.current) return;
+    done.current = true;
+    const trimmed = text.trim();
+    if (submit && trimmed !== "" && trimmed !== name2) onSubmit(trimmed);
+    onDone();
+  }
+  return /* @__PURE__ */ jsx7(
+    TextField,
+    {
+      "aria-label": label,
+      value: text,
+      autoFocus: true,
+      spellCheck: "false",
+      className: "bc:min-w-40",
+      onChange: setText,
+      onFocus: (event) => {
+        event.target.select();
+      },
+      onKeyDown: (event) => {
+        if (event.key === "Enter" && !event.nativeEvent.isComposing) finish(true);
+        else if (event.key === "Escape") finish(false);
+        else event.continuePropagation();
+      },
+      onBlur: () => {
+        finish(true);
+      }
+    }
+  );
+}
+function ActionsButton({
+  ref,
+  label,
+  onPress
+}) {
+  return /* @__PURE__ */ jsx7(Button3, { ref, variant: "quiet", "aria-label": label, "aria-haspopup": "menu", onPress, children: /* @__PURE__ */ jsx7(Icon2, { icon: Ellipsis }) });
+}
+function drawForm(el, form) {
+  const root = createRoot3(el);
+  flushSync3(() => {
+    root.render(form);
+  });
+  return () => {
+    root.unmount();
+  };
+}
+function Refusal({ refusal: refusal2 }) {
+  if (refusal2 === null) return null;
+  const mark = MARKS.error;
+  const { title, reasons: reasons2 } = refusal2;
+  return /* @__PURE__ */ jsxs5(
+    "div",
+    {
+      role: "alert",
+      className: `bc:flex bc:items-start bc:gap-2 bc:rounded-md bc:border-0 bc:border-l-4 bc:px-3 bc:py-2 ${mark.border} ${mark.tint}`,
+      children: [
+        /* @__PURE__ */ jsx7("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx7(SeverityIcon, { severity: "error" }) }),
+        /* @__PURE__ */ jsxs5("div", { className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-1 bc:text-sm bc:break-words", children: [
+          /* @__PURE__ */ jsx7("p", { className: `bc:m-0 bc:font-semibold ${mark.text}`, children: title }),
+          reasons2.length === 1 ? /* @__PURE__ */ jsx7("p", { className: "bc:m-0 bc:whitespace-pre-wrap", children: reasons2[0] }) : /* @__PURE__ */ jsx7("ul", { className: "bc:m-0 bc:list-disc bc:pl-5", children: reasons2.map((reason, i) => /* @__PURE__ */ jsx7("li", { className: "bc:whitespace-pre-wrap", children: reason }, i)) })
+        ] })
+      ]
+    }
+  );
+}
+var classes, identifier;
+var init_ui = __esm({
+  "srcts/ui/ui.tsx"() {
+    init_card();
+    init_icons();
+    classes = {
+      // The board's page, in the page's colour and the colour of its text,
+      // `background` and `foreground`
+      // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.2#the-defaults).
+      page: "bc:bg-background bc:text-foreground",
+      // What sits over the board, as a dialog or a menu does, in the colours of
+      // every overlay, `popover`.
+      surface: "bc:bg-popover bc:text-popover-foreground",
+      // A card on the page, in the colours of a card, `card`.
+      card: "bc:bg-card bc:text-card-foreground",
+      heading: "bc:m-0 bc:font-sans bc:text-base bc:font-semibold",
+      list: "bc:m-0 bc:grid bc:list-none bc:gap-2 bc:p-0",
+      // A hint beside the fields of a form or in place of a list, in the colour
+      // of secondary text, as blockr.ui draws a field's description.
+      hint: "bc:m-0 bc:text-sm bc:text-muted-foreground",
+      // A line that says why something cannot happen, in the colour of an error's
+      // text, as blockr.ui draws a field's error.
+      alert: "bc:m-0 bc:text-sm bc:text-destructive-text bc:whitespace-pre-wrap",
+      // A group of controls under a legend, which takes the look of a field's
+      // label, as blockr.ui draws it.
+      fieldset: "bc:m-0 bc:grid bc:min-w-0 bc:gap-1 bc:border-0 bc:p-0 bc:font-sans",
+      legend: "bc:mb-1 bc:p-0 bc:text-sm bc:font-medium"
+    };
+    identifier = { spellCheck: "false", autoCapitalize: "none", autoCorrect: "off" };
+  }
+});
+
+// srcts/ui/index.ts
+var init_ui2 = __esm({
+  "srcts/ui/index.ts"() {
+    init_blocks2();
+    init_edits();
+    init_hooks2();
+    init_search();
+    init_table();
+    init_ui();
+  }
+});
+
+// srcts/picker/picker.tsx
+import { useMemo as useMemo3, useState as useState8 } from "react";
+import { flushSync as flushSync4 } from "react-dom";
+import { Button as Button4, ComboBox, ComboBoxItem as ComboBoxItem2, ComboBoxSection, Form, Select, SelectItem, Text as Text2, TextField as TextField2 } from "@blockr/ui";
+import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
+function drawPicker(el, props) {
+  return drawForm(el, /* @__PURE__ */ jsx8(BlockPicker, { ...props }));
+}
+function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
+  const registry = core.blockRegistry();
+  const edits = useEdits(core);
+  const [picked, setPicked] = useState8(void 0);
+  const [input2, setInput] = useState8(void 0);
+  const [inputName, setInputName] = useState8("");
+  const [place, setPlace] = useState8(void 0);
+  const [id2, setId] = useState8("");
+  const [name2, setName] = useState8("");
+  const [errors, setErrors] = useState8({});
+  const [busy, setBusy] = useState8(false);
+  const takes = mode.kind === "after" || mode.kind === "on";
+  const options = useMemo3(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
+  const search = useSearch(
+    options,
+    (item2) => [item2.name, item2.description, item2.registryId.id, item2.category, item2.pkg ?? "", ...item2.keywords],
+    "No block class to pick.",
+    filter
+  );
+  const pickedItem = picked === void 0 ? void 0 : options.find((item2) => item2.key === picked);
+  const entry = pickedItem === void 0 ? void 0 : registry.get(pickedItem.registryId);
+  const link = useBoard(core, (board) => linkChoice(mode, board, core.blockRegistry(), entry));
+  const chosen = link.kind === "pick" ? input2 !== void 0 && link.inputs.includes(input2) ? input2 : link.inputs[0] : void 0;
+  const places = link.kind === "name" ? link.places : void 0;
+  const position = places === void 0 ? void 0 : place !== void 0 && place <= places.length ? place : places.length + 1;
+  const on = useBoard(core, (board) => mode.kind === "on" ? own(board.links, mode.link) : void 0);
+  if (mode.kind === "on" && on === void 0) return null;
+  function check2() {
+    return {
+      ...entry === void 0 ? { registry: "Pick the class of the new block." } : {},
+      ...optional2("id", blockIdError(id2, core.store.board())),
+      ...link.kind === "name" ? optional2("input", inputNameError(inputName, link.taken)) : {}
+    };
+  }
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const found = check2();
+    flushSync4(() => {
+      setErrors(found);
+      edits.clear();
+    });
+    if (Object.keys(found).length > 0 || entry === void 0 || busy) {
+      focusFirstInvalid(form);
+      return;
+    }
+    const args = {
+      registry_id: { package: entry.package, id: entry.id },
+      ...filled("id", id2),
+      ...filled("name", name2)
+    };
+    const into = {
+      ...chosen === void 0 ? {} : { input: chosen },
+      ...link.kind === "name" ? filled("input", inputName) : {},
+      ...link.kind === "fixed" ? { input: link.input } : {}
+    };
+    const before = places === void 0 || position === void 0 ? void 0 : places[position - 1];
+    setBusy(true);
+    await edits.run("Could not add the block.", pickedBatch(core, mode, on, args, into, before), done);
+    setBusy(false);
+  }
+  return /* @__PURE__ */ jsxs6(
+    Form,
+    {
+      "aria-label": "Add block",
+      validationBehavior: "aria",
+      onSubmit: (event) => {
+        void submit(event);
+      },
+      children: [
+        /* @__PURE__ */ jsx8(
+          ComboBox,
+          {
+            label: "Block class",
+            autoFocus: autofocus,
+            defaultInputValue: filter,
+            ...search,
+            items: byCategory(search.items),
+            value: picked ?? null,
+            placeholder: options.length === 0 ? "No block class to pick" : "Search by name, description or keyword",
+            isInvalid: errors.registry !== void 0,
+            errorMessage: errors.registry,
+            description: entry?.description === "" ? void 0 : entry?.description,
+            onChange: (key2) => {
+              setPicked(key2 === null ? void 0 : Number(key2));
+              if (takes) setInput(void 0);
+              setErrors((now) => without3(now, "registry"));
+            },
+            children: (category) => /* @__PURE__ */ jsx8(ComboBoxSection, { id: category.id, title: category.name, items: category.items, children: (item2) => /* @__PURE__ */ jsxs6(ComboBoxItem2, { id: item2.key, textValue: item2.name, children: [
+              /* @__PURE__ */ jsx8(Text2, { slot: "label", className: "bc:shrink-0 bc:truncate", children: item2.name }),
+              item2.description === "" ? null : /* @__PURE__ */ jsx8(Text2, { slot: "description", children: item2.description }),
+              item2.pkg === null ? null : /* @__PURE__ */ jsx8("span", { className: BADGE, children: item2.pkg })
+            ] }) })
+          }
+        ),
+        link.kind === "pick" ? /* @__PURE__ */ jsx8(
+          Select,
+          {
+            label: link.label,
+            isRequired: true,
+            items: link.inputs.map((input3) => ({ id: input3 })),
+            value: chosen ?? null,
+            onChange: (key2) => {
+              if (key2 !== null) setInput(String(key2));
+            },
+            children: (item2) => /* @__PURE__ */ jsx8(SelectItem, { id: item2.id, children: item2.id })
+          }
+        ) : null,
+        link.kind === "name" ? /* @__PURE__ */ jsxs6("div", { className: places === void 0 ? "bc:grid" : "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
+          /* @__PURE__ */ jsx8(
+            TextField2,
+            {
+              label: link.label,
+              value: inputName,
+              description: "Optional. Leave it empty for an input without a name, which the block takes in the order of its links.",
+              errorMessage: errors.input,
+              isInvalid: errors.input !== void 0,
+              autoComplete: "off",
+              onChange: (value2) => {
+                setInputName(value2);
+                setErrors((now) => without3(now, "input"));
+              },
+              onBlur: () => {
+                setErrors((now) => ({ ...now, ...optional2("input", inputNameError(inputName, link.taken)) }));
+              }
+            }
+          ),
+          places === void 0 ? null : /* @__PURE__ */ jsx8(
+            Select,
+            {
+              label: "Position",
+              isRequired: true,
+              items: Array.from({ length: places.length + 1 }, (_, i) => ({ id: String(i + 1) })),
+              value: position === void 0 ? null : String(position),
+              isDisabled: places.length === 0,
+              onChange: (key2) => {
+                if (key2 !== null) setPlace(Number(key2));
+              },
+              children: (item2) => /* @__PURE__ */ jsx8(SelectItem, { id: item2.id, children: item2.id })
+            }
+          )
+        ] }) : null,
+        link.kind === "fixed" ? /* @__PURE__ */ jsx8("p", { className: classes.hint, children: link.line }) : null,
+        link.kind === "no_free_inputs" ? /* @__PURE__ */ jsx8("p", { className: classes.alert, children: link.why }) : null,
+        /* @__PURE__ */ jsxs6("div", { className: "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
+          /* @__PURE__ */ jsx8(
+            TextField2,
+            {
+              label: "ID",
+              value: id2,
+              description: "Optional. Made up where left empty.",
+              errorMessage: errors.id,
+              isInvalid: errors.id !== void 0,
+              autoComplete: "off",
+              ...identifier,
+              onChange: (value2) => {
+                setId(value2);
+                setErrors((now) => without3(now, "id"));
+              },
+              onBlur: () => {
+                setErrors((now) => ({ ...now, ...optional2("id", blockIdError(id2, core.store.board())) }));
+              }
+            }
+          ),
+          /* @__PURE__ */ jsx8(
+            TextField2,
+            {
+              label: "Name",
+              value: name2,
+              placeholder: entry?.block_name,
+              description: "Optional. The class's name where left empty.",
+              autoComplete: "off",
+              onChange: setName
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsx8("div", { children: /* @__PURE__ */ jsx8(Button4, { type: "submit", variant: "primary", isDisabled: busy || link.kind === "no_free_inputs", children: "Add block" }) }),
+        /* @__PURE__ */ jsx8(Refusal, { refusal: edits.refusal })
+      ]
+    }
+  );
+}
+function linkChoice(mode, board, registry, entry) {
+  if (mode.kind === "before") {
+    const target2 = own(board.blocks, mode.to);
+    const free = freeInputs(board, registry, mode.to) ?? [];
+    const name2 = target2?.name ?? mode.to;
+    const of = `of "${name2}"`;
+    if (mode.input !== void 0 && mode.input !== "") return fixedInput(free, mode.input, name2);
+    if (isVariadic(free)) return { kind: "name", label: `Input name ${of}`, taken: namesInto(board, mode.to), places: linksInto(board, mode.to) };
+    if (free.length === 0) return { kind: "no_free_inputs", why: `Every input ${of} takes a link already.` };
+    return free.length > 1 ? { kind: "pick", label: `Input ${of}`, inputs: free } : { kind: "none" };
+  }
+  if ((mode.kind === "after" || mode.kind === "on") && entry !== void 0) {
+    if (entry.inputs.includes("...")) return { kind: "name", label: `Input name of the new ${entry.name}`, taken: [] };
+    if (entry.inputs.length > 1) return { kind: "pick", label: `Input of the new ${entry.name}`, inputs: entry.inputs };
+  }
+  return { kind: "none" };
+}
+function fixedInput(free, input2, name2) {
+  const named5 = `the input "${input2}" of "${name2}"`;
+  if (free.includes(input2)) return { kind: "fixed", input: input2, line: `The new block feeds ${named5}.` };
+  return { kind: "no_free_inputs", why: `A link feeds ${named5} already.` };
+}
+function pickedBatch(core, mode, on, args, into, before) {
+  const block = typeof args.id === "string" ? args.id : core.mintId((id2) => Object.hasOwn(core.store.board().blocks, id2));
+  const add = { id: core.id(CORE2, "add_block"), args: { ...args, id: block } };
+  const linked = (from, to, id2) => ({
+    id: core.id(CORE2, "add_link"),
+    args: { ...id2 === void 0 ? {} : { id: id2 }, from, to, ...into }
+  });
+  switch (mode.kind) {
+    case "add":
+      return [add];
+    case "after":
+      return [add, linked(mode.from, block)];
+    case "before": {
+      if (before === void 0) return [add, linked(block, mode.to)];
+      const link = core.mintId((id2) => Object.hasOwn(core.store.board().links, id2));
+      return [add, linked(block, mode.to, link), { id: core.id(CORE2, "change_link"), args: { id: link, before } }];
+    }
+    case "on":
+      return on === void 0 ? [] : [add, linked(on.from, block), { id: core.id(CORE2, "change_link"), args: { id: mode.link, from: block } }];
+  }
+}
+function linksInto(board, to) {
+  return Object.keys(board.links).filter((id2) => own(board.links, id2)?.to === to);
+}
+function isVariadic(free) {
+  return free.length === 1 && free[0] === "";
+}
+function byCategory(items) {
+  const categories = /* @__PURE__ */ new Map();
+  for (const item2 of items) {
+    const members = categories.get(item2.category) ?? [];
+    members.push(item2);
+    categories.set(item2.category, members);
+  }
+  return [...categories].map(([name2, members]) => ({ id: `category:${name2}`, name: name2, items: members }));
+}
+function filled(arg, value2) {
+  const trimmed = value2.trim();
+  return trimmed === "" ? {} : { [arg]: trimmed };
+}
+function optional2(key2, error) {
+  return error === void 0 ? {} : { [key2]: error };
+}
+function focusFirstInvalid(form) {
+  form.querySelector('[aria-invalid="true"]')?.focus();
+}
+function blockIdError(value2, board) {
+  return idError(value2, "block", (id2) => own(board.blocks, id2) !== void 0);
+}
+function idError(value2, what, taken) {
+  const id2 = value2.trim();
+  if (id2 === "") return void 0;
+  if (/^\d+$/.test(id2)) return `An ID needs a character other than a digit, such as "${what}_${id2}".`;
+  if (taken(id2)) return `The board holds a ${what} "${id2}" already.`;
+  return void 0;
+}
+function without3(errors, key2) {
+  return Object.fromEntries(Object.entries(errors).filter(([field]) => field !== key2));
+}
+var BADGE;
+var init_picker = __esm({
+  "srcts/picker/picker.tsx"() {
+    init_commands2();
+    init_react();
+    init_ui2();
+    init_util2();
+    BADGE = "bc:ml-auto bc:shrink-0 bc:rounded-sm bc:border bc:border-border bc:px-1 bc:text-xs bc:text-muted-foreground";
+  }
+});
+
+// srcts/picker/index.ts
+var picker_exports = {};
+__export(picker_exports, {
+  BlockPicker: () => BlockPicker,
+  blockIdError: () => blockIdError,
+  drawPicker: () => drawPicker,
+  focusFirstInvalid: () => focusFirstInvalid,
+  isVariadic: () => isVariadic,
+  without: () => without3
+});
+var init_picker2 = __esm({
+  "srcts/picker/index.ts"() {
+    init_picker();
+  }
+});
+
+// srcts/actions/link-form.tsx
+var link_form_exports = {};
+__export(link_form_exports, {
+  createLinkForm: () => createLinkForm,
+  editLinkForm: () => editLinkForm
+});
+import { useState as useState9 } from "react";
+import { flushSync as flushSync5 } from "react-dom";
+import { Button as Button5, ComboBox as ComboBox2, Form as Form2, Select as Select2, SelectItem as SelectItem2, TextField as TextField3 } from "@blockr/ui";
+import { jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
+function startOf(picked) {
+  if (!isObject(picked)) return {};
+  const { from, to, input: input2 } = picked;
+  return {
+    ...typeof from === "string" ? { from } : {},
+    ...typeof to === "string" ? { to } : {},
+    ...typeof input2 === "string" ? { input: input2 } : {}
+  };
+}
+function fixedEnd(board, end, block, input2) {
+  const name2 = block === void 0 ? "" : blockName(board, block);
+  if (end === "from") return `A link from "${name2}".`;
+  return input2 === void 0 ? `A link into "${name2}".` : `A link into the input "${input2}" of "${name2}".`;
+}
+function EditLink({ core, id: id2, done }) {
+  const link = useBoard(core, (board) => own(board.links, id2));
+  return link === void 0 ? null : /* @__PURE__ */ jsx9(LinkForm, { core, editing: { id: id2, link }, done });
+}
+function LinkForm({
+  core,
+  start: start3 = {},
+  fixed: fixed2,
+  fixedInput: fixedInput2,
+  editing,
+  done
+}) {
+  const except = editing?.id;
+  const [from, setFrom] = useState9(editing?.link.from ?? start3.from);
+  const [to, setTo] = useState9(editing?.link.to ?? start3.to);
+  const [input2, setInput] = useState9(editing?.link.input ?? start3.input);
+  const [name2, setName] = useState9(
+    () => editing !== void 0 && isVariadicBlock(core.store.board(), core.blockRegistry(), editing.link.to) ? editing.link.input : ""
+  );
+  const [place, setPlace] = useState9(void 0);
+  const [errors, setErrors] = useState9({});
+  const [busy, setBusy] = useState9(false);
+  const edits = useEdits(core);
+  const { source, target: target2, fromOptions, toOptions, variadic: variadic2, offered, chosen, hint, taken, among, fixedLine, targetName, few } = useBoard(
+    core,
+    (board) => {
+      const registry = core.blockRegistry();
+      const others = withoutLink(board, except);
+      const held4 = (block) => block !== void 0 && own(board.blocks, block) !== void 0;
+      const source2 = held4(from) ? from : void 0;
+      const target3 = held4(to) ? to : void 0;
+      const free = target3 === void 0 ? [] : freeInputs(others, registry, target3) ?? [];
+      const variadic3 = isVariadic(free);
+      const offered2 = !variadic3 && editing !== void 0 && target3 === editing.link.to ? classInputs(board, registry, target3) : free;
+      const chosen2 = variadic3 ? void 0 : input2 !== void 0 && offered2.includes(input2) ? input2 : free[0];
+      return {
+        source: source2,
+        target: target3,
+        ...ends(others, registry, source2, target3),
+        variadic: variadic3,
+        offered: offered2,
+        chosen: chosen2,
+        // What the form says below the input where another link feeds the one
+        // picked, so that applying the form swaps the inputs of the two links.
+        hint: editing !== void 0 && target3 === editing.link.to && chosen2 !== void 0 ? swapHint(board, registry, editing, chosen2) : void 0,
+        taken: target3 === void 0 ? [] : namesInto(board, target3, except),
+        // Where the link goes into a variadic block, the block's other links
+        // and the place that the link falls in where nothing moves it, which
+        // the form offers until the user picks another.
+        among: target3 === void 0 || !variadic3 ? void 0 : placeAmong(board, target3, except),
+        fixedLine: fixed2 === void 0 ? void 0 : fixedEnd(board, fixed2, fixed2 === "from" ? from : to, fixedInput2),
+        targetName: target3 === void 0 ? "" : blockName(board, target3),
+        // Whether the board holds fewer blocks than a link joins.
+        few: Object.keys(board.blocks).length < 2
+      };
+    }
+  );
+  const fromSearch = useSearch(fromOptions, blockTexts);
+  const toSearch = useSearch(toOptions, blockTexts);
+  const position = among === void 0 ? void 0 : place !== void 0 && place <= among.others.length + 1 ? place : among.place;
+  function check2() {
+    return {
+      ...source === void 0 ? { from: "Pick the block that the link comes from." } : {},
+      ...target2 === void 0 ? { to: "Pick the block that the link goes to." } : {},
+      ...variadic2 ? optional3("input", inputNameError(name2, taken)) : {}
+    };
+  }
+  function batch2(source2, target3) {
+    const linkInput = fixedInput2 ?? (variadic2 ? name2.trim() : chosen);
+    const link = { from: source2, to: target3, ...linkInput === void 0 ? {} : { input: linkInput } };
+    const moved = among !== void 0 && position !== void 0 && position !== among.place;
+    const before = moved ? among.others[position - 1] ?? null : void 0;
+    if (editing === void 0) {
+      const id2 = core.mintId((minted) => Object.hasOwn(core.store.board().links, minted));
+      const added = { id: core.id(CORE2, "add_link"), args: { id: id2, ...link } };
+      return before === void 0 ? [added] : [added, { id: core.id(CORE2, "change_link"), args: { id: id2, before } }];
+    }
+    return [{ id: core.id(CORE2, "change_link"), args: { id: editing.id, ...link, ...before === void 0 ? {} : { before } } }];
+  }
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const found = check2();
+    flushSync5(() => {
+      setErrors(found);
+      edits.clear();
+    });
+    if (Object.keys(found).length > 0 || source === void 0 || target2 === void 0 || busy) {
+      focusFirstInvalid(form);
+      return;
+    }
+    const board = core.store.board();
+    const title = editing === void 0 ? "Could not add the link." : `Could not change the link from "${blockName(board, editing.link.from)}" to "${blockName(board, editing.link.to)}".`;
+    const calls = batch2(source, target2);
+    setBusy(true);
+    await edits.run(title, calls, done);
+    setBusy(false);
+  }
+  return /* @__PURE__ */ jsxs7(
+    Form2,
+    {
+      "aria-label": editing === void 0 ? "Add link" : "Change link",
+      validationBehavior: "aria",
+      onSubmit: (event) => {
+        void submit(event);
+      },
+      children: [
+        fixedLine === void 0 ? null : /* @__PURE__ */ jsx9("p", { className: classes.hint, children: fixedLine }),
+        /* @__PURE__ */ jsxs7("div", { className: fixed2 === void 0 ? "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2" : "bc:grid", children: [
+          fixed2 === "from" ? null : /* @__PURE__ */ jsx9(
+            ComboBox2,
+            {
+              label: "From",
+              ...fromSearch,
+              value: source ?? null,
+              placeholder: "Search blocks",
+              isInvalid: errors.from !== void 0,
+              errorMessage: errors.from,
+              onChange: (key2) => {
+                setFrom(key2 === null ? void 0 : String(key2));
+                setErrors((now) => without3(now, "from"));
+              },
+              children: blockRow
+            }
+          ),
+          fixed2 === "to" ? null : /* @__PURE__ */ jsx9(
+            ComboBox2,
+            {
+              label: "To",
+              ...toSearch,
+              value: target2 ?? null,
+              placeholder: "Search blocks",
+              isInvalid: errors.to !== void 0,
+              errorMessage: errors.to,
+              description: toOptions.length === 0 ? "No block takes a link from this block." : void 0,
+              onChange: (key2) => {
+                setTo(key2 === null ? void 0 : String(key2));
+                setInput(void 0);
+                setPlace(void 0);
+                setErrors((now) => without3(without3(now, "to"), "input"));
+              },
+              children: blockRow
+            }
+          )
+        ] }),
+        target2 === void 0 || fixedInput2 !== void 0 ? null : variadic2 ? /* @__PURE__ */ jsxs7("div", { className: among === void 0 ? "bc:grid" : "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
+          /* @__PURE__ */ jsx9(
+            TextField3,
+            {
+              label: "Input name",
+              value: name2,
+              description: `Optional. The block "${targetName}" takes any number of links, each by its name or, where it has none, by its position.`,
+              errorMessage: errors.input,
+              isInvalid: errors.input !== void 0,
+              autoComplete: "off",
+              ...identifier,
+              onChange: (value2) => {
+                setName(value2);
+                setErrors((now) => without3(now, "input"));
+              },
+              onBlur: () => {
+                setErrors((now) => ({ ...now, ...optional3("input", inputNameError(name2, taken)) }));
+              }
+            }
+          ),
+          among === void 0 ? null : /* @__PURE__ */ jsx9(
+            Select2,
+            {
+              label: "Position",
+              isRequired: true,
+              items: Array.from({ length: among.others.length + 1 }, (_, i) => ({ id: String(i + 1) })),
+              value: position === void 0 ? null : String(position),
+              isDisabled: among.others.length === 0,
+              onChange: (key2) => {
+                if (key2 !== null) setPlace(Number(key2));
+              },
+              children: (item2) => /* @__PURE__ */ jsx9(SelectItem2, { id: item2.id, children: item2.id })
+            }
+          )
+        ] }) : /* @__PURE__ */ jsx9(
+          Select2,
+          {
+            label: "Input",
+            isRequired: true,
+            items: offered.map((id2) => ({ id: id2 })),
+            value: chosen ?? null,
+            isDisabled: offered.length < 2,
+            description: hint,
+            onChange: (key2) => {
+              if (key2 !== null) setInput(String(key2));
+            },
+            children: (item2) => /* @__PURE__ */ jsx9(SelectItem2, { id: item2.id, children: item2.id })
+          }
+        ),
+        editing === void 0 && few ? /* @__PURE__ */ jsx9("p", { className: classes.hint, children: "A link joins two blocks, so the board needs two blocks first." }) : null,
+        /* @__PURE__ */ jsx9("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx9(Button5, { type: "submit", variant: "primary", isDisabled: busy, children: editing === void 0 ? "Add link" : "Apply" }) }),
+        /* @__PURE__ */ jsx9(Refusal, { refusal: edits.refusal })
+      ]
+    }
+  );
+}
+function ends(board, registry, source, target2) {
+  const graph = createGraph(board);
+  const upstream = source === void 0 ? /* @__PURE__ */ new Set() : graph.withUpstream([source]);
+  const downstream = target2 === void 0 ? /* @__PURE__ */ new Set() : graph.withDownstream([target2]);
+  const ids2 = Object.keys(board.blocks);
+  return {
+    fromOptions: ids2.filter((id2) => !downstream.has(id2)).map((id2) => blockItem(board, registry, id2)),
+    toOptions: ids2.filter((id2) => !upstream.has(id2) && takesLink(board, registry, id2)).map((id2) => blockItem(board, registry, id2))
+  };
+}
+function swapHint(board, registry, editing, input2) {
+  const other = linkFeeding(board, registry, editing.link.to, input2, editing.id);
+  const from = other === void 0 ? void 0 : own(board.links, other)?.from;
+  if (from === void 0) return void 0;
+  return `The link from "${blockName(board, from)}" feeds "${input2}". Applying gives that link "${editing.link.input}", so the two links swap their inputs.`;
+}
+function placeAmong(board, to, id2) {
+  const ids2 = Object.keys(board.links).filter((other) => other === id2 || own(board.links, other)?.to === to);
+  const others = ids2.filter((other) => other !== id2);
+  return { others, place: id2 === void 0 ? others.length + 1 : ids2.indexOf(id2) + 1 };
+}
+function withoutLink(board, id2) {
+  if (id2 === void 0 || !Object.hasOwn(board.links, id2)) return board;
+  const links = Object.fromEntries(Object.entries(board.links).filter(([other]) => other !== id2));
+  return { ...board, links };
+}
+function optional3(key2, error) {
+  return error === void 0 ? {} : { [key2]: error };
+}
+var createLinkForm, editLinkForm;
+var init_link_form = __esm({
+  "srcts/actions/link-form.tsx"() {
+    init_commands2();
+    init_graph2();
+    init_picker2();
+    init_react();
+    init_ui2();
+    init_util2();
+    createLinkForm = {
+      render({ el, core, target: target2, picked, done }) {
+        const given = picked === void 0 ? {} : startOf(picked);
+        if ("input" in target2) {
+          const input2 = target2.input === "" ? {} : { input: target2.input };
+          const fixedInput2 = target2.input === "" ? {} : { fixedInput: target2.input };
+          return drawForm(el, /* @__PURE__ */ jsx9(LinkForm, { core, start: { ...given, to: target2.block, ...input2 }, fixed: "to", ...fixedInput2, done }));
+        }
+        if (!("block" in target2)) return drawForm(el, /* @__PURE__ */ jsx9(LinkForm, { core, start: given, done }));
+        const { block } = target2;
+        const fixed2 = given.to === block ? "to" : "from";
+        const start3 = fixed2 === "to" ? { ...given, to: block } : { ...given, from: block };
+        return drawForm(el, /* @__PURE__ */ jsx9(LinkForm, { core, start: start3, fixed: fixed2, done }));
+      }
+    };
+    editLinkForm = {
+      render({ el, core, target: target2, done }) {
+        if (!("link" in target2)) return void 0;
+        return drawForm(el, /* @__PURE__ */ jsx9(EditLink, { core, id: target2.link, done }));
+      }
+    };
+  }
+});
+
+// srcts/actions/palette.ts
+function suggestedColor(stacks) {
+  const used = new Set(stacks.map((stack) => stack.color?.toLowerCase()));
+  return PALETTE.find((color2) => !used.has(color2)) ?? PALETTE[stacks.length % PALETTE.length] ?? PALETTE[0];
+}
+var PALETTE;
+var init_palette = __esm({
+  "srcts/actions/palette.ts"() {
+    PALETTE = ["#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3", "#a6d854", "#ffd92f", "#e5c494", "#b3b3b3"];
+  }
+});
+
+// srcts/actions/stack-form.tsx
+var stack_form_exports = {};
+__export(stack_form_exports, {
+  createStackForm: () => createStackForm,
+  editStackForm: () => editStackForm
+});
+import { useState as useState10 } from "react";
+import {
+  Button as Button6,
+  Checkbox,
+  ColorArea,
+  ColorField,
+  ColorPicker,
+  ColorSlider,
+  ColorSwatchPicker,
+  ColorSwatchPickerItem,
+  ComboBox as ComboBox3,
+  ComboBoxSection as ComboBoxSection2,
+  Form as Form3,
+  TextField as TextField4
+} from "@blockr/ui";
+import { jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
+function EditStack({ core, id: id2, done }) {
+  const stack = useBoard(core, (board) => own(board.stacks, id2));
+  return stack === void 0 ? null : /* @__PURE__ */ jsx10(StackForm, { core, editing: { id: id2, stack }, done });
+}
+function stackColor(color2) {
+  return typeof color2 === "string" ? color2 : color2.toString("hex");
+}
+function sameColor(a, b) {
+  return a === null || b === null ? a === b : a.toLowerCase() === b.toLowerCase();
+}
+function StackForm({
+  core,
+  given = [],
+  editing,
+  done
+}) {
+  const [name2, setName] = useState10(editing?.stack.name ?? "");
+  const [color2, setColor] = useState10(
+    () => editing === void 0 ? suggestedColor(Object.values(core.store.board().stacks)) : editing.stack.color
+  );
+  const [blocks, setBlocks] = useState10(editing?.stack.blocks ?? given);
+  const fixed2 = editing === void 0 && given.length > 0;
+  const [busy, setBusy] = useState10(false);
+  const edits = useEdits(core);
+  const { options, kept, fallbackName, line } = useBoard(core, (board) => {
+    const registry = core.blockRegistry();
+    const holder = /* @__PURE__ */ new Map();
+    for (const [id2, stack] of Object.entries(board.stacks)) {
+      if (id2 === editing?.id) continue;
+      for (const block of stack.blocks) holder.set(block, stack.name);
+    }
+    const kept2 = blocks.filter((block) => Object.hasOwn(board.blocks, block));
+    return {
+      // The blocks, those in no stack first, and those in another stack, which
+      // say that they leave it.
+      options: Object.keys(board.blocks).map((id2) => {
+        const item2 = blockItem(board, registry, id2);
+        const other = holder.get(id2);
+        return other === void 0 ? { ...item2, free: true } : { ...item2, free: false, detail: `${item2.detail} \xB7 leaves the stack ${other}` };
+      }),
+      kept: kept2,
+      fallbackName: editing === void 0 ? suggestedName(Object.values(board.stacks)) : editing.stack.name,
+      // The line that names the new stack's blocks, where the target fixes
+      // them.
+      line: fixed2 ? stackOf(board, kept2) : void 0
+    };
+  });
+  const search = useSearch(options, blockTexts, "The board holds no block.");
+  const sections = [
+    { id: "free", title: "In no stack", items: search.items.filter((item2) => item2.free) },
+    { id: "held", title: "In another stack", items: search.items.filter((item2) => !item2.free) }
+  ].filter((section) => section.items.length > 0);
+  function batch2() {
+    const trimmed = name2.trim();
+    const hex3 = color2 === null ? null : stackColor(color2);
+    if (editing === void 0) {
+      const id3 = core.mintId((minted) => Object.hasOwn(core.store.board().stacks, minted));
+      return [{ id: core.id(CORE2, "add_stack"), args: { id: id3, blocks: kept, color: hex3, ...trimmed === "" ? {} : { name: trimmed } } }];
+    }
+    const { id: id2, stack } = editing;
+    const changed = {
+      ...trimmed === "" || trimmed === stack.name ? {} : { name: trimmed },
+      ...sameBlocks(kept, stack.blocks) ? {} : { blocks: kept },
+      ...sameColor(hex3, stack.color) ? {} : { color: hex3 }
+    };
+    return Object.keys(changed).length === 0 ? [] : [{ id: core.id(CORE2, "change_stack"), args: { id: id2, ...changed } }];
+  }
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const title = editing === void 0 ? "Could not add the stack." : `Could not change the stack "${editing.stack.name}".`;
+    const calls = batch2();
+    setBusy(true);
+    await edits.run(title, calls, done);
+    setBusy(false);
+  }
+  return /* @__PURE__ */ jsxs8(
+    Form3,
+    {
+      "aria-label": editing === void 0 ? "Add stack" : "Change stack",
+      validationBehavior: "aria",
+      onSubmit: (event) => {
+        void submit(event);
+      },
+      children: [
+        line === void 0 ? null : /* @__PURE__ */ jsx10("p", { className: classes.hint, children: line }),
+        /* @__PURE__ */ jsxs8("div", { className: "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
+          /* @__PURE__ */ jsx10(
+            TextField4,
+            {
+              label: "Name",
+              value: name2,
+              placeholder: fallbackName,
+              description: editing === void 0 ? `Optional. "${fallbackName}" where left empty.` : void 0,
+              autoComplete: "off",
+              onChange: setName
+            }
+          ),
+          /* @__PURE__ */ jsx10(StackColor, { color: color2, onChange: setColor })
+        ] }),
+        fixed2 ? null : /* @__PURE__ */ jsx10(
+          ComboBox3,
+          {
+            selectionMode: "multiple",
+            label: "Blocks",
+            ...search,
+            items: sections,
+            value: kept,
+            placeholder: "No blocks",
+            description: "A block sits in one stack at most.",
+            onChange: (keys) => {
+              setBlocks(keys.map(String));
+            },
+            children: (section) => /* @__PURE__ */ jsx10(ComboBoxSection2, { id: section.id, title: section.title, items: section.items, children: blockRow })
+          }
+        ),
+        /* @__PURE__ */ jsx10("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx10(Button6, { type: "submit", variant: "primary", isDisabled: busy, children: editing === void 0 ? "Add stack" : "Apply" }) }),
+        /* @__PURE__ */ jsx10(Refusal, { refusal: edits.refusal })
+      ]
+    }
+  );
+}
+function StackColor({ color: color2, onChange }) {
+  const [last, setLast] = useState10(color2 ?? PALETTE[0]);
+  const shown2 = color2 ?? last;
+  return /* @__PURE__ */ jsxs8("fieldset", { className: classes.fieldset, children: [
+    /* @__PURE__ */ jsx10("legend", { className: classes.legend, children: "Colour" }),
+    /* @__PURE__ */ jsxs8("div", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-x-3 bc:gap-y-1", children: [
+      /* @__PURE__ */ jsx10(
+        Checkbox,
+        {
+          isSelected: color2 !== null,
+          onChange: (selected) => {
+            onChange(selected ? last : null);
+          },
+          children: "A colour of its own"
+        }
+      ),
+      /* @__PURE__ */ jsxs8(
+        ColorPicker,
+        {
+          label: stackColor(shown2).toUpperCase(),
+          value: shown2,
+          isDisabled: color2 === null,
+          onChange: (picked) => {
+            setLast(picked);
+            onChange(picked);
+          },
+          children: [
+            /* @__PURE__ */ jsx10(ColorArea, { colorSpace: "hsb", xChannel: "saturation", yChannel: "brightness" }),
+            /* @__PURE__ */ jsx10(ColorSlider, { colorSpace: "hsb", channel: "hue" }),
+            /* @__PURE__ */ jsx10(ColorField, { label: "Hex" }),
+            /* @__PURE__ */ jsx10(ColorSwatchPicker, { "aria-label": "Palette", className: "bc:max-w-36", children: PALETTE.map((hex3) => /* @__PURE__ */ jsx10(ColorSwatchPickerItem, { color: hex3 }, hex3)) })
+          ]
+        }
+      )
+    ] })
+  ] });
+}
+function stackOf(board, blocks) {
+  const names = quoted(blocks.map((block) => blockName(board, block)));
+  return blocks.length === 1 ? `A stack of the block ${names}.` : `A stack of the blocks ${names}.`;
+}
+function sameBlocks(a, b) {
+  return a.length === b.length && a.every((block, i) => block === b[i]);
+}
+var createStackForm, editStackForm;
+var init_stack_form = __esm({
+  "srcts/actions/stack-form.tsx"() {
+    init_commands2();
+    init_react();
+    init_ui2();
+    init_util2();
+    init_palette();
+    init_targets();
+    createStackForm = {
+      render({ el, core, target: target2, done }) {
+        return drawForm(el, /* @__PURE__ */ jsx10(StackForm, { core, given: heldBlocks(core.store.board(), target2), done }));
+      }
+    };
+    editStackForm = {
+      render({ el, core, target: target2, done }) {
+        if (!("stack" in target2)) return void 0;
+        return drawForm(el, /* @__PURE__ */ jsx10(EditStack, { core, id: target2.stack, done }));
+      }
+    };
+  }
+});
+
+// srcts/actions/inputs.tsx
+var inputs_exports = {};
+__export(inputs_exports, {
+  editInputs: () => editInputs
+});
+import { useState as useState11 } from "react";
+import { flushSync as flushSync6 } from "react-dom";
+import { Button as Button7, ComboBox as ComboBox4, Form as Form4, GridList, GridListItem, Icon as Icon3, TextField as TextField5, useDragAndDrop } from "@blockr/ui";
+import { jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
+function EditInputs({ core, block, done }) {
+  const board = useBoard(core);
+  if (own(board.blocks, block) === void 0) return null;
+  const registry = core.blockRegistry();
+  const parts = { core, done, board, registry, block, sources: sourcesOf(board, registry, block) };
+  return isVariadicBlock(board, registry, block) ? /* @__PURE__ */ jsx11(VariadicInputs, { ...parts }) : /* @__PURE__ */ jsx11(FixedInputs, { ...parts });
+}
+function sourcesOf(board, registry, block) {
+  const downstream = createGraph(board).withDownstream([block]);
+  return Object.keys(board.blocks).filter((id2) => !downstream.has(id2)).map((id2) => blockItem(board, registry, id2));
+}
+function InputsForm({
+  core,
+  done,
+  board,
+  block,
+  variadic: variadic2,
+  prepare,
+  children
+}) {
+  const edits = useEdits(core);
+  const [busy, setBusy] = useState11(false);
+  const name2 = blockName(board, block);
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const form = event.currentTarget;
+    const calls = prepare();
+    if (calls === void 0) {
+      edits.clear();
+      focusFirstInvalid(form);
+      return;
+    }
+    setBusy(true);
+    await edits.run(`Could not change the inputs of the block "${name2}".`, calls, done);
+    setBusy(false);
+  }
+  return /* @__PURE__ */ jsxs9(
+    Form4,
+    {
+      "aria-label": "Change inputs",
+      validationBehavior: "aria",
+      className: "bc:font-sans bc:text-sm",
+      onSubmit: (event) => {
+        void submit(event);
+      },
+      children: [
+        /* @__PURE__ */ jsx11("p", { className: classes.hint, children: variadic2 ? `The inputs of the block "${name2}", which it takes in this order.` : `The inputs of the block "${name2}".` }),
+        children,
+        /* @__PURE__ */ jsx11("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx11(Button7, { type: "submit", variant: "primary", isDisabled: busy, children: "Apply" }) }),
+        /* @__PURE__ */ jsx11(Refusal, { refusal: edits.refusal })
+      ]
+    }
+  );
+}
+function FixedInputs(parts) {
+  const { core, board, registry, block, sources } = parts;
+  const [given, setGiven] = useState11({});
+  const inputs = classInputs(board, registry, block);
+  return /* @__PURE__ */ jsx11(InputsForm, { ...parts, variadic: false, prepare: () => fixedBatch(core, board, registry, block, given), children: /* @__PURE__ */ jsx11("div", { className: "bc:grid bc:gap-2", children: inputs.map((input2) => /* @__PURE__ */ jsx11(
+    FixedInput,
+    {
+      sources,
+      input: input2,
+      source: shownSource(board, registry, block, input2, given),
+      onChange: (source) => {
+        setGiven((now) => ({ ...now, [input2]: source }));
+      }
+    },
+    input2
+  )) }) });
+}
+function shownSource(board, registry, block, input2, given) {
+  const source = own(given, input2);
+  if (source === null || source !== void 0 && Object.hasOwn(board.blocks, source)) return source;
+  const id2 = linkFeeding(board, registry, block, input2);
+  return (id2 === void 0 ? void 0 : own(board.links, id2)?.from) ?? null;
+}
+function fixedBatch(core, board, registry, block, given) {
+  const removes = [];
+  const changes2 = [];
+  const adds = [];
+  const minted = /* @__PURE__ */ new Set();
+  for (const input2 of classInputs(board, registry, block)) {
+    const source = shownSource(board, registry, block, input2, given);
+    const id2 = linkFeeding(board, registry, block, input2);
+    const from = id2 === void 0 ? void 0 : own(board.links, id2)?.from;
+    if (id2 === void 0) {
+      if (source !== null) adds.push({ id: core.id(CORE2, "add_link"), args: { id: mint(core, minted), from: source, to: block, input: input2 } });
+    } else if (source === null) {
+      removes.push({ id: core.id(CORE2, "remove_link"), args: { id: id2 } });
+    } else if (source !== from) {
+      changes2.push({ id: core.id(CORE2, "change_link"), args: { id: id2, from: source } });
+    }
+  }
+  return [...removes, ...changes2, ...adds];
+}
+function mint(core, minted) {
+  const id2 = core.mintId((taken) => minted.has(taken) || Object.hasOwn(core.store.board().links, taken));
+  minted.add(id2);
+  return id2;
+}
+function FixedInput({
+  sources,
+  input: input2,
+  source,
+  onChange
+}) {
+  const search = useSearch(sources, blockTexts, "No block can feed the input.");
+  return /* @__PURE__ */ jsxs9("div", { className: "bc:flex bc:items-end bc:gap-2", children: [
+    /* @__PURE__ */ jsx11(
+      ComboBox4,
+      {
+        label: input2,
+        ...search,
+        value: source,
+        placeholder: "Search blocks",
+        isRequired: source !== null,
+        className: "bc:min-w-0 bc:flex-1",
+        onChange: (key2) => {
+          if (key2 !== null) onChange(String(key2));
+        },
+        children: blockRow
+      }
+    ),
+    /* @__PURE__ */ jsx11("div", { className: "bc:flex bc:w-7 bc:shrink-0 bc:justify-center bc:pb-1", children: source === null ? null : /* @__PURE__ */ jsx11(
+      RemoveButton,
+      {
+        label: `Remove the source of ${input2}`,
+        onPress: () => {
+          onChange(null);
+        }
+      }
+    ) })
+  ] });
+}
+function VariadicInputs(parts) {
+  const { core, board, block, sources } = parts;
+  const [changes2, setChanges] = useState11(UNCHANGED);
+  const [checked4, setChecked] = useState11(/* @__PURE__ */ new Set());
+  const shown2 = shownInputs(board, block, changes2);
+  const { dragAndDropHooks } = useDragAndDrop({
+    getItems: (keys) => [...keys].map((key2) => ({ "text/plain": String(key2) })),
+    onReorder(event) {
+      const [moved] = [...event.keys];
+      if (moved === void 0) return;
+      const keys = shown2.map(({ key: key2 }) => key2);
+      const order = reordered(keys, String(moved), String(event.target.key), event.target.dropPosition);
+      if (order !== null) {
+        setChanges((now) => ({ ...now, order }));
+      }
+    }
+  });
+  const rows = shown2.map((input2, i) => ({
+    id: input2.key,
+    input: input2,
+    place: i + 1,
+    error: checked4.has(input2.key) ? nameError(board, shown2, input2.key) : void 0
+  }));
+  function prepare() {
+    flushSync6(() => {
+      setChecked(new Set(shown2.map(({ key: key2 }) => key2)));
+    });
+    return shown2.some(({ key: key2 }) => nameError(board, shown2, key2) !== void 0) ? void 0 : variadicBatch(core, board, block, shown2);
+  }
+  return /* @__PURE__ */ jsxs9(InputsForm, { ...parts, variadic: true, prepare, children: [
+    /* @__PURE__ */ jsx11(
+      GridList,
+      {
+        "aria-label": `Inputs of ${blockName(board, block)}`,
+        items: rows,
+        dragAndDropHooks,
+        keyboardNavigationBehavior: "tab",
+        renderEmptyState: () => "No link feeds the block yet.",
+        className: "bc:gap-1.5",
+        children: (row) => /* @__PURE__ */ jsx11(GridListItem, { id: row.id, textValue: inputText(board, row.input, row.place), className: ROW, children: /* @__PURE__ */ jsx11(
+          VariadicInput,
+          {
+            sources,
+            input: row.input,
+            place: row.place,
+            error: row.error,
+            onChange: (change) => {
+              setChanges((now) => withChange(now, row.id, change));
+            },
+            onCheck: () => {
+              setChecked((now) => /* @__PURE__ */ new Set([...now, row.id]));
+            },
+            onRemove: () => {
+              setChanges((now) => withRemoved(now, row.id));
+            }
+          }
+        ) })
+      }
+    ),
+    /* @__PURE__ */ jsx11(
+      AddInput,
+      {
+        sources,
+        onAdd: (from) => {
+          setChanges((now) => ({ ...now, added: [...now.added, { key: String(now.next), from, input: "" }], next: now.next + 1 }));
+        }
+      }
+    )
+  ] });
+}
+function shownInputs(board, block, changes2) {
+  const removed = new Set(changes2.removed);
+  const held4 = (from) => from !== void 0 && Object.hasOwn(board.blocks, from);
+  const links = createGraph(board).linksInto(block).flatMap((id2) => {
+    const link = own(board.links, id2);
+    if (link === void 0 || removed.has(id2)) return [];
+    const change = own(changes2.links, id2);
+    const from = change?.from;
+    return [{ key: id2, from: held4(from) ? from : link.from, input: change?.input ?? link.input }];
+  });
+  const inputs = [...links, ...changes2.added.filter(({ from }) => held4(from))];
+  const { order } = changes2;
+  if (order === void 0) return inputs;
+  const place = ({ key: key2 }) => {
+    const at = order.indexOf(key2);
+    return at === -1 ? order.length : at;
+  };
+  return inputs.sort((a, b) => place(a) - place(b));
+}
+function withChange(changes2, key2, change) {
+  if (changes2.added.some((input2) => input2.key === key2)) {
+    return { ...changes2, added: changes2.added.map((input2) => input2.key === key2 ? { ...input2, ...change } : input2) };
+  }
+  return { ...changes2, links: { ...changes2.links, [key2]: { ...own(changes2.links, key2), ...change } } };
+}
+function withRemoved(changes2, key2) {
+  if (changes2.added.some((input2) => input2.key === key2)) {
+    return { ...changes2, added: changes2.added.filter((input2) => input2.key !== key2) };
+  }
+  return { ...changes2, removed: [...changes2.removed, key2] };
+}
+function reordered(keys, moved, target2, position) {
+  const others = keys.filter((key2) => key2 !== moved);
+  const at = others.indexOf(target2);
+  if (moved === target2 || position === "on" || at === -1) return null;
+  const index = position === "before" ? at : at + 1;
+  const next = [...others.slice(0, index), moved, ...others.slice(index)];
+  return next.every((key2, i) => key2 === keys[i]) ? null : next;
+}
+function nameError(board, shown2, key2) {
+  const input2 = shown2.find((other) => other.key === key2);
+  if (input2 === void 0 || input2.input.trim() === own(board.links, key2)?.input) return void 0;
+  const taken = shown2.flatMap((other) => other.key === key2 ? [] : [other.input.trim()]);
+  return inputNameError(input2.input, taken);
+}
+function variadicBatch(core, board, block, shown2) {
+  const into = createGraph(board).linksInto(block);
+  const minted = /* @__PURE__ */ new Set();
+  const order = [];
+  const changes2 = [];
+  const adds = [];
+  for (const { key: key2, from, input: input2 } of shown2) {
+    const name2 = input2.trim();
+    const link = own(board.links, key2);
+    if (link === void 0) {
+      const id2 = mint(core, minted);
+      order.push(id2);
+      adds.push({ id: core.id(CORE2, "add_link"), args: { id: id2, from, to: block, ...name2 === "" ? {} : { input: name2 } } });
+      continue;
+    }
+    order.push(key2);
+    const args = { ...from === link.from ? {} : { from }, ...name2 === link.input ? {} : { input: name2 } };
+    if (Object.keys(args).length > 0) changes2.push({ id: core.id(CORE2, "change_link"), args: { id: key2, ...args } });
+  }
+  const kept = into.filter((id2) => order.includes(id2));
+  return [
+    ...into.filter((id2) => !order.includes(id2)).map((id2) => ({ id: core.id(CORE2, "remove_link"), args: { id: id2 } })),
+    ...changes2,
+    ...adds,
+    ...moves(core, [...kept, ...minted], order)
+  ];
+}
+function moves(core, from, to) {
+  if (from.length === to.length && from.every((id2, i) => id2 === to[i])) return [];
+  return to.map((id2) => ({ id: core.id(CORE2, "change_link"), args: { id: id2, before: null } }));
+}
+function inputText(board, { from, input: input2 }, place) {
+  const source = blockName(board, from);
+  const name2 = input2.trim();
+  return name2 === "" ? `Input ${String(place)}, from ${source}` : `Input ${String(place)}, ${name2}, from ${source}`;
+}
+function VariadicInput({
+  sources,
+  input: input2,
+  place,
+  error,
+  onChange,
+  onCheck,
+  onRemove
+}) {
+  const search = useSearch(sources, blockTexts, "No block can feed the block.");
+  const what = `input ${String(place)}`;
+  return /* @__PURE__ */ jsxs9("div", { className: "bc:flex bc:min-w-0 bc:flex-1 bc:items-center bc:gap-2", onPointerDownCapture: holdStill, children: [
+    /* @__PURE__ */ jsx11(
+      ComboBox4,
+      {
+        "aria-label": `Source of ${what}`,
+        ...search,
+        value: input2.from,
+        placeholder: "Search blocks",
+        isRequired: true,
+        className: "bc:min-w-0 bc:flex-1",
+        onChange: (key2) => {
+          if (key2 !== null && String(key2) !== input2.from) onChange({ from: String(key2) });
+        },
+        children: blockRow
+      }
+    ),
+    /* @__PURE__ */ jsx11(
+      TextField5,
+      {
+        "aria-label": `Name of ${what}`,
+        value: input2.input,
+        placeholder: "No name",
+        isInvalid: error !== void 0,
+        errorMessage: error,
+        autoComplete: "off",
+        ...identifier,
+        className: "bc:w-1/3 bc:shrink-0",
+        onChange: (value2) => {
+          onChange({ input: value2 });
+        },
+        onBlur: onCheck
+      }
+    ),
+    /* @__PURE__ */ jsx11(RemoveButton, { label: `Remove ${what}`, onPress: onRemove })
+  ] });
+}
+function holdStill(event) {
+  const item2 = event.currentTarget.closest('[role="row"][draggable="true"]');
+  if (item2 === null) return;
+  item2.setAttribute("draggable", "false");
+  const doc = item2.ownerDocument;
+  const release = () => {
+    item2.setAttribute("draggable", "true");
+    doc.removeEventListener("pointerup", release, true);
+    doc.removeEventListener("pointercancel", release, true);
+  };
+  doc.addEventListener("pointerup", release, true);
+  doc.addEventListener("pointercancel", release, true);
+}
+function AddInput({ sources, onAdd }) {
+  const search = useSearch(sources, blockTexts, "No block can feed the block.");
+  return /* @__PURE__ */ jsx11(
+    ComboBox4,
+    {
+      label: "Add input",
+      ...search,
+      value: null,
+      placeholder: "Search blocks",
+      onChange: (key2) => {
+        if (key2 !== null) onAdd(String(key2));
+      },
+      children: blockRow
+    }
+  );
+}
+function RemoveButton({ label, onPress }) {
+  return /* @__PURE__ */ jsx11(Button7, { variant: "quiet", "aria-label": label, onPress, className: "bc:size-7 bc:shrink-0 bc:justify-center bc:p-0", children: /* @__PURE__ */ jsx11("span", { title: label, className: "bc:flex bc:size-full bc:items-center bc:justify-center", children: /* @__PURE__ */ jsx11(Icon3, { icon: X, size: 10 }) }) });
+}
+var editInputs, UNCHANGED, ROW;
+var init_inputs = __esm({
+  "srcts/actions/inputs.tsx"() {
+    init_commands2();
+    init_graph2();
+    init_icons();
+    init_picker2();
+    init_react();
+    init_ui2();
+    init_util2();
+    editInputs = {
+      render({ el, core, target: target2, done }) {
+        if (!("block" in target2)) return void 0;
+        return drawForm(el, /* @__PURE__ */ jsx11(EditInputs, { core, block: target2.block, done }));
+      }
+    };
+    UNCHANGED = { links: {}, removed: [], added: [], next: 1 };
+    ROW = "bc:rounded-md bc:border bc:border-border bc:bg-muted bc:py-1 bc:data-dragging:opacity-60";
+  }
+});
+
+// srcts/options/ui.tsx
+var ui_exports = {};
+__export(ui_exports, {
+  numberUi: () => numberUi,
+  toggleButtonGroupUi: () => toggleButtonGroupUi
+});
+import { NumberField, ToggleButton, ToggleButtonGroup } from "@blockr/ui";
+import { jsx as jsx28 } from "react/jsx-runtime";
+function numberUi(label, min) {
+  function NumberUi({ host }) {
+    return /* @__PURE__ */ jsx28(NumberField, { bound: useValue(host), label, minValue: min, step: 1 });
+  }
+  return reactModule(NumberUi);
+}
+function toggleButtonGroupUi(label, items) {
+  function ToggleButtonGroupUi({ host }) {
+    return /* @__PURE__ */ jsx28(ToggleButtonGroup, { bound: useValue(host), label, disallowEmptySelection: true, children: items.map((item2) => /* @__PURE__ */ jsx28(ToggleButton, { id: item2.id, children: item2.name }, item2.id)) });
+  }
+  return reactModule(ToggleButtonGroupUi);
+}
+var init_ui3 = __esm({
+  "srcts/options/ui.tsx"() {
+    init_react();
+  }
+});
+
+// srcts/stubs/index.ts
+import "@blockr/ui/stubs";
+
+// srcts/testing/dom.ts
+if (typeof navigator !== "undefined" && navigator.userAgent.includes("HappyDOM")) {
+  globalThis.IntersectionObserver = class InView {
+    root = null;
+    rootMargin = "0px";
+    scrollMargin = "0px";
+    thresholds = [0];
+    #callback;
+    #observed = /* @__PURE__ */ new Set();
+    constructor(callback) {
+      this.#callback = callback;
+    }
+    observe(target2) {
+      this.#observed.add(target2);
+      queueMicrotask(() => {
+        if (!this.#observed.has(target2)) return;
+        const rect = target2.getBoundingClientRect();
+        const entry = {
+          target: target2,
+          isIntersecting: true,
+          intersectionRatio: 1,
+          boundingClientRect: rect,
+          intersectionRect: rect,
+          rootBounds: null,
+          time: performance.now()
+        };
+        this.#callback([entry], this);
+      });
+    }
+    unobserve(target2) {
+      this.#observed.delete(target2);
+    }
+    disconnect() {
+      this.#observed.clear();
+    }
+    takeRecords() {
+      return [];
+    }
+  };
+}
+
+// srcts/stubs/block.ts
+init_util2();
+
+// srcts/stubs/util.ts
+init_log2();
+init_util2();
+import { act } from "react";
+var READY = Object.freeze({
+  status: "ready",
+  revision: 1,
+  evaluated: 1,
+  running: false,
+  conditions: Object.freeze([]),
+  stdout: "",
+  stderr: "",
+  summary: null,
+  reason: null,
+  keptWaiting: null,
+  unsent: null
+});
+function stubBlockContext(given = {}) {
+  const values = given.options ?? {};
+  return Object.freeze({
+    name: given.name ?? "Block",
+    status: given.status ?? READY,
+    inputs: given.inputs ?? [],
+    option: (id2) => optionValue(values, id2, "context")
+  });
+}
+function optionValue(values, id2, where) {
+  const value2 = isIdRecord(id2) ? nestedValue(values, id2) : void 0;
+  if (value2 === void 0) {
+    const named5 = isIdRecord(id2) ? idText(id2) : JSON.stringify(id2);
+    throw new Error(`The stub's ${where} holds no board option "${named5}", whose value a test gives in its \`options\`.`);
+  }
+  return value2;
+}
+function holdsValues(values, recorded) {
+  return Object.entries(recorded).every(
+    ([pkg, byId]) => Object.entries(byId).every(([id2, value2]) => jsonEqual(own(own(values, pkg) ?? {}, id2), value2))
+  );
+}
+function withCore(host, core) {
+  if (core !== void 0) return Object.assign(host, { core });
+  return Object.defineProperty(host, "core", {
+    get() {
+      throw new Error("The stub's host holds no CoreApi, which a test gives in its `core`, such as the `core` of stubCore().");
+    }
+  });
+}
+function announcer(events) {
+  const listeners = new Map(events.map((event) => [event, /* @__PURE__ */ new Set()]));
+  return {
+    listen: (event, fn) => {
+      const heard = listeners.get(event);
+      if (heard === void 0) {
+        throw new Error(`The host announces ${events.map((name2) => `"${name2}"`).join(" and ")}, not ${JSON.stringify(event)}.`);
+      }
+      const wrapped = () => {
+        fn();
+      };
+      heard.add(wrapped);
+      return () => {
+        heard.delete(wrapped);
+      };
+    },
+    announce: (event) => {
+      for (const fn of [...listeners.get(event) ?? []]) fn();
+    }
+  };
+}
+function raisedHolder() {
+  const notified = [];
+  return {
+    notified,
+    notify(notification) {
+      const given = checkRaised(notification);
+      notified.push(given);
+      let withdrawn = false;
+      return () => {
+        if (withdrawn) return;
+        withdrawn = true;
+        notified.splice(notified.indexOf(given), 1);
+      };
+    }
+  };
+}
+function lineHolder(pkg = null) {
+  const logged = [];
+  return {
+    logged,
+    log: writingLog(pkg, (line) => {
+      logged.push(line);
+    })
+  };
+}
+function reactActs() {
+  return globalThis.IS_REACT_ACT_ENVIRONMENT === true;
+}
+async function acting(fn) {
+  return reactActs() ? await act(async () => await fn()) : await fn();
+}
+function actingNow(fn) {
+  if (reactActs()) {
+    act(fn);
+  } else {
+    fn();
+  }
+}
+
+// srcts/stubs/block.ts
+function stubBlockHost(fixture, options = {}) {
+  let state2 = options.state ?? fixture.states[0] ?? {};
+  let contextGiven = options.context ?? {};
+  let context4 = stubBlockContext(contextGiven);
+  const submitted = [];
+  const requested2 = [];
+  const evaluated = [];
+  const on = announcer(["state", "context"]);
+  const { notified, notify } = raisedHolder();
+  const cls = interned(options.class?.package ?? null, options.class?.id ?? "stub");
+  const { logged, log: log2 } = lineHolder(cls.package);
+  const host = {
+    block: options.block ?? "block",
+    class: cls,
+    id: interned,
+    state: () => state2,
+    context: () => context4,
+    on: on.listen,
+    submitted,
+    requested: requested2,
+    evaluated,
+    notified,
+    notify,
+    logged,
+    log: log2,
+    submit(change) {
+      if (!isObject(change)) {
+        return Promise.reject(new TypeError("A submit takes the state args it changes, as an object."));
+      }
+      const unset = Object.entries(change).flatMap(([arg, value2]) => value2 === void 0 ? [arg] : []);
+      const next = without({ ...state2, ...defined(change) }, unset);
+      submitted.push(next);
+      if (!fixture.states.some((listed2) => jsonEqual(listed2, next))) {
+        return Promise.reject(
+          new Error(`The module submitted the state ${JSON.stringify(next)}, which the fixture does not list.`)
+        );
+      }
+      state2 = next;
+      on.announce("state");
+      return Promise.resolve();
+    },
+    request(name2, args = {}, opts = {}) {
+      const given = defined(args);
+      requested2.push({ name: name2, args: given, ...opts.file === void 0 ? {} : { file: opts.file } });
+      if (opts.signal?.aborted === true) return Promise.reject(asError(opts.signal.reason));
+      const found = fixture.requests.find(
+        (call2) => call2.name === name2 && Object.keys(given).every((arg) => Object.hasOwn(call2.args, arg)) && // The host fills in a state arg from the block's state
+        // where the module passes none.
+        Object.entries(call2.args).every(
+          ([arg, value2]) => jsonEqual(Object.hasOwn(given, arg) ? given[arg] : own(state2, arg), value2)
+        ) && (call2.file === void 0 ? opts.file === void 0 : opts.file !== void 0 && sameFile(call2.file, opts.file)) && holdsValues(contextGiven.options ?? {}, call2.options)
+      );
+      if (found === void 0) {
+        return Promise.reject(
+          new Error(
+            `The fixture records no answer of the request "${name2}" with the args ${JSON.stringify(given)}, on the state ${JSON.stringify(state2)} and the board options ${JSON.stringify(contextGiven.options ?? {})}.`
+          )
+        );
+      }
+      return Promise.resolve(found.answer);
+    },
+    async evaluate(params) {
+      if (!isObject(params)) {
+        throw new TypeError("A host's evaluate() takes the parameters that the block's block_eval() method reads, as an object.");
+      }
+      evaluated.push(params);
+      return options.evaluate === void 0 ? context4.status : await options.evaluate(params);
+    },
+    module(id2) {
+      const offered = nestedValue(options.modules ?? {}, interned(id2.package, id2.id));
+      return offered === void 0 ? Promise.reject(new Error(`${id2.package} offers no module "${id2.id}".`)) : Promise.resolve(offered);
+    },
+    setState(next) {
+      state2 = next;
+      on.announce("state");
+    },
+    setContext(changes2) {
+      contextGiven = { ...contextGiven, ...changes2 };
+      context4 = stubBlockContext(contextGiven);
+      on.announce("context");
+    }
+  };
+  return withCore(host, options.core);
+}
+function sameFile(recorded, file) {
+  return isObject(recorded) && recorded.name === file.name && recorded.type === file.type && recorded.size === file.size;
+}
+function defined(x) {
+  return Object.fromEntries(Object.entries(x).filter(([, value2]) => value2 !== void 0));
+}
+
+// srcts/stubs/option.ts
+init_util2();
+function stubOptionHost(options) {
+  let value2 = options.value;
+  const submitted = [];
+  const requested2 = [];
+  const on = announcer(["value"]);
+  const { notified, notify } = raisedHolder();
+  const { logged, log: log2 } = lineHolder();
+  const host = {
+    option: options.option,
+    value: () => value2,
+    on: on.listen,
+    submitted,
+    requested: requested2,
+    notified,
+    notify,
+    logged,
+    log: log2,
+    submit(next) {
+      submitted.push(next);
+      value2 = next;
+      on.announce("value");
+      return Promise.resolve();
+    },
+    request(name2, args = {}, opts = {}) {
+      requested2.push({ name: name2, args });
+      if (opts.signal?.aborted === true) return Promise.reject(asError(opts.signal.reason));
+      return answer(options.requests ?? [], name2, args, `the board option "${idText(options.option)}"`);
+    },
+    setValue(next) {
+      value2 = next;
+      on.announce("value");
+    }
+  };
+  return withCore(host, options.core);
+}
+function answer(answers, name2, args, of) {
+  if (!isObject(args)) {
+    return Promise.reject(new TypeError(`The args of the request "${name2}" are an object.`));
+  }
+  const found = answers.find((call2) => call2.name === name2 && jsonEqual(call2.args ?? {}, args));
+  return found === void 0 ? Promise.reject(new Error(`No answer is given for the request "${name2}" of ${of} with the args ${JSON.stringify(args)}.`)) : Promise.resolve(found.answer);
+}
+
+// srcts/stubs/output.ts
+init_util2();
+function stubOutputHost(options = {}) {
+  const first = options.fixtures?.outputs[0];
+  let output = options.output ?? first?.output ?? null;
+  let body = options.body ?? null;
+  let params = options.params ?? (options.output === void 0 ? first?.params ?? {} : {});
+  const values = options.options ?? (options.output === void 0 ? first?.options ?? {} : {});
+  let loading = false;
+  let error = null;
+  const emitted = [];
+  const asked = [];
+  const requested2 = [];
+  const on = announcer(["output"]);
+  const { notified, notify } = raisedHolder();
+  const { logged, log: log2 } = lineHolder();
+  const host = {
+    block: options.block ?? "block",
+    output: () => output,
+    body: () => body,
+    params: () => params,
+    option: (id2) => optionValue(values, id2, "output host"),
+    id: interned,
+    loading: () => loading,
+    error: () => error,
+    on: on.listen,
+    emitted,
+    asked,
+    requested: requested2,
+    notified,
+    notify,
+    logged,
+    log: log2,
+    setParams(next) {
+      asked.push(next);
+      const found = options.fixtures?.outputs.find(
+        (fixture) => jsonEqual(fixture.params, next) && holdsValues(values, fixture.options)
+      );
+      if (found === void 0) {
+        error = {
+          severity: "error",
+          class: ["blockr_error", "error", "condition"],
+          message: `The fixtures hold no output asked with the parameters ${JSON.stringify(next)}.`
+        };
+      } else {
+        output = found.output;
+        params = next;
+        error = null;
+      }
+      on.announce("output");
+    },
+    request(name2, args = {}, opts = {}) {
+      const scope = opts.scope ?? "class";
+      requested2.push({ name: name2, args, scope });
+      if (opts.signal?.aborted === true) return Promise.reject(asError(opts.signal.reason));
+      const answers = (options.requests ?? []).filter((call2) => (call2.scope ?? "class") === scope);
+      return answer(answers, name2, args, scope === "class" ? "the output class" : "the renderer");
+    },
+    emit(name2, payload) {
+      emitted.push({ name: name2, payload });
+    },
+    setOutput(next, nextBody = null, nextParams) {
+      output = next;
+      body = nextBody;
+      if (nextParams !== void 0) params = nextParams;
+      loading = false;
+      error = null;
+      on.announce("output");
+    },
+    setLoading(next) {
+      loading = next;
+      on.announce("output");
+    },
+    setError(next) {
+      error = next;
+      on.announce("output");
+    }
+  };
+  return withCore(host, options.core);
+}
+
+// srcts/scheduler/scheduler.ts
+init_graph2();
+init_protocol();
+init_log2();
+init_trace2();
+init_util2();
+import { ROOT_CONTEXT } from "@opentelemetry/api";
+import { action, batch, computed, effect, signal, untracked } from "@preact/signals-core";
+
+// srcts/scheduler/evaluations.ts
+init_util2();
 
 // srcts/scheduler/status.ts
+init_util2();
 var NO_CONDITIONS = Object.freeze([]);
 function replyOutcome(reply, revision) {
   if (reply.status === "cancelled" || reply.status === "missing") return void 0;
@@ -1738,10 +8125,11 @@ function evaluationPlan(input2) {
 }
 
 // srcts/scheduler/recipes.ts
+init_util2();
 function inputsByBlock(board, graph, registry, bound) {
   const inputs = /* @__PURE__ */ new Map();
   for (const [id2, block] of Object.entries(board.blocks)) {
-    const declared = own(registry, block.registry_id)?.inputs ?? [];
+    const declared = registry.get(block.registry_id)?.inputs ?? [];
     const links = graph.linksInto(id2).flatMap((link) => own(board.links, link) ?? []);
     inputs.set(
       id2,
@@ -1778,6 +8166,7 @@ function sameInputs(a, b) {
 }
 
 // srcts/scheduler/revisions.ts
+init_util2();
 function counter(last = 0) {
   return () => {
     if (last >= Number.MAX_SAFE_INTEGER) {
@@ -1829,7 +8218,7 @@ function createScheduler(options) {
   const delay = setting(options.backgroundEvaluationDelay, Infinity, "background_evaluation_delay");
   const gated = flag(options.gateVisibility, true, "gate_visibility");
   const board = signal(void 0);
-  const registry = signal({});
+  const registry = signal(/* @__PURE__ */ new Map());
   const bound = signal(new Set(options.bound ?? []));
   const revisions = signal(/* @__PURE__ */ new Map());
   const outcomes = signal(/* @__PURE__ */ new Map());
@@ -2118,7 +8507,7 @@ function createScheduler(options) {
   function resendable(request) {
     if (request.kind === "output" || request.output !== void 0) return true;
     if (request.registry_id === void 0) return false;
-    const entry = own(store.blockRegistry(), request.registry_id);
+    const entry = store.blockRegistry().get(request.registry_id);
     return entry === void 0 || own(entry.requests, request.name)?.action !== true;
   }
   function demanding(id2, owner, blocks, priority) {
@@ -2256,7 +8645,7 @@ function createScheduler(options) {
       const span = {
         ...requestOptions.span,
         attributes: {
-          ...block === void 0 ? {} : { "blockr.block.registry_id": block.registry_id },
+          ...block === void 0 ? {} : idAttributes("blockr.block.registry_id", block.registry_id),
           ...requestOptions.span?.attributes
         }
       };
@@ -2330,7 +8719,14 @@ function priorityError(priority) {
   return typeof priority !== "number" || Number.isNaN(priority) ? new TypeError(`An evaluation priority is a number, not ${String(priority)}.`) : void 0;
 }
 
+// srcts/mount/block.ts
+init_store2();
+init_log2();
+init_util2();
+
 // srcts/mount/answers.ts
+init_log2();
+init_util2();
 function createAnswers(scheduler, signal5) {
   const kept = /* @__PURE__ */ new Map();
   const flights = /* @__PURE__ */ new Map();
@@ -2472,9 +8868,13 @@ function sorted(x) {
 }
 
 // srcts/mount/load.ts
+init_log2();
+init_util2();
 var API = 1;
 var ModuleError = class extends Error {
+  /** The module's URL, without the query that R adds. */
   module;
+  /** The module's package, or null for a module that an app script serves. */
   package;
   constructor(module, pkg, what, options) {
     const name2 = module.replace(/[?#].*$/, "");
@@ -2524,11 +8924,11 @@ function createLoader(options = {}) {
   return {
     load,
     module(id2) {
-      const source = own(modules(), id2);
+      const source = nestedValue(modules(), id2);
       if (source === void 0) {
-        return Promise.reject(new Error(`No package offers a module "${id2}".`));
+        return Promise.reject(new Error(`${id2.package} offers no module "${id2.id}".`));
       }
-      return load(source, packageFromId(id2));
+      return load(source, id2.package);
     }
   };
 }
@@ -2627,10 +9027,10 @@ function visibleBackground(el) {
     if (value2 === "") continue;
     const colour = asRgba(value2);
     if (colour === null) return null;
-    if (colour[3] >= 1) return hex(layers.reduceRight(over, colour));
+    if (colour[3] >= 1) return hex2(layers.reduceRight(over, colour));
     if (colour[3] > 0) layers.push(colour);
   }
-  return hex(layers.reduceRight(over, behindPage()));
+  return hex2(layers.reduceRight(over, behindPage()));
 }
 function behindPage() {
   const probe = document.createElement("div");
@@ -2646,7 +9046,7 @@ function over(behind, [r, g, b, alpha]) {
 }
 function asHex(colour) {
   const rgba = asRgba(colour);
-  return rgba === null ? null : hex(rgba);
+  return rgba === null ? null : hex2(rgba);
 }
 var RGB = /^rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)(?:\s*[,/]\s*(\d+(?:\.\d+)?)(%?))?\s*\)$/;
 function asRgba(colour) {
@@ -2665,7 +9065,7 @@ function asRgba(colour) {
   }
   return drawn(text);
 }
-function hex([r, g, b]) {
+function hex2([r, g, b]) {
   return `#${[r, g, b].map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, "0")).join("")}`;
 }
 function drawn(colour) {
@@ -2682,12 +9082,30 @@ function drawn(colour) {
   }
 }
 
+// srcts/mount/option.ts
+init_log2();
+init_util2();
+
 // srcts/mount/requests.ts
+init_trace2();
+init_util2();
 var ATTEMPTS = 3;
 var RequestError = class extends Error {
+  /** The status of R's reply, or null where the request did not go to R. */
   status;
+  /** The conditions of R's reply, none where the request did not go to R. */
   conditions;
+  /**
+   * Each block that the request reads and that is not ready, with its status,
+   * whatever the type of the request.
+   * The request of an output reads the block of the output, which is not
+   * ready where no result of it is in sight.
+   */
   notReady;
+  /**
+   * Each input that the request reads and that no link feeds.
+   * Only a block class's request reads inputs, so only it fills `unlinked`.
+   */
   unlinked;
   constructor(message, fields = {}) {
     const conditions = fields.conditions ?? [];
@@ -2702,20 +9120,20 @@ var RequestError = class extends Error {
 async function blockRequest(deps, block, entry, name2, given, opts) {
   const spec = own(entry.requests, name2);
   if (spec === void 0) {
-    throw new Error(`The block class "${entry.id}" has no request "${name2}".`);
+    throw new Error(`The block class "${idText(entry)}" has no request "${name2}".`);
   }
   if (!isObject(given)) {
     throw new TypeError(`The args of the request "${name2}" are an object of state args and parameters.`);
   }
   if (opts.file !== void 0 && spec.file !== true) {
     throw new TypeError(
-      `The request "${name2}" of the block class "${entry.id}" takes no file, since its new_block_request() names no argument for one.`
+      `The request "${name2}" of the block class "${idText(entry)}" takes no file, since its new_block_request() names no argument for one.`
     );
   }
   const notifier = givenNotifier(opts, `the request "${name2}" of block "${block}"`);
   const share = spec.action === true || opts.file !== void 0 ? "once" : spec.volatile === true ? "merge" : "keep";
   const what = `The request "${name2}" of block "${block}"`;
-  const module = sourceModule({ block }, packageFromId(entry.id));
+  const module = sourceModule({ block }, entry.package);
   const inCaller = keepContext();
   for (let attempt3 = 1; ; attempt3++) {
     const reads = await evaluateReads(deps, block, entry, name2, spec.inputs, opts.signal);
@@ -2733,13 +9151,13 @@ async function blockRequest(deps, block, entry, name2, given, opts) {
     }
     const options = {};
     for (const id2 of spec.options) {
-      const value2 = own(board.options, id2);
-      if (value2 !== void 0) options[id2] = value2;
+      const value2 = nestedValue(board.options, internedRecord(id2));
+      if (value2 !== void 0) (options[id2.package] ??= {})[id2.id] = value2;
     }
     const request = {
       kind: "request",
       type: "block_class",
-      registry_id: entry.id,
+      registry_id: interned(entry.package, entry.id),
       block,
       name: name2,
       args,
@@ -2802,8 +9220,8 @@ async function evaluateReads(deps, block, entry, name2, names, signal5) {
     return status === void 0 || status.status === "ready" ? [] : [{ block: input2.block, status, input: input2.input }];
   });
   if (notReady.length > 0) {
-    const listed = notReady.map(({ input: input2, status }) => `"${input2}" reads ${status.status}`);
-    throw new RequestError(`${what} did not go to R, since an input it reads is not ready: ${listed.join(", ")}.`, {
+    const listed2 = notReady.map(({ input: input2, status }) => `"${input2}" reads ${status.status}`);
+    throw new RequestError(`${what} did not go to R, since an input it reads is not ready: ${listed2.join(", ")}.`, {
       notReady
     });
   }
@@ -2813,6 +9231,8 @@ async function evaluateReads(deps, block, entry, name2, names, signal5) {
 }
 
 // srcts/mount/shared.ts
+init_log2();
+init_util2();
 function moduleExports(exports, module, pkg) {
   if (!isObject(exports) || typeof exports.api !== "number") {
     throw new ModuleError(module, pkg, "declares no major of core's JS API, as `export const api = 1`.");
@@ -2833,14 +9253,15 @@ function mountableModule(exports, module, pkg) {
   }
   return mod;
 }
-function optionReader(values2, named5, unnamed) {
-  return (id2) => {
-    if (!named5.includes(id2)) throw new Error(unnamed(id2));
-    return own(values2, id2);
+function optionReader(values, named5, unnamed) {
+  return (given) => {
+    const id2 = givenOptionId(given, "option()");
+    if (!named5.includes(id2)) throw new Error(unnamed(idText(id2)));
+    return nestedValue(values, id2);
   };
 }
 function withoutOptions(module, ids2) {
-  return `Without the board option${ids2.length === 1 ? "" : "s"} ${quoted(ids2)}, ${module} cannot draw.`;
+  return `Without the board option${ids2.length === 1 ? "" : "s"} ${quoted(ids2.map(idText))}, ${module} cannot draw.`;
 }
 function showError(el, message) {
   const box = document.createElement("div");
@@ -2872,14 +9293,16 @@ function announceTo(listeners, ...args) {
 }
 
 // srcts/mount/option.ts
-function mountOption(deps, el, option) {
+function mountOption(deps, el, given) {
   const { store } = deps;
   if (deps.replaced.aborted) throw new Error(REPLACED);
-  const def = own(store.options.registered(), option);
+  const option = givenOptionId(given, "mountOption()");
+  const named5 = idText(option);
+  const def = store.options.registered().get(option);
   if (def === void 0) {
-    throw new Error(`No package registers the board option "${option}" whose UI to mount.`);
+    throw new Error(`No package registers the board option "${named5}" whose UI to mount.`);
   }
-  const module = sourceModule({ option }, deps.optionPackage(option));
+  const module = sourceModule({ option }, option.package);
   const controller = new AbortController();
   const ended = () => controller.signal.aborted;
   const listeners = /* @__PURE__ */ new Set();
@@ -2891,9 +9314,9 @@ function mountOption(deps, el, option) {
   function bound() {
     return !ended() && !deps.replaced.aborted;
   }
-  const unboundError = () => new Error(`Another board opened, so the host of the board option "${option}" no longer changes it.`);
+  const unboundError = () => new Error(`Another board opened, so the host of the board option "${named5}" no longer changes it.`);
   function current2() {
-    return own(store.board().options, option);
+    return nestedValue(store.board().options, option);
   }
   const host = {
     option,
@@ -2913,9 +9336,9 @@ function mountOption(deps, el, option) {
     },
     async submit(next, opts) {
       if (!bound()) throw unboundError();
-      const notifier = givenNotifier(opts, `a submit of the board option "${option}"`);
+      const notifier = givenNotifier(opts, `a submit of the board option "${named5}"`);
       try {
-        await deps.commands.run("blockr.core-set_option", { id: option, value: next });
+        await deps.commands.run(interned("blockr.core", "set_option"), { id: option, value: next });
       } catch (error) {
         deps.refused(error, { option }, notifier);
         throw error;
@@ -2930,9 +9353,9 @@ function mountOption(deps, el, option) {
       return optionRequest(deps, module, option, name2, args, opts);
     },
     notify(notification) {
-      const given = checkRaised(notification);
+      const given2 = checkRaised(notification);
       if (ended()) return () => void 0;
-      const withdraw = deps.notify(module, given);
+      const withdraw = deps.notify(module, given2);
       const mine = () => {
         notified.delete(mine);
         withdraw();
@@ -2940,7 +9363,8 @@ function mountOption(deps, el, option) {
       notified.add(mine);
       return mine;
     },
-    log: createLog(module.package ?? null)
+    log: createLog(module.package ?? null),
+    core: deps.core
   };
   const offStore = store.subscribe((_change, board) => {
     if (board.options === seen) return;
@@ -2963,7 +9387,7 @@ function mountOption(deps, el, option) {
     el.replaceChildren();
   }
   void (async () => {
-    const kept = deps.keepOptions([option], `the UI of the board option "${option}"`, end);
+    const kept = deps.keepOptions([option], `the UI of the board option "${named5}"`, end);
     stopKeeping = kept.stop;
     const failures = await kept.added;
     if (ended()) return;
@@ -2978,7 +9402,7 @@ function mountOption(deps, el, option) {
       if (ended()) attempt(rendered);
       else cleanup = rendered;
     } catch (error) {
-      fail(new Error(`The UI of the board option "${option}" failed in render(): ${errorMessage(error)}`, { cause: error }));
+      fail(new Error(`The UI of the board option "${named5}" failed in render(): ${errorMessage(error)}`, { cause: error }));
     }
   })();
   function fail(error) {
@@ -2989,7 +9413,8 @@ function mountOption(deps, el, option) {
   return end;
 }
 async function optionRequest(deps, module, option, name2, args, opts) {
-  const notifier = givenNotifier(opts, `the request "${name2}" of the board option "${option}"`);
+  const named5 = idText(option);
+  const notifier = givenNotifier(opts, `the request "${name2}" of the board option "${named5}"`);
   const { reply, body } = await deps.scheduler.request(
     { kind: "request", type: "option", option, name: name2, args: { ...args } },
     {
@@ -3005,10 +9430,10 @@ async function optionRequest(deps, module, option, name2, args, opts) {
       if (body !== null) return body;
       return "value" in reply && reply.value !== void 0 ? reply.value : null;
     case "cancelled":
-      throw new RequestError(`R cancelled the request "${name2}" of the board option "${option}".`, { status: "cancelled" });
+      throw new RequestError(`R cancelled the request "${name2}" of the board option "${named5}".`, { status: "cancelled" });
     default:
       deps.replied(module, { type: "option", name: name2 }, conditions, notifier);
-      throw new RequestError(`R replied ${reply.status} to the request "${name2}" of the board option "${option}".`, {
+      throw new RequestError(`R replied ${reply.status} to the request "${name2}" of the board option "${named5}".`, {
         status: reply.status,
         conditions
       });
@@ -3016,6 +9441,9 @@ async function optionRequest(deps, module, option, name2, args, opts) {
 }
 
 // srcts/mount/output.ts
+init_util2();
+init_log2();
+init_trace2();
 var SETTLE_MS = 150;
 var ATTEMPTS2 = 3;
 var EMPTY = Object.freeze({});
@@ -3057,15 +9485,15 @@ function mountOutput(deps, el, block) {
   if (found === void 0) {
     throw new Error(`The board holds no block "${block}" whose output to mount.`);
   }
-  const entry = own(store.blockRegistry(), found.registry_id);
+  const entry = store.blockRegistry().get(found.registry_id);
   if (entry === void 0) {
-    throw new Error(`The block registry has no class "${found.registry_id}" for block "${block}".`);
+    throw new Error(`The block registry has no class "${idText(found.registry_id)}" for block "${block}".`);
   }
   const shelf = deps.shelves.of(block);
   const controller = new AbortController();
   const ended = () => controller.signal.aborted;
-  const outputOptions = entry.output_options ?? [];
-  const registryId2 = entry.id;
+  const outputOptions = (entry.output_options ?? []).map(internedRecord);
+  const className = idText(entry);
   const expected = /* @__PURE__ */ new Map();
   const ready = /* @__PURE__ */ new Map();
   const preparing = /* @__PURE__ */ new Map();
@@ -3083,27 +9511,29 @@ function mountOutput(deps, el, block) {
   const unboundError = () => new Error(
     deps.replaced.aborted ? `Another board opened, so the host of the output of block "${block}" no longer asks R.` : `Block "${block}" left the board, so the host of its output no longer asks R.`
   );
-  const rendererModule = (renderer) => sourceModule({ block }, packageFromId(renderer.id), renderer.id);
+  const rendererModule = (renderer) => sourceModule({ block }, renderer.package, rendererIdOf(renderer));
   function prepare(given) {
-    let loading = preparing.get(given.id);
+    const id2 = rendererIdOf(given);
+    let loading = preparing.get(id2);
     if (loading === void 0) {
       loading = (async () => {
-        const pkg = packageFromId(given.id);
+        const pkg = given.package;
         const source = given.css === void 0 ? { module: given.module } : { module: given.module, css: given.css };
         const mod = mountableModule(await loader.load(source, pkg), given.module, pkg);
         return { renderer: given, mod };
       })();
-      preparing.set(given.id, loading);
+      preparing.set(id2, loading);
     }
     return loading;
   }
   function expect(given) {
-    if (expected.has(given.id)) return;
-    expected.set(given.id, given);
+    const id2 = rendererIdOf(given);
+    if (expected.has(id2)) return;
+    expected.set(id2, given);
     prepare(given).then(
       (prepared) => {
         if (ended()) return;
-        ready.set(given.id, prepared);
+        ready.set(id2, prepared);
         sync();
       },
       (failure) => {
@@ -3115,11 +9545,11 @@ function mountOutput(deps, el, block) {
     if ([...expected.keys()].some((id2) => !ready.has(id2))) return void 0;
     return outputOptions;
   }
-  function values2(ids2) {
+  function values(ids2) {
     const options2 = store.board().options;
-    return Object.fromEntries(
+    return nestedRecord(
       ids2.flatMap((id2) => {
-        const value2 = own(options2, id2);
+        const value2 = nestedValue(options2, id2);
         return value2 === void 0 ? [] : [[id2, value2]];
       })
     );
@@ -3132,15 +9562,15 @@ function mountOutput(deps, el, block) {
     if (waiting2.size === 0 && !onScreen()) return void 0;
     const ids2 = named5();
     if (ids2 === void 0) return void 0;
-    if (ids2.some((id2) => !Object.hasOwn(store.board().options, id2))) return void 0;
+    if (ids2.some((id2) => nestedValue(store.board().options, id2) === void 0)) return void 0;
     const status = scheduler.status(block);
     if (status?.status !== "ready") return void 0;
-    return { asked: { revision: status.revision, options: values2(ids2), info, params: shelf.params }, ids: ids2 };
+    return { asked: { revision: status.revision, options: values(ids2), info, params: shelf.params }, ids: ids2 };
   }
   function fits2(asked, want, ids2) {
     if (asked.revision !== want.revision || !jsonEqual(asked.info, want.info)) return false;
     if (!jsonEqual(asked.params, want.params)) return false;
-    return ids2.every((id2) => jsonEqual(own(asked.options, id2), own(want.options, id2)));
+    return ids2.every((id2) => jsonEqual(nestedValue(asked.options, id2), nestedValue(want.options, id2)));
   }
   function sync() {
     if (ended()) return;
@@ -3277,7 +9707,7 @@ function mountOutput(deps, el, block) {
     error = null;
     const named6 = next.output.renderer;
     expect(named6);
-    if (drawing !== void 0 && drawing.prepared.renderer.id !== named6.id) unmountRenderer();
+    if (drawing !== void 0 && rendererIdOf(drawing.prepared.renderer) !== rendererIdOf(named6)) unmountRenderer();
     draw();
     announce2();
     wake();
@@ -3287,7 +9717,9 @@ function mountOutput(deps, el, block) {
     const named6 = held4.output.renderer;
     prepare(named6).then(
       (prepared) => {
-        if (ended() || drawing !== void 0 || held4?.output.renderer.id !== prepared.renderer.id || !onScreen()) return;
+        if (ended() || drawing !== void 0 || held4 === void 0 || rendererIdOf(held4.output.renderer) !== rendererIdOf(prepared.renderer) || !onScreen()) {
+          return;
+        }
         mountRenderer(prepared);
       },
       (failure) => {
@@ -3308,7 +9740,7 @@ function mountOutput(deps, el, block) {
         else current3.cleanup = rendered;
       } catch (failure) {
         if (signal5.signal.aborted) return;
-        const pkg = packageFromId(prepared.renderer.id);
+        const pkg = prepared.renderer.package;
         const why = new ModuleError(prepared.renderer.module, pkg, `failed in render(): ${errorMessage(failure)}`, {
           cause: failure
         });
@@ -3334,9 +9766,9 @@ function mountOutput(deps, el, block) {
   }
   function optionsFor(asked) {
     const now = store.board().options;
-    return Object.fromEntries(
+    return nestedRecord(
       outputOptions.flatMap((id2) => {
-        const value2 = asked !== void 0 && Object.hasOwn(asked.options, id2) ? asked.options[id2] : own(now, id2);
+        const value2 = (asked === void 0 ? void 0 : nestedValue(asked.options, id2)) ?? nestedValue(now, id2);
         return value2 === void 0 ? [] : [[id2, value2]];
       })
     );
@@ -3402,7 +9834,7 @@ function mountOutput(deps, el, block) {
       const target2 = await current2(name2, opts.signal);
       const output = { block, revision: target2.asked.revision };
       const fields = { output, name: name2, args: { ...args }, options: target2.asked.options, params: target2.asked.params };
-      const asked = opts.scope === "renderer" ? { kind: "request", type: "renderer", renderer: prepared.renderer.id, ...fields } : { kind: "request", type: "output_class", ...fields };
+      const asked = opts.scope === "renderer" ? { kind: "request", type: "renderer", renderer: rendererIdOf(prepared.renderer), ...fields } : { kind: "request", type: "output_class", ...fields };
       const { reply, body } = await inCaller(
         () => deps.answers.ask(
           { request: asked, share: opts.file === void 0 ? "keep" : "once", ...opts.file === void 0 ? {} : { body: opts.file } },
@@ -3454,13 +9886,14 @@ function mountOutput(deps, el, block) {
       output: () => held4?.output ?? null,
       body: () => held4?.body ?? null,
       params: () => held4?.asked.params ?? EMPTY,
+      id: interned,
       option(id2) {
         let memo2 = named6;
         if (memo2 === void 0 || memo2.for !== held4) {
           const read = optionReader(
             optionsFor(held4?.asked),
             outputOptions,
-            (unnamed) => `The output family of block class "${registryId2}" names no board option "${unnamed}" in R, so the renderer "${prepared.renderer.id}" cannot read it.`
+            (unnamed) => `The output family of block class "${className}" names no board option "${unnamed}" in R, so the renderer "${idText(prepared.renderer)}" cannot read it.`
           );
           memo2 = { for: held4, read };
           named6 = memo2;
@@ -3507,6 +9940,7 @@ function mountOutput(deps, el, block) {
         return mine;
       },
       log: createLog(module.package ?? null),
+      core: deps.core,
       announce() {
         if (following) announceTo(listeners);
       },
@@ -3546,14 +9980,14 @@ function mountOutput(deps, el, block) {
     );
   });
   const offEnd = onAbort(deps.replaced, end);
-  const by = `the outputs of block class "${entry.id}"`;
+  const by = `the outputs of block class "${className}"`;
   const keepingOutputOptions = deps.keepOptions(outputOptions, by, lackOutputOptions);
   void keepingOutputOptions.added.then((failures) => {
     if (failures.length > 0) lackOutputOptions();
   });
   function lackOutputOptions() {
     if (ended()) return;
-    const missing = outputOptions.filter((id2) => !Object.hasOwn(store.board().options, id2));
+    const missing = outputOptions.filter((id2) => nestedValue(store.board().options, id2) === void 0);
     failed3(coreFailure("board_option_failed", withoutOptions(by, missing)));
   }
   function end() {
@@ -3591,9 +10025,87 @@ function sorted2(x) {
   }
   return x;
 }
+function rendererIdOf(renderer) {
+  return interned(renderer.package, renderer.id);
+}
+
+// srcts/mount/user-picks.ts
+init_log2();
+init_store2();
+init_util2();
+function pickKey(id2) {
+  return `blockr/board_option/${id2.package}/${id2.id}`;
+}
+function createUserPicks(storage) {
+  const made2 = /* @__PURE__ */ new Map();
+  function stored(key2) {
+    let text;
+    try {
+      text = storage?.getItem(key2) ?? null;
+    } catch {
+      return void 0;
+    }
+    if (text === null) return void 0;
+    let pick2;
+    try {
+      pick2 = JSON.parse(text);
+    } catch {
+      return void 0;
+    }
+    if (!isObject(pick2) || !Object.hasOwn(pick2, "value") || !isVersion(pick2.version)) return void 0;
+    return { value: pick2.value, version: pick2.version };
+  }
+  return {
+    get(id2) {
+      const key2 = pickKey(id2);
+      return made2.has(key2) ? made2.get(key2) : stored(key2);
+    },
+    set(id2, pick2) {
+      const key2 = pickKey(id2);
+      made2.set(key2, pick2);
+      try {
+        if (storage === void 0) throw new Error("The browser gives no local storage.");
+        storage.setItem(key2, JSON.stringify({ value: pick2.value, version: pick2.version }));
+      } catch (error) {
+        log.warn(
+          `The browser did not keep the pick of the board option "${idText(id2)}", which holds for this page alone: ${errorMessage(error)}`
+        );
+      }
+    },
+    remove(id2) {
+      const key2 = pickKey(id2);
+      made2.delete(key2);
+      try {
+        storage?.removeItem(key2);
+      } catch {
+      }
+    }
+  };
+}
+function pageLocalStorage() {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return void 0;
+  }
+}
+function memoryStorage(items = {}) {
+  const held4 = new Map(Object.entries(items));
+  return {
+    getItem: (key2) => held4.get(key2) ?? null,
+    setItem: (key2, value2) => {
+      held4.set(key2, value2);
+    },
+    removeItem: (key2) => {
+      held4.delete(key2);
+    }
+  };
+}
 
 // srcts/mount/block.ts
 var CORE = "blockr.core";
+var SET_OPTION = interned(CORE, "set_option");
+var CHANGE_BLOCK = interned(CORE, "change_block");
 var NO_STATUS = Object.freeze(unevaluated(0, false));
 var EVERY_OUTPUT_ON_SCREEN = { holds: () => true, subscribe: () => () => void 0 };
 function createMounts(options) {
@@ -3607,11 +10119,23 @@ function createMounts(options) {
   const replied2 = options.replied ?? repliedNothing;
   const notify = options.notify ?? notifyNothing;
   const refused2 = options.refused ?? refusedNothing;
-  const optionPackage = options.optionPackage ?? (() => void 0);
+  const listedOptions = options.listedOptions ?? {};
   const onScreen = options.onScreen ?? EVERY_OUTPUT_ON_SCREEN;
   store.subscribe((change) => {
     if ("opened" in change) return;
     for (const id2 of change.delta.blocks?.rm ?? []) shelves.drop(id2);
+  });
+  const userPicks = options.userPicks ?? createUserPicks(memoryStorage());
+  const pickVersion = (id2) => store.options.registered().get(id2)?.scope === "user" ? nestedValue(listedOptions, id2)?.version : void 0;
+  store.subscribe((change) => {
+    if ("opened" in change || change.origin === CORE) return;
+    for (const { id: id2, value: value2 } of change.delta.options?.set ?? []) {
+      const version = pickVersion(id2);
+      if (version !== void 0) userPicks.set(id2, { value: value2, version });
+    }
+    for (const id2 of change.delta.options?.unset ?? []) {
+      if (pickVersion(id2) !== void 0) userPicks.remove(id2);
+    }
   });
   const resolving = /* @__PURE__ */ new Map();
   const reported = /* @__PURE__ */ new Set();
@@ -3619,7 +10143,7 @@ function createMounts(options) {
     if (!replaced2.aborted && !reported.has(message)) {
       reported.add(message);
       log.error(message);
-      const concerns = Object.hasOwn(store.options.registered(), option) ? { module: sourceModule({ option }, optionPackage(option)) } : { about: { option } };
+      const concerns = store.options.registered().has(option) ? { module: sourceModule({ option }, option.package) } : { about: { option } };
       raise(coreNotification("board_option_failed", "error", message, concerns));
     }
     return [message];
@@ -3639,24 +10163,25 @@ function createMounts(options) {
   async function addOptions(ids2, by) {
     const failures = await Promise.all(
       [...new Set(ids2)].map(async (id2) => {
-        if (Object.hasOwn(store.board().options, id2)) return [];
-        const def = own(store.options.registered(), id2);
+        if (nestedValue(store.board().options, id2) !== void 0) return [];
+        const def = store.options.registered().get(id2);
         if (def === void 0) {
-          return failure(id2, `The board option "${id2}", which ${by} requires, is defined by no package loaded.`);
+          return failure(id2, `The board option "${idText(id2)}", which ${by} requires, is defined by no package loaded.`);
         }
+        const picked = boardPick(def);
         let value2;
         try {
-          value2 = await resolveDefault(id2, def);
+          value2 = await (picked === void 0 ? resolveDefault(id2, def) : Promise.resolve(picked));
         } catch (error) {
-          return failure(id2, `The default of the board option "${id2}", which ${by} requires, failed: ${errorMessage(error)}`);
+          return failure(id2, `The default of the board option "${idText(id2)}", which ${by} requires, failed: ${errorMessage(error)}`);
         }
-        if (replaced2.aborted || Object.hasOwn(store.board().options, id2)) return [];
+        if (replaced2.aborted || nestedValue(store.board().options, id2) !== void 0) return [];
         try {
-          await commands.run("blockr.core-set_option", { id: id2, value: value2 }, CORE);
+          await commands.run(SET_OPTION, { id: id2, value: value2 }, CORE);
         } catch (error) {
           return failure(
             id2,
-            `The default of the board option "${id2}", which ${by} requires, did not go onto the board: ${errorMessage(error)}`
+            `The default of the board option "${idText(id2)}", which ${by} requires, did not go onto the board: ${errorMessage(error)}`
           );
         }
         return [];
@@ -3664,13 +10189,36 @@ function createMounts(options) {
     );
     return failures.flat();
   }
+  function boardPick(def) {
+    const { id: id2 } = def;
+    const version = pickVersion(id2);
+    if (version === void 0) return void 0;
+    const pick2 = userPicks.get(id2);
+    if (pick2 === void 0) return void 0;
+    if (pick2.version > version) {
+      log.debug(
+        `Core takes the default of the board option "${idText(id2)}" and leaves the user's pick of it alone, which records version ${String(pick2.version)} of its shape, while R gives version ${String(version)}.`
+      );
+      return void 0;
+    }
+    try {
+      const value2 = pick2.version === version ? pick2.value : migratedOption(def, pick2.value, pick2.version);
+      store.dryRun({ options: { set: [{ id: id2, value: value2 }] } });
+      return value2;
+    } catch (error) {
+      userPicks.remove(id2);
+      const why = error instanceof StoreError ? error.failures.join(" ") : errorMessage(error);
+      log.warn(`Core forgot the user's pick of the board option "${idText(id2)}" and takes its default instead: ${why}`);
+      return void 0;
+    }
+  }
   function keepOptions(ids2, by, failed3 = () => void 0) {
     if (ids2.length === 0) return { added: Promise.resolve([]), stop: () => void 0 };
     let stopped = false;
     const off = store.subscribe((change, board) => {
       if ("opened" in change) return;
       const removed = (change.delta.options?.unset ?? []).filter(
-        (id2) => ids2.includes(id2) && !Object.hasOwn(board.options, id2)
+        (id2) => ids2.includes(id2) && nestedValue(board.options, id2) === void 0
       );
       if (removed.length === 0) return;
       void addOptions(removed, by).then((failures) => {
@@ -3691,13 +10239,13 @@ function createMounts(options) {
     if (found === void 0) {
       throw new Error(`The board holds no block "${block}" to mount.`);
     }
-    const entry = own(store.blockRegistry(), found.registry_id);
+    const entry = store.blockRegistry().get(found.registry_id);
     if (entry === void 0) {
-      throw new Error(`The block registry has no class "${found.registry_id}" for block "${block}".`);
+      throw new Error(`The block registry has no class "${idText(found.registry_id)}" for block "${block}".`);
     }
-    const pkg = packageFromId(entry.id);
+    const pkg = entry.package;
     const module = sourceModule({ block }, pkg);
-    const by = `the UI module of block class "${entry.id}"`;
+    const by = `the UI module of block class "${idText(entry)}"`;
     const controller = new AbortController();
     const { signal: signal5 } = controller;
     const ended = () => signal5.aborted;
@@ -3718,6 +10266,7 @@ function createMounts(options) {
       scheduler,
       loader,
       answers,
+      core: options.core(),
       block,
       entry,
       module,
@@ -3774,7 +10323,7 @@ function createMounts(options) {
       raise(coreNotification("module_failed", "error", errorMessage(error), { module }));
     }
     function lacking(ids2) {
-      const missing = ids2.filter((id2) => !Object.hasOwn(store.board().options, id2));
+      const missing = ids2.filter((id2) => nestedValue(store.board().options, id2) === void 0);
       raise(coreNotification("module_failed", "error", withoutOptions(by, missing), { module }));
     }
     return end;
@@ -3782,12 +10331,28 @@ function createMounts(options) {
   return {
     mountBlock,
     mountOutput: (el, block) => mountOutput(
-      { store, scheduler, loader, answers, shelves, measure, replaced: replaced2, addOptions, keepOptions, emit, raise, replied: replied2, notify, onScreen },
+      {
+        store,
+        scheduler,
+        loader,
+        answers,
+        shelves,
+        measure,
+        replaced: replaced2,
+        addOptions,
+        keepOptions,
+        emit,
+        raise,
+        replied: replied2,
+        notify,
+        onScreen,
+        core: options.core()
+      },
       el,
       block
     ),
     mountOption: (el, option) => mountOption(
-      { store, commands, scheduler, replaced: replaced2, keepOptions, raise, replied: replied2, notify, refused: refused2, optionPackage },
+      { store, commands, scheduler, replaced: replaced2, keepOptions, raise, replied: replied2, notify, refused: refused2, core: options.core() },
       el,
       option
     ),
@@ -3797,7 +10362,7 @@ function createMounts(options) {
 }
 function classOptions(entry) {
   const read = Object.values(entry.requests).flatMap((request) => request.options);
-  return [.../* @__PURE__ */ new Set([...entry.options ?? [], ...read])];
+  return [...new Set([...entry.options ?? [], ...read].map(internedRecord))];
 }
 var contextValues = /* @__PURE__ */ new WeakMap();
 function blockHost(deps) {
@@ -3815,10 +10380,10 @@ function blockHost(deps) {
   }
   function blockContext(now) {
     const recipe = scheduler.inputs(block)?.recipe ?? [];
-    const values2 = Object.freeze(
-      Object.fromEntries(
+    const values = Object.freeze(
+      nestedRecord(
         named5.flatMap((id2) => {
-          const value2 = own(seen.options, id2);
+          const value2 = nestedValue(seen.options, id2);
           return value2 === void 0 ? [] : [[id2, value2]];
         })
       )
@@ -3832,12 +10397,12 @@ function blockHost(deps) {
         )
       ),
       option: optionReader(
-        values2,
+        values,
         named5,
-        (id2) => `The block class "${entry.id}" names no board option "${id2}" in R, so its UI module cannot read it.`
+        (id2) => `The block class "${idText(entry)}" names no board option "${id2}" in R, so its UI module cannot read it.`
       )
     });
-    contextValues.set(context5, values2);
+    contextValues.set(context5, values);
     return context5;
   }
   function bound() {
@@ -3889,7 +10454,7 @@ function blockHost(deps) {
   );
   return {
     block,
-    class: entry.id,
+    class: interned(entry.package, entry.id),
     state: () => state2,
     context: () => context4,
     on(event, fn) {
@@ -3914,7 +10479,7 @@ function blockHost(deps) {
       const set = Object.fromEntries(Object.entries(change).filter(([, value2]) => value2 !== void 0));
       const unset = Object.entries(change).flatMap(([arg, value2]) => value2 === void 0 ? [arg] : []);
       try {
-        await commands.run("blockr.core-change_block", { id: block, state: set, ...unset.length === 0 ? {} : { unset } });
+        await commands.run(CHANGE_BLOCK, { id: block, state: set, ...unset.length === 0 ? {} : { unset } });
       } catch (error) {
         deps.refused(error, { block }, notifier);
         throw error;
@@ -3934,8 +10499,9 @@ function blockHost(deps) {
       if (status === void 0) throw unboundError();
       return status;
     },
+    id: interned,
     module(id2) {
-      return deps.loader.module(id2);
+      return deps.loader.module(givenModuleId(id2));
     },
     notify(notification) {
       const given = checkRaised(notification);
@@ -3949,6 +10515,7 @@ function blockHost(deps) {
       return mine;
     },
     log: createLog(deps.module.package ?? null),
+    core: deps.core,
     name(options) {
       named5 = options;
       context4 = blockContext(mountedBlock(seen));
@@ -3964,6 +10531,7 @@ function sameContext(a, b) {
 }
 
 // srcts/stubs/mount.ts
+init_util2();
 async function mount(exports, host, el = document.createElement("div")) {
   const mod = renderable(exports);
   const render2 = mod.render;
@@ -3993,6 +10561,8 @@ function renderable(exports) {
 }
 
 // srcts/core/blockr-options.ts
+init_protocol();
+init_util2();
 function createBlockrOptions(client) {
   const found = /* @__PURE__ */ new Map();
   let batch2;
@@ -4016,9 +10586,9 @@ function createBlockrOptions(client) {
   }
   async function send(names) {
     const asked = [...names.keys()];
-    let values2;
+    let values;
     try {
-      values2 = await requestBlockrOptions(client, asked);
+      values = await requestBlockrOptions(client, asked);
     } catch (error) {
       const failure = new Error(`R sent no values of the blockr options ${quoted(asked)}: ${errorMessage(error)}`, { cause: error });
       for (const [name2, settle2] of names) {
@@ -4028,7 +10598,7 @@ function createBlockrOptions(client) {
       return;
     }
     for (const [name2, settle2] of names) {
-      settle2.resolve(Object.hasOwn(values2, name2) ? values2[name2] ?? null : void 0);
+      settle2.resolve(Object.hasOwn(values, name2) ? values[name2] ?? null : void 0);
     }
   }
   return {
@@ -4057,3456 +10627,25 @@ async function requestBlockrOptions(client, names) {
   }
 }
 
-// srcts/commands/commands.ts
-import { context as otelContext, trace as trace3 } from "@opentelemetry/api";
-import { computed as computed3, signal as signal4 } from "@preact/signals-core";
+// srcts/actions/actions.ts
+init_commands2();
+init_log2();
+init_util2();
 
-// srcts/store/store.ts
-import { signal as signal3 } from "@preact/signals-core";
-
-// srcts/store/words.ts
-var adjectives = [
-  "ablaze",
-  "able",
-  "acid",
-  "acidic",
-  "active",
-  "actual",
-  "added",
-  "adept",
-  "adored",
-  "adroit",
-  "aerial",
-  "agile",
-  "agreed",
-  "airy",
-  "alert",
-  "alive",
-  "allied",
-  "almond",
-  "amber",
-  "ample",
-  "amused",
-  "apt",
-  "arcane",
-  "arctic",
-  "ardent",
-  "arid",
-  "artful",
-  "arty",
-  "ash",
-  "astral",
-  "astute",
-  "atomic",
-  "auburn",
-  "avian",
-  "awake",
-  "aware",
-  "azure",
-  "balmy",
-  "basic",
-  "beachy",
-  "beige",
-  "benign",
-  "beryl",
-  "best",
-  "big",
-  "binary",
-  "bionic",
-  "black",
-  "blithe",
-  "blocky",
-  "blond",
-  "blowy",
-  "blue",
-  "bold",
-  "bonny",
-  "boreal",
-  "bouncy",
-  "brainy",
-  "brass",
-  "brave",
-  "breezy",
-  "brick",
-  "brief",
-  "bright",
-  "briny",
-  "brisk",
-  "broad",
-  "bronze",
-  "brown",
-  "bubbly",
-  "bumpy",
-  "bushy",
-  "busy",
-  "calm",
-  "candid",
-  "carbon",
-  "caring",
-  "catchy",
-  "cerise",
-  "chalky",
-  "chatty",
-  "cheeky",
-  "cheery",
-  "chewy",
-  "chic",
-  "chief",
-  "chilly",
-  "choral",
-  "chosen",
-  "chummy",
-  "chunky",
-  "citric",
-  "civic",
-  "civil",
-  "classy",
-  "clay",
-  "clean",
-  "clever",
-  "cloudy",
-  "cocoa",
-  "cold",
-  "comfy",
-  "comic",
-  "common",
-  "cool",
-  "copper",
-  "coral",
-  "cosmic",
-  "cotton",
-  "covert",
-  "coy",
-  "cozy",
-  "crafty",
-  "craggy",
-  "cream",
-  "creamy",
-  "crispy",
-  "cubic",
-  "cuddly",
-  "curly",
-  "curved",
-  "cushy",
-  "cute",
-  "cyan",
-  "dainty",
-  "dapper",
-  "daring",
-  "dark",
-  "dear",
-  "decent",
-  "deep",
-  "deft",
-  "demure",
-  "denim",
-  "dense",
-  "dewy",
-  "divine",
-  "diving",
-  "docile",
-  "dogged",
-  "dotted",
-  "dovish",
-  "downy",
-  "dreamy",
-  "dressy",
-  "droll",
-  "dry",
-  "dusky",
-  "dusty",
-  "eager",
-  "earthy",
-  "easy",
-  "ebony",
-  "edgy",
-  "edible",
-  "elated",
-  "elder",
-  "elfin",
-  "elite",
-  "elvish",
-  "equal",
-  "even",
-  "exact",
-  "exotic",
-  "expert",
-  "extra",
-  "fab",
-  "fabled",
-  "fair",
-  "famed",
-  "famous",
-  "fancy",
-  "far",
-  "fast",
-  "feisty",
-  "ferny",
-  "fierce",
-  "fiery",
-  "final",
-  "fine",
-  "firm",
-  "first",
-  "fit",
-  "fixed",
-  "fizzy",
-  "flashy",
-  "flat",
-  "flax",
-  "fleecy",
-  "flinty",
-  "floaty",
-  "floppy",
-  "floral",
-  "fluent",
-  "fluffy",
-  "fluid",
-  "flying",
-  "foamy",
-  "foggy",
-  "fond",
-  "forest",
-  "formal",
-  "frank",
-  "free",
-  "fresh",
-  "frilly",
-  "frisky",
-  "frizzy",
-  "frosty",
-  "frothy",
-  "frozen",
-  "frugal",
-  "fruity",
-  "full",
-  "fun",
-  "funny",
-  "furry",
-  "future",
-  "fuzzy",
-  "garnet",
-  "gauzy",
-  "gem",
-  "genial",
-  "genius",
-  "gentle",
-  "giant",
-  "giddy",
-  "gifted",
-  "giggly",
-  "glad",
-  "glass",
-  "glassy",
-  "glazed",
-  "global",
-  "glossy",
-  "gnarly",
-  "gold",
-  "golden",
-  "good",
-  "goodly",
-  "goofy",
-  "gothic",
-  "grainy",
-  "grand",
-  "grassy",
-  "great",
-  "green",
-  "grey",
-  "groovy",
-  "grown",
-  "gutsy",
-  "handy",
-  "happy",
-  "hasty",
-  "hazy",
-  "heavy",
-  "herbal",
-  "herby",
-  "heroic",
-  "hidden",
-  "high",
-  "hilly",
-  "hip",
-  "hollow",
-  "homey",
-  "honest",
-  "huge",
-  "humane",
-  "humble",
-  "humid",
-  "hungry",
-  "iced",
-  "iconic",
-  "icy",
-  "ideal",
-  "idle",
-  "immune",
-  "impish",
-  "indigo",
-  "indoor",
-  "inky",
-  "inland",
-  "inner",
-  "intact",
-  "ionic",
-  "ironic",
-  "ivory",
-  "jade",
-  "jagged",
-  "jaunty",
-  "jazzy",
-  "jet",
-  "jewel",
-  "jolly",
-  "jovial",
-  "joyful",
-  "joyous",
-  "juicy",
-  "jumpy",
-  "junior",
-  "just",
-  "keen",
-  "key",
-  "khaki",
-  "kind",
-  "kindly",
-  "kingly",
-  "knotty",
-  "known",
-  "lace",
-  "lacy",
-  "lapis",
-  "large",
-  "lavish",
-  "lawful",
-  "leafy",
-  "lean",
-  "legal",
-  "lemon",
-  "lemony",
-  "level",
-  "light",
-  "liked",
-  "lilac",
-  "lime",
-  "limpid",
-  "linear",
-  "linen",
-  "little",
-  "live",
-  "lively",
-  "living",
-  "local",
-  "long",
-  "loved",
-  "lovely",
-  "loving",
-  "low",
-  "lowkey",
-  "loyal",
-  "lucid",
-  "lucky",
-  "lunar",
-  "lupine",
-  "lush",
-  "magic",
-  "main",
-  "maize",
-  "major",
-  "marble",
-  "marine",
-  "maroon",
-  "marshy",
-  "mauve",
-  "medium",
-  "meek",
-  "mega",
-  "mellow",
-  "merry",
-  "metal",
-  "mica",
-  "mid",
-  "middle",
-  "mighty",
-  "mild",
-  "milky",
-  "mini",
-  "minor",
-  "minute",
-  "misty",
-  "mobile",
-  "modern",
-  "modest",
-  "modish",
-  "mossy",
-  "moving",
-  "mutual",
-  "myrtle",
-  "narrow",
-  "naval",
-  "navy",
-  "near",
-  "nearby",
-  "neat",
-  "neon",
-  "new",
-  "newsy",
-  "next",
-  "nice",
-  "nickel",
-  "nifty",
-  "nimble",
-  "noble",
-  "noir",
-  "normal",
-  "novel",
-  "nylon",
-  "oblong",
-  "ochre",
-  "olive",
-  "onyx",
-  "opal",
-  "open",
-  "optic",
-  "orange",
-  "ornate",
-  "outer",
-  "oval",
-  "paper",
-  "papery",
-  "peach",
-  "peachy",
-  "pearl",
-  "pearly",
-  "pebbly",
-  "peppy",
-  "perky",
-  "pine",
-  "pink",
-  "placid",
-  "plaid",
-  "plain",
-  "plucky",
-  "plush",
-  "poetic",
-  "polar",
-  "polite",
-  "postal",
-  "potent",
-  "pretty",
-  "prim",
-  "prime",
-  "proper",
-  "proud",
-  "public",
-  "pure",
-  "purple",
-  "quaint",
-  "quartz",
-  "quick",
-  "rainy",
-  "random",
-  "rapid",
-  "rapt",
-  "rare",
-  "ready",
-  "real",
-  "recent",
-  "red",
-  "reedy",
-  "regal",
-  "rich",
-  "right",
-  "ripe",
-  "ritzy",
-  "robust",
-  "rocky",
-  "roomy",
-  "rosy",
-  "round",
-  "royal",
-  "rubber",
-  "ruby",
-  "runic",
-  "rural",
-  "russet",
-  "rust",
-  "rustic",
-  "safe",
-  "saline",
-  "salmon",
-  "salted",
-  "salty",
-  "sand",
-  "sandy",
-  "sane",
-  "sassy",
-  "satin",
-  "satiny",
-  "savvy",
-  "secret",
-  "secure",
-  "sedate",
-  "select",
-  "sepia",
-  "serene",
-  "shaded",
-  "shaggy",
-  "shared",
-  "sharp",
-  "sheer",
-  "shiny",
-  "short",
-  "shrewd",
-  "shy",
-  "sienna",
-  "silk",
-  "silken",
-  "silky",
-  "silly",
-  "silver",
-  "simple",
-  "single",
-  "slate",
-  "sleepy",
-  "slick",
-  "slight",
-  "slow",
-  "sly",
-  "small",
-  "smart",
-  "smoky",
-  "smooth",
-  "snappy",
-  "snazzy",
-  "snowy",
-  "snug",
-  "soapy",
-  "social",
-  "soft",
-  "solar",
-  "sole",
-  "solemn",
-  "solid",
-  "sonic",
-  "sound",
-  "spare",
-  "sparse",
-  "speedy",
-  "spicy",
-  "spiky",
-  "spiny",
-  "sporty",
-  "square",
-  "stable",
-  "starry",
-  "static",
-  "steamy",
-  "steel",
-  "steep",
-  "still",
-  "stoic",
-  "stone",
-  "stony",
-  "stormy",
-  "stout",
-  "strict",
-  "stripy",
-  "strong",
-  "suave",
-  "subtle",
-  "sudden",
-  "sudsy",
-  "suede",
-  "sugar",
-  "sugary",
-  "sunlit",
-  "sunny",
-  "super",
-  "superb",
-  "sure",
-  "sweet",
-  "swift",
-  "swirly",
-  "tall",
-  "tame",
-  "tamed",
-  "tan",
-  "tangy",
-  "tasty",
-  "taupe",
-  "taut",
-  "teal",
-  "techy",
-  "tender",
-  "thick",
-  "thin",
-  "thorny",
-  "tidal",
-  "tidy",
-  "timely",
-  "timid",
-  "tin",
-  "tinted",
-  "tiny",
-  "topaz",
-  "tough",
-  "toy",
-  "trendy",
-  "tricky",
-  "tweed",
-  "tweedy",
-  "twill",
-  "undyed",
-  "unique",
-  "united",
-  "unlit",
-  "upbeat",
-  "upper",
-  "urban",
-  "urbane",
-  "usable",
-  "useful",
-  "usual",
-  "valid",
-  "valued",
-  "varied",
-  "vast",
-  "vellum",
-  "velour",
-  "velvet",
-  "vernal",
-  "vinyl",
-  "violet",
-  "vital",
-  "vivid",
-  "wacky",
-  "warm",
-  "wavy",
-  "wax",
-  "waxy",
-  "wee",
-  "well",
-  "wheat",
-  "white",
-  "wide",
-  "wild",
-  "windy",
-  "winged",
-  "wintry",
-  "wise",
-  "wispy",
-  "witty",
-  "wood",
-  "wooded",
-  "wooden",
-  "woodsy",
-  "woody",
-  "wool",
-  "woolly",
-  "worthy",
-  "yellow",
-  "young",
-  "yummy",
-  "zany",
-  "zippy",
-  "zircon"
-];
-var animals = [
-  "addax",
-  "adder",
-  "agouti",
-  "alpaca",
-  "anole",
-  "ant",
-  "ape",
-  "auk",
-  "avocet",
-  "baboon",
-  "badger",
-  "bass",
-  "bat",
-  "beagle",
-  "bear",
-  "beaver",
-  "bee",
-  "beetle",
-  "bilby",
-  "bird",
-  "bison",
-  "boa",
-  "boar",
-  "bobcat",
-  "bongo",
-  "bonobo",
-  "borzoi",
-  "bream",
-  "bronco",
-  "buck",
-  "budgie",
-  "bug",
-  "bull",
-  "bunny",
-  "burro",
-  "caiman",
-  "calf",
-  "camel",
-  "canary",
-  "carp",
-  "cat",
-  "cicada",
-  "civet",
-  "clam",
-  "coati",
-  "cobra",
-  "cod",
-  "collie",
-  "colt",
-  "conch",
-  "condor",
-  "coot",
-  "cow",
-  "coyote",
-  "coypu",
-  "crab",
-  "crane",
-  "crow",
-  "cub",
-  "cuckoo",
-  "curlew",
-  "cygnet",
-  "deer",
-  "degu",
-  "dikdik",
-  "dingo",
-  "dipper",
-  "dodo",
-  "doe",
-  "dog",
-  "donkey",
-  "dove",
-  "drake",
-  "drongo",
-  "duck",
-  "dugong",
-  "dunlin",
-  "eagle",
-  "eel",
-  "egret",
-  "eider",
-  "eland",
-  "elk",
-  "emu",
-  "ermine",
-  "ewe",
-  "falcon",
-  "fawn",
-  "ferret",
-  "finch",
-  "fish",
-  "fly",
-  "foal",
-  "fossa",
-  "fowl",
-  "fox",
-  "frog",
-  "fulmar",
-  "galago",
-  "galah",
-  "gander",
-  "gannet",
-  "gaur",
-  "gecko",
-  "gelada",
-  "genet",
-  "gerbil",
-  "gibbon",
-  "gnu",
-  "goat",
-  "godwit",
-  "goose",
-  "gopher",
-  "grebe",
-  "grouse",
-  "gull",
-  "guppy",
-  "hake",
-  "hare",
-  "hawk",
-  "hen",
-  "heron",
-  "hog",
-  "hoopoe",
-  "hornet",
-  "horse",
-  "hound",
-  "husky",
-  "hyena",
-  "ibex",
-  "ibis",
-  "iguana",
-  "impala",
-  "jackal",
-  "jaguar",
-  "jay",
-  "jerboa",
-  "joey",
-  "junco",
-  "kakapo",
-  "kite",
-  "kitten",
-  "kiwi",
-  "koala",
-  "koi",
-  "krill",
-  "kudu",
-  "lamb",
-  "langur",
-  "lark",
-  "lemur",
-  "liger",
-  "limpet",
-  "lion",
-  "lizard",
-  "llama",
-  "loon",
-  "loris",
-  "lynx",
-  "macaw",
-  "magpie",
-  "mamba",
-  "manta",
-  "mantis",
-  "mare",
-  "marlin",
-  "marmot",
-  "marten",
-  "martin",
-  "mayfly",
-  "merlin",
-  "mink",
-  "minnow",
-  "mole",
-  "monkey",
-  "moose",
-  "moray",
-  "morpho",
-  "moth",
-  "mouse",
-  "mule",
-  "mullet",
-  "muskox",
-  "mussel",
-  "myna",
-  "nene",
-  "newt",
-  "numbat",
-  "nutria",
-  "nyala",
-  "ocelot",
-  "okapi",
-  "orca",
-  "oriole",
-  "oryx",
-  "osprey",
-  "otter",
-  "owl",
-  "ox",
-  "oyster",
-  "paca",
-  "panda",
-  "parrot",
-  "perch",
-  "phoebe",
-  "pig",
-  "pigeon",
-  "piglet",
-  "pika",
-  "pike",
-  "pipit",
-  "plover",
-  "pony",
-  "poodle",
-  "possum",
-  "prawn",
-  "puffer",
-  "puffin",
-  "pug",
-  "puma",
-  "puppy",
-  "python",
-  "quagga",
-  "quail",
-  "quokka",
-  "quoll",
-  "rabbit",
-  "ram",
-  "raven",
-  "ray",
-  "rhea",
-  "rhino",
-  "robin",
-  "rook",
-  "sable",
-  "saiga",
-  "salmon",
-  "scarab",
-  "seal",
-  "serval",
-  "shark",
-  "sheep",
-  "shrew",
-  "shrike",
-  "shrimp",
-  "siskin",
-  "skink",
-  "skua",
-  "skunk",
-  "sloth",
-  "snail",
-  "snake",
-  "snipe",
-  "spider",
-  "squid",
-  "stag",
-  "steed",
-  "steer",
-  "stilt",
-  "stoat",
-  "stork",
-  "swan",
-  "swift",
-  "takin",
-  "tapir",
-  "teal",
-  "tenrec",
-  "tern",
-  "thrush",
-  "tiger",
-  "toad",
-  "topi",
-  "toucan",
-  "towhee",
-  "trout",
-  "tuna",
-  "turaco",
-  "turkey",
-  "turtle",
-  "urchin",
-  "vervet",
-  "vicuna",
-  "viper",
-  "vole",
-  "walrus",
-  "wasp",
-  "weasel",
-  "whale",
-  "wisent",
-  "wolf",
-  "wombat",
-  "wrasse",
-  "wren",
-  "yak",
-  "zebra",
-  "zebu"
-];
-
-// srcts/store/ids.ts
-var RAND_IDS = [
-  "adjective_animal",
-  "adjective_adjective_animal",
-  "letters_6",
-  "letters_8",
-  "letters_12",
-  "bytes_4",
-  "bytes_8",
-  "uuid"
-];
-function isRandId(value2) {
-  return typeof value2 === "string" && RAND_IDS.includes(value2);
-}
-function asRandId(randId) {
-  if (randId === void 0) return "adjective_animal";
-  if (isRandId(randId)) return randId;
-  throw new RangeError(`The blockr option rand_id is ${JSON.stringify(randId)}, where it takes one of ${quoted(RAND_IDS)}.`);
-}
-function isId(id2) {
-  return typeof id2 === "string" && id2 !== "" && !/^\d+$/.test(id2);
-}
-function mintId(taken, randId = "adjective_animal") {
-  const draw = draws[randId];
-  for (let i = 0; i < 100; i++) {
-    const id3 = draw();
-    if (isId(id3) && !taken(id3)) return id3;
-  }
-  const id2 = draw();
-  let n = 2;
-  while (taken(`${id2}_${String(n)}`)) n++;
-  return `${id2}_${String(n)}`;
-}
-var draws = {
-  adjective_animal: () => `${pick(adjectives)}_${pick(animals)}`,
-  adjective_adjective_animal: () => {
-    const [first, second] = pickTwo(adjectives);
-    return `${first}_${second}_${pick(animals)}`;
-  },
-  letters_6: () => randomLetters(6),
-  letters_8: () => randomLetters(8),
-  letters_12: () => randomLetters(12),
-  bytes_4: () => hex2(randomBytes(4)),
-  bytes_8: () => hex2(randomBytes(8)),
-  uuid: randomUuid
-};
-function randomInt(n) {
-  return Math.floor(Math.random() * n);
-}
-function pick(words) {
-  return words[randomInt(words.length)] ?? "";
-}
-function pickTwo(words) {
-  const i = randomInt(words.length);
-  let j = randomInt(words.length - 1);
-  if (j >= i) j++;
-  return [words[i] ?? "", words[j] ?? ""];
-}
-function randomLetters(n) {
-  return Array.from({ length: n }, () => String.fromCharCode(97 + randomInt(26))).join("");
-}
-function randomBytes(n) {
-  return Array.from({ length: n }, () => randomInt(256));
-}
-function hex2(bytes) {
-  return bytes.map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-function randomUuid() {
-  const bytes = randomBytes(16);
-  bytes[6] = (bytes[6] ?? 0) & 15 | 64;
-  bytes[8] = (bytes[8] ?? 0) & 63 | 128;
-  const text = hex2(bytes);
-  return [text.slice(0, 8), text.slice(8, 12), text.slice(12, 16), text.slice(16, 20), text.slice(20)].join("-");
-}
-
-// srcts/store/check.ts
-var HEX_COLOR = "^#[0-9a-fA-F]{6}$";
-var hexColor = new RegExp(HEX_COLOR);
-var validators = /* @__PURE__ */ new WeakMap();
-function stateFailures(entry, state2) {
-  let validate = validators.get(entry);
-  if (validate === void 0) {
-    validate = compile(`the state of the block class "${entry.id}"`, entry.schema);
-    validators.set(entry, validate);
-  }
-  return validate(state2);
-}
-function check(board, registry, registrations, changed) {
-  const failures = [];
-  if (!isId(board.id)) {
-    failures.push(`The board's id "${board.id}" is empty or made of digits alone.`);
-  }
-  if (typeof board.name !== "string") {
-    failures.push("The board's name is no string.");
-  }
-  checkBlocks(board, registry, registrations, changed, failures);
-  checkLinks(board, registry, changed, failures);
-  checkStacks(board, changed, failures);
-  checkValues(board, registrations, changed, failures);
-  checkPlugins(board, registrations, changed, failures);
-  return failures;
-}
-function ids(what, record, failures) {
-  for (const id2 of Object.keys(record)) {
-    if (!isId(id2)) failures.push(`The ${what} id "${id2}" is empty or made of digits alone.`);
-  }
-}
-function checkBlocks(board, registry, registrations, changed, failures) {
-  ids("block", board.blocks, failures);
-  for (const [id2, block] of Object.entries(board.blocks)) {
-    if (changed !== void 0 && !changed.blocks.has(id2)) continue;
-    const fields = shape(block, {
-      registry_id: "string",
-      state: "object",
-      name: "string",
-      locked: "boolean or null"
-    });
-    if (fields.length > 0) {
-      failures.push(`The block "${id2}" ${fields.join(", ")}.`);
-      continue;
-    }
-    const entry = own(registry, block.registry_id);
-    if (entry === void 0) {
-      failures.push(
-        `The block "${id2}" is of the class "${block.registry_id}", which the block registry lacks.`
-      );
-      continue;
-    }
-    for (const failure of stateFailures(entry, block.state)) {
-      failures.push(`The state of the block "${id2}" ${failure}`);
-    }
-  }
-}
-function checkLinks(board, registry, changed, failures) {
-  ids("link", board.links, failures);
-  const fed = /* @__PURE__ */ new Map();
-  for (const [id2, link] of Object.entries(board.links)) {
-    if (changed === void 0 || changed.links.has(id2)) {
-      const fields = shape(link, { from: "string", to: "string", input: "string" });
-      if (fields.length > 0) {
-        failures.push(`The link "${id2}" ${fields.join(", ")}.`);
-        continue;
-      }
-    }
-    const from = own(board.blocks, link.from);
-    const to = own(board.blocks, link.to);
-    if (from === void 0) {
-      failures.push(`The link "${id2}" comes from block "${link.from}", which the board lacks.`);
-    }
-    if (to === void 0) {
-      failures.push(`The link "${id2}" goes to block "${link.to}", which the board lacks.`);
-      continue;
-    }
-    const inputs = own(registry, to.registry_id)?.inputs;
-    if (inputs === void 0 || inputs.includes("...")) continue;
-    if (!inputs.includes(link.input)) {
-      failures.push(
-        `The link "${id2}" feeds the input "${link.input}" of block "${link.to}", whose class has no such input.`
-      );
-      continue;
-    }
-    const at = JSON.stringify([link.to, link.input]);
-    fed.set(at, [...fed.get(at) ?? [], id2]);
-  }
-  for (const [at, links] of fed) {
-    if (links.length < 2) continue;
-    const [to, input2] = JSON.parse(at);
-    failures.push(
-      `The input "${input2}" of block "${to}" takes the links ${quoted(links)}, where it takes one.`
-    );
-  }
-  const cycle = createGraph(board).cycle();
-  if (cycle !== void 0) {
-    failures.push(`The links form a cycle through the blocks ${quoted(cycle)}.`);
-  }
-}
-function checkStacks(board, changed, failures) {
-  ids("stack", board.stacks, failures);
-  const holder = /* @__PURE__ */ new Map();
-  for (const [id2, stack] of Object.entries(board.stacks)) {
-    if (changed === void 0 || changed.stacks.has(id2)) {
-      const fields = shape(stack, { name: "string", blocks: "array", color: "string or null" });
-      if (fields.length > 0) {
-        failures.push(`The stack "${id2}" ${fields.join(", ")}.`);
-        continue;
-      }
-      if (stack.color !== null && !hexColor.test(stack.color)) {
-        failures.push(
-          `The stack "${id2}" has the colour "${stack.color}", which is no hex colour of six digits, such as "#66c2a5".`
-        );
-      }
-    }
-    for (const block of stack.blocks) {
-      if (own(board.blocks, block) === void 0) {
-        failures.push(`The stack "${id2}" holds block "${block}", which the board lacks.`);
-        continue;
-      }
-      const other = holder.get(block);
-      if (other === id2) {
-        failures.push(`The stack "${id2}" holds block "${block}" twice.`);
-      } else if (other !== void 0) {
-        failures.push(`The block "${block}" sits in the stacks "${other}" and "${id2}", where it sits in one.`);
-      }
-      holder.set(block, id2);
-    }
-  }
-}
-function checkValues(board, registrations, changed, failures) {
-  for (const [id2, value2] of Object.entries(board.options)) {
-    if (changed !== void 0 && !changed.options.has(id2)) continue;
-    const option = registrations.option(id2);
-    if (option === void 0) {
-      failures.push(`The board holds a value of the board option "${id2}", which no package registered.`);
-      continue;
-    }
-    for (const failure of option.validate(value2)) {
-      failures.push(`The value of the board option "${id2}" ${failure}`);
-    }
-  }
-}
-function checkPlugins(board, registrations, changed, failures) {
-  for (const [id2, state2] of Object.entries(board.plugins)) {
-    if (changed !== void 0 && !changed.plugins.has(id2)) continue;
-    const cls = registrations.plugin(id2);
-    if (cls === void 0) {
-      failures.push(`The board holds the state of a plugin of the class "${id2}", which no package registered.`);
-      continue;
-    }
-    if (cls.validate === void 0) {
-      failures.push(`The board holds the state of a plugin of the class "${id2}", which keeps none.`);
-      continue;
-    }
-    for (const failure of cls.validate(state2)) {
-      failures.push(`The state of the plugin "${id2}" ${failure}`);
-    }
-  }
-}
-function shape(value2, fields) {
-  if (!isObject(value2)) return ["is no object"];
-  const problems = [];
-  for (const [field, kind] of Object.entries(fields)) {
-    if (!fits(value2[field], kind)) problems.push(`has no ${kind} as its ${field}`);
-  }
-  for (const field of Object.keys(value2)) {
-    if (!Object.hasOwn(fields, field)) problems.push(`holds "${field}", which core does not keep`);
-  }
-  return problems;
-}
-function fits(x, kind) {
-  switch (kind) {
-    case "array":
-      return Array.isArray(x);
-    case "object":
-      return isObject(x);
-    case "string or null":
-      return x === null || typeof x === "string";
-    case "boolean or null":
-      return x === null || typeof x === "boolean";
-    case "string":
-      return typeof x === "string";
-  }
-}
-
-// srcts/store/patch.ts
-function segmentsFromPath(path) {
-  if (!path.startsWith("/")) return void 0;
-  const segments = path.slice(1).split("/");
-  if (segments.some((segment) => /~(?![01])/.test(segment))) return void 0;
-  return segments.map((segment) => segment.replaceAll("~1", "/").replaceAll("~0", "~"));
-}
-function pluginClassFromPath(path) {
-  const [boardProperty, plugin] = segmentsFromPath(path) ?? [];
-  return boardProperty === "plugins" ? plugin : void 0;
-}
-function pathFromSegments(segments) {
-  return segments.map((segment) => `/${segment.replaceAll("~", "~0").replaceAll("/", "~1")}`).join("");
-}
-function overlap(a, b, board) {
-  let at = board;
-  for (const [i, segment] of a.slice(0, b.length).entries()) {
-    if (Array.isArray(at) || segment !== b[i]) return false;
-    at = isObject(at) ? own(at, segment) : void 0;
-  }
-  return true;
-}
-function malformed(patch2) {
-  if (!isObject(patch2)) return ["is no object"];
-  const problems = [];
-  const { op, path, edit } = patch2;
-  if (op !== "add" && op !== "remove" && op !== "replace") {
-    problems.push(`has the op ${JSON.stringify(op)}, where it takes "add", "remove" or "replace"`);
-  }
-  if (typeof path !== "string" || segmentsFromPath(path) === void 0) {
-    problems.push(`has the path ${JSON.stringify(path)}, which is no JSON Pointer below the board's root`);
-  }
-  if ((op === "add" || op === "replace") && patch2.value === void 0) {
-    problems.push("has no value");
-  }
-  if (edit !== void 0 && (typeof edit !== "number" || !Number.isInteger(edit))) {
-    problems.push(`has the edit id ${JSON.stringify(edit)}, which is no whole number`);
-  }
-  for (const field of Object.keys(patch2)) {
-    if (!["op", "path", "value", "edit"].includes(field)) {
-      problems.push(`holds "${field}", which a patch does not keep`);
-    }
-  }
-  return problems;
-}
-function applyPatch(board, patch2, segments, place) {
-  const result = step(board, segments, patch2, [], place);
-  if (typeof result === "string") return { failure: result };
-  return { ...result, next: result.next };
-}
-function step(at, segments, patch2, done, place) {
-  const [segment = "", ...rest] = segments;
-  if (Array.isArray(at)) {
-    const items = at;
-    const last = rest.length === 0;
-    const index = last && segment === "-" && patch2.op === "add" ? items.length : arrayIndex(segment);
-    const bound = last && patch2.op === "add" ? items.length : items.length - 1;
-    if (index === void 0 || index > bound) {
-      return `finds no element "${segment}" in the array at "${pathFromSegments(done)}"`;
-    }
-    const here2 = pathFromSegments([...done, String(index)]);
-    if (!last) {
-      const inner = step(items[index], rest, patch2, [...done, String(index)], place);
-      if (typeof inner === "string") return inner;
-      if (inner.next === items[index]) return { ...inner, next: at };
-      return { ...inner, next: spliced(items, index, 1, inner.next) };
-    }
-    const old2 = items[index];
-    switch (patch2.op) {
-      case "add":
-        return {
-          next: spliced(items, index, 0, patch2.value),
-          inverse: { op: "remove", path: here2 }
-        };
-      case "remove":
-        return {
-          next: spliced(items, index, 1),
-          inverse: { op: "add", path: here2, value: old2 }
-        };
-      case "replace":
-        if (jsonEqual(old2, patch2.value)) return { next: at, inverse: void 0 };
-        return {
-          next: spliced(items, index, 1, patch2.value),
-          inverse: { op: "replace", path: here2, value: old2 }
-        };
-    }
-  }
-  if (!isObject(at)) {
-    return `finds neither an object nor an array at "${pathFromSegments(done)}"`;
-  }
-  const has = Object.hasOwn(at, segment);
-  const old = has ? at[segment] : void 0;
-  const here = pathFromSegments([...done, segment]);
-  if (rest.length > 0) {
-    if (!has) return `finds no "${segment}" in "${pathFromSegments(done)}"`;
-    const inner = step(old, rest, patch2, [...done, segment], place);
-    if (typeof inner === "string") return inner;
-    if (inner.next === old) return { ...inner, next: at };
-    return { ...inner, next: { ...at, [segment]: inner.next } };
-  }
-  switch (patch2.op) {
-    case "add":
-    case "replace":
-      if (!has && patch2.op === "replace") return `finds no "${segment}" in "${pathFromSegments(done)}" to replace`;
-      if (!has) {
-        return { next: inserted(at, segment, patch2.value, place), inverse: { op: "remove", path: here } };
-      }
-      if (jsonEqual(old, patch2.value)) return { next: at, inverse: void 0 };
-      return {
-        next: { ...at, [segment]: patch2.value },
-        inverse: { op: "replace", path: here, value: old }
-      };
-    case "remove": {
-      if (!has) return `finds no "${segment}" in "${pathFromSegments(done)}" to remove`;
-      const members = Object.keys(at);
-      return {
-        next: without(at, [segment]),
-        inverse: { op: "add", path: here, value: old },
-        place: members[members.indexOf(segment) + 1] ?? null
-      };
-    }
-  }
-}
-function inserted(record, key2, value2, before) {
-  if (typeof before !== "string" || !Object.hasOwn(record, before)) {
-    return { ...record, [key2]: value2 };
-  }
-  const members = Object.entries(record);
-  members.splice(members.findIndex(([name2]) => name2 === before), 0, [key2, value2]);
-  return Object.fromEntries(members);
-}
-function spliced(items, index, count2, ...added) {
-  const copy = [...items];
-  copy.splice(index, count2, ...added);
-  return copy;
-}
-function arrayIndex(segment) {
-  return /^(0|[1-9]\d*)$/.test(segment) ? Number(segment) : void 0;
-}
-
-// srcts/store/commit.ts
-function target(of) {
-  return "block" in of ? JSON.stringify(["block", of.block]) : JSON.stringify(["plugin", of.plugin]);
-}
-function commit(board, delta, places = {}) {
-  const failures = [];
-  const targets = /* @__PURE__ */ new Set();
-  const blocks = collection(
-    (id2) => `block "${id2}"`,
-    board.blocks,
-    delta.blocks,
-    (old, mod, id2) => modifyBlock(old, mod, id2, failures),
-    places.blocks,
-    void 0,
-    failures
-  );
-  for (const id2 of blocks.touched) targets.add(target({ block: id2 }));
-  const links = collection(
-    (id2) => `link "${id2}"`,
-    board.links,
-    delta.links,
-    modifyFields,
-    places.links,
-    delta.links?.before,
-    failures
-  );
-  const stacks = collection(
-    (id2) => `stack "${id2}"`,
-    board.stacks,
-    delta.stacks,
-    modifyFields,
-    places.stacks,
-    void 0,
-    failures
-  );
-  const options = values(
-    board.options,
-    delta.options,
-    (id2) => `the board option "${id2}"`,
-    failures
-  );
-  let next = {
-    ...board,
-    name: delta.name ?? board.name,
-    blocks: blocks.next,
-    links: links.next,
-    stacks: stacks.next,
-    options: options.next
-  };
-  const patched = patch(next, delta.patches ?? [], places.patches ?? {}, failures);
-  for (const plugin of patched.plugins) targets.add(target({ plugin }));
-  next = patched.board;
-  if (failures.length > 0) return { failures };
-  const inverse = {
-    ...empty(blocks.inverse) ? {} : { blocks: blocks.inverse },
-    ...empty(links.inverse) ? {} : { links: links.inverse },
-    ...empty(stacks.inverse) ? {} : { stacks: stacks.inverse },
-    ...delta.name === void 0 || delta.name === board.name ? {} : { name: board.name },
-    ...patched.inverse.length === 0 ? {} : { patches: patched.inverse }
-  };
-  return {
-    board: next,
-    inverse: {
-      delta: inverse,
-      places: {
-        blocks: blocks.places,
-        links: links.places,
-        stacks: stacks.places,
-        patches: patched.places
-      }
-    },
-    changed: {
-      blocks: new Set(blocks.changed),
-      links: new Set(links.changed),
-      stacks: new Set(stacks.changed),
-      options: options.changed,
-      plugins: patched.plugins,
-      targets
-    }
-  };
-}
-function patch(board, patches2, placed2, failures) {
-  let next = board;
-  const inverse = [];
-  const places = {};
-  const plugins = /* @__PURE__ */ new Set();
-  for (const [i, given] of patches2.entries()) {
-    const name2 = `The patch ${String(i + 1)}`;
-    const problems = malformed(given);
-    if (problems.length > 0) {
-      failures.push(`${name2} ${problems.join(", ")}.`);
-      continue;
-    }
-    const segments = segmentsFromPath(given.path) ?? [];
-    const misplaced2 = outside(segments, given.op);
-    if (misplaced2 !== void 0) {
-      failures.push(`${name2}, ${given.op} at "${given.path}", ${misplaced2}.`);
-      continue;
-    }
-    const place = given.op === "add" ? own(placed2, given.path) : void 0;
-    const applied = applyPatch(next, given, segments, place);
-    if ("failure" in applied) {
-      failures.push(`${name2}, ${given.op} at "${given.path}", ${applied.failure}.`);
-      continue;
-    }
-    next = applied.next;
-    if (applied.inverse === void 0) continue;
-    inverse.unshift(applied.inverse);
-    if (applied.place !== void 0) places[applied.inverse.path] = applied.place;
-    plugins.add(segments[1] ?? "");
-  }
-  return { board: next, inverse, places, plugins };
-}
-function outside(segments, op) {
-  const [boardProperty, plugin] = segments;
-  if (boardProperty !== "plugins") return `changes "${boardProperty ?? ""}", where a patch changes the state of the board's plugins alone`;
-  if (plugin === void 0) return "changes the board's plugins as a whole, where a patch changes the state of one plugin";
-  if (segments.length === 2 && op !== "replace") {
-    return `${op === "add" ? "adds" : "removes"} what the board holds for the plugin "${plugin}", where a patch changes a plugin's state alone, since the app sets the plugins that run`;
-  }
-  return void 0;
-}
-function collection(name2, current2, part, modify, places, before, failures) {
-  if (part === void 0) {
-    return { next: current2, inverse: {}, places: {}, changed: [], touched: [] };
-  }
-  const order = Object.keys(current2);
-  const removed = /* @__PURE__ */ new Set();
-  for (const id2 of part.rm ?? []) {
-    if (Object.hasOwn(current2, id2)) removed.add(id2);
-    else failures.push(`The board holds no ${name2(id2)} to remove.`);
-  }
-  const readd = {};
-  const readdPlaces = {};
-  for (const id2 of removed) {
-    readd[id2] = current2[id2];
-    const after = order.slice(order.indexOf(id2) + 1);
-    readdPlaces[id2] = after.find((other) => !removed.has(other)) ?? null;
-  }
-  const kept = order.filter((id2) => !removed.has(id2)).map((id2) => [id2, current2[id2]]);
-  const keptSuccessor = (named5) => named5 === null ? null : removed.has(named5) ? own(readdPlaces, named5) ?? null : named5;
-  const moves2 = [];
-  for (const [id2, named5] of Object.entries(before ?? {})) {
-    if (Object.hasOwn(part.add ?? {}, id2)) continue;
-    const at = kept.findIndex(([other]) => other === id2);
-    const entry = kept[at];
-    if (entry === void 0) {
-      failures.push(`The board holds no ${name2(id2)} to move.`);
-      continue;
-    }
-    const to = keptSuccessor(named5);
-    const was = kept[at + 1]?.[0] ?? null;
-    if (to === was || to === id2) continue;
-    if (to !== null && !kept.some(([other]) => other === to)) {
-      failures.push(`The board holds no ${name2(to)} for ${name2(id2)} to go before.`);
-      continue;
-    }
-    kept.splice(at, 1);
-    if (to === null) kept.push(entry);
-    else kept.splice(kept.findIndex(([other]) => other === to), 0, entry);
-    moves2.unshift([id2, was]);
-  }
-  const added = [];
-  for (const [id2, value2] of Object.entries(part.add ?? {})) {
-    if (kept.some(([other]) => other === id2)) {
-      failures.push(`The board holds ${name2(id2)} already.`);
-      continue;
-    }
-    const named5 = own(before ?? {}, id2);
-    const successor = named5 === void 0 ? own(places ?? {}, id2) ?? null : keptSuccessor(named5);
-    const at = successor === null ? -1 : kept.findIndex(([other]) => other === successor);
-    if (at < 0 && successor !== null && named5 !== void 0) {
-      failures.push(
-        `The board holds no ${name2(successor)} for ${name2(id2)} to go before.`
-      );
-      continue;
-    }
-    if (at < 0) kept.push([id2, value2]);
-    else kept.splice(at, 0, [id2, value2]);
-    added.push(id2);
-  }
-  const remod = {};
-  const modded = [];
-  for (const [id2, mod] of Object.entries(part.mod ?? {})) {
-    const at = kept.findIndex(([other]) => other === id2);
-    const entry = kept[at];
-    if (entry === void 0) {
-      failures.push(`The board holds no ${name2(id2)} to change.`);
-      continue;
-    }
-    const { value: value2, inverse } = modify(entry[1], mod, id2);
-    if (Object.keys(inverse).length === 0) continue;
-    kept[at] = [id2, value2];
-    if (!added.includes(id2)) remod[id2] = inverse;
-    modded.push(id2);
-  }
-  return {
-    next: Object.fromEntries(kept),
-    inverse: {
-      ...added.length === 0 ? {} : { rm: added },
-      ...removed.size === 0 ? {} : { add: readd },
-      ...Object.keys(remod).length === 0 ? {} : { mod: remod },
-      ...moves2.length === 0 ? {} : { before: Object.fromEntries(moves2) }
-    },
-    places: readdPlaces,
-    changed: [.../* @__PURE__ */ new Set([...added, ...modded])],
-    touched: [.../* @__PURE__ */ new Set([...removed, ...added, ...modded])]
-  };
-}
-function empty(part) {
-  return Object.keys(part).length === 0;
-}
-function changes(current2, set, unset, both, failures) {
-  const setting2 = Object.entries(set).filter(
-    ([name2, value2]) => !jsonEqual(own(current2, name2), value2)
-  );
-  const restore = {};
-  const remove2 = [];
-  const removing2 = [];
-  for (const name2 of unset) {
-    if (Object.hasOwn(set, name2)) failures.push(both(name2));
-    const was = own(current2, name2);
-    if (was === void 0) continue;
-    removing2.push(name2);
-    restore[name2] = was;
-  }
-  for (const [name2] of setting2) {
-    const was = own(current2, name2);
-    if (was === void 0) remove2.push(name2);
-    else restore[name2] = was;
-  }
-  return {
-    next: setting2.length === 0 && removing2.length === 0 ? current2 : { ...without(current2, removing2), ...Object.fromEntries(setting2) },
-    set: setting2.map(([name2]) => name2),
-    unset: removing2,
-    restore,
-    remove: remove2
-  };
-}
-function values(current2, change, what, failures) {
-  if (change === void 0) {
-    return { next: current2, changed: /* @__PURE__ */ new Set() };
-  }
-  const result = changes(
-    current2,
-    change.set ?? {},
-    change.unset ?? [],
-    (name2) => `The change both sets and unsets ${what(name2)}.`,
-    failures
-  );
-  return {
-    next: result.next,
-    changed: /* @__PURE__ */ new Set([...result.set, ...result.unset])
-  };
-}
-function modifyBlock(old, mod, id2, failures) {
-  const state2 = changes(
-    old.state,
-    mod.state ?? {},
-    mod.unset ?? [],
-    (arg) => `The change to block "${id2}" both sets and unsets "${arg}".`,
-    failures
-  );
-  const name2 = mod.name === old.name ? void 0 : mod.name;
-  const locked2 = mod.locked === void 0 || mod.locked === old.locked ? void 0 : mod.locked;
-  return {
-    value: {
-      ...old,
-      state: state2.next,
-      name: name2 ?? old.name,
-      locked: locked2 === void 0 ? old.locked : locked2
-    },
-    inverse: {
-      ...Object.keys(state2.restore).length === 0 ? {} : { state: state2.restore },
-      ...state2.remove.length === 0 ? {} : { unset: state2.remove },
-      ...name2 === void 0 ? {} : { name: old.name },
-      ...locked2 === void 0 ? {} : { locked: old.locked }
-    }
-  };
-}
-function modifyFields(old, mod) {
-  const inverse = {};
-  const changed = {};
-  for (const field of Object.keys(mod)) {
-    if (jsonEqual(old[field], mod[field])) continue;
-    inverse[field] = old[field];
-    changed[field] = mod[field];
-  }
-  return { value: { ...old, ...changed }, inverse };
-}
-
-// srcts/store/delta.ts
-function isDeltas(delta) {
-  return Array.isArray(delta);
-}
-
-// srcts/store/error.ts
-var StoreError = class extends Error {
-  failures;
-  constructor(message, failures) {
-    super([message, ...failures.map((failure) => `- ${failure}`)].join("\n"));
-    this.name = "StoreError";
-    this.failures = failures;
-  }
-};
-function thrown(of, error, attributes) {
-  const failure = `${of}: ${errorMessage(error)}`;
-  log.error(new Error(failure, { cause: error }), attributes);
-  return failure;
-}
-
-// srcts/store/expand.ts
-var ROUNDS = 10;
-function expand(delta, board, registrations) {
-  let expanded = delta;
-  for (let round = 0; round < ROUNDS; round++) {
-    const adding = [];
-    const failures = [];
-    const core = expandCore(expanded, board);
-    const grew = core !== expanded;
-    expanded = core;
-    for (const id2 of Object.keys(board.plugins)) {
-      const def = registrations.plugin(id2)?.def;
-      if (def?.state?.update === void 0) continue;
-      let patches2;
-      try {
-        patches2 = def.state.update(expanded, board, id2);
-      } catch (error) {
-        failures.push(
-          thrown(`The plugin class "${id2}" failed to update the delta for its plugin`, error, { "blockr.plugin.class_id": id2 })
-        );
-        continue;
-      }
-      const wrong = misplaced(id2, patches2, `The plugin class "${id2}" updated the delta for its plugin with`);
-      if (wrong.length > 0) {
-        failures.push(...wrong);
-        continue;
-      }
-      const merged = merge(expanded, delta, patches2, board);
-      if (merged !== expanded) adding.push(id2);
-      expanded = merged;
-    }
-    if (failures.length > 0) return { failures };
-    if (!grew && adding.length === 0) return expanded;
-    if (round === ROUNDS - 1) {
-      return {
-        failures: [
-          `The delta kept expanding after ${String(ROUNDS)} rounds, through the update of the plugin${adding.length > 1 ? "s" : ""} ${quoted(adding)}.`
-        ]
-      };
-    }
-  }
-  return expanded;
-}
-function afterStep(board, before, registrations) {
-  const patches2 = [];
-  const failures = [];
-  for (const id2 of Object.keys(board.plugins)) {
-    const def = registrations.plugin(id2)?.def;
-    if (def?.state?.afterStep === void 0) continue;
-    let returned;
-    try {
-      returned = def.state.afterStep(board, before, id2);
-    } catch (error) {
-      failures.push(thrown(`The afterStep of the plugin class "${id2}" failed`, error, { "blockr.plugin.class_id": id2 }));
-      continue;
-    }
-    const wrong = misplaced(id2, returned, `The afterStep of the plugin class "${id2}" returned`);
-    if (wrong.length > 0) {
-      failures.push(...wrong);
-      continue;
-    }
-    patches2.push(...returned);
-  }
-  if (failures.length > 0) return { failures };
-  return patches2.length === 0 ? void 0 : { patches: patches2 };
-}
-function expandCore(delta, board) {
-  const gone = new Set(delta.blocks?.rm ?? []);
-  if (gone.size === 0) return delta;
-  const linksRm = delta.links?.rm ?? [];
-  const incident = Object.entries(board.links).filter(([id2, link]) => (gone.has(link.from) || gone.has(link.to)) && !linksRm.includes(id2)).map(([id2]) => id2);
-  const stacksRm = delta.stacks?.rm ?? [];
-  const stacksMod = delta.stacks?.mod ?? {};
-  const placed2 = {};
-  for (const [id2, stack] of Object.entries(board.stacks)) {
-    if (stacksRm.includes(id2)) continue;
-    const mod = own(stacksMod, id2);
-    const blocks = mod?.blocks ?? stack.blocks;
-    if (blocks.some((block) => gone.has(block))) {
-      placed2[id2] = { ...mod, blocks: blocks.filter((block) => !gone.has(block)) };
-    }
-  }
-  if (incident.length === 0 && Object.keys(placed2).length === 0) return delta;
-  return {
-    ...delta,
-    ...incident.length === 0 ? {} : { links: { ...delta.links, rm: [...linksRm, ...incident] } },
-    ...Object.keys(placed2).length === 0 ? {} : { stacks: { ...delta.stacks, mod: { ...stacksMod, ...placed2 } } }
-  };
-}
-function misplaced(id2, patches2, of) {
-  if (!Array.isArray(patches2)) return [`${of} no array of patches.`];
-  const failures = [];
-  for (const patch2 of patches2) {
-    const problems = malformed(patch2);
-    if (problems.length > 0) {
-      failures.push(`${of} a patch that ${problems.join(", ")}.`);
-      continue;
-    }
-    const { path } = patch2;
-    const [boardProperty, plugin] = segmentsFromPath(path) ?? [];
-    if (boardProperty !== "plugins" || plugin !== id2) {
-      failures.push(`${of} a patch at "${path}", outside that plugin's state.`);
-    }
-  }
-  return failures;
-}
-function merge(delta, given, patches2, board) {
-  const held4 = delta.patches ?? [];
-  const fixed2 = (given.patches ?? []).map(({ path }) => segmentsFromPath(path) ?? []);
-  const added = [];
-  for (const patch2 of patches2) {
-    const segments = segmentsFromPath(patch2.path) ?? [];
-    if ([...held4, ...added].some((other) => same(other, patch2))) continue;
-    if (fixed2.some((other) => overlap(other, segments, board))) continue;
-    added.push(patch2);
-  }
-  if (added.length === 0) return delta;
-  return { ...delta, patches: [...held4, ...added] };
-}
-function same(a, b) {
-  return a.op === b.op && a.path === b.path && jsonEqual(a.value, b.value);
-}
-
-// srcts/store/lock.ts
-function fixes(board, block, boardLock) {
-  if (!boardLock) return false;
-  const held4 = board === void 0 ? void 0 : own(board.blocks, block);
-  return held4?.locked !== false;
-}
-function lockFailures(before, inverse) {
-  const failures = [];
-  const refuse = (verb, one2, several, ids2) => {
-    if (ids2.length === 0) return;
-    failures.push(`The board lock refuses to ${verb} ${ids2.length === 1 ? one2 : several} ${quoted(ids2)}.`);
-  };
-  const blocks = inverse.blocks;
-  const mods = Object.entries(blocks?.mod ?? {});
-  refuse("add", "block", "blocks", blocks?.rm ?? []);
-  refuse("remove", "block", "blocks", Object.keys(blocks?.add ?? {}));
-  refuse("rename", "block", "blocks", mods.filter(([, mod]) => mod.name !== void 0).map(([id2]) => id2));
-  refuse(
-    "change",
-    "the lock of block",
-    "the locks of the blocks",
-    mods.filter(([, mod]) => mod.locked !== void 0).map(([id2]) => id2)
-  );
-  for (const [id2, mod] of mods) {
-    if (mod.state === void 0 && mod.unset === void 0) continue;
-    const locked2 = own(before.blocks, id2)?.locked;
-    if (locked2 === true) {
-      failures.push(`The lock of block "${id2}" fixes its state under the board lock.`);
-    } else if (locked2 === null) {
-      failures.push(`The board lock fixes the state of block "${id2}", whose lock follows the board lock.`);
-    }
-  }
-  for (const [part, one2, several] of [
-    [inverse.links, "link", "links"],
-    [inverse.stacks, "stack", "stacks"]
-  ]) {
-    refuse("add", one2, several, part?.rm ?? []);
-    refuse("change", one2, several, Object.keys(part?.mod ?? {}));
-    refuse("remove", one2, several, Object.keys(part?.add ?? {}));
-  }
-  refuse("move", "link", "links", Object.keys(inverse.links?.before ?? {}));
-  if (inverse.name !== void 0) failures.push("The board lock refuses to rename the board.");
-  return failures;
-}
-
-// srcts/store/undo.ts
-function fit(delta, board) {
-  const blocks = collection2(board.blocks, delta.blocks);
-  const kept = /* @__PURE__ */ new Set([
-    ...Object.keys(board.blocks).filter((id2) => !(blocks.rm ?? []).includes(id2)),
-    ...Object.keys(blocks.add ?? {})
-  ]);
-  const holds2 = (id2) => kept.has(id2);
-  const links = collection2(
-    board.links,
-    delta.links,
-    (link) => (link.from === void 0 || holds2(link.from)) && (link.to === void 0 || holds2(link.to))
-  );
-  const held4 = (id2) => Object.hasOwn(board.links, id2) && !(links.rm ?? []).includes(id2);
-  const before = Object.fromEntries(
-    Object.entries(delta.links?.before ?? {}).flatMap(([id2, named5]) => {
-      if (Object.hasOwn(links.add ?? {}, id2)) return [[id2, named5]];
-      if (!held4(id2)) return [];
-      return [[id2, named5 !== null && Object.hasOwn(board.links, named5) ? named5 : null]];
-    })
-  );
-  const stacks = collection2(board.stacks, delta.stacks);
-  const placed2 = (stack) => stack.blocks === void 0 ? stack : { ...stack, blocks: stack.blocks.filter(holds2) };
-  return prune({
-    blocks,
-    links: { ...links, ...Object.keys(before).length === 0 ? {} : { before } },
-    stacks: {
-      ...stacks.rm === void 0 ? {} : { rm: stacks.rm },
-      ...stacks.add === void 0 ? {} : { add: Object.fromEntries(Object.entries(stacks.add).map(([id2, s]) => [id2, placed2(s)])) },
-      ...stacks.mod === void 0 ? {} : { mod: Object.fromEntries(Object.entries(stacks.mod).map(([id2, s]) => [id2, placed2(s)])) }
-    },
-    ...delta.options === void 0 ? {} : { options: delta.options },
-    ...delta.name === void 0 ? {} : { name: delta.name },
-    patches: patches(delta.patches ?? [], board)
-  });
-}
-function patches(given, board) {
-  let at = board;
-  const fitted = [];
-  for (const patch2 of given) {
-    const segments = segmentsFromPath(patch2.path) ?? [];
-    if (segments[0] !== "plugins") continue;
-    const applied = applyPatch(at, patch2, segments);
-    if ("failure" in applied) continue;
-    at = applied.next;
-    fitted.push(patch2);
-  }
-  return fitted;
-}
-function collection2(current2, part, keep = () => true) {
-  if (part === void 0) return {};
-  const rm = (part.rm ?? []).filter((id2) => Object.hasOwn(current2, id2));
-  const there = (id2) => Object.hasOwn(current2, id2) && !rm.includes(id2);
-  const add = Object.entries(part.add ?? {}).filter(([id2, entry]) => !there(id2) && keep(entry));
-  const mod = Object.entries(part.mod ?? {}).filter(([id2, change]) => there(id2) && keep(change));
-  return {
-    ...rm.length === 0 ? {} : { rm },
-    ...add.length === 0 ? {} : { add: Object.fromEntries(add) },
-    ...mod.length === 0 ? {} : { mod: Object.fromEntries(mod) }
-  };
-}
-function prune(delta) {
-  const parts = Object.entries(delta);
-  return Object.fromEntries(
-    parts.filter(
-      ([, part]) => Array.isArray(part) ? part.length > 0 : !isObject(part) || Object.keys(part).length > 0
-    )
-  );
-}
-function isEmpty(delta) {
-  return Object.keys(prune(delta)).length === 0;
-}
-
-// srcts/store/plugins.ts
-function inRole(plugins, registeredClass, role) {
-  return Object.keys(plugins).filter((id2) => registeredClass(id2)?.[role] !== void 0);
-}
-function keptPlugins(board, app, registeredClass) {
-  return Object.fromEntries(
-    Object.entries(board).filter(
-      (entry) => Object.hasOwn(app, entry[0]) && registeredClass(entry[0])?.state !== void 0
-    )
-  );
-}
-function droppedPlugins(board, app, registeredClass) {
-  return Object.keys(board).filter((id2) => !Object.hasOwn(app, id2) || registeredClass(id2) === void 0);
-}
-function pluginsWithDefaults(kept, app, registeredClass) {
-  const plugins = {};
-  for (const id2 of Object.keys(app)) {
-    const state2 = registeredClass(id2)?.state;
-    if (state2 === void 0) continue;
-    const held4 = own(kept, id2);
-    plugins[id2] = held4 === void 0 ? frozenCopy(state2.default) : held4;
-  }
-  return plugins;
-}
-
-// srcts/store/open.ts
-var FORMAT = 1;
-var COLLECTIONS = ["blocks", "links", "stacks", "options", "plugins"];
-var PROPERTIES = ["id", "name", ...COLLECTIONS];
-var refused = "The store refused to open the board";
-function parse(text) {
-  try {
-    return JSON.parse(text);
-  } catch (error) {
-    throw new StoreError(refused, [`The text holds no JSON: ${errorMessage(error)}`]);
-  }
-}
-function checkJsonBoard(json) {
-  if (!isObject(json)) throw new StoreError(refused, ["The JSON is no JSON board."]);
-  if (!Object.hasOwn(json, "format")) {
-    throw new StoreError(refused, [
-      "The JSON board has no format, as a file of today's stack has none, which a conversion outside core turns into a JSON board first."
-    ]);
-  }
-  if (typeof json.format !== "number" || !Number.isInteger(json.format)) {
-    throw new StoreError(refused, [`The JSON board's format ${JSON.stringify(json.format)} is no whole number.`]);
-  }
-  if (json.format > FORMAT) {
-    throw new StoreError(refused, [
-      `The JSON board's format is ${String(json.format)}, while this client reads format ${String(FORMAT)} at most.`
-    ]);
-  }
-  if (!isObject(json.packages) || !Object.values(json.packages).every((v) => typeof v === "string")) {
-    throw new StoreError(refused, ["The JSON board names no packages with their versions."]);
-  }
-  if (!isObject(json.board)) throw new StoreError(refused, ["The JSON board holds no board."]);
-  const board = json.board;
-  const lacking = COLLECTIONS.filter((name2) => !isObject(board[name2]));
-  if (lacking.length > 0) {
-    throw new StoreError(refused, [`The board holds its ${listing(lacking)} in no object by id.`]);
-  }
-  checkRecorded(board);
-  return json;
-}
-function isVersion(value2) {
-  return typeof value2 === "number" && Number.isInteger(value2) && value2 >= 1;
-}
-function checkRecorded(board) {
-  const failures = [];
-  for (const [cls, plugin] of Object.entries(board.plugins)) {
-    if (!isObject(plugin) || !Object.hasOwn(plugin, "state") || !isVersion(plugin.version)) {
-      failures.push(`The plugin "${cls}" is recorded as no state with the version of its class's state.`);
-    }
-  }
-  for (const [id2, block] of Object.entries(board.blocks)) {
-    if (isObject(block) && !isVersion(block.version)) {
-      failures.push(`The block "${id2}" records no version of its class's state.`);
-    }
-  }
-  for (const [id2, option] of Object.entries(board.options)) {
-    if (!isObject(option) || !Object.hasOwn(option, "value") || !isVersion(option.version) || !(option.package === null || typeof option.package === "string")) {
-      failures.push(
-        `The board option "${id2}" is recorded as no value with the version of its shape and the package that lists it.`
-      );
-    }
-  }
-  if (failures.length > 0) throw new StoreError(refused, failures);
-}
-function unversioned(board) {
-  const record = board;
-  return {
-    ...Object.fromEntries(Object.entries(record).filter(([name2]) => PROPERTIES.includes(name2))),
-    blocks: Object.fromEntries(
-      Object.entries(board.blocks).map(([id2, block]) => [
-        id2,
-        without(block, ["version"])
-      ])
-    ),
-    options: Object.fromEntries(Object.entries(board.options).map(([id2, option]) => [id2, option.value])),
-    plugins: Object.fromEntries(Object.entries(board.plugins).map(([cls, plugin]) => [cls, plugin.state]))
-  };
-}
-function migrate(board, json, reply, registrations) {
-  const failures = /* @__PURE__ */ new Set();
-  const changed = /* @__PURE__ */ new Set();
-  const plugins = Object.fromEntries(
-    Object.entries(board.plugins).map(([cls, state2]) => {
-      const def = registrations.plugin(cls)?.def;
-      if (def === void 0) return [cls, state2];
-      const from = own(json.plugins, cls)?.version;
-      const to = own(reply.plugins, cls)?.version ?? 1;
-      if (from === void 0 || from === to) return [cls, state2];
-      if (from > to) {
-        failures.add(
-          `The board records version ${String(from)} of the plugin class "${cls}", while R gives version ${String(to)}.`
-        );
-        return [cls, state2];
-      }
-      if (def.state?.migrate === void 0) return [cls, state2];
-      changed.add("plugins");
-      return [
-        cls,
-        migratedValue(
-          `The migration of the plugin class "${cls}"`,
-          { "blockr.plugin.class_id": cls },
-          () => def.state?.migrate?.(frozenCopy(state2), from)
-        )
-      ];
-    })
-  );
-  const blocks = Object.fromEntries(
-    Object.entries(board.blocks).map(([id2, block]) => {
-      const from = own(json.blocks, id2)?.version;
-      const to = own(reply.block_registry, block.registry_id)?.version;
-      if (from === void 0 || to === void 0 || from === to) return [id2, block];
-      if (from > to) {
-        failures.add(
-          `The block "${id2}" records version ${String(from)} of the state of "${block.registry_id}", while its class is at version ${String(to)}.`
-        );
-        return [id2, block];
-      }
-      const fn = registrations.migration(block.registry_id);
-      if (fn === void 0) return [id2, block];
-      changed.add("blocks");
-      const state2 = migrated(
-        `The migration of the block class "${block.registry_id}"`,
-        { "blockr.block.registry_id": block.registry_id },
-        () => fn(frozenCopy(block.state), from)
-      );
-      return [id2, { ...block, state: state2 }];
-    })
-  );
-  const options = Object.fromEntries(
-    Object.entries(board.options).map(([id2, value2]) => {
-      const def = registrations.option(id2)?.def;
-      if (def === void 0) return [id2, value2];
-      const from = own(json.options, id2)?.version;
-      const to = own(reply.options, id2)?.version ?? 1;
-      if (from === void 0 || from === to) return [id2, value2];
-      if (from > to) {
-        failures.add(
-          `The board records version ${String(from)} of the value of the board option "${id2}", while R gives version ${String(to)}.`
-        );
-        return [id2, value2];
-      }
-      if (def.migrate === void 0) return [id2, value2];
-      changed.add("options");
-      return [
-        id2,
-        migratedValue(
-          `The migration of the board option "${id2}"`,
-          { "blockr.option.id": id2 },
-          () => def.migrate?.(frozenCopy(value2), from)
-        )
-      ];
-    })
-  );
-  if (failures.size > 0) throw new StoreError(refused, [...failures]);
-  if (changed.size === 0) return board;
-  return { ...board, plugins, blocks, options };
-}
-function migrated(what, attributes, fn) {
-  const out = migratedValue(what, attributes, fn);
-  if (!isObject(out)) throw new StoreError(refused, [`${what} returned no object.`]);
-  return out;
-}
-function migratedValue(what, attributes, fn) {
-  let out;
-  try {
-    out = fn();
-  } catch (error) {
-    throw new StoreError(refused, [thrown(`${what} failed`, error, attributes)]);
-  }
-  if (out === void 0) throw new StoreError(refused, [`${what} returned nothing.`]);
-  return frozenCopy(out);
-}
-function openJsonBoard(json, reply, registrations) {
-  const registeredClass = (id2) => registrations.plugin(id2)?.def;
-  const read = unversioned(json.board);
-  const held4 = keptPlugins(read.plugins, reply.plugins, registeredClass);
-  const plugins = droppedPlugins(read.plugins, reply.plugins, registeredClass).map((id2) => ({
-    about: { plugin: id2 },
-    package: packageFromId(id2)
-  }));
-  const migrated2 = migrate({ ...read, plugins: held4 }, json.board, reply, registrations);
-  const lacking = Object.entries(migrated2.blocks).filter(([, block]) => own(reply.block_registry, block.registry_id) === void 0);
-  const blocks = lacking.map(([id2, block]) => ({
-    about: { block: id2, name: block.name, registry_id: block.registry_id },
-    package: packageFromId(block.registry_id)
-  }));
-  const gone = lacking.map(([id2]) => id2);
-  const unclaimed = Object.keys(migrated2.options).filter((id2) => registrations.option(id2) === void 0);
-  const options = unclaimed.map((id2) => ({
-    about: { option: id2 },
-    package: own(json.board.options, id2)?.package ?? null
-  }));
-  const kept = remove({ ...migrated2, options: without(migrated2.options, unclaimed) }, gone, registrations);
-  const board = { ...kept, plugins: pluginsWithDefaults(kept.plugins, reply.plugins, registeredClass) };
-  const failures = check(board, reply.block_registry, registrations);
-  if (failures.length > 0) throw new StoreError(refused, failures);
-  const used = /* @__PURE__ */ new Set([
-    ...[...Object.values(read.blocks).map((block) => block.registry_id), ...Object.keys(read.plugins)].map(packageFromId),
-    ...Object.values(json.board.options).map((option) => option.package)
-  ]);
-  const packages = Object.entries(json.packages).filter(([pkg]) => used.has(pkg) && own(reply.packages, pkg) === void 0).map(([pkg, version]) => ({ about: { package: pkg, version }, package: pkg }));
-  return { board, dropped: [...packages, ...blocks, ...plugins, ...options] };
-}
-function remove(board, gone, registrations) {
-  if (gone.length === 0) return board;
-  const delta = expand({ blocks: { rm: gone } }, board, registrations);
-  if ("failures" in delta) throw new StoreError(refused, delta.failures);
-  const committed = commit(board, delta);
-  if ("failures" in committed) throw new StoreError(refused, committed.failures);
-  return committed.board;
-}
-
-// srcts/store/registrations.ts
-import { computed as computed2, signal as signal2 } from "@preact/signals-core";
-var STATE_FUNCTIONS = [["update", "an"], ["afterStep", "an"], ["migrate", "a"]];
-function createRegistrations(migration = () => void 0) {
-  const classes2 = signal2(/* @__PURE__ */ new Map());
-  const options = signal2([]);
-  const optionIndex = computed2(
-    () => new Map(options.value.map((option) => [option.def.id, option]))
-  );
-  const classDefs = computed2(
-    () => Object.fromEntries([...classes2.value].map(([id2, cls]) => [id2, cls.def]))
-  );
-  const optionDefs = computed2(
-    () => Object.fromEntries(options.value.map((option) => [option.def.id, option.def]))
-  );
-  function checkInitial(what, validate, initial, field) {
-    if (initial === void 0) return;
-    const failures = validate(initial);
-    if (failures.length > 0) {
-      throw new Error(`The ${field} of ${what} ${failures.join(" ")}`);
-    }
-  }
-  function registerPlugin(def) {
-    const { id: id2 } = def;
-    if (typeof id2 !== "string" || !isPluginClassId(id2)) {
-      throw new Error(
-        `The plugin class id ${JSON.stringify(id2)} is not named as R names a plugin class, "{pkg}-{name}_plugin".`
-      );
-    }
-    if (classes2.value.has(id2)) {
-      throw new Error(`The plugin class "${id2}" is registered already.`);
-    }
-    const given = def;
-    for (const [member, article] of STATE_FUNCTIONS) {
-      if (given[member] !== void 0) {
-        throw new Error(`The plugin class "${id2}" gives ${article} ${member} outside its state.`);
-      }
-    }
-    if (given.start !== void 0 && typeof given.start !== "function") {
-      throw new Error(`The plugin class "${id2}" has a start that is no function.`);
-    }
-    for (const member of ["ui", "frontend"]) {
-      const drawn3 = given[member];
-      if (drawn3 !== void 0 && (!isObject(drawn3) || typeof drawn3.render !== "function")) {
-        throw new Error(`The plugin class "${id2}" has a ${member} without a render() function.`);
-      }
-    }
-    const frontend = given.frontend;
-    if (isObject(frontend) && frontend.advanced !== void 0 && typeof frontend.advanced !== "function") {
-      throw new Error(`The plugin class "${id2}" has a frontend whose advanced is no function.`);
-    }
-    const storage = given.storage;
-    if (storage !== void 0) {
-      if (!isObject(storage) || typeof storage.controls !== "function") {
-        throw new Error(`The plugin class "${id2}" has a storage without a controls() function.`);
-      }
-      if (storage.subscribe !== void 0 && typeof storage.subscribe !== "function") {
-        throw new Error(`The plugin class "${id2}" has a storage whose subscribe is no function.`);
-      }
-      if (storage.load !== void 0 && typeof storage.load !== "function") {
-        throw new Error(`The plugin class "${id2}" has a storage whose load is no function.`);
-      }
-    }
-    if (given.commands !== void 0 && !Array.isArray(given.commands)) {
-      throw new Error(`The plugin class "${id2}" gives commands that are no array.`);
-    }
-    const what = `the state of the plugin class "${id2}"`;
-    let validate;
-    const state2 = given.state;
-    if (state2 !== void 0) {
-      if (!isObject(state2) || !isObject(state2.schema) || !Object.hasOwn(state2, "default")) {
-        throw new Error(`The plugin class "${id2}" gives a state without a schema and a default.`);
-      }
-      for (const [member] of STATE_FUNCTIONS) {
-        if (state2[member] !== void 0 && typeof state2[member] !== "function") {
-          throw new Error(`The plugin class "${id2}" has a state whose ${member} is no function.`);
-        }
-      }
-      validate = compile(what, state2.schema);
-      checkInitial(what, validate, state2.default, "default");
-    }
-    const item2 = { def, validate };
-    classes2.value = new Map([...classes2.value, [id2, item2]]);
-    return () => {
-      if (classes2.value.get(id2) !== item2) return;
-      const rest = new Map(classes2.value);
-      rest.delete(id2);
-      classes2.value = rest;
-    };
-  }
-  return {
-    plugins: {
-      register: registerPlugin,
-      registered: () => classDefs.value
-    },
-    options: {
-      register(def) {
-        const what = `the board option "${def.id}"`;
-        if (optionIndex.value.has(def.id)) {
-          throw new Error(`The board option "${def.id}" is registered already.`);
-        }
-        const ui = def.ui;
-        if (!isObject(ui) || typeof ui.render !== "function") {
-          throw new Error(`The board option "${def.id}" has no UI module with a render() function.`);
-        }
-        const { onChange } = def;
-        if (onChange !== void 0 && typeof onChange !== "function") {
-          throw new Error(`The onChange of the board option "${def.id}" is no function.`);
-        }
-        if (def.migrate !== void 0 && typeof def.migrate !== "function") {
-          throw new Error(`The board option "${def.id}" has a migrate that is no function.`);
-        }
-        const validate = compile(what, def.schema);
-        if (typeof def.default !== "function") {
-          checkInitial(what, validate, def.default, "default");
-        }
-        const item2 = { def, validate };
-        options.value = [...options.value, item2];
-        return () => {
-          options.value = options.value.filter((x) => x !== item2);
-        };
-      },
-      registered: () => optionDefs.value
-    },
-    plugin: (id2) => classes2.value.get(id2),
-    option: (id2) => optionIndex.value.get(id2),
-    migration
-  };
-}
-function isPluginClassId(id2) {
-  const pkg = packageFromId(id2);
-  return pkg !== null && /^.+_plugin$/.test(id2.slice(pkg.length + 1));
-}
-
-// srcts/store/store.ts
-var ENDED = "Another board opened in a new store, so this store changes its board no more.";
-function createStore(options = {}) {
-  const registrations = createRegistrations(options.migration);
-  const board = signal3(void 0);
-  let hello = options.hello;
-  const registry = signal3(options.hello?.block_registry ?? {});
-  const packages = signal3(options.hello?.packages ?? {});
-  const history = signal3({ undo: [], redo: [] });
-  const subscribers = /* @__PURE__ */ new Set();
-  let opening2 = false;
-  const ended = () => options.signal?.aborted === true;
-  options.signal?.addEventListener(
-    "abort",
-    () => {
-      subscribers.clear();
-    },
-    { once: true }
-  );
-  const edits = /* @__PURE__ */ new Map();
-  let lastStep = 0;
-  let busy = false;
-  function guard2() {
-    if (busy) {
-      throw new Error(
-        "The store is applying or announcing a change, which a subscriber, a plugin class's update or a migration may not change, since what follows from a delta is a plugin class's update."
-      );
-    }
-  }
-  function current2(refused2) {
-    if (ended()) throw new StoreError(refused2, [ENDED]);
-    if (board.value !== void 0) return board.value;
-    throw new StoreError(refused2, ["The store holds no board until it opens one."]);
-  }
-  function announce2(change, next) {
-    for (const fn of [...subscribers]) {
-      try {
-        fn(change, next);
-      } catch (error) {
-        log.error(asError(error));
-      }
-    }
-  }
-  function run(start3, deltas, how, refused2) {
-    const applied = [];
-    const inverses = [];
-    let current3 = start3;
-    function applyOne(given, delta, places, prefix) {
-      const fail = (failures2) => new StoreError(refused2, failures2.map((failure) => prefix + failure));
-      const expanded = expand(delta, current3, registrations);
-      if ("failures" in expanded) throw fail(expanded.failures);
-      const committed = commit(current3, expanded, places);
-      if ("failures" in committed) throw fail(committed.failures);
-      if (hello?.lock.board === true) {
-        const locked2 = lockFailures(current3, committed.inverse.delta);
-        if (locked2.length > 0) throw fail(locked2);
-      }
-      const inverse = isEmpty(committed.inverse.delta) ? void 0 : committed.inverse;
-      if (inverse === void 0 && committed.changed.options.size === 0) return;
-      const failures = check(
-        committed.board,
-        registry.value,
-        registrations,
-        committed.changed
-      );
-      if (failures.length > 0) throw fail(failures);
-      applied.push({ delta: expanded, board: committed.board, changed: committed.changed });
-      if (inverse !== void 0 && given.undo !== false) inverses.unshift(inverse);
-      current3 = committed.board;
-    }
-    for (const [i, given] of deltas.entries()) {
-      const delta = how.fit === true ? fit(given, current3) : given;
-      if (how.fit === true && isEmpty(delta)) continue;
-      applyOne(given, delta, how.places?.[i], deltas.length > 1 ? `Delta ${String(i + 1)}: ` : "");
-    }
-    if (how.afterStep === true && applied.length > 0) {
-      const after = afterStep(current3, start3, registrations);
-      if (after !== void 0 && "failures" in after) throw new StoreError(refused2, after.failures);
-      if (after !== void 0) {
-        const delta = inverses.length > 0 ? after : { ...after, undo: false };
-        applyOne(delta, delta, void 0, "What afterStep returned: ");
-      }
-    }
-    return { applied, inverses };
-  }
-  function exists(next, key2) {
-    const [kind, id2] = JSON.parse(key2);
-    return Object.hasOwn(kind === "block" ? next.blocks : next.plugins, id2);
-  }
-  function describe2(key2) {
-    const [kind, id2] = JSON.parse(key2);
-    return kind === "block" ? `block "${id2}"` : `the plugin "${id2}"`;
-  }
-  function named5(deltas) {
-    const failures = [];
-    const compare = (key2, edit) => {
-      if (edit === void 0) return;
-      const id2 = edits.get(key2);
-      if (id2 !== edit) {
-        failures.push(
-          id2 === void 0 ? `The delta was built on edit ${String(edit)} of ${describe2(key2)}, which the board lacks.` : `The delta was built on edit ${String(edit)} of ${describe2(key2)}, which another edit has replaced with edit ${String(id2)}.`
-        );
-      }
-    };
-    for (const delta of deltas) {
-      for (const [id2, mod] of Object.entries(delta.blocks?.mod ?? {})) {
-        compare(target({ block: id2 }), mod.edit);
-      }
-      for (const patch2 of delta.patches ?? []) {
-        const plugin = pluginClassFromPath(patch2.path);
-        if (plugin !== void 0) compare(target({ plugin }), patch2.edit);
-      }
-    }
-    return [...new Set(failures)];
-  }
-  function number(applied, last) {
-    const step2 = ++lastStep;
-    for (const key2 of new Set(applied.flatMap(({ changed }) => [...changed.targets]))) {
-      if (exists(last, key2)) edits.set(key2, step2);
-      else edits.delete(key2);
-    }
-  }
-  function runOnBoard(deltas, how) {
-    const refused2 = "The store rejected the delta";
-    const start3 = current2(refused2);
-    const failures = named5(deltas);
-    if (failures.length > 0) throw new StoreError(refused2, failures);
-    return { start: start3, ...run(start3, deltas, how, refused2) };
-  }
-  function apply(delta, origin = "user", opts = {}) {
-    guard2();
-    const given = isDeltas(delta) ? delta : [delta];
-    if (given.length === 0) return false;
-    const deltas = opts.undo === false ? given.map((each) => ({ ...each, undo: false })) : given;
-    busy = true;
-    try {
-      const { start: start3, applied, inverses } = runOnBoard(deltas, { afterStep: true });
-      if (applied.length === 0) return false;
-      number(applied, applied.at(-1)?.board ?? start3);
-      const undoStep = inverses.length > 0;
-      if (undoStep) {
-        history.value = { undo: [...history.value.undo, { origin, inverses }], redo: [] };
-      }
-      for (const { delta: delta2, board: next } of applied) {
-        board.value = next;
-        announce2({ delta: delta2, origin }, next);
-      }
-      return undoStep;
-    } finally {
-      busy = false;
-    }
-  }
-  function dryRun(delta) {
-    const deltas = isDeltas(delta) ? delta : [delta];
-    const was = busy;
-    busy = true;
-    try {
-      const { start: start3, applied } = runOnBoard(deltas, { afterStep: false });
-      return applied.at(-1)?.board ?? start3;
-    } finally {
-      busy = was;
-    }
-  }
-  function revert(back, origin) {
-    guard2();
-    const { undo, redo } = history.value;
-    const at = back ? lastStepIndex(undo, origin) : redo.length - 1;
-    const step2 = (back ? undo : redo)[at];
-    if (step2 === void 0) return;
-    busy = true;
-    try {
-      const refused2 = back ? "The store refused to undo the step" : "The store refused to redo the step";
-      const start3 = current2(refused2);
-      const { applied, inverses } = run(
-        start3,
-        step2.inverses.map(({ delta }) => delta),
-        { fit: true, places: step2.inverses.map(({ places }) => places), afterStep: true },
-        refused2
-      );
-      number(applied, applied.at(-1)?.board ?? start3);
-      const kept = { origin: step2.origin, inverses };
-      history.value = back ? { undo: [...undo.slice(0, at), ...undo.slice(at + 1)], redo: [...redo, kept] } : { undo: [...undo, kept], redo: redo.slice(0, -1) };
-      const asking = origin ?? "user";
-      for (const { delta, board: next } of applied) {
-        board.value = next;
-        announce2({ delta, origin: asking }, next);
-      }
-    } finally {
-      busy = false;
-    }
-  }
-  const refusedOpen = "The store refused to open the board";
-  function prepareOpen(given) {
-    if (typeof given !== "string") {
-      hello = given;
-      registry.value = given.block_registry;
-      packages.value = given.packages;
-      return { json: checkJsonBoard(given.board), reply: given };
-    }
-    const reply = lastHello();
-    if (reply.lock.load) {
-      throw new StoreError(refusedOpen, [
-        "The load lock fixes the app to its opening board, so the store opens no other board."
-      ]);
-    }
-    return { json: checkJsonBoard(parse(given)), reply };
-  }
-  function lastHello() {
-    if (hello === void 0) {
-      throw new StoreError(refusedOpen, ["The store opens a JSON board only once R has answered `hello`."]);
-    }
-    return hello;
-  }
-  function build(json, reply) {
-    guard2();
-    busy = true;
-    try {
-      return openJsonBoard(json, reply, registrations);
-    } finally {
-      busy = false;
-    }
-  }
-  function stillOpen() {
-    if (ended()) throw new StoreError(refusedOpen, [ENDED]);
-  }
-  function open(given) {
-    return settled(() => {
-      stillOpen();
-      if (opening2) {
-        throw new StoreError(refusedOpen, [
-          "The store holds a board or opens one already: a store opens one board, and core opens the next in a new store as it starts again."
-        ]);
-      }
-      opening2 = true;
-      try {
-        const { json, reply } = prepareOpen(given);
-        const opened = build(json, reply);
-        guard2();
-        busy = true;
-        try {
-          board.value = opened.board;
-          const step2 = ++lastStep;
-          for (const key2 of everyTarget(opened.board)) edits.set(key2, step2);
-          announce2({ opened: opened.board, dropped: opened.dropped }, opened.board);
-          return opened.dropped;
-        } finally {
-          busy = false;
-        }
-      } catch (error) {
-        opening2 = board.value !== void 0;
-        throw error;
-      }
-    });
-  }
-  function checkText(text) {
-    return settled(() => {
-      stillOpen();
-      const { json, reply } = prepareOpen(text);
-      return build(json, reply).dropped;
-    });
-  }
-  function readText(text) {
-    return settled(() => {
-      stillOpen();
-      const reply = lastHello();
-      return build(checkJsonBoard(parse(text)), reply);
-    });
-  }
-  function jsonBoard() {
-    const next = board.value;
-    if (next === void 0) {
-      throw new Error("The store holds no board until it opens one.");
-    }
-    const options2 = Object.fromEntries(
-      Object.entries(next.options).map(([id3, value2]) => {
-        const entry = own(hello?.options ?? {}, id3);
-        return [id3, { value: value2, version: entry?.version ?? 1, package: entry?.package ?? null }];
-      })
-    );
-    const classes2 = Object.keys(next.plugins);
-    const owned = /* @__PURE__ */ new Set([
-      ...classes2.flatMap((cls) => packageFromId(cls) ?? []),
-      ...Object.values(next.blocks).flatMap(({ registry_id }) => packageFromId(registry_id) ?? []),
-      ...Object.values(options2).flatMap((option) => option.package ?? [])
-    ]);
-    const recorded = Object.fromEntries(
-      [...owned].sort().flatMap((pkg) => {
-        const version = own(packages.value, pkg);
-        return version === void 0 ? [] : [[pkg, version]];
-      })
-    );
-    const blocks = Object.fromEntries(
-      Object.entries(next.blocks).map(([id3, block]) => [
-        id3,
-        {
-          registry_id: block.registry_id,
-          version: own(registry.value, block.registry_id)?.version ?? 1,
-          state: block.state,
-          name: block.name,
-          locked: block.locked
-        }
-      ])
-    );
-    const plugins = Object.fromEntries(
-      Object.entries(next.plugins).map(([cls, state2]) => [
-        cls,
-        { state: state2, version: own(hello?.plugins ?? {}, cls)?.version ?? 1 }
-      ])
-    );
-    const { id: id2, name: name2, links, stacks } = next;
-    return {
-      format: FORMAT,
-      packages: recorded,
-      board: { id: id2, name: name2, blocks, links, stacks, options: options2, plugins }
-    };
-  }
-  function save() {
-    return `${JSON.stringify(jsonBoard(), null, 2)}
-`;
-  }
-  function everyTarget(next) {
-    const targets = [
-      ...Object.keys(next.blocks).map((id2) => ({ block: id2 })),
-      ...Object.keys(next.plugins).map((id2) => ({ plugin: id2 }))
-    ];
-    return targets.map(target);
-  }
-  return {
-    board() {
-      if (board.value === void 0) {
-        throw new Error("The store holds no board until it opens one.");
-      }
-      return board.value;
-    },
-    hasBoard: () => board.value !== void 0,
-    locked: (block) => fixes(board.value, block, hello?.lock.board === true),
-    subscribe(fn) {
-      if (ended()) return () => void 0;
-      const wrapped = (change, next) => {
-        fn(change, next);
-      };
-      subscribers.add(wrapped);
-      return () => {
-        subscribers.delete(wrapped);
-      };
-    },
-    apply,
-    dryRun,
-    open,
-    check: checkText,
-    read: readText,
-    undo: (origin) => {
-      revert(true, origin);
-    },
-    redo: () => {
-      revert(false);
-    },
-    canUndo: (origin) => lastStepIndex(history.value.undo, origin) >= 0,
-    canRedo: () => history.value.redo.length > 0,
-    plugins: registrations.plugins,
-    options: registrations.options,
-    jsonBoard,
-    save,
-    blockRegistry: () => registry.value,
-    packages: () => packages.value,
-    editId: (of) => edits.get(target(of))
-  };
-}
-function lastStepIndex(steps2, origin) {
-  return origin === void 0 ? steps2.length - 1 : steps2.map((step2) => step2.origin).lastIndexOf(origin);
-}
-function settled(fn) {
-  try {
-    return Promise.resolve(fn());
-  } catch (error) {
-    return Promise.reject(asError(error));
-  }
-}
-
-// srcts/commands/schemas.ts
-var id = { type: "string", pattern: "\\D" };
-var blockId = {
-  ...id,
-  description: "The id of a block, unique among the board's blocks."
-};
-var linkId = {
-  ...id,
-  description: "The id of a link, unique among the board's links."
-};
-var stackId = {
-  ...id,
-  description: "The id of a stack, unique among the board's stacks."
-};
-var registryId = {
-  type: "string",
-  minLength: 1,
-  description: `A block class's id in the block registry, such as "blockr.core-head_block".`
-};
-var name = {
-  type: "string",
-  description: "A name that the user sees and may change, which nothing refers to."
-};
-var input = {
-  type: "string",
-  description: 'An input of the block a link goes to, such as "data", or empty for a variadic block, which takes such links in their order.'
-};
-var state = {
-  type: "object",
-  description: "Values of a block's state args, which the schema of its class types."
-};
-var stateArgs = {
-  type: "array",
-  items: { type: "string" },
-  uniqueItems: true,
-  description: "Names of a block's state args."
-};
-var blockIds = {
-  type: "array",
-  items: blockId,
-  uniqueItems: true,
-  description: "Ids of blocks, in order."
-};
-var locked = {
-  type: ["boolean", "null"],
-  description: "A block's lock, which fixes its state where the board lock is on: true locks the block, false leaves it open, and null follows the board lock."
-};
-var color = {
-  type: ["string", "null"],
-  pattern: HEX_COLOR,
-  description: 'A hex colour, such as "#66c2a5", which frontends draw a stack in, or null for none. A frontend draws a stack without a colour in a default of its own.'
-};
-var optionId = {
-  type: "string",
-  minLength: 1,
-  description: 'The id of a board option, such as "n_rows".'
-};
-var value = {
-  description: "A JSON value, which the schema of what it is set on types."
-};
-var pluginClassId = {
-  type: "string",
-  minLength: 1,
-  description: `The id of a plugin's class, such as "blockr.dag-dag_plugin", which identifies the plugin, since an app runs at most one plugin of each class.`
-};
-var statePatches = {
-  type: "array",
-  items: {
-    type: "object",
-    properties: {
-      op: { enum: ["add", "remove", "replace"] },
-      path: {
-        type: "string",
-        pattern: "^(/.*)?$",
-        description: `A JSON Pointer within the plugin's state, such as "/positions/a", or "" for the whole state.`
-      },
-      value: { description: "What an add or a replace puts at the path." }
-    },
-    required: ["op", "path"],
-    additionalProperties: false
-  },
-  description: "Changes of a plugin's state, as JSON Patch operations, which apply in their order and which the schema of the plugin's class types."
-};
-
-// srcts/commands/core.ts
-var newBlock = {
-  registry_id: { ...registryId, description: "The class of the new block." },
-  id: {
-    ...blockId,
-    description: "The new block's id, which is minted where it is left out."
-  },
-  name: {
-    ...name,
-    description: "The new block's name, which its class gives where it is left out."
-  },
-  state: {
-    ...state,
-    description: "Values of the new block's state args, which the schema of its class types, in place of those its class starts a block with."
-  }
-};
-function coreCommands(store) {
-  function registryEntry(command2, registryId2) {
-    const entry = own(store.blockRegistry(), registryId2);
-    if (entry === void 0) {
-      throw refusal(command2, [`The block registry has no block class "${registryId2}".`]);
-    }
-    return entry;
-  }
-  function added(command2, board2, args, mintId2) {
-    const entry = registryEntry(command2, args.registry_id);
-    const state2 = { ...entry.state, ...args.state };
-    const failures = stateFailures(entry, state2);
-    if (failures.length > 0) {
-      throw refusal(command2, failures.map((failure) => `The state of the new block ${failure}`));
-    }
-    const id2 = args.id ?? mintId2((id3) => Object.hasOwn(board2.blocks, id3));
-    return [id2, { registry_id: entry.id, state: state2, name: args.name ?? entry.block_name, locked: null }];
-  }
-  function inputFailures(board2, to, given) {
-    const registry = store.blockRegistry();
-    if (!named(given)) {
-      const free = freeInputs(board2, registry, to) ?? [];
-      return free.length > 0 ? [] : [noFreeInput(board2, to)];
-    }
-    const other = linkFeeding(board2, registry, to, given);
-    return other === void 0 ? [] : [`The link "${other}" feeds the input "${given}" of block "${to}" already.`];
-  }
-  function noFreeInput(board2, to) {
-    const block = own(board2.blocks, to);
-    if (block === void 0) return `The board holds no block "${to}".`;
-    const entry = own(store.blockRegistry(), block.registry_id);
-    if (entry === void 0) return `The block registry has no block class "${block.registry_id}".`;
-    if (entry.inputs.length === 0) {
-      return `The block "${to}" takes no input, since its class "${entry.id}" has none.`;
-    }
-    return `Every input of the block "${to}" takes a link already.`;
-  }
-  function linkInput(command2, board2, to, given, except) {
-    if (named(given)) return given;
-    const free = freeInputs(board2, store.blockRegistry(), to, except) ?? [];
-    return one(
-      command2,
-      free,
-      noFreeInput(board2, to),
-      `The block "${to}" has the free inputs ${quoted(free)}, so the args have to name the one to use.`
-    );
-  }
-  const blocks = [
-    command({
-      id: "blockr.core-add_block",
-      label: "Add block",
-      description: "Adds a block of a class from the block registry, with the state its class starts a block with, changed by the state args given. To add a block that reads from another, give the new block an id, and link it with blockr.core-add_link in the same batch, after this command.",
-      args: object(newBlock, ["registry_id"]),
-      run(board2, args, { mintId: mintId2 }) {
-        const [id2, block] = added(this.id, board2, args, mintId2);
-        return { blocks: { add: { [id2]: block } } };
-      }
-    }),
-    command({
-      id: "blockr.core-remove_block",
-      label: "Remove block",
-      description: "Removes a block, with its links and its place in its stack.",
-      args: object({ id: blockId }, ["id"]),
-      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.blocks, id2),
-      run: (_board, { id: id2 }) => ({ blocks: { rm: [id2] } })
-    }),
-    command({
-      id: "blockr.core-change_block",
-      label: "Change block",
-      description: "Changes a block's name, its lock or its state. It sets the state args given, which the schema of the block's class types, and unsets those named, as a block's UI submits an edit. The block keeps what the args leave out.",
-      args: object(
-        {
-          id: blockId,
-          name: { ...name, description: "The block's name, which it keeps where this is left out." },
-          locked: {
-            ...locked,
-            description: "The block's lock, which fixes its state where the board lock is on: true locks the block, false leaves it open to readers, and null has it follow the board lock. The block keeps its lock where this is left out."
-          },
-          state: { ...state, description: "Values of the block's state args to set." },
-          unset: { ...stateArgs, description: "Names of the block's state args to unset." }
-        },
-        ["id"]
-      ),
-      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.blocks, id2),
-      // The args but the id are the block's change, as the schema admits no
-      // other args.
-      run(board2, { id: id2, ...change }) {
-        const block = own(board2.blocks, id2);
-        if (block === void 0) return [];
-        const { state: state2, unset } = change;
-        if (state2 !== void 0 || unset !== void 0) {
-          const entry = registryEntry(this.id, block.registry_id);
-          const failures = stateFailures(entry, { ...without(block.state, unset ?? []), ...state2 });
-          if (failures.length > 0) {
-            throw refusal(this.id, failures.map((failure) => `The state of block "${id2}" ${failure}`));
-          }
-        }
-        return { blocks: { mod: { [id2]: change } } };
-      }
-    })
-  ];
-  const links = [
-    command({
-      id: "blockr.core-add_link",
-      label: "Add link",
-      description: "Adds a link, through which a block takes the result of another as one of its inputs.",
-      args: object(
-        {
-          from: { ...blockId, description: "The block whose result the link carries." },
-          to: { ...blockId, description: "The block that takes the result." },
-          input: {
-            ...input,
-            description: "The input of the block that takes the result, which may be left out where only one of its inputs is free or it is variadic."
-          },
-          id: {
-            ...linkId,
-            description: "The new link's id, which is minted where it is left out."
-          }
-        },
-        ["from", "to"]
-      ),
-      preflight: (board2, { from, to, input: input2 }, { refusal: refusal2 }) => Object.hasOwn(board2.blocks, from) && Object.hasOwn(board2.blocks, to) && passes([...cycleFailures(board2, from, to), ...inputFailures(board2, to, input2)], refusal2),
-      run(board2, { from, to, input: input2, id: id2 }, { mintId: mintId2 }) {
-        const link = id2 ?? mintId2((id3) => Object.hasOwn(board2.links, id3));
-        const resolved = linkInput(this.id, board2, to, input2);
-        return { links: { add: { [link]: { from, to, input: resolved } } } };
-      }
-    }),
-    command({
-      id: "blockr.core-change_link",
-      label: "Change link",
-      description: "Changes the block a link comes from, the block it goes to, the input it feeds or its place among the links into its block, keeping its id. Where the link keeps its block and another link feeds the input given, that other link takes the link's old input, so that the two links swap their inputs, as the links into a merge block's x and y. A variadic block takes its links in their order on the board, so an rbind block binds first the rows of the block that its first link comes from.",
-      args: object(
-        {
-          id: linkId,
-          from: { ...blockId, description: "The block whose result the link carries." },
-          to: { ...blockId, description: "The block that takes the result." },
-          input: {
-            ...input,
-            description: "The input of the block that takes the result, which the link keeps where it is left out, unless the link goes to another block, where it may be left out only if one input of that block is free or the block is variadic. Where the link keeps its block, an input that another link feeds swaps the inputs of the two links."
-          },
-          before: {
-            ...linkId,
-            type: ["string", "null"],
-            description: "The link that the link goes before, among the links into the block that it goes to, or null to put it last among them. The link keeps its place where this is left out. A block that is not variadic takes each input by its name, so the command refuses this for a link into one."
-          }
-        },
-        ["id"]
-      ),
-      preflight(board2, args, { refusal: refusal2 }) {
-        const link = own(board2.links, args.id);
-        if (link === void 0) return false;
-        const from = args.from ?? link.from;
-        const to = args.to ?? link.to;
-        if (!Object.hasOwn(board2.blocks, from) || !Object.hasOwn(board2.blocks, to)) return false;
-        const inputs = to === link.to ? [] : inputFailures(board2, to, args.input);
-        return passes([...cycleFailures(board2, from, to, args.id), ...inputs], refusal2);
-      },
-      run(board2, args) {
-        const link = own(board2.links, args.id);
-        if (link === void 0) return [];
-        const to = args.to ?? link.to;
-        const input2 = args.input === void 0 && to === link.to ? link.input : linkInput(this.id, board2, to, args.input, args.id);
-        const changed = { [args.id]: { from: args.from ?? link.from, to, input: input2 } };
-        const other = to === link.to ? linkFeeding(board2, store.blockRegistry(), to, input2, args.id) : void 0;
-        const mod = other === void 0 ? changed : { ...changed, [other]: { input: link.input } };
-        const { before } = args;
-        if (before === void 0) return { links: { mod } };
-        const block = own(board2.blocks, to);
-        if (block !== void 0 && !registryEntry(this.id, block.registry_id).inputs.includes("...")) {
-          throw refusal(this.id, [
-            `The block "${to}" is not variadic and takes each input by its name, so the order of its links changes nothing that it computes. The arg "input" changes the input that a link into it feeds, and "before" has to be left out.`
-          ]);
-        }
-        if (before !== null) {
-          if (before === args.id) {
-            throw refusal(this.id, [`The link "${args.id}" cannot go before itself.`]);
-          }
-          const next = own(board2.links, before);
-          if (next !== void 0 && next.to !== to) {
-            throw refusal(this.id, [
-              `The link "${args.id}" goes into block "${to}" and the link "${before}" into block "${next.to}", so the args have to name a link into block "${to}".`
-            ]);
-          }
-        }
-        const place = before ?? lastPlace(board2, to, args.id);
-        return { links: { mod, ...place === void 0 ? {} : { before: { [args.id]: place } } } };
-      }
-    }),
-    command({
-      id: "blockr.core-remove_link",
-      label: "Remove link",
-      description: "Removes a link.",
-      args: object({ id: linkId }, ["id"]),
-      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.links, id2),
-      run: (_board, { id: id2 }) => ({ links: { rm: [id2] } })
-    })
-  ];
-  const stacks = [
-    command({
-      id: "blockr.core-add_stack",
-      label: "Add stack",
-      description: "Adds a stack of blocks, taking each out of the stack it is in, since a block sits in one stack at most.",
-      args: object({
-        id: {
-          ...stackId,
-          description: "The new stack's id, which is minted where it is left out."
-        },
-        name: {
-          ...name,
-          description: `The new stack's name, the first free "Stack n" where it is left out.`
-        },
-        blocks: { ...blockIds, description: "The blocks of the new stack, in order." },
-        color: {
-          ...color,
-          description: "The new stack's colour, which frontends draw it in, or null for none. The stack gets null where this is left out, and a frontend draws a stack without a colour in a default of its own."
-        }
-      }),
-      run(board2, { id: id2, name: name2, blocks: blocks2 = [], color: color2 = null }, { mintId: mintId2 }) {
-        const stack = id2 ?? mintId2((id3) => Object.hasOwn(board2.stacks, id3));
-        const left2 = leave(board2, stack, blocks2);
-        return {
-          stacks: {
-            add: {
-              [stack]: { name: name2 ?? suggestedName(Object.values(board2.stacks)), blocks: blocks2, color: color2 }
-            },
-            ...Object.keys(left2).length === 0 ? {} : { mod: left2 }
-          }
-        };
-      }
-    }),
-    command({
-      id: "blockr.core-change_stack",
-      label: "Change stack",
-      description: "Changes the name of a stack, its blocks or its colour, taking each block out of the stack it is in, since a block sits in one stack at most.",
-      args: object(
-        {
-          id: stackId,
-          name: { ...name, description: "The stack's name, which it keeps where this is left out." },
-          blocks: {
-            ...blockIds,
-            description: "The blocks of the stack, in order, which it keeps where they are left out."
-          },
-          color: {
-            ...color,
-            description: "The stack's colour, which frontends draw it in, or null to clear it. A frontend draws a stack without a colour in a default of its own. The stack keeps its colour where this is left out."
-          }
-        },
-        ["id"]
-      ),
-      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.stacks, id2),
-      // The args but the id are the stack's change, as for change_block.
-      run: (board2, { id: id2, ...change }) => ({
-        stacks: { mod: { ...change.blocks === void 0 ? {} : leave(board2, id2, change.blocks), [id2]: change } }
-      })
-    }),
-    command({
-      id: "blockr.core-remove_stack",
-      label: "Remove stack",
-      description: "Removes a stack, leaving its blocks on the board.",
-      args: object({ id: stackId }, ["id"]),
-      preflight: (board2, { id: id2 }) => Object.hasOwn(board2.stacks, id2),
-      run: (_board, { id: id2 }) => ({ stacks: { rm: [id2] } })
-    })
-  ];
-  const board = [
-    command({
-      id: "blockr.core-change_board",
-      label: "Change board",
-      description: "Changes the board's name. The board keeps what the args leave out.",
-      args: object({ name: { ...name, description: "The board's name, which it keeps where this is left out." } }),
-      run: (_board, change) => change
-    }),
-    command({
-      id: "blockr.core-set_option",
-      label: "Set board option",
-      description: "Sets the value of a board option, which the board option's schema types.",
-      args: object({ id: optionId, value }, ["id", "value"]),
-      preflight: (_board, { id: id2 }) => own(store.options.registered(), id2) !== void 0,
-      run: (_board, { id: id2, value: value2 }) => ({ options: { set: { [id2]: value2 } } })
-    })
-  ];
-  const plugins = [
-    command({
-      id: "blockr.core-set_plugin_state",
-      label: "Set plugin state",
-      description: "Changes a plugin's state by patches at paths within that state, as JSON Patch has them, which the schema of the plugin's class types. It fails its preflight on a locked board, where only the commands of a plugin's class know what the plugin locks.",
-      args: object(
-        {
-          plugin: {
-            ...pluginClassId,
-            description: "The id of the class of the plugin whose state the patches change."
-          },
-          patches: statePatches
-        },
-        ["plugin", "patches"]
-      ),
-      preflight: (board2, { plugin }, { lock }) => !lock.board && Object.hasOwn(board2.plugins, plugin),
-      run: (_board, { plugin, patches: patches2 }) => ({
-        patches: patches2.map((patch2) => ({ ...patch2, path: `${pathFromSegments(["plugins", plugin])}${patch2.path}` }))
-      })
-    })
-  ];
-  return [...blocks, ...links, ...stacks, ...board, ...plugins];
-}
-function freeInputs(board, registry, to, except) {
-  const block = own(board.blocks, to);
-  if (block === void 0) return void 0;
-  const inputs = own(registry, block.registry_id)?.inputs;
-  if (inputs === void 0) return void 0;
-  if (inputs.includes("...")) return [""];
-  const fed = new Set(
-    Object.entries(board.links).filter(([id2, link]) => id2 !== except && link.to === to).map(([, link]) => link.input)
-  );
-  return inputs.filter((input2) => !fed.has(input2));
-}
-function takesLink(board, registry, to) {
-  return (freeInputs(board, registry, to)?.length ?? 0) > 0;
-}
-function linkFeeding(board, registry, to, input2, except) {
-  const block = own(board.blocks, to);
-  const inputs = block === void 0 ? void 0 : own(registry, block.registry_id)?.inputs;
-  if (inputs === void 0 || inputs.includes("...")) return void 0;
-  return Object.entries(board.links).find(([id2, link]) => id2 !== except && link.to === to && link.input === input2)?.[0];
-}
-function suggestedName(stacks) {
-  const names = new Set(stacks.map((stack) => stack.name));
-  let n = 1;
-  while (names.has(`Stack ${String(n)}`)) n++;
-  return `Stack ${String(n)}`;
-}
-function cycleFailures(board, from, to, except) {
-  if (from === to) return [`The link would join block "${to}" to itself.`];
-  const links = except === void 0 ? board.links : without(board.links, [except]);
-  const cycle = createGraph({ blocks: board.blocks, links }).path(to, from);
-  return cycle === void 0 ? [] : [`The link would close a cycle through the blocks ${quoted(cycle)}.`];
-}
-function passes(failures, refusal2) {
-  if (failures.length > 0) throw refusal2(failures);
-  return true;
-}
-function lastPlace(board, to, id2) {
-  const others = Object.keys(board.links).filter((other) => other !== id2);
-  const last = others.filter((other) => own(board.links, other)?.to === to).at(-1);
-  if (last === void 0) return void 0;
-  return others[others.indexOf(last) + 1] ?? null;
-}
-function leave(board, id2, blocks) {
-  const moving = new Set(blocks);
-  return Object.fromEntries(
-    Object.entries(board.stacks).filter(([other, stack]) => other !== id2 && stack.blocks.some((block) => moving.has(block))).map(([other, stack]) => [
-      other,
-      { blocks: stack.blocks.filter((block) => !moving.has(block)) }
-    ])
-  );
-}
-function object(properties, required = []) {
-  return { type: "object", properties, required, additionalProperties: false };
-}
-function named(input2) {
-  return input2 !== void 0 && input2 !== "";
-}
-function one(command2, inputs, none, several) {
-  const [input2, ...rest] = inputs;
-  if (input2 === void 0) throw refusal(command2, [none]);
-  if (rest.length > 0) throw refusal(command2, [several]);
-  return input2;
-}
-function command(def) {
-  return {
-    ...def,
-    run: def.run.bind(def),
-    ...def.preflight === void 0 ? {} : { preflight: def.preflight.bind(def) }
-  };
-}
-
-// srcts/commands/commands.ts
-var CommandError = class extends Error {
-  // The id of the command that was stopped, such as
-  // "blockr.core-remove_block". It is left out only where the store refused a
-  // batch as a whole, after the dry run of each command's deltas had passed,
-  // which the first line says. There, a plugin class's afterStep failed, or
-  // returned what the store refuses, and the failures name the class.
-  command;
-  // What stopped the command:
-  // - "registry": the command registry refused to run it, as where no command
-  //   has its id, its args fail their schema or the store holds no board.
-  // - "preflight": its preflight() answered false. The assistant's edit tool
-  //   reads this to tell the model what to check.
-  // - "command": the command refused, throwing the refusal() of its context.
-  // - "code": the command's own preflight(), prepare() or run() threw
-  //   anything else. That is the cause, and the command registry has logged
-  //   it at error.
-  // - "store": the store refused its deltas. The StoreError is the cause.
-  by;
-  failures;
-  // The command's place in the batch that run() or plan() was given, counted
-  // from 0, where it was stopped as one of a batch.
-  index;
-  constructor(fields) {
-    super(
-      [firstLine(fields), ...fields.failures.map((failure) => `- ${failure}`)].join("\n"),
-      fields.cause === void 0 ? void 0 : { cause: fields.cause }
-    );
-    this.name = "CommandError";
-    this.by = fields.by;
-    this.failures = fields.failures;
-    if (fields.command !== void 0) this.command = fields.command;
-    if (fields.index !== void 0) this.index = fields.index;
-  }
-};
-function firstLine({ command: command2, by, index }) {
-  if (command2 === void 0) return "The store refused the batch as a whole, after the deltas of each command had passed";
-  if (index !== void 0) return `The batch was refused at command ${String(index + 1)}, "${command2}"`;
-  if (by === "code") return `The command "${command2}" failed`;
-  if (by === "store") return `The store refused the deltas of the command "${command2}"`;
-  return `The command "${command2}" refused to run`;
-}
-function refusal(id2, failures, by = "command") {
-  return new CommandError({ command: id2, by, failures });
-}
-var DROPPED = "A board opened while it prepared, which drops it.";
-function createCommands(store, options = {}) {
-  const commands = signal4(/* @__PURE__ */ new Map());
-  const registered = computed3(
-    () => Object.fromEntries([...commands.value].map(([id2, { command: command2 }]) => [id2, command2]))
-  );
-  const ended = () => options.signal?.aborted === true;
-  const randId = asRandId(options.randId);
-  const shared = {
-    lock: options.lock ?? { board: false, load: false },
-    mintId: (taken) => mintId(taken, randId),
-    blockrOption: options.blockrOption ?? (() => Promise.resolve(void 0))
-  };
-  function register(command2) {
-    const { id: id2 } = command2;
-    if (typeof id2 !== "string" || !isCommandId(id2)) {
-      throw new Error(
-        `The command id ${JSON.stringify(id2)} is not named as a registry id is, "{pkg}-{name}".`
-      );
-    }
-    if (typeof command2.label !== "string" || command2.label === "") {
-      throw new Error(`The command "${id2}" has no label.`);
-    }
-    if (typeof command2.run !== "function") {
-      throw new Error(`The command "${id2}" has no run().`);
-    }
-    if (commands.value.has(id2)) {
-      throw new Error(`The command "${id2}" is registered already.`);
-    }
-    const validate = command2.args === void 0 ? void 0 : compile(`the args of the command "${id2}"`, command2.args, "fail their schema");
-    const item2 = {
-      command: command2,
-      validate,
-      context: { ...shared, refusal: (failures) => refusal(id2, failures) }
-    };
-    commands.value = new Map([...commands.value, [id2, item2]]);
-    return () => {
-      if (commands.value.get(id2) !== item2) return;
-      const rest = new Map(commands.value);
-      rest.delete(id2);
-      commands.value = rest;
-    };
-  }
-  function lookup(id2, given) {
-    const item2 = commands.value.get(id2);
-    if (item2 === void 0) {
-      throw refusal(id2, [`No command "${id2}" is registered.`], "registry");
-    }
-    const args = given ?? {};
-    const failures = item2.validate?.(args) ?? [];
-    if (failures.length > 0) {
-      throw refusal(id2, failures.map((failure) => `The args ${failure}`), "registry");
-    }
-    return { item: item2, args };
-  }
-  function current2(id2) {
-    if (ended()) {
-      throw refusal(id2, ["Another board opened in a new store, so this command registry runs no command."], "registry");
-    }
-    if (!store.hasBoard()) {
-      throw refusal(id2, ["The store holds no board until it opens one."], "registry");
-    }
-    return store.board();
-  }
-  function allow({ command: command2, context: context4 }, board, args) {
-    const passes2 = attempt2(command2, () => command2.preflight?.(board, args, context4) ?? true);
-    if (!passes2) {
-      throw refusal(
-        command2.id,
-        [`It fails its preflight on the board as it is, with the args ${JSON.stringify(args)}.`],
-        "preflight"
-      );
-    }
-  }
-  function build({ command: command2, context: context4 }, board, args) {
-    const returned = attempt2(command2, () => command2.run(board, args, context4));
-    const deltas2 = isDeltas(returned) ? returned : [returned];
-    return deltas2.map((delta) => withEdits(command2.undo === false ? { ...delta, undo: false } : delta));
-  }
-  function deltas(item2, args) {
-    const board = current2(item2.command.id);
-    allow(item2, board, args);
-    if (item2.command.prepare === void 0) return build(item2, board, args);
-    return prepared(item2, board, args);
-  }
-  async function prepared(item2, board, args) {
-    const { command: command2 } = item2;
-    const input2 = await prepare(item2, board, args);
-    if (ended()) throw refusal(command2.id, [DROPPED], "registry");
-    const now = current2(command2.id);
-    allow(item2, now, args);
-    return build(item2, now, input2);
-  }
-  async function prepare({ command: command2, context: context4 }, board, args) {
-    try {
-      return await command2.prepare?.(board, args, context4);
-    } catch (error) {
-      throw failed(command2, error);
-    }
-  }
-  async function planned(batch2, then) {
-    const within = keepContext();
-    const checked4 = batch2.map(({ id: id2, args }, index) => {
-      try {
-        return lookup(id2, args);
-      } catch (error) {
-        throw inBatch(index, id2, error);
-      }
-    });
-    const [first] = checked4;
-    if (first === void 0) return then([]);
-    const inputs = /* @__PURE__ */ new Map();
-    let built = [];
-    let again = true;
-    while (again) {
-      again = false;
-      built = [];
-      let start3;
-      try {
-        start3 = current2(first.item.command.id);
-      } catch (error) {
-        throw inBatch(0, first.item.command.id, error);
-      }
-      let board = start3;
-      for (const [index, { item: item2, args }] of checked4.entries()) {
-        const { command: command2 } = item2;
-        try {
-          allow(item2, board, args);
-          if (command2.prepare !== void 0 && !inputs.has(index)) {
-            inputs.set(index, await within(() => prepare(item2, board, args)));
-            if (ended()) throw refusal(command2.id, [DROPPED], "registry");
-            if (store.board() !== start3) {
-              again = true;
-              break;
-            }
-          }
-          built.push(...build(item2, board, inputs.has(index) ? inputs.get(index) : args));
-          board = byStore(command2.id, () => store.dryRun(built));
-        } catch (error) {
-          throw inBatch(index, command2.id, error);
-        }
-      }
-    }
-    return within(() => then(built));
-  }
-  function runBatch(batch2, origin) {
-    const ids2 = batch2.map(({ id: id2 }) => id2);
-    return traced(
-      "command batch",
-      { "blockr.command.ids": ids2, "blockr.delta.origin": origin },
-      () => planned(batch2, (built) => byStore(void 0, () => store.apply(built, origin)))
-    );
-  }
-  async function traced(name2, attributes, run) {
-    const span = tracer().startSpan(name2, { attributes });
-    try {
-      return await otelContext.with(trace3.setSpan(otelContext.active(), span), run);
-    } catch (error) {
-      failSpan(span, error);
-      throw error;
-    } finally {
-      span.end();
-    }
-  }
-  function withEdits(delta) {
-    const blocks = delta.blocks?.mod;
-    const patches2 = delta.patches;
-    if (blocks === void 0 && patches2 === void 0) return delta;
-    const edit = (change, id2) => change.edit !== void 0 || id2 === void 0 ? change : { ...change, edit: id2 };
-    return {
-      ...delta,
-      ...blocks === void 0 ? {} : {
-        blocks: {
-          ...delta.blocks,
-          mod: Object.fromEntries(
-            Object.entries(blocks).map(([id2, mod]) => [
-              id2,
-              edit(mod, store.editId({ block: id2 }))
-            ])
-          )
-        }
-      },
-      ...patches2 === void 0 ? {} : {
-        patches: patches2.map((patch2) => {
-          const plugin = pluginClassFromPath(patch2.path);
-          return plugin === void 0 ? patch2 : edit(patch2, store.editId({ plugin }));
-        })
-      }
-    };
-  }
-  const registry = {
-    register,
-    registered: () => registered.value,
-    preflight(id2, given) {
-      try {
-        const { item: item2, args } = lookup(id2, given);
-        allow(item2, current2(id2), args);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    // A batch comes with its origin second, in place of the args, and its
-    // options third, in place of the origin. The command registry ignores the
-    // notifier in the options, which CoreApi acts on (../core/core.ts).
-    async run(target2, given, third) {
-      if (typeof target2 !== "string") return runBatch(target2, typeof given === "string" ? given : "user");
-      const origin = typeof third === "string" ? third : "user";
-      return traced(`command ${target2}`, { "blockr.command.id": target2, "blockr.delta.origin": origin }, async () => {
-        const within = keepContext();
-        const { item: item2, args } = lookup(target2, given);
-        const step2 = deltas(item2, args);
-        const ready = Array.isArray(step2) ? step2 : await step2;
-        return within(() => byStore(target2, () => store.apply(ready, origin)));
-      });
-    },
-    async plan(target2, given) {
-      if (typeof target2 !== "string") return planned(target2, (built) => built);
-      const { item: item2, args } = lookup(target2, given);
-      return deltas(item2, args);
-    }
-  };
-  for (const command2 of coreCommands(store)) {
-    registry.register(command2);
-  }
-  return registry;
-}
-function isCommandId(id2) {
-  const pkg = packageFromId(id2);
-  return pkg !== null && id2.length > pkg.length + 1;
-}
-function isLogged(error) {
-  return error instanceof CommandError && error.by === "code";
-}
-function inBatch(index, id2, error) {
-  if (!(error instanceof CommandError)) return error;
-  return new CommandError({ command: id2, by: error.by, failures: error.failures, index, cause: error.cause });
-}
-function byStore(id2, fn) {
-  try {
-    return fn();
-  } catch (error) {
-    if (!(error instanceof StoreError)) throw error;
-    throw new CommandError({ command: id2, by: "store", failures: error.failures, cause: error });
-  }
-}
-function failed(command2, error) {
-  if (error instanceof CommandError) return error;
-  const failure = new CommandError({ command: command2.id, by: "code", failures: [errorMessage(error)], cause: error });
-  log.error(failure);
-  return failure;
-}
-function attempt2(command2, fn) {
-  try {
-    return fn();
-  } catch (error) {
-    throw failed(command2, error);
-  }
-}
+// srcts/actions/advanced.ts
+init_log2();
+init_util2();
 
 // srcts/actions/given.ts
+init_util2();
 function targetGiven(given) {
   if (isObject(given) && Object.keys(given).length === 1) {
     if (given.board === true) return Object.freeze({ board: true });
     const { selection } = given;
     if (Array.isArray(selection) && selection.every(isBoardObject)) {
-      return Object.freeze({ selection: Object.freeze(selection.map((object2) => Object.freeze({ ...object2 }))) });
+      return Object.freeze({ selection: Object.freeze(selection.map((object2) => Object.freeze(internedObject({ ...object2 })))) });
     }
-    if (isBoardObject(given)) return Object.freeze({ ...given });
+    if (isBoardObject(given)) return Object.freeze(internedObject({ ...given }));
   }
   if (isObject(given) && Object.keys(given).length === 2 && Object.hasOwn(given, "block") && Object.hasOwn(given, "input")) {
     const { block, input: input2 } = given;
@@ -7521,6 +10660,8 @@ function isElement(value2) {
 }
 
 // srcts/actions/quick.ts
+init_log2();
+init_util2();
 var SUBJECTS = {
   quick: "The quick action of the board action",
   pick: "A row of the quick action of the board action",
@@ -7529,9 +10670,9 @@ var SUBJECTS = {
 var GAVE = {
   quick: 'It gave no level of rows, as { rows: [{ kind: "item", label: "Head", pick: () => [] }] }.',
   pick: "It gave neither a batch of commands nor a level of rows.",
-  submit: 'It gave no batch of commands, as [{ id: "blockr.core-change_block", args: { id: "a", name: "Head" } }].'
+  submit: 'It gave no batch of commands, as [{ id: core.id("blockr.core", "change_block"), args: { id: "a", name: "Head" } }].'
 };
-var NO_BATCH = 'It gave no batch of commands, as [{ id: "blockr.core-remove_block", args: { id: "a" } }].';
+var NO_BATCH = 'It gave no batch of commands, as [{ id: core.id("blockr.core", "remove_block"), args: { id: "a" } }].';
 var NO_LEVEL = "It gave no level for the target, and the board action has no advanced action to open in its place.";
 var MENU = "Board actions";
 var FIRST = ["add", "edit", "clipboard"];
@@ -7620,7 +10761,7 @@ function openMenu(start3, parts) {
       place(failure(action3, what, new TypeError(NO_LEVEL)), action3, replacing);
       return Promise.resolve();
     }
-    if (what !== "quick" && isBatch(value2)) return finish(value2, action3);
+    if (what !== "quick" && isBatch2(value2)) return finish(value2, action3);
     if ((what === "quick" || what === "pick") && isLevel(value2)) {
       place({ kind: "level", level: value2 }, action3, replacing);
       return Promise.resolve();
@@ -7629,7 +10770,7 @@ function openMenu(start3, parts) {
     return Promise.resolve();
   }
   function failure(action3, what, error) {
-    log.error(new Error(`${SUBJECTS[what]} "${action3.id}" failed: ${errorMessage(error)}`, { cause: error }));
+    log.error(new Error(`${SUBJECTS[what]} "${idText(action3)}" failed: ${errorMessage(error)}`, { cause: error }));
     return { kind: "error", message: errorMessage(error) };
   }
   function shownNow() {
@@ -7758,10 +10899,10 @@ function openMenu(start3, parts) {
       if (picked.length === before.length && picked.every((id2, i) => id2 === before[i])) return [];
       try {
         const batch2 = row.apply(picked);
-        if (!isBatch(batch2)) throw new TypeError(NO_BATCH);
+        if (!isBatch2(batch2)) throw new TypeError(NO_BATCH);
         return batch2;
       } catch (error) {
-        parts.failed(action3, new Error(`${SUBJECTS.submit} "${action3.id}" failed: ${errorMessage(error)}`, { cause: error }));
+        parts.failed(action3, new Error(`${SUBJECTS.submit} "${idText(action3)}" failed: ${errorMessage(error)}`, { cause: error }));
         return [];
       }
     });
@@ -7884,7 +11025,7 @@ function actionRow(action3, board, target2) {
     const given = action3.detail?.(board, target2);
     if (typeof given === "string" && given !== "") detail = given;
   } catch (error) {
-    log.error(new Error(`The detail of the board action "${action3.id}" failed: ${errorMessage(error)}`, { cause: error }));
+    log.error(new Error(`The detail of the board action "${idText(action3)}" failed: ${errorMessage(error)}`, { cause: error }));
   }
   return {
     kind: "item",
@@ -7907,8 +11048,8 @@ function nameRow(value2, submit) {
     submit: (given) => submit(given.trim())
   };
 }
-function isBatch(value2) {
-  return Array.isArray(value2) && value2.every((call2) => isObject(call2) && typeof call2.id === "string");
+function isBatch2(value2) {
+  return Array.isArray(value2) && value2.every((call2) => isObject(call2) && isIdRecord(call2.id));
 }
 function isLevel(value2) {
   if (!isObject(value2) || !Array.isArray(value2.rows)) return false;
@@ -7972,10 +11113,10 @@ function createAdvanced(parts) {
     const offBoard = parts.signal === void 0 ? () => void 0 : onAbort(parts.signal, end2);
     const done = (calls, opts) => {
       if (signal5.aborted) {
-        return Promise.reject(new Error(`The advanced action of the board action "${action3.id}" has ended, so its done() runs nothing.`));
+        return Promise.reject(new Error(`The advanced action of the board action "${idText(action3)}" has ended, so its done() runs nothing.`));
       }
       if (pending) {
-        return Promise.reject(new Error(`The advanced action of the board action "${action3.id}" runs a done() already.`));
+        return Promise.reject(new Error(`The advanced action of the board action "${idText(action3)}" runs a done() already.`));
       }
       let notifier;
       try {
@@ -7984,10 +11125,10 @@ function createAdvanced(parts) {
         return Promise.reject(asError(error));
       }
       const batch2 = calls;
-      if (batch2 !== void 0 && !isBatch(batch2)) {
+      if (batch2 !== void 0 && !isBatch2(batch2)) {
         return Promise.reject(
           new TypeError(
-            `The done() of the advanced action of the board action "${action3.id}" takes a batch of commands, as [{ id: "blockr.core-remove_block", args: { id: "a" } }], or none.`
+            `The done() of the advanced action of the board action "${idText(action3)}" takes a batch of commands, as [{ id: core.id("blockr.core", "remove_block"), args: { id: "a" } }], or none.`
           )
         );
       }
@@ -8021,11 +11162,11 @@ function createAdvanced(parts) {
     return end2;
   }
   function failed3(action3, error) {
-    const why = new Error(`The advanced action of the board action "${action3.id}" failed in render(): ${errorMessage(error)}`, { cause: error });
+    const why = new Error(`The advanced action of the board action "${idText(action3)}" failed in render(): ${errorMessage(error)}`, { cause: error });
     log.error(why);
-    const plugin = parts.classOf(action3.id);
+    const plugin = parts.classOf(action3);
     parts.raise(
-      coreNotification("module_failed", "error", why.message, plugin === void 0 ? {} : { module: sourceModule({ plugin }, packageFromId(plugin)) })
+      coreNotification("module_failed", "error", why.message, plugin === void 0 ? {} : { module: sourceModule({ plugin }, plugin.package) })
     );
   }
   function renders(action3, target2) {
@@ -8035,9 +11176,9 @@ function createAdvanced(parts) {
     if (!store.hasBoard()) return false;
     if ("board" in target2) return true;
     const board = store.board();
-    const plugins = parts.core().plugins.appPlugins();
+    const plugins2 = parts.core().plugins.appPlugins();
     const objects = "selection" in target2 ? target2.selection : ["input" in target2 ? { block: target2.block } : target2];
-    return objects.every((object2) => holdsObject(board, object2, plugins));
+    return objects.every((object2) => holdsObject(board, object2, plugins2));
   }
   function mountIn(shown2, el, other) {
     if (!isElement(el)) {
@@ -8119,7 +11260,7 @@ function createAdvanced(parts) {
       returned = place(args);
     } catch (error) {
       log.error(
-        new Error(`The place that was to show the advanced action of the board action "${args.id}" failed, so core's dialog shows it: ${errorMessage(error)}`, {
+        new Error(`The place that was to show the advanced action of the board action "${idText(args.id)}" failed, so core's dialog shows it: ${errorMessage(error)}`, {
           cause: error
         })
       );
@@ -8130,7 +11271,7 @@ function createAdvanced(parts) {
       return parts.dialog(args, at);
     }
     if (typeof returned === "function") return returned;
-    log.error(`The place that shows the advanced action of the board action "${args.id}" returned no function, which core calls once done() ends it.`);
+    log.error(`The place that shows the advanced action of the board action "${idText(args.id)}" returned no function, which core calls once done() ends it.`);
     return () => void 0;
   }
   function replace(shown2) {
@@ -8169,7 +11310,7 @@ function createAdvanced(parts) {
         };
         replace(shown2);
         const args = Object.freeze({
-          id: action3.id,
+          id: interned(action3.package, action3.id),
           title: action3.label,
           target: target2,
           mount: (el, other) => mountIn(shown2, el, other),
@@ -8220,6 +11361,36 @@ function createAdvanced(parts) {
     }
   };
 }
+var showDialog = (args, at) => {
+  const doc = at.el.ownerDocument;
+  const host = doc.createElement("div");
+  doc.body.append(host);
+  let open = true;
+  let unmount;
+  const offAbort = at.signal === void 0 ? () => void 0 : onAbort(at.signal, hide);
+  function hide() {
+    if (!open) return;
+    open = false;
+    offAbort();
+    if (unmount !== void 0) attempt(unmount);
+    host.remove();
+    args.close();
+    const active = doc.activeElement;
+    if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
+  }
+  Promise.resolve().then(() => (init_dialog(), dialog_exports)).then(
+    ({ drawDialog: drawDialog2 }) => {
+      if (open) unmount = drawDialog2(host, args, hide);
+    },
+    (error) => {
+      log.error(new Error(`Core's dialog failed to load, so it shows no advanced action of the board action "${idText(args.id)}": ${errorMessage(error)}`, { cause: error }));
+      hide();
+    }
+  );
+  return () => {
+    hide();
+  };
+};
 function sameTarget(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
@@ -8227,1093 +11398,16 @@ function isThenable2(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
 }
 
-// srcts/ui/blocks.tsx
-import { ComboBoxItem, Text } from "@blockr/ui";
-import { jsx, jsxs } from "react/jsx-runtime";
-function blockItem(board, registry, id2) {
-  const block = own(board.blocks, id2);
-  const cls = block === void 0 ? void 0 : own(registry, block.registry_id)?.name ?? block.registry_id;
-  return { id: id2, name: block?.name ?? id2, detail: cls === void 0 ? id2 : `${id2} \xB7 ${cls}` };
-}
-function blockTexts(item2) {
-  return [item2.name, item2.detail, item2.id];
-}
-function blockRow(item2) {
-  return /* @__PURE__ */ jsxs(ComboBoxItem, { id: item2.id, textValue: item2.name, children: [
-    /* @__PURE__ */ jsx(Text, { slot: "label", className: "bc:shrink-0 bc:truncate", children: item2.name }),
-    /* @__PURE__ */ jsx(Text, { slot: "description", children: item2.detail })
-  ] });
-}
-function blockName(board, block) {
-  return own(board.blocks, block)?.name ?? block;
-}
-function classInputs(board, registry, block) {
-  const held4 = own(board.blocks, block);
-  return (held4 === void 0 ? void 0 : own(registry, held4.registry_id)?.inputs) ?? [];
-}
-function isVariadicBlock(board, registry, block) {
-  return classInputs(board, registry, block).includes("...");
-}
+// srcts/actions/core.ts
+init_commands2();
+init_util2();
 
-// srcts/ui/edits.ts
-import { useMemo, useState } from "react";
-function runCommand(core, target2, args) {
-  const running3 = typeof target2 === "string" ? core.commands.run(target2, args) : core.commands.run(target2);
-  return running3.then(
-    () => true,
-    () => false
-  );
-}
-function useEdits(core) {
-  const [refusal2, setRefusal] = useState(null);
-  return useMemo(() => {
-    const opts = { notifier: () => void 0 };
-    function run(title, target2, given) {
-      setRefusal(null);
-      const running3 = typeof target2 === "string" ? core.commands.run(target2, given, "user", opts) : typeof given === "function" ? given(target2, opts) : core.commands.run(target2, "user", opts);
-      return running3.then(
-        () => true,
-        (error) => {
-          setRefusal({ title, reasons: reasons(error) });
-          return false;
-        }
-      );
-    }
-    return {
-      refusal: refusal2,
-      run,
-      clear: () => {
-        setRefusal(null);
-      }
-    };
-  }, [core, refusal2]);
-}
-function reasons(error) {
-  const failures = error instanceof Error && "failures" in error ? error.failures : void 0;
-  return isSentences(failures) ? failures : [errorMessage(error)];
-}
-function notifiedReasons(notifications) {
-  return notifications.flatMap(({ message }) => {
-    const [, ...lines] = message.split("\n");
-    const failures = lines.filter((line) => line.startsWith("- "));
-    return failures.length > 0 && failures.length === lines.length ? failures.map((line) => line.slice(2)) : [message];
-  });
-}
-function isSentences(x) {
-  return Array.isArray(x) && x.length > 0 && x.every((item2) => typeof item2 === "string");
-}
-
-// srcts/ui/hooks.ts
-import { useCallback, useSyncExternalStore } from "react";
-function useHistory(core) {
-  const subscribe = useCallback(
-    (notify) => core.store.subscribe(() => {
-      notify();
-    }),
-    [core]
-  );
-  const canUndo = useSyncExternalStore(subscribe, () => core.store.canUndo());
-  const canRedo = useSyncExternalStore(subscribe, () => core.store.canRedo());
-  return { canUndo, canRedo };
-}
-
-// srcts/ui/search.ts
-import { useState as useState2 } from "react";
-import { useFilter } from "@blockr/ui";
-function useSearch(all, texts, none = "No options", start3 = "") {
-  const { contains } = useFilter({ sensitivity: "base" });
-  const [query, setQuery] = useState2(start3);
-  const [started, setStarted] = useState2(start3 !== "");
-  return {
-    items: query === "" ? all : all.filter((item2) => texts(item2).some((text) => contains(text, query))),
-    onInputChange: (text) => {
-      setStarted(false);
-      setQuery(text);
-    },
-    onOpenChange: (isOpen, trigger) => {
-      if (isOpen && trigger === "manual" && !started) setQuery("");
-    },
-    renderEmptyState: () => all.length === 0 ? none : "No matches"
-  };
-}
-
-// srcts/ui/table.tsx
-import { useState as useState3 } from "react";
-import { Button, SearchField } from "@blockr/ui";
-import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
-var PAGE_SIZE = 10;
-function useTableView(rows, text, size = PAGE_SIZE) {
-  const [query, setQueryState] = useState3("");
-  const [page, setPage] = useState3(0);
-  const needle = query.trim().toLowerCase();
-  const matching = needle === "" ? rows : rows.filter((row) => text(row).toLowerCase().includes(needle));
-  const pages = Math.max(1, Math.ceil(matching.length / size));
-  const shown2 = Math.min(page, pages - 1);
-  const first = shown2 * size;
-  return {
-    rows: matching.slice(first, first + size),
-    query,
-    setQuery: (next) => {
-      setQueryState(next);
-      setPage(0);
-    },
-    page: shown2,
-    pages,
-    setPage,
-    found: matching.length,
-    first
-  };
-}
-function TableSearch({ label, view }) {
-  return /* @__PURE__ */ jsx2("search", { children: /* @__PURE__ */ jsx2(SearchField, { label, spellCheck: "false", autoComplete: "off", value: view.query, onChange: view.setQuery }) });
-}
-function Pager({ label, view }) {
-  const { page, pages, found, first, rows } = view;
-  if (pages < 2) return null;
-  return /* @__PURE__ */ jsxs2("nav", { "aria-label": label, className: "bc:flex bc:items-center bc:justify-between bc:gap-2 bc:text-xs bc:text-muted-foreground", children: [
-    /* @__PURE__ */ jsxs2("span", { "aria-live": "polite", children: [
-      "Rows ",
-      first + 1,
-      "\u2013",
-      first + rows.length,
-      " of ",
-      found
-    ] }),
-    /* @__PURE__ */ jsxs2("span", { className: "bc:flex bc:gap-1", children: [
-      /* @__PURE__ */ jsx2(
-        Button,
-        {
-          variant: "secondary",
-          isDisabled: page === 0,
-          onPress: () => {
-            view.setPage(page - 1);
-          },
-          children: "Previous"
-        }
-      ),
-      /* @__PURE__ */ jsx2(
-        Button,
-        {
-          variant: "secondary",
-          isDisabled: page >= pages - 1,
-          onPress: () => {
-            view.setPage(page + 1);
-          },
-          children: "Next"
-        }
-      )
-    ] })
-  ] });
-}
-
-// srcts/ui/ui.tsx
-import { useRef as useRef2, useState as useState6 } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
-import { Button as Button2, Icon as Icon2, TextField } from "@blockr/ui";
-
-// srcts/card/footer.tsx
-import { useCallback as useCallback2, useId, useState as useState4 } from "react";
-import { Icon } from "@blockr/ui";
-
-// srcts/icons/index.ts
-import {
-  ArrowUp,
-  Box,
-  ChevronDown,
-  CircleX,
-  Ellipsis,
-  File as File2,
-  Folder,
-  Info,
-  Layers,
-  Link,
-  SquareArrowUpRightExit,
-  Trash,
-  TriangleExclamationPoint,
-  X
-} from "@blockr/ui/icons";
-
-// srcts/card/footer.tsx
-import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
-var SEVERITIES2 = ["error", "warning", "message"];
-function useFooter(status, notifications) {
-  const shown2 = useShown(status);
-  const opened = useOpened(OPEN_AT_START);
-  return { status, shown: shown2, settled: isSettled(status, shown2), notifications, ...opened };
-}
-function usePills(notifications) {
-  const opened = useOpened(NONE_OPEN);
-  return { status: void 0, shown: void 0, settled: true, notifications, ...opened };
-}
-function useOpened(atStart) {
-  const [open, setOpen] = useState4(atStart);
-  const panel = useId();
-  const toggle = useCallback2((severity) => {
-    setOpen((was) => {
-      const next = new Set(was);
-      if (!next.delete(severity)) next.add(severity);
-      return next;
-    });
-  }, []);
-  return { open, toggle, panel };
-}
-function Footer({ status, shown: shown2, settled: settled2 }) {
-  return /* @__PURE__ */ jsx3(
-    "footer",
-    {
-      "aria-busy": status?.running === true,
-      "data-status": shown2?.status,
-      className: `bc:min-h-4 bc:shrink-0 bc:px-5 bc:pb-1 bc:text-center bc:font-mono bc:text-xs bc:text-muted-foreground bc:transition-opacity ${settled2 ? "" : "bc:opacity-50"}`,
-      children: shown2?.status === "ready" ? shown2.summary : null
-    }
-  );
-}
-function Pills({
-  status,
-  shown: shown2,
-  settled: settled2,
-  notifications,
-  open,
-  toggle,
-  panel,
-  className = "bc:justify-center bc:px-5"
-}) {
-  const pills = SEVERITIES2.flatMap((severity) => {
-    const n = counted(shown2, notifications, severity);
-    return n === 0 ? [] : [{ severity, n }];
-  });
-  if (pills.length === 0) return null;
-  return /* @__PURE__ */ jsx3(
-    "div",
-    {
-      role: "group",
-      "aria-label": "Status",
-      "aria-busy": status?.running === true,
-      className: `bc:flex bc:flex-wrap bc:items-center bc:gap-2 bc:font-mono bc:text-xs bc:transition-opacity ${className} ${settled2 ? "" : "bc:opacity-50"}`,
-      children: pills.map(({ severity, n }) => {
-        const mark = MARKS[severity];
-        return /* @__PURE__ */ jsxs3(
-          "button",
-          {
-            type: "button",
-            "aria-expanded": open.has(severity),
-            "aria-controls": panel,
-            onClick: () => {
-              toggle(severity);
-            },
-            className: `bc:inline-flex bc:cursor-pointer bc:items-center bc:gap-1 bc:rounded-full bc:border-0 bc:px-1.5 bc:py-0.5 bc:font-mono bc:text-xs bc:hover:underline bc:aria-expanded:ring-1 bc:aria-expanded:ring-current ${mark.tint} ${mark.text}`,
-            children: [
-              /* @__PURE__ */ jsx3(SeverityIcon, { severity }),
-              severity === "error" ? mark.noun : `${String(n)} ${mark.noun}${n === 1 ? "" : "s"}`
-            ]
-          },
-          severity
-        );
-      })
-    }
-  );
-}
-function Banners({ shown: shown2, notifications, open, panel }) {
-  const listed = notifications.filter(
-    (notification) => open.has(notification.severity)
-  );
-  const reason = shown2?.reason ?? null;
-  if (reason !== null && open.has("message")) listed.push({ severity: "message", message: reason });
-  if (listed.length === 0) return null;
-  return /* @__PURE__ */ jsx3("ul", { id: panel, "aria-label": "Conditions", className: "bc:m-0 bc:grid bc:list-none bc:gap-2 bc:p-0", children: listed.map(({ severity, message }, i) => /* @__PURE__ */ jsx3(Banner, { severity, message }, i)) });
-}
-function isSettled(status, shown2) {
-  return status !== void 0 && status === shown2 && !status.running;
-}
-function counted(status, notifications, severity) {
-  const n = notifications.filter((notification) => notification.severity === severity).length;
-  return severity === "message" && (status?.reason ?? null) !== null ? n + 1 : n;
-}
-var MARKS = {
-  error: {
-    label: "Error",
-    noun: "error",
-    text: "bc:text-destructive-text",
-    tint: "bc:bg-destructive/10",
-    border: "bc:border-destructive"
-  },
-  warning: {
-    label: "Warning",
-    noun: "warning",
-    text: "bc:text-warning-text",
-    tint: "bc:bg-warning/10",
-    border: "bc:border-warning"
-  },
-  message: {
-    label: "Message",
-    noun: "message",
-    text: "bc:text-primary-text",
-    tint: "bc:bg-primary/10",
-    border: "bc:border-primary"
-  }
-};
-function Banner({ severity, message }) {
-  const mark = MARKS[severity];
-  return /* @__PURE__ */ jsxs3(
-    "li",
-    {
-      "data-severity": severity,
-      className: `bc:flex bc:items-start bc:gap-2 bc:rounded-md bc:border-0 bc:border-l-4 bc:px-3 bc:py-2 ${mark.border} ${mark.tint}`,
-      children: [
-        /* @__PURE__ */ jsx3("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx3(SeverityIcon, { severity }) }),
-        /* @__PURE__ */ jsxs3("span", { className: "bc:grid bc:min-w-0 bc:gap-0.5", children: [
-          /* @__PURE__ */ jsx3("span", { className: `bc:font-sans bc:text-xs bc:font-semibold ${mark.text}`, children: mark.label }),
-          /* @__PURE__ */ jsx3("span", { className: "bc:font-mono bc:text-xs bc:whitespace-pre-wrap", children: message })
-        ] })
-      ]
-    }
-  );
-}
-function SeverityIcon({ severity }) {
-  return /* @__PURE__ */ jsx3(Icon, { icon: SEVERITY_ICONS[severity], size: 12 });
-}
-var SEVERITY_ICONS = {
-  error: CircleX,
-  warning: TriangleExclamationPoint,
-  message: Info
-};
-function useShown(status) {
-  const [kept, setKept] = useState4(void 0);
-  const now = status !== void 0 && status.status !== "stale" && status.status !== "unevaluated" ? status : void 0;
-  if (now !== void 0 && now !== kept) setKept(now);
-  return now ?? kept;
-}
-var OPEN_AT_START = /* @__PURE__ */ new Set(["error"]);
-var NONE_OPEN = /* @__PURE__ */ new Set();
-
-// srcts/card/mounted.tsx
-import { useLayoutEffect, useRef } from "react";
-import { jsx as jsx4 } from "react/jsx-runtime";
-function Mounted({
-  mount: mount2,
-  label,
-  className,
-  data,
-  deferred = false
-}) {
-  const ref = useRef(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el === null) return;
-    let cleanup;
-    let gone = false;
-    const start3 = () => {
-      if (!gone) cleanup = mount2(el);
-    };
-    if (deferred) queueMicrotask(start3);
-    else start3();
-    return () => {
-      gone = true;
-      queueMicrotask(() => {
-        cleanup?.();
-      });
-    };
-  }, [mount2, deferred]);
-  return /* @__PURE__ */ jsx4("div", { ref, role: label === void 0 ? void 0 : "region", "aria-label": label, className, ...data });
-}
-
-// srcts/card/status.ts
-import { useState as useState5 } from "react";
-function useSized(status) {
-  const ready = status?.status === "ready";
-  const [sized, setSized] = useState5(ready);
-  if (ready && !sized) setSized(true);
-  return sized || ready;
-}
-
-// srcts/ui/ui.tsx
-import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
-var classes = {
-  // The board's page, in the page's colour and the colour of its text,
-  // `background` and `foreground`
-  // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.2#the-defaults).
-  page: "bc:bg-background bc:text-foreground",
-  // What sits over the board, as a dialog or a menu does, in the colours of
-  // every overlay, `popover`.
-  surface: "bc:bg-popover bc:text-popover-foreground",
-  // A card on the page, in the colours of a card, `card`.
-  card: "bc:bg-card bc:text-card-foreground",
-  heading: "bc:m-0 bc:font-sans bc:text-base bc:font-semibold",
-  list: "bc:m-0 bc:grid bc:list-none bc:gap-2 bc:p-0",
-  // A hint beside the fields of a form or in place of a list, in the colour
-  // of secondary text, as blockr.ui draws a field's description.
-  hint: "bc:m-0 bc:text-sm bc:text-muted-foreground",
-  // A line that says why something cannot happen, in the colour of an error's
-  // text, as blockr.ui draws a field's error.
-  alert: "bc:m-0 bc:text-sm bc:text-destructive-text bc:whitespace-pre-wrap",
-  // A group of controls under a legend, which takes the look of a field's
-  // label, as blockr.ui draws it.
-  fieldset: "bc:m-0 bc:grid bc:min-w-0 bc:gap-1 bc:border-0 bc:p-0 bc:font-sans",
-  legend: "bc:mb-1 bc:p-0 bc:text-sm bc:font-medium"
-};
-function NameField({
-  label,
-  name: name2,
-  onSubmit,
-  onDone
-}) {
-  const [text, setText] = useState6(name2);
-  const done = useRef2(false);
-  function finish(submit) {
-    if (done.current) return;
-    done.current = true;
-    const trimmed = text.trim();
-    if (submit && trimmed !== "" && trimmed !== name2) onSubmit(trimmed);
-    onDone();
-  }
-  return /* @__PURE__ */ jsx5(
-    TextField,
-    {
-      "aria-label": label,
-      value: text,
-      autoFocus: true,
-      spellCheck: "false",
-      className: "bc:min-w-40",
-      onChange: setText,
-      onFocus: (event) => {
-        event.target.select();
-      },
-      onKeyDown: (event) => {
-        if (event.key === "Enter" && !event.nativeEvent.isComposing) finish(true);
-        else if (event.key === "Escape") finish(false);
-        else event.continuePropagation();
-      },
-      onBlur: () => {
-        finish(true);
-      }
-    }
-  );
-}
-function ActionsButton({
-  ref,
-  label,
-  onPress
-}) {
-  return /* @__PURE__ */ jsx5(Button2, { ref, variant: "quiet", "aria-label": label, "aria-haspopup": "menu", onPress, children: /* @__PURE__ */ jsx5(Icon2, { icon: Ellipsis }) });
-}
-function drawForm(el, form) {
-  const root = createRoot(el);
-  flushSync(() => {
-    root.render(form);
-  });
-  return () => {
-    root.unmount();
-  };
-}
-var identifier = { spellCheck: "false", autoCapitalize: "none", autoCorrect: "off" };
-function Refusal({ refusal: refusal2 }) {
-  if (refusal2 === null) return null;
-  const mark = MARKS.error;
-  const { title, reasons: reasons2 } = refusal2;
-  return /* @__PURE__ */ jsxs4(
-    "div",
-    {
-      role: "alert",
-      className: `bc:flex bc:items-start bc:gap-2 bc:rounded-md bc:border-0 bc:border-l-4 bc:px-3 bc:py-2 ${mark.border} ${mark.tint}`,
-      children: [
-        /* @__PURE__ */ jsx5("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx5(SeverityIcon, { severity: "error" }) }),
-        /* @__PURE__ */ jsxs4("div", { className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-1 bc:text-sm bc:break-words", children: [
-          /* @__PURE__ */ jsx5("p", { className: `bc:m-0 bc:font-semibold ${mark.text}`, children: title }),
-          reasons2.length === 1 ? /* @__PURE__ */ jsx5("p", { className: "bc:m-0 bc:whitespace-pre-wrap", children: reasons2[0] }) : /* @__PURE__ */ jsx5("ul", { className: "bc:m-0 bc:list-disc bc:pl-5", children: reasons2.map((reason, i) => /* @__PURE__ */ jsx5("li", { className: "bc:whitespace-pre-wrap", children: reason }, i)) })
-        ] })
-      ]
-    }
-  );
-}
-
-// srcts/picker/picker.tsx
-import { useMemo as useMemo3, useState as useState8 } from "react";
-import { flushSync as flushSync3 } from "react-dom";
-import { Button as Button3, ComboBox, ComboBoxItem as ComboBoxItem2, ComboBoxSection, Form, Select, SelectItem, Text as Text2, TextField as TextField2 } from "@blockr/ui";
-
-// srcts/react/hooks.ts
-import { useCallback as useCallback3, useLayoutEffect as useLayoutEffect2, useMemo as useMemo2, useRef as useRef3, useState as useState7, useSyncExternalStore as useSyncExternalStore2 } from "react";
-
-// srcts/binding/binding.ts
-var PAUSE = 500;
-function bind(host, key2, next, last, given) {
-  const [change, show2, options] = typeof key2 === "function" ? [next, last, given ?? {}] : [void 0, next, last ?? {}];
-  const source = createSource(host);
-  const held4 = source.value(key2, change);
-  const submitting = options.notifier === void 0 ? {} : { notifier: options.notifier };
-  let shown2;
-  let typed;
-  let timer;
-  let released = false;
-  const display = (again = false) => {
-    if (released || timer !== void 0) return;
-    const value2 = held4.get();
-    if (!again && shown2 !== void 0 && jsonEqual(shown2.value, value2)) return;
-    shown2 = { value: value2 };
-    show2(value2);
-  };
-  let unbuilt;
-  const unbuild = (error) => {
-    host.log.error(asError(error));
-    unbuilt?.();
-    unbuilt = options.notifier === void 0 ? host.notify({
-      severity: "error",
-      code: "change_failed",
-      message: `The control failed to build the change it submits: ${errorMessage(error)}`
-    }) : void 0;
-  };
-  const submit = async (value2) => {
-    let submitted;
-    try {
-      submitted = held4.submit(value2, submitting);
-    } catch (error) {
-      unbuild(error);
-      options.settled?.(error);
-      return false;
-    }
-    unbuilt?.();
-    unbuilt = void 0;
-    try {
-      if (submitted !== null) await submitted;
-    } catch (error) {
-      options.settled?.(error);
-      return false;
-    }
-    options.settled?.(null);
-    return true;
-  };
-  const send = () => {
-    const value2 = typed;
-    typed = void 0;
-    if (value2 !== void 0) void submit(value2);
-  };
-  const flush = () => {
-    if (timer === void 0) return;
-    clearTimeout(timer);
-    timer = void 0;
-    send();
-  };
-  const off = source.onValues(() => {
-    display();
-  });
-  display(true);
-  return {
-    get: () => held4.get(),
-    async commit(value2) {
-      const took = await submit(value2);
-      if (!took) display(true);
-      return took;
-    },
-    async unset() {
-      const took = await submit(void 0);
-      if (!took) display(true);
-      return took;
-    },
-    type(value2) {
-      if (released) return;
-      typed = value2;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        timer = void 0;
-        send();
-      }, PAUSE);
-    },
-    flush,
-    release() {
-      if (released) return;
-      released = true;
-      off();
-      flush();
-    }
-  };
-}
-function createSource(host) {
-  if ("option" in host) {
-    return {
-      value(key2) {
-        if (typeof key2 === "function") {
-          throw new TypeError(`The value of the board option "${host.option}" is bound by its id, not through functions.`);
-        }
-        if (key2 !== host.option) {
-          throw new Error(`The host of the board option "${host.option}" holds no value "${key2}".`);
-        }
-        return {
-          get: () => host.value(),
-          submit(value2, opts) {
-            if (jsonEqual(host.value(), value2)) return null;
-            if (value2 === void 0) {
-              return Promise.reject(new Error(`The board option "${host.option}" always holds a value, so none of it is unset.`));
-            }
-            return host.submit(value2, opts);
-          }
-        };
-      },
-      onValues: (fn) => host.on("value", fn),
-      onContext: () => () => void 0,
-      inputs: () => null,
-      request: (name2, args, opts) => host.request(name2, args, opts)
-    };
-  }
-  return {
-    value(key2, change) {
-      const read = typeof key2 === "function" ? key2 : (state2) => own(state2, key2);
-      const build = typeof key2 === "function" ? change : (value2) => ({ [key2]: value2 });
-      if (typeof build !== "function") {
-        throw new TypeError("A binding made with a function that reads its value takes a second, which builds the change it submits.");
-      }
-      return {
-        get: () => read(host.state()),
-        submit(value2, opts) {
-          const state2 = host.state();
-          const next = build(value2, state2);
-          return holds(state2, next) ? null : host.submit(next, opts);
-        }
-      };
-    },
-    onValues: (fn) => host.on("state", fn),
-    onContext: (fn) => host.on("context", fn),
-    inputs: () => host.context().inputs.map((input2) => ({ input: input2.input, revision: input2.revision })),
-    request: (name2, args, opts) => host.request(name2, args, opts)
-  };
-}
-function holds(state2, change) {
-  return Object.entries(change).every(([arg, value2]) => jsonEqual(own(state2, arg), value2));
-}
-
-// srcts/react/hooks.ts
-function useValue(host, key2, change) {
-  const read = typeof key2 === "function" ? key2 : null;
-  const name2 = typeof key2 === "function" ? null : key2 ?? ("option" in host ? host.option : "");
-  const given = read === null || change === void 0 ? null : { read, change };
-  const [value2, setValue] = useState7(() => held2(host, name2, { current: given }));
-  const [error, setError] = useState7(null);
-  const binding = useRef3(null);
-  const functions = useRef3(given);
-  useLayoutEffect2(() => {
-    binding.current = start(host, name2, functions, setValue, setError);
-    return () => {
-      const bound = binding.current;
-      binding.current = null;
-      bound?.release();
-    };
-  }, [host, name2]);
-  useLayoutEffect2(() => {
-    if (read === null || change === void 0) return;
-    const last = functions.current;
-    if (last !== null && last.read === read && last.change === change) return;
-    const moved = last === null || !readAlike(last.read, read, host.state());
-    if (moved) binding.current?.release();
-    functions.current = { read, change };
-    if (moved) binding.current = start(host, name2, functions, setValue, setError);
-  }, [read, change, host, name2]);
-  return useMemo2(
-    () => ({
-      value: value2,
-      error,
-      get: () => binding.current?.get() ?? held2(host, name2, functions),
-      commit: (next) => binding.current?.commit(next) ?? Promise.resolve(false),
-      unset: () => binding.current?.unset() ?? Promise.resolve(false),
-      type: (next) => {
-        binding.current?.type(next);
-      },
-      flush: () => {
-        binding.current?.flush();
-      }
-    }),
-    [value2, error, host, name2]
-  );
-}
-function start(host, name2, functions, show2, refused2) {
-  const options = {
-    settled: (error) => {
-      refused2(error === null ? null : errorMessage(error));
-    },
-    notifier: () => void 0
-  };
-  if (name2 !== null) return bind(host, name2, show2, options);
-  return bind(
-    host,
-    (state2) => functions.current?.read(state2),
-    (value2, state2) => functions.current?.change(value2, state2) ?? {},
-    show2,
-    options
-  );
-}
-function held2(host, name2, functions) {
-  if ("option" in host) return host.value();
-  return name2 === null ? functions.current?.read(host.state()) : own(host.state(), name2);
-}
-function readAlike(a, b, state2) {
-  try {
-    return jsonEqual(a(state2), b(state2));
-  } catch {
-    return false;
-  }
-}
-function useBoard(core, select) {
-  const subscribe = useCallback3(
-    (notify) => core.store.subscribe(() => {
-      notify();
-    }),
-    [core]
-  );
-  const read = useMemo2(() => {
-    if (select === void 0) return () => core.store.board();
-    let last;
-    return () => {
-      const board = core.store.board();
-      if (last?.board !== board) {
-        const value2 = select(board);
-        last = { board, value: last !== void 0 && jsonEqual(last.value, value2) ? last.value : value2 };
-      }
-      return last.value;
-    };
-  }, [core, select]);
-  return useSyncExternalStore2(subscribe, read);
-}
-function useStatus(core, block) {
-  const subscribe = useCallback3(
-    (notify) => core.scheduler.subscribe((changed) => {
-      if (changed.includes(block)) notify();
-    }),
-    [core, block]
-  );
-  return useSyncExternalStore2(subscribe, () => core.scheduler.status(block));
-}
-function useNotified(core, about) {
-  const subscribe = useCallback3(
-    (notify) => core.notifications.subscribe(() => {
-      notify();
-    }),
-    [core]
-  );
-  const all = useSyncExternalStore2(subscribe, () => core.notifications.get());
-  const [kind, id2] = about === null ? [] : Object.entries(about)[0] ?? [];
-  return useMemo2(
-    () => kind === void 0 ? all : all.filter((notification) => notification.about !== void 0 && own(notification.about, kind) === id2),
-    [all, kind, id2]
-  );
-}
-
-// srcts/react/module.tsx
-import { Component } from "react";
-import { flushSync as flushSync2 } from "react-dom";
-import { createRoot as createRoot2 } from "react-dom/client";
-import { jsx as jsx6 } from "react/jsx-runtime";
-function reactModule(Draw) {
-  return {
-    render({ el, host, signal: signal5 }) {
-      const root = createRoot2(el);
-      flushSync2(() => {
-        root.render(/* @__PURE__ */ jsx6(Draw, { host, signal: signal5 }));
-      });
-      return () => {
-        root.unmount();
-      };
-    }
-  };
-}
-
-// srcts/react/notifications.tsx
-import { jsx as jsx7 } from "react/jsx-runtime";
-
-// srcts/picker/picker.tsx
-import { jsx as jsx8, jsxs as jsxs5 } from "react/jsx-runtime";
-function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
-  const registry = core.blockRegistry();
-  const edits = useEdits(core);
-  const [picked, setPicked] = useState8(void 0);
-  const [input2, setInput] = useState8(void 0);
-  const [inputName, setInputName] = useState8("");
-  const [place, setPlace] = useState8(void 0);
-  const [id2, setId] = useState8("");
-  const [name2, setName] = useState8("");
-  const [errors, setErrors] = useState8({});
-  const [busy, setBusy] = useState8(false);
-  const takes = mode.kind === "after" || mode.kind === "on";
-  const options = useMemo3(() => blockClasses(Object.values(registry).filter((entry2) => !takes || entry2.inputs.length > 0)), [registry, takes]);
-  const search = useSearch(
-    options,
-    (item2) => [item2.name, item2.description, item2.id, item2.category, item2.pkg ?? "", ...item2.keywords],
-    "No block class to pick.",
-    filter
-  );
-  const entry = picked === void 0 ? void 0 : own(registry, picked);
-  const link = useBoard(core, (board) => linkChoice(mode, board, core.blockRegistry(), entry));
-  const chosen = link.kind === "pick" ? input2 !== void 0 && link.inputs.includes(input2) ? input2 : link.inputs[0] : void 0;
-  const places = link.kind === "name" ? link.places : void 0;
-  const position = places === void 0 ? void 0 : place !== void 0 && place <= places.length ? place : places.length + 1;
-  const on = useBoard(core, (board) => mode.kind === "on" ? own(board.links, mode.link) : void 0);
-  if (mode.kind === "on" && on === void 0) return null;
-  function check2() {
-    return {
-      ...entry === void 0 ? { registry: "Pick the class of the new block." } : {},
-      ...optional2("id", blockIdError(id2, core.store.board())),
-      ...link.kind === "name" ? optional2("input", inputNameError(inputName, link.taken)) : {}
-    };
-  }
-  async function submit(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const found = check2();
-    flushSync3(() => {
-      setErrors(found);
-      edits.clear();
-    });
-    if (Object.keys(found).length > 0 || entry === void 0 || busy) {
-      focusFirstInvalid(form);
-      return;
-    }
-    const args = {
-      registry_id: entry.id,
-      ...filled("id", id2),
-      ...filled("name", name2)
-    };
-    const into = {
-      ...chosen === void 0 ? {} : { input: chosen },
-      ...link.kind === "name" ? filled("input", inputName) : {},
-      ...link.kind === "fixed" ? { input: link.input } : {}
-    };
-    const before = places === void 0 || position === void 0 ? void 0 : places[position - 1];
-    setBusy(true);
-    await edits.run("Could not add the block.", pickedBatch(core, mode, on, args, into, before), done);
-    setBusy(false);
-  }
-  return /* @__PURE__ */ jsxs5(
-    Form,
-    {
-      "aria-label": "Add block",
-      validationBehavior: "aria",
-      onSubmit: (event) => {
-        void submit(event);
-      },
-      children: [
-        /* @__PURE__ */ jsx8(
-          ComboBox,
-          {
-            label: "Block class",
-            autoFocus: autofocus,
-            defaultInputValue: filter,
-            ...search,
-            items: byCategory(search.items),
-            value: picked ?? null,
-            placeholder: options.length === 0 ? "No block class to pick" : "Search by name, description or keyword",
-            isInvalid: errors.registry !== void 0,
-            errorMessage: errors.registry,
-            description: entry?.description === "" ? void 0 : entry?.description,
-            onChange: (key2) => {
-              setPicked(key2 === null ? void 0 : String(key2));
-              if (takes) setInput(void 0);
-              setErrors((now) => without3(now, "registry"));
-            },
-            children: (category) => /* @__PURE__ */ jsx8(ComboBoxSection, { id: category.id, title: category.name, items: category.items, children: (item2) => /* @__PURE__ */ jsxs5(ComboBoxItem2, { id: item2.id, textValue: item2.name, children: [
-              /* @__PURE__ */ jsx8(Text2, { slot: "label", className: "bc:shrink-0 bc:truncate", children: item2.name }),
-              item2.description === "" ? null : /* @__PURE__ */ jsx8(Text2, { slot: "description", children: item2.description }),
-              item2.pkg === null ? null : /* @__PURE__ */ jsx8("span", { className: BADGE, children: item2.pkg })
-            ] }) })
-          }
-        ),
-        link.kind === "pick" ? /* @__PURE__ */ jsx8(
-          Select,
-          {
-            label: link.label,
-            isRequired: true,
-            items: link.inputs.map((input3) => ({ id: input3 })),
-            value: chosen ?? null,
-            onChange: (key2) => {
-              if (key2 !== null) setInput(String(key2));
-            },
-            children: (item2) => /* @__PURE__ */ jsx8(SelectItem, { id: item2.id, children: item2.id })
-          }
-        ) : null,
-        link.kind === "name" ? /* @__PURE__ */ jsxs5("div", { className: places === void 0 ? "bc:grid" : "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
-          /* @__PURE__ */ jsx8(
-            TextField2,
-            {
-              label: link.label,
-              value: inputName,
-              description: "Optional. Leave it empty for an input without a name, which the block takes in the order of its links.",
-              errorMessage: errors.input,
-              isInvalid: errors.input !== void 0,
-              autoComplete: "off",
-              onChange: (value2) => {
-                setInputName(value2);
-                setErrors((now) => without3(now, "input"));
-              },
-              onBlur: () => {
-                setErrors((now) => ({ ...now, ...optional2("input", inputNameError(inputName, link.taken)) }));
-              }
-            }
-          ),
-          places === void 0 ? null : /* @__PURE__ */ jsx8(
-            Select,
-            {
-              label: "Position",
-              isRequired: true,
-              items: Array.from({ length: places.length + 1 }, (_, i) => ({ id: String(i + 1) })),
-              value: position === void 0 ? null : String(position),
-              isDisabled: places.length === 0,
-              onChange: (key2) => {
-                if (key2 !== null) setPlace(Number(key2));
-              },
-              children: (item2) => /* @__PURE__ */ jsx8(SelectItem, { id: item2.id, children: item2.id })
-            }
-          )
-        ] }) : null,
-        link.kind === "fixed" ? /* @__PURE__ */ jsx8("p", { className: classes.hint, children: link.line }) : null,
-        link.kind === "no_free_inputs" ? /* @__PURE__ */ jsx8("p", { className: classes.alert, children: link.why }) : null,
-        /* @__PURE__ */ jsxs5("div", { className: "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
-          /* @__PURE__ */ jsx8(
-            TextField2,
-            {
-              label: "ID",
-              value: id2,
-              description: "Optional. Made up where left empty.",
-              errorMessage: errors.id,
-              isInvalid: errors.id !== void 0,
-              autoComplete: "off",
-              ...identifier,
-              onChange: (value2) => {
-                setId(value2);
-                setErrors((now) => without3(now, "id"));
-              },
-              onBlur: () => {
-                setErrors((now) => ({ ...now, ...optional2("id", blockIdError(id2, core.store.board())) }));
-              }
-            }
-          ),
-          /* @__PURE__ */ jsx8(
-            TextField2,
-            {
-              label: "Name",
-              value: name2,
-              placeholder: entry?.block_name,
-              description: "Optional. The class's name where left empty.",
-              autoComplete: "off",
-              onChange: setName
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsx8("div", { children: /* @__PURE__ */ jsx8(Button3, { type: "submit", variant: "primary", isDisabled: busy || link.kind === "no_free_inputs", children: "Add block" }) }),
-        /* @__PURE__ */ jsx8(Refusal, { refusal: edits.refusal })
-      ]
-    }
-  );
-}
-function linkChoice(mode, board, registry, entry) {
-  if (mode.kind === "before") {
-    const target2 = own(board.blocks, mode.to);
-    const free = freeInputs(board, registry, mode.to) ?? [];
-    const name2 = target2?.name ?? mode.to;
-    const of = `of "${name2}"`;
-    if (mode.input !== void 0 && mode.input !== "") return fixedInput(free, mode.input, name2);
-    if (isVariadic(free)) return { kind: "name", label: `Input name ${of}`, taken: namesInto(board, mode.to), places: linksInto(board, mode.to) };
-    if (free.length === 0) return { kind: "no_free_inputs", why: `Every input ${of} takes a link already.` };
-    return free.length > 1 ? { kind: "pick", label: `Input ${of}`, inputs: free } : { kind: "none" };
-  }
-  if ((mode.kind === "after" || mode.kind === "on") && entry !== void 0) {
-    if (entry.inputs.includes("...")) return { kind: "name", label: `Input name of the new ${entry.name}`, taken: [] };
-    if (entry.inputs.length > 1) return { kind: "pick", label: `Input of the new ${entry.name}`, inputs: entry.inputs };
-  }
-  return { kind: "none" };
-}
-function fixedInput(free, input2, name2) {
-  const named5 = `the input "${input2}" of "${name2}"`;
-  if (free.includes(input2)) return { kind: "fixed", input: input2, line: `The new block feeds ${named5}.` };
-  return { kind: "no_free_inputs", why: `A link feeds ${named5} already.` };
-}
-function pickedBatch(core, mode, on, args, into, before) {
-  const block = typeof args.id === "string" ? args.id : core.mintId((id2) => Object.hasOwn(core.store.board().blocks, id2));
-  const add = { id: "blockr.core-add_block", args: { ...args, id: block } };
-  const linked = (from, to, id2) => ({
-    id: "blockr.core-add_link",
-    args: { ...id2 === void 0 ? {} : { id: id2 }, from, to, ...into }
-  });
-  switch (mode.kind) {
-    case "add":
-      return [add];
-    case "after":
-      return [add, linked(mode.from, block)];
-    case "before": {
-      if (before === void 0) return [add, linked(block, mode.to)];
-      const link = core.mintId((id2) => Object.hasOwn(core.store.board().links, id2));
-      return [add, linked(block, mode.to, link), { id: "blockr.core-change_link", args: { id: link, before } }];
-    }
-    case "on":
-      return on === void 0 ? [] : [add, linked(on.from, block), { id: "blockr.core-change_link", args: { id: mode.link, from: block } }];
-  }
-}
-function linksInto(board, to) {
-  return Object.keys(board.links).filter((id2) => own(board.links, id2)?.to === to);
-}
-function namesInto(board, to, except) {
-  return Object.entries(board.links).filter(([id2, link]) => id2 !== except && link.to === to && link.input !== "").map(([, link]) => link.input);
-}
-function inputNameError(value2, taken) {
-  const trimmed = value2.trim();
-  if (trimmed === "") return void 0;
-  if (taken.includes(trimmed)) return `Another link gives the input the name "${trimmed}" already.`;
-  return void 0;
-}
-function isVariadic(free) {
-  return free.length === 1 && free[0] === "";
-}
-function blockClasses(entries2) {
-  return entries2.map(classItem).sort(byGroupAndName);
-}
-function classItem(entry) {
-  return {
-    id: entry.id,
-    name: entry.name,
-    description: entry.description,
-    icon: entry.icon,
-    pkg: packageFromId(entry.id),
-    category: entry.category === "" ? UNCATEGORIZED : entry.category,
-    keywords: entry.keywords
-  };
-}
-var UNCATEGORIZED = "uncategorized";
-function byGroupAndName(a, b) {
-  const last = (item2) => item2.category.toLowerCase() === UNCATEGORIZED ? 1 : 0;
-  return last(a) - last(b) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
-}
-function byCategory(items) {
-  const categories = /* @__PURE__ */ new Map();
-  for (const item2 of items) {
-    const members = categories.get(item2.category) ?? [];
-    members.push(item2);
-    categories.set(item2.category, members);
-  }
-  return [...categories].map(([name2, members]) => ({ id: `category:${name2}`, name: name2, items: members }));
-}
-var BADGE = "bc:ml-auto bc:shrink-0 bc:rounded-sm bc:border bc:border-border bc:px-1 bc:text-xs bc:text-muted-foreground";
-function filled(arg, value2) {
-  const trimmed = value2.trim();
-  return trimmed === "" ? {} : { [arg]: trimmed };
-}
-function optional2(key2, error) {
-  return error === void 0 ? {} : { [key2]: error };
-}
-function focusFirstInvalid(form) {
-  form.querySelector('[aria-invalid="true"]')?.focus();
-}
-function blockIdError(value2, board) {
-  return idError(value2, "block", (id2) => own(board.blocks, id2) !== void 0);
-}
-function idError(value2, what, taken) {
-  const id2 = value2.trim();
-  if (id2 === "") return void 0;
-  if (/^\d+$/.test(id2)) return `An ID needs a character other than a digit, such as "${what}_${id2}".`;
-  if (taken(id2)) return `The board holds a ${what} "${id2}" already.`;
-  return void 0;
-}
-function without3(errors, key2) {
-  return Object.fromEntries(Object.entries(errors).filter(([field]) => field !== key2));
-}
+// srcts/actions/add.ts
+init_commands2();
+init_util2();
 
 // srcts/actions/icons.ts
-import { iconMarkup } from "@blockr/ui";
+init_icons();
 var BLOCK = iconMarkup(Box);
 var LINK = iconMarkup(Link);
 var STACK = iconMarkup(Layers);
@@ -9326,58 +11420,13 @@ function escaped(color2) {
   return color2.replace(/[&<>"']/g, (char) => `&#${String(char.charCodeAt(0))};`);
 }
 
-// srcts/actions/targets.ts
-var KINDS2 = {
-  board: true,
-  block: true,
-  input: true,
-  link: true,
-  stack: true,
-  option: true,
-  plugin: true,
-  selection: true
-};
-function kindsFailure(on, empty2) {
-  if (!Array.isArray(on)) return "is no array of the kinds of target that it applies to";
-  if (on.length === 0) return empty2;
-  const other = on.find((kind) => typeof kind !== "string" || !Object.hasOwn(KINDS2, kind));
-  return other === void 0 ? void 0 : `names ${JSON.stringify(other)}, which is none of the kinds of target, ${quoted(Object.keys(KINDS2))}`;
-}
-function idOf(target2, kind) {
-  if (kind === "block") return "block" in target2 ? target2.block : void 0;
-  if (kind === "link") return "link" in target2 ? target2.link : void 0;
-  return "stack" in target2 ? target2.stack : void 0;
-}
-function blockOf(target2) {
-  return idOf(target2, "block");
-}
-function inputOf(target2) {
-  return "input" in target2 ? target2.input : void 0;
-}
-function heldBlock(board, target2) {
-  const block = blockOf(target2);
-  return block !== void 0 && Object.hasOwn(board.blocks, block) ? block : void 0;
-}
-function held3(board, target2, kind) {
-  const objects = "selection" in target2 ? target2.selection : [target2];
-  const kept = { block: board.blocks, link: board.links, stack: board.stacks }[kind];
-  const ids2 = objects.flatMap((object2) => {
-    const id2 = idOf(object2, kind);
-    return id2 !== void 0 && Object.hasOwn(kept, id2) ? [id2] : [];
-  });
-  return [...new Set(ids2)];
-}
-function heldBlocks(board, target2) {
-  return held3(board, target2, "block");
-}
-
-// srcts/actions/add.tsx
-import { jsx as jsx9 } from "react/jsx-runtime";
+// srcts/actions/add.ts
+init_targets();
 function addingBoardActions(registry) {
-  const adds = (taking2) => Object.values(registry()).some((entry) => !taking2 || hasInput(entry));
+  const adds = (taking2) => [...registry().values()].some((entry) => !taking2 || hasInput(entry));
   return [
     {
-      id: "blockr.core-add_block_action",
+      id: "add_block_action",
       label: "Add block",
       icon: BLOCK,
       on: ["board"],
@@ -9388,7 +11437,7 @@ function addingBoardActions(registry) {
       role: "add_block_role"
     },
     {
-      id: "blockr.core-append_block_action",
+      id: "append_block_action",
       label: "Append block",
       icon: BLOCK,
       on: ["block"],
@@ -9402,7 +11451,7 @@ function addingBoardActions(registry) {
       role: "append_block_role"
     },
     {
-      id: "blockr.core-prepend_block_action",
+      id: "prepend_block_action",
       label: "Prepend block",
       icon: BLOCK,
       on: ["block", "input"],
@@ -9421,7 +11470,7 @@ function addingBoardActions(registry) {
       role: "prepend_block_role"
     },
     {
-      id: "blockr.core-insert_block_action",
+      id: "insert_block_action",
       label: "Insert block",
       icon: BLOCK,
       on: ["link"],
@@ -9433,7 +11482,7 @@ function addingBoardActions(registry) {
         return id2 === void 0 || link === void 0 ? [] : [
           addBlockCall(entry, block),
           addLinkCall(link.from, block, newBlockInput(entry)),
-          { id: "blockr.core-change_link", args: { id: id2, from: block } }
+          { id: interned(CORE2, "change_link"), args: { id: id2, from: block } }
         ];
       }),
       advanced: pickerModule((target2) => "link" in target2 ? { kind: "on", link: target2.link } : void 0),
@@ -9446,17 +11495,16 @@ function hasInput(entry) {
 }
 function classLevel(core, taking2, batch2) {
   const registry = core.blockRegistry();
-  const entries2 = Object.values(registry).filter((entry) => !taking2 || hasInput(entry));
   return {
     filter: true,
-    rows: blockClasses(entries2).map((item2) => ({
+    rows: blockClasses(registry, (entry) => !taking2 || hasInput(entry)).map((item2) => ({
       kind: "item",
       label: item2.name,
       heading: item2.category,
       ...item2.icon === "" ? {} : { icon: item2.icon },
       ...item2.pkg === null ? {} : { detail: item2.pkg },
       pick() {
-        const entry = own(registry, item2.id);
+        const entry = registry.get(item2.registryId);
         const board = core.store.board();
         if (entry === void 0) return [];
         return batch2(entry, core.mintId((id2) => Object.hasOwn(board.blocks, id2)), board);
@@ -9465,10 +11513,10 @@ function classLevel(core, taking2, batch2) {
   };
 }
 function addBlockCall(entry, block) {
-  return { id: "blockr.core-add_block", args: { registry_id: entry.id, id: block } };
+  return { id: interned(CORE2, "add_block"), args: { registry_id: { package: entry.package, id: entry.id }, id: block } };
 }
 function addLinkCall(from, to, input2) {
-  return { id: "blockr.core-add_link", args: { from, to, ...input2 === void 0 ? {} : { input: input2 } } };
+  return { id: interned(CORE2, "add_link"), args: { from, to, ...input2 === void 0 ? {} : { input: input2 } } };
 }
 function newBlockInput(entry) {
   return entry.inputs.includes("...") ? "" : entry.inputs[0];
@@ -9483,28 +11531,24 @@ function freeInputOf(board, registry, target2) {
 function pickerModule(mode) {
   const focused = /* @__PURE__ */ new WeakSet();
   return {
-    render({ el, core, target: target2, filter, done }) {
+    async render({ el, core, target: target2, filter, signal: signal5, done }) {
       const at = mode(target2);
-      if (at === void 0) return () => void 0;
+      if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      return drawForm(
-        el,
-        /* @__PURE__ */ jsx9(
-          BlockPicker,
-          {
-            core,
-            mode: at,
-            ...filter === void 0 ? {} : { filter },
-            autofocus,
-            done: (calls, opts) => {
-              if (el.contains(el.ownerDocument.activeElement)) focused.add(el);
-              return done(calls, opts).finally(() => {
-                focused.delete(el);
-              });
-            }
-          }
-        )
-      );
+      const { drawPicker: drawPicker2 } = await Promise.resolve().then(() => (init_picker2(), picker_exports));
+      if (signal5.aborted) return void 0;
+      return drawPicker2(el, {
+        core,
+        mode: at,
+        ...filter === void 0 ? {} : { filter },
+        autofocus,
+        done: (calls, opts) => {
+          if (el.contains(el.ownerDocument.activeElement)) focused.add(el);
+          return done(calls, opts).finally(() => {
+            focused.delete(el);
+          });
+        }
+      });
     }
   };
 }
@@ -9538,667 +11582,15 @@ function copyCommand(doc, text) {
   }
 }
 
-// srcts/actions/inputs.tsx
-import { useState as useState9 } from "react";
-import { flushSync as flushSync4 } from "react-dom";
-import { Button as Button4, ComboBox as ComboBox2, Form as Form2, GridList, GridListItem, Icon as Icon3, TextField as TextField3, useDragAndDrop } from "@blockr/ui";
-import { jsx as jsx10, jsxs as jsxs6 } from "react/jsx-runtime";
-var ADD_LINK = "blockr.core-add_link";
-var CHANGE_LINK = "blockr.core-change_link";
-var REMOVE_LINK = "blockr.core-remove_link";
-var editInputs = {
-  render({ el, core, target: target2, done }) {
-    if (!("block" in target2)) return void 0;
-    return drawForm(el, /* @__PURE__ */ jsx10(EditInputs, { core, block: target2.block, done }));
-  }
-};
-function EditInputs({ core, block, done }) {
-  const board = useBoard(core);
-  if (own(board.blocks, block) === void 0) return null;
-  const registry = core.blockRegistry();
-  const parts = { core, done, board, registry, block, sources: sourcesOf(board, registry, block) };
-  return isVariadicBlock(board, registry, block) ? /* @__PURE__ */ jsx10(VariadicInputs, { ...parts }) : /* @__PURE__ */ jsx10(FixedInputs, { ...parts });
-}
-function sourcesOf(board, registry, block) {
-  const downstream = createGraph(board).withDownstream([block]);
-  return Object.keys(board.blocks).filter((id2) => !downstream.has(id2)).map((id2) => blockItem(board, registry, id2));
-}
-function InputsForm({
-  core,
-  done,
-  board,
-  block,
-  variadic: variadic2,
-  prepare,
-  children
-}) {
-  const edits = useEdits(core);
-  const [busy, setBusy] = useState9(false);
-  const name2 = blockName(board, block);
-  async function submit(event) {
-    event.preventDefault();
-    if (busy) return;
-    const form = event.currentTarget;
-    const calls = prepare();
-    if (calls === void 0) {
-      edits.clear();
-      focusFirstInvalid(form);
-      return;
-    }
-    setBusy(true);
-    await edits.run(`Could not change the inputs of the block "${name2}".`, calls, done);
-    setBusy(false);
-  }
-  return /* @__PURE__ */ jsxs6(
-    Form2,
-    {
-      "aria-label": "Change inputs",
-      validationBehavior: "aria",
-      className: "bc:font-sans bc:text-sm",
-      onSubmit: (event) => {
-        void submit(event);
-      },
-      children: [
-        /* @__PURE__ */ jsx10("p", { className: classes.hint, children: variadic2 ? `The inputs of the block "${name2}", which it takes in this order.` : `The inputs of the block "${name2}".` }),
-        children,
-        /* @__PURE__ */ jsx10("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx10(Button4, { type: "submit", variant: "primary", isDisabled: busy, children: "Apply" }) }),
-        /* @__PURE__ */ jsx10(Refusal, { refusal: edits.refusal })
-      ]
-    }
-  );
-}
-function FixedInputs(parts) {
-  const { core, board, registry, block, sources } = parts;
-  const [given, setGiven] = useState9({});
-  const inputs = classInputs(board, registry, block);
-  return /* @__PURE__ */ jsx10(InputsForm, { ...parts, variadic: false, prepare: () => fixedBatch(core, board, registry, block, given), children: /* @__PURE__ */ jsx10("div", { className: "bc:grid bc:gap-2", children: inputs.map((input2) => /* @__PURE__ */ jsx10(
-    FixedInput,
-    {
-      sources,
-      input: input2,
-      source: shownSource(board, registry, block, input2, given),
-      onChange: (source) => {
-        setGiven((now) => ({ ...now, [input2]: source }));
-      }
-    },
-    input2
-  )) }) });
-}
-function shownSource(board, registry, block, input2, given) {
-  const source = own(given, input2);
-  if (source === null || source !== void 0 && Object.hasOwn(board.blocks, source)) return source;
-  const id2 = linkFeeding(board, registry, block, input2);
-  return (id2 === void 0 ? void 0 : own(board.links, id2)?.from) ?? null;
-}
-function fixedBatch(core, board, registry, block, given) {
-  const removes = [];
-  const changes2 = [];
-  const adds = [];
-  const minted = /* @__PURE__ */ new Set();
-  for (const input2 of classInputs(board, registry, block)) {
-    const source = shownSource(board, registry, block, input2, given);
-    const id2 = linkFeeding(board, registry, block, input2);
-    const from = id2 === void 0 ? void 0 : own(board.links, id2)?.from;
-    if (id2 === void 0) {
-      if (source !== null) adds.push({ id: ADD_LINK, args: { id: mint(core, minted), from: source, to: block, input: input2 } });
-    } else if (source === null) {
-      removes.push({ id: REMOVE_LINK, args: { id: id2 } });
-    } else if (source !== from) {
-      changes2.push({ id: CHANGE_LINK, args: { id: id2, from: source } });
-    }
-  }
-  return [...removes, ...changes2, ...adds];
-}
-function mint(core, minted) {
-  const id2 = core.mintId((taken) => minted.has(taken) || Object.hasOwn(core.store.board().links, taken));
-  minted.add(id2);
-  return id2;
-}
-function FixedInput({
-  sources,
-  input: input2,
-  source,
-  onChange
-}) {
-  const search = useSearch(sources, blockTexts, "No block can feed the input.");
-  return /* @__PURE__ */ jsxs6("div", { className: "bc:flex bc:items-end bc:gap-2", children: [
-    /* @__PURE__ */ jsx10(
-      ComboBox2,
-      {
-        label: input2,
-        ...search,
-        value: source,
-        placeholder: "Search blocks",
-        isRequired: source !== null,
-        className: "bc:min-w-0 bc:flex-1",
-        onChange: (key2) => {
-          if (key2 !== null) onChange(String(key2));
-        },
-        children: blockRow
-      }
-    ),
-    /* @__PURE__ */ jsx10("div", { className: "bc:flex bc:w-7 bc:shrink-0 bc:justify-center bc:pb-1", children: source === null ? null : /* @__PURE__ */ jsx10(
-      RemoveButton,
-      {
-        label: `Remove the source of ${input2}`,
-        onPress: () => {
-          onChange(null);
-        }
-      }
-    ) })
-  ] });
-}
-var UNCHANGED = { links: {}, removed: [], added: [], next: 1 };
-function VariadicInputs(parts) {
-  const { core, board, block, sources } = parts;
-  const [changes2, setChanges] = useState9(UNCHANGED);
-  const [checked4, setChecked] = useState9(/* @__PURE__ */ new Set());
-  const shown2 = shownInputs(board, block, changes2);
-  const { dragAndDropHooks } = useDragAndDrop({
-    getItems: (keys) => [...keys].map((key2) => ({ "text/plain": String(key2) })),
-    onReorder(event) {
-      const [moved] = [...event.keys];
-      if (moved === void 0) return;
-      const keys = shown2.map(({ key: key2 }) => key2);
-      const order = reordered(keys, String(moved), String(event.target.key), event.target.dropPosition);
-      if (order !== null) {
-        setChanges((now) => ({ ...now, order }));
-      }
-    }
-  });
-  const rows = shown2.map((input2, i) => ({
-    id: input2.key,
-    input: input2,
-    place: i + 1,
-    error: checked4.has(input2.key) ? nameError(board, shown2, input2.key) : void 0
-  }));
-  function prepare() {
-    flushSync4(() => {
-      setChecked(new Set(shown2.map(({ key: key2 }) => key2)));
-    });
-    return shown2.some(({ key: key2 }) => nameError(board, shown2, key2) !== void 0) ? void 0 : variadicBatch(core, board, block, shown2);
-  }
-  return /* @__PURE__ */ jsxs6(InputsForm, { ...parts, variadic: true, prepare, children: [
-    /* @__PURE__ */ jsx10(
-      GridList,
-      {
-        "aria-label": `Inputs of ${blockName(board, block)}`,
-        items: rows,
-        dragAndDropHooks,
-        keyboardNavigationBehavior: "tab",
-        renderEmptyState: () => "No link feeds the block yet.",
-        className: "bc:gap-1.5",
-        children: (row) => /* @__PURE__ */ jsx10(GridListItem, { id: row.id, textValue: inputText(board, row.input, row.place), className: ROW, children: /* @__PURE__ */ jsx10(
-          VariadicInput,
-          {
-            sources,
-            input: row.input,
-            place: row.place,
-            error: row.error,
-            onChange: (change) => {
-              setChanges((now) => withChange(now, row.id, change));
-            },
-            onCheck: () => {
-              setChecked((now) => /* @__PURE__ */ new Set([...now, row.id]));
-            },
-            onRemove: () => {
-              setChanges((now) => withRemoved(now, row.id));
-            }
-          }
-        ) })
-      }
-    ),
-    /* @__PURE__ */ jsx10(
-      AddInput,
-      {
-        sources,
-        onAdd: (from) => {
-          setChanges((now) => ({ ...now, added: [...now.added, { key: String(now.next), from, input: "" }], next: now.next + 1 }));
-        }
-      }
-    )
-  ] });
-}
-function shownInputs(board, block, changes2) {
-  const removed = new Set(changes2.removed);
-  const held4 = (from) => from !== void 0 && Object.hasOwn(board.blocks, from);
-  const links = createGraph(board).linksInto(block).flatMap((id2) => {
-    const link = own(board.links, id2);
-    if (link === void 0 || removed.has(id2)) return [];
-    const change = own(changes2.links, id2);
-    const from = change?.from;
-    return [{ key: id2, from: held4(from) ? from : link.from, input: change?.input ?? link.input }];
-  });
-  const inputs = [...links, ...changes2.added.filter(({ from }) => held4(from))];
-  const { order } = changes2;
-  if (order === void 0) return inputs;
-  const place = ({ key: key2 }) => {
-    const at = order.indexOf(key2);
-    return at === -1 ? order.length : at;
-  };
-  return inputs.sort((a, b) => place(a) - place(b));
-}
-function withChange(changes2, key2, change) {
-  if (changes2.added.some((input2) => input2.key === key2)) {
-    return { ...changes2, added: changes2.added.map((input2) => input2.key === key2 ? { ...input2, ...change } : input2) };
-  }
-  return { ...changes2, links: { ...changes2.links, [key2]: { ...own(changes2.links, key2), ...change } } };
-}
-function withRemoved(changes2, key2) {
-  if (changes2.added.some((input2) => input2.key === key2)) {
-    return { ...changes2, added: changes2.added.filter((input2) => input2.key !== key2) };
-  }
-  return { ...changes2, removed: [...changes2.removed, key2] };
-}
-function reordered(keys, moved, target2, position) {
-  const others = keys.filter((key2) => key2 !== moved);
-  const at = others.indexOf(target2);
-  if (moved === target2 || position === "on" || at === -1) return null;
-  const index = position === "before" ? at : at + 1;
-  const next = [...others.slice(0, index), moved, ...others.slice(index)];
-  return next.every((key2, i) => key2 === keys[i]) ? null : next;
-}
-function nameError(board, shown2, key2) {
-  const input2 = shown2.find((other) => other.key === key2);
-  if (input2 === void 0 || input2.input.trim() === own(board.links, key2)?.input) return void 0;
-  const taken = shown2.flatMap((other) => other.key === key2 ? [] : [other.input.trim()]);
-  return inputNameError(input2.input, taken);
-}
-function variadicBatch(core, board, block, shown2) {
-  const into = createGraph(board).linksInto(block);
-  const minted = /* @__PURE__ */ new Set();
-  const order = [];
-  const changes2 = [];
-  const adds = [];
-  for (const { key: key2, from, input: input2 } of shown2) {
-    const name2 = input2.trim();
-    const link = own(board.links, key2);
-    if (link === void 0) {
-      const id2 = mint(core, minted);
-      order.push(id2);
-      adds.push({ id: ADD_LINK, args: { id: id2, from, to: block, ...name2 === "" ? {} : { input: name2 } } });
-      continue;
-    }
-    order.push(key2);
-    const args = { ...from === link.from ? {} : { from }, ...name2 === link.input ? {} : { input: name2 } };
-    if (Object.keys(args).length > 0) changes2.push({ id: CHANGE_LINK, args: { id: key2, ...args } });
-  }
-  const kept = into.filter((id2) => order.includes(id2));
-  return [
-    ...into.filter((id2) => !order.includes(id2)).map((id2) => ({ id: REMOVE_LINK, args: { id: id2 } })),
-    ...changes2,
-    ...adds,
-    ...moves([...kept, ...minted], order)
-  ];
-}
-function moves(from, to) {
-  if (from.length === to.length && from.every((id2, i) => id2 === to[i])) return [];
-  return to.map((id2) => ({ id: CHANGE_LINK, args: { id: id2, before: null } }));
-}
-function inputText(board, { from, input: input2 }, place) {
-  const source = blockName(board, from);
-  const name2 = input2.trim();
-  return name2 === "" ? `Input ${String(place)}, from ${source}` : `Input ${String(place)}, ${name2}, from ${source}`;
-}
-function VariadicInput({
-  sources,
-  input: input2,
-  place,
-  error,
-  onChange,
-  onCheck,
-  onRemove
-}) {
-  const search = useSearch(sources, blockTexts, "No block can feed the block.");
-  const what = `input ${String(place)}`;
-  return /* @__PURE__ */ jsxs6("div", { className: "bc:flex bc:min-w-0 bc:flex-1 bc:items-center bc:gap-2", onPointerDownCapture: holdStill, children: [
-    /* @__PURE__ */ jsx10(
-      ComboBox2,
-      {
-        "aria-label": `Source of ${what}`,
-        ...search,
-        value: input2.from,
-        placeholder: "Search blocks",
-        isRequired: true,
-        className: "bc:min-w-0 bc:flex-1",
-        onChange: (key2) => {
-          if (key2 !== null && String(key2) !== input2.from) onChange({ from: String(key2) });
-        },
-        children: blockRow
-      }
-    ),
-    /* @__PURE__ */ jsx10(
-      TextField3,
-      {
-        "aria-label": `Name of ${what}`,
-        value: input2.input,
-        placeholder: "No name",
-        isInvalid: error !== void 0,
-        errorMessage: error,
-        autoComplete: "off",
-        ...identifier,
-        className: "bc:w-1/3 bc:shrink-0",
-        onChange: (value2) => {
-          onChange({ input: value2 });
-        },
-        onBlur: onCheck
-      }
-    ),
-    /* @__PURE__ */ jsx10(RemoveButton, { label: `Remove ${what}`, onPress: onRemove })
-  ] });
-}
-function holdStill(event) {
-  const item2 = event.currentTarget.closest('[role="row"][draggable="true"]');
-  if (item2 === null) return;
-  item2.setAttribute("draggable", "false");
-  const doc = item2.ownerDocument;
-  const release = () => {
-    item2.setAttribute("draggable", "true");
-    doc.removeEventListener("pointerup", release, true);
-    doc.removeEventListener("pointercancel", release, true);
-  };
-  doc.addEventListener("pointerup", release, true);
-  doc.addEventListener("pointercancel", release, true);
-}
-function AddInput({ sources, onAdd }) {
-  const search = useSearch(sources, blockTexts, "No block can feed the block.");
-  return /* @__PURE__ */ jsx10(
-    ComboBox2,
-    {
-      label: "Add input",
-      ...search,
-      value: null,
-      placeholder: "Search blocks",
-      onChange: (key2) => {
-        if (key2 !== null) onAdd(String(key2));
-      },
-      children: blockRow
-    }
-  );
-}
-function RemoveButton({ label, onPress }) {
-  return /* @__PURE__ */ jsx10(Button4, { variant: "quiet", "aria-label": label, onPress, className: "bc:size-7 bc:shrink-0 bc:justify-center bc:p-0", children: /* @__PURE__ */ jsx10("span", { title: label, className: "bc:flex bc:size-full bc:items-center bc:justify-center", children: /* @__PURE__ */ jsx10(Icon3, { icon: X, size: 10 }) }) });
-}
-var ROW = "bc:rounded-md bc:border bc:border-border bc:bg-muted bc:py-1 bc:data-dragging:opacity-60";
-
-// srcts/actions/link-form.tsx
-import { useState as useState10 } from "react";
-import { flushSync as flushSync5 } from "react-dom";
-import { Button as Button5, ComboBox as ComboBox3, Form as Form3, Select as Select2, SelectItem as SelectItem2, TextField as TextField4 } from "@blockr/ui";
-import { jsx as jsx11, jsxs as jsxs7 } from "react/jsx-runtime";
-var ADD_LINK2 = "blockr.core-add_link";
-var CHANGE_LINK2 = "blockr.core-change_link";
-var createLinkForm = {
-  render({ el, core, target: target2, picked, done }) {
-    const given = picked === void 0 ? {} : startOf(picked);
-    if ("input" in target2) {
-      const input2 = target2.input === "" ? {} : { input: target2.input };
-      const fixedInput2 = target2.input === "" ? {} : { fixedInput: target2.input };
-      return drawForm(el, /* @__PURE__ */ jsx11(LinkForm, { core, start: { ...given, to: target2.block, ...input2 }, fixed: "to", ...fixedInput2, done }));
-    }
-    if (!("block" in target2)) return drawForm(el, /* @__PURE__ */ jsx11(LinkForm, { core, start: given, done }));
-    const { block } = target2;
-    const fixed2 = given.to === block ? "to" : "from";
-    const start3 = fixed2 === "to" ? { ...given, to: block } : { ...given, from: block };
-    return drawForm(el, /* @__PURE__ */ jsx11(LinkForm, { core, start: start3, fixed: fixed2, done }));
-  }
-};
-var editLinkForm = {
-  render({ el, core, target: target2, done }) {
-    if (!("link" in target2)) return void 0;
-    return drawForm(el, /* @__PURE__ */ jsx11(EditLink, { core, id: target2.link, done }));
-  }
-};
-function startOf(picked) {
-  if (!isObject(picked)) return {};
-  const { from, to, input: input2 } = picked;
-  return {
-    ...typeof from === "string" ? { from } : {},
-    ...typeof to === "string" ? { to } : {},
-    ...typeof input2 === "string" ? { input: input2 } : {}
-  };
-}
-function fixedEnd(board, end, block, input2) {
-  const name2 = block === void 0 ? "" : blockName(board, block);
-  if (end === "from") return `A link from "${name2}".`;
-  return input2 === void 0 ? `A link into "${name2}".` : `A link into the input "${input2}" of "${name2}".`;
-}
-function EditLink({ core, id: id2, done }) {
-  const link = useBoard(core, (board) => own(board.links, id2));
-  return link === void 0 ? null : /* @__PURE__ */ jsx11(LinkForm, { core, editing: { id: id2, link }, done });
-}
-function LinkForm({
-  core,
-  start: start3 = {},
-  fixed: fixed2,
-  fixedInput: fixedInput2,
-  editing,
-  done
-}) {
-  const except = editing?.id;
-  const [from, setFrom] = useState10(editing?.link.from ?? start3.from);
-  const [to, setTo] = useState10(editing?.link.to ?? start3.to);
-  const [input2, setInput] = useState10(editing?.link.input ?? start3.input);
-  const [name2, setName] = useState10(
-    () => editing !== void 0 && isVariadicBlock(core.store.board(), core.blockRegistry(), editing.link.to) ? editing.link.input : ""
-  );
-  const [place, setPlace] = useState10(void 0);
-  const [errors, setErrors] = useState10({});
-  const [busy, setBusy] = useState10(false);
-  const edits = useEdits(core);
-  const { source, target: target2, fromOptions, toOptions, variadic: variadic2, offered, chosen, hint, taken, among, fixedLine, targetName, few } = useBoard(
-    core,
-    (board) => {
-      const registry = core.blockRegistry();
-      const others = withoutLink(board, except);
-      const held4 = (block) => block !== void 0 && own(board.blocks, block) !== void 0;
-      const source2 = held4(from) ? from : void 0;
-      const target3 = held4(to) ? to : void 0;
-      const free = target3 === void 0 ? [] : freeInputs(others, registry, target3) ?? [];
-      const variadic3 = isVariadic(free);
-      const offered2 = !variadic3 && editing !== void 0 && target3 === editing.link.to ? classInputs(board, registry, target3) : free;
-      const chosen2 = variadic3 ? void 0 : input2 !== void 0 && offered2.includes(input2) ? input2 : free[0];
-      return {
-        source: source2,
-        target: target3,
-        ...ends(others, registry, source2, target3),
-        variadic: variadic3,
-        offered: offered2,
-        chosen: chosen2,
-        // What the form says below the input where another link feeds the one
-        // picked, so that applying the form swaps the inputs of the two links.
-        hint: editing !== void 0 && target3 === editing.link.to && chosen2 !== void 0 ? swapHint(board, registry, editing, chosen2) : void 0,
-        taken: target3 === void 0 ? [] : namesInto(board, target3, except),
-        // Where the link goes into a variadic block, the block's other links
-        // and the place that the link falls in where nothing moves it, which
-        // the form offers until the user picks another.
-        among: target3 === void 0 || !variadic3 ? void 0 : placeAmong(board, target3, except),
-        fixedLine: fixed2 === void 0 ? void 0 : fixedEnd(board, fixed2, fixed2 === "from" ? from : to, fixedInput2),
-        targetName: target3 === void 0 ? "" : blockName(board, target3),
-        // Whether the board holds fewer blocks than a link joins.
-        few: Object.keys(board.blocks).length < 2
-      };
-    }
-  );
-  const fromSearch = useSearch(fromOptions, blockTexts);
-  const toSearch = useSearch(toOptions, blockTexts);
-  const position = among === void 0 ? void 0 : place !== void 0 && place <= among.others.length + 1 ? place : among.place;
-  function check2() {
-    return {
-      ...source === void 0 ? { from: "Pick the block that the link comes from." } : {},
-      ...target2 === void 0 ? { to: "Pick the block that the link goes to." } : {},
-      ...variadic2 ? optional3("input", inputNameError(name2, taken)) : {}
-    };
-  }
-  function batch2(source2, target3) {
-    const linkInput = fixedInput2 ?? (variadic2 ? name2.trim() : chosen);
-    const link = { from: source2, to: target3, ...linkInput === void 0 ? {} : { input: linkInput } };
-    const moved = among !== void 0 && position !== void 0 && position !== among.place;
-    const before = moved ? among.others[position - 1] ?? null : void 0;
-    if (editing === void 0) {
-      const id2 = core.mintId((minted) => Object.hasOwn(core.store.board().links, minted));
-      const added = { id: ADD_LINK2, args: { id: id2, ...link } };
-      return before === void 0 ? [added] : [added, { id: CHANGE_LINK2, args: { id: id2, before } }];
-    }
-    return [{ id: CHANGE_LINK2, args: { id: editing.id, ...link, ...before === void 0 ? {} : { before } } }];
-  }
-  async function submit(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const found = check2();
-    flushSync5(() => {
-      setErrors(found);
-      edits.clear();
-    });
-    if (Object.keys(found).length > 0 || source === void 0 || target2 === void 0 || busy) {
-      focusFirstInvalid(form);
-      return;
-    }
-    const board = core.store.board();
-    const title = editing === void 0 ? "Could not add the link." : `Could not change the link from "${blockName(board, editing.link.from)}" to "${blockName(board, editing.link.to)}".`;
-    const calls = batch2(source, target2);
-    setBusy(true);
-    await edits.run(title, calls, done);
-    setBusy(false);
-  }
-  return /* @__PURE__ */ jsxs7(
-    Form3,
-    {
-      "aria-label": editing === void 0 ? "Add link" : "Change link",
-      validationBehavior: "aria",
-      onSubmit: (event) => {
-        void submit(event);
-      },
-      children: [
-        fixedLine === void 0 ? null : /* @__PURE__ */ jsx11("p", { className: classes.hint, children: fixedLine }),
-        /* @__PURE__ */ jsxs7("div", { className: fixed2 === void 0 ? "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2" : "bc:grid", children: [
-          fixed2 === "from" ? null : /* @__PURE__ */ jsx11(
-            ComboBox3,
-            {
-              label: "From",
-              ...fromSearch,
-              value: source ?? null,
-              placeholder: "Search blocks",
-              isInvalid: errors.from !== void 0,
-              errorMessage: errors.from,
-              onChange: (key2) => {
-                setFrom(key2 === null ? void 0 : String(key2));
-                setErrors((now) => without3(now, "from"));
-              },
-              children: blockRow
-            }
-          ),
-          fixed2 === "to" ? null : /* @__PURE__ */ jsx11(
-            ComboBox3,
-            {
-              label: "To",
-              ...toSearch,
-              value: target2 ?? null,
-              placeholder: "Search blocks",
-              isInvalid: errors.to !== void 0,
-              errorMessage: errors.to,
-              description: toOptions.length === 0 ? "No block takes a link from this block." : void 0,
-              onChange: (key2) => {
-                setTo(key2 === null ? void 0 : String(key2));
-                setInput(void 0);
-                setPlace(void 0);
-                setErrors((now) => without3(without3(now, "to"), "input"));
-              },
-              children: blockRow
-            }
-          )
-        ] }),
-        target2 === void 0 || fixedInput2 !== void 0 ? null : variadic2 ? /* @__PURE__ */ jsxs7("div", { className: among === void 0 ? "bc:grid" : "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
-          /* @__PURE__ */ jsx11(
-            TextField4,
-            {
-              label: "Input name",
-              value: name2,
-              description: `Optional. The block "${targetName}" takes any number of links, each by its name or, where it has none, by its position.`,
-              errorMessage: errors.input,
-              isInvalid: errors.input !== void 0,
-              autoComplete: "off",
-              ...identifier,
-              onChange: (value2) => {
-                setName(value2);
-                setErrors((now) => without3(now, "input"));
-              },
-              onBlur: () => {
-                setErrors((now) => ({ ...now, ...optional3("input", inputNameError(name2, taken)) }));
-              }
-            }
-          ),
-          among === void 0 ? null : /* @__PURE__ */ jsx11(
-            Select2,
-            {
-              label: "Position",
-              isRequired: true,
-              items: Array.from({ length: among.others.length + 1 }, (_, i) => ({ id: String(i + 1) })),
-              value: position === void 0 ? null : String(position),
-              isDisabled: among.others.length === 0,
-              onChange: (key2) => {
-                if (key2 !== null) setPlace(Number(key2));
-              },
-              children: (item2) => /* @__PURE__ */ jsx11(SelectItem2, { id: item2.id, children: item2.id })
-            }
-          )
-        ] }) : /* @__PURE__ */ jsx11(
-          Select2,
-          {
-            label: "Input",
-            isRequired: true,
-            items: offered.map((id2) => ({ id: id2 })),
-            value: chosen ?? null,
-            isDisabled: offered.length < 2,
-            description: hint,
-            onChange: (key2) => {
-              if (key2 !== null) setInput(String(key2));
-            },
-            children: (item2) => /* @__PURE__ */ jsx11(SelectItem2, { id: item2.id, children: item2.id })
-          }
-        ),
-        editing === void 0 && few ? /* @__PURE__ */ jsx11("p", { className: classes.hint, children: "A link joins two blocks, so the board needs two blocks first." }) : null,
-        /* @__PURE__ */ jsx11("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx11(Button5, { type: "submit", variant: "primary", isDisabled: busy, children: editing === void 0 ? "Add link" : "Apply" }) }),
-        /* @__PURE__ */ jsx11(Refusal, { refusal: edits.refusal })
-      ]
-    }
-  );
-}
-function ends(board, registry, source, target2) {
-  const graph = createGraph(board);
-  const upstream = source === void 0 ? /* @__PURE__ */ new Set() : graph.withUpstream([source]);
-  const downstream = target2 === void 0 ? /* @__PURE__ */ new Set() : graph.withDownstream([target2]);
-  const ids2 = Object.keys(board.blocks);
-  return {
-    fromOptions: ids2.filter((id2) => !downstream.has(id2)).map((id2) => blockItem(board, registry, id2)),
-    toOptions: ids2.filter((id2) => !upstream.has(id2) && takesLink(board, registry, id2)).map((id2) => blockItem(board, registry, id2))
-  };
-}
-function swapHint(board, registry, editing, input2) {
-  const other = linkFeeding(board, registry, editing.link.to, input2, editing.id);
-  const from = other === void 0 ? void 0 : own(board.links, other)?.from;
-  if (from === void 0) return void 0;
-  return `The link from "${blockName(board, from)}" feeds "${input2}". Applying gives that link "${editing.link.input}", so the two links swap their inputs.`;
-}
-function placeAmong(board, to, id2) {
-  const ids2 = Object.keys(board.links).filter((other) => other === id2 || own(board.links, other)?.to === to);
-  const others = ids2.filter((other) => other !== id2);
-  return { others, place: id2 === void 0 ? others.length + 1 : ids2.indexOf(id2) + 1 };
-}
-function withoutLink(board, id2) {
-  if (id2 === void 0 || !Object.hasOwn(board.links, id2)) return board;
-  const links = Object.fromEntries(Object.entries(board.links).filter(([other]) => other !== id2));
-  return { ...board, links };
-}
-function optional3(key2, error) {
-  return error === void 0 ? {} : { [key2]: error };
-}
-
 // srcts/actions/links.ts
-var CREATE_LINK = "blockr.core-add_link_action";
-var EDIT_LINK = "blockr.core-edit_link_action";
-var ADD_LINK3 = "blockr.core-add_link";
-var CHANGE_LINK3 = "blockr.core-change_link";
+init_commands2();
+init_graph2();
+init_util2();
+init_targets();
+var CREATE_LINK = "add_link_action";
+var EDIT_LINK = "edit_link_action";
+var ADD_LINK = interned(CORE2, "add_link");
+var CHANGE_LINK = interned(CORE2, "change_link");
 function createLinkAction(parts) {
   return {
     id: CREATE_LINK,
@@ -10208,36 +11600,36 @@ function createLinkAction(parts) {
     category: "add",
     offers(board, target2, lock) {
       if (lock.board) return false;
-      const joining = joiningOn(board, parts);
-      if ("board" in target2) return [...joining.takers].some((to) => fedBy(joining, to, true).length > 0);
+      const joining2 = joiningOn(board, parts);
+      if ("board" in target2) return [...joining2.takers].some((to) => fedBy(joining2, to, true).length > 0);
       const block = heldBlock(board, target2);
       if (block === void 0) return false;
       const input2 = inputOf(target2);
-      if (input2 !== void 0) return fedBy(joining, block, true, input2).length > 0;
-      return feeds(joining, block, true).length > 0 || fedBy(joining, block, true).length > 0;
+      if (input2 !== void 0) return fedBy(joining2, block, true, input2).length > 0;
+      return feeds(joining2, block, true).length > 0 || fedBy(joining2, block, true).length > 0;
     },
     quick(board, target2, core) {
       const block = heldBlock(board, target2);
       if (block === void 0) return void 0;
-      const joining = joiningOn(board, parts);
+      const joining2 = joiningOn(board, parts);
       const input2 = inputOf(target2);
       if (input2 !== void 0) {
-        const rows2 = fedBy(joining, block, false, input2).map(
-          (from) => ({ ...quickBlock(board, joining.registry, from), heading: "Take from", pick: () => newLink(core, parts, from, block, input2) })
+        const rows2 = fedBy(joining2, block, false, input2).map(
+          (from) => ({ ...quickBlock(board, joining2.registry, from), heading: "Take from", pick: () => newLink(core, parts, from, block, input2) })
         );
         return rows2.length === 0 ? void 0 : { filter: true, rows: rows2 };
       }
       const rows = [
-        ...feeds(joining, block).map(
-          (to) => ({ ...quickBlock(board, joining.registry, to), heading: "Send to", pick: () => newLink(core, parts, block, to) })
+        ...feeds(joining2, block).map(
+          (to) => ({ ...quickBlock(board, joining2.registry, to), heading: "Send to", pick: () => newLink(core, parts, block, to) })
         ),
-        ...fedBy(joining, block).map(
-          (from) => ({ ...quickBlock(board, joining.registry, from), heading: "Take from", pick: () => newLink(core, parts, from, block) })
+        ...fedBy(joining2, block).map(
+          (from) => ({ ...quickBlock(board, joining2.registry, from), heading: "Take from", pick: () => newLink(core, parts, from, block) })
         )
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: createLinkForm,
+    advanced: loadedModule(async () => (await Promise.resolve().then(() => (init_link_form(), link_form_exports))).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -10267,7 +11659,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: editLinkForm,
+    advanced: loadedModule(async () => (await Promise.resolve().then(() => (init_link_form(), link_form_exports))).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -10275,7 +11667,7 @@ function newLink(core, parts, from, to, input2) {
   const board = core.store.board();
   const adding = (into) => [
     {
-      id: ADD_LINK3,
+      id: ADD_LINK,
       args: { id: core.mintId((id2) => Object.hasOwn(core.store.board().links, id2)), from, to, ...into === void 0 ? {} : { input: into } }
     }
   ];
@@ -10285,7 +11677,7 @@ function newLink(core, parts, from, to, input2) {
   return {
     title: `Into which input of ${blockName(board, to)}?`,
     picked: { from, to },
-    rows: free.filter((input3) => parts.preflight(ADD_LINK3, { from, to, input: input3 })).map((input3) => ({ kind: "item", label: input3, pick: () => adding(input3) }))
+    rows: free.filter((input3) => parts.preflight(ADD_LINK, { from, to, input: input3 })).map((input3) => ({ kind: "item", label: input3, pick: () => adding(input3) }))
   };
 }
 function joiningOn(board, parts) {
@@ -10298,21 +11690,21 @@ function joiningOn(board, parts) {
     preflight: parts.preflight
   };
 }
-function feeds(joining, block, first = false) {
-  const upstream = joining.graph.withUpstream([block]);
+function feeds(joining2, block, first = false) {
+  const upstream = joining2.graph.withUpstream([block]);
   return passing(
-    [...joining.takers].filter((to) => !upstream.has(to)),
-    (to) => joining.preflight(ADD_LINK3, { from: block, to }),
+    [...joining2.takers].filter((to) => !upstream.has(to)),
+    (to) => joining2.preflight(ADD_LINK, { from: block, to }),
     first
   );
 }
-function fedBy(joining, block, first = false, input2) {
-  const takes = input2 === void 0 ? joining.takers.has(block) : freeInputs(joining.board, joining.registry, block)?.includes(input2) === true;
+function fedBy(joining2, block, first = false, input2) {
+  const takes = input2 === void 0 ? joining2.takers.has(block) : freeInputs(joining2.board, joining2.registry, block)?.includes(input2) === true;
   if (!takes) return [];
-  const downstream = joining.graph.withDownstream([block]);
+  const downstream = joining2.graph.withDownstream([block]);
   return passing(
-    Object.keys(joining.board.blocks).filter((from) => !downstream.has(from)),
-    (from) => joining.preflight(ADD_LINK3, { from, to: block, ...input2 === void 0 ? {} : { input: input2 } }),
+    Object.keys(joining2.board.blocks).filter((from) => !downstream.has(from)),
+    (from) => joining2.preflight(ADD_LINK, { from, to: block, ...input2 === void 0 ? {} : { input: input2 } }),
     first
   );
 }
@@ -10323,17 +11715,17 @@ function passing(blocks, check2, first) {
 }
 function sourceRows(board, registry, parts, id2, link) {
   const downstream = createGraph(board).withDownstream([link.to]);
-  return Object.keys(board.blocks).filter((from) => from !== link.from && !downstream.has(from) && parts.preflight(CHANGE_LINK3, { id: id2, from })).map((from) => ({ ...quickBlock(board, registry, from), pick: () => [{ id: CHANGE_LINK3, args: { id: id2, from } }] }));
+  return Object.keys(board.blocks).filter((from) => from !== link.from && !downstream.has(from) && parts.preflight(CHANGE_LINK, { id: id2, from })).map((from) => ({ ...quickBlock(board, registry, from), pick: () => [{ id: CHANGE_LINK, args: { id: id2, from } }] }));
 }
 function inputRows(board, registry, parts, id2, link) {
-  return classInputs(board, registry, link.to).filter((input2) => input2 !== link.input && parts.preflight(CHANGE_LINK3, { id: id2, input: input2 })).map((input2) => {
+  return classInputs(board, registry, link.to).filter((input2) => input2 !== link.input && parts.preflight(CHANGE_LINK, { id: id2, input: input2 })).map((input2) => {
     const other = linkFeeding(board, registry, link.to, input2, id2);
     const from = other === void 0 ? void 0 : own(board.links, other)?.from;
     return {
       kind: "item",
       label: input2,
       ...from === void 0 ? {} : { detail: `swaps with ${blockName(board, from)}` },
-      pick: () => [{ id: CHANGE_LINK3, args: { id: id2, input: input2 } }]
+      pick: () => [{ id: CHANGE_LINK, args: { id: id2, input: input2 } }]
     };
   });
 }
@@ -10346,12 +11738,13 @@ function renameRow(board, id2, link) {
     check: (value2) => inputNameError(value2, taken),
     submit(value2) {
       const input2 = value2.trim();
-      return input2 === link.input ? [] : [{ id: CHANGE_LINK3, args: { id: id2, input: input2 } }];
+      return input2 === link.input ? [] : [{ id: CHANGE_LINK, args: { id: id2, input: input2 } }];
     }
   };
 }
 function quickBlock(board, registry, block) {
-  const icon = own(registry, own(board.blocks, block)?.registry_id ?? "")?.icon;
+  const registryId2 = own(board.blocks, block)?.registry_id;
+  const icon = registryId2 === void 0 ? void 0 : registry.get(registryId2)?.icon;
   return { kind: "item", label: blockName(board, block), detail: block, ...icon === void 0 || icon === "" ? {} : { icon } };
 }
 function heldLink(board, target2) {
@@ -10360,214 +11753,18 @@ function heldLink(board, target2) {
   return link === void 0 ? void 0 : [target2.link, link];
 }
 
-// srcts/actions/stack-form.tsx
-import { useState as useState11 } from "react";
-import {
-  Button as Button6,
-  Checkbox,
-  ColorArea,
-  ColorField,
-  ColorPicker,
-  ColorSlider,
-  ColorSwatchPicker,
-  ColorSwatchPickerItem,
-  ComboBox as ComboBox4,
-  ComboBoxSection as ComboBoxSection2,
-  Form as Form4,
-  TextField as TextField5
-} from "@blockr/ui";
-import { jsx as jsx12, jsxs as jsxs8 } from "react/jsx-runtime";
-var ADD_STACK = "blockr.core-add_stack";
-var CHANGE_STACK = "blockr.core-change_stack";
-var PALETTE = ["#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3", "#a6d854", "#ffd92f", "#e5c494", "#b3b3b3"];
-function suggestedColor(stacks) {
-  const used = new Set(stacks.map((stack) => stack.color?.toLowerCase()));
-  return PALETTE.find((color2) => !used.has(color2)) ?? PALETTE[stacks.length % PALETTE.length] ?? PALETTE[0];
-}
-var createStackForm = {
-  render({ el, core, target: target2, done }) {
-    return drawForm(el, /* @__PURE__ */ jsx12(StackForm, { core, given: heldBlocks(core.store.board(), target2), done }));
-  }
-};
-var editStackForm = {
-  render({ el, core, target: target2, done }) {
-    if (!("stack" in target2)) return void 0;
-    return drawForm(el, /* @__PURE__ */ jsx12(EditStack, { core, id: target2.stack, done }));
-  }
-};
-function EditStack({ core, id: id2, done }) {
-  const stack = useBoard(core, (board) => own(board.stacks, id2));
-  return stack === void 0 ? null : /* @__PURE__ */ jsx12(StackForm, { core, editing: { id: id2, stack }, done });
-}
-function stackColor(color2) {
-  return typeof color2 === "string" ? color2 : color2.toString("hex");
-}
-function sameColor(a, b) {
-  return a === null || b === null ? a === b : a.toLowerCase() === b.toLowerCase();
-}
-function StackForm({
-  core,
-  given = [],
-  editing,
-  done
-}) {
-  const [name2, setName] = useState11(editing?.stack.name ?? "");
-  const [color2, setColor] = useState11(
-    () => editing === void 0 ? suggestedColor(Object.values(core.store.board().stacks)) : editing.stack.color
-  );
-  const [blocks, setBlocks] = useState11(editing?.stack.blocks ?? given);
-  const fixed2 = editing === void 0 && given.length > 0;
-  const [busy, setBusy] = useState11(false);
-  const edits = useEdits(core);
-  const { options, kept, fallbackName, line } = useBoard(core, (board) => {
-    const registry = core.blockRegistry();
-    const holder = /* @__PURE__ */ new Map();
-    for (const [id2, stack] of Object.entries(board.stacks)) {
-      if (id2 === editing?.id) continue;
-      for (const block of stack.blocks) holder.set(block, stack.name);
-    }
-    const kept2 = blocks.filter((block) => Object.hasOwn(board.blocks, block));
-    return {
-      // The blocks, those in no stack first, and those in another stack, which
-      // say that they leave it.
-      options: Object.keys(board.blocks).map((id2) => {
-        const item2 = blockItem(board, registry, id2);
-        const other = holder.get(id2);
-        return other === void 0 ? { ...item2, free: true } : { ...item2, free: false, detail: `${item2.detail} \xB7 leaves the stack ${other}` };
-      }),
-      kept: kept2,
-      fallbackName: editing === void 0 ? suggestedName(Object.values(board.stacks)) : editing.stack.name,
-      // The line that names the new stack's blocks, where the target fixes
-      // them.
-      line: fixed2 ? stackOf(board, kept2) : void 0
-    };
-  });
-  const search = useSearch(options, blockTexts, "The board holds no block.");
-  const sections = [
-    { id: "free", title: "In no stack", items: search.items.filter((item2) => item2.free) },
-    { id: "held", title: "In another stack", items: search.items.filter((item2) => !item2.free) }
-  ].filter((section) => section.items.length > 0);
-  function batch2() {
-    const trimmed = name2.trim();
-    const hex3 = color2 === null ? null : stackColor(color2);
-    if (editing === void 0) {
-      const id3 = core.mintId((minted) => Object.hasOwn(core.store.board().stacks, minted));
-      return [{ id: ADD_STACK, args: { id: id3, blocks: kept, color: hex3, ...trimmed === "" ? {} : { name: trimmed } } }];
-    }
-    const { id: id2, stack } = editing;
-    const changed = {
-      ...trimmed === "" || trimmed === stack.name ? {} : { name: trimmed },
-      ...sameBlocks(kept, stack.blocks) ? {} : { blocks: kept },
-      ...sameColor(hex3, stack.color) ? {} : { color: hex3 }
-    };
-    return Object.keys(changed).length === 0 ? [] : [{ id: CHANGE_STACK, args: { id: id2, ...changed } }];
-  }
-  async function submit(event) {
-    event.preventDefault();
-    if (busy) return;
-    const title = editing === void 0 ? "Could not add the stack." : `Could not change the stack "${editing.stack.name}".`;
-    const calls = batch2();
-    setBusy(true);
-    await edits.run(title, calls, done);
-    setBusy(false);
-  }
-  return /* @__PURE__ */ jsxs8(
-    Form4,
-    {
-      "aria-label": editing === void 0 ? "Add stack" : "Change stack",
-      validationBehavior: "aria",
-      onSubmit: (event) => {
-        void submit(event);
-      },
-      children: [
-        line === void 0 ? null : /* @__PURE__ */ jsx12("p", { className: classes.hint, children: line }),
-        /* @__PURE__ */ jsxs8("div", { className: "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
-          /* @__PURE__ */ jsx12(
-            TextField5,
-            {
-              label: "Name",
-              value: name2,
-              placeholder: fallbackName,
-              description: editing === void 0 ? `Optional. "${fallbackName}" where left empty.` : void 0,
-              autoComplete: "off",
-              onChange: setName
-            }
-          ),
-          /* @__PURE__ */ jsx12(StackColor, { color: color2, onChange: setColor })
-        ] }),
-        fixed2 ? null : /* @__PURE__ */ jsx12(
-          ComboBox4,
-          {
-            selectionMode: "multiple",
-            label: "Blocks",
-            ...search,
-            items: sections,
-            value: kept,
-            placeholder: "No blocks",
-            description: "A block sits in one stack at most.",
-            onChange: (keys) => {
-              setBlocks(keys.map(String));
-            },
-            children: (section) => /* @__PURE__ */ jsx12(ComboBoxSection2, { id: section.id, title: section.title, items: section.items, children: blockRow })
-          }
-        ),
-        /* @__PURE__ */ jsx12("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx12(Button6, { type: "submit", variant: "primary", isDisabled: busy, children: editing === void 0 ? "Add stack" : "Apply" }) }),
-        /* @__PURE__ */ jsx12(Refusal, { refusal: edits.refusal })
-      ]
-    }
-  );
-}
-function StackColor({ color: color2, onChange }) {
-  const [last, setLast] = useState11(color2 ?? PALETTE[0]);
-  const shown2 = color2 ?? last;
-  return /* @__PURE__ */ jsxs8("fieldset", { className: classes.fieldset, children: [
-    /* @__PURE__ */ jsx12("legend", { className: classes.legend, children: "Colour" }),
-    /* @__PURE__ */ jsxs8("div", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-x-3 bc:gap-y-1", children: [
-      /* @__PURE__ */ jsx12(
-        Checkbox,
-        {
-          isSelected: color2 !== null,
-          onChange: (selected) => {
-            onChange(selected ? last : null);
-          },
-          children: "A colour of its own"
-        }
-      ),
-      /* @__PURE__ */ jsxs8(
-        ColorPicker,
-        {
-          label: stackColor(shown2).toUpperCase(),
-          value: shown2,
-          isDisabled: color2 === null,
-          onChange: (picked) => {
-            setLast(picked);
-            onChange(picked);
-          },
-          children: [
-            /* @__PURE__ */ jsx12(ColorArea, { colorSpace: "hsb", xChannel: "saturation", yChannel: "brightness" }),
-            /* @__PURE__ */ jsx12(ColorSlider, { colorSpace: "hsb", channel: "hue" }),
-            /* @__PURE__ */ jsx12(ColorField, { label: "Hex" }),
-            /* @__PURE__ */ jsx12(ColorSwatchPicker, { "aria-label": "Palette", className: "bc:max-w-36", children: PALETTE.map((hex3) => /* @__PURE__ */ jsx12(ColorSwatchPickerItem, { color: hex3 }, hex3)) })
-          ]
-        }
-      )
-    ] })
-  ] });
-}
-function stackOf(board, blocks) {
-  const names = quoted(blocks.map((block) => blockName(board, block)));
-  return blocks.length === 1 ? `A stack of the block ${names}.` : `A stack of the blocks ${names}.`;
-}
-function sameBlocks(a, b) {
-  return a.length === b.length && a.every((block, i) => block === b[i]);
-}
-
 // srcts/actions/stacks.ts
-var CREATE_STACK = "blockr.core-add_stack_action";
-var EDIT_STACK = "blockr.core-edit_stack_action";
-var ADD_TO_STACK = "blockr.core-add_to_stack_action";
-var ADD_STACK2 = "blockr.core-add_stack";
-var CHANGE_STACK2 = "blockr.core-change_stack";
+init_commands2();
+init_util2();
+init_palette();
+init_targets();
+var CREATE_STACK = "add_stack_action";
+var EDIT_STACK = "edit_stack_action";
+var ADD_TO_STACK = "add_to_stack_action";
+var MOVE_TO_STACK = "move_to_stack_action";
+var REMOVE_FROM_STACK = "remove_from_stack_action";
+var ADD_STACK = interned(CORE2, "add_stack");
+var CHANGE_STACK = interned(CORE2, "change_stack");
 function createStackAction() {
   return {
     id: CREATE_STACK,
@@ -10582,7 +11779,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name2) => newStack(core, blocks, name2))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: createStackForm,
+    advanced: loadedModule(async () => (await Promise.resolve().then(() => (init_stack_form(), stack_form_exports))).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -10604,7 +11801,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: editStackForm,
+    advanced: loadedModule(async () => (await Promise.resolve().then(() => (init_stack_form(), stack_form_exports))).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -10615,31 +11812,38 @@ function addToStackAction() {
     icon: STACK,
     on: ["block", "selection"],
     category: "edit",
-    offers: (board, target2, lock) => !lock.board && joinable(board, heldBlocks(board, target2)).length > 0,
-    quick(board, target2) {
-      const blocks = heldBlocks(board, target2);
-      const stacks = joinable(board, blocks);
-      if (stacks.length === 0) return void 0;
-      return {
-        title: `Add ${blocksLabel(board, blocks)} to`,
-        rows: stacks.map(
-          ([id2, stack]) => ({
-            kind: "item",
-            label: stack.name,
-            icon: swatch(stack.color),
-            detail: count(stack.blocks.length),
-            pick: () => [{ id: CHANGE_STACK2, args: { id: id2, blocks: [...stack.blocks, ...blocks.filter((block) => !stack.blocks.includes(block))] } }]
-          })
-        )
-      };
-    },
+    offers: (board, target2, lock) => !lock.board && joining(board, target2, false) !== void 0,
+    quick: (board, target2) => joinLevel(board, target2, false),
     role: "add_to_stack_role"
+  };
+}
+function moveToStackAction() {
+  return {
+    id: MOVE_TO_STACK,
+    label: "Move to stack",
+    icon: STACK,
+    on: ["block", "selection"],
+    category: "edit",
+    offers: (board, target2, lock) => !lock.board && joining(board, target2, true) !== void 0,
+    quick: (board, target2) => joinLevel(board, target2, true),
+    role: "move_to_stack_role"
+  };
+}
+function removeFromStackAction() {
+  return {
+    id: REMOVE_FROM_STACK,
+    label: "Remove from stack",
+    on: ["block", "selection"],
+    category: "edit",
+    offers: (board, target2, lock) => !lock.board && leaving(board, heldBlocks(board, target2)).length > 0,
+    run: (board, target2) => leaving(board, heldBlocks(board, target2)),
+    role: "remove_from_stack_role"
   };
 }
 function newStack(core, blocks, name2) {
   return [
     {
-      id: ADD_STACK2,
+      id: ADD_STACK,
       args: {
         id: core.mintId((id2) => Object.hasOwn(core.store.board().stacks, id2)),
         name: name2,
@@ -10649,8 +11853,33 @@ function newStack(core, blocks, name2) {
     }
   ];
 }
-function joinable(board, blocks) {
-  return Object.entries(board.stacks).filter(([, stack]) => blocks.some((block) => !stack.blocks.includes(block)));
+function joining(board, target2, stacked) {
+  const blocks = heldBlocks(board, target2);
+  const holds2 = (stack) => blocks.some((block) => stack.blocks.includes(block));
+  const all = Object.entries(board.stacks);
+  if (blocks.length === 0 || all.some(([, stack]) => holds2(stack)) !== stacked) return void 0;
+  const stacks = all.filter(([, stack]) => blocks.some((block) => !stack.blocks.includes(block)));
+  return stacks.length === 0 ? void 0 : { blocks, stacks };
+}
+function joinLevel(board, target2, stacked) {
+  const joined = joining(board, target2, stacked);
+  if (joined === void 0) return void 0;
+  const { blocks, stacks } = joined;
+  return {
+    title: `${stacked ? "Move" : "Add"} ${blocksLabel(board, blocks)} to`,
+    rows: stacks.map(
+      ([id2, stack]) => ({
+        kind: "item",
+        label: stack.name,
+        icon: swatch(stack.color),
+        detail: count(stack.blocks.length),
+        pick: () => [{ id: CHANGE_STACK, args: { id: id2, blocks: [...stack.blocks, ...blocks.filter((block) => !stack.blocks.includes(block))] } }]
+      })
+    )
+  };
+}
+function leaving(board, blocks) {
+  return Object.entries(board.stacks).filter(([, stack]) => stack.blocks.some((block) => blocks.includes(block))).map(([id2, stack]) => ({ id: CHANGE_STACK, args: { id: id2, blocks: stack.blocks.filter((block) => !blocks.includes(block)) } }));
 }
 function colourRows(board, id2, stack) {
   const used = new Set(
@@ -10664,7 +11893,7 @@ function colourRows(board, id2, stack) {
         kind: "item",
         label: color2.toUpperCase(),
         icon: swatch(color2),
-        pick: () => [{ id: CHANGE_STACK2, args: { id: id2, color: color2 } }]
+        pick: () => [{ id: CHANGE_STACK, args: { id: id2, color: color2 } }]
       })
     )
   ];
@@ -10680,7 +11909,7 @@ function blocksRow(board, id2, stack) {
       ...members.map((block) => ({ id: block, label: blockName(board, block), picked: true })),
       ...free.map((block) => ({ id: block, label: blockName(board, block), picked: false }))
     ],
-    apply: (picked) => [{ id: CHANGE_STACK2, args: { id: id2, blocks: [...picked] } }]
+    apply: (picked) => [{ id: CHANGE_STACK, args: { id: id2, blocks: [...picked] } }]
   };
 }
 function count(blocks) {
@@ -10697,6 +11926,7 @@ function heldStack(board, target2) {
 }
 
 // srcts/actions/core.ts
+init_targets();
 function coreBoardActions(parts) {
   const { raise } = parts;
   return [
@@ -10704,7 +11934,7 @@ function coreBoardActions(parts) {
     createLinkAction(parts),
     createStackAction(),
     {
-      id: "blockr.core-rename_action",
+      id: "rename_action",
       label: "Rename",
       on: ["block", "stack"],
       category: "edit",
@@ -10720,7 +11950,7 @@ function coreBoardActions(parts) {
     },
     editLinkAction(parts),
     {
-      id: "blockr.core-edit_inputs_action",
+      id: "edit_inputs_action",
       label: "Edit inputs",
       on: ["block"],
       category: "edit",
@@ -10728,13 +11958,15 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: editInputs,
+      advanced: loadedModule(async () => (await Promise.resolve().then(() => (init_inputs(), inputs_exports))).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
     addToStackAction(),
+    moveToStackAction(),
+    removeFromStackAction(),
     {
-      id: "blockr.core-copy_block_id_action",
+      id: "copy_block_id_action",
       label: "Copy block ID",
       detail: (_board, target2) => blockOf(target2),
       on: ["block"],
@@ -10754,37 +11986,37 @@ function coreBoardActions(parts) {
       }
     },
     {
-      id: "blockr.core-remove_block_action",
+      id: "remove_block_action",
       label: "Remove block",
       icon: TRASH,
       on: ["block"],
       category: "remove",
       offers: (board, target2, lock) => !lock.board && heldBlock(board, target2) !== void 0,
-      run: (_board, target2) => removing("blockr.core-remove_block", blockOf(target2)),
+      run: (_board, target2) => removing(interned(CORE2, "remove_block"), blockOf(target2)),
       role: "remove_block_role"
     },
     {
-      id: "blockr.core-remove_link_action",
+      id: "remove_link_action",
       label: "Remove link",
       icon: TRASH,
       on: ["link"],
       category: "remove",
       offers: (board, target2, lock) => !lock.board && "link" in target2 && Object.hasOwn(board.links, target2.link),
-      run: (_board, target2) => removing("blockr.core-remove_link", "link" in target2 ? target2.link : void 0),
+      run: (_board, target2) => removing(interned(CORE2, "remove_link"), "link" in target2 ? target2.link : void 0),
       role: "remove_link_role"
     },
     {
-      id: "blockr.core-remove_stack_action",
+      id: "remove_stack_action",
       label: "Remove stack",
       icon: TRASH,
       on: ["stack"],
       category: "remove",
       offers: (board, target2, lock) => !lock.board && "stack" in target2 && Object.hasOwn(board.stacks, target2.stack),
-      run: (_board, target2) => removing("blockr.core-remove_stack", "stack" in target2 ? target2.stack : void 0),
+      run: (_board, target2) => removing(interned(CORE2, "remove_stack"), "stack" in target2 ? target2.stack : void 0),
       role: "remove_stack_role"
     },
     {
-      id: "blockr.core-remove_selected_action",
+      id: "remove_selected_action",
       label: "Remove",
       icon: TRASH,
       on: ["selection"],
@@ -10798,11 +12030,11 @@ function coreBoardActions(parts) {
 function named2(board, target2) {
   if ("block" in target2) {
     const block = own(board.blocks, target2.block);
-    return block === void 0 ? void 0 : { id: target2.block, name: block.name, command: "blockr.core-change_block" };
+    return block === void 0 ? void 0 : { id: target2.block, name: block.name, command: interned(CORE2, "change_block") };
   }
   if ("stack" in target2) {
     const stack = own(board.stacks, target2.stack);
-    return stack === void 0 ? void 0 : { id: target2.stack, name: stack.name, command: "blockr.core-change_stack" };
+    return stack === void 0 ? void 0 : { id: target2.stack, name: stack.name, command: interned(CORE2, "change_stack") };
   }
   return void 0;
 }
@@ -10811,50 +12043,58 @@ function removing(command2, id2) {
 }
 function removals(board, target2) {
   if (!("selection" in target2)) return [];
-  const removing2 = (kind) => held3(board, target2, kind).map((id2) => ({ id: `blockr.core-remove_${kind}`, args: { id: id2 } }));
+  const removing2 = (kind) => held2(board, target2, kind).map((id2) => ({ id: interned(CORE2, `remove_${kind}`), args: { id: id2 } }));
   return [...removing2("link"), ...removing2("block"), ...removing2("stack")];
 }
 
 // srcts/actions/roles.ts
+init_util2();
+init_targets();
 var CORE_ROLES = [
   // Adds a block on its own.
-  { id: "add_block_role", on: ["board"], default: "blockr.core-add_block_action", advanced: true },
+  { id: "add_block_role", on: ["board"], default: "add_block_action", advanced: true },
   // Adds a block that takes the result of the block, through a link from it.
-  { id: "append_block_role", on: ["block"], default: "blockr.core-append_block_action" },
+  { id: "append_block_role", on: ["block"], default: "append_block_action" },
   // Adds a block that feeds the block, through a link into one of its inputs,
   // or on an input, into that input. On the next place of a variadic block,
   // the link goes into that block, as on the block, under any name or none and
   // at any place among its links.
-  { id: "prepend_block_role", on: ["block", "input"], default: "blockr.core-prepend_block_action" },
+  { id: "prepend_block_role", on: ["block", "input"], default: "prepend_block_action" },
   // Adds a block on the link, which then comes from the new block, while a
   // new link feeds the new block from the block that the link came from.
-  { id: "insert_block_role", on: ["link"], default: "blockr.core-insert_block_action" },
+  { id: "insert_block_role", on: ["link"], default: "insert_block_action" },
   // Adds a link that starts or ends at the block, or any link on the board.
   // On an input, the link goes into that input. On the next place of a
   // variadic block, it goes into that block, under any name or none and at
   // any place among its links.
-  { id: "add_link_role", on: ["block", "input", "board"], default: "blockr.core-add_link_action", advanced: true },
+  { id: "add_link_role", on: ["block", "input", "board"], default: "add_link_action", advanced: true },
   // Adds a stack of exactly the blocks that the target holds, or of any
   // blocks on the board.
-  { id: "add_stack_role", on: ["block", "selection", "board"], default: "blockr.core-add_stack_action", advanced: true },
+  { id: "add_stack_role", on: ["block", "selection", "board"], default: "add_stack_action", advanced: true },
   // Renames the block or the stack.
-  { id: "rename_role", on: ["block", "stack"], default: "blockr.core-rename_action" },
+  { id: "rename_role", on: ["block", "stack"], default: "rename_action" },
   // Changes the link, its ends, its input or its place among the links into
   // its block.
-  { id: "edit_link_role", on: ["link"], default: "blockr.core-edit_link_action" },
+  { id: "edit_link_role", on: ["link"], default: "edit_link_action" },
   // Changes the links into the block's inputs: removes, changes, adds and
   // moves any number of them.
-  { id: "edit_inputs_role", on: ["block"], default: "blockr.core-edit_inputs_action" },
+  { id: "edit_inputs_role", on: ["block"], default: "edit_inputs_action" },
   // Changes the stack, its name, its colour or its blocks.
-  { id: "edit_stack_role", on: ["stack"], default: "blockr.core-edit_stack_action" },
-  // Puts the blocks that the target holds into a stack that the board holds.
-  { id: "add_to_stack_role", on: ["block", "selection"], default: "blockr.core-add_to_stack_action" },
+  { id: "edit_stack_role", on: ["stack"], default: "edit_stack_action" },
+  // Puts the blocks that the target holds into a stack that the board holds,
+  // where no stack holds one of them.
+  { id: "add_to_stack_role", on: ["block", "selection"], default: "add_to_stack_action" },
+  // Moves the blocks that the target holds into a stack that the board holds,
+  // where a stack holds one of them.
+  { id: "move_to_stack_role", on: ["block", "selection"], default: "move_to_stack_action" },
+  // Takes the blocks that the target holds out of the stacks that hold them.
+  { id: "remove_from_stack_role", on: ["block", "selection"], default: "remove_from_stack_action" },
   // Removes the block, the link or the stack.
-  { id: "remove_block_role", on: ["block"], default: "blockr.core-remove_block_action" },
-  { id: "remove_link_role", on: ["link"], default: "blockr.core-remove_link_action" },
-  { id: "remove_stack_role", on: ["stack"], default: "blockr.core-remove_stack_action" },
+  { id: "remove_block_role", on: ["block"], default: "remove_block_action" },
+  { id: "remove_link_role", on: ["link"], default: "remove_link_action" },
+  { id: "remove_stack_role", on: ["stack"], default: "remove_stack_action" },
   // Removes every link, block and stack of the selection.
-  { id: "remove_selected_role", on: ["selection"], default: "blockr.core-remove_selected_action" }
+  { id: "remove_selected_role", on: ["selection"], default: "remove_selected_action" }
 ];
 function checkedPlayer(role, action3) {
   if (action3 === void 0) return { why: "no package registers that board action" };
@@ -10870,11 +12110,11 @@ function checkedPlayer(role, action3) {
   return { player: action3 };
 }
 function checkedRoles(plugin, given, taken, actions) {
-  const of = `The plugin class "${plugin}"`;
+  const of = `The plugin class "${idText(plugin)}"`;
   if (!Array.isArray(given)) {
     throw new Error(`${of} gives roles that are no array.`);
   }
-  const pkg = packageFromId(plugin) ?? plugin;
+  const pkg = plugin.package;
   const ids2 = new Map(taken);
   return given.map((role) => {
     if (!isObject(role)) {
@@ -10883,9 +12123,6 @@ function checkedRoles(plugin, given, taken, actions) {
     const { id: id2 } = role;
     if (typeof id2 !== "string" || id2 === "") {
       throw new Error(`${of} gives a role whose id ${JSON.stringify(id2)} is no string, as "append_block_role".`);
-    }
-    if (packageFromId(id2) !== null) {
-      throw new Error(`${of} gives the role "${id2}", whose id names a package, while a role's id names none, as "append_block_role".`);
     }
     const other = ids2.get(id2);
     if (other !== void 0) {
@@ -10898,17 +12135,19 @@ function checkedRoles(plugin, given, taken, actions) {
       throw new Error(`${named5}, whose on ${kinds}.`);
     }
     const fallback = role.default;
-    if (typeof fallback !== "string" || !isCommandId(fallback)) {
-      throw new Error(`${named5}, whose default ${JSON.stringify(fallback)} is not named as a board action's id is, "{pkg}-{name}".`);
+    if (typeof fallback !== "string" || fallback === "") {
+      throw new Error(
+        `${named5}, whose default ${JSON.stringify(fallback)} is no id of a board action of the class, as "append_block_action".`
+      );
     }
     if (role.advanced !== void 0 && role.advanced !== true) {
       throw new Error(`${named5}, whose advanced is neither true nor left out.`);
     }
     const checked4 = role;
-    const listed = actions.find((action3) => action3.id === fallback);
-    const found = checkedPlayer(checked4, listed);
+    const listed2 = actions.find((action3) => action3.id === fallback);
+    const found = checkedPlayer(checked4, listed2);
     if ("why" in found) {
-      const why = listed === void 0 ? "it is no board action that the class lists" : found.why;
+      const why = listed2 === void 0 ? "it is no board action that the class lists" : found.why;
       throw new Error(`${named5}, whose default "${fallback}" cannot play it, since ${why}.`);
     }
     return checked4;
@@ -10916,14 +12155,20 @@ function checkedRoles(plugin, given, taken, actions) {
 }
 
 // srcts/actions/actions.ts
-var CORE2 = "blockr.core";
+init_targets();
 var NO_BOARD2 = "Core opens no board, since the blockr option board_actions holds for every board of the app.";
 function createBoardActions(parts) {
-  let registered = coreBoardActions(parts);
+  let registered = coreBoardActions(parts).map((action3) => Object.freeze({ ...action3, package: CORE2 }));
   const classes2 = /* @__PURE__ */ new Map();
   const roles2 = new Map(
     CORE_ROLES.map((role) => [role.id, { role, plugin: void 0 }])
   );
+  const fallbackOf = (role) => {
+    const held4 = roles2.get(role);
+    if (held4 === void 0) return void 0;
+    return find({ package: held4.plugin?.package ?? CORE2, id: held4.role.default });
+  };
+  const find = (id2) => registered.find((each) => each.package === id2.package && each.id === id2.id);
   const players = /* @__PURE__ */ new Map();
   let offered;
   function player(role) {
@@ -10931,9 +12176,9 @@ function createBoardActions(parts) {
     return action3 !== void 0 && registered.includes(action3) ? action3 : void 0;
   }
   function inMenus() {
-    const places = new Map(registered.map(({ id: id2 }, i) => [id2, i]));
+    const places = new Map(registered.map((action3, i) => [action3, i]));
     const placeOf = (action3, i) => {
-      const fallback = action3.role === void 0 ? void 0 : roles2.get(action3.role)?.role.default;
+      const fallback = action3.role === void 0 ? void 0 : fallbackOf(action3.role);
       return (fallback === void 0 ? void 0 : places.get(fallback)) ?? i;
     };
     return registered.map((action3, i) => ({ action: action3, at: placeOf(action3, i), i })).filter(({ action: action3 }) => action3.role === void 0 || player(action3.role) === action3).sort((a, b) => a.at - b.at || a.i - b.i).map(({ action: action3 }) => action3);
@@ -10941,17 +12186,17 @@ function createBoardActions(parts) {
   return {
     register(plugin, givenActions, givenRoles) {
       if (givenActions === void 0 && givenRoles === void 0) return () => void 0;
-      const actions = givenActions === void 0 ? [] : checked2(plugin, givenActions, new Set(registered.map(({ id: id2 }) => id2)));
-      const taken = () => new Map([...roles2.values()].map(({ role, plugin: by }) => [role.id, by === void 0 ? CORE2 : packageFromId(by) ?? by]));
-      const listed = givenRoles === void 0 ? [] : checkedRoles(plugin, givenRoles, taken(), actions);
+      const actions = givenActions === void 0 ? [] : checked2(plugin, givenActions, new Set(registered.filter((each) => each.package === plugin.package).map(({ id: id2 }) => id2)));
+      const taken = () => new Map([...roles2.values()].map(({ role, plugin: by }) => [role.id, by === void 0 ? CORE2 : by.package]));
+      const listed2 = givenRoles === void 0 ? [] : checkedRoles(plugin, givenRoles, taken(), actions);
       registered = [...registered, ...actions];
-      for (const { id: id2 } of actions) classes2.set(id2, plugin);
-      for (const role of listed) roles2.set(role.id, { role, plugin });
+      for (const action3 of actions) classes2.set(action3, plugin);
+      for (const role of listed2) roles2.set(role.id, { role, plugin });
       offered = void 0;
       return () => {
         registered = registered.filter((action3) => !actions.includes(action3));
-        for (const { id: id2 } of actions) classes2.delete(id2);
-        for (const role of listed) {
+        for (const action3 of actions) classes2.delete(action3);
+        for (const role of listed2) {
           if (roles2.get(role.id)?.role === role) roles2.delete(role.id);
           players.delete(role.id);
         }
@@ -10959,7 +12204,7 @@ function createBoardActions(parts) {
       };
     },
     registered: () => registered,
-    classOf: (id2) => classes2.get(id2),
+    classOf: (action3) => classes2.get(action3),
     role: (id2) => roles2.get(id2)?.role,
     choosePlayers(value2) {
       const picks = picksOf(value2);
@@ -10971,10 +12216,9 @@ function createBoardActions(parts) {
       }
       for (const { role } of roles2.values()) {
         const pick2 = picks.get(role.id);
-        const id2 = pick2 ?? role.default;
-        const found = checkedPlayer(role, registered.find((each) => each.id === id2));
+        const found = checkedPlayer(role, pick2 === void 0 ? fallbackOf(role.id) : find(pick2));
         if ("player" in found) players.set(role.id, found.player);
-        else if (pick2 !== void 0) failures.push(`${picking(id2, role.id)}, but ${found.why}.`);
+        else if (pick2 !== void 0) failures.push(`${picking(pick2, role.id)}, but ${found.why}.`);
       }
       if (failures.length > 0) throw new Error([...failures, NO_BOARD2].join("\n"));
     },
@@ -10986,23 +12230,25 @@ function createBoardActions(parts) {
   };
 }
 function picking(action3, role) {
-  return `The blockr option board_actions picks the board action "${action3}" to play the role "${role}"`;
+  return `The blockr option board_actions picks the board action "${idText(action3)}" to play the role "${role}"`;
 }
 function picksOf(value2) {
   if (value2 === void 0 || Array.isArray(value2) && value2.length === 0) return /* @__PURE__ */ new Map();
   if (isObject(value2)) {
     const entries2 = Object.entries(value2);
-    if (entries2.every((entry) => typeof entry[1] === "string")) return new Map(entries2);
+    if (entries2.every((entry) => isIdRecord(entry[1]))) {
+      return new Map(entries2.map(([role, pick2]) => [role, pick2]));
+    }
   }
   throw new Error(
     [
-      `The blockr option board_actions holds ${JSON.stringify(value2)}, where it picks a board action for a role by their ids, as list(append_block_role = "mykit-append_block_action") does in R.`,
+      `The blockr option board_actions holds ${JSON.stringify(value2)}, where it picks a board action for a role by the role's id and the board action's package and id, as list(append_block_role = list(package = "mykit", id = "append_block_action")) does in R.`,
       NO_BOARD2
     ].join("\n")
   );
 }
 function checked2(plugin, given, taken) {
-  const of = `The plugin class "${plugin}"`;
+  const of = `The plugin class "${idText(plugin)}"`;
   if (!Array.isArray(given)) {
     throw new Error(`${of} gives board actions that are no array.`);
   }
@@ -11012,12 +12258,15 @@ function checked2(plugin, given, taken) {
       throw new Error(`${of} gives a board action that is no object.`);
     }
     const { id: id2 } = action3;
-    if (typeof id2 !== "string" || !isCommandId(id2)) {
-      throw new Error(`${of} gives a board action whose id ${JSON.stringify(id2)} is not named as a command's id is, "{pkg}-{name}".`);
+    if (typeof id2 !== "string" || id2 === "") {
+      throw new Error(`${of} gives a board action whose id ${JSON.stringify(id2)} is no non-empty string, as "remove_block_action".`);
     }
     const named5 = `${of} gives the board action "${id2}"`;
+    if (action3.package !== void 0 && action3.package !== plugin.package) {
+      throw new Error(`${named5} with the package ${JSON.stringify(action3.package)}, where core sets the package of its class, ${plugin.package}.`);
+    }
     if (ids2.has(id2)) {
-      throw new Error(`${named5}, which has the id of another board action.`);
+      throw new Error(`${named5}, which has the id of another board action of ${plugin.package}.`);
     }
     ids2.add(id2);
     if (typeof action3.label !== "string" || action3.label === "") {
@@ -11053,7 +12302,7 @@ function checked2(plugin, given, taken) {
     if (role !== void 0 && (typeof role !== "string" || role === "")) {
       throw new Error(`${named5}, whose role ${JSON.stringify(role)} is no role's id, as "append_block_role".`);
     }
-    return action3;
+    return Object.freeze({ ...action3, package: plugin.package });
   });
 }
 function boardActionsApi(actions, parts) {
@@ -11072,7 +12321,7 @@ function boardActionsApi(actions, parts) {
     try {
       return action3.offers(board, target2, lock);
     } catch (error) {
-      log.error(new Error(`The offers of the board action "${action3.id}" failed: ${errorMessage(error)}`, { cause: error }));
+      log.error(new Error(`The offers of the board action "${idText(action3)}" failed: ${errorMessage(error)}`, { cause: error }));
       return false;
     }
   }
@@ -11082,13 +12331,18 @@ function boardActionsApi(actions, parts) {
     return actions.offered().filter((action3) => applies(action3, board, target2));
   }
   function registered(id2) {
-    if (typeof id2 === "string" && packageFromId(id2) === null) {
+    if (typeof id2 === "string") {
       if (actions.role(id2) === void 0) throw new Error(`No role "${id2}" is registered.`);
       return actions.player(id2);
     }
-    const action3 = actions.registered().find((each) => each.id === id2);
+    if (!isIdRecord(id2)) {
+      throw new TypeError(
+        `A board action is named by its id, as core.id("blockr.core", "rename_action") gives it, and a role by its id, as "rename_role", not by ${JSON.stringify(id2)}.`
+      );
+    }
+    const action3 = actions.registered().find((each) => each.package === id2.package && each.id === id2.id);
     if (action3 === void 0) {
-      throw new Error(`No board action "${id2}" is registered.`);
+      throw new Error(`No board action "${idText(id2)}" is registered.`);
     }
     return action3.role === void 0 || actions.player(action3.role) === action3 ? action3 : void 0;
   }
@@ -11097,12 +12351,14 @@ function boardActionsApi(actions, parts) {
     try {
       batch2 = await action3.run?.(store.board(), target2, parts.core());
     } catch (error) {
-      throw failed3(action3, new Error(`The board action "${action3.id}" failed: ${errorMessage(error)}`, { cause: error }), notifier);
+      throw failed3(action3, new Error(`The board action "${idText(action3)}" failed: ${errorMessage(error)}`, { cause: error }), notifier);
     }
-    if (batch2 !== void 0 && !isBatch(batch2)) {
+    if (batch2 !== void 0 && !isBatch2(batch2)) {
       throw failed3(
         action3,
-        new TypeError(`The run of the board action "${action3.id}" returned no batch of commands, as [{ id: "blockr.core-remove_block", args: { id: "a" } }].`),
+        new TypeError(
+          `The run of the board action "${idText(action3)}" returned no batch of commands, as [{ id: core.id("blockr.core", "remove_block"), args: { id: "a" } }].`
+        ),
         notifier
       );
     }
@@ -11110,13 +12366,13 @@ function boardActionsApi(actions, parts) {
   }
   function failed3(action3, failure, notifier) {
     log.error(failure);
-    const plugin = actions.classOf(action3.id);
+    const plugin = actions.classOf(action3);
     raiseAgain(
       coreNotification(
         "board_action_failed",
         "error",
         failure.message,
-        plugin === void 0 ? {} : { module: sourceModule({ plugin }, packageFromId(plugin)) }
+        plugin === void 0 ? {} : { module: sourceModule({ plugin }, plugin.package) }
       ),
       notifier
     );
@@ -11144,9 +12400,9 @@ function boardActionsApi(actions, parts) {
     }
     if (extend !== void 0) {
       const extra = extend(deltas);
-      if (!isBatch(extra)) {
+      if (!isBatch2(extra)) {
         throw new TypeError(
-          `The \`extend\` of ${batching2.call ?? "the call"} returned no batch of commands, as [{ id: "blockr.core-remove_block", args: { id: "a" } }].`
+          `The \`extend\` of ${batching2.call ?? "the call"} returned no batch of commands, as [{ id: core.id("blockr.core", "remove_block"), args: { id: "a" } }].`
         );
       }
       added = extra;
@@ -11171,7 +12427,7 @@ function boardActionsApi(actions, parts) {
     raise: (notification) => {
       raiseAgain(notification);
     },
-    classOf: (id2) => actions.classOf(id2),
+    classOf: (action3) => actions.classOf(action3),
     ...signal5 === void 0 ? {} : { signal: signal5 }
   });
   function openingOf(given, action3, opened = {}) {
@@ -11249,8 +12505,8 @@ function boardActionsApi(actions, parts) {
       const action3 = registered(id2);
       if (action3 === void 0) return () => void 0;
       if (action3.advanced === void 0) {
-        const playing = action3.id === id2 ? "" : `, which plays the role "${id2}",`;
-        throw new Error(`The board action "${action3.id}"${playing} has no advanced action to mount.`);
+        const playing = typeof id2 === "string" ? `, which plays the role "${id2}",` : "";
+        throw new Error(`The board action "${idText(action3)}"${playing} has no advanced action to mount.`);
       }
       return advanced.mount(given, action3, checked4, picked);
     }
@@ -11300,77 +12556,44 @@ function kindOf(target2) {
   return "plugin";
 }
 
-// srcts/actions/dialog.tsx
-import { flushSync as flushSync6 } from "react-dom";
-import { createRoot as createRoot3 } from "react-dom/client";
-import { Button as Button7, Dialog, Heading, Modal } from "@blockr/ui";
-import { jsx as jsx13, jsxs as jsxs9 } from "react/jsx-runtime";
-var showDialog = (args, at) => {
-  const doc = at.el.ownerDocument;
-  const host = doc.createElement("div");
-  doc.body.append(host);
-  const root = createRoot3(host);
-  let open = true;
-  const offAbort = at.signal === void 0 ? () => void 0 : onAbort(at.signal, hide);
-  function hide() {
-    if (!open) return;
-    open = false;
-    offAbort();
-    root.unmount();
-    host.remove();
-    args.close();
-    const active = doc.activeElement;
-    if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
-  }
-  flushSync6(() => {
-    root.render(/* @__PURE__ */ jsx13(CoreDialog, { args, onClose: hide }));
-  });
-  return () => {
-    hide();
-  };
-};
-function CoreDialog({ args, onClose }) {
-  const { mount: mount2 } = args;
-  return /* @__PURE__ */ jsx13(
-    Modal,
-    {
-      isOpen: true,
-      onOpenChange: (isOpen) => {
-        if (!isOpen) onClose();
-      },
-      className: WIDTH,
-      children: /* @__PURE__ */ jsx13(Dialog, { children: /* @__PURE__ */ jsxs9("div", { className: "bc:grid bc:gap-3", children: [
-        /* @__PURE__ */ jsxs9("div", { className: "bc:flex bc:items-center bc:justify-between bc:gap-2", children: [
-          /* @__PURE__ */ jsx13(Heading, { slot: "title", className: "bc:m-0 bc:font-sans bc:text-base bc:font-semibold", children: args.title }),
-          /* @__PURE__ */ jsx13(Button7, { variant: "secondary", onPress: onClose, children: "Close" })
-        ] }),
-        /* @__PURE__ */ jsx13(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" })
-      ] }) })
-    }
-  );
-}
-var WIDTH = "bc:min-w-[min(420px,100%)]";
-
 // srcts/actions/module.ts
+init_log2();
+init_util2();
 var MENU_OPTION = "board_action_menu";
-var CORE_MENU = "blockr.core-board_action_menu";
+var CORE_MENU = interned("blockr.core", "board_action_menu");
+var NO_MENUS = (menu) => {
+  menu.drop();
+  return () => void 0;
+};
 async function menuModule(loader, value2) {
-  if (value2 !== void 0 && (typeof value2 !== "string" || value2 === "")) {
+  const named5 = value2 === void 0 ? CORE_MENU : menuOf(value2);
+  if (named5 === void 0) {
     throw new Error(
-      `Core opens no board, since the blockr option ${MENU_OPTION} names no module by its id, as "${CORE_MENU}", but holds ${JSON.stringify(value2)}.`
+      `Core opens no board, since the blockr option ${MENU_OPTION} names no module by its package and id, as ${JSON.stringify(CORE_MENU)}, but holds ${JSON.stringify(value2)}.`
     );
   }
-  const id2 = value2 ?? CORE_MENU;
+  const id2 = interned(named5.package, named5.id);
   let module;
   try {
-    module = mountableModule(await loader.module(id2), id2, packageFromId(id2));
+    module = mountableModule(await loader.module(id2), id2.id, id2.package);
   } catch (error) {
     throw new Error(
-      `Core opens no board, since it cannot draw the menus of board actions with the module "${id2}" that the blockr option ${MENU_OPTION} names. ${errorMessage(error)}`,
+      `Core opens no board, since it cannot draw the menus of board actions with the module "${idText(id2)}" that the blockr option ${MENU_OPTION} names. ${errorMessage(error)}`,
       { cause: error }
     );
   }
-  return drawWith(module, id2);
+  return drawWith(module, idText(id2));
+}
+function menuOf(value2) {
+  let given = value2;
+  if (typeof value2 === "string") {
+    try {
+      given = JSON.parse(value2);
+    } catch {
+      return void 0;
+    }
+  }
+  return isObject(given) && isIdRecord(given) ? { package: given.package, id: given.id } : void 0;
 }
 function drawWith(module, id2) {
   const named5 = id2 === void 0 ? "The module" : `The module "${id2}"`;
@@ -11434,13 +12657,22 @@ function rowGiven(row, member) {
   return row;
 }
 
+// srcts/core/core.ts
+init_commands2();
+init_store2();
+init_log2();
+init_util2();
+
 // srcts/core/plugins.ts
-var NONE = Object.freeze({});
+init_store2();
+init_log2();
+init_util2();
+var NONE = /* @__PURE__ */ new Map();
 var NOTHING_FAILED = Promise.resolve([]);
 function runPlugins(deps) {
   const { store, keepOptions } = deps;
   const replaced2 = deps.signal ?? new AbortController().signal;
-  const registeredClass = (id2) => own(store.plugins.registered(), id2);
+  const registeredClass = (id2) => store.plugins.registered().get(id2);
   const added = /* @__PURE__ */ new Map();
   const stops = [];
   function keep(ids2, by) {
@@ -11449,10 +12681,10 @@ function runPlugins(deps) {
     stops.push(kept.stop);
     return kept.added;
   }
-  const optionsOf = (id2) => own(deps.plugins, id2)?.options ?? [];
+  const optionsOf = (id2) => (deps.plugins.get(id2)?.options ?? []).map(internedRecord);
   function opened() {
-    for (const id2 of Object.keys(appPlugins())) {
-      added.set(id2, keep(optionsOf(id2), `the plugin class "${id2}"`));
+    for (const id2 of appPlugins2().keys()) {
+      added.set(id2, keep(optionsOf(id2), `the plugin class "${idText(id2)}"`));
     }
   }
   const offStore = store.subscribe((change) => {
@@ -11462,23 +12694,24 @@ function runPlugins(deps) {
     offStore();
     for (const stop of stops.splice(0)) stop();
   });
-  const running3 = Object.freeze(
-    Object.fromEntries(Object.entries(deps.plugins).map(([id2, { name: name2 }]) => [id2, Object.freeze({ name: name2 })]))
+  const running3 = new Map(
+    [...deps.plugins].map(([id2, { name: name2 }]) => [id2, Object.freeze({ name: name2 })])
   );
-  function appPlugins() {
+  function appPlugins2() {
     return store.hasBoard() ? running3 : NONE;
   }
-  function pluginClass(plugin) {
-    const def = Object.hasOwn(appPlugins(), plugin) ? registeredClass(plugin) : void 0;
-    if (def === void 0) throw new Error(`The app runs no plugin "${plugin}" on the open board.`);
+  function pluginClass(given) {
+    const plugin = givenPluginClassId(given, "pluginClass()");
+    const def = appPlugins2().has(plugin) ? registeredClass(plugin) : void 0;
+    if (def === void 0) throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board.`);
     return def;
   }
   function storage() {
-    const [id2] = inRole(appPlugins(), registeredClass, "storage");
+    const [id2] = inRole(appPlugins2().keys(), registeredClass, "storage");
     return id2 === void 0 ? void 0 : pluginClass(id2).storage;
   }
   function frontend() {
-    const [id2] = inRole(appPlugins(), registeredClass, "frontend");
+    const [id2] = inRole(appPlugins2().keys(), registeredClass, "frontend");
     const drawn3 = id2 === void 0 ? void 0 : pluginClass(id2).frontend;
     if (id2 === void 0 || drawn3 === void 0) return void 0;
     return { frontend: drawn3, plugin: id2, added: added.get(id2) ?? NOTHING_FAILED };
@@ -11487,7 +12720,7 @@ function runPlugins(deps) {
   async function start3() {
     if (started) return;
     started = true;
-    const starting = Object.keys(appPlugins()).flatMap((id2) => {
+    const starting = [...appPlugins2().keys()].flatMap((id2) => {
       const def = registeredClass(id2);
       return def?.start === void 0 ? [] : [{ id: id2, def }];
     });
@@ -11495,7 +12728,7 @@ function runPlugins(deps) {
     starting.forEach(({ id: id2, def }, i) => {
       if (replaced2.aborted) return;
       if ((failures[i] ?? []).length > 0) {
-        log.error(`The plugin "${id2}" does not start, since board options that its class requires did not go onto the board.`);
+        log.error(`The plugin "${idText(id2)}" does not start, since board options that its class requires did not go onto the board.`);
         return;
       }
       launch(id2, def);
@@ -11512,9 +12745,9 @@ function runPlugins(deps) {
     try {
       returned = def.start?.({ core: deps.core(), plugin: id2, signal: controller.signal });
     } catch (error) {
-      const why = new Error(`The start of the plugin class "${id2}" failed: ${errorMessage(error)}`, { cause: error });
+      const why = new Error(`The start of the plugin class "${idText(id2)}" failed: ${errorMessage(error)}`, { cause: error });
       log.error(why);
-      const module = sourceModule({ plugin: id2 }, packageFromId(id2));
+      const module = sourceModule({ plugin: id2 }, id2.package);
       deps.raise(coreNotification("plugin_start_failed", "error", why.message, { module }));
       return;
     }
@@ -11523,12 +12756,13 @@ function runPlugins(deps) {
     if (controller.signal.aborted) attempt(given);
     else cleanup = given;
   }
-  function mountPlugin(el, plugin) {
+  function mountPlugin(el, given) {
     if (replaced2.aborted) throw new Error(REPLACED);
+    const plugin = givenPluginClassId(given, "mountPlugin()");
     const def = pluginClass(plugin);
     const { ui } = def;
     if (ui === void 0) {
-      throw new Error(`The class of the plugin "${plugin}" has no ui to mount.`);
+      throw new Error(`The class of the plugin "${idText(plugin)}" has no ui to mount.`);
     }
     const controller = new AbortController();
     const { signal: signal5 } = controller;
@@ -11552,15 +12786,15 @@ function runPlugins(deps) {
       cannotDraw(errorMessage(error));
     }
     function cannotDraw(message) {
-      deps.raise(coreNotification("module_failed", "error", message, { module: sourceModule({ plugin }, packageFromId(plugin)) }));
+      deps.raise(coreNotification("module_failed", "error", message, { module: sourceModule({ plugin }, plugin.package) }));
     }
     function lacking(ids2) {
-      const missing = ids2.filter((id2) => !Object.hasOwn(store.board().options, id2));
-      cannotDraw(withoutOptions(`the ui of the plugin class "${plugin}"`, missing));
+      const missing = ids2.filter((id2) => nestedValue(store.board().options, id2) === void 0);
+      cannotDraw(withoutOptions(`the ui of the plugin class "${idText(plugin)}"`, missing));
     }
     void (async () => {
       const named5 = optionsOf(plugin);
-      const kept = keepOptions(named5, `the plugin class "${plugin}"`, () => {
+      const kept = keepOptions(named5, `the plugin class "${idText(plugin)}"`, () => {
         if (ended()) return;
         end();
         lacking(named5);
@@ -11579,36 +12813,36 @@ function runPlugins(deps) {
         if (ended()) attempt(rendered);
         else cleanup = rendered;
       } catch (error) {
-        fail(new Error(`The ui of the plugin class "${plugin}" failed in render(): ${errorMessage(error)}`, { cause: error }));
+        fail(new Error(`The ui of the plugin class "${idText(plugin)}" failed in render(): ${errorMessage(error)}`, { cause: error }));
       }
     })();
     return end;
   }
-  return { appPlugins, pluginClass, storage, mountPlugin, frontend, start: start3 };
+  return { appPlugins: appPlugins2, pluginClass, storage, mountPlugin, frontend, start: start3 };
 }
 
 // srcts/core/requests.ts
+init_trace2();
+init_util2();
 var ATTEMPTS3 = 3;
-async function pluginRequest(deps, plugin, name2, args, opts) {
-  if (typeof plugin !== "string" || plugin === "") {
-    throw new TypeError("A plugin's request names the plugin by the id of its class, a non-empty string.");
-  }
-  if (!Object.hasOwn(deps.plugins.appPlugins(), plugin)) {
-    throw new Error(`The app runs no plugin "${plugin}" on the open board, so its request did not go to R.`);
+async function pluginRequest(deps, named5, name2, args, opts) {
+  const plugin = givenPluginClassId(named5, "A plugin's request");
+  if (!deps.plugins.appPlugins().has(plugin)) {
+    throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board, so its request did not go to R.`);
   }
   if (typeof name2 !== "string" || name2 === "") {
-    throw new TypeError(`A request of the plugin "${plugin}" is named by a non-empty string.`);
+    throw new TypeError(`A request of the plugin "${idText(plugin)}" is named by a non-empty string.`);
   }
   if (!isObject(args)) {
-    throw new TypeError(`The args of the request "${name2}" of the plugin "${plugin}" are an object.`);
+    throw new TypeError(`The args of the request "${name2}" of the plugin "${idText(plugin)}" are an object.`);
   }
   const reads = opts.reads ?? [];
   if (!Array.isArray(reads) || !reads.every((block) => typeof block === "string")) {
-    throw new TypeError(`The blocks that the request "${name2}" of the plugin "${plugin}" reads are an array of their ids.`);
+    throw new TypeError(`The blocks that the request "${name2}" of the plugin "${idText(plugin)}" reads are an array of their ids.`);
   }
-  const notifier = givenNotifier(opts, `the request "${name2}" of the plugin "${plugin}"`);
-  const what = `The request "${name2}" of the plugin "${plugin}"`;
-  const module = sourceModule({ plugin }, packageFromId(plugin));
+  const notifier = givenNotifier(opts, `the request "${name2}" of the plugin "${idText(plugin)}"`);
+  const what = `The request "${name2}" of the plugin "${idText(plugin)}"`;
+  const module = sourceModule({ plugin }, plugin.package);
   const inCaller = keepContext();
   const handOn = (conditions) => {
     deps.replied(module, { type: "plugin", name: name2 }, conditions, notifier);
@@ -11635,10 +12869,10 @@ async function pluginRequest(deps, plugin, name2, args, opts) {
         if (attempt3 < ATTEMPTS3) continue;
         throw new RequestError(`${what} gave up, since R kept lacking the results it reads.`, { status: "missing" });
       case "cancelled":
-        throw new RequestError(`R cancelled the request "${name2}" of the plugin "${plugin}".`, { status: "cancelled" });
+        throw new RequestError(`R cancelled the request "${name2}" of the plugin "${idText(plugin)}".`, { status: "cancelled" });
       default:
         handOn(conditions);
-        throw new RequestError(`R replied ${reply.status} to the request "${name2}" of the plugin "${plugin}".`, {
+        throw new RequestError(`R replied ${reply.status} to the request "${name2}" of the plugin "${idText(plugin)}".`, {
           status: reply.status,
           conditions
         });
@@ -11658,8 +12892,8 @@ async function evaluateReads2(deps, what, blocks, signal5) {
     return status === void 0 || status.status === "ready" ? [] : [{ block, status }];
   });
   if (notReady.length > 0) {
-    const listed = notReady.map(({ block, status }) => `"${block}" reads ${status.status}`);
-    throw new RequestError(`${what} did not go to R, since a block it reads is not ready: ${listed.join(", ")}.`, {
+    const listed2 = notReady.map(({ block, status }) => `"${block}" reads ${status.status}`);
+    throw new RequestError(`${what} did not go to R, since a block it reads is not ready: ${listed2.join(", ")}.`, {
       notReady
     });
   }
@@ -11676,7 +12910,6 @@ function createCore(parts) {
   const randId = asRandId(parts.randId);
   const { raise } = notifications;
   notifications.follow(scheduler);
-  const optionPackage = (id2) => own(parts.options, id2)?.package;
   const listeners = /* @__PURE__ */ new Set();
   parts.signal?.addEventListener(
     "abort",
@@ -11717,8 +12950,9 @@ function createCore(parts) {
     replied: notifications.replied,
     notify: notifications.notify,
     refused: refused2,
-    optionPackage,
+    listedOptions: parts.options,
     onScreen: outputOnScreen,
+    ...parts.userPicks === void 0 ? {} : { userPicks: parts.userPicks },
     ...parts.measure === void 0 ? {} : { measure: parts.measure },
     ...parts.signal === void 0 ? {} : { signal: parts.signal },
     emit(event) {
@@ -11731,7 +12965,7 @@ function createCore(parts) {
       }
     }
   });
-  const plugins = runPlugins({
+  const plugins2 = runPlugins({
     store,
     keepOptions: (ids2, by, failed3) => mounts.keepOptions(ids2, by, failed3),
     core: () => api,
@@ -11741,7 +12975,7 @@ function createCore(parts) {
     ...parts.signal === void 0 ? {} : { signal: parts.signal }
   });
   const focus = createFocus(store, parts.signal);
-  const selection = createSelection(store, plugins, parts.signal);
+  const selection = createSelection(store, plugins2, parts.signal);
   const edits = refusing(store, commands, refused2);
   const api = {
     store: edits.store,
@@ -11770,12 +13004,15 @@ function createCore(parts) {
     options: {
       register: (def) => store.options.register(def),
       registered: () => store.options.registered(),
-      value: (id2) => store.hasBoard() ? own(store.board().options, id2) : void 0
+      value: (id2) => {
+        const option = givenOptionId(id2, "core.options.value()");
+        return store.hasBoard() ? nestedValue(store.board().options, option) : void 0;
+      }
     },
     plugins: {
-      appPlugins: () => plugins.appPlugins(),
-      pluginClass: (plugin) => plugins.pluginClass(plugin),
-      storage: () => plugins.storage()
+      appPlugins: () => plugins2.appPlugins(),
+      pluginClass: (plugin) => plugins2.pluginClass(plugin),
+      storage: () => plugins2.storage()
     },
     lock: parts.lock,
     outputEvents,
@@ -11798,19 +13035,20 @@ function createCore(parts) {
           throw new Error(`The board holds no block ${JSON.stringify(shown2.block)} to show.`);
         }
         focus.set(shown2.block);
-      } else if (plugins.pluginClass(shown2.plugin).ui === void 0) {
-        throw new Error(`The class of the plugin "${shown2.plugin}" has no ui to show.`);
+      } else if (plugins2.pluginClass(shown2.plugin).ui === void 0) {
+        throw new Error(`The class of the plugin "${idText(shown2.plugin)}" has no ui to show.`);
       }
       return parts.show(shown2);
     },
-    request: (plugin, name2, args = {}, opts = {}) => pluginRequest({ plugins, scheduler, replied: notifications.replied }, plugin, name2, args, opts),
-    module: (id2) => loader.module(id2),
+    request: (plugin, name2, args = {}, opts = {}) => pluginRequest({ plugins: plugins2, scheduler, replied: notifications.replied }, plugin, name2, args, opts),
+    id: interned,
+    module: (id2) => loader.module(givenModuleId(id2)),
     blockrOption: (name2) => blockrOptions.read(name2),
     mintId: (taken) => mintId(taken, randId),
     mountBlock: (el, block) => mounts.mountBlock(el, block),
     mountOutput: (el, block) => mounts.mountOutput(el, block),
     mountOption: (el, option) => mounts.mountOption(el, option),
-    mountPlugin: (el, plugin) => plugins.mountPlugin(el, plugin)
+    mountPlugin: (el, plugin) => plugins2.mountPlugin(el, plugin)
   };
   let heard = {};
   store.subscribe((change, board) => {
@@ -11818,22 +13056,22 @@ function createCore(parts) {
     if (board.options !== heard || opened) {
       const before = opened ? {} : heard;
       heard = board.options;
-      for (const [id2, value2] of Object.entries(board.options)) {
-        if (!jsonEqual(own(before, id2), value2)) changed(id2, value2);
+      for (const [id2, value2] of nestedEntries(board.options)) {
+        if (!jsonEqual(nestedValue(before, id2), value2)) changed(id2, value2);
       }
     }
     if (opened || (change.delta.options?.unset?.length ?? 0) > 0) {
-      const lacking = Object.values(store.options.registered()).filter((def) => def.onChange !== void 0 && !Object.hasOwn(board.options, def.id)).map((def) => def.id);
+      const lacking = [...store.options.registered().values()].filter((def) => def.onChange !== void 0 && nestedValue(board.options, def.id) === void 0).map((def) => def.id);
       if (lacking.length > 0) void mounts.addOptions(lacking, "its onChange");
     }
   });
   const failing = /* @__PURE__ */ new Map();
   const raisedBy = /* @__PURE__ */ new Map();
   function changed(id2, value2) {
-    const def = own(store.options.registered(), id2);
+    const def = store.options.registered().get(id2);
     if (def?.onChange === void 0) return;
     const raisedNow = [];
-    const module = sourceModule({ option: id2 }, optionPackage(id2));
+    const module = sourceModule({ option: id2 }, id2.package);
     const notify = (notification) => {
       const withdraw = notifications.notify(module, notification);
       raisedNow.push(withdraw);
@@ -11845,7 +13083,7 @@ function createCore(parts) {
     } catch (error) {
       log.error(asError(error));
       failure = raise(
-        coreNotification("on_change_failed", "error", `The onChange of the board option "${id2}" failed: ${errorMessage(error)}`, {
+        coreNotification("on_change_failed", "error", `The onChange of the board option "${idText(id2)}" failed: ${errorMessage(error)}`, {
           module
         })
       );
@@ -11856,7 +13094,7 @@ function createCore(parts) {
     for (const withdraw of raisedBy.get(id2) ?? []) withdraw();
     raisedBy.set(id2, raisedNow);
   }
-  return { api, plugins };
+  return { api, plugins: plugins2 };
 }
 function refusing(store, commands, refused2) {
   function edit(opts, call2, fn) {
@@ -11901,13 +13139,13 @@ function refusing(store, commands, refused2) {
       ...commands,
       // A batch comes with its origin second, in place of the args, and its
       // options third, as the command registry takes it.
-      run(target2, given, third, fourth) {
-        if (typeof target2 === "string") {
-          const origin = typeof third === "string" ? third : void 0;
-          return ran(fourth, () => commands.run(target2, given, origin));
+      run(target2, second, third, fourth) {
+        if (!Array.isArray(target2)) {
+          const origin = isOrigin(third) ? third : void 0;
+          return ran(fourth, () => commands.run(target2, second, origin));
         }
-        const batchOrigin = typeof given === "string" ? given : void 0;
-        return ran(typeof third === "string" ? void 0 : third, () => commands.run(target2, batchOrigin));
+        const batchOrigin = isOrigin(second) ? second : void 0;
+        return ran(isOrigin(third) ? void 0 : third, () => commands.run(target2, batchOrigin));
       }
     }
   };
@@ -11916,12 +13154,14 @@ function shownObject(given) {
   if (typeof given === "object" && given !== null && !Array.isArray(given)) {
     const entries2 = Object.entries(given);
     const [entry] = entries2;
-    if (entries2.length === 1 && entry !== void 0 && typeof entry[1] === "string") {
-      if (entry[0] === "block") return Object.freeze({ block: entry[1] });
-      if (entry[0] === "plugin") return Object.freeze({ plugin: entry[1] });
+    if (entries2.length === 1 && entry !== void 0) {
+      if (entry[0] === "block" && typeof entry[1] === "string") return Object.freeze({ block: entry[1] });
+      if (entry[0] === "plugin" && isIdRecord(entry[1])) return Object.freeze({ plugin: internedRecord(entry[1]) });
     }
   }
-  throw new TypeError(`Core shows a block or a plugin, as { block: "a" } or { plugin: "blockr.md-md_plugin" }, not ${JSON.stringify(given)}.`);
+  throw new TypeError(
+    `Core shows a block or a plugin, as { block: "a" } or { plugin: core.id("blockr.md", "md_plugin") }, not ${JSON.stringify(given)}.`
+  );
 }
 function createOnScreen(signal5) {
   let seen = null;
@@ -11954,13 +13194,16 @@ function createOnScreen(signal5) {
 }
 function seenGiven(given) {
   if (typeof given === "object" && given !== null) {
-    const { blocks, plugins } = given;
-    if (isIds(blocks) && isIds(plugins)) {
-      return Object.freeze({ blocks: Object.freeze([...blocks]), plugins: Object.freeze([...plugins]) });
+    const { blocks, plugins: plugins2 } = given;
+    if (isIds(blocks) && Array.isArray(plugins2) && plugins2.every((plugin) => isIdRecord(plugin))) {
+      return Object.freeze({
+        blocks: Object.freeze([...blocks]),
+        plugins: Object.freeze(plugins2.map((plugin) => internedRecord(plugin)))
+      });
     }
   }
   throw new TypeError(
-    `A frontend says what is on screen as { blocks: ["a"], plugins: ["blockr.md-md_plugin"] }, not ${JSON.stringify(given)}.`
+    `A frontend says what is on screen as { blocks: ["a"], plugins: [core.id("blockr.md", "md_plugin")] }, not ${JSON.stringify(given)}.`
   );
 }
 function isIds(given) {
@@ -12023,10 +13266,10 @@ function createFocus(store, signal5) {
   };
 }
 var NOTHING_SELECTED = Object.freeze([]);
-function createSelection(store, plugins, signal5) {
+function createSelection(store, plugins2, signal5) {
   let selected = NOTHING_SELECTED;
   const listeners = /* @__PURE__ */ new Set();
-  const holds2 = (object2, board) => holdsObject(board, object2, plugins.appPlugins());
+  const holds2 = (object2, board) => holdsObject(board, object2, plugins2.appPlugins());
   const offStore = store.subscribe((_change, board) => {
     const kept = selected.filter((object2) => holds2(object2, board));
     if (kept.length === selected.length) return;
@@ -12068,7 +13311,7 @@ function selectionGiven(given) {
   }
   const copies = /* @__PURE__ */ new Map();
   for (const object2 of given) {
-    const copy = Object.freeze({ ...object2 });
+    const copy = Object.freeze(internedObject({ ...object2 }));
     const key2 = objectKey(copy);
     if (!copies.has(key2)) copies.set(key2, copy);
   }
@@ -12081,11 +13324,13 @@ function unheld(object2) {
   if ("block" in object2) return `The board holds no block ${JSON.stringify(object2.block)} to select.`;
   if ("link" in object2) return `The board holds no link ${JSON.stringify(object2.link)} to select.`;
   if ("stack" in object2) return `The board holds no stack ${JSON.stringify(object2.stack)} to select.`;
-  if ("option" in object2) return `The board holds no board option ${JSON.stringify(object2.option)} to select.`;
-  return `The app runs no plugin ${JSON.stringify(object2.plugin)} to select.`;
+  if ("option" in object2) return `The board holds no board option "${idText(object2.option)}" to select.`;
+  return `The app runs no plugin "${idText(object2.plugin)}" to select.`;
 }
 
 // srcts/core/frontends.ts
+init_log2();
+init_util2();
 function loadingNote() {
   const box = document.createElement("div");
   box.setAttribute("role", "status");
@@ -12164,7 +13409,7 @@ function pageFrontEnds(el) {
         else current2.cleanup = rendered;
       } catch (error) {
         if (controller.signal.aborted) return;
-        const why = new Error(`The frontend of the plugin class "${prepared.plugin}" failed in render(): ${errorMessage(error)}`, {
+        const why = new Error(`The frontend of the plugin class "${idText(prepared.plugin)}" failed in render(): ${errorMessage(error)}`, {
           cause: error
         });
         showError(el, why.message);
@@ -12184,17 +13429,27 @@ function pageFrontEnds(el) {
         await current2.frontend.show({ object: object2, el, core: current2.core });
       } catch (error) {
         if (current2.controller.signal.aborted) return;
-        throw new Error(`The frontend of the plugin class "${current2.plugin}" failed in show(): ${errorMessage(error)}`, { cause: error });
+        throw new Error(`The frontend of the plugin class "${idText(current2.plugin)}" failed in show(): ${errorMessage(error)}`, { cause: error });
       }
     }
   };
 }
 
+// srcts/core/start.ts
+init_commands2();
+init_protocol();
+init_store2();
+init_log2();
+init_trace2();
+init_util2();
+
 // srcts/core/migrations.ts
+init_log2();
+init_util2();
 function createMigrations(loader) {
   const known = /* @__PURE__ */ new Map();
   async function load(registryId2, module) {
-    const pkg = packageFromId(registryId2);
+    const pkg = registryId2.package;
     let migration;
     try {
       migration = migrationFromExports(await loader.load({ module }, pkg), module, pkg);
@@ -12208,7 +13463,7 @@ function createMigrations(loader) {
     async prepare(board, registry) {
       const needed = /* @__PURE__ */ new Map();
       for (const block of olderBlocks(board, registry)) {
-        const entry = own(registry, block);
+        const entry = registry.get(block);
         if (entry === void 0 || known.get(block)?.module === entry.module) continue;
         needed.set(block, entry.module);
       }
@@ -12229,9 +13484,10 @@ function olderBlocks(given, registry) {
   const older = /* @__PURE__ */ new Set();
   if (!isObject(blocks)) return older;
   for (const block of Object.values(blocks)) {
-    if (!isObject(block) || typeof block.registry_id !== "string" || typeof block.version !== "number") continue;
-    const version = own(registry, block.registry_id)?.version;
-    if (version !== void 0 && block.version < version) older.add(block.registry_id);
+    if (!isObject(block) || !isIdRecord(block.registry_id, true) || typeof block.version !== "number") continue;
+    const registryId2 = internedRecord(block.registry_id);
+    const version = registry.get(registryId2)?.version;
+    if (version !== void 0 && block.version < version) older.add(registryId2);
   }
   return older;
 }
@@ -12245,6 +13501,8 @@ function migrationFromExports(exports, module, pkg) {
 }
 
 // srcts/core/notifications.ts
+init_log2();
+init_util2();
 var EVALUATE_PHASES = {
   expr: true,
   inputs: true,
@@ -12255,7 +13513,7 @@ var NONE2 = Object.freeze([]);
 var nothing = () => void 0;
 function createNotifications(store, options = {}) {
   const { signal: signal5 } = options;
-  const plugins = options.plugins ?? {};
+  const plugins2 = options.plugins ?? /* @__PURE__ */ new Map();
   const held4 = /* @__PURE__ */ new Map();
   const raised = /* @__PURE__ */ new Map();
   const again = /* @__PURE__ */ new Map();
@@ -12280,9 +13538,10 @@ function createNotifications(store, options = {}) {
   }
   function known(object2) {
     if ("option" in object2) {
-      return Object.hasOwn(store.options.registered(), object2.option) || store.hasBoard() && Object.hasOwn(store.board().options, object2.option);
+      const option = internedRecord(object2.option);
+      return store.options.registered().has(option) || store.hasBoard() && nestedValue(store.board().options, option) !== void 0;
     }
-    if ("plugin" in object2) return Object.hasOwn(plugins, object2.plugin);
+    if ("plugin" in object2) return plugins2.has(internedRecord(object2.plugin));
     return present(object2);
   }
   const offStore = store.subscribe((change) => {
@@ -12441,19 +13700,15 @@ function createNotifications(store, options = {}) {
   };
   return {
     api: {
-      notify(plugin, notification) {
-        if (typeof plugin !== "string" || plugin === "") {
-          throw new TypeError(
-            `A plugin's notification names the plugin by the id of its class, a non-empty string, not ${JSON.stringify(plugin)}.`
-          );
-        }
+      notify(named5, notification) {
+        const plugin = givenPluginClassId(named5, "A plugin's notification");
         const given = checkRaised(notification);
         if (ended) return nothing;
-        if (!Object.hasOwn(plugins, plugin)) {
-          log.error(`Core drops a notification that the plugin "${plugin}" raised, which the app does not run.`);
+        if (!plugins2.has(plugin)) {
+          log.error(`Core drops a notification that the plugin "${idText(plugin)}" raised, which the app does not run.`);
           return nothing;
         }
-        return notify(sourceModule({ plugin }, packageFromId(plugin)), given);
+        return notify(sourceModule({ plugin }, plugin.package), given);
       },
       get: () => all,
       subscribe(fn) {
@@ -12518,14 +13773,14 @@ function named3(object2) {
   if ("block" in object2) return `the block "${object2.block}"`;
   if ("link" in object2) return `the link "${object2.link}"`;
   if ("stack" in object2) return `the stack "${object2.stack}"`;
-  if ("option" in object2) return `the board option "${object2.option}"`;
-  return `the plugin "${object2.plugin}"`;
+  if ("option" in object2) return `the board option "${idText(object2.option)}"`;
+  return `the plugin "${idText(object2.plugin)}"`;
 }
 function requested(request, module) {
   if (request.type === "evaluate") return "an evaluation";
   if (request.type === "output") return "an output";
   const renderer = request.type === "renderer" ? module.renderer : void 0;
-  return renderer === void 0 ? `the request "${request.name}"` : `the request "${request.name}" of the renderer "${renderer}"`;
+  return renderer === void 0 ? `the request "${request.name}"` : `the request "${request.name}" of the renderer "${idText(renderer)}"`;
 }
 function raiser(object2) {
   return "plugin" in object2 ? named3(object2) : `a module of ${named3(object2)}`;
@@ -12569,8 +13824,8 @@ function objectCopy(object2) {
 }
 function moduleObjectCopy(object2) {
   if ("block" in object2) return { block: object2.block };
-  if ("option" in object2) return { option: object2.option };
-  return { plugin: object2.plugin };
+  if ("option" in object2) return { option: internedRecord(object2.option) };
+  return { plugin: internedRecord(object2.plugin) };
 }
 function deepFrozen(value2) {
   if (typeof value2 === "object" && value2 !== null) {
@@ -12585,6 +13840,7 @@ var CAPABILITIES = ["cancel", "interrupt", "progress"];
 function start2(options) {
   const page = new AbortController();
   const alone = options.alone === true;
+  const userPicks = createUserPicks(options.localStorage ?? pageLocalStorage());
   const starting = steps("start");
   let helloSent;
   let helloAnswered;
@@ -12752,10 +14008,10 @@ function start2(options) {
       setUpLogging(settings, service, sessionId, options.otel ?? noOtel);
       tracing = setUpTracing(tracesUrl(otelClientEndpoint, base), service, sessionId, options.otel ?? noOtel);
     }
-    const drawing = options.showMenu === void 0 ? menuModule(loader, boardActionMenu) : Promise.resolve(options.showMenu);
+    const drawing = options.showMenu !== void 0 || alone ? Promise.resolve(options.showMenu ?? NO_MENUS) : menuModule(loader, boardActionMenu);
     drawing.catch(() => void 0);
     const store = createStore({ hello: reply, signal: signal5, migration: (id2) => migrations.get(id2) });
-    const notifications = createNotifications(store, { signal: signal5, plugins: reply.plugins });
+    const notifications = createNotifications(store, { signal: signal5, plugins: appPlugins(reply) });
     const { raise } = notifications;
     askReload(raise);
     const commands = createCommands(store, {
@@ -12774,7 +14030,7 @@ function start2(options) {
       return drawing;
     });
     boardActions.choosePlayers(alone ? void 0 : picks);
-    const bound = later === void 0 ? reply.bound : void 0;
+    const bound = later?.text === void 0 ? reply.bound : void 0;
     const scheduler = createScheduler({
       store,
       client,
@@ -12785,11 +14041,11 @@ function start2(options) {
       signal: signal5,
       ...bound === void 0 ? {} : { bound }
     });
-    const { api: core, plugins } = createCore({
+    const { api: core, plugins: plugins2 } = createCore({
       store: {
         ...store,
-        open: (given, opts) => reopen(given, controller, opts),
-        check: (text) => afterMigrations(text, store, () => store.check(text)),
+        open: (text, opts) => reopen(text, controller, opts),
+        check: (text) => afterMigrations(text ?? reply.board, store, () => store.check(text)),
         read: (text, opts) => readBoard(text, store, notifications, opts)
       },
       commands,
@@ -12802,11 +14058,12 @@ function start2(options) {
       blockrOptions,
       randId,
       lock: (first ?? reply).lock,
-      plugins: reply.plugins,
+      plugins: appPlugins(reply),
       options: reply.options,
       notifications,
       signal: signal5,
       show: (object2) => options.frontEnds?.show(object2, signal5) ?? Promise.resolve(),
+      userPicks,
       ...options.measure === void 0 ? {} : { measure: options.measure },
       ...options.frontEnds?.el === void 0 ? {} : { page: options.frontEnds.el }
     });
@@ -12815,9 +14072,9 @@ function start2(options) {
     let failure;
     if (later === void 0) {
       const instead = alone ? void 0 : await named5(reply, store, core, signal5, raise, opening2);
-      await migrations.prepare(instead?.text ?? reply.board, reply.block_registry);
+      await migrations.prepare(instead?.text ?? reply.board, blockRegistry(reply));
       if (instead === void 0) {
-        dropped = await opening2.step("store.open", () => store.open(reply));
+        dropped = await opening2.step("store.open", () => store.open());
       } else {
         try {
           dropped = await opening2.step("store.open", () => store.open(instead.text));
@@ -12827,17 +14084,17 @@ function start2(options) {
             coreNotification(
               "board_open_failed",
               "error",
-              `The board that the storage plugin "${instead.plugin}" named did not open, so core opens the board that R sent: ${errorMessage(error)}`,
-              { module: sourceModule({ plugin: instead.plugin }, packageFromId(instead.plugin)) }
+              `The board that the storage plugin "${idText(instead.plugin)}" named did not open, so core opens the board that R sent: ${errorMessage(error)}`,
+              { module: sourceModule({ plugin: instead.plugin }, instead.plugin.package) }
             )
           );
-          await migrations.prepare(reply.board, reply.block_registry);
-          dropped = await opening2.step("store.open", () => store.open(reply));
+          await migrations.prepare(reply.board, blockRegistry(reply));
+          dropped = await opening2.step("store.open", () => store.open());
         }
       }
     } else {
       try {
-        await migrations.prepare(later.text, reply.block_registry);
+        await migrations.prepare(later.text ?? reply.board, blockRegistry(reply));
         dropped = await opening2.step("store.open", () => store.open(later.text));
       } catch (error) {
         failure = asError(error);
@@ -12855,12 +14112,12 @@ function start2(options) {
     if (dropped.length > 0) raise(droppedNotification(dropped, "opened"));
     if (alone) {
       try {
-        options.frontEnds?.card?.(core, signal5);
+        await options.frontEnds?.card?.(core, signal5);
       } finally {
         scheduler.start();
       }
     } else {
-      const front = plugins.frontend();
+      const front = plugins2.frontend();
       options.frontEnds?.prepare(
         front === void 0 ? { none: NO_FRONTEND } : { frontend: front.frontend, plugin: front.plugin, args: reply.frontend },
         signal5
@@ -12872,18 +14129,18 @@ function start2(options) {
         scheduler.start();
       }
     }
-    await plugins.start();
+    await plugins2.start();
     if (failure !== void 0) throw failure;
     return { core, dropped };
   }
   async function register(reply, store, commands, boardActions, signal5) {
     const [classes2, options2] = await Promise.all([
-      Promise.all(Object.entries(reply.plugins).map(([id2, entry]) => listed(id2, entry, packageFromId(id2)))),
-      Promise.all(Object.entries(reply.options).map(([id2, entry]) => listed(id2, entry, entry.package)))
+      Promise.all([...appPlugins(reply)].map(([id2, entry]) => listed2(id2, entry, id2.package))),
+      Promise.all(nestedEntries(reply.options).map(([id2, entry]) => listed2(id2, entry, id2.package)))
     ]);
     if (signal5.aborted) return;
     const failures = [];
-    const refuse = ({ source, pkg }, what, why) => {
+    const refuse2 = ({ source, pkg }, what, why) => {
       failures.push(new ModuleError(source.module, pkg, `defines ${what} that core refuses: ${why}`));
     };
     for (const module of options2) {
@@ -12894,7 +14151,7 @@ function start2(options) {
       try {
         store.options.register({ ...module.def, id: module.id });
       } catch (error) {
-        refuse(module, "a board option", errorMessage(error));
+        refuse2(module, "a board option", errorMessage(error));
       }
     }
     for (const module of classes2) {
@@ -12909,22 +14166,22 @@ function start2(options) {
         store.plugins.register(cls);
         boardActions.register(id2, cls.boardActions, cls.roles);
       } catch (error) {
-        refuse(module, "a plugin class", errorMessage(error));
+        refuse2(module, "a plugin class", errorMessage(error));
         continue;
       }
       const refused2 = (cls.commands ?? []).flatMap((command2) => {
         try {
-          commands.register(command2);
+          commands.register(id2.package, command2);
           return [];
         } catch (error) {
           return [errorMessage(error)];
         }
       });
-      if (refused2.length > 0) refuse(module, "a plugin class", refused2.join(" "));
+      if (refused2.length > 0) refuse2(module, "a plugin class", refused2.join(" "));
     }
     if (failures.length > 0) throw new Error([...failures.map(({ message }) => message), noBoard(failures.length)].join("\n"));
   }
-  async function listed(id2, source, pkg) {
+  async function listed2(id2, source, pkg) {
     try {
       const at = source.css === void 0 ? { module: source.module } : { module: source.module, css: source.css };
       return { id: id2, source, pkg, def: listedDefault(await loader.load(at, pkg), source.module, pkg) };
@@ -12935,19 +14192,19 @@ function start2(options) {
   async function named5(reply, store, core, signal5, raise, opening2) {
     if (reply.lock.load) return void 0;
     const classes2 = store.plugins.registered();
-    const plugin = Object.keys(reply.plugins).find((id2) => own(classes2, id2)?.storage !== void 0);
-    const storage = plugin === void 0 ? void 0 : own(classes2, plugin)?.storage;
+    const plugin = [...appPlugins(reply).keys()].find((id2) => classes2.get(id2)?.storage !== void 0);
+    const storage = plugin === void 0 ? void 0 : classes2.get(plugin)?.storage;
     if (plugin === void 0 || storage?.load === void 0) return void 0;
-    const refuse = (error) => {
+    const refuse2 = (error) => {
       log.error(error);
-      raise(coreNotification("board_open_failed", "error", error.message, { module: sourceModule({ plugin }, packageFromId(plugin)) }));
+      raise(coreNotification("board_open_failed", "error", error.message, { module: sourceModule({ plugin }, plugin.package) }));
     };
     let text;
     try {
       text = await opening2.step("storage.load", async () => storage.load?.({ core, plugin, signal: signal5 }));
     } catch (error) {
-      refuse(
-        new Error(`The load() of the storage plugin "${plugin}" failed, so core opens the board that R sent: ${errorMessage(error)}`, {
+      refuse2(
+        new Error(`The load() of the storage plugin "${idText(plugin)}" failed, so core opens the board that R sent: ${errorMessage(error)}`, {
           cause: error
         })
       );
@@ -12955,9 +14212,9 @@ function start2(options) {
     }
     if (text === void 0) return void 0;
     if (typeof text !== "string") {
-      refuse(
+      refuse2(
         new Error(
-          `The load() of the storage plugin "${plugin}" resolved with something other than the text of a JSON board, so core opens the board that R sent.`
+          `The load() of the storage plugin "${idText(plugin)}" resolved with something other than the text of a JSON board, so core opens the board that R sent.`
         )
       );
       return void 0;
@@ -12965,15 +14222,15 @@ function start2(options) {
     try {
       JSON.parse(text);
     } catch (error) {
-      refuse(
-        new Error(`The storage plugin "${plugin}" named a board that holds no JSON, so core opens the board that R sent: ${errorMessage(error)}`)
+      refuse2(
+        new Error(`The storage plugin "${idText(plugin)}" named a board that holds no JSON, so core opens the board that R sent: ${errorMessage(error)}`)
       );
       return void 0;
     }
     return { text, plugin };
   }
-  async function afterMigrations(text, store, run) {
-    await migrations.prepare(text, store.blockRegistry());
+  async function afterMigrations(board, store, run) {
+    await migrations.prepare(board, store.blockRegistry());
     return run();
   }
   async function readBoard(text, store, notifications, opts) {
@@ -12983,7 +14240,7 @@ function start2(options) {
     return read;
   }
   let queue = Promise.resolve();
-  function reopen(given, of, opts) {
+  function reopen(text, of, opts) {
     let notifier;
     try {
       notifier = givenNotifier(opts, "open()");
@@ -12991,11 +14248,11 @@ function start2(options) {
       return Promise.reject(asError(error));
     }
     const opening2 = steps("open");
-    const run = queue.then(() => reopening(given, of, opening2, notifier));
+    const run = queue.then(() => reopening(text, of, opening2, notifier));
     queue = run.catch(() => void 0);
     return run;
   }
-  async function reopening(given, of, opening2, notifier) {
+  async function reopening(text, of, opening2, notifier) {
     const refused2 = "The store refused to open the board";
     const current2 = running3;
     if (current2?.controller !== of || of.signal.aborted) {
@@ -13008,11 +14265,10 @@ function start2(options) {
       opening2.record(tracing, error);
       throw error;
     }
-    const text = typeof given === "string" ? given : JSON.stringify(given.board);
     let before;
     try {
       try {
-        await afterMigrations(text, current2.store, () => current2.store.check(text));
+        await current2.core.store.check(text);
       } catch (error) {
         const why = errorMessage(error);
         log.debug(why);
@@ -13084,16 +14340,19 @@ function reloadNotification(changed) {
 function droppedNotification(dropped, how) {
   const packages = dropped.flatMap(({ about }) => "package" in about ? [about] : []);
   const blocks = dropped.flatMap(({ about, package: pkg }) => "block" in about ? [{ ...about, package: pkg }] : []);
-  const plugins = dropped.flatMap(({ about }) => "plugin" in about ? [about.plugin] : []);
+  const plugins2 = dropped.flatMap(({ about }) => "plugin" in about ? [idText(about.plugin)] : []);
   const options = dropped.flatMap(({ about, package: pkg }) => "option" in about ? [{ ...about, package: pkg }] : []);
   const versions = (items) => items.map((item2) => `${item2.package} ${item2.version}`);
   const forBlocks = packages.filter((item2) => blocks.some((block) => block.package === item2.package));
   const forOptions = packages.filter((item2) => options.some((option) => option.package === item2.package));
   const others = packages.filter((item2) => !forBlocks.includes(item2) && !forOptions.includes(item2));
-  const classes2 = blocks.filter((block) => !forBlocks.some((item2) => item2.package === block.package)).map((block) => block.registry_id);
+  const classes2 = blocks.filter((block) => !forBlocks.some((item2) => item2.package === block.package)).map((block) => idText(block.registry_id));
   const lacked = listing([...withNoun(versions(forBlocks), "package", "packages"), ...withNoun([...new Set(classes2)], "class", "classes")]);
-  const lackedOptions = options.filter((option) => forOptions.some((item2) => item2.package === option.package));
-  const otherOptions = options.filter((option) => !lackedOptions.includes(option));
+  const userOptions = options.filter((option) => option.scope === "user");
+  const lackedOptions = options.filter(
+    (option) => !userOptions.includes(option) && forOptions.some((item2) => item2.package === option.package)
+  );
+  const otherOptions = options.filter((option) => !userOptions.includes(option) && !lackedOptions.includes(option));
   const went = (names, one2, several, why) => {
     if (names.length === 0) return [];
     const many = names.length > 1;
@@ -13102,18 +14361,24 @@ function droppedNotification(dropped, how) {
   };
   const lines = [
     ...went(blocks.map((block) => block.name), "block", "blocks", () => `this app lacks ${lacked}`),
-    ...went(plugins, "state of the plugin", "states of the plugins", (many) => `this app does not run ${many ? "them" : "it"}`),
+    ...went(plugins2, "state of the plugin", "states of the plugins", (many) => `this app does not run ${many ? "them" : "it"}`),
     ...went(
-      lackedOptions.map((option) => option.option),
+      lackedOptions.map((option) => idText(option.option)),
       "value of the board option",
       "values of the board options",
       () => `this app lacks ${listing(withNoun(versions(forOptions), "package", "packages"))}`
     ),
     ...went(
-      otherOptions.map((option) => option.option),
+      otherOptions.map((option) => idText(option.option)),
       "value of the board option",
       "values of the board options",
       (many) => `no package of this app defines ${many ? "them" : "it"}`
+    ),
+    ...went(
+      userOptions.map((option) => idText(option.option)),
+      "value of the board option",
+      "values of the board options",
+      (many) => `${many ? "they keep their" : "it keeps its"} value with the user, in the browser`
     ),
     ...withNoun(versions(others), "package", "packages").map((what) => `This app lacks ${what}.`)
   ];
@@ -13133,17 +14398,131 @@ function noOtel() {
   return Promise.reject(new Error("Core was given no OpenTelemetry module to send log records or spans with."));
 }
 
+// srcts/stubs/core.ts
+init_log2();
+
 // srcts/modules/basic/index.tsx
 import { flushSync as flushSync7 } from "react-dom";
 import { createRoot as createRoot4 } from "react-dom/client";
 
 // srcts/modules/basic/board.tsx
+init_card();
+init_icons();
+init_react();
+init_ui2();
 import { useCallback as useCallback7, useMemo as useMemo4, useState as useState13 } from "react";
 import { Button as Button9, Icon as Icon5, Text as Text4, Toast, ToastContent, ToastRegion } from "@blockr/ui";
 
 // srcts/modules/basic/card.tsx
+init_card();
 import { memo, useCallback as useCallback4, useLayoutEffect as useLayoutEffect3, useRef as useRef4, useSyncExternalStore as useSyncExternalStore3 } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
+
+// srcts/components/notifications.tsx
+import { jsx as jsx12 } from "react/jsx-runtime";
+
+// srcts/components/block-icon.tsx
+import { Focusable, Tooltip, TooltipTrigger } from "@blockr/ui";
+import { Fragment, jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
+function BlockIcon({ core, registryId: registryId2, size, tooltip = false, className = "" }) {
+  const entry = core.blockRegistry().get(registryId2);
+  const category = entry === void 0 || entry.category === "" ? UNCATEGORIZED2 : entry.category;
+  const style = { color: `var(${categoryVariable(category)}, var(${categoryVariable(UNCATEGORIZED2)}))` };
+  const props = {
+    "data-category": category,
+    "data-size": size,
+    style,
+    dangerouslySetInnerHTML: { __html: entry?.icon ?? "" }
+  };
+  if (!tooltip) return /* @__PURE__ */ jsx13("span", { ...props, "aria-hidden": "true", className: `${SQUARE} ${SIZES[size]} ${className}` });
+  const name2 = entry?.name ?? registryId2.id;
+  const pkg = registryId2.package;
+  return /* @__PURE__ */ jsxs10(TooltipTrigger, { children: [
+    /* @__PURE__ */ jsx13(Focusable, { children: /* @__PURE__ */ jsx13(
+      "span",
+      {
+        ...props,
+        role: "img",
+        "aria-label": pkg === null ? name2 : `${name2}, ${pkg}`,
+        className: `${SQUARE} ${FOCUS} ${SIZES[size]} ${className}`
+      }
+    ) }),
+    /* @__PURE__ */ jsxs10(Tooltip, { children: [
+      name2,
+      pkg === null ? null : /* @__PURE__ */ jsxs10(Fragment, { children: [
+        " ",
+        /* @__PURE__ */ jsx13("span", { className: BADGE2, children: pkg })
+      ] })
+    ] })
+  ] });
+}
+var UNCATEGORIZED2 = "uncategorized";
+function categoryVariable(category) {
+  let name2 = "";
+  for (const char of category) {
+    name2 += /^[A-Za-z0-9_-]$/.test(char) ? char : `\\${(char.codePointAt(0) ?? 0).toString(16)} `;
+  }
+  return `--bc-color-category-${name2}`;
+}
+var SQUARE = "bc:inline-flex bc:shrink-0 bc:items-center bc:justify-center bc:bg-current/18 bc:*:size-[1em]";
+var FOCUS = "bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
+var SIZES = {
+  16: "bc:size-[16px] bc:rounded-[4px] bc:text-[10px]",
+  20: "bc:size-[20px] bc:rounded-[5px] bc:text-[12px]",
+  24: "bc:size-[24px] bc:rounded-[6px] bc:text-[14px]",
+  32: "bc:size-[32px] bc:rounded-[8px] bc:text-[18px]"
+};
+var BADGE2 = "bc:ml-1 bc:rounded-sm bc:bg-muted bc:px-1 bc:text-muted-foreground";
+
+// srcts/components/status-dot.tsx
+init_react();
+import { Focusable as Focusable2, Tooltip as Tooltip2, TooltipTrigger as TooltipTrigger2 } from "@blockr/ui";
+import { jsx as jsx14, jsxs as jsxs11 } from "react/jsx-runtime";
+function StatusDot({ core, block, className = "" }) {
+  const status = useStatus(core, block);
+  const notified = useNotified(core, { block });
+  const dot = statusDot(status, notified);
+  if (dot === null) return null;
+  return /* @__PURE__ */ jsxs11(TooltipTrigger2, { children: [
+    /* @__PURE__ */ jsx14(Focusable2, { children: /* @__PURE__ */ jsx14(
+      "span",
+      {
+        role: "img",
+        "aria-label": dot.tooltip,
+        "data-status": dot.status,
+        "data-ring": dot.ring ? "" : void 0,
+        className: `${DOT} ${dot.ring ? RING : FILLED} ${dot.tone} ${className}`
+      }
+    ) }),
+    /* @__PURE__ */ jsx14(Tooltip2, { children: dot.tooltip })
+  ] });
+}
+function statusDot(status, notifications) {
+  if (status === void 0) return null;
+  const reads = status.status !== "stale" && notifications.some(isOutputError) ? "failed" : status.status;
+  return { status: reads, ...DOTS[reads] };
+}
+var DOTS = {
+  stale: { ring: false, tone: "bc:text-muted-foreground", tooltip: "Inputs changed since this block last ran" },
+  waiting: { ring: true, tone: "bc:text-warning", tooltip: "Waiting for a data input" },
+  invalid: { ring: false, tone: "bc:text-warning", tooltip: "Set this block's inputs" },
+  failed: { ring: false, tone: "bc:text-destructive", tooltip: "Evaluation failed" },
+  ready: { ring: false, tone: "bc:text-success", tooltip: "Up to date" },
+  unevaluated: { ring: true, tone: "bc:text-muted-foreground", tooltip: "Not evaluated yet" }
+};
+function isOutputError({ severity, source }) {
+  if (severity !== "error") return false;
+  if (source.kind === "r") return source.request.type === "output";
+  return source.kind === "core" && source.code === "output_unanswered";
+}
+var DOT = "bc:inline-block bc:size-[8px] bc:shrink-0 bc:rounded-full bc:ring-2 bc:ring-card bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
+var FILLED = "bc:bg-current";
+var RING = "bc:bg-card bc:inset-ring-[1.5px] bc:inset-ring-current";
+
+// srcts/modules/basic/card.tsx
+init_react();
+init_ui2();
+init_util2();
 
 // srcts/modules/basic/context.ts
 import { createContext, useContext } from "react";
@@ -13155,7 +14534,7 @@ function useFrontEnd() {
 }
 
 // srcts/modules/basic/card.tsx
-import { jsx as jsx14, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx15, jsxs as jsxs12 } from "react/jsx-runtime";
 var BlockCard = memo(function BlockCard2({ id: id2, block }) {
   const front = useFrontEnd();
   const { core, inView: inView2 } = front;
@@ -13175,10 +14554,10 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
     if (core.focus.get() !== id2) core.focus.set(id2);
   }, [core, id2]);
   const inputs = !core.store.locked(id2);
-  const entry = own(core.blockRegistry(), block.registry_id);
+  const entry = core.blockRegistry().get(block.registry_id);
   const ready = status?.status === "ready";
   const offered = core.boardActions.on({ block: id2 }).length > 0;
-  return /* @__PURE__ */ jsxs10(
+  return /* @__PURE__ */ jsxs12(
     "article",
     {
       ref,
@@ -13187,11 +14566,14 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
       onPointerDown: focus,
       onFocus: focus,
       children: [
-        /* @__PURE__ */ jsxs10("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
-          /* @__PURE__ */ jsx14("h3", { className: classes.heading, children: block.name }),
-          /* @__PURE__ */ jsx14("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? block.registry_id }),
-          /* @__PURE__ */ jsx14(StatusBadge, { status }),
-          offered ? /* @__PURE__ */ jsx14("div", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: /* @__PURE__ */ jsx14(
+        /* @__PURE__ */ jsxs12("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
+          /* @__PURE__ */ jsxs12("span", { className: "bc:relative bc:inline-flex bc:shrink-0", children: [
+            /* @__PURE__ */ jsx15(BlockIcon, { core, registryId: block.registry_id, size: 32 }),
+            /* @__PURE__ */ jsx15(StatusDot, { core, block: id2, className: "bc:absolute bc:-bottom-[2px] bc:-right-[2px]" })
+          ] }),
+          /* @__PURE__ */ jsx15("h3", { className: classes.heading, children: block.name }),
+          /* @__PURE__ */ jsx15("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? idText(block.registry_id) }),
+          offered ? /* @__PURE__ */ jsx15("div", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: /* @__PURE__ */ jsx15(
             ActionsButton,
             {
               ref: actions,
@@ -13203,13 +14585,13 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
             }
           ) }) : null
         ] }),
-        inputs ? /* @__PURE__ */ jsx14(Mounted, { mount: mountUi, label: "Inputs", className: "bc:min-w-0" }) : null,
-        /* @__PURE__ */ jsxs10(
+        inputs ? /* @__PURE__ */ jsx15(Mounted, { mount: mountUi, label: "Inputs", className: "bc:min-w-0" }) : null,
+        /* @__PURE__ */ jsxs12(
           "div",
           {
             className: `bc:min-w-0 ${sized ? "bc:flex bc:h-104 bc:min-h-24 bc:resize-y bc:flex-col bc:gap-2 bc:overflow-hidden" : ""}`,
             children: [
-              /* @__PURE__ */ jsx14(
+              /* @__PURE__ */ jsx15(
                 Mounted,
                 {
                   mount: mountOutput2,
@@ -13218,12 +14600,12 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
                   className: `bc:min-w-0 bc:transition-opacity ${ready ? "" : "bc:opacity-50 bc:grayscale"} ${sized ? "bc:min-h-0 bc:flex-1 bc:overflow-auto" : "bc:h-0 bc:overflow-hidden"}`
                 }
               ),
-              sized ? /* @__PURE__ */ jsx14(Footer, { ...footer }) : null
+              sized ? /* @__PURE__ */ jsx15(Footer, { ...footer }) : null
             ]
           }
         ),
-        /* @__PURE__ */ jsx14(Pills, { ...footer }),
-        /* @__PURE__ */ jsx14(Banners, { ...footer })
+        /* @__PURE__ */ jsx15(Pills, { ...footer }),
+        /* @__PURE__ */ jsx15(Banners, { ...footer })
       ]
     }
   );
@@ -13232,13 +14614,13 @@ function StackGroup({ id: id2, stack, children }) {
   const { groups } = useFrontEnd();
   const collapsed = useSyncExternalStore3(groups.subscribe, () => groups.collapsed(id2));
   const color2 = stack.color ?? void 0;
-  return /* @__PURE__ */ jsx14(
+  return /* @__PURE__ */ jsx15(
     "section",
     {
       "aria-label": stack.name,
       className: "bc:rounded-xl bc:border-2 bc:border-border bc:p-3",
       style: color2 === void 0 ? void 0 : { borderColor: color2 },
-      children: /* @__PURE__ */ jsxs10(
+      children: /* @__PURE__ */ jsxs12(
         Disclosure,
         {
           isExpanded: !collapsed,
@@ -13246,40 +14628,11 @@ function StackGroup({ id: id2, stack, children }) {
             groups.collapse(id2, !expanded);
           },
           children: [
-            /* @__PURE__ */ jsx14(DisclosureHeader, { children: stack.name }),
-            /* @__PURE__ */ jsx14(DisclosurePanel, { children: /* @__PURE__ */ jsx14("div", { hidden: collapsed, children: /* @__PURE__ */ jsx14("div", { className: "bc:grid bc:gap-3 bc:pt-3", children }) }) })
+            /* @__PURE__ */ jsx15(DisclosureHeader, { children: stack.name }),
+            /* @__PURE__ */ jsx15(DisclosurePanel, { children: /* @__PURE__ */ jsx15("div", { hidden: collapsed, children: /* @__PURE__ */ jsx15("div", { className: "bc:grid bc:gap-3 bc:pt-3", children }) }) })
           ]
         }
       )
-    }
-  );
-}
-var TONES = {
-  ready: "bc:bg-status-ready",
-  failed: "bc:bg-status-failed",
-  invalid: "bc:bg-status-invalid",
-  waiting: "bc:bg-status-waiting",
-  stale: "bc:bg-status-stale",
-  unevaluated: "bc:bg-status-unevaluated"
-};
-function StatusBadge({ status }) {
-  if (status === void 0) return null;
-  return /* @__PURE__ */ jsxs10(
-    "span",
-    {
-      "data-status": status.status,
-      "aria-busy": status.running,
-      className: "bc:inline-flex bc:items-center bc:gap-1 bc:rounded-full bc:border bc:border-border bc:px-2 bc:py-0.5 bc:text-xs bc:text-muted-foreground",
-      children: [
-        /* @__PURE__ */ jsx14(
-          "span",
-          {
-            "aria-hidden": "true",
-            className: `bc:size-2 bc:rounded-full ${TONES[status.status]} ${status.running ? "bc:animate-pulse" : ""}`
-          }
-        ),
-        status.running ? `${status.status}, running` : status.status
-      ]
     }
   );
 }
@@ -13311,27 +14664,32 @@ function stackBlocks(board, stack) {
 }
 
 // srcts/modules/basic/options.tsx
+init_card();
+init_react();
+init_ui2();
+init_util2();
 import { useCallback as useCallback5 } from "react";
 
 // srcts/modules/basic/ui.tsx
+init_ui2();
 import { Button as Button8, Dialog as SdkDialog, Heading as Heading2, Modal as Modal2 } from "@blockr/ui";
-import { jsx as jsx15, jsxs as jsxs11 } from "react/jsx-runtime";
+import { jsx as jsx16, jsxs as jsxs13 } from "react/jsx-runtime";
 function Dialog2({
   title,
   onClose,
   children
 }) {
-  return /* @__PURE__ */ jsx15(
+  return /* @__PURE__ */ jsx16(
     Modal2,
     {
       isOpen: true,
       onOpenChange: (open) => {
         if (!open) onClose();
       },
-      children: /* @__PURE__ */ jsx15(SdkDialog, { children: /* @__PURE__ */ jsxs11("div", { className: "bc:grid bc:gap-3", children: [
-        /* @__PURE__ */ jsxs11("div", { className: "bc:flex bc:items-center bc:justify-between bc:gap-2", children: [
-          /* @__PURE__ */ jsx15(Heading2, { slot: "title", className: classes.heading, children: title }),
-          /* @__PURE__ */ jsx15(Button8, { variant: "secondary", onPress: onClose, children: "Close" })
+      children: /* @__PURE__ */ jsx16(SdkDialog, { children: /* @__PURE__ */ jsxs13("div", { className: "bc:grid bc:gap-3", children: [
+        /* @__PURE__ */ jsxs13("div", { className: "bc:flex bc:items-center bc:justify-between bc:gap-2", children: [
+          /* @__PURE__ */ jsx16(Heading2, { slot: "title", className: classes.heading, children: title }),
+          /* @__PURE__ */ jsx16(Button8, { variant: "secondary", onPress: onClose, children: "Close" })
         ] }),
         children
       ] }) })
@@ -13340,32 +14698,37 @@ function Dialog2({
 }
 
 // srcts/modules/basic/options.tsx
-import { jsx as jsx16, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
 function OptionsDialog({ onClose }) {
   const { core } = useFrontEnd();
   const board = useBoard(core);
-  const registered = core.options.registered();
+  const held4 = [...core.options.registered()].filter(([id2]) => nestedValue(board.options, id2) !== void 0);
+  held4.sort(
+    ([a, x], [b, y]) => x.category.localeCompare(y.category) || x.label.localeCompare(y.label) || a.package.localeCompare(b.package) || a.id.localeCompare(b.id)
+  );
   const categories = /* @__PURE__ */ new Map();
-  for (const id2 of Object.keys(board.options)) {
-    const def = Object.hasOwn(registered, id2) ? registered[id2] : void 0;
-    if (def === void 0) continue;
+  for (const [id2, def] of held4) {
     categories.set(def.category, [...categories.get(def.category) ?? [], id2]);
   }
-  return /* @__PURE__ */ jsx16(Dialog2, { title: "Board options", onClose, children: categories.size === 0 ? /* @__PURE__ */ jsx16("p", { className: classes.hint, children: "The board holds no board options." }) : /* @__PURE__ */ jsx16("div", { className: "bc:grid bc:divide-y bc:divide-border", children: [...categories].map(([category, ids2]) => /* @__PURE__ */ jsxs12("section", { "aria-label": category, className: "bc:grid bc:gap-2 bc:py-4 bc:first:pt-0 bc:last:pb-0", children: [
-    /* @__PURE__ */ jsx16("h3", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: category }),
-    ids2.map((id2) => /* @__PURE__ */ jsx16(OptionUi, { id: id2 }, id2))
+  return /* @__PURE__ */ jsx17(Dialog2, { title: "Board options", onClose, children: categories.size === 0 ? /* @__PURE__ */ jsx17("p", { className: classes.hint, children: "The board holds no board options." }) : /* @__PURE__ */ jsx17("div", { className: "bc:grid bc:divide-y bc:divide-border", children: [...categories].map(([category, ids2]) => /* @__PURE__ */ jsxs14("section", { "aria-label": category, className: "bc:grid bc:gap-2 bc:py-4 bc:first:pt-0 bc:last:pb-0", children: [
+    /* @__PURE__ */ jsx17("h3", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: category }),
+    ids2.map((id2) => /* @__PURE__ */ jsx17(OptionUi, { id: id2 }, idNumber(id2)))
   ] }, category)) }) });
 }
 function OptionUi({ id: id2 }) {
   const { core } = useFrontEnd();
   const mount2 = useCallback5((el) => core.mountOption(el, id2), [core, id2]);
-  return /* @__PURE__ */ jsx16(Mounted, { mount: mount2 });
+  return /* @__PURE__ */ jsx17(Mounted, { mount: mount2 });
 }
 
 // srcts/modules/basic/plugins.tsx
+init_card();
+init_react();
+init_ui2();
+init_util2();
 import { useCallback as useCallback6, useLayoutEffect as useLayoutEffect4, useRef as useRef5, useSyncExternalStore as useSyncExternalStore4 } from "react";
 import { Disclosure as Disclosure2, DisclosureHeader as DisclosureHeader2, DisclosurePanel as DisclosurePanel2 } from "@blockr/ui";
-import { jsx as jsx17, jsxs as jsxs13 } from "react/jsx-runtime";
+import { jsx as jsx18, jsxs as jsxs15 } from "react/jsx-runtime";
 function createSections() {
   const collapsed = /* @__PURE__ */ new Set();
   const listeners = /* @__PURE__ */ new Set();
@@ -13389,21 +14752,21 @@ function createSections() {
   };
 }
 function hasSection(core, plugin) {
-  return Object.hasOwn(core.plugins.appPlugins(), plugin) && core.plugins.pluginClass(plugin).ui !== void 0;
+  return core.plugins.appPlugins().has(plugin) && core.plugins.pluginClass(plugin).ui !== void 0;
 }
 function placed(core) {
-  return Object.entries(core.plugins.appPlugins()).filter(([id2]) => hasSection(core, id2));
+  return [...core.plugins.appPlugins()].filter(([id2]) => hasSection(core, id2));
 }
 function Plugins() {
   const { core } = useFrontEnd();
   const shown2 = placed(core);
   if (shown2.length === 0) return null;
-  return /* @__PURE__ */ jsx17(
+  return /* @__PURE__ */ jsx18(
     "aside",
     {
       "aria-label": "Plugins",
       className: "bc:grid bc:min-w-0 bc:content-start bc:gap-4 bc:md:sticky bc:md:top-4 bc:md:max-h-[calc(100dvh-2rem)] bc:md:w-1/3 bc:md:min-w-md bc:md:shrink-0 bc:md:overflow-auto",
-      children: shown2.map(([id2, plugin]) => /* @__PURE__ */ jsx17(PluginSection, { id: id2, plugin }, id2))
+      children: shown2.map(([id2, plugin]) => /* @__PURE__ */ jsx18(PluginSection, { id: id2, plugin }, idNumber(id2)))
     }
   );
 }
@@ -13418,12 +14781,12 @@ function PluginSection({ id: id2, plugin }) {
     return el === null ? void 0 : inView2.watch({ plugin: id2 }, el);
   }, [inView2, id2]);
   const mount2 = useCallback6((el) => core.mountPlugin(el, id2), [core, id2]);
-  return /* @__PURE__ */ jsx17(
+  return /* @__PURE__ */ jsx18(
     "section",
     {
       "aria-label": plugin.name,
       className: `${classes.card} bc:min-w-0 bc:rounded-lg bc:border bc:border-border bc:p-3`,
-      children: /* @__PURE__ */ jsxs13(
+      children: /* @__PURE__ */ jsxs15(
         Disclosure2,
         {
           isExpanded: !collapsed,
@@ -13431,14 +14794,14 @@ function PluginSection({ id: id2, plugin }) {
             sections.collapse(id2, !expanded);
           },
           children: [
-            /* @__PURE__ */ jsxs13("div", { className: "bc:grid bc:min-w-0 bc:gap-3", children: [
-              /* @__PURE__ */ jsxs13("div", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
-                /* @__PURE__ */ jsx17(DisclosureHeader2, { children: plugin.name }),
-                /* @__PURE__ */ jsx17(Pills, { ...pills, className: "" })
+            /* @__PURE__ */ jsxs15("div", { className: "bc:grid bc:min-w-0 bc:gap-3", children: [
+              /* @__PURE__ */ jsxs15("div", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
+                /* @__PURE__ */ jsx18(DisclosureHeader2, { children: plugin.name }),
+                /* @__PURE__ */ jsx18(Pills, { ...pills, className: "" })
               ] }),
-              /* @__PURE__ */ jsx17(Banners, { ...pills })
+              /* @__PURE__ */ jsx18(Banners, { ...pills })
             ] }),
-            /* @__PURE__ */ jsx17(DisclosurePanel2, { className: "bc:min-w-0", children: /* @__PURE__ */ jsx17("div", { ref, hidden: collapsed, className: "bc:min-w-0 bc:pt-3", children: /* @__PURE__ */ jsx17(Mounted, { mount: mount2, className: "bc:min-w-0" }) }) })
+            /* @__PURE__ */ jsx18(DisclosurePanel2, { className: "bc:min-w-0", children: /* @__PURE__ */ jsx18("div", { ref, hidden: collapsed, className: "bc:min-w-0 bc:pt-3", children: /* @__PURE__ */ jsx18(Mounted, { mount: mount2, className: "bc:min-w-0" }) }) })
           ]
         }
       )
@@ -13447,6 +14810,7 @@ function PluginSection({ id: id2, plugin }) {
 }
 
 // srcts/modules/basic/toasts.ts
+init_util2();
 import { ToastQueue } from "@blockr/ui";
 var SHOWN_FOR = 5e3;
 function createToasts(notifications, sectioned) {
@@ -13495,8 +14859,8 @@ function shownElsewhere(notification, sectioned) {
 }
 function concerned(about, core, board) {
   if (about === void 0) return "Board";
-  if ("option" in about) return `Board option "${own(core.options.registered(), about.option)?.label ?? about.option}"`;
-  if ("plugin" in about) return `Plugin "${own(core.plugins.appPlugins(), about.plugin)?.name ?? about.plugin}"`;
+  if ("option" in about) return `Board option "${core.options.registered().get(about.option)?.label ?? idText(about.option)}"`;
+  if ("plugin" in about) return `Plugin "${core.plugins.appPlugins().get(about.plugin)?.name ?? idText(about.plugin)}"`;
   if ("stack" in about) return `Stack "${own(board.stacks, about.stack)?.name ?? about.stack}"`;
   const block = (id2) => `"${own(board.blocks, id2)?.name ?? id2}"`;
   if ("block" in about) return `Block ${block(about.block)}`;
@@ -13511,10 +14875,13 @@ function isReload(notification) {
 }
 
 // srcts/modules/basic/toolbar.tsx
+init_icons();
+init_ui2();
+init_util2();
 import { useEffect, useId as useId2, useReducer, useState as useState12 } from "react";
 import {
   Button as SdkButton,
-  Focusable,
+  Focusable as Focusable3,
   Icon as Icon4,
   Keyboard,
   Menu,
@@ -13524,15 +14891,16 @@ import {
   SubmenuTrigger,
   Text as Text3,
   Toolbar as SdkToolbar,
-  Tooltip,
-  TooltipTrigger
+  Tooltip as Tooltip3,
+  TooltipTrigger as TooltipTrigger3
 } from "@blockr/ui";
 
 // srcts/modules/basic/storage.ts
+init_util2();
 var KINDS3 = /* @__PURE__ */ new Set(["button", "menu", "status"]);
 function drawnControls(core) {
   const storage = core.plugins.storage();
-  const plugin = storage === void 0 ? void 0 : Object.keys(core.plugins.appPlugins()).find((id2) => core.plugins.pluginClass(id2).storage === storage);
+  const plugin = storage === void 0 ? void 0 : [...core.plugins.appPlugins().keys()].find((id2) => core.plugins.pluginClass(id2).storage === storage);
   if (storage === void 0 || plugin === void 0) return void 0;
   try {
     const twice = /* @__PURE__ */ new Set();
@@ -13576,7 +14944,7 @@ function distinct(list, twice) {
 }
 
 // srcts/modules/basic/toolbar.tsx
-import { Fragment, jsx as jsx18, jsxs as jsxs14 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
@@ -13589,21 +14957,21 @@ function Toolbar({ board, showOptions }) {
     } catch {
     }
   }
-  return /* @__PURE__ */ jsxs14("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2 bc:border-b bc:border-border bc:pb-3", children: [
-    renaming ? /* @__PURE__ */ jsx18(
+  return /* @__PURE__ */ jsxs16("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2 bc:border-b bc:border-border bc:pb-3", children: [
+    renaming ? /* @__PURE__ */ jsx19(
       NameField,
       {
         label: "Board name",
         name: board.name,
         onSubmit: (name2) => {
-          void runCommand(core, "blockr.core-change_board", { name: name2 });
+          void runCommand(core, core.id("blockr.core", "change_board"), { name: name2 });
         },
         onDone: () => {
           setRenaming(false);
         }
       }
-    ) : /* @__PURE__ */ jsx18("h1", { className: "bc:m-0 bc:font-sans bc:text-lg bc:font-semibold", children: board.name }),
-    locked2 || renaming ? null : /* @__PURE__ */ jsx18(
+    ) : /* @__PURE__ */ jsx19("h1", { className: "bc:m-0 bc:font-sans bc:text-lg bc:font-semibold", children: board.name }),
+    locked2 || renaming ? null : /* @__PURE__ */ jsx19(
       SdkButton,
       {
         variant: "quiet",
@@ -13614,8 +14982,8 @@ function Toolbar({ board, showOptions }) {
         children: "Rename"
       }
     ),
-    /* @__PURE__ */ jsxs14(SdkToolbar, { "aria-label": "Board", className: "bc:ml-auto", children: [
-      /* @__PURE__ */ jsx18(
+    /* @__PURE__ */ jsxs16(SdkToolbar, { "aria-label": "Board", className: "bc:ml-auto", children: [
+      /* @__PURE__ */ jsx19(
         SdkButton,
         {
           variant: "secondary",
@@ -13625,8 +14993,8 @@ function Toolbar({ board, showOptions }) {
           children: "Options"
         }
       ),
-      /* @__PURE__ */ jsx18(Separator, { orientation: "vertical" }),
-      /* @__PURE__ */ jsx18(
+      /* @__PURE__ */ jsx19(Separator, { orientation: "vertical" }),
+      /* @__PURE__ */ jsx19(
         SdkButton,
         {
           variant: "secondary",
@@ -13638,7 +15006,7 @@ function Toolbar({ board, showOptions }) {
           children: "Undo"
         }
       ),
-      /* @__PURE__ */ jsx18(
+      /* @__PURE__ */ jsx19(
         SdkButton,
         {
           variant: "secondary",
@@ -13650,7 +15018,7 @@ function Toolbar({ board, showOptions }) {
           children: "Redo"
         }
       ),
-      /* @__PURE__ */ jsx18(StorageControls, {})
+      /* @__PURE__ */ jsx19(StorageControls, {})
     ] })
   ] });
 }
@@ -13673,26 +15041,26 @@ function StorageControls() {
     if (problem !== void 0) core.log("blockr.core").error(problem);
   }, [core, problem]);
   if (drawn3 === void 0 || !drawn3.failed && drawn3.controls.length === 0) return null;
-  return /* @__PURE__ */ jsxs14(Fragment, { children: [
-    /* @__PURE__ */ jsx18(Separator, { orientation: "vertical" }),
-    drawn3.failed ? /* @__PURE__ */ jsx18("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx18(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx18(Control, { control }, control.id))
+  return /* @__PURE__ */ jsxs16(Fragment2, { children: [
+    /* @__PURE__ */ jsx19(Separator, { orientation: "vertical" }),
+    drawn3.failed ? /* @__PURE__ */ jsx19("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx19(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx19(Control, { control }, control.id))
   ] });
 }
 function Control({ control }) {
   switch (control.kind) {
     case "button":
-      return /* @__PURE__ */ jsx18(StorageButton, { button: control });
+      return /* @__PURE__ */ jsx19(StorageButton, { button: control });
     case "menu":
-      return /* @__PURE__ */ jsx18(StorageMenu, { label: control.label, items: control.items });
+      return /* @__PURE__ */ jsx19(StorageMenu, { label: control.label, items: control.items });
     case "status":
-      return /* @__PURE__ */ jsx18("span", { role: "status", className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: /* @__PURE__ */ jsx18(Tipped, { tooltip: control.tooltip, children: control.text }) });
+      return /* @__PURE__ */ jsx19("span", { role: "status", className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: /* @__PURE__ */ jsx19(Tipped, { tooltip: control.tooltip, children: control.text }) });
   }
 }
 function StorageButton({ button }) {
   const { core } = useFrontEnd();
   const reason = useId2();
   const off = button.disabled === true;
-  const drawn3 = /* @__PURE__ */ jsx18(
+  const drawn3 = /* @__PURE__ */ jsx19(
     SdkButton,
     {
       variant: "secondary",
@@ -13707,45 +15075,45 @@ function StorageButton({ button }) {
   );
   if (button.tooltip === void 0) return drawn3;
   if (off) {
-    return /* @__PURE__ */ jsxs14(Fragment, { children: [
+    return /* @__PURE__ */ jsxs16(Fragment2, { children: [
       drawn3,
-      /* @__PURE__ */ jsx18("span", { id: reason, className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: button.tooltip })
+      /* @__PURE__ */ jsx19("span", { id: reason, className: "bc:font-sans bc:text-sm bc:text-muted-foreground", children: button.tooltip })
     ] });
   }
-  return /* @__PURE__ */ jsxs14(TooltipTrigger, { children: [
+  return /* @__PURE__ */ jsxs16(TooltipTrigger3, { children: [
     drawn3,
-    /* @__PURE__ */ jsx18(Tooltip, { children: button.tooltip })
+    /* @__PURE__ */ jsx19(Tooltip3, { children: button.tooltip })
   ] });
 }
 function Tipped({ tooltip, children }) {
-  if (tooltip === void 0) return /* @__PURE__ */ jsx18(Fragment, { children });
-  return /* @__PURE__ */ jsxs14(TooltipTrigger, { children: [
-    /* @__PURE__ */ jsx18(Focusable, { children: /* @__PURE__ */ jsx18("span", { role: "button", tabIndex: 0, className: "bc:cursor-default bc:rounded-sm bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-ring", children }) }),
-    /* @__PURE__ */ jsx18(Tooltip, { children: tooltip })
+  if (tooltip === void 0) return /* @__PURE__ */ jsx19(Fragment2, { children });
+  return /* @__PURE__ */ jsxs16(TooltipTrigger3, { children: [
+    /* @__PURE__ */ jsx19(Focusable3, { children: /* @__PURE__ */ jsx19("span", { role: "button", tabIndex: 0, className: "bc:cursor-default bc:rounded-sm bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-ring", children }) }),
+    /* @__PURE__ */ jsx19(Tooltip3, { children: tooltip })
   ] });
 }
 function StorageMenu({ label, items }) {
   const { core } = useFrontEnd();
   const mac = onMac(window);
-  return /* @__PURE__ */ jsxs14(MenuTrigger, { placement: "bottom end", children: [
-    /* @__PURE__ */ jsxs14(SdkButton, { variant: "secondary", children: [
+  return /* @__PURE__ */ jsxs16(MenuTrigger, { placement: "bottom end", children: [
+    /* @__PURE__ */ jsxs16(SdkButton, { variant: "secondary", children: [
       label,
-      /* @__PURE__ */ jsx18(Icon4, { icon: ChevronDown, size: 12 })
+      /* @__PURE__ */ jsx19(Icon4, { icon: ChevronDown, size: 12 })
     ] }),
-    /* @__PURE__ */ jsx18(Menu, { "aria-label": label, children: entries(items, core, mac) })
+    /* @__PURE__ */ jsx19(Menu, { "aria-label": label, children: entries(items, core, mac) })
   ] });
 }
 function entries(items, core, mac) {
   return items.map((item2) => {
     if (item2.kind === "menu") {
-      return /* @__PURE__ */ jsxs14(SubmenuTrigger, { children: [
-        /* @__PURE__ */ jsx18(MenuItem, { id: item2.id, textValue: item2.label, children: item2.label }),
-        /* @__PURE__ */ jsx18(Menu, { "aria-label": item2.label, children: entries(item2.items, core, mac) })
+      return /* @__PURE__ */ jsxs16(SubmenuTrigger, { children: [
+        /* @__PURE__ */ jsx19(MenuItem, { id: item2.id, textValue: item2.label, children: item2.label }),
+        /* @__PURE__ */ jsx19(Menu, { "aria-label": item2.label, children: entries(item2.items, core, mac) })
       ] }, item2.id);
     }
     const label = item2.kind === "button" ? item2.label : item2.text;
     const shortcut = item2.kind === "button" ? shortcutLabel(item2.shortcut, mac) : void 0;
-    return /* @__PURE__ */ jsxs14(
+    return /* @__PURE__ */ jsxs16(
       MenuItem,
       {
         id: item2.id,
@@ -13755,9 +15123,9 @@ function entries(items, core, mac) {
           void runButton(core, item2);
         } : void 0,
         children: [
-          /* @__PURE__ */ jsx18(Text3, { slot: "label", children: label }),
-          item2.tooltip === void 0 ? null : /* @__PURE__ */ jsx18(Text3, { slot: "description", children: item2.tooltip }),
-          shortcut === void 0 ? null : /* @__PURE__ */ jsx18(Keyboard, { children: shortcut })
+          /* @__PURE__ */ jsx19(Text3, { slot: "label", children: label }),
+          item2.tooltip === void 0 ? null : /* @__PURE__ */ jsx19(Text3, { slot: "description", children: item2.tooltip }),
+          shortcut === void 0 ? null : /* @__PURE__ */ jsx19(Keyboard, { children: shortcut })
         ]
       },
       item2.id
@@ -13766,9 +15134,9 @@ function entries(items, core, mac) {
 }
 
 // srcts/modules/basic/board.tsx
-import { jsx as jsx19, jsxs as jsxs15 } from "react/jsx-runtime";
+import { jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
 function BasicBoard({ front }) {
-  return /* @__PURE__ */ jsx19(FrontEndContext, { value: front, children: /* @__PURE__ */ jsx19(Page, {}) });
+  return /* @__PURE__ */ jsx20(FrontEndContext, { value: front, children: /* @__PURE__ */ jsx20(Page, {}) });
 }
 function Page() {
   const { core } = useFrontEnd();
@@ -13781,10 +15149,10 @@ function Page() {
   const card = (id2) => {
     const block = board.blocks[id2];
     if (block === void 0) return null;
-    return /* @__PURE__ */ jsx19(BlockCard, { id: id2, block }, `block-${id2}`);
+    return /* @__PURE__ */ jsx20(BlockCard, { id: id2, block }, `block-${id2}`);
   };
-  return /* @__PURE__ */ jsxs15("div", { className: `${classes.page} bc:flex bc:min-h-full bc:flex-col bc:gap-4 bc:p-4 bc:font-sans`, children: [
-    /* @__PURE__ */ jsx19(
+  return /* @__PURE__ */ jsxs17("div", { className: `${classes.page} bc:flex bc:min-h-full bc:flex-col bc:gap-4 bc:p-4 bc:font-sans`, children: [
+    /* @__PURE__ */ jsx20(
       Toolbar,
       {
         board,
@@ -13793,44 +15161,44 @@ function Page() {
         }
       }
     ),
-    /* @__PURE__ */ jsxs15("div", { className: "bc:flex bc:flex-col bc:gap-4 bc:md:flex-row-reverse bc:md:items-start", children: [
-      /* @__PURE__ */ jsx19(Plugins, {}),
-      /* @__PURE__ */ jsxs15("div", { className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-4", children: [
-        items.length === 0 ? /* @__PURE__ */ jsx19("p", { className: classes.hint, children: "The board holds no blocks yet." }) : null,
+    /* @__PURE__ */ jsxs17("div", { className: "bc:flex bc:flex-col bc:gap-4 bc:md:flex-row-reverse bc:md:items-start", children: [
+      /* @__PURE__ */ jsx20(Plugins, {}),
+      /* @__PURE__ */ jsxs17("div", { className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-4", children: [
+        items.length === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "The board holds no blocks yet." }) : null,
         items.map((item2) => {
           if ("block" in item2) return card(item2.block);
           const stack = board.stacks[item2.stack];
           if (stack === void 0) return null;
-          return /* @__PURE__ */ jsx19(StackGroup, { id: item2.stack, stack, children: item2.blocks.length === 0 ? /* @__PURE__ */ jsx19("p", { className: classes.hint, children: "The stack holds no blocks." }) : item2.blocks.map(card) }, `stack-${item2.stack}`);
+          return /* @__PURE__ */ jsx20(StackGroup, { id: item2.stack, stack, children: item2.blocks.length === 0 ? /* @__PURE__ */ jsx20("p", { className: classes.hint, children: "The stack holds no blocks." }) : item2.blocks.map(card) }, `stack-${item2.stack}`);
         })
       ] })
     ] }),
-    options ? /* @__PURE__ */ jsx19(OptionsDialog, { onClose: close }) : null,
-    /* @__PURE__ */ jsx19(Toasts, {})
+    options ? /* @__PURE__ */ jsx20(OptionsDialog, { onClose: close }) : null,
+    /* @__PURE__ */ jsx20(Toasts, {})
   ] });
 }
 function Toasts() {
   const { core, toasts } = useFrontEnd();
   const board = useBoard(core);
-  return /* @__PURE__ */ jsx19(ToastRegion, { queue: toasts.queue, children: ({ toast }) => /* @__PURE__ */ jsx19(ToastItem, { toast, title: concerned(toast.content.about, core, board) }) });
+  return /* @__PURE__ */ jsx20(ToastRegion, { queue: toasts.queue, children: ({ toast }) => /* @__PURE__ */ jsx20(ToastItem, { toast, title: concerned(toast.content.about, core, board) }) });
 }
 function ToastItem({ toast, title }) {
   const notification = toast.content;
   const { severity } = notification;
   const mark = MARKS[severity];
   const pkg = sourcePackage(notification);
-  return /* @__PURE__ */ jsxs15(Toast, { toast, "data-severity": severity, className: `bc:border-l-4 ${LEFT[severity]}`, children: [
-    /* @__PURE__ */ jsx19("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx19(SeverityIcon, { severity }) }),
-    /* @__PURE__ */ jsxs15(ToastContent, { role: severity === "message" ? "status" : void 0, className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-1", children: [
-      /* @__PURE__ */ jsxs15(Text4, { slot: "title", elementType: "p", className: "bc:m-0 bc:text-xs bc:font-semibold", children: [
+  return /* @__PURE__ */ jsxs17(Toast, { toast, "data-severity": severity, className: `bc:border-l-4 ${LEFT[severity]}`, children: [
+    /* @__PURE__ */ jsx20("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx20(SeverityIcon, { severity }) }),
+    /* @__PURE__ */ jsxs17(ToastContent, { role: severity === "message" ? "status" : void 0, className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-1", children: [
+      /* @__PURE__ */ jsxs17(Text4, { slot: "title", elementType: "p", className: "bc:m-0 bc:text-xs bc:font-semibold", children: [
         title,
-        pkg === void 0 ? null : /* @__PURE__ */ jsxs15("span", { className: "bc:font-normal bc:text-muted-foreground", children: [
+        pkg === void 0 ? null : /* @__PURE__ */ jsxs17("span", { className: "bc:font-normal bc:text-muted-foreground", children: [
           " \xB7 ",
           pkg
         ] })
       ] }),
-      /* @__PURE__ */ jsx19(Text4, { slot: "description", elementType: "p", className: "bc:m-0 bc:text-sm bc:break-words bc:whitespace-pre-wrap", children: notification.message }),
-      isReload(notification) ? /* @__PURE__ */ jsx19("div", { children: /* @__PURE__ */ jsx19(
+      /* @__PURE__ */ jsx20(Text4, { slot: "description", elementType: "p", className: "bc:m-0 bc:text-sm bc:break-words bc:whitespace-pre-wrap", children: notification.message }),
+      isReload(notification) ? /* @__PURE__ */ jsx20("div", { children: /* @__PURE__ */ jsx20(
         Button9,
         {
           variant: "secondary",
@@ -13841,7 +15209,7 @@ function ToastItem({ toast, title }) {
         }
       ) }) : null
     ] }),
-    /* @__PURE__ */ jsx19(Button9, { slot: "close", variant: "quiet", children: /* @__PURE__ */ jsx19(Icon5, { icon: X }) })
+    /* @__PURE__ */ jsx20(Button9, { slot: "close", variant: "quiet", children: /* @__PURE__ */ jsx20(Icon5, { icon: X }) })
   ] });
 }
 var LEFT = {
@@ -13851,7 +15219,7 @@ var LEFT = {
 };
 
 // srcts/modules/basic/demand.ts
-var OWNER = "blockr.core-basic";
+var OWNER = "blockr.core";
 var SHOWN = 1;
 var IN_VIEW = 2;
 function demandShown(core, view = window) {
@@ -13863,15 +15231,15 @@ function demandShown(core, view = window) {
   function update() {
     if (released) return;
     const blocks = /* @__PURE__ */ new Set();
-    const plugins = /* @__PURE__ */ new Set();
+    const plugins2 = /* @__PURE__ */ new Set();
     for (const el of seen) {
       const object2 = watched.get(el);
       if (object2 === void 0) continue;
       if ("block" in object2) blocks.add(object2.block);
-      else plugins.add(object2.plugin);
+      else plugins2.add(object2.plugin);
     }
     near.set([...blocks]);
-    core.onScreen.set({ blocks: [...blocks], plugins: [...plugins] });
+    core.onScreen.set({ blocks: [...blocks], plugins: [...plugins2] });
   }
   const Observer = view.IntersectionObserver;
   const observer = Observer === void 0 ? void 0 : new Observer((entries2) => {
@@ -13917,6 +15285,7 @@ function inView(el, view) {
 }
 
 // srcts/modules/basic/shortcuts.ts
+init_util2();
 function bindShortcuts(doc, core) {
   function onKey(event) {
     if (event.defaultPrevented || editable(event.target)) return;
@@ -13955,9 +15324,21 @@ function editable(target2) {
 }
 
 // srcts/modules/basic/index.tsx
-import { jsx as jsx20 } from "react/jsx-runtime";
+import { jsx as jsx21 } from "react/jsx-runtime";
 var basic_default = {
-  frontend: { render, show }
+  /** The frontend, which draws the page. */
+  frontend: {
+    /**
+     * Draws the board that the store holds, and returns the cleanup that undoes
+     * what it set up.
+     */
+    render,
+    /**
+     * Opens the group of a block's stack, or a plugin's section, where the
+     * user collapsed it, and scrolls the card or the section into view.
+     */
+    show
+  }
 };
 var drawn2 = /* @__PURE__ */ new WeakMap();
 function render({ el, core }) {
@@ -13967,7 +15348,7 @@ function render({ el, core }) {
   const front = { core, toasts, inView: shown2, sections: createSections(), groups: createSections() };
   const root = createRoot4(el);
   flushSync7(() => {
-    root.render(/* @__PURE__ */ jsx20(BasicBoard, { front }));
+    root.render(/* @__PURE__ */ jsx21(BasicBoard, { front }));
   });
   shown2.measure();
   const unbind = bindShortcuts(doc, core);
@@ -14001,14 +15382,25 @@ import { flushSync as flushSync8 } from "react-dom";
 import { createRoot as createRoot5 } from "react-dom/client";
 
 // srcts/modules/edit-board/board.tsx
+init_card();
+init_react();
+init_ui2();
 import { useCallback as useCallback10, useMemo as useMemo6 } from "react";
 import { Button as Button11, Cell, Column, Disclosure as Disclosure3, DisclosureHeader as DisclosureHeader3, DisclosurePanel as DisclosurePanel3, Row, Table, TableBody, TableHeader } from "@blockr/ui";
 
+// srcts/modules/edit-board/blocks.tsx
+init_react();
+init_ui2();
+init_util2();
+
 // srcts/modules/edit-board/menus.tsx
+init_card();
+init_ui2();
+init_util2();
 import { useCallback as useCallback8, useContext as useContext2, useEffect as useEffect2, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef6, useState as useState14 } from "react";
 import { Button as Button10 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
-import { jsx as jsx21, jsxs as jsxs16 } from "react/jsx-runtime";
+import { jsx as jsx22, jsxs as jsxs18 } from "react/jsx-runtime";
 function useMenus(core) {
   const [refusal2, setRefusal] = useState14(null);
   const [shown2, setShown] = useState14(() => /* @__PURE__ */ new Map());
@@ -14084,7 +15476,7 @@ function MenuButton({ menus, target: target2, place, label }) {
   useLayoutEffect5(() => {
     if (back) ref.current?.focus();
   }, [back]);
-  return /* @__PURE__ */ jsx21(
+  return /* @__PURE__ */ jsx22(
     ActionsButton,
     {
       ref,
@@ -14116,10 +15508,10 @@ function PlaceForm({ args, onClose }) {
       el.removeEventListener("keydown", heard);
     };
   }, [onClose]);
-  return /* @__PURE__ */ jsxs16("div", { ref: box, role: "group", "aria-label": args.title, className: "bc:grid bc:gap-2 bc:py-1 bc:whitespace-normal", ...KEPT, children: [
-    /* @__PURE__ */ jsx21(TakesKeys, {}),
-    /* @__PURE__ */ jsx21(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" }),
-    /* @__PURE__ */ jsx21("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx21(Button10, { variant: "secondary", onPress: onClose, children: "Close" }) })
+  return /* @__PURE__ */ jsxs18("div", { ref: box, role: "group", "aria-label": args.title, className: "bc:grid bc:gap-2 bc:py-1 bc:whitespace-normal", ...KEPT, children: [
+    /* @__PURE__ */ jsx22(TakesKeys, {}),
+    /* @__PURE__ */ jsx22(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" }),
+    /* @__PURE__ */ jsx22("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx22(Button10, { variant: "secondary", onPress: onClose, children: "Close" }) })
   ] });
 }
 var KEPT = Object.fromEntries(
@@ -14147,23 +15539,25 @@ function TakesKeys() {
 }
 function editTitle(board, action3, target2) {
   const object2 = named4(board, target2);
-  const edit = own(CORE_EDITS, action3.id);
+  const edit = action3.package === "blockr.core" ? own(CORE_EDITS, action3.id) : void 0;
   return edit === void 0 ? `${action3.label} failed for ${object2}.` : `Could not ${edit(object2)}.`;
 }
 var CORE_EDITS = {
-  "blockr.core-append_block_action": (object2) => `append a block to ${object2}`,
-  "blockr.core-prepend_block_action": (object2) => `prepend a block to ${object2}`,
-  "blockr.core-insert_block_action": (object2) => `insert a block into ${object2}`,
-  "blockr.core-add_link_action": (object2) => `add a link for ${object2}`,
-  "blockr.core-add_stack_action": (object2) => `put ${object2} in a new stack`,
-  "blockr.core-rename_action": (object2) => `rename ${object2}`,
-  "blockr.core-edit_link_action": (object2) => `change ${object2}`,
-  "blockr.core-edit_stack_action": (object2) => `change ${object2}`,
-  "blockr.core-add_to_stack_action": (object2) => `add ${object2} to a stack`,
-  "blockr.core-remove_block_action": (object2) => `remove ${object2}`,
-  "blockr.core-remove_link_action": (object2) => `remove ${object2}`,
-  "blockr.core-remove_stack_action": (object2) => `remove ${object2}`,
-  "blockr.core-remove_selected_action": (object2) => `remove ${object2}`
+  append_block_action: (object2) => `append a block to ${object2}`,
+  prepend_block_action: (object2) => `prepend a block to ${object2}`,
+  insert_block_action: (object2) => `insert a block into ${object2}`,
+  add_link_action: (object2) => `add a link for ${object2}`,
+  add_stack_action: (object2) => `put ${object2} in a new stack`,
+  rename_action: (object2) => `rename ${object2}`,
+  edit_link_action: (object2) => `change ${object2}`,
+  edit_stack_action: (object2) => `change ${object2}`,
+  add_to_stack_action: (object2) => `add ${object2} to a stack`,
+  move_to_stack_action: (object2) => `move ${object2} to a stack`,
+  remove_from_stack_action: (object2) => `remove ${object2} from its stack`,
+  remove_block_action: (object2) => `remove ${object2}`,
+  remove_link_action: (object2) => `remove ${object2}`,
+  remove_stack_action: (object2) => `remove ${object2}`,
+  remove_selected_action: (object2) => `remove ${object2}`
 };
 function named4(board, target2) {
   if ("selection" in target2) return "the selection";
@@ -14174,8 +15568,8 @@ function named4(board, target2) {
     return link === void 0 ? `the link "${target2.link}"` : `the link from "${blockName(board, link.from)}" to "${blockName(board, link.to)}"`;
   }
   if ("stack" in target2) return `the stack "${own(board.stacks, target2.stack)?.name ?? target2.stack}"`;
-  if ("option" in target2) return `the board option "${target2.option}"`;
-  return `the plugin "${target2.plugin}"`;
+  if ("option" in target2) return `the board option "${idText(target2.option)}"`;
+  return `the plugin "${idText(target2.plugin)}"`;
 }
 function without4(map, key2) {
   const next = new Map(map);
@@ -14184,7 +15578,7 @@ function without4(map, key2) {
 }
 
 // srcts/modules/edit-board/blocks.tsx
-import { Fragment as Fragment2, jsx as jsx22, jsxs as jsxs17 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx23, jsxs as jsxs19 } from "react/jsx-runtime";
 var ROLE = "add_block_role";
 var COLUMNS = [
   { id: "name", name: "Name", rowHeader: true },
@@ -14197,11 +15591,11 @@ function BlocksSection({ core }) {
   const view = useTableView(blocks, (block) => `${block.name} ${block.id} ${block.cls}`);
   const count2 = blocks.length;
   const menus = useMenus(core);
-  return /* @__PURE__ */ jsxs17(Section, { title: "Blocks", count: count2, children: [
-    adds ? /* @__PURE__ */ jsx22(Part, { title: "Add a block", children: /* @__PURE__ */ jsx22(Advanced, { core, role: ROLE, target: BOARD }) }) : null,
-    /* @__PURE__ */ jsx22(Part, { title: "Blocks on the board", children: count2 === 0 ? /* @__PURE__ */ jsx22("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs17(Fragment2, { children: [
-      /* @__PURE__ */ jsx22(TableSearch, { label: "Search blocks", view }),
-      view.found === 0 ? /* @__PURE__ */ jsx22("p", { className: classes.hint, children: "No block matches the search." }) : /* @__PURE__ */ jsx22(
+  return /* @__PURE__ */ jsxs19(Section, { title: "Blocks", count: count2, children: [
+    adds ? /* @__PURE__ */ jsx23(Part, { title: "Add a block", children: /* @__PURE__ */ jsx23(Advanced, { core, role: ROLE, target: BOARD }) }) : null,
+    /* @__PURE__ */ jsx23(Part, { title: "Blocks on the board", children: count2 === 0 ? /* @__PURE__ */ jsx23("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs19(Fragment3, { children: [
+      /* @__PURE__ */ jsx23(TableSearch, { label: "Search blocks", view }),
+      view.found === 0 ? /* @__PURE__ */ jsx23("p", { className: classes.hint, children: "No block matches the search." }) : /* @__PURE__ */ jsx23(
         ObjectsTable,
         {
           core,
@@ -14214,15 +15608,15 @@ function BlocksSection({ core }) {
             text: block.name,
             menuLabel: `Actions of the block ${block.name}`,
             cells: [
-              { content: /* @__PURE__ */ jsx22("span", { className: "bc:font-medium", children: block.name }), className: WRAP },
+              { content: /* @__PURE__ */ jsx23("span", { className: "bc:font-medium", children: block.name }), className: WRAP },
               { content: block.id, className: "bc:font-mono bc:text-xs bc:whitespace-normal! bc:break-all" },
               { content: block.cls, className: `${WRAP} bc:text-muted-foreground` }
             ]
           }))
         }
       ),
-      /* @__PURE__ */ jsx22(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx22(Pager, { label: "Pages of blocks", view })
+      /* @__PURE__ */ jsx23(Refusal, { refusal: menus.refusal }),
+      /* @__PURE__ */ jsx23(Pager, { label: "Pages of blocks", view })
     ] }) })
   ] });
 }
@@ -14230,12 +15624,16 @@ function blockRows(board, registry) {
   return Object.entries(board.blocks).map(([id2, block]) => ({
     id: id2,
     name: block.name,
-    cls: own(registry, block.registry_id)?.name ?? block.registry_id
+    cls: registry.get(block.registry_id)?.name ?? idText(block.registry_id)
   }));
 }
 
 // srcts/modules/edit-board/links.tsx
-import { Fragment as Fragment3, jsx as jsx23, jsxs as jsxs18 } from "react/jsx-runtime";
+init_graph2();
+init_react();
+init_ui2();
+init_util2();
+import { Fragment as Fragment4, jsx as jsx24, jsxs as jsxs20 } from "react/jsx-runtime";
 var ROLE2 = "add_link_role";
 var COLUMNS2 = [
   { id: "from", name: "From", rowHeader: true },
@@ -14248,11 +15646,11 @@ function LinksSection({ core, locked: locked2 }) {
   const two = useBoard(core, (board) => Object.keys(board.blocks).length >= 2);
   const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input].join(" "));
   const menus = useMenus(core);
-  return /* @__PURE__ */ jsxs18(Section, { title: "Links", count: links.length, children: [
-    locked2 ? null : /* @__PURE__ */ jsx23(Part, { title: "Add a link", children: adds ? /* @__PURE__ */ jsx23(Advanced, { core, role: ROLE2, target: BOARD }) : /* @__PURE__ */ jsx23("p", { className: classes.hint, children: two ? "No new link can join two blocks of the board." : "A link joins two blocks, so the board needs two blocks first." }) }),
-    /* @__PURE__ */ jsx23(Part, { title: "Links on the board", children: links.length === 0 ? /* @__PURE__ */ jsx23("p", { className: classes.hint, children: "No link joins two blocks yet." }) : /* @__PURE__ */ jsxs18(Fragment3, { children: [
-      /* @__PURE__ */ jsx23(TableSearch, { label: "Search links", view }),
-      view.found === 0 ? /* @__PURE__ */ jsx23("p", { className: classes.hint, children: "No link matches the search." }) : /* @__PURE__ */ jsx23(
+  return /* @__PURE__ */ jsxs20(Section, { title: "Links", count: links.length, children: [
+    locked2 ? null : /* @__PURE__ */ jsx24(Part, { title: "Add a link", children: adds ? /* @__PURE__ */ jsx24(Advanced, { core, role: ROLE2, target: BOARD }) : /* @__PURE__ */ jsx24("p", { className: classes.hint, children: two ? "No new link can join two blocks of the board." : "A link joins two blocks, so the board needs two blocks first." }) }),
+    /* @__PURE__ */ jsx24(Part, { title: "Links on the board", children: links.length === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "No link joins two blocks yet." }) : /* @__PURE__ */ jsxs20(Fragment4, { children: [
+      /* @__PURE__ */ jsx24(TableSearch, { label: "Search links", view }),
+      view.found === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "No link matches the search." }) : /* @__PURE__ */ jsx24(
         ObjectsTable,
         {
           core,
@@ -14265,18 +15663,18 @@ function LinksSection({ core, locked: locked2 }) {
             text: `${link.fromName} \u2192 ${link.toName}`,
             menuLabel: `Actions of the link from ${link.fromName} to ${link.toName}`,
             cells: [
-              { content: /* @__PURE__ */ jsx23(BlockLabel, { id: link.from, name: link.fromName }), className: WRAP },
-              { content: /* @__PURE__ */ jsx23(BlockLabel, { id: link.to, name: link.toName }), className: WRAP },
+              { content: /* @__PURE__ */ jsx24(BlockLabel, { id: link.from, name: link.fromName }), className: WRAP },
+              { content: /* @__PURE__ */ jsx24(BlockLabel, { id: link.to, name: link.toName }), className: WRAP },
               {
-                content: link.place === null ? /* @__PURE__ */ jsx23("span", { className: "bc:font-mono bc:text-xs", children: link.input }) : /* @__PURE__ */ jsx23(VariadicInput2, { input: link.input, place: link.place }),
+                content: link.place === null ? /* @__PURE__ */ jsx24("span", { className: "bc:font-mono bc:text-xs", children: link.input }) : /* @__PURE__ */ jsx24(VariadicInput2, { input: link.input, place: link.place }),
                 className: WRAP
               }
             ]
           }))
         }
       ),
-      /* @__PURE__ */ jsx23(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx23(Pager, { label: "Pages of links", view })
+      /* @__PURE__ */ jsx24(Refusal, { refusal: menus.refusal }),
+      /* @__PURE__ */ jsx24(Pager, { label: "Pages of links", view })
     ] }) })
   ] });
 }
@@ -14293,15 +15691,15 @@ function linkRows(board, registry) {
   }));
 }
 function BlockLabel({ id: id2, name: name2 }) {
-  return /* @__PURE__ */ jsxs18("span", { className: "bc:grid", children: [
-    /* @__PURE__ */ jsx23("span", { children: name2 }),
-    /* @__PURE__ */ jsx23("span", { className: "bc:font-mono bc:text-xs bc:text-muted-foreground bc:break-all", children: id2 })
+  return /* @__PURE__ */ jsxs20("span", { className: "bc:grid", children: [
+    /* @__PURE__ */ jsx24("span", { children: name2 }),
+    /* @__PURE__ */ jsx24("span", { className: "bc:font-mono bc:text-xs bc:text-muted-foreground bc:break-all", children: id2 })
   ] });
 }
 function VariadicInput2({ input: input2, place }) {
-  return /* @__PURE__ */ jsxs18("span", { className: "bc:grid", children: [
-    input2 === "" ? /* @__PURE__ */ jsx23("span", { className: "bc:text-muted-foreground", children: "No name" }) : /* @__PURE__ */ jsx23("span", { className: "bc:font-mono bc:text-xs", children: input2 }),
-    /* @__PURE__ */ jsxs18("span", { className: "bc:text-xs bc:text-muted-foreground", children: [
+  return /* @__PURE__ */ jsxs20("span", { className: "bc:grid", children: [
+    input2 === "" ? /* @__PURE__ */ jsx24("span", { className: "bc:text-muted-foreground", children: "No name" }) : /* @__PURE__ */ jsx24("span", { className: "bc:font-mono bc:text-xs", children: input2 }),
+    /* @__PURE__ */ jsxs20("span", { className: "bc:text-xs bc:text-muted-foreground", children: [
       "Position ",
       place
     ] })
@@ -14346,8 +15744,11 @@ function idOf2(object2, kind) {
 }
 
 // srcts/modules/edit-board/stacks.tsx
+init_react();
+init_ui2();
+init_util2();
 import { ColorSwatch } from "@blockr/ui";
-import { Fragment as Fragment4, jsx as jsx24, jsxs as jsxs19 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx25, jsxs as jsxs21 } from "react/jsx-runtime";
 var ROLE3 = "add_stack_role";
 var COLUMNS3 = [
   { id: "name", name: "Name", rowHeader: true },
@@ -14358,11 +15759,11 @@ function StacksSection({ core, locked: locked2 }) {
   const adds = useBoard(core, () => offers(core, ROLE3, BOARD));
   const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)].join(" "));
   const menus = useMenus(core);
-  return /* @__PURE__ */ jsxs19(Section, { title: "Stacks", count: stacks.length, children: [
-    locked2 || !adds ? null : /* @__PURE__ */ jsx24(Part, { title: "Add a stack", children: /* @__PURE__ */ jsx24(Advanced, { core, role: ROLE3, target: BOARD }) }),
-    /* @__PURE__ */ jsx24(Part, { title: "Stacks on the board", children: stacks.length === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "The board has no stacks yet." }) : /* @__PURE__ */ jsxs19(Fragment4, { children: [
-      /* @__PURE__ */ jsx24(TableSearch, { label: "Search stacks", view }),
-      view.found === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "No stack matches the search." }) : /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsxs21(Section, { title: "Stacks", count: stacks.length, children: [
+    locked2 || !adds ? null : /* @__PURE__ */ jsx25(Part, { title: "Add a stack", children: /* @__PURE__ */ jsx25(Advanced, { core, role: ROLE3, target: BOARD }) }),
+    /* @__PURE__ */ jsx25(Part, { title: "Stacks on the board", children: stacks.length === 0 ? /* @__PURE__ */ jsx25("p", { className: classes.hint, children: "The board has no stacks yet." }) : /* @__PURE__ */ jsxs21(Fragment5, { children: [
+      /* @__PURE__ */ jsx25(TableSearch, { label: "Search stacks", view }),
+      view.found === 0 ? /* @__PURE__ */ jsx25("p", { className: classes.hint, children: "No stack matches the search." }) : /* @__PURE__ */ jsx25(
         ObjectsTable,
         {
           core,
@@ -14376,19 +15777,19 @@ function StacksSection({ core, locked: locked2 }) {
             menuLabel: `Actions of the stack ${stack.name}`,
             cells: [
               {
-                content: /* @__PURE__ */ jsxs19("span", { className: "bc:flex bc:items-center bc:gap-1.5", children: [
-                  /* @__PURE__ */ jsx24(Swatch, { color: stack.color }),
-                  /* @__PURE__ */ jsx24("span", { className: "bc:font-medium", children: stack.name })
+                content: /* @__PURE__ */ jsxs21("span", { className: "bc:flex bc:items-center bc:gap-1.5", children: [
+                  /* @__PURE__ */ jsx25(Swatch, { color: stack.color }),
+                  /* @__PURE__ */ jsx25("span", { className: "bc:font-medium", children: stack.name })
                 ] }),
                 className: WRAP
               },
-              { content: /* @__PURE__ */ jsx24(StackBlocks, { blocks: stack.blocks }), className: WRAP }
+              { content: /* @__PURE__ */ jsx25(StackBlocks, { blocks: stack.blocks }), className: WRAP }
             ]
           }))
         }
       ),
-      /* @__PURE__ */ jsx24(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx24(Pager, { label: "Pages of stacks", view })
+      /* @__PURE__ */ jsx25(Refusal, { refusal: menus.refusal }),
+      /* @__PURE__ */ jsx25(Pager, { label: "Pages of stacks", view })
     ] }) })
   ] });
 }
@@ -14402,15 +15803,15 @@ function stackRows(board) {
 }
 var SHOWN_BLOCKS = 6;
 function StackBlocks({ blocks }) {
-  if (blocks.length === 0) return /* @__PURE__ */ jsx24("span", { className: "bc:text-muted-foreground", children: "No blocks" });
+  if (blocks.length === 0) return /* @__PURE__ */ jsx25("span", { className: "bc:text-muted-foreground", children: "No blocks" });
   const rest = blocks.length - SHOWN_BLOCKS;
-  return /* @__PURE__ */ jsxs19("ul", { "aria-label": "Blocks", className: "bc:m-0 bc:flex bc:list-none bc:flex-wrap bc:gap-1 bc:p-0", children: [
-    blocks.slice(0, SHOWN_BLOCKS).map((block) => /* @__PURE__ */ jsxs19("li", { className: "bc:rounded-sm bc:border bc:border-border bc:px-1 bc:text-xs", children: [
+  return /* @__PURE__ */ jsxs21("ul", { "aria-label": "Blocks", className: "bc:m-0 bc:flex bc:list-none bc:flex-wrap bc:gap-1 bc:p-0", children: [
+    blocks.slice(0, SHOWN_BLOCKS).map((block) => /* @__PURE__ */ jsxs21("li", { className: "bc:rounded-sm bc:border bc:border-border bc:px-1 bc:text-xs", children: [
       block.name,
       " ",
-      /* @__PURE__ */ jsx24("span", { className: "bc:font-mono bc:text-muted-foreground", children: block.id })
+      /* @__PURE__ */ jsx25("span", { className: "bc:font-mono bc:text-muted-foreground", children: block.id })
     ] }, block.id)),
-    rest > 0 ? /* @__PURE__ */ jsxs19("li", { className: "bc:px-1 bc:text-xs bc:text-muted-foreground", children: [
+    rest > 0 ? /* @__PURE__ */ jsxs21("li", { className: "bc:px-1 bc:text-xs bc:text-muted-foreground", children: [
       "and ",
       rest,
       " more"
@@ -14418,20 +15819,20 @@ function StackBlocks({ blocks }) {
   ] });
 }
 function Swatch({ color: color2 }) {
-  return color2 === null ? /* @__PURE__ */ jsx24("span", { "aria-hidden": "true", className: RING }) : /* @__PURE__ */ jsx24(ColorSwatch, { color: color2, className: DOT });
+  return color2 === null ? /* @__PURE__ */ jsx25("span", { "aria-hidden": "true", className: RING2 }) : /* @__PURE__ */ jsx25(ColorSwatch, { color: color2, className: DOT2 });
 }
-var RING = "bc:inline-block bc:size-3 bc:shrink-0 bc:rounded-full bc:border bc:border-border";
-var DOT = "bc:size-3! bc:rounded-full!";
+var RING2 = "bc:inline-block bc:size-3 bc:shrink-0 bc:rounded-full bc:border bc:border-border";
+var DOT2 = "bc:size-3! bc:rounded-full!";
 
 // srcts/modules/edit-board/board.tsx
-import { jsx as jsx25, jsxs as jsxs20 } from "react/jsx-runtime";
+import { jsx as jsx26, jsxs as jsxs22 } from "react/jsx-runtime";
 function EditBoard({ core }) {
   const locked2 = core.lock.board;
-  return /* @__PURE__ */ jsxs20("div", { className: "bc:grid bc:gap-3 bc:font-sans", children: [
-    /* @__PURE__ */ jsx25(SelectionBar, { core }),
-    locked2 ? null : /* @__PURE__ */ jsx25(BlocksSection, { core }),
-    /* @__PURE__ */ jsx25(LinksSection, { core, locked: locked2 }),
-    /* @__PURE__ */ jsx25(StacksSection, { core, locked: locked2 })
+  return /* @__PURE__ */ jsxs22("div", { className: "bc:grid bc:gap-3 bc:font-sans", children: [
+    /* @__PURE__ */ jsx26(SelectionBar, { core }),
+    locked2 ? null : /* @__PURE__ */ jsx26(BlocksSection, { core }),
+    /* @__PURE__ */ jsx26(LinksSection, { core, locked: locked2 }),
+    /* @__PURE__ */ jsx26(StacksSection, { core, locked: locked2 })
   ] });
 }
 var SELECTION = "selection";
@@ -14442,15 +15843,15 @@ function SelectionBar({ core }) {
   const offered = useBoard(core, () => selected.length > 0 && core.boardActions.on(target2).length > 0);
   const form = menus.shown.get(SELECTION);
   if (selected.length === 0 && form === void 0) return null;
-  return /* @__PURE__ */ jsxs20("div", { role: "region", "aria-label": "Selection", className: "bc:grid bc:gap-2", children: [
-    selected.length === 0 ? null : /* @__PURE__ */ jsxs20("div", { className: "bc:flex bc:items-center bc:gap-2 bc:rounded-md bc:border bc:border-border bc:px-3 bc:py-1.5 bc:text-sm", children: [
-      /* @__PURE__ */ jsxs20("span", { "aria-live": "polite", children: [
+  return /* @__PURE__ */ jsxs22("div", { role: "region", "aria-label": "Selection", className: "bc:grid bc:gap-2", children: [
+    selected.length === 0 ? null : /* @__PURE__ */ jsxs22("div", { className: "bc:flex bc:items-center bc:gap-2 bc:rounded-md bc:border bc:border-border bc:px-3 bc:py-1.5 bc:text-sm", children: [
+      /* @__PURE__ */ jsxs22("span", { "aria-live": "polite", children: [
         selected.length,
         " selected"
       ] }),
-      /* @__PURE__ */ jsxs20("span", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: [
-        offered ? /* @__PURE__ */ jsx25(MenuButton, { menus, target: target2, place: SELECTION, label: "Actions of the selection" }) : null,
-        /* @__PURE__ */ jsx25(
+      /* @__PURE__ */ jsxs22("span", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: [
+        offered ? /* @__PURE__ */ jsx26(MenuButton, { menus, target: target2, place: SELECTION, label: "Actions of the selection" }) : null,
+        /* @__PURE__ */ jsx26(
           Button11,
           {
             variant: "quiet",
@@ -14462,7 +15863,7 @@ function SelectionBar({ core }) {
         )
       ] })
     ] }),
-    form === void 0 ? null : /* @__PURE__ */ jsx25(
+    form === void 0 ? null : /* @__PURE__ */ jsx26(
       PlaceForm,
       {
         args: form,
@@ -14471,21 +15872,21 @@ function SelectionBar({ core }) {
         }
       }
     ),
-    /* @__PURE__ */ jsx25(Refusal, { refusal: menus.refusal })
+    /* @__PURE__ */ jsx26(Refusal, { refusal: menus.refusal })
   ] });
 }
 function Section({ title, count: count2, children }) {
-  return /* @__PURE__ */ jsx25("section", { "aria-label": title, className: "bc:rounded-md bc:border bc:border-border", children: /* @__PURE__ */ jsxs20(Disclosure3, { defaultExpanded: true, children: [
-    /* @__PURE__ */ jsxs20(DisclosureHeader3, { className: "bc:text-sm bc:font-semibold bc:[&>button]:gap-2 bc:[&>button]:px-3 bc:[&>button]:py-2", children: [
+  return /* @__PURE__ */ jsx26("section", { "aria-label": title, className: "bc:rounded-md bc:border bc:border-border", children: /* @__PURE__ */ jsxs22(Disclosure3, { defaultExpanded: true, children: [
+    /* @__PURE__ */ jsxs22(DisclosureHeader3, { className: "bc:text-sm bc:font-semibold bc:[&>button]:gap-2 bc:[&>button]:px-3 bc:[&>button]:py-2", children: [
       title,
-      /* @__PURE__ */ jsx25("span", { className: "bc:rounded-full bc:border bc:border-border bc:px-1.5 bc:text-xs bc:font-normal bc:text-muted-foreground", children: count2 })
+      /* @__PURE__ */ jsx26("span", { className: "bc:rounded-full bc:border bc:border-border bc:px-1.5 bc:text-xs bc:font-normal bc:text-muted-foreground", children: count2 })
     ] }),
-    /* @__PURE__ */ jsx25(DisclosurePanel3, { children: /* @__PURE__ */ jsx25("div", { className: "bc:grid bc:gap-4 bc:border-t bc:border-border bc:p-3", children }) })
+    /* @__PURE__ */ jsx26(DisclosurePanel3, { children: /* @__PURE__ */ jsx26("div", { className: "bc:grid bc:gap-4 bc:border-t bc:border-border bc:p-3", children }) })
   ] }) });
 }
 function Part({ title, children }) {
-  return /* @__PURE__ */ jsxs20("div", { role: "group", "aria-label": title, className: "bc:grid bc:gap-2", children: [
-    /* @__PURE__ */ jsx25("h4", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: title }),
+  return /* @__PURE__ */ jsxs22("div", { role: "group", "aria-label": title, className: "bc:grid bc:gap-2", children: [
+    /* @__PURE__ */ jsx26("h4", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: title }),
     children
   ] });
 }
@@ -14503,7 +15904,7 @@ function ObjectsTable({
   const offered = useBoard(core, () => rows.flatMap(({ id: id2 }) => core.boardActions.on(objectOf(kind, id2)).length > 0 ? [id2] : []));
   const actions = offered.length > 0;
   const span = columns.length + (actions ? 1 : 0);
-  return /* @__PURE__ */ jsxs20(
+  return /* @__PURE__ */ jsxs22(
     Table,
     {
       "aria-label": label,
@@ -14518,18 +15919,18 @@ function ObjectsTable({
         );
       },
       children: [
-        /* @__PURE__ */ jsxs20(TableHeader, { children: [
-          columns.map((column) => /* @__PURE__ */ jsx25(Column, { id: column.id, isRowHeader: column.rowHeader === true, children: column.name }, column.id)),
-          actions ? /* @__PURE__ */ jsx25(Column, { id: "actions", textValue: "Actions", className: "bc:w-px", children: /* @__PURE__ */ jsx25("span", { className: "bc:sr-only", children: "Actions" }) }) : null
+        /* @__PURE__ */ jsxs22(TableHeader, { children: [
+          columns.map((column) => /* @__PURE__ */ jsx26(Column, { id: column.id, isRowHeader: column.rowHeader === true, children: column.name }, column.id)),
+          actions ? /* @__PURE__ */ jsx26(Column, { id: "actions", textValue: "Actions", className: "bc:w-px", children: /* @__PURE__ */ jsx26("span", { className: "bc:sr-only", children: "Actions" }) }) : null
         ] }),
-        /* @__PURE__ */ jsx25(TableBody, { children: rows.map((row) => {
+        /* @__PURE__ */ jsx26(TableBody, { children: rows.map((row) => {
           const form = menus.shown.get(row.id);
-          return /* @__PURE__ */ jsx25(Row, { id: row.id, textValue: row.text, children: form === void 0 ? [
-            ...row.cells.map(({ content, className }, i) => /* @__PURE__ */ jsx25(Cell, { className, children: content }, i)),
+          return /* @__PURE__ */ jsx26(Row, { id: row.id, textValue: row.text, children: form === void 0 ? [
+            ...row.cells.map(({ content, className }, i) => /* @__PURE__ */ jsx26(Cell, { className, children: content }, i)),
             ...actions ? [
-              /* @__PURE__ */ jsx25(Cell, { className: "bc:text-right", children: offered.includes(row.id) ? /* @__PURE__ */ jsx25(MenuButton, { menus, target: objectOf(kind, row.id), place: row.id, label: row.menuLabel }) : null }, "actions")
+              /* @__PURE__ */ jsx26(Cell, { className: "bc:text-right", children: offered.includes(row.id) ? /* @__PURE__ */ jsx26(MenuButton, { menus, target: objectOf(kind, row.id), place: row.id, label: row.menuLabel }) : null }, "actions")
             ] : []
-          ] : /* @__PURE__ */ jsx25(Cell, { colSpan: span, className: WRAP, children: /* @__PURE__ */ jsx25(
+          ] : /* @__PURE__ */ jsx26(Cell, { colSpan: span, className: WRAP, children: /* @__PURE__ */ jsx26(
             PlaceForm,
             {
               args: form,
@@ -14550,17 +15951,22 @@ function offers(core, role, target2) {
 function Advanced({ core, role, target: target2 }) {
   const key2 = JSON.stringify(target2);
   const mount2 = useCallback10((el) => core.boardActions.mountAdvanced(el, role, JSON.parse(key2)), [core, role, key2]);
-  return /* @__PURE__ */ jsx25(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" });
+  return /* @__PURE__ */ jsx26(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" });
 }
 
 // srcts/modules/edit-board/index.tsx
-import { jsx as jsx26 } from "react/jsx-runtime";
+import { jsx as jsx27 } from "react/jsx-runtime";
 var edit_board_default = {
+  /**
+   * The plugin's UI, which every frontend places as it places any plugin whose
+   * class has a `ui`.
+   */
   ui: {
+    /** Draws the plugin in `el`, and returns the cleanup that unmounts it. */
     render({ el, core }) {
       const root = createRoot5(el);
       flushSync8(() => {
-        root.render(/* @__PURE__ */ jsx26(EditBoard, { core }));
+        root.render(/* @__PURE__ */ jsx27(EditBoard, { core }));
       });
       return () => {
         root.unmount();
@@ -14570,6 +15976,7 @@ var edit_board_default = {
 };
 
 // srcts/storage/storage.ts
+init_util2();
 function coreStorage(doc) {
   return {
     controls({ core, plugin }) {
@@ -14657,8 +16064,12 @@ function pickFile(doc = document) {
 
 // srcts/modules/file-storage/index.ts
 var file_storage_default = {
+  /** Its storage controls, Save and Open. */
   storage: coreStorage()
 };
+
+// srcts/options/options.ts
+init_util2();
 
 // srcts/options/schemas.ts
 var optionSchemas = {
@@ -14675,22 +16086,6 @@ var optionSchemas = {
   }
 };
 
-// srcts/options/ui.tsx
-import { NumberField, ToggleButton, ToggleButtonGroup } from "@blockr/ui";
-import { jsx as jsx27 } from "react/jsx-runtime";
-function numberUi(label, min) {
-  function NumberUi({ host }) {
-    return /* @__PURE__ */ jsx27(NumberField, { bound: useValue(host), label, minValue: min, step: 1 });
-  }
-  return reactModule(NumberUi);
-}
-function toggleButtonGroupUi(label, items) {
-  function ToggleButtonGroupUi({ host }) {
-    return /* @__PURE__ */ jsx27(ToggleButtonGroup, { bound: useValue(host), label, disallowEmptySelection: true, children: items.map((item2) => /* @__PURE__ */ jsx27(ToggleButton, { id: item2.id, children: item2.name }, item2.id)) });
-  }
-  return reactModule(ToggleButtonGroupUi);
-}
-
 // srcts/options/options.ts
 var nRows = {
   label: "Preview rows",
@@ -14702,12 +16097,13 @@ var nRows = {
     if (value2 === void 0) return 10;
     return checked3("n_rows", takesRows, value2, typeof value2 === "string" ? asNumber(value2) : value2);
   },
-  ui: numberUi("Preview rows", optionSchemas.n_rows.minimum)
+  ui: loadedModule(async () => (await Promise.resolve().then(() => (init_ui3(), ui_exports))).numberUi("Preview rows", optionSchemas.n_rows.minimum))
 };
 var darkMode = {
   label: "Light/dark mode",
   category: "Theme options",
   schema: optionSchemas.dark_mode,
+  scope: "user",
   default: async (core) => {
     const value2 = await core.blockrOption("dark_mode");
     if (value2 === void 0) return preferredTheme();
@@ -14715,10 +16111,12 @@ var darkMode = {
     if (typeof logical === "boolean") return logical ? "dark" : "light";
     return checked3("dark_mode", takesTheme, value2);
   },
-  ui: toggleButtonGroupUi("Light/dark mode", [
-    { id: "light", name: "Light" },
-    { id: "dark", name: "Dark" }
-  ]),
+  ui: loadedModule(
+    async () => (await Promise.resolve().then(() => (init_ui3(), ui_exports))).toggleButtonGroupUi("Light/dark mode", [
+      { id: "light", name: "Light" },
+      { id: "dark", name: "Dark" }
+    ])
+  ),
   onChange(value2) {
     setTheme(value2);
   }
@@ -14733,9 +16131,11 @@ function setTheme(theme) {
 function preferredTheme() {
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
-function checked3(id2, takes, sent2, value2 = sent2) {
+function checked3(name2, takes, sent2, value2 = sent2) {
   if (takes(value2)) return value2;
-  throw new TypeError(`The blockr option ${id2} is ${JSON.stringify(sent2)}, which the board option ${id2} does not take.`);
+  throw new TypeError(
+    `The blockr option ${name2} is ${JSON.stringify(sent2)}, which the board option ${name2} of blockr.core does not take.`
+  );
 }
 function takesRows(value2) {
   return typeof value2 === "number" && Number.isInteger(value2) && value2 >= optionSchemas.n_rows.minimum;
@@ -14744,6 +16144,10 @@ function takesTheme(value2) {
   const allowed = optionSchemas.dark_mode.enum;
   return allowed.includes(value2);
 }
+
+// srcts/stubs/core.ts
+init_protocol();
+init_util2();
 
 // srcts/stubs/advanced.ts
 function stubDialogs() {
@@ -14777,6 +16181,7 @@ function stubDialogs() {
 }
 
 // srcts/stubs/menu.ts
+init_util2();
 function stubMenus() {
   let open;
   const driven = /* @__PURE__ */ new WeakMap();
@@ -14791,9 +16196,9 @@ function stubMenus() {
       if (open === void 0) return void 0;
       const existing = driven.get(open);
       if (existing !== void 0) return existing;
-      const made = drive(open);
-      driven.set(open, made);
-      return made;
+      const made2 = drive(open);
+      driven.set(open, made2);
+      return made2;
     }
   };
 }
@@ -14850,7 +16255,7 @@ function withoutNumber(level) {
 
 // inst/protocol/fixtures/hello.json
 var hello_default = {
-  description: "The handshake of a core app. The client names every capability, and R, which runs requests in the session's process, names cancel and progress but not interrupt. Its reply carries everything the client needs before it draws the board: the block registry, which holds every class registered, the upload block's included, each with the board options that its UI module reads, none for core's classes, and the renderers of its outputs, where the module that core offers other packages' UIs is served, the app's plugins, core's basic frontend, its storage plugin and its Edit board plugin, each under the id of its class with its class's name and version, the board options that it reads, dark_mode for core's basic frontend, and where the module of its class is served, since the script passes serve() no plugins and no other package lists a plugin class, nothing in frontend, since core's basic frontend takes no argument of serve(), core's board options, each with where its module is served and the version of its shape, since every app uses core, no lock, and the opening board that the app script built, as a JSON board. R drew the ids that the script left out, that of the link from a to f and the board's, which the script gave a name but no id, so the JSON board holds every id, as one that the client saves does.",
+  description: "The handshake of a core app. The client names every capability, and R, which runs requests in the session's process, names cancel and progress but not interrupt. Its reply carries everything the client needs before it draws the board: the block registry, an array that holds the entry of every class registered, each with the package and the id of its class, the upload block's included, each with the board options that its UI module reads, each by its package and its id, none for core's classes, and those of its outputs, and the renderers of its outputs, each with the package of its module and its name as its id, where the modules that core offers other packages' UIs are served, by package and then by name, the app's plugins, an array in the order of the rows that serve() takes, core's basic frontend, its storage plugin and its Edit board plugin, each with the package and the id of its class, its class's name and version, the board options that it reads, dark_mode of blockr.core for core's basic frontend, and where the module of its class is served, since the script passes serve() no plugins and no other package lists a plugin class, nothing in frontend, since core's basic frontend takes no argument of serve(), core's board options, by package and then by id, each with where its module is served and the version of its shape, since every app uses core, no lock, and the opening board that the app script built, as a JSON board, which holds the value of n_rows under blockr.core and then under its id. R drew the ids that the script left out, that of the link from a to f and the board's, which the script gave a name but no id, so the JSON board holds every id, as one that the client saves does.",
   client: [
     {
       id: "1",
@@ -14867,9 +16272,10 @@ var hello_default = {
         protocol: "1.0",
         capabilities: ["cancel", "progress"],
         packages: { "blockr.core": "0.2.0" },
-        block_registry: {
-          "blockr.core-dataset_block": {
-            id: "blockr.core-dataset_block",
+        block_registry: [
+          {
+            package: "blockr.core",
+            id: "dataset_block",
             name: "dataset block",
             description: "Choose a dataset from a package",
             keywords: ["dataset", "data", "import", "package", "source"],
@@ -14903,16 +16309,18 @@ var hello_default = {
                 options: []
               }
             },
-            output_options: ["n_rows"],
+            output_options: [{ package: "blockr.core", id: "n_rows" }],
             renderers: [
               {
-                id: "blockr.core-table_output",
+                package: "blockr.core",
+                id: "table_output",
                 module: "blockr.core/basic-table.js?v=b7e2a915"
               }
             ]
           },
-          "blockr.core-head_block": {
-            id: "blockr.core-head_block",
+          {
+            package: "blockr.core",
+            id: "head_block",
             name: "head/tail block",
             description: "Data head/tail",
             url: "https://bristolmyerssquibb.github.io/blockr.core/reference/new_head_block.html",
@@ -14946,16 +16354,18 @@ var hello_default = {
             requests: {
               n_max: { inputs: ["data"], state_args: [], options: [] }
             },
-            output_options: ["n_rows"],
+            output_options: [{ package: "blockr.core", id: "n_rows" }],
             renderers: [
               {
-                id: "blockr.core-table_output",
+                package: "blockr.core",
+                id: "table_output",
                 module: "blockr.core/basic-table.js?v=b7e2a915"
               }
             ]
           },
-          "blockr.core-merge_block": {
-            id: "blockr.core-merge_block",
+          {
+            package: "blockr.core",
+            id: "merge_block",
             name: "merge block",
             description: "Joining or merging datasets",
             keywords: [
@@ -15001,60 +16411,18 @@ var hello_default = {
                 options: []
               }
             },
-            output_options: ["n_rows"],
+            output_options: [{ package: "blockr.core", id: "n_rows" }],
             renderers: [
               {
-                id: "blockr.core-table_output",
+                package: "blockr.core",
+                id: "table_output",
                 module: "blockr.core/basic-table.js?v=b7e2a915"
               }
             ]
           },
-          "blockr.core-subset_block": {
-            id: "blockr.core-subset_block",
-            name: "subset block",
-            description: "Row and column subsetting",
-            keywords: [
-              "filter",
-              "subset",
-              "select",
-              "rows",
-              "columns",
-              "where"
-            ],
-            category: "transform",
-            icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-funnel" aria-hidden="true" role="img"><path d="M2 2h12v12H2z"></path></svg>',
-            inputs: ["data"],
-            module: "blockr.core/subset-block.js?v=2b6f04d9",
-            version: 1,
-            schema: {
-              type: "object",
-              properties: {
-                subset: {
-                  type: "string",
-                  description: "Logical row-filter expression, as a string."
-                },
-                select: {
-                  type: "string",
-                  description: "Column-selection expression, as a string."
-                }
-              },
-              required: ["subset", "select"],
-              additionalProperties: false
-            },
-            block_name: "Subset",
-            state: { subset: "", select: "" },
-            options: [],
-            requests: {},
-            output_options: ["n_rows"],
-            renderers: [
-              {
-                id: "blockr.core-table_output",
-                module: "blockr.core/basic-table.js?v=b7e2a915"
-              }
-            ]
-          },
-          "blockr.core-rbind_block": {
-            id: "blockr.core-rbind_block",
+          {
+            package: "blockr.core",
+            id: "rbind_block",
             name: "rbind block",
             description: "Row-binding of datasets",
             keywords: [
@@ -15079,16 +16447,18 @@ var hello_default = {
             state: {},
             options: [],
             requests: {},
-            output_options: ["n_rows"],
+            output_options: [{ package: "blockr.core", id: "n_rows" }],
             renderers: [
               {
-                id: "blockr.core-table_output",
+                package: "blockr.core",
+                id: "table_output",
                 module: "blockr.core/basic-table.js?v=b7e2a915"
               }
             ]
           },
-          "blockr.core-scatter_block": {
-            id: "blockr.core-scatter_block",
+          {
+            package: "blockr.core",
+            id: "scatter_block",
             name: "scatter plot block",
             description: "Scatter plotting",
             keywords: [
@@ -15130,13 +16500,61 @@ var hello_default = {
             output_options: [],
             renderers: [
               {
-                id: "blockr.core-plot_output",
+                package: "blockr.core",
+                id: "plot_output",
                 module: "blockr.core/basic-plot.js?v=f19d4a73"
               }
             ]
           },
-          "blockr.core-upload_block": {
-            id: "blockr.core-upload_block",
+          {
+            package: "blockr.core",
+            id: "subset_block",
+            name: "subset block",
+            description: "Row and column subsetting",
+            keywords: [
+              "filter",
+              "subset",
+              "select",
+              "rows",
+              "columns",
+              "where"
+            ],
+            category: "transform",
+            icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="bi bi-funnel" aria-hidden="true" role="img"><path d="M2 2h12v12H2z"></path></svg>',
+            inputs: ["data"],
+            module: "blockr.core/subset-block.js?v=2b6f04d9",
+            version: 1,
+            schema: {
+              type: "object",
+              properties: {
+                subset: {
+                  type: "string",
+                  description: "Logical row-filter expression, as a string."
+                },
+                select: {
+                  type: "string",
+                  description: "Column-selection expression, as a string."
+                }
+              },
+              required: ["subset", "select"],
+              additionalProperties: false
+            },
+            block_name: "Subset",
+            state: { subset: "", select: "" },
+            options: [],
+            requests: {},
+            output_options: [{ package: "blockr.core", id: "n_rows" }],
+            renderers: [
+              {
+                package: "blockr.core",
+                id: "table_output",
+                module: "blockr.core/basic-table.js?v=b7e2a915"
+              }
+            ]
+          },
+          {
+            package: "blockr.core",
+            id: "upload_block",
             name: "data upload block",
             description: "Upload data",
             keywords: ["upload", "file", "import", "data", "session"],
@@ -15165,52 +16583,61 @@ var hello_default = {
             output_options: [],
             renderers: [
               {
-                id: "blockr.core-text_output",
+                package: "blockr.core",
+                id: "text_output",
                 module: "blockr.core/basic-text.js?v=3c8f61d0"
               }
             ]
           }
-        },
+        ],
         modules: {
-          "blockr.core-controls": {
-            module: "blockr.core/blockr-core-controls.js?v=4d2a6c91"
-          },
-          "blockr.core-board_action_menu": {
-            module: "blockr.core/board-action-menu.js?v=e3a7c05b"
+          "blockr.core": {
+            controls: {
+              module: "blockr.core/blockr-core-controls.js?v=4d2a6c91"
+            },
+            board_action_menu: {
+              module: "blockr.core/board-action-menu.js?v=e3a7c05b"
+            }
           }
         },
-        plugins: {
-          "blockr.core-basic_frontend_plugin": {
+        plugins: [
+          {
+            package: "blockr.core",
+            id: "basic_frontend_plugin",
             name: "Basic frontend",
             version: 1,
-            options: ["dark_mode"],
+            options: [{ package: "blockr.core", id: "dark_mode" }],
             module: "blockr.core/basic.js?v=0f3d8e21",
             css: "blockr.core/basic.css?v=6a9b2c4e"
           },
-          "blockr.core-file_storage_plugin": {
+          {
+            package: "blockr.core",
+            id: "file_storage_plugin",
             name: "File storage",
             version: 1,
             options: [],
             module: "blockr.core/file-storage.js?v=8e1f0b2d"
           },
-          "blockr.core-edit_board_plugin": {
+          {
+            package: "blockr.core",
+            id: "edit_board_plugin",
             name: "Edit board",
             version: 1,
             options: [],
             module: "blockr.core/edit-board.js?v=5c1e7a39"
           }
-        },
+        ],
         frontend: {},
         options: {
-          n_rows: {
-            package: "blockr.core",
-            module: "blockr.core/n-rows-option.js?v=2b9c7e14",
-            version: 1
-          },
-          dark_mode: {
-            package: "blockr.core",
-            module: "blockr.core/dark-mode-option.js?v=a47e2c19",
-            version: 1
+          "blockr.core": {
+            n_rows: {
+              module: "blockr.core/n-rows-option.js?v=2b9c7e14",
+              version: 1
+            },
+            dark_mode: {
+              module: "blockr.core/dark-mode-option.js?v=a47e2c19",
+              version: 1
+            }
           }
         },
         lock: { board: false, load: false },
@@ -15222,28 +16649,28 @@ var hello_default = {
             name: "Iris review",
             blocks: {
               a: {
-                registry_id: "blockr.core-dataset_block",
+                registry_id: { package: "blockr.core", id: "dataset_block" },
                 version: 1,
                 state: { dataset: "iris", package: "datasets" },
                 name: "Iris",
                 locked: null
               },
               b: {
-                registry_id: "blockr.core-head_block",
+                registry_id: { package: "blockr.core", id: "head_block" },
                 version: 1,
                 state: { n: 6, direction: "head" },
                 name: "Head",
                 locked: null
               },
               c: {
-                registry_id: "blockr.core-merge_block",
+                registry_id: { package: "blockr.core", id: "merge_block" },
                 version: 1,
                 state: { by: ["Species"], all_x: false, all_y: false },
                 name: "Merge",
                 locked: null
               },
               d: {
-                registry_id: "blockr.core-subset_block",
+                registry_id: { package: "blockr.core", id: "subset_block" },
                 version: 1,
                 state: {
                   subset: "log(Sepal.Width - 3) > 0",
@@ -15253,14 +16680,14 @@ var hello_default = {
                 locked: null
               },
               e: {
-                registry_id: "blockr.core-rbind_block",
+                registry_id: { package: "blockr.core", id: "rbind_block" },
                 version: 1,
                 state: {},
                 name: "Bind",
                 locked: null
               },
               f: {
-                registry_id: "blockr.core-scatter_block",
+                registry_id: { package: "blockr.core", id: "scatter_block" },
                 version: 1,
                 state: { x: "Sepal.Length", y: "Sepal.Width" },
                 name: "Scatter",
@@ -15278,7 +16705,7 @@ var hello_default = {
             },
             stacks: { s1: { name: "Input", blocks: ["a", "b"], color: null } },
             options: {
-              n_rows: { value: 50, version: 1, package: "blockr.core" }
+              "blockr.core": { n_rows: { value: 50, version: 1 } }
             },
             plugins: {}
           }
@@ -15295,14 +16722,17 @@ var table_output_default = {
     {
       description: "The second page of the first seven rows of iris, at three rows to a page, as the board option n_rows gives.",
       options: {
-        n_rows: 3
+        "blockr.core": {
+          n_rows: 3
+        }
       },
       params: {
         page: 2
       },
       output: {
         renderer: {
-          id: "blockr.core-table_output",
+          package: "blockr.core",
+          id: "table_output",
           module: "blockr.core/basic-table.js?v=b7e2a915"
         },
         columns: [
@@ -15358,7 +16788,9 @@ var table_output_default = {
     {
       description: "The last page of airquality, sorted by Ozone from the largest, at fifty rows to a page, where the rows without Ozone come last and a missing value is null.",
       options: {
-        n_rows: 50
+        "blockr.core": {
+          n_rows: 50
+        }
       },
       params: {
         page: 4,
@@ -15369,7 +16801,8 @@ var table_output_default = {
       },
       output: {
         renderer: {
-          id: "blockr.core-table_output",
+          package: "blockr.core",
+          id: "table_output",
           module: "blockr.core/basic-table.js?v=b7e2a915"
         },
         columns: [
@@ -15432,12 +16865,15 @@ var table_output_default = {
     {
       description: "Cells of many kinds: an infinite number and NaN as null, which JSON cannot hold, a factor as its labels, a date and a time as R prints them, a list-column as a summary of each cell that is not a single value, and names that R would change, such as 2019 and a name that repeats.",
       options: {
-        n_rows: 50
+        "blockr.core": {
+          n_rows: 50
+        }
       },
       params: {},
       output: {
         renderer: {
-          id: "blockr.core-table_output",
+          package: "blockr.core",
+          id: "table_output",
           module: "blockr.core/basic-table.js?v=b7e2a915"
         },
         columns: [
@@ -15552,12 +16988,15 @@ var table_output_default = {
     {
       description: "A table without rows, which has one page, holding no rows.",
       options: {
-        n_rows: 50
+        "blockr.core": {
+          n_rows: 50
+        }
       },
       params: {},
       output: {
         renderer: {
-          id: "blockr.core-table_output",
+          package: "blockr.core",
+          id: "table_output",
           module: "blockr.core/basic-table.js?v=b7e2a915"
         },
         columns: [
@@ -15591,12 +17030,15 @@ var table_output_default = {
     {
       description: "The first page of a table whose total row count is unknown, as for a lazy table, whose count would run its whole query, so that the renderer shows no page count.",
       options: {
-        n_rows: 3
+        "blockr.core": {
+          n_rows: 3
+        }
       },
       params: {},
       output: {
         renderer: {
-          id: "blockr.core-table_output",
+          package: "blockr.core",
+          id: "table_output",
           module: "blockr.core/basic-table.js?v=b7e2a915"
         },
         columns: [
@@ -15662,7 +17104,8 @@ var text_output_default = {
       params: {},
       output: {
         renderer: {
-          id: "blockr.core-text_output",
+          package: "blockr.core",
+          id: "text_output",
           module: "blockr.core/basic-text.js?v=3c8f61d0"
         },
         text: " [1]  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25\n[26] 26 27 28 29 30"
@@ -15674,7 +17117,8 @@ var text_output_default = {
       params: {},
       output: {
         renderer: {
-          id: "blockr.core-text_output",
+          package: "blockr.core",
+          id: "text_output",
           module: "blockr.core/basic-text.js?v=3c8f61d0"
         },
         text: ' first second \n   "a"   "bb" '
@@ -15693,7 +17137,8 @@ var plot_output_default = {
       params: {},
       output: {
         renderer: {
-          id: "blockr.core-plot_output",
+          package: "blockr.core",
+          id: "plot_output",
           module: "blockr.core/basic-plot.js?v=f19d4a73"
         },
         width: 320,
@@ -15710,14 +17155,18 @@ var plot_output_default = {
 // srcts/stubs/core.ts
 var HELLO = hello_default.r[0]?.[0];
 var SAMPLES = {
-  "blockr.core-table_output": table_output_default,
-  "blockr.core-text_output": text_output_default,
-  "blockr.core-plot_output": plot_output_default
+  "blockr.core": {
+    table_output: table_output_default,
+    text_output: text_output_default,
+    plot_output: plot_output_default
+  }
 };
 var CORE_CLASSES = {
-  "blockr.core-basic_frontend_plugin": { api: 1, default: basic_default },
-  "blockr.core-file_storage_plugin": { api: 1, default: file_storage_default },
-  "blockr.core-edit_board_plugin": { api: 1, default: edit_board_default }
+  "blockr.core": {
+    basic_frontend_plugin: { api: 1, default: basic_default },
+    file_storage_plugin: { api: 1, default: file_storage_default },
+    edit_board_plugin: { api: 1, default: edit_board_default }
+  }
 };
 var INFO = Object.freeze({
   width: 640,
@@ -15731,25 +17180,34 @@ var INFO = Object.freeze({
 async function stubCore(options = {}) {
   const base = options.hello ?? HELLO;
   const given = options.modules ?? {};
-  const offered = Object.keys(given).filter(
-    (id2) => isModuleId(id2) && !Object.hasOwn(base.modules, id2) && !Object.hasOwn(base.plugins, id2) && !Object.hasOwn(base.options, id2)
+  const offered = options.offered ?? {};
+  const plugins2 = appPlugins(base);
+  const modules = Object.fromEntries(
+    Object.entries(base.modules).map(([pkg, byId]) => [pkg, { ...byId }])
   );
-  const hello = {
-    ...base,
-    modules: { ...base.modules, ...Object.fromEntries(offered.map((id2) => [id2, { module: moduleUrl(id2) }])) }
-  };
+  for (const [pkg, byId] of Object.entries(offered)) {
+    for (const id2 of Object.keys(byId)) {
+      const key2 = interned(pkg, id2);
+      if (plugins2.has(key2) || nestedValue(base.modules, key2) !== void 0 || nestedValue(base.options, key2) !== void 0) {
+        continue;
+      }
+      (modules[pkg] ??= {})[id2] = { module: moduleUrl(pkg, id2) };
+    }
+  }
+  const hello = { ...base, modules };
   const named5 = (url) => {
     if (Object.hasOwn(given, url)) return given[url];
     const ids2 = [
-      ...Object.entries(hello.plugins).filter(([, entry]) => entry.module === url).map(([id3]) => id3),
-      ...Object.entries(hello.options).filter(([, entry]) => entry.module === url).map(([id3]) => id3),
-      ...Object.entries(hello.modules).filter(([, source]) => source.module === url).map(([id3]) => id3)
+      ...hello.plugins.filter((entry) => entry.module === url).map((entry) => interned(entry.package, entry.id)),
+      ...nestedEntries(hello.modules).filter(([, source]) => source.module === url).map(([id3]) => id3),
+      ...nestedEntries(hello.options).filter(([, entry]) => entry.module === url).map(([id3]) => id3)
     ];
-    const id2 = ids2.find((key2) => Object.hasOwn(given, key2));
-    if (id2 !== void 0) return given[id2];
-    const own2 = ids2.find((key2) => Object.hasOwn(CORE_CLASSES, key2) || Object.hasOwn(coreOptions, key2));
-    if (own2 === void 0) return void 0;
-    return Object.hasOwn(CORE_CLASSES, own2) ? CORE_CLASSES[own2] : { api: 1, default: coreOptions[own2] };
+    const id2 = ids2.find((key2) => nestedValue(offered, key2) !== void 0);
+    if (id2 !== void 0) return nestedValue(offered, id2);
+    const cls = ids2.find((key2) => nestedValue(CORE_CLASSES, key2) !== void 0);
+    if (cls !== void 0) return nestedValue(CORE_CLASSES, cls);
+    const core2 = ids2.find((key2) => key2.package === "blockr.core" && Object.hasOwn(coreOptions, key2.id));
+    return core2 === void 0 ? void 0 : { api: 1, default: coreOptions[core2.id] };
   };
   const logged = [];
   const restore = replaceLogger((line) => {
@@ -15771,7 +17229,8 @@ async function stubCore(options = {}) {
     ...options.el === void 0 ? {} : { frontEnds: pageFrontEnds(options.el) },
     measure: options.measure ?? { info: () => INFO, watch: () => () => void 0 },
     showMenu: menus.show,
-    showDialog: dialogs.show
+    showDialog: dialogs.show,
+    localStorage: memoryStorage()
   });
   let first;
   try {
@@ -15814,11 +17273,8 @@ async function stubCore(options = {}) {
     }
   };
 }
-function moduleUrl(id2) {
-  return `${packageFromId(id2) ?? "app"}/${id2}.js`;
-}
-function isModuleId(key2) {
-  return packageFromId(key2) !== null && !key2.includes("/");
+function moduleUrl(pkg, id2) {
+  return `${pkg}/${id2}.js`;
 }
 function fixtureR(hello, options) {
   const sent2 = [];
@@ -15860,12 +17316,12 @@ function fixtureR(hello, options) {
         results.clear();
         return [{ ...hello, id: id2 }];
       case "blockr_options": {
-        const values2 = options.blockrOptions ?? {};
+        const values = options.blockrOptions ?? {};
         return [
           {
             id: id2,
             status: "ok",
-            values: Object.fromEntries(request.names.flatMap((name2) => Object.hasOwn(values2, name2) ? [[name2, values2[name2] ?? null]] : []))
+            values: Object.fromEntries(request.names.flatMap((name2) => Object.hasOwn(values, name2) ? [[name2, values[name2] ?? null]] : []))
           }
         ];
       }
@@ -15892,10 +17348,10 @@ function fixtureR(hello, options) {
           return [{ id: id2, status: "missing", missing: [{ block: request.block, revision: request.revision }] }];
         }
         const given = options.output?.(request);
-        const made = given ?? sample(held4.registry_id);
-        if (made === void 0) return [failed2(id2, "output", `The fixtures hold no output of block "${request.block}".`)];
-        const reply = { id: id2, status: "ok", output: made.output, conditions: [...given?.conditions ?? []] };
-        return made.body === void 0 ? [reply] : [{ ...reply, body: { type: made.body.type } }, made.body];
+        const made2 = given ?? sample(held4.registry_id);
+        if (made2 === void 0) return [failed2(id2, "output", `The fixtures hold no output of block "${request.block}".`)];
+        const reply = { id: id2, status: "ok", output: made2.output, conditions: [...given?.conditions ?? []] };
+        return made2.body === void 0 ? [reply] : [{ ...reply, body: { type: made2.body.type } }, made2.body];
       }
       default: {
         const raised = [...options.conditions?.(request) ?? []];
@@ -15915,8 +17371,8 @@ function fixtureR(hello, options) {
     }
   }
   function sample(registryId2) {
-    const renderer = own(hello.block_registry, registryId2)?.renderers?.[0];
-    const samples = renderer === void 0 ? void 0 : own(SAMPLES, renderer.id);
+    const renderer = blockRegistry(hello).get(interned(registryId2.package, registryId2.id))?.renderers?.[0];
+    const samples = renderer?.package == null ? void 0 : nestedValue(SAMPLES, interned(renderer.package, renderer.id));
     const first = samples?.outputs[0];
     if (renderer === void 0 || first === void 0) return void 0;
     const output = { ...first.output, renderer };
@@ -15934,6 +17390,8 @@ function failed2(id2, phase, message, before = []) {
 }
 
 // srcts/stubs/menu-module.ts
+init_log2();
+init_util2();
 function menuModuleTests(exports) {
   return TESTS.map(({ name: name2, check: check2 }) => ({ name: name2, run: () => running2(exports, check2) }));
 }
@@ -15975,7 +17433,7 @@ function tester(module, trigger, menus, lines) {
       let hide;
       let menu;
       await acting(() => {
-        const made = openMenu(start3, {
+        const made2 = openMenu(start3, {
           board: () => ({}),
           target: { block: "a" },
           core: () => ({}),
@@ -16000,9 +17458,9 @@ function tester(module, trigger, menus, lines) {
             hide = void 0;
           }
         });
-        menus.push(made);
-        menu = made;
-        if (!made.closed()) hide = draw(made, { el: trigger, anchor: new DOMRect(16, 24, 0, 0) });
+        menus.push(made2);
+        menu = made2;
+        if (!made2.closed()) hide = draw(made2, { el: trigger, anchor: new DOMRect(16, 24, 0, 0) });
       });
       if (menu === void 0) throw new Error("No menu opened.");
       return { menu, ran, opened };
@@ -16108,14 +17566,14 @@ function roles(given) {
 function byRole(given, name2) {
   const selector = [...given.map((role) => `[role="${role}"]`), ...given.includes("checkbox") ? ['input[type="checkbox"]'] : [], ...given.includes("button") ? ["button"] : []];
   return [...document.querySelectorAll(selector.join(", "))].find((el) => {
-    const said = nameOf(el);
+    const said = nameOf2(el);
     return said === name2 || said.startsWith(`${name2},`) || said.startsWith(`${name2} `);
   });
 }
 function fieldNamed(name2) {
-  return [...document.querySelectorAll(FIELDS)].find((el) => nameOf(el) === name2);
+  return [...document.querySelectorAll(FIELDS)].find((el) => nameOf2(el) === name2);
 }
-function nameOf(el) {
+function nameOf2(el) {
   const doc = el.ownerDocument;
   const by = el.getAttribute("aria-labelledby")?.trim() ?? "";
   if (by !== "") return squashed(by.split(/\s+/).map((id2) => doc.getElementById(id2)?.textContent ?? "").join(" "));
@@ -16163,10 +17621,17 @@ function ranAs(opened, expected, what) {
   must(jsonEqual(opened.ran, expected), `${what}, but core ran ${JSON.stringify(opened.ran)}.`);
 }
 function action2(label, more) {
-  return { id: `blockr.test-${label.toLowerCase().replace(/[^a-z]+/g, "_")}_action`, label, on: ["block"], category: "edit", ...more };
+  return {
+    package: "blockr.test",
+    id: `${label.toLowerCase().replace(/[^a-z]+/g, "_")}_action`,
+    label,
+    on: ["block"],
+    category: "edit",
+    ...more
+  };
 }
 function call(name2, args) {
-  return [{ id: `blockr.test-${name2}`, ...args === void 0 ? {} : { args } }];
+  return [{ id: interned("blockr.test", name2), ...args === void 0 ? {} : { args } }];
 }
 function item(label, more = {}) {
   return { kind: "item", label, pick: () => call("pick", { label }), ...more };
@@ -16415,10 +17880,14 @@ var TESTS = [
     }
   }
 ];
+
+// srcts/stubs/index.ts
+init_util2();
 export {
   HELLO,
   INFO,
   READY,
+  interned as id,
   menuModuleTests,
   mount,
   stubBlockHost,

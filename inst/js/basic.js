@@ -9,7 +9,7 @@ import { Button as Button4, Icon as Icon4, Text as Text3, Toast, ToastContent, T
 // srcts/card/footer.tsx
 import { useCallback, useId, useState } from "react";
 import { Icon } from "@blockr/ui";
-import { CircleX, Info, TriangleExclamationPoint } from "./vendor-64fbb1b0.js";
+import { CircleX, Info, TriangleExclamationPoint } from "./vendor-7a7e87af.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 var SEVERITIES = ["error", "warning", "message"];
 function useFooter(status, notifications) {
@@ -203,7 +203,7 @@ function useSized(status) {
 }
 
 // srcts/modules/basic/board.tsx
-import { X } from "./vendor-64fbb1b0.js";
+import { X } from "./vendor-7a7e87af.js";
 import { useBoard as useBoard2 } from "@blockr/core/react";
 
 // srcts/ui/blocks.tsx
@@ -225,6 +225,22 @@ function listing(items) {
 }
 function quoted(items) {
   return listing(items.map((item) => `"${item}"`));
+}
+
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+var numbers = /* @__PURE__ */ new Map();
+function idNumber(x) {
+  let number = numbers.get(x);
+  if (number === void 0) {
+    number = numbers.size;
+    numbers.set(x, number);
+  }
+  return number;
+}
+function nestedValue(record, id) {
+  const byId = Object.hasOwn(record, id.package) ? record[id.package] : void 0;
+  return byId !== void 0 && Object.hasOwn(byId, id.id) ? byId[id.id] : void 0;
 }
 
 // srcts/util/shortcuts.ts
@@ -289,11 +305,14 @@ import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
 // srcts/ui/edits.ts
 import { useMemo, useState as useState3 } from "react";
 function runCommand(core, target, args) {
-  const running = typeof target === "string" ? core.commands.run(target, args) : core.commands.run(target);
+  const running = isCommandName(target) ? core.commands.run(target, args) : core.commands.run(target);
   return running.then(
     () => true,
     () => false
   );
+}
+function isCommandName(target) {
+  return !Array.isArray(target);
 }
 
 // srcts/ui/hooks.ts
@@ -324,7 +343,7 @@ import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2, TextField } from "@blockr/ui";
-import { Ellipsis } from "./vendor-64fbb1b0.js";
+import { Ellipsis } from "./vendor-7a7e87af.js";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 var classes = {
   // The board's page, in the page's colour and the colour of its text,
@@ -398,6 +417,7 @@ function ActionsButton({
 // srcts/modules/basic/card.tsx
 import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect2, useRef as useRef3, useSyncExternalStore as useSyncExternalStore2 } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
+import { BlockIcon, StatusDot } from "@blockr/core/components";
 import { useNotified, useStatus } from "@blockr/core/react";
 
 // srcts/modules/basic/context.ts
@@ -430,7 +450,7 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
     if (core.focus.get() !== id) core.focus.set(id);
   }, [core, id]);
   const inputs = !core.store.locked(id);
-  const entry = own(core.blockRegistry(), block.registry_id);
+  const entry = core.blockRegistry().get(block.registry_id);
   const ready = status?.status === "ready";
   const offered = core.boardActions.on({ block: id }).length > 0;
   return /* @__PURE__ */ jsxs5(
@@ -443,9 +463,12 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
       onFocus: focus,
       children: [
         /* @__PURE__ */ jsxs5("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
+          /* @__PURE__ */ jsxs5("span", { className: "bc:relative bc:inline-flex bc:shrink-0", children: [
+            /* @__PURE__ */ jsx6(BlockIcon, { core, registryId: block.registry_id, size: 32 }),
+            /* @__PURE__ */ jsx6(StatusDot, { core, block: id, className: "bc:absolute bc:-bottom-[2px] bc:-right-[2px]" })
+          ] }),
           /* @__PURE__ */ jsx6("h3", { className: classes.heading, children: block.name }),
-          /* @__PURE__ */ jsx6("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? block.registry_id }),
-          /* @__PURE__ */ jsx6(StatusBadge, { status }),
+          /* @__PURE__ */ jsx6("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? idText(block.registry_id) }),
           offered ? /* @__PURE__ */ jsx6("div", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: /* @__PURE__ */ jsx6(
             ActionsButton,
             {
@@ -506,35 +529,6 @@ function StackGroup({ id, stack, children }) {
           ]
         }
       )
-    }
-  );
-}
-var TONES = {
-  ready: "bc:bg-status-ready",
-  failed: "bc:bg-status-failed",
-  invalid: "bc:bg-status-invalid",
-  waiting: "bc:bg-status-waiting",
-  stale: "bc:bg-status-stale",
-  unevaluated: "bc:bg-status-unevaluated"
-};
-function StatusBadge({ status }) {
-  if (status === void 0) return null;
-  return /* @__PURE__ */ jsxs5(
-    "span",
-    {
-      "data-status": status.status,
-      "aria-busy": status.running,
-      className: "bc:inline-flex bc:items-center bc:gap-1 bc:rounded-full bc:border bc:border-border bc:px-2 bc:py-0.5 bc:text-xs bc:text-muted-foreground",
-      children: [
-        /* @__PURE__ */ jsx6(
-          "span",
-          {
-            "aria-hidden": "true",
-            className: `bc:size-2 bc:rounded-full ${TONES[status.status]} ${status.running ? "bc:animate-pulse" : ""}`
-          }
-        ),
-        status.running ? `${status.status}, running` : status.status
-      ]
     }
   );
 }
@@ -600,16 +594,17 @@ import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
 function OptionsDialog({ onClose }) {
   const { core } = useFrontEnd();
   const board = useBoard(core);
-  const registered = core.options.registered();
+  const held = [...core.options.registered()].filter(([id]) => nestedValue(board.options, id) !== void 0);
+  held.sort(
+    ([a, x], [b, y]) => x.category.localeCompare(y.category) || x.label.localeCompare(y.label) || a.package.localeCompare(b.package) || a.id.localeCompare(b.id)
+  );
   const categories = /* @__PURE__ */ new Map();
-  for (const id of Object.keys(board.options)) {
-    const def = Object.hasOwn(registered, id) ? registered[id] : void 0;
-    if (def === void 0) continue;
+  for (const [id, def] of held) {
     categories.set(def.category, [...categories.get(def.category) ?? [], id]);
   }
   return /* @__PURE__ */ jsx8(Dialog, { title: "Board options", onClose, children: categories.size === 0 ? /* @__PURE__ */ jsx8("p", { className: classes.hint, children: "The board holds no board options." }) : /* @__PURE__ */ jsx8("div", { className: "bc:grid bc:divide-y bc:divide-border", children: [...categories].map(([category, ids]) => /* @__PURE__ */ jsxs7("section", { "aria-label": category, className: "bc:grid bc:gap-2 bc:py-4 bc:first:pt-0 bc:last:pb-0", children: [
     /* @__PURE__ */ jsx8("h3", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: category }),
-    ids.map((id) => /* @__PURE__ */ jsx8(OptionUi, { id }, id))
+    ids.map((id) => /* @__PURE__ */ jsx8(OptionUi, { id }, idNumber(id)))
   ] }, category)) }) });
 }
 function OptionUi({ id }) {
@@ -646,10 +641,10 @@ function createSections() {
   };
 }
 function hasSection(core, plugin) {
-  return Object.hasOwn(core.plugins.appPlugins(), plugin) && core.plugins.pluginClass(plugin).ui !== void 0;
+  return core.plugins.appPlugins().has(plugin) && core.plugins.pluginClass(plugin).ui !== void 0;
 }
 function placed(core) {
-  return Object.entries(core.plugins.appPlugins()).filter(([id]) => hasSection(core, id));
+  return [...core.plugins.appPlugins()].filter(([id]) => hasSection(core, id));
 }
 function Plugins() {
   const { core } = useFrontEnd();
@@ -660,7 +655,7 @@ function Plugins() {
     {
       "aria-label": "Plugins",
       className: "bc:grid bc:min-w-0 bc:content-start bc:gap-4 bc:md:sticky bc:md:top-4 bc:md:max-h-[calc(100dvh-2rem)] bc:md:w-1/3 bc:md:min-w-md bc:md:shrink-0 bc:md:overflow-auto",
-      children: shown.map(([id, plugin]) => /* @__PURE__ */ jsx9(PluginSection, { id, plugin }, id))
+      children: shown.map(([id, plugin]) => /* @__PURE__ */ jsx9(PluginSection, { id, plugin }, idNumber(id)))
     }
   );
 }
@@ -752,8 +747,8 @@ function shownElsewhere(notification, sectioned) {
 }
 function concerned(about, core, board) {
   if (about === void 0) return "Board";
-  if ("option" in about) return `Board option "${own(core.options.registered(), about.option)?.label ?? about.option}"`;
-  if ("plugin" in about) return `Plugin "${own(core.plugins.appPlugins(), about.plugin)?.name ?? about.plugin}"`;
+  if ("option" in about) return `Board option "${core.options.registered().get(about.option)?.label ?? idText(about.option)}"`;
+  if ("plugin" in about) return `Plugin "${core.plugins.appPlugins().get(about.plugin)?.name ?? idText(about.plugin)}"`;
   if ("stack" in about) return `Stack "${own(board.stacks, about.stack)?.name ?? about.stack}"`;
   const block = (id) => `"${own(board.blocks, id)?.name ?? id}"`;
   if ("block" in about) return `Block ${block(about.block)}`;
@@ -784,13 +779,13 @@ import {
   Tooltip,
   TooltipTrigger
 } from "@blockr/ui";
-import { ChevronDown } from "./vendor-64fbb1b0.js";
+import { ChevronDown } from "./vendor-7a7e87af.js";
 
 // srcts/modules/basic/storage.ts
 var KINDS = /* @__PURE__ */ new Set(["button", "menu", "status"]);
 function drawnControls(core) {
   const storage = core.plugins.storage();
-  const plugin = storage === void 0 ? void 0 : Object.keys(core.plugins.appPlugins()).find((id) => core.plugins.pluginClass(id).storage === storage);
+  const plugin = storage === void 0 ? void 0 : [...core.plugins.appPlugins().keys()].find((id) => core.plugins.pluginClass(id).storage === storage);
   if (storage === void 0 || plugin === void 0) return void 0;
   try {
     const twice = /* @__PURE__ */ new Set();
@@ -854,7 +849,7 @@ function Toolbar({ board, showOptions }) {
         label: "Board name",
         name: board.name,
         onSubmit: (name) => {
-          void runCommand(core, "blockr.core-change_board", { name });
+          void runCommand(core, core.id("blockr.core", "change_board"), { name });
         },
         onDone: () => {
           setRenaming(false);
@@ -1109,7 +1104,7 @@ var LEFT = {
 };
 
 // srcts/modules/basic/demand.ts
-var OWNER = "blockr.core-basic";
+var OWNER = "blockr.core";
 var SHOWN = 1;
 var IN_VIEW = 2;
 function demandShown(core, view = window) {
@@ -1216,7 +1211,19 @@ function editable(target) {
 import { jsx as jsx12 } from "react/jsx-runtime";
 var api = 1;
 var basic_default = {
-  frontend: { render, show }
+  /** The frontend, which draws the page. */
+  frontend: {
+    /**
+     * Draws the board that the store holds, and returns the cleanup that undoes
+     * what it set up.
+     */
+    render,
+    /**
+     * Opens the group of a block's stack, or a plugin's section, where the
+     * user collapsed it, and scrolls the card or the section into view.
+     */
+    show
+  }
 };
 var drawn = /* @__PURE__ */ new WeakMap();
 function render({ el, core }) {

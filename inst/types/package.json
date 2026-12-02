@@ -1,7 +1,7 @@
 {
   "name": "@blockr/core",
   "private": true,
-  "description": "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK, its binding and the build preset that they may be built with, and the controls they may draw with, as the R package blockr.core ships them.",
+  "description": "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK and its binding, the build preset that they may be built with and the helper that makes the JSON Schemas of their states, the components and the controls they may draw with, and the helpers for ids, as the R package blockr.core ships them.",
   "type": "module",
   "exports": {
     ".": {
@@ -19,6 +19,10 @@
       "types": "./react/index.d.ts",
       "default": "./react/index.js"
     },
+    "./components": {
+      "types": "./components/index.d.ts",
+      "default": "./components/index.js"
+    },
     "./stubs": {
       "types": "./stubs/index.d.ts",
       "default": "./stubs/index.js"
@@ -26,11 +30,16 @@
     "./controls": {
       "types": "./controls/index.d.ts",
       "default": "./controls/index.js"
+    },
+    "./ids": {
+      "types": "./ids/index.d.ts",
+      "default": "./ids/index.js"
     }
   },
   "dependencies": {
     "@preact/signals-core": "1.14.5",
-    "@cfworker/json-schema": "4.1.4"
+    "@cfworker/json-schema": "4.1.4",
+    "ts-json-schema-generator": "2.9.0"
   },
   "peerDependencies": {
     "react": "19.3.1",

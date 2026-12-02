@@ -152,7 +152,7 @@ test_that("an output family is a generic with a class of its own", {
 
   # A family that is a generic dispatches on the result, as S3 registers the
   # methods of any generic
-  tbl <- table_output(datasets::BOD, options = list(n_rows = 2L))
+  tbl <- table_output(datasets::BOD, options = core_options(n_rows = 2L))
 
   expect_s3_class(tbl, "table_output")
   expect_s3_class(text_output(1:3), "text_output")
@@ -189,8 +189,8 @@ test_that("an output family is a generic with a class of its own", {
 
 test_that("an output family holds the board options it reads", {
 
-  expect_identical(family_option_ids(table_output), "n_rows")
-  expect_identical(family_option_ids(plot_output), character())
+  expect_identical(family_option_ids(table_output), core_option_ids("n_rows"))
+  expect_identical(family_option_ids(plot_output), list())
 
   themed_output <- new_output_family(
     function(result, ...) new_text_output(format(result)),
@@ -199,7 +199,10 @@ test_that("an output family holds the board options it reads", {
     renderer = attr(text_output, "renderer")
   )
 
-  expect_identical(family_option_ids(themed_output), "dark_mode")
+  expect_identical(
+    family_option_ids(themed_output),
+    core_option_ids("dark_mode")
+  )
 
   expect_error(
     new_output_family(identity, "themed_output", options = "dark_mode",
@@ -226,11 +229,14 @@ test_that("an output family hands its results to the families it names", {
 
   # It reads their board options beside its own, and holds them, so that
   # their packages load wherever it does
-  expect_identical(family_option_ids(coef_output), c("dark_mode", "n_rows"))
+  expect_identical(
+    family_option_ids(coef_output),
+    core_option_ids("dark_mode", "n_rows")
+  )
   expect_identical(attr(coef_output, "families"), list(table_output))
 
   fit <- stats::lm(Sepal.Length ~ Sepal.Width, datasets::iris)
-  out <- coef_output(fit, options = list(n_rows = 4L))
+  out <- coef_output(fit, options = core_options(n_rows = 4L))
 
   expect_s3_class(out, "table_output")
   expect_identical(out$total, 2L)
@@ -243,7 +249,10 @@ test_that("an output family hands its results to the families it names", {
     families = list(coef_output, table_output, coef_output)
   )
 
-  expect_identical(family_option_ids(both_output), c("dark_mode", "n_rows"))
+  expect_identical(
+    family_option_ids(both_output),
+    core_option_ids("dark_mode", "n_rows")
+  )
   expect_named(reached_families(both_output),
                c("both_output", "coef_output", "table_output"))
 })
@@ -265,8 +274,10 @@ test_that("an open family hands its results to every listed family", {
   expect_false(is_open_family(table_output))
   expect_true(attr(any_output, "families"))
 
-  expect_s3_class(any_output(datasets::BOD, options = list(n_rows = 2L)),
-                  "table_output")
+  expect_s3_class(
+    any_output(datasets::BOD, options = core_options(n_rows = 2L)),
+    "table_output"
+  )
   expect_s3_class(any_output(month.name), "text_output")
 
   # It reaches the families that the available packages list, core's here,
@@ -275,7 +286,7 @@ test_that("an open family hands its results to every listed family", {
     reached_families(any_output),
     c("any_output", "table_output", "text_output", "plot_output")
   )
-  expect_identical(family_option_ids(any_output), "n_rows")
+  expect_identical(family_option_ids(any_output), core_option_ids("n_rows"))
 
   # Or the families that the app read, with those that they name, each once
   themed_output <- new_output_family(
@@ -293,7 +304,7 @@ test_that("an open family hands its results to every listed family", {
   )
   expect_identical(
     family_option_ids(any_output, listed),
-    c("dark_mode", "n_rows")
+    core_option_ids("dark_mode", "n_rows")
   )
 
   # A family that names an open family reaches the listed families too
@@ -312,9 +323,9 @@ test_that("an open family hands its results to every listed family", {
   # R reads the listings only where it reaches an open family
   local_mocked_bindings(app_families = function(...) stop("A listing read"))
 
-  expect_identical(family_option_ids(table_output), "n_rows")
+  expect_identical(family_option_ids(table_output), core_option_ids("n_rows"))
   expect_identical(family_option_ids(any_output, listed),
-                   c("dark_mode", "n_rows"))
+                   core_option_ids("dark_mode", "n_rows"))
   expect_error(family_option_ids(any_output), "A listing read")
 
   # No other value makes a family open, and FALSE does not stand for no family
@@ -358,10 +369,10 @@ test_that("R reads a family as its package defines it now", {
   )
 
   expect_identical(current_family(stale), table_output)
-  expect_identical(family_option_ids(stale), "n_rows")
+  expect_identical(family_option_ids(stale), core_option_ids("n_rows"))
   expect_identical(
-    family_renderers(stale)$table_output$id,
-    "blockr.core-table_output"
+    renderer_id(family_renderers(stale)$table_output),
+    list(package = "blockr.core", id = "table_output")
   )
 
   # A family that its package no longer binds under its class reads what the
@@ -516,7 +527,7 @@ test_that("a request takes the result, board options, parameters and file", {
   res <- run_output_class_request(
     out, "all", 1:3,
     args = list(format = "xlsx"),
-    options = list(n_rows = 5L),
+    options = core_options(n_rows = 5L),
     params = list(page = 2L),
     file = list(path = "x.png")
   )
@@ -525,7 +536,7 @@ test_that("a request takes the result, board options, parameters and file", {
     res,
     list(
       result = 1:3,
-      options = list(n_rows = 5L),
+      options = core_options(n_rows = 5L),
       params = list(page = 2L),
       file = list(path = "x.png"),
       format = "xlsx"

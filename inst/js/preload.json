@@ -19,8 +19,28 @@
     "react-dom/client",
     "react",
     "@blockr/ui",
-    "./vendor-64fbb1b0.js",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime",
+    "@blockr/core/react",
+    "@blockr/core/ids",
+    "@blockr/core/components"
+  ],
+  "block-78a57ccd.js": [
+    "react",
+    "react-dom",
+    "react-dom/client",
+    "@blockr/ui",
+    "./vendor-7a7e87af.js",
+    "react/jsx-runtime",
+    "@blockr/core/react",
+    "@blockr/core/ids"
+  ],
+  "blockr-core-binding.js": [
+    "@blockr/core/ids"
+  ],
+  "blockr-core-components.js": [
+    "react/jsx-runtime",
+    "@blockr/ui",
     "@blockr/core/react"
   ],
   "blockr-core-controls.js": [
@@ -29,6 +49,7 @@
     "react-dom/client",
     "@blockr/ui",
     "@blockr/core/binding",
+    "@blockr/core/ids",
     "react/jsx-runtime"
   ],
   "blockr-core-otel.js": [
@@ -38,19 +59,15 @@
   "blockr-core-react.js": [
     "react",
     "@blockr/core/binding",
+    "@blockr/core/ids",
     "react-dom",
     "react-dom/client",
     "react/jsx-runtime"
   ],
   "blockr-core.js": [
     "@opentelemetry/api",
-    "./vendor-64fbb1b0.js",
-    "@blockr/ui",
-    "react/jsx-runtime",
-    "react",
-    "react-dom",
-    "react-dom/client",
-    "@blockr/core/react"
+    "./vendor-7a7e87af.js",
+    "@blockr/core/ids"
   ],
   "board-action-menu.js": [
     "react",
@@ -58,8 +75,19 @@
     "react-dom/client",
     "@blockr/ui",
     "react-aria-components",
-    "./vendor-64fbb1b0.js",
+    "./vendor-7a7e87af.js",
+    "@blockr/core/ids",
     "react/jsx-runtime"
+  ],
+  "board-c2f16d37.js": [
+    "react-dom",
+    "react-dom/client",
+    "@blockr/ui",
+    "react",
+    "./vendor-7a7e87af.js",
+    "react/jsx-runtime",
+    "@blockr/core/ids",
+    "@blockr/core/react"
   ],
   "csv-block.js": [
     "@blockr/ui",
@@ -67,9 +95,7 @@
     "react/jsx-runtime"
   ],
   "dark-mode-option.js": [
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime"
+    "@blockr/core/ids"
   ],
   "dataset-block.js": [
     "@blockr/ui",
@@ -82,16 +108,21 @@
     "react-dom/client",
     "react",
     "@blockr/ui",
-    "./vendor-64fbb1b0.js",
+    "./vendor-7a7e87af.js",
     "react/jsx-runtime",
     "@blockr/core/react",
+    "@blockr/core/ids",
     "react-aria-components"
+  ],
+  "file-storage.js": [
+    "@blockr/core/ids"
   ],
   "filebrowser-block.js": [
     "react",
     "@blockr/ui",
-    "./vendor-64fbb1b0.js",
+    "./vendor-7a7e87af.js",
     "@blockr/core/react",
+    "@blockr/core/ids",
     "react/jsx-runtime"
   ],
   "glue-block.js": [
@@ -111,9 +142,7 @@
     "react/jsx-runtime"
   ],
   "n-rows-option.js": [
-    "@blockr/ui",
-    "@blockr/core/react",
-    "react/jsx-runtime"
+    "@blockr/core/ids"
   ],
   "opentelemetry-4144b137.js": [
     "@opentelemetry/api",

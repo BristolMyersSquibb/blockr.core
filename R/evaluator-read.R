@@ -38,18 +38,20 @@ read_evaluate <- function(req) {
   fields <- read_block_revision(req, "An evaluate")
   recipe <- req[["recipe"]]
 
-  if (!is.list(recipe) || !is_nonempty_string(recipe[["registry_id"]])) {
+  if (!is.list(recipe) || !is_pkg_id(recipe[["registry_id"]])) {
     protocol_abort(
       "An evaluate carries a recipe that names the registry id of the block's ",
-      "class."
+      "class, as the class's package, or null, and its id."
     )
   }
+
+  id <- recipe[["registry_id"]]
 
   list(
     fields = fields,
     locked = read_evaluate_lock(req[["locked"]]),
     recipe = list(
-      registry_id = recipe[["registry_id"]],
+      registry_id = pkg_id(id[["package"]], id[["id"]]),
       state = read_map(recipe, "state"),
       inputs = read_reads(recipe[["inputs"]], input = TRUE)
     ),
@@ -74,7 +76,7 @@ read_evaluate_lock <- function(x) {
 read_output <- function(req) {
   list(
     output = read_block_revision(req, "An output"),
-    options = read_map(req, "options"),
+    options = read_option_values(req),
     info = read_map(req, "info"),
     params = read_map(req, "params")
   )
@@ -97,15 +99,15 @@ read_request <- function(req) {
     type,
     block_class = c(
       list(
-        registry_id = read_id(req, "registry_id"),
+        registry_id = read_pkg_id(req, "registry_id"),
         reads = read_reads(req[["reads"]], input = TRUE),
-        options = read_map(req, "options")
+        options = read_option_values(req)
       ),
       read_call(req)
     ),
     output_class = read_output_request(req, NULL),
-    renderer = read_output_request(req, read_id(req, "renderer")),
-    option = c(list(option = read_id(req, "option")), read_call(req)),
+    renderer = read_output_request(req, read_pkg_id(req, "renderer")),
+    option = c(list(option = read_option(req)), read_call(req)),
     plugin = c(
       list(
         plugin = read_plugin_class(req),
@@ -133,34 +135,73 @@ read_call <- function(req) {
   list(name = req[["name"]], args = read_map(req, "args"), body = req[["body"]])
 }
 
-# The ID of the class of the plugin whose request it is, as
-# `blockr.md-md_plugin`: a package's name, a dash, and the name of a class of
-# the package's own, which ends in `_plugin`.
+# The class of the plugin whose request it is, as an id: a package's
+# name and the id of a class of the package's own, which ends in `_plugin`,
+# as the package blockr.md and the id md_plugin.
 read_plugin_class <- function(req) {
 
-  id <- req[["plugin"]]
+  x <- req[["plugin"]]
 
-  if (!is_string(id) ||
-        !grepl("^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]-.+_plugin$", id) ||
-        id_class(id) %in% core_plugin_classes()) {
+  if (!is_pkg_id(x) || is.null(x[["package"]]) ||
+        !grepl(".+_plugin$", x[["id"]]) ||
+        x[["id"]] %in% core_plugin_classes()) {
     protocol_abort(
-      "A request of type plugin names the ID of the plugin's class in ",
-      "`plugin`, as `blockr.md-md_plugin`."
+      "A request of type plugin names the plugin's class in `plugin`, as its ",
+      "package and its id, such as the package blockr.md and the id ",
+      "md_plugin."
     )
   }
 
-  id
+  pkg_id(x[["package"]], x[["id"]])
 }
 
-read_id <- function(req, field) {
+# The id that a request names in `field`, a package and an id, where the
+# package may be `null`, as for a block class that an app script defines.
+read_pkg_id <- function(req, field) {
 
-  if (!is_nonempty_string(req[[field]])) {
+  x <- req[[field]]
+
+  if (!is_pkg_id(x)) {
     protocol_abort(
-      "A request of type {req$type} names an id in `{field}`."
+      "A request of type {req$type} names a package, or null, and an id in ",
+      "`{field}`."
     )
   }
 
-  req[[field]]
+  pkg_id(x[["package"]], x[["id"]])
+}
+
+# The board option whose request it is, as an id: the package that lists the
+# board option and its ID within it, as the package blockr.io and the ID
+# data_dir.
+read_option <- function(req) {
+
+  x <- req[["option"]]
+
+  if (!is_pkg_id(x) || is.null(x[["package"]])) {
+    protocol_abort(
+      "A request of type option names the board option in `option`, as its ",
+      "package and its id, such as the package blockr.io and the id data_dir."
+    )
+  }
+
+  pkg_id(x[["package"]], x[["id"]])
+}
+
+# The values of the board options that a request or an output carries in
+# `options`, an object by package of objects by ID, as a board holds them.
+read_option_values <- function(req) {
+
+  res <- read_map(req, "options")
+
+  if (!all(lgl_ply(res, is_json_object))) {
+    protocol_abort(
+      "The property `options` of a request holds the values of board options ",
+      "by package and then by id."
+    )
+  }
+
+  res
 }
 
 # A request of an output's class or of its renderer.
@@ -174,7 +215,7 @@ read_output_request <- function(req, renderer) {
       output = output,
       renderer = renderer,
       reads = list(output),
-      options = read_map(req, "options"),
+      options = read_option_values(req),
       params = read_map(req, "params")
     ),
     read_call(req)

@@ -27,6 +27,9 @@ function jsonEqual(a, b) {
   return false;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/react/hooks.ts
 var snapshots = /* @__PURE__ */ new WeakMap();
 function useOutput(host) {
@@ -51,7 +54,7 @@ function outputSnapshot(host) {
 }
 function useValue(host, key, change) {
   const read = typeof key === "function" ? key : null;
-  const name = typeof key === "function" ? null : key ?? ("option" in host ? host.option : "");
+  const name = typeof key === "function" ? null : key ?? "";
   const given = read === null || change === void 0 ? null : { read, change };
   const [value, setValue] = useState(() => held(host, name, { current: given }));
   const [error, setError] = useState(null);
@@ -122,6 +125,7 @@ function start(host, name, functions, show, refused) {
     },
     notifier: () => void 0
   };
+  if ("option" in host) return bind(host, host.option, show, options);
   if (name !== null) return bind(host, name, show, options);
   return bind(
     host,
@@ -182,7 +186,9 @@ function useNotified(core, about) {
   const all = useSyncExternalStore(subscribe, () => core.notifications.get());
   const [kind, id] = about === null ? [] : Object.entries(about)[0] ?? [];
   return useMemo(
-    () => kind === void 0 ? all : all.filter((notification) => notification.about !== void 0 && own(notification.about, kind) === id),
+    () => kind === void 0 ? all : all.filter(
+      (notification) => notification.about !== void 0 && notification.about[kind] === id
+    ),
     [all, kind, id]
   );
 }
@@ -260,21 +266,7 @@ var Boundary = class extends Component {
     return this.state.failed ? null : this.props.children;
   }
 };
-
-// srcts/react/notifications.tsx
-import { jsx as jsx2 } from "react/jsx-runtime";
-function NotificationList({ notifications, "aria-label": label }) {
-  if (notifications.length === 0) return null;
-  return /* @__PURE__ */ jsx2("ul", { "aria-label": label, className: "bc:m-0 bc:grid bc:list-none bc:gap-2 bc:p-0", children: notifications.map(({ id, severity, message }) => /* @__PURE__ */ jsx2("li", { "data-severity": severity, className: `${ITEM} ${SETS[severity]}`, children: message }, id)) });
-}
-var ITEM = "bc:rounded-md bc:border bc:px-3 bc:py-2 bc:font-sans bc:text-[0.8125rem] bc:leading-normal bc:whitespace-pre-wrap bc:wrap-anywhere";
-var SETS = {
-  error: "bc:border-destructive/35 bc:bg-destructive/10 bc:text-destructive-text",
-  warning: "bc:border-warning/45 bc:bg-warning/10 bc:text-warning-text",
-  message: "bc:border-border bc:bg-muted"
-};
 export {
-  NotificationList,
   outputRenderer,
   reactModule,
   useBoard,

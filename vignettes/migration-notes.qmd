@@ -182,7 +182,7 @@ serve(
 
 A script of version 0.1 that hides classes with `unregister_blocks()` narrows the rows in the same way.
 In version 0.2, that call hides nothing from an app.
-Core registers no class as it loads, and the registry ids of its classes name the package, as `blockr.core-subset_block`.
+Core registers no class as it loads, and the registry id of each of its classes holds the package beside the class's id, as `list(package = "blockr.core", id = "subset_block")`.
 Each app builds a block registry of its own from its rows instead:
 
 ```{r, eval = FALSE}
@@ -250,10 +250,38 @@ new_board(options = new_n_rows_option(value = 25, label = "Rows"))
 new_board(options = new_n_rows_option(25))
 ```
 
-Several values go in a list, as `new_board(options = list(new_n_rows_option(25), new_dark_mode_option("dark")))` gives them.
+Several values go in a list, as `new_board(options = list(new_n_rows_option(25), blockr.dock::new_compact_option(TRUE)))` gives them.
 Each value takes the shape that the board option's schema in the browser gives, since R converts nothing.
-So `new_dark_mode_option()` takes `"dark"` or `"light"`, where version 0.1 also took `TRUE` and `FALSE`.
 The browser refuses a board that holds a value that its schema refuses, naming the board option.
+
+In version 0.2, a board option is named by the package that lists it and its ID within that package, such as `n_rows` of blockr.core.
+So two packages may each list a board option of one ID.
+A script makes a board option with the constructor of the package that lists it, such as `new_n_rows_option()`.
+The function `new_board_option()` takes that package from its argument `package`, which defaults to the package that the constructor calling it lives in.
+The functions that read board options give the package beside the ID:
+
+| Version 0.1 | Version 0.2 |
+|---|---|
+| `board_option_id(opt)` gives `"n_rows"` | It gives `list(package = "blockr.core", id = "n_rows")` |
+| `board_option_ids(board)` gives a character vector | It gives a list of such IDs |
+| `board_option_values(board)` gives the values by ID, as `list(n_rows = 25)` | It gives them by package and then by ID, as `list(blockr.core = list(n_rows = 25))` |
+| `board_options(board)[["n_rows"]]` gives a board option by its ID | A set of board options has no names, so a script reads a value through `board_option_values()` |
+
+```{r, eval = FALSE}
+# blockr.core 0.1
+board_option_values(board)[["n_rows"]]
+```
+
+```{r, eval = FALSE}
+# blockr.core 0.2
+board_option_values(board)[["blockr.core"]][["n_rows"]]
+```
+
+The board option `dark_mode` keeps its value with the user, since the mode is a reader's choice.
+The browser keeps the mode that the user picks, for every board that they open in that browser, and no saved board holds a value of `dark_mode`.
+So `new_dark_mode_option()` takes no value, where version 0.1 took one.
+A script sets the default through the blockr option `dark_mode` instead, as `options(blockr.dark_mode = "dark")` does.
+A board saved with a value of `dark_mode` opens without it, and the browser says so.
 
 Six board options of version 0.1 are gone, with their constructors:
 
@@ -347,8 +375,10 @@ A stack takes a `color` of its own, as `new_stack(c("a", "b"), "Inputs", color =
 A block class that a script defines with `new_block()`, or with one of its specializations such as `new_transform_block()`, is ported to `new_block_class()`.
 The section [Porting a block from `new_block()`](create-block.html#porting-a-block-from-new_block) of the guide for block class authors gives each step.
 
-The class's registry id is the id that `new_block_class()` takes, alone, since a class that a script defines records no package.
-That id holds no `-`, since a registry id splits at its first `-`.
+The class's registry id holds the id that `new_block_class()` takes, with a package of `NULL`, since a class that a script defines records no package.
+In version 0.1, a registry id was one string.
+In version 0.2, `registry_id_from_block()` gives a list of the class's `package` and its `id`, and `list_blocks()` gives the classes that the block registry of the process holds as rows of `package` and `id`, as `available_blocks()` does.
+The function `unregister_blocks()` takes such rows, or one registry id, and `create_block()` takes the class's id with its package in `package`, as `create_block("head_block", package = "blockr.core")`, where the package is left out for a class that a script defines.
 The function `register_block()` takes the constructor that `block_constructor()` makes, and no longer the name of a constructor.
 It takes neither `uid` nor `package` nor `classes`.
 It takes no `details` either, since nothing shows them.
@@ -384,7 +414,7 @@ register_block(
 ```
 
 ```{r, include = FALSE}
-unregister_blocks("identity_block")
+unregister_blocks(registry_id_from_block(new_identity_block()))
 ```
 
 A script registers each class that it defines before it serves a board with a block of the class.

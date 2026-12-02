@@ -1,9 +1,13 @@
-// Core's menu, the module blockr.core-board_action_menu, which draws every
-// menu of board actions that menu() and trigger() open, whichever package
-// opens it, and whichever frontend draws the page, as Board actions has it
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives).
-// The blockr option board_action_menu names it unless the app names another
-// module (../../actions/module.ts).
+/**
+ * Core's menu, the module board_action_menu of blockr.core, which draws every
+ * menu of board actions that menu() and trigger() open, whichever package
+ * opens it, and whichever frontend draws the page, as Board actions has it
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives).
+ * The blockr option board_action_menu names it unless the app names another
+ * module.
+ * @module
+ */
+
 // It draws the level that the menu shows with the menu of blockr.ui, React
 // Aria's Menu drawn with blockr.ui's theme variables, in a popover at the
 // anchor, so that it looks like the other menus on the page.
@@ -82,9 +86,20 @@ import type { MenuModule, OpenMenu, ShownLevel, ShownRow } from "../../actions/i
 import { SquareArrowUpRightExit } from "../../icons/index.ts";
 import { ariaShortcuts, matchesShortcut, onMac, shortcutLabel } from "../../util/index.ts";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
-export default { render } satisfies MenuModule;
+/** The module that draws the menus, as `MenuModule` has it. */
+export default {
+  /**
+   * Draws the open menu at the anchor, and returns what core calls as the menu
+   * closes.
+   */
+  render,
+} satisfies MenuModule;
 
 // Draws the open menu at the anchor, in an element of its own at the end of the
 // page's body, until the function that it returns runs, which unmounts it.

@@ -7,15 +7,16 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import type { BlockHost, BlockModule, OptionHost } from "../types/hosts.ts";
 import type { OutputFixtures } from "../types/outputs.ts";
-import { mount, READY, stubBlockHost, stubOptionHost, stubOutputHost } from "./index.ts";
+import { id, mount, READY, stubBlockHost, stubCore, stubOptionHost, stubOutputHost } from "./index.ts";
 import type { BlockFixture } from "./index.ts";
+import { interned } from "../util/index.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 // The renderer that R puts in an output, as it would serve the module of the
-// renderer with the id given.
-function drawnBy(id: string): { id: string; module: string } {
-  return { id, module: `${id.replace("-", "/")}.js` };
+// renderer with the package and the id given.
+function drawnBy(pkg: string, id: string): { package: string; id: string; module: string } {
+  return { package: pkg, id, module: `${pkg}/${id}.js` };
 }
 
 function json(...path: string[]): unknown {
@@ -35,19 +36,19 @@ const datasets: BlockFixture = {
   requests: [
     { name: "datasets", args: { package: "datasets" }, options: {}, answer: ["iris", "mtcars"] },
     { name: "datasets", args: { package: "datasets", pattern: "^m" }, options: {}, answer: ["mtcars"] },
-    { name: "preview", args: { dataset: "iris" }, options: { n_rows: 3 }, answer: [5.1, 4.9, 4.7] },
+    { name: "preview", args: { dataset: "iris" }, options: { "blockr.core": { n_rows: 3 } }, answer: [5.1, 4.9, 4.7] },
   ],
 };
 
 describe("the stub of a block's host", () => {
   test("answers a request from the fixture, with the state args the host fills in from the block's state", async () => {
-    const host = stubBlockHost(datasets, { context: { options: { n_rows: 3 } } });
+    const host = stubBlockHost(datasets, { context: { options: { "blockr.core": { n_rows: 3 } } } });
 
     await expect(host.request("datasets")).resolves.toEqual(["iris", "mtcars"]);
     await expect(host.request("datasets", { pattern: "^m" })).resolves.toEqual(["mtcars"]);
     await expect(host.request("preview")).resolves.toEqual([5.1, 4.9, 4.7]);
     await expect(host.request("datasets", { package: "MASS" })).rejects.toThrow(
-      'The fixture records no answer of the request "datasets" with the args {"package":"MASS"}, on the state {"package":"datasets","dataset":"iris"} and the board options {"n_rows":3}.',
+      'The fixture records no answer of the request "datasets" with the args {"package":"MASS"}, on the state {"package":"datasets","dataset":"iris"} and the board options {"blockr.core":{"n_rows":3}}.',
     );
     expect(host.requested.map(({ name, args }) => [name, args])).toEqual([
       ["datasets", {}],
@@ -58,19 +59,27 @@ describe("the stub of a block's host", () => {
   });
 
   test("answers a request only where the context holds the board option values it was recorded with", async () => {
-    const host = stubBlockHost(datasets, { context: { options: { n_rows: 10 } } });
+    const host = stubBlockHost(datasets, { context: { options: { "blockr.core": { n_rows: 10 } } } });
     await expect(host.request("preview")).rejects.toThrow('records no answer of the request "preview"');
+
+    // A board option of another package's of the same id is another board
+    // option.
+    const other = stubBlockHost(datasets, { context: { options: { "blockr.test": { n_rows: 3 } } } });
+    await expect(other.request("preview")).rejects.toThrow('records no answer of the request "preview"');
   });
 
   test("gives the context's board option values through option(), which throws for a board option that the test gives none of", () => {
-    const host = stubBlockHost(datasets, { context: { options: { n_rows: 10 } } });
-    expect(host.context().option("n_rows")).toBe(10);
-    expect(() => host.context().option("n_row")).toThrow(
-      "The stub's context holds no board option \"n_row\", whose value a test gives in its `options`.",
+    const host = stubBlockHost(datasets, { context: { options: { "blockr.core": { n_rows: 10 } } } });
+    expect(host.context().option(id("blockr.core", "n_rows"))).toBe(10);
+    expect(() => host.context().option(id("blockr.core", "n_row"))).toThrow(
+      "The stub's context holds no board option \"n_row of blockr.core\", whose value a test gives in its `options`.",
+    );
+    expect(() => host.context().option(id("blockr.test", "n_rows"))).toThrow(
+      "The stub's context holds no board option \"n_rows of blockr.test\", whose value a test gives in its `options`.",
     );
 
     host.setContext({ name: "Renamed" });
-    expect(host.context().option("n_rows")).toBe(10);
+    expect(host.context().option(id("blockr.core", "n_rows"))).toBe(10);
   });
 
   test("records each submit, and refuses one that would leave the block in a state the fixture does not list", async () => {
@@ -129,7 +138,7 @@ describe("the stub of a block's host", () => {
   });
 
   test("holds what the module logs, at every level, naming the package of its class", () => {
-    const host = stubBlockHost(datasets, { class: "blockr.io-dataset_block" });
+    const host = stubBlockHost(datasets, { class: { package: "blockr.io", id: "dataset_block" } });
     const failure = new Error("No dataset.");
     host.log.trace("Called.", { n: 1 });
     host.log.error(failure);
@@ -144,15 +153,30 @@ describe("the stub of a block's host", () => {
   test("records each one-time evaluation and gives the modules that other packages offer", async () => {
     const filter = { api: 1 };
     const host = stubBlockHost(datasets, {
-      modules: { "blockr.dplyr-filter": filter },
+      modules: { "blockr.dplyr": { filter } },
       evaluate: (params) => ({ ...READY, status: params.save === true ? "ready" : "invalid" }),
     });
 
     await expect(host.evaluate({ save: true })).resolves.toMatchObject({ status: "ready" });
     await expect(host.evaluate({})).resolves.toMatchObject({ status: "invalid" });
     expect(host.evaluated).toEqual([{ save: true }, {}]);
-    await expect(host.module("blockr.dplyr-filter")).resolves.toBe(filter);
-    await expect(host.module("blockr.dplyr-select")).rejects.toThrow('No package offers a module "blockr.dplyr-select".');
+    await expect(host.module(interned("blockr.dplyr", "filter"))).resolves.toBe(filter);
+    await expect(host.module(interned("blockr.dplyr", "select"))).rejects.toThrow('blockr.dplyr offers no module "select".');
+  });
+});
+
+describe("id()", () => {
+  test("gives the ids that the stubs give, which === compares, for what a test builds without a stub of core", async () => {
+    const head = id("blockr.core", "head_block");
+    expect(head).toBe(id("blockr.core", "head_block"));
+    expect(head).toStrictEqual({ package: "blockr.core", id: "head_block" });
+    // A block's host gives the same objects through its own id(), and so does
+    // a stub of core, whose block registry finds the id.
+    expect(stubBlockHost(datasets).id("blockr.core", "head_block")).toBe(head);
+    const { core, stop } = await stubCore();
+    expect(core.id("blockr.core", "head_block")).toBe(head);
+    expect(core.blockRegistry().has(head)).toBe(true);
+    stop();
   });
 });
 
@@ -200,7 +224,7 @@ describe("mount()", () => {
 describe("the stub of a board option's host", () => {
   test("holds the value, records each submit and answers the board option's requests", async () => {
     const host: OptionHost<string> & ReturnType<typeof stubOptionHost<string>> = stubOptionHost({
-      option: "data_dir",
+      option: id("blockr.io", "data_dir"),
       value: "/data",
       requests: [{ name: "list_dir", args: { path: "/data" }, answer: ["a", "b"] }],
     });
@@ -214,12 +238,12 @@ describe("the stub of a board option's host", () => {
     expect(host.submitted).toEqual(["/data/a"]);
     await expect(host.request("list_dir", { path: "/data" })).resolves.toEqual(["a", "b"]);
     await expect(host.request("list_dir", { path: "/" })).rejects.toThrow(
-      'No answer is given for the request "list_dir" of the board option "data_dir" with the args {"path":"/"}.',
+      'No answer is given for the request "list_dir" of the board option "data_dir of blockr.io" with the args {"path":"/"}.',
     );
   });
 
   test("holds what the module logs, naming no package", () => {
-    const host = stubOptionHost({ option: "data_dir", value: "/data" });
+    const host = stubOptionHost({ option: id("blockr.io", "data_dir"), value: "/data" });
     host.log.warn("No such directory.");
     expect(host.logged.map(({ level, package: pkg, message }) => ({ level, package: pkg, message }))).toEqual([
       { level: "warn", package: null, message: "No such directory." },
@@ -229,7 +253,7 @@ describe("the stub of a board option's host", () => {
 
 describe("the stub of an output's host", () => {
   test("holds the first output of its class's fixtures, and takes another from them as the renderer sets its parameters", () => {
-    const host = stubOutputHost({ fixtures: tables, options: { n_rows: 50 } });
+    const host = stubOutputHost({ fixtures: tables, options: { "blockr.core": { n_rows: 50 } } });
     expect(host.output()).toEqual(tables.outputs[0]?.output);
     expect(host.params()).toEqual({ page: 2 });
     let heard = 0;
@@ -250,19 +274,22 @@ describe("the stub of an output's host", () => {
   });
 
   test("gives the board option values the output was asked with, those given or else those of the first of the fixtures", () => {
-    expect(stubOutputHost({ fixtures: tables, options: { n_rows: 50 } }).option("n_rows")).toBe(50);
-    expect(stubOutputHost({ fixtures: tables }).option("n_rows")).toBe(3);
+    const nRows = id("blockr.core", "n_rows");
+    expect(stubOutputHost({ fixtures: tables, options: { "blockr.core": { n_rows: 50 } } }).option(nRows)).toBe(50);
+    expect(stubOutputHost({ fixtures: tables }).option(nRows)).toBe(3);
 
     const host = stubOutputHost({ fixtures: tables });
+    // A renderer names a board option by the id that its host's id() gives.
+    expect(host.id("blockr.core", "n_rows")).toBe(nRows);
     host.setParams({ page: 2 });
     expect(host.error()).toBeNull();
-    expect(() => stubOutputHost({ output: { renderer: "blockr.core-text_output", text: "1" } }).option("n_rows")).toThrow(
-      "The stub's output host holds no board option \"n_rows\", whose value a test gives in its `options`.",
+    expect(() => stubOutputHost({ output: { renderer: drawnBy("blockr.core", "text_output"), text: "1" } }).option(nRows)).toThrow(
+      "The stub's output host holds no board option \"n_rows of blockr.core\", whose value a test gives in its `options`.",
     );
   });
 
   test("holds what the renderer logs, naming no package", () => {
-    const host = stubOutputHost({ output: { renderer: drawnBy("blockr.core-table_output"), columns: [], rows: [], total: 0 } });
+    const host = stubOutputHost({ output: { renderer: drawnBy("blockr.core", "table_output"), columns: [], rows: [], total: 0 } });
     host.log.info("Drawn.");
     expect(host.logged.map(({ level, package: pkg, message }) => ({ level, package: pkg, message }))).toEqual([
       { level: "info", package: null, message: "Drawn." },
@@ -270,21 +297,42 @@ describe("the stub of an output's host", () => {
   });
 
   test("records what the renderer emits", () => {
-    const host = stubOutputHost({ output: { renderer: drawnBy("blockr.core-table_output"), columns: [], rows: [], total: 0 } });
+    const host = stubOutputHost({ output: { renderer: drawnBy("blockr.core", "table_output"), columns: [], rows: [], total: 0 } });
     host.emit("select", { rows: [1] });
     expect(host.emitted).toEqual([{ name: "select", payload: { rows: [1] } }]);
   });
 
   test("says what core would while it asks R for a newer output, or once that failed", () => {
-    const host = stubOutputHost({ output: { renderer: drawnBy("blockr.core-text_output"), text: "1" } });
+    const host = stubOutputHost({ output: { renderer: drawnBy("blockr.core", "text_output"), text: "1" } });
     host.setLoading(true);
     expect(host.loading()).toBe(true);
-    host.setOutput({ renderer: drawnBy("blockr.core-text_output"), text: "2" });
+    host.setOutput({ renderer: drawnBy("blockr.core", "text_output"), text: "2" });
     expect([host.loading(), host.output()]).toEqual([
       false,
-      { renderer: drawnBy("blockr.core-text_output"), text: "2" },
+      { renderer: drawnBy("blockr.core", "text_output"), text: "2" },
     ]);
     host.setError({ severity: "error", class: ["simpleError", "error", "condition"], message: "boom" });
     expect(host.error()?.message).toBe("boom");
+  });
+});
+
+describe("the CoreApi of a stub's host", () => {
+  test("is the one that the test gives as `core`, such as the `core` of stubCore(), for each host", async () => {
+    const { core, stop } = await stubCore();
+
+    expect(stubBlockHost(datasets, { core }).core).toBe(core);
+    expect(stubOptionHost({ option: id("blockr.core", "n_rows"), value: 50, core }).core).toBe(core);
+    expect(stubOutputHost({ fixtures: tables, core }).core).toBe(core);
+    stop();
+  });
+
+  test("throws as the module reads it where the test gives none, naming the option, while a test that compares the host reads nothing of it", () => {
+    const message = "The stub's host holds no CoreApi, which a test gives in its `core`, such as the `core` of stubCore().";
+    const hosts = [stubBlockHost(datasets), stubOptionHost({ option: id("blockr.core", "n_rows"), value: 50 }), stubOutputHost({ fixtures: tables })];
+
+    for (const host of hosts) {
+      expect(() => host.core).toThrow(message);
+      expect({ host }).toMatchObject({ host });
+    }
   });
 });

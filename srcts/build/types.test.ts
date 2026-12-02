@@ -61,10 +61,20 @@ async function write(files: Record<string, string>): Promise<void> {
 // `@blockr/ui` name them, and Lucide and @internationalized/date, which npm
 // installs as the dependencies of `@blockr/ui`, whose declarations name their
 // types.
+// So does ts-json-schema-generator, which npm installs as a dependency of
+// `@blockr/core`, whose declarations name its type of a schema.
 async function installTypes(): Promise<void> {
   await cp(join(repo, "inst", "types"), join(root, "node_modules", "@blockr", "core"), { recursive: true });
   await cp(join(repo, "node_modules", "@blockr", "ui"), join(root, "node_modules", "@blockr", "ui"), { recursive: true });
-  for (const name of ["@opentelemetry/api", "react-aria-components", "react-aria", "react-stately", "@internationalized/date", "lucide"]) {
+  for (const name of [
+    "@opentelemetry/api",
+    "react-aria-components",
+    "react-aria",
+    "react-stately",
+    "@internationalized/date",
+    "lucide",
+    "ts-json-schema-generator",
+  ]) {
     await mkdir(dirname(join(root, "node_modules", name)), { recursive: true });
     await symlink(join(repo, "node_modules", name), join(root, "node_modules", name), "dir");
   }
@@ -160,7 +170,7 @@ async function installedVersion(name: string): Promise<string> {
   return (JSON.parse(await readFile(join(repo, "node_modules", name, "package.json"), "utf8")) as { version: string }).version;
 }
 
-test("what a package's tests load imports no package but those that `@blockr/core` names as its peers or its dependencies, at the versions that core ships", async () => {
+test("what a package's tests and build load imports no package but those that `@blockr/core` names as its peers or its dependencies, at the versions that core ships", async () => {
   const manifest = JSON.parse(await readFile(join(repo, "inst/types/package.json"), "utf8")) as typeof TYPES_PACKAGE;
   const installed = createRequire(import.meta.url);
   expect(manifest.peerDependencies).toEqual({
@@ -172,6 +182,7 @@ test("what a package's tests load imports no package but those that `@blockr/cor
   expect(manifest.dependencies).toEqual({
     "@preact/signals-core": await installedVersion("@preact/signals-core"),
     "@cfworker/json-schema": await installedVersion("@cfworker/json-schema"),
+    "ts-json-schema-generator": await installedVersion("ts-json-schema-generator"),
   });
 
   // The stubs draw core's UIs, the board options' among them, with React and
@@ -180,7 +191,7 @@ test("what a package's tests load imports no package but those that `@blockr/cor
   // Beside the packages that the package.json names, the bundles import
   // blockr.ui, which a package installs beside `@blockr/core`.
   const named = { ...manifest.peerDependencies, ...manifest.dependencies, "@blockr/ui": "" };
-  for (const name of ["stubs", "react", "binding", "controls"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "build"]) {
     expect((await importedPackages(name)).filter((pkg) => !Object.hasOwn(named, pkg))).toEqual([]);
   }
 });
@@ -197,7 +208,7 @@ async function bundledFiles(name: string): Promise<string[]> {
 // So its files hold core's own code alone, as the Conventions of State in JS
 // ask (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1#conventions).
 test("what core ships for a package's tests and build holds core's own code alone", async () => {
-  for (const name of ["stubs", "react", "binding", "controls", "build"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "build"]) {
     const files = await bundledFiles(name);
     // The bundle notes the path of each file above its code, such as
     // srcts/stubs/core.ts.
@@ -210,8 +221,9 @@ test("what core ships for a package's tests and build holds core's own code alon
 // package writes them.
 // The module types its block's state, and the class types the state of its
 // plugin with `type`, so that the state is assignable to `Json`, which the
-// board holds under the id of the plugin's class.
-const headModule = `import type { BlockModule, Board, Json, PluginClass } from "@blockr/core";
+// board holds under the package and the id of the plugin's class.
+// The class leaves out its id, which core sets as it registers the class.
+const headModule = `import type { BlockModule, Board, Json, PluginClass, PluginClassId } from "@blockr/core";
 
 type ViewsState = { readonly views: Readonly<Record<string, { readonly name: string }>> };
 
@@ -223,7 +235,7 @@ const head: BlockModule<HeadState> = {
   render({ el, host, signal }) {
     const draw = (): void => {
       el.textContent = String(host.state().n);
-      el.dataset.rows = JSON.stringify(host.context().option("n_rows"));
+      el.dataset.rows = JSON.stringify(host.context().option(host.id("blockr.core", "n_rows")));
     };
     draw();
     signal.addEventListener("abort", () => {
@@ -238,23 +250,22 @@ const head: BlockModule<HeadState> = {
 
 export default head;
 
-export function pluginViews(board: Board, plugin: string): ViewsState["views"] {
-  const state = board.plugins[plugin] as ViewsState | undefined;
+export function pluginViews(board: Board, plugin: PluginClassId): ViewsState["views"] {
+  const state = board.plugins[plugin.package]?.[plugin.id] as ViewsState | undefined;
   return state?.views ?? {};
 }
 
 const initial: ViewsState = { views: {} };
 const json: Json = initial;
 
-export const viewsPlugin: PluginClass = {
-  id: "blockr.views-views_plugin",
+export const viewsPlugin: Omit<PluginClass, "id"> = {
   state: {
     schema: { type: "object" },
     default: json,
     update: (delta, board, plugin) =>
       (delta.blocks?.rm ?? [])
         .filter((id) => Object.hasOwn(pluginViews(board, plugin), id))
-        .map((id) => ({ op: "remove", path: "/plugins/" + plugin + "/views/" + id })),
+        .map((id) => ({ op: "remove", path: "/plugins/" + plugin.package + "/" + plugin.id + "/views/" + id })),
   },
   start: ({ signal }) => {
     signal.addEventListener("abort", () => undefined);
@@ -323,10 +334,10 @@ export const api = 1;
 const notes: PluginModule = {
   render({ el, core, plugin, signal }) {
     const draw = (): void => {
-      el.textContent = core.plugins.appPlugins()[plugin]?.name ?? "";
+      el.textContent = core.plugins.appPlugins().get(plugin)?.name ?? "";
     };
     draw();
-    const others = Object.keys(core.plugins.appPlugins()).filter(
+    const others = [...core.plugins.appPlugins().keys()].filter(
       (id) => id !== plugin && core.plugins.pluginClass(id).ui !== undefined,
     );
     const ends = others.map((id) => core.mountPlugin(el.appendChild(document.createElement("section")), id));
@@ -375,7 +386,7 @@ import * as head from "./head-block.ts";
 
 declare const fixture: BlockFixture;
 const host: StubBlockHost<{ n: number; direction: "head" | "tail" }> = stubBlockHost(fixture, {
-  context: { options: { n_rows: 10 } },
+  context: { options: { "blockr.core": { n_rows: 10 } } },
 });
 const mounted = await mount(head, host);
 await host.submit({ n: 2 });
@@ -544,7 +555,8 @@ export function StatusBadge({ core, block }: { core: CoreApi; block: BlockId }):
 }
 `,
   "src/block-errors.tsx": `import type { BlockId, CoreApi } from "@blockr/core";
-import { NotificationList, useNotified } from "@blockr/core/react";
+import { NotificationList } from "@blockr/core/components";
+import { useNotified } from "@blockr/core/react";
 import type { ReactElement } from "react";
 
 export function BlockErrors({ core, block }: { core: CoreApi; block: BlockId }): ReactElement {

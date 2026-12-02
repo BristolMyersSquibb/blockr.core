@@ -50,22 +50,24 @@ import type { Board } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
-import { jsonEqual } from "../util/index.ts";
+import { interned, jsonEqual } from "../util/index.ts";
 import { renderable } from "./mount.ts";
 import { acting } from "./util.ts";
 
-// One test of a module that draws the menus of board actions: what it checks,
-// as a test runner names it, and what runs it, which rejects with what the
-// module failed to do.
+/** One test of a module that draws the menus of board actions. */
 export interface MenuModuleTest {
+  /** What the test checks, as a test runner names it. */
   readonly name: string;
+  /** Runs the test, and rejects with what the module failed to do. */
   readonly run: () => Promise<void>;
 }
 
-// The tests of the module, given as what it exports, as a package's test
-// imports it.
-// Each rejects where the module does not declare core's JS API major, or has no
-// default export with a render() function, as core refuses such a module.
+/**
+ * The tests of the module, given as what it exports, as a package's test
+ * imports it.
+ * Each rejects where the module does not declare core's JS API major, or has no
+ * default export with a render() function, as core refuses such a module.
+ */
 export function menuModuleTests(exports: unknown): readonly MenuModuleTest[] {
   return TESTS.map(({ name, check }) => ({ name, run: () => running(exports, check) }));
 }
@@ -393,12 +395,19 @@ function ranAs(opened: Opened, expected: Opened["ran"], what: string): void {
 // A board action of the test's own on a block, by its label, with what the test
 // gives it.
 function action(label: string, more: Partial<BoardAction>): BoardAction {
-  return { id: `blockr.test-${label.toLowerCase().replace(/[^a-z]+/g, "_")}_action`, label, on: ["block"], category: "edit", ...more };
+  return {
+    package: "blockr.test",
+    id: `${label.toLowerCase().replace(/[^a-z]+/g, "_")}_action`,
+    label,
+    on: ["block"],
+    category: "edit",
+    ...more,
+  };
 }
 
 // The batch of a command of the test's own, by its name, with the args given.
 function call(name: string, args?: Json): CommandCall[] {
-  return [{ id: `blockr.test-${name}`, ...(args === undefined ? {} : { args }) }];
+  return [{ id: interned("blockr.test", name), ...(args === undefined ? {} : { args }) }];
 }
 
 // An item that runs a batch that names its label as it is picked.

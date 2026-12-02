@@ -312,7 +312,7 @@ describe("while core asks R for an output", () => {
 
   test("asks again no further than the first page unsorted, and keeps the page it holds, drawing nothing of the error, which core raises as a notification about the block", async () => {
     // The fixtures hold no first page at five rows to a page.
-    const table = await mounted(0, { options: { n_rows: 5 } });
+    const table = await mounted(0, { options: { "blockr.core": { n_rows: 5 } } });
 
     await step(() => {
       table.host.setError(error);

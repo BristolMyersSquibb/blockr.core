@@ -56,11 +56,11 @@ test_that("new_block_class() checks a class once", {
     class = "block_class_id_invalid"
   )
 
-  # A registry id splits at its first `-`, so a class's id holds none
-  expect_error(
-    new_block_class("my-block", "data", expr, ui),
-    class = "block_class_id_invalid",
-    regexp = "my-block"
+  # No part of a registry id is read out of another, so a class's id may hold
+  # a `-`
+  expect_identical(
+    registry_id_from_block(new_block_class("my-block", "data", expr, ui))$id,
+    "my-block"
   )
 
   expect_error(
@@ -503,7 +503,7 @@ test_that("str_value() is extensible via NextMethod()", {
 test_that("a block's board options are those its UI module and requests read", {
 
   # A board option of a package, beside core's
-  new_zoom_option <- function(value) new_board_option("zoom", value)
+  new_zoom_option <- option_ctor("zoom")
 
   with_opts <- block_constructor(
     new_block_class(
@@ -526,8 +526,11 @@ test_that("a block's board options are those its UI module and requests read", {
   )
 
   expect_setequal(
-    names(board_options(with_opts())),
-    c("zoom", "n_rows", "dark_mode")
+    chr_ply(lapply(board_options(with_opts()), board_option_id), pkg_id_label),
+    c(
+      "zoom of blockr.test",
+      paste(c("n_rows", "dark_mode"), "of blockr.core")
+    )
   )
   expect_length(board_options(new_class_head_block()), 0L)
 })
@@ -547,7 +550,10 @@ test_that("a block class holds the board options its UI module reads", {
     options = list(new_n_rows_option, new_dark_mode_option)
   )
 
-  expect_identical(option_ctor_ids(two$options), c("n_rows", "dark_mode"))
+  expect_identical(
+    option_ctor_ids(two$options),
+    core_option_ids("n_rows", "dark_mode")
+  )
   expect_null(new_block_class("opts_block", "data", expr, ui)$options)
   expect_null(new_block_class("opts_block", "data", expr, ui,
                               options = list())$options)
@@ -589,7 +595,10 @@ test_that("a block class records the package whose code defines it", {
   )
 
   expect_null(cls$package)
-  expect_identical(registry_id_from_block(cls), "x_block")
+  expect_identical(
+    registry_id_from_block(cls),
+    list(package = NULL, id = "x_block")
+  )
 })
 
 test_that("each of core's block classes gives its id from its name", {
@@ -603,7 +612,7 @@ test_that("each of core's block classes gives its id from its name", {
     expect_identical(constructor_class(ctor), classes[[name]])
     expect_identical(
       registry_id_from_block(classes[[name]]),
-      paste0("blockr.core-", name)
+      list(package = "blockr.core", id = name)
     )
   }
 })

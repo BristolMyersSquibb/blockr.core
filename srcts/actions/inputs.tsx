@@ -56,35 +56,18 @@ import { useState } from "react";
 import type { PointerEvent, ReactElement, ReactNode, SyntheticEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button, ComboBox, Form, GridList, GridListItem, Icon, TextField, useDragAndDrop } from "@blockr/ui";
-import { linkFeeding } from "../commands/index.ts";
+import { CORE, linkFeeding } from "../commands/index.ts";
 import { createGraph } from "../graph/index.ts";
 import { X } from "../icons/index.ts";
-import { focusFirstInvalid, inputNameError } from "../picker/index.ts";
+import { focusFirstInvalid } from "../picker/index.ts";
 import { useBoard } from "../react/index.ts";
 import type { BlockId, Board, LinkId } from "../types/board.ts";
 import type { BlockRegistry, CoreApi } from "../types/core-api.ts";
-import {
-  blockItem,
-  blockName,
-  blockRow,
-  blockTexts,
-  classes,
-  classInputs,
-  drawForm,
-  identifier,
-  isVariadicBlock,
-  Refusal,
-  useEdits,
-  useSearch,
-} from "../ui/index.ts";
+import { blockItem, blockRow, blockTexts, classes, drawForm, identifier, Refusal, useEdits, useSearch } from "../ui/index.ts";
 import type { BlockItem, Done } from "../ui/index.ts";
-import { own } from "../util/index.ts";
+import { blockName, classInputs, inputNameError, isVariadicBlock, own } from "../util/index.ts";
 import type { AdvancedModule } from "./advanced.ts";
 import type { CommandCall } from "./actions.ts";
-
-const ADD_LINK = "blockr.core-add_link";
-const CHANGE_LINK = "blockr.core-change_link";
-const REMOVE_LINK = "blockr.core-remove_link";
 
 // Renders the advanced action for the block that the target names, the one
 // kind of target that core hands Edit inputs, and draws it before it returns.
@@ -244,11 +227,11 @@ function fixedBatch(core: CoreApi, board: Board, registry: BlockRegistry, block:
     const id = linkFeeding(board, registry, block, input);
     const from = id === undefined ? undefined : own(board.links, id)?.from;
     if (id === undefined) {
-      if (source !== null) adds.push({ id: ADD_LINK, args: { id: mint(core, minted), from: source, to: block, input } });
+      if (source !== null) adds.push({ id: core.id(CORE, "add_link"), args: { id: mint(core, minted), from: source, to: block, input } });
     } else if (source === null) {
-      removes.push({ id: REMOVE_LINK, args: { id } });
+      removes.push({ id: core.id(CORE, "remove_link"), args: { id } });
     } else if (source !== from) {
-      changes.push({ id: CHANGE_LINK, args: { id, from: source } });
+      changes.push({ id: core.id(CORE, "change_link"), args: { id, from: source } });
     }
   }
   return [...removes, ...changes, ...adds];
@@ -503,19 +486,19 @@ function variadicBatch(core: CoreApi, board: Board, block: BlockId, shown: reado
     if (link === undefined) {
       const id = mint(core, minted);
       order.push(id);
-      adds.push({ id: ADD_LINK, args: { id, from, to: block, ...(name === "" ? {} : { input: name }) } });
+      adds.push({ id: core.id(CORE, "add_link"), args: { id, from, to: block, ...(name === "" ? {} : { input: name }) } });
       continue;
     }
     order.push(key);
     const args = { ...(from === link.from ? {} : { from }), ...(name === link.input ? {} : { input: name }) };
-    if (Object.keys(args).length > 0) changes.push({ id: CHANGE_LINK, args: { id: key, ...args } });
+    if (Object.keys(args).length > 0) changes.push({ id: core.id(CORE, "change_link"), args: { id: key, ...args } });
   }
   const kept = into.filter((id) => order.includes(id));
   return [
-    ...into.filter((id) => !order.includes(id)).map((id): CommandCall => ({ id: REMOVE_LINK, args: { id } })),
+    ...into.filter((id) => !order.includes(id)).map((id): CommandCall => ({ id: core.id(CORE, "remove_link"), args: { id } })),
     ...changes,
     ...adds,
-    ...moves([...kept, ...minted], order),
+    ...moves(core, [...kept, ...minted], order),
   ];
 }
 
@@ -523,9 +506,9 @@ function variadicBatch(core: CoreApi, board: Board, block: BlockId, shown: reado
 // stand in the order `from` on the board, in the order `to`, where the two
 // differ. Each call gives a `before` of null, so that each link goes last
 // among the block's links in turn, in the order `to`, and moves once.
-function moves(from: readonly LinkId[], to: readonly LinkId[]): CommandCall[] {
+function moves(core: Pick<CoreApi, "id">, from: readonly LinkId[], to: readonly LinkId[]): CommandCall[] {
   if (from.length === to.length && from.every((id, i) => id === to[i])) return [];
-  return to.map((id): CommandCall => ({ id: CHANGE_LINK, args: { id, before: null } }));
+  return to.map((id): CommandCall => ({ id: core.id(CORE, "change_link"), args: { id, before: null } }));
 }
 
 // What an item of the list says to assistive technology, which React Aria

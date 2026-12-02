@@ -2,6 +2,7 @@ import type { Commands } from "../commands/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import type { Store } from "../store/index.ts";
 import type { OptionId } from "../types/board.ts";
+import type { CoreApi } from "../types/core-api.ts";
 import type { Notify, Raise, Refused, Replied } from "../util/index.ts";
 export interface OptionDeps {
     readonly store: Pick<Store, "board" | "options" | "subscribe">;
@@ -16,6 +17,6 @@ export interface OptionDeps {
     readonly replied: Replied;
     readonly notify: Notify;
     readonly refused: Refused;
-    readonly optionPackage: (option: OptionId) => string | undefined;
+    readonly core: CoreApi;
 }
-export declare function mountOption(deps: OptionDeps, el: HTMLElement, option: OptionId): () => void;
+export declare function mountOption(deps: OptionDeps, el: HTMLElement, given: OptionId): () => void;

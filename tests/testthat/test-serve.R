@@ -41,7 +41,7 @@ test_that("serve() registers the board's classes from their registrations", {
   local_declared(block_registry)
 
   # So that core's listing gives the static block's class
-  unregister_blocks("blockr.core-static_block")
+  unregister_blocks(pkg_id("blockr.core", "static_block"))
 
   cls <- test_block_class(
     "note_block",
@@ -68,36 +68,45 @@ test_that("serve() registers the board's classes from their registrations", {
 
   register_block(block_constructor(cls), "Note", "A note")
 
-  ids <- c("note_block", "blockr.core-static_block")
-  head <- get_registry_entry("blockr.core-head_block")
+  labels <- c("note_block", "static_block of blockr.core")
+  head <- get_registry_entry(core_head_id())
   rows <- core_block_rows()
 
   app <- serve(board, blocks = rows[rows[["id"]] == "head_block", ])
   registry <- served_registry(app)
 
-  # Each under the id that its class gives, so that a class from a package
-  # keeps its package's id, with the metadata that its registration gives,
+  # Each under the registry id that its class gives, so that a class from a
+  # package keeps its package, with the metadata that its registration gives,
   # in the app's block registry alone
-  expect_setequal(ls(registry), c(ids, "blockr.core-head_block"))
-  expect_false("blockr.core-static_block" %in% list_blocks())
-  expect_identical(get_registry_entry("note_block", registry)$name, "Note")
+  expect_setequal(
+    ref_labels(registry_entries(registry)),
+    c(labels, "head_block of blockr.core")
+  )
+  expect_false(lists_block("static_block", "blockr.core"))
+  expect_identical(
+    get_registry_entry(pkg_id(NULL, "note_block"), registry)$name,
+    "Note"
+  )
 
-  static <- get_registry_entry("blockr.core-static_block", registry)
+  static <- get_registry_entry(pkg_id("blockr.core", "static_block"), registry)
 
   expect_identical(static$block_class$package, "blockr.core")
   expect_identical(static$name, "static block")
   expect_identical(static$description, "Evaluate an R expression")
 
   # A class that the block registry holds keeps its entry
-  expect_identical(get_registry_entry("blockr.core-head_block", registry), head)
+  expect_identical(get_registry_entry(core_head_id(), registry), head)
 
   # The reply to `hello` sends each of them, so that the client offers the
   # static block too, by the name that its registration gives
   reply <- served_replies(app, hello_message())[[1L]]
 
-  expect_setequal(names(reply$block_registry), ls(registry))
   expect_identical(
-    reply$block_registry[["blockr.core-static_block"]]$name,
+    ref_labels(reply$block_registry),
+    ref_labels(registry_entries(registry))
+  )
+  expect_identical(
+    reply_entry(reply$block_registry, "static_block", "blockr.core")$name,
     "static block"
   )
 })
@@ -109,8 +118,8 @@ test_that("serve() builds the app's block registry of the classes it offers", {
 
   # Every available class by default, beside the classes of the board
   expect_contains(
-    ls(served_registry(serve(served_board()))),
-    c("blockr.core-merge_block", "blockr.core-csv_block")
+    ref_labels(registry_entries(served_registry(serve(served_board())))),
+    c("merge_block of blockr.core", "csv_block of blockr.core")
   )
 
   # The methods for a board and for a path take the classes that the app
@@ -127,8 +136,10 @@ test_that("serve() builds the app's block registry of the classes it offers", {
       serve(x, blocks = rows[rows[["id"]] == "csv_block", ])
     )
 
-    expect_contains(ls(registry), "blockr.core-csv_block")
-    expect_false("blockr.core-merge_block" %in% ls(registry))
+    held <- ref_labels(registry_entries(registry))
+
+    expect_contains(held, "csv_block of blockr.core")
+    expect_false("merge_block of blockr.core" %in% held)
 
     expect_error(
       serve(x, blocks = absent),
@@ -138,7 +149,7 @@ test_that("serve() builds the app's block registry of the classes it offers", {
   }
 
   # The block registry of the process holds none of the apps' classes
-  expect_length(list_blocks(), 0L)
+  expect_identical(nrow(list_blocks()), 0L)
 })
 
 test_that("an app's sessions read the block registry that serve() built", {
@@ -164,12 +175,12 @@ test_that("an app's sessions read the block registry that serve() built", {
   )
 
   expect_setequal(
-    names(served_replies(app, hello_message())[[1L]]$block_registry),
-    paste0("blockr.core-", rows[["id"]])
+    ref_labels(served_replies(app, hello_message())[[1L]]$block_registry),
+    paste(rows[["id"]], "of blockr.core")
   )
-  expect_setequal(
-    names(served_replies(later, hello_message())[[1L]]$block_registry),
-    c("blockr.core-dataset_block", "blockr.core-head_block", "note_block")
+  expect_identical(
+    ref_labels(served_replies(later, hello_message())[[1L]]$block_registry),
+    c("dataset_block of blockr.core", "head_block of blockr.core", "note_block")
   )
 
   # The app evaluates its blocks, answers their requests and makes their
@@ -182,7 +193,7 @@ test_that("an app's sessions read the block registry that serve() built", {
       evaluate_request("2", "a", 1L, sample_recipe("a")),
       list(
         id = "3", kind = "request", type = "block_class",
-        registry_id = "blockr.core-head_block", block = "b", name = "n_max",
+        registry_id = core_head_id(), block = "b", name = "n_max",
         args = obj(), reads = list(recipe_input("a", 1L, "data"))
       ),
       output_request("4", "a", 1L, params = list(page_size = 5L))
@@ -223,8 +234,9 @@ test_that("an app's replies name the board options that serve() read", {
 
   reply <- served_replies(app, hello_message())[[1L]]
 
-  # Its replies name them all the same, and R loads no package for them
-  expect_identical(reply$options$probe_gap$package, "optprobe")
+  # Its replies name them all the same, by package and then by ID, and R
+  # loads no package for them
+  expect_named(reply$options[["optprobe"]], "probe_gap")
   expect_false(isNamespaceLoaded("optprobe"))
 })
 
@@ -269,7 +281,7 @@ test_that("blocks and plugins read their rows alike, and plugins no file", {
 test_that("serve() registers the class of a block that it serves alone", {
 
   local_declared(block_registry)
-  unregister_blocks("blockr.core-static_block")
+  unregister_blocks(pkg_id("blockr.core", "static_block"))
   register_block(new_class_head_block, "Head", "First rows")
 
   app <- serve(new_static_block("datasets::BOD"))
@@ -277,10 +289,13 @@ test_that("serve() registers the class of a block that it serves alone", {
 
   # The block's class alone, whatever the script registered, from the listing
   # of its package, and in the block registry of the process none
-  expect_identical(ls(registry), "blockr.core-static_block")
-  expect_false("blockr.core-static_block" %in% list_blocks())
   expect_identical(
-    get_registry_entry("blockr.core-static_block", registry)$name,
+    registry_rows(registry),
+    data.frame(package = "blockr.core", id = "static_block")
+  )
+  expect_false(lists_block("static_block", "blockr.core"))
+  expect_identical(
+    get_registry_entry(pkg_id("blockr.core", "static_block"), registry)$name,
     "static block"
   )
 
@@ -319,9 +334,11 @@ test_that("serve() replaces a class from outside a package that differs", {
 
   registry <- served_registry(serve(new_board(c(a = block_constructor(new)()))))
 
-  expect_identical(get_registry_entry("note_block", registry)$block_class, new)
-  expect_identical(get_registry_entry("note_block", registry)$name, "Note")
-  expect_identical(get_registry_entry("note_block")$block_class, old)
+  note <- pkg_id(NULL, "note_block")
+
+  expect_identical(get_registry_entry(note, registry)$block_class, new)
+  expect_identical(get_registry_entry(note, registry)$name, "Note")
+  expect_identical(get_registry_entry(note)$block_class, old)
 
   # A class from a package keeps the entry under its id, which the script
   # registered
@@ -331,10 +348,9 @@ test_that("serve() replaces a class from outside a package that differs", {
   other <- block_constructor(note_class(TRUE, "blockr.core"))
   registry <- served_registry(serve(new_board(c(a = other()))))
 
-  expect_identical(
-    get_registry_entry("blockr.core-note_block", registry)$block_class,
-    held
-  )
+  note <- pkg_id("blockr.core", "note_block")
+
+  expect_identical(get_registry_entry(note, registry)$block_class, held)
 
   # And one that its package lists among the classes that the app offers
   local_load_all_package()
@@ -354,8 +370,10 @@ test_that("serve() replaces a class from outside a package that differs", {
     )
   )
 
+  probe <- pkg_id("regprobe", "probe_block")
+
   expect_identical(
-    get_registry_entry("regprobe-probe_block", registry)$block_class,
+    get_registry_entry(probe, registry)$block_class,
     get("probe_block", envir = asNamespace("regprobe"))
   )
 })
@@ -424,7 +442,7 @@ test_that("core's basic frontend takes no argument, and reads nothing", {
   expect_error(
     serve(board, navbar = default_navbar()),
     paste0(
-      "The app's frontend, blockr.core-basic_frontend_plugin, takes no ",
+      "The app's frontend, basic_frontend_plugin of blockr.core, takes no ",
       "argument of `serve()`, and was given `navbar`."
     ),
     fixed = TRUE,
@@ -437,7 +455,7 @@ test_that("core's basic frontend takes no argument, and reads nothing", {
   expect_error(
     serve(board, "my_board"),
     paste0(
-      "The app's frontend, blockr.core-basic_frontend_plugin, takes no ",
+      "The app's frontend, basic_frontend_plugin of blockr.core, takes no ",
       "argument of `serve()`, and was given an unnamed argument."
     ),
     fixed = TRUE,
@@ -455,8 +473,8 @@ test_that("core's basic frontend takes no argument, and reads nothing", {
   writeLines(unclass(encode_message(proto_served_file())), path)
 
   expect_error(
-    serve(path, navbar = list(), theme = "dark"),
-    "and was given `navbar` and `theme`.",
+    serve(path, navbar = list(), title = "Trials"),
+    "and was given `navbar` and `title`.",
     fixed = TRUE,
     class = "frontend_args_invalid"
   )
@@ -500,8 +518,8 @@ test_that("serve() refuses what a frontend's method returns but a list", {
       serve(board),
       paste0(
         "The method of `frontend_args()` for the frontend ",
-        "blockr.test-sheet_plugin returns no list by name, which R writes as ",
-        "a JSON object."
+        "sheet_plugin of blockr.test returns no list by name, which R writes ",
+        "as a JSON object."
       ),
       fixed = TRUE,
       class = "frontend_args_invalid"
@@ -520,7 +538,7 @@ test_that("serve() refuses what a frontend's method returns but a list", {
     serve(board),
     paste0(
       "The method of `frontend_args()` for the frontend ",
-      "blockr.test-sheet_plugin returns a list that R cannot write as JSON"
+      "sheet_plugin of blockr.test returns a list that R cannot write as JSON"
     ),
     fixed = TRUE,
     class = "frontend_args_invalid"
@@ -530,24 +548,30 @@ test_that("serve() refuses what a frontend's method returns but a list", {
 test_that("serve() sends the app's plugins in its reply to hello", {
 
   core <- list(
-    `blockr.core-basic_frontend_plugin` = list(
+    list(
+      package = "blockr.core",
+      id = "basic_frontend_plugin",
       name = "Basic frontend",
       version = 1L
     ),
-    `blockr.core-file_storage_plugin` = list(
+    list(
+      package = "blockr.core",
+      id = "file_storage_plugin",
       name = "File storage",
       version = 1L
     ),
-    `blockr.core-edit_board_plugin` = list(
+    list(
+      package = "blockr.core",
+      id = "edit_board_plugin",
       name = "Edit board",
       version = 1L
     )
   )
 
-  # The name and version of each plugin's class, beside where R serves the
-  # class's module
+  # The package, the id, the name and the version of each plugin's class, in
+  # the order of the rows, beside where R serves the class's module
   named <- function(plugins) {
-    lapply(plugins, function(x) x[c("name", "version")])
+    lapply(plugins, function(x) x[c("package", "id", "name", "version")])
   }
 
   # By default, the app runs every plugin class that an available package
@@ -555,7 +579,7 @@ test_that("serve() sends the app's plugins in its reply to hello", {
   reply <- served_replies(serve(served_board()), hello_message())[[1L]]
 
   expect_match(
-    reply$plugins[["blockr.core-basic_frontend_plugin"]]$module,
+    app_plugin(reply$plugins, "blockr.core", "basic_frontend_plugin")$module,
     "^blockr.core/js/basic.js\\?v=[0-9a-f]{8}$"
   )
 
@@ -586,7 +610,7 @@ test_that("serve() sends the app's plugins in its reply to hello", {
     hello_message()
   )[[1L]]
 
-  expect_identical(reply$plugins, set_names(list(), character()))
+  expect_identical(reply$plugins, list())
 
   # Rows that R refuses stop the app as serve() is called
   expect_error(
@@ -610,21 +634,20 @@ test_that("serve() refuses a board with a plugin that the app does not run", {
   # The app runs the plugin by default, as the available packages list it
   reply <- served_replies(serve(board), hello_message())[[1L]]
 
-  expect_named(
-    reply$plugins,
+  expect_identical(
+    ref_labels(reply$plugins),
     c(
-      "blockr.core-basic_frontend_plugin",
-      "blockr.core-file_storage_plugin",
-      "blockr.core-edit_board_plugin",
-      "blockr.test-notes_plugin"
+      "basic_frontend_plugin of blockr.core",
+      "file_storage_plugin of blockr.core",
+      "edit_board_plugin of blockr.core",
+      "notes_plugin of blockr.test"
     )
   )
   expect_identical(
     reply$board$board$plugins,
     list(
-      `blockr.test-notes_plugin` = list(
-        state = list(text = "To do"),
-        version = 1L
+      blockr.test = list(
+        notes_plugin = list(state = list(text = "To do"), version = 1L)
       )
     )
   )
@@ -634,7 +657,7 @@ test_that("serve() refuses a board with a plugin that the app does not run", {
       board,
       plugins = subset(available_plugins(), package != "blockr.test")
     ),
-    "blockr.test-notes_plugin, which the app does not run",
+    "notes_plugin of blockr.test, which the app does not run",
     class = "board_plugins_invalid"
   )
 })
@@ -662,7 +685,9 @@ test_that("serve() reads the opening board for the locks as it is called", {
     obj(
       id = "older",
       name = "Older",
-      blocks = obj(a = proto_block("blockr.foo-bar_block", obj(), "Bar")),
+      blocks = obj(
+        a = proto_block(pkg_id("blockr.foo", "bar_block"), obj(), "Bar")
+      ),
       links = obj(),
       stacks = obj(),
       options = obj(),
@@ -696,7 +721,7 @@ test_that("serve() reads the opening board for the locks as it is called", {
           "a",
           1L,
           list(
-            registry_id = "blockr.core-dataset_block",
+            registry_id = pkg_id("blockr.core", "dataset_block"),
             state = list(dataset = "iris", package = "datasets"),
             inputs = list()
           )
@@ -742,7 +767,7 @@ test_that("serve() serves a block alone, binding its data by input", {
   blocks <- reply$board$board$blocks
 
   expect_length(blocks, 1L)
-  expect_identical(blocks[[1L]]$registry_id, "blockr.core-head_block")
+  expect_identical(blocks[[1L]]$registry_id, core_head_id())
   expect_identical(blocks[[1L]]$name, "Head")
   expect_identical(reply$bound, "data")
 
@@ -757,7 +782,7 @@ test_that("serve() serves a block alone, binding its data by input", {
         names(blocks),
         1L,
         list(
-          registry_id = "blockr.core-head_block",
+          registry_id = core_head_id(),
           state = list(n = 3L, direction = "head"),
           inputs = list(list(input = "data"))
         )
@@ -924,7 +949,7 @@ test_that("the page leaves its mode to its root, whatever `dark_mode` is", {
   # The board option `dark_mode` sets the attribute `data-bk-mode` on the
   # page's root, under which blockr.ui's stylesheet sets the browser's
   # color-scheme in each mode. So R writes `light dark` into the tag, whatever
-  # value the blockr option or the opening board gives.
+  # value the blockr option gives.
   withr::local_options(blockr.dark_mode = "dark")
 
   page <- htmltools::renderTags(serve_page())
@@ -935,6 +960,522 @@ test_that("the page leaves its mode to its root, whatever `dark_mode` is", {
     fixed = TRUE
   )
   expect_false(grepl("data-bc-theme", page$html, fixed = TRUE))
+})
+
+test_that("a line in the page's head sets the mode before the page paints", {
+
+  withr::local_options(blockr.dark_mode = "dark")
+
+  page <- htmltools::renderTags(serve_page())
+  line <- as.character(mode_script())
+
+  # It comes before the stylesheets, which key the theme variables on the
+  # mode
+  expect_match(page$head, line, fixed = TRUE)
+  expect_lt(
+    regexpr(line, page$head, fixed = TRUE),
+    regexpr("rel=\"stylesheet\"", page$head, fixed = TRUE)
+  )
+
+  # The user's pick, which the client keeps in the browser's local storage,
+  # wins over the blockr option, which wins over the system's preference
+  pick <- regexpr(
+    "blockr/board_option/blockr.core/dark_mode",
+    line,
+    fixed = TRUE
+  )
+  given <- regexpr("mode = \"dark\";", line, fixed = TRUE)
+  system <- regexpr("prefers-color-scheme: dark", line, fixed = TRUE)
+
+  expect_gt(pick, 0L)
+  expect_gt(given, pick)
+  expect_gt(system, given)
+
+  # It takes a pick only of the version of the board option's shape that R
+  # gives
+  expect_match(line, "pick.version === 1 &&", fixed = TRUE)
+  expect_match(
+    as.character(mode_script(version = 3L)),
+    "pick.version === 3 &&",
+    fixed = TRUE
+  )
+  expect_match(
+    line,
+    "document.documentElement.setAttribute(\"data-bk-mode\", mode)",
+    fixed = TRUE
+  )
+
+  # Without a mode of the blockr option, the line goes from the user's pick to
+  # the system's preference
+  withr::local_options(blockr.dark_mode = NULL)
+
+  expect_false(
+    grepl("mode = \"", as.character(mode_script()), fixed = TRUE)
+  )
+})
+
+test_that("the line in the page's head reads the blockr option as the client", {
+
+  modes <- list(
+    list(TRUE, "dark"),
+    list(FALSE, "light"),
+    list("dark", "dark"),
+    list("light", "light"),
+    list(" TRUE ", "dark"),
+    list("F", "light"),
+    list("blue", NULL),
+    list(c("dark", "light"), NULL),
+    list(NA, NULL)
+  )
+
+  for (mode in modes) {
+    withr::with_options(
+      list(blockr.dark_mode = mode[[1L]]),
+      expect_identical(blockr_mode(), mode[[2L]], info = deparse(mode[[1L]]))
+    )
+  }
+
+  # An environment variable sets a string, which reads as the logical that it
+  # holds
+  withr::with_envvar(
+    c(BLOCKR_DARK_MODE = "true"),
+    expect_identical(blockr_mode(), "dark")
+  )
+
+  # Where the R option and the environment variable disagree, R reads no mode,
+  # and the page follows the user's pick or the system
+  withr::with_envvar(
+    c(BLOCKR_DARK_MODE = "light"),
+    withr::with_options(
+      list(blockr.dark_mode = "dark"),
+      expect_null(blockr_mode())
+    )
+  )
+
+  expect_null(blockr_mode())
+})
+
+test_that("serve() writes the frontend's theme, then the app's, in the head", {
+
+  # The frontend sets its own popover and spacing in both modes, and the app
+  # its own primary color and popover in light mode alone.
+  front <- blockr.ui::new_blockr_theme(
+    light = list("--bk-color-popover" = "#fafafa", "--bk-spacing" = "0.3rem"),
+    dark = list("--bk-color-popover" = "#262626", "--bk-spacing" = "0.3rem")
+  )
+  theme <- blockr.ui::new_blockr_theme(
+    light = list(
+      "--bk-color-primary" = "#be2bbb",
+      "--bk-color-popover" = "#ffffff"
+    )
+  )
+
+  local_sheet_frontend(front)
+
+  # The rules of the app's theme come after those of the frontend's, with the
+  # same selectors, so that the app's popover wins in light mode.
+  rules <- paste0("<style>", format(front), "\n\n", format(theme), "</style>")
+
+  for (x in list(served_board(), local_board_path())) {
+
+    head <- served_head(serve(x, theme = theme))
+
+    expect_match(head, rules, fixed = TRUE)
+
+    # The rules follow the stylesheet of blockr.ui, so that the browser has
+    # them as it first paints the page.
+    at <- function(text) regexpr(text, head, fixed = TRUE)
+    expect_gt(at(rules), at("blockr.ui/js/blockr-ui.css?v="))
+  }
+
+  # A block that serve() serves alone has no frontend, so its page holds the
+  # app's theme alone.
+  head <- served_head(
+    serve(new_head_block(), data = list(data = datasets::BOD), theme = theme)
+  )
+
+  expect_match(head, paste0("<style>", format(theme), "</style>"), fixed = TRUE)
+})
+
+test_that("serve() takes the app's theme from the blockr option `theme`", {
+
+  plugins <- subset(available_plugins(), package == "blockr.core")
+  path <- local_board_path()
+
+  apps <- function(...) {
+    list(
+      serve(served_board(), plugins = plugins, ...),
+      serve(path, plugins = plugins, ...),
+      serve(new_head_block(), data = list(data = datasets::BOD), ...)
+    )
+  }
+
+  # Where nothing sets the blockr option, the app's theme has no values, and
+  # core's basic frontend keeps every default, so no page holds a theme's
+  # rules.
+  # Each rule of a theme selects a mode, as `[data-bk-mode="dark"]` does,
+  # while the line that sets the page's mode names the attribute in no
+  # selector (see `mode_script()`).
+  for (app in apps()) {
+    expect_no_match(served_head(app), "[data-bk-mode=", fixed = TRUE)
+  }
+
+  theme <- blockr.ui::new_blockr_theme(
+    light = list("--bk-color-primary" = "#be2bbb"),
+    dark = list("--bk-color-primary" = "#d66bd3")
+  )
+
+  withr::local_options(blockr.theme = theme)
+
+  for (app in apps()) {
+    expect_match(
+      served_head(app),
+      paste0("<style>", format(theme), "</style>"),
+      fixed = TRUE
+    )
+  }
+
+  # The theme that an app script passes to serve() wins over the option's.
+  other <- blockr.ui::new_blockr_theme(light = list("--bk-radius" = "0"))
+
+  for (app in apps(theme = other)) {
+    expect_match(
+      served_head(app),
+      paste0("<style>", format(other), "</style>"),
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("each method of serve() refuses a theme that is not one", {
+
+  path <- local_board_path()
+
+  methods <- list(
+    function(...) serve(served_board(), ...),
+    function(...) serve(path, ...),
+    function(...) serve(new_head_block(), data = list(data = 1L), ...)
+  )
+
+  expected <- function(what) {
+    paste0(
+      "The app's theme is expected to be a theme, as ",
+      "`blockr.ui::new_blockr_theme()` makes it, and `serve()` got ", what,
+      ". An app passes its theme to `serve()` in `theme`"
+    )
+  }
+
+  for (method in methods) {
+
+    expect_error(
+      method(theme = NULL),
+      expected("`NULL`"),
+      fixed = TRUE,
+      class = "serve_theme_invalid"
+    )
+    expect_error(
+      method(theme = list(light = list())),
+      expected("an object of class list"),
+      fixed = TRUE,
+      class = "serve_theme_invalid"
+    )
+  }
+
+  # The environment variable `BLOCKR_THEME` gives the blockr option a string,
+  # which is no theme, so only an R option sets it.
+  withr::local_envvar(BLOCKR_THEME = "dark")
+
+  for (method in methods) {
+    expect_error(
+      method(),
+      expected("the string \"dark\""),
+      fixed = TRUE,
+      class = "serve_theme_invalid"
+    )
+  }
+})
+
+test_that("serve() refuses what a frontend's theme method returns but one", {
+
+  local_sheet_frontend(list(light = list("--bk-spacing" = "0.3rem")))
+
+  for (x in list(served_board(), local_board_path())) {
+    expect_error(
+      serve(x),
+      paste0(
+        "The method of `frontend_theme()` for the frontend ",
+        "sheet_plugin of blockr.test returns an object of class list, where a ",
+        "theme is expected, as `blockr.ui::new_blockr_theme()` makes it."
+      ),
+      fixed = TRUE,
+      class = "frontend_theme_invalid"
+    )
+  }
+
+  # A block that serve() serves alone has no frontend whose theme R reads.
+  expect_s3_class(
+    serve(new_head_block(), data = list(data = datasets::BOD)),
+    "shiny.appobj"
+  )
+})
+
+test_that("the page sets the color of each category of block classes", {
+
+  page <- htmltools::renderTags(serve_page())
+
+  # A rule on the page's root sets a variable of core's for each category
+  # that `suggested_categories()` lists, the same in both modes.
+  rule <- paste0(
+    "<style>:root {\n",
+    "  --bc-color-category-input: #0072b2;\n",
+    "  --bc-color-category-transform: #009e73;\n",
+    "  --bc-color-category-structured: #56b4e9;\n",
+    "  --bc-color-category-plot: #e69f00;\n",
+    "  --bc-color-category-table: #cc79a7;\n",
+    "  --bc-color-category-model: #f0e442;\n",
+    "  --bc-color-category-output: #d55e00;\n",
+    "  --bc-color-category-utility: #cccccc;\n",
+    "  --bc-color-category-uncategorized: #999999;\n",
+    "}</style>"
+  )
+
+  expect_match(page$head, rule, fixed = TRUE)
+
+  # The rule follows core's stylesheet, so that the browser has it as it
+  # first paints the page.
+  at <- function(text) regexpr(text, page$head, fixed = TRUE)
+  expect_gt(at(rule), at("blockr.core/js/blockr-core.css?v="))
+})
+
+test_that("serve() writes the colors of the blockr option `category_colors`", {
+
+  path <- local_board_path()
+
+  apps <- function() {
+    list(
+      serve(served_board()),
+      serve(path),
+      serve(new_head_block(), data = list(data = datasets::BOD))
+    )
+  }
+
+  withr::local_options(
+    blockr.category_colors = c(input = "#1f77b4", `clinical data` = "#7b3294")
+  )
+
+  for (app in apps()) {
+
+    head <- served_head(app)
+
+    expect_match(head, "  --bc-color-category-input: #1f77b4;\n", fixed = TRUE)
+    expect_match(head, "  --bc-color-category-plot: #e69f00;\n", fixed = TRUE)
+    # The name of a category's variable escapes what a CSS variable's name
+    # cannot hold as it is, as the client's `categoryVariable()` does.
+    expect_match(
+      head,
+      "  --bc-color-category-clinical\\20 data: #7b3294;\n",
+      fixed = TRUE
+    )
+  }
+})
+
+test_that("each method of serve() refuses colors of categories that are none", {
+
+  path <- local_board_path()
+
+  methods <- list(
+    function() serve(served_board()),
+    function() serve(path),
+    function() serve(new_head_block(), data = list(data = 1L))
+  )
+
+  withr::local_options(blockr.category_colors = c("#1f77b4", "#ff7f0e"))
+
+  for (method in methods) {
+    expect_error(
+      method(),
+      "The blockr option `category_colors` is expected to be a character",
+      fixed = TRUE,
+      class = "category_colors_blockr_option_invalid"
+    )
+  }
+})
+
+test_that("R escapes what a variable's name cannot hold of a category", {
+
+  expect_identical(
+    unname(
+      category_variable(
+        c("input", "data_IO-2", "a b", "Donn\u00e9es/\u00e9co")
+      )
+    ),
+    c(
+      "--bc-color-category-input",
+      "--bc-color-category-data_IO-2",
+      "--bc-color-category-a\\20 b",
+      "--bc-color-category-Donn\\e9 es\\2f \\e9 co"
+    )
+  )
+})
+
+test_that("serve() serves the files of both themes' fonts, named in the head", {
+
+  dir <- withr::local_tempdir()
+  ui_font <- file.path(dir, "ui-sans.woff2")
+  app_font <- file.path(dir, "brand sans.woff2")
+  writeBin(as.raw(1:8), ui_font)
+  writeBin(as.raw(9:16), app_font)
+
+  # The frontend brings a face of its own, which the app's theme then does not
+  # use, while the app brings a face of a variable font, which it uses in both
+  # modes.
+  front <- blockr.ui::new_blockr_theme(
+    fonts = list(list(family = "Ui Sans", file = ui_font))
+  )
+  theme <- blockr.ui::new_blockr_theme(
+    light = list("--bk-font-sans" = "Brand Sans, sans-serif"),
+    dark = list("--bk-font-sans" = "Brand Sans, sans-serif"),
+    fonts = list(
+      list(family = "Brand Sans", file = app_font, weight = "100 900")
+    )
+  )
+
+  local_sheet_frontend(front)
+
+  head <- served_head(serve(served_board(), theme = theme))
+
+  # R serves each file from no package, in a directory named by its hash, as
+  # it serves a module that a script defines.
+  url <- function(file) {
+    url_path("blockr-modules", file.path(file_hash(file), basename(file)))
+  }
+
+  for (file in c(ui_font, app_font)) {
+    expect_true(
+      file.exists(file.path(served_dir(), utils::URLdecode(url(file))))
+    )
+  }
+
+  face <- function(family, weight, file) {
+    paste0(
+      "@font-face {\n",
+      "  font-family: \"", family, "\";\n",
+      "  font-style: normal;\n",
+      "  font-weight: ", weight, ";\n",
+      "  font-display: swap;\n",
+      "  src: url(\"./", url(file), "\");\n",
+      "}"
+    )
+  }
+
+  # The faces of each theme's fonts come before its rules, the frontend's
+  # first, so that the app's face of a font wins over the frontend's.
+  expect_match(
+    head,
+    paste0(
+      "<style>",
+      face("Ui Sans", "normal", ui_font), "\n\n",
+      face("Brand Sans", "100 900", app_font), "\n\n",
+      format(theme),
+      "</style>"
+    ),
+    fixed = TRUE
+  )
+
+  # The page names each file, so that the browser fetches it as the page
+  # loads, in the mode in which it fetches a font.
+  for (file in c(ui_font, app_font)) {
+    expect_match(
+      head,
+      paste0(
+        "<link rel=\"preload\" href=\"./", url(file),
+        "\" as=\"font\" crossorigin/>"
+      ),
+      fixed = TRUE
+    )
+  }
+
+  # A block that serve() serves alone serves the fonts of the app's theme.
+  head <- served_head(
+    serve(new_head_block(), data = list(data = datasets::BOD), theme = theme)
+  )
+
+  expect_match(
+    head,
+    paste0(
+      "<style>", face("Brand Sans", "100 900", app_font), "\n\n",
+      format(theme), "</style>"
+    ),
+    fixed = TRUE
+  )
+  expect_no_match(head, "ui-sans", fixed = TRUE)
+})
+
+test_that("serve() refuses a font of a theme that it cannot serve", {
+
+  file <- withr::local_tempfile(fileext = ".woff2")
+  writeBin(as.raw(1:8), file)
+
+  fonts <- function(...) {
+    blockr.ui::new_blockr_theme(fonts = list(list(...)))
+  }
+
+  plugins <- subset(available_plugins(), package == "blockr.core")
+
+  # A font gives its family and its file, and the weight and the style of its
+  # face, each as a string.
+  for (theme in list(fonts(file = file), fonts(family = "Brand", weight = 400,
+                                               file = file))) {
+    expect_error(
+      serve(served_board(), plugins = plugins, theme = theme),
+      paste0(
+        "The app's theme gives a font, font 1, that lacks the family, the ",
+        "path of its file, the weight or the style of its face as a string."
+      ),
+      fixed = TRUE,
+      class = "theme_font_invalid"
+    )
+  }
+
+  # R writes the family in quotes, and the weight and the style as they are,
+  # so it refuses what would end the string, the rule or the element.
+  for (theme in list(fonts(family = "Brand\" Sans", file = file),
+                     fonts(family = "Brand", style = "normal}", file = file),
+                     fonts(family = "Brand", weight = "</style>",
+                           file = file))) {
+    expect_error(
+      serve(served_board(), plugins = plugins, theme = theme),
+      "a family, a weight or a style that holds `\"`, `}` or `<`",
+      fixed = TRUE,
+      class = "theme_font_invalid"
+    )
+  }
+
+  # The function `system.file()` gives "" for a file that a package lacks.
+  expect_error(
+    serve(
+      new_head_block(),
+      data = list(data = datasets::BOD),
+      theme = fonts(family = "Brand", file = "")
+    ),
+    "The app's theme gives the font Brand the file \"\", which does not exist.",
+    fixed = TRUE,
+    class = "theme_font_invalid"
+  )
+
+  # The errors for a font of the frontend's theme name the frontend.
+  missing <- file.path(dirname(file), "missing.woff2")
+  local_sheet_frontend(fonts(family = "Ui Sans", file = missing))
+
+  expect_error(
+    serve(local_board_path()),
+    paste0(
+      "The theme of the frontend sheet_plugin of blockr.test gives the font ",
+      "Ui Sans the file \"", missing, "\", which does not exist."
+    ),
+    fixed = TRUE,
+    class = "theme_font_invalid"
+  )
 })
 
 test_that("the page imports the modules of plugins, options and blocks", {
@@ -949,7 +1490,7 @@ test_that("the page imports the modules of plugins, options and blocks", {
     chr_xtr(modules, "path"),
     c(
       chr_xtr(lst_xtr(plugins, "module"), "path"),
-      chr_xtr(lst_xtr(app_options(), "module"), "path"),
+      chr_xtr(lst_xtr(flat_by_package(app_options()), "module"), "path"),
       "js/board-action-menu.js",
       "js/dataset-block.js",
       "js/head-block.js",
@@ -969,24 +1510,57 @@ test_that("the page imports the module that board_action_menu names", {
   # Core's own menu, unless the app names another module
   expect_true("js/board-action-menu.js" %in% paths())
 
-  withr::local_options(blockr.board_action_menu = "blockr.core-controls")
+  controls <- list(package = "blockr.core", id = "controls")
+
+  withr::local_options(blockr.board_action_menu = controls)
   expect_true("js/blockr-core-controls.js" %in% paths())
   expect_false("js/board-action-menu.js" %in% paths())
 
+  # An environment variable names the module by the JSON of its package and
+  # its id
+  json <- '{"package": "blockr.core", "id": "controls"}'
+
+  withr::with_options(
+    list(blockr.board_action_menu = NULL),
+    withr::with_envvar(
+      c(BLOCKR_BOARD_ACTION_MENU = json),
+      expect_true("js/blockr-core-controls.js" %in% paths())
+    )
+  )
+
   # The client says why it opens no board where no package offers the module,
-  # or where the option holds no ID
-  withr::local_options(blockr.board_action_menu = "mykit-menu")
+  # or where the option names no package and id, as one id alone does
+  withr::local_options(
+    blockr.board_action_menu = list(package = "mykit", id = "menu")
+  )
   expect_false("js/board-action-menu.js" %in% paths())
 
-  withr::local_options(blockr.board_action_menu = 3)
-  expect_false("js/board-action-menu.js" %in% paths())
+  for (bad in list(3, "controls", list(id = "controls"))) {
+    withr::local_options(blockr.board_action_menu = bad)
+    expect_false("js/board-action-menu.js" %in% paths())
+    expect_false("js/blockr-core-controls.js" %in% paths())
+  }
 
   # Set twice, as an R option and as an environment variable
-  withr::local_options(
-    blockr.board_action_menu = "blockr.core-board_action_menu"
+  withr::local_options(blockr.board_action_menu = controls)
+  withr::local_envvar(
+    BLOCKR_BOARD_ACTION_MENU = '{"package": "mykit", "id": "menu"}'
   )
-  withr::local_envvar(BLOCKR_BOARD_ACTION_MENU = "mykit-menu")
-  expect_false("js/board-action-menu.js" %in% paths())
+  expect_false("js/blockr-core-controls.js" %in% paths())
+})
+
+test_that("a block that serve() serves alone imports no menu module", {
+
+  board <- encode_message(blockr_ser(served_board()))
+  registry <- app_block_registry()
+  menu <- menu_module()
+
+  # The block shows no menu of board actions, so the page imports no module
+  # that draws them
+  paths <- chr_xtr(page_modules(board, registry, alone = TRUE), "path")
+  expect_false(menu[["path"]] %in% paths)
+  all <- chr_xtr(page_modules(board, registry), "path")
+  expect_true(menu[["path"]] %in% all)
 })
 
 test_that("an app holds the output families that serve() read", {
@@ -1020,9 +1594,9 @@ test_that("an app holds the output families that serve() read", {
   reply <- served_replies(app, hello_message())[[1L]]
 
   expect_identical(
-    chr_xtr(reply$block_registry[["any_block"]]$renderers, "id"),
-    c("blockr.core-table_output", "blockr.core-text_output",
-      "blockr.core-plot_output", "famprobe-probe_output")
+    ref_labels(reply_entry(reply$block_registry, "any_block")$renderers),
+    c("table_output of blockr.core", "text_output of blockr.core",
+      "plot_output of blockr.core", "probe_output of famprobe")
   )
 
   # The page imports the renderers of the families that it is given
@@ -1038,8 +1612,9 @@ test_that("an app holds the output families that serve() read", {
 
 test_that("serve() stops on a board option that no available package lists", {
 
-  new_nowhere_option <- function(value) new_board_option("nowhere", value)
-  new_elsewhere_option <- function(value) new_board_option("elsewhere", value)
+  # Board options of blockr.test, which lists none of them
+  new_nowhere_option <- option_ctor("nowhere")
+  new_elsewhere_option <- option_ctor("elsewhere")
 
   dir <- withr::local_tempdir()
   writeLines("export const api = 1;", file.path(dir, "needy-block.js"))
@@ -1081,11 +1656,12 @@ test_that("serve() stops on a board option that no available package lists", {
 
   msg <- paste(
     "The UI module of block class needy_block reads the board option",
-    "nowhere, which no available package lists.",
+    "nowhere of blockr.test, which no available package lists.",
     "The request files of block class needy_block reads the board option",
-    "elsewhere, which no available package lists.",
-    "Output family inner_output reads the board options nowhere and",
-    "elsewhere, which no available package lists."
+    "elsewhere of blockr.test, which no available package lists.",
+    "Output family inner_output reads the board options nowhere of",
+    "blockr.test and elsewhere of blockr.test, which no available package",
+    "lists."
   )
 
   # The script registers the class, which then joins every app that it
@@ -1149,8 +1725,9 @@ test_that("serve() stops on a board option that no available package lists", {
   expect_identical(
     conditionMessage(cnd),
     paste(
-      "Output family inner_output reads the board options nowhere and",
-      "elsewhere, which no available package lists."
+      "Output family inner_output reads the board options nowhere of",
+      "blockr.test and elsewhere of blockr.test, which no available package",
+      "lists."
     )
   )
 
@@ -1184,14 +1761,14 @@ test_that("a plugin's board option that no package lists stops the app", {
   testthat::local_mocked_s3_method(
     "plugin_options",
     "needy_plugin",
-    function(x, ...) function(value) new_board_option("nowhere", value)
+    function(x, ...) option_ctor("nowhere")
   )
 
   expect_error(
     serve(served_board()),
     paste(
-      "The plugin of class blockr.test-needy_plugin reads the board option",
-      "nowhere, which no available package lists."
+      "The plugin of class needy_plugin of blockr.test reads the board option",
+      "nowhere of blockr.test, which no available package lists."
     ),
     fixed = TRUE,
     class = "board_options_unknown"
@@ -1234,8 +1811,8 @@ test_that("serve() warns of a key of `renderers` that names no family", {
   # anyway
   expect_s3_class(app, "shiny.appobj")
   expect_identical(
-    family_renderers(table_output)[["table_output"]]$id,
-    "blockr.core-table_output"
+    renderer_id(family_renderers(table_output)[["table_output"]]),
+    list(package = "blockr.core", id = "table_output")
   )
 
   # A family that a block class of the app reaches counts, though no package
@@ -1406,54 +1983,52 @@ test_that("the page names what the runtime and the modules import up front", {
     link(paste0(sub("^[.]/", "", imports[[name]]), "\""))
   }
 
-  # The runtime imports React, whose entry points import React's file, which
-  # blockr.ui ships, as blockr.ui's build lists it in the preload.json beside
-  # them, and which comes without a hash.
-  react <- yyjsonr::read_json_file(
-    system.file("js", "preload.json", package = "blockr.ui")
-  )[["react.js"]]
-
-  # The runtime also imports core's React SDK, which imports its binding.
+  # The runtime imports OpenTelemetry's API and core's vendor file up front,
+  # as core's build lists them in the preload.json beside the runtime.
   # These keep their priority, since the page needs them before Shiny
   # connects.
-  expect_match(page$head, paste0(by_name("react"), "/>"), fixed = TRUE)
+  runtime <- yyjsonr::read_json_file(
+    real("js", "preload.json", pkg = "blockr.core")
+  )[["blockr-core.js"]]
+  vendor <- sub("^[.]/", "", grep("^[.]/vendor-", runtime, value = TRUE))
+
+  expect_length(vendor, 1L)
   expect_match(
     page$head,
-    link(paste0("blockr.ui/js/", sub("^[.]/", "", react), "\"/>")),
+    paste0(by_name("@opentelemetry/api"), "/>"),
     fixed = TRUE
   )
   expect_match(
     page$head,
-    paste0(by_name("@blockr/core/react"), "/>"),
-    fixed = TRUE
-  )
-  expect_match(
-    page$head,
-    paste0(by_name("@blockr/core/binding"), "/>"),
+    link(paste0("blockr.core/js/", vendor, "\"/>")),
     fixed = TRUE
   )
 
   # The package's module imports the controls and its vendor file.
   # They come at a low priority, since the page needs them only once R has
   # answered.
-  # The controls import the SDK and the binding too.
-  # Those two keep the priority that the runtime gives them.
+  # The controls import React, blockr.ui's components and core's binding,
+  # which come at a low priority too, since the runtime imports none of them.
+  # So does React's file, which React's entry points import, as blockr.ui's
+  # build lists it in the preload.json beside them, and which comes without a
+  # hash.
+  # The runtime loads each UI that it draws as it first draws it, so no file
+  # on the page imports core's React SDK up front.
+  react <- yyjsonr::read_json_file(
+    system.file("js", "preload.json", package = "blockr.ui")
+  )[["react.js"]]
+
   low <- " fetchpriority=\"low\"/>"
+  for (name in c("@blockr/core/controls", "react", "@blockr/ui",
+                 "@blockr/core/binding")) {
+    expect_match(page$head, paste0(by_name(name), low), fixed = TRUE)
+  }
   expect_match(
     page$head,
-    paste0(by_name("@blockr/core/controls"), low),
+    link(paste0("blockr.ui/js/", sub("^[.]/", "", react), "\"", low)),
     fixed = TRUE
   )
-  expect_no_match(
-    page$head,
-    paste0(by_name("@blockr/core/react"), low),
-    fixed = TRUE
-  )
-  expect_no_match(
-    page$head,
-    paste0(by_name("@blockr/core/binding"), low),
-    fixed = TRUE
-  )
+  expect_no_match(page$head, by_name("@blockr/core/react"), fixed = TRUE)
   expect_match(page$head, link("blockr.fake/js/fake.js?v="), fixed = TRUE)
   expect_match(
     page$head,

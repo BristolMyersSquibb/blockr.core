@@ -26,17 +26,27 @@
 #'   the `id` of the class of the plugins that it makes, the class's `name`,
 #'   the human-readable form of its id, and the class's `module` (see
 #'   [new_plugin()]).
-#' * Its board options, in `options`: each board option by its ID, with its
-#'   `module` (see [new_board_option()]).
+#' * Its board options, in `options`: each board option by its ID within the
+#'   package, with its `module` (see [new_board_option()]).
+#'   An entry may give the version of the shape of the board option's value,
+#'   in `version`, a whole number from 1, which is 1 where the entry gives
+#'   none.
+#'   The package raises it as it changes that shape, so that the client
+#'   migrates the values that a JSON board holds of an older version.
+#'   An entry may give the board option's own requests too, in `requests`, as a
+#'   list of functions by name (see [request-types]).
 #' * The modules that it offers other packages' UIs, in `modules`: each by a
-#'   name that gives it the ID `{pkg}-{name}`, as a registry id is, by which
-#'   `host.module()` and `CoreApi.module()` reach it in the client.
+#'   name, which identifies it within the package, as a block class's id does.
+#'   The client reaches it by the package and that name, through
+#'   `host.module()` and `CoreApi.module()`.
 #'   Such a module may draw the menus of board actions, as core's own menu,
-#'   `blockr.core-board_action_menu`, does.
+#'   `board_action_menu` of blockr.core, does.
 #'   The client draws them with the module that the blockr option
-#'   `board_action_menu` names by its ID, which is core's menu unless an app
-#'   names another, as in
-#'   `options(blockr.board_action_menu = "mykit-board_action_menu")`.
+#'   `board_action_menu` names by its package and its name, which is core's
+#'   menu unless an app names another, as in
+#'   `options(blockr.board_action_menu = list(package = "mykit", id = "menu"))`.
+#'   An environment variable gives the option as JSON, as
+#'   `BLOCKR_BOARD_ACTION_MENU='{"package": "mykit", "id": "menu"}'`.
 #'   Its default export has the type `MenuModule` of `@blockr/core`, and
 #'   `menuModuleTests()` of `@blockr/core/stubs` tests it.
 #' * Its output families, in `families`: the name of each output family that
@@ -52,7 +62,9 @@
 #' default export, and a board option's module the board option's `Option`
 #' without its ID, each beside the major of core's JS API that it was built
 #' against.
-#' The client registers each under its ID, a plugin class's as `{pkg}-{id}`.
+#' The client registers a plugin class's module under the package and the id
+#' of the class, and a board option's under the package and the board option's
+#' ID, so that two packages may each list a board option of one ID.
 #' The JSON Schema of the state of the plugins of a plugin class, or of the
 #' value of a board option, sits beside its module, as `dag.schema.json` beside
 #' `dag.js`, as a block class's UI module ships the schema of the block's state
@@ -227,8 +239,8 @@ listing_object <- function(pkg) {
   if (exports_listing(pkg)) getExportedValue(pkg, listing_name)
 }
 
-# The modules that package `pkg` offers other packages' UIs, by ID,
-# `{pkg}-{name}`, each as `js_module()` makes it.
+# The modules that package `pkg` offers other packages' UIs, by name, each as
+# `js_module()` makes it.
 listed_modules <- function(pkg, listing = package_listing(pkg)) {
 
   entries <- listing[["modules"]]
@@ -260,21 +272,21 @@ listed_modules <- function(pkg, listing = package_listing(pkg)) {
     return(list())
   }
 
-  set_names(
-    lapply(entries, js_module, package = pkg),
-    paste0(pkg, "-", names(entries))
-  )
+  lapply(entries, js_module, package = pkg)
 }
 
-# The modules that the available packages offer other packages' UIs, by ID,
-# which an app holds as `serve()` reads them, and R names in its reply to
-# `hello`.
+# The modules that the available packages offer other packages' UIs, by
+# package and then by name, which an app holds as `serve()` reads them, and R
+# names in its reply to `hello`.
+# A package that offers none has no entry.
 offered_modules <- function(pkgs = available_packages()) {
-  joined_by_id(lapply(pkgs, listed_modules))
+  Filter(length, lapply(set_names(nm = pkgs), listed_modules))
 }
 
-# The board options that package `pkg` lists, by ID, each with its package and
-# its module, as `js_module()` makes it.
+# The board options that package `pkg` lists, by ID, each with its module, as
+# `js_module()` makes it, the version of the shape of its value, 1 where its
+# entry gives none, and its requests, a list of functions by name, empty where
+# its entry gives none.
 listed_options <- function(pkg, listing = package_listing(pkg)) {
 
   entries <- listing[["options"]]
@@ -282,7 +294,7 @@ listed_options <- function(pkg, listing = package_listing(pkg)) {
   faults <- if (!is_named_list(entries)) {
     "They are no list of board options by ID, each with its `module`."
   } else {
-    unlst(Map(listing_entry_faults, entries, names(entries), list("module")))
+    unlst(Map(option_entry_faults, entries, names(entries)))
   }
 
   check_listing_part(faults, pkg, "board options", "options")
@@ -290,58 +302,57 @@ listed_options <- function(pkg, listing = package_listing(pkg)) {
   lapply(
     entries,
     function(x) {
-      list(package = pkg, module = js_module(x[["module"]], package = pkg))
-    }
-  )
-}
-
-# The board options that the packages `pkgs` list, by ID. Two packages that
-# list one ID stop the app, naming both, since the client defines one board
-# option for each ID.
-packages_options <- function(pkgs) {
-
-  joined_by_id(
-    lapply(set_names(nm = pkgs), listed_options),
-    function(twice, owners) {
-      blockr_abort(
-        "{qty(twice)}The board option{?s} {twice} {?is/are} listed by more ",
-        "than one package, {twice[1L]} by ", paste_enum(owners, quotes = ""),
-        ", where the client defines one board option for each ID.",
-        class = "package_options_conflict"
+      list(
+        module = js_module(x[["module"]], package = pkg),
+        version = as.integer(coal(x[["version"]], 1L)),
+        requests = coal(x[["requests"]], list(), fail_all = FALSE)
       )
     }
   )
 }
 
-# The board options of an app: those that the available packages list, by ID,
-# each with its package, where R serves its module, the version of its shape
-# and its requests, which the app holds as `serve()` reads them.
+# The faults of the entry of a board option in a package's listing, under the
+# ID `key`, each as a sentence: those of `listing_entry_faults()` for its
+# `module`, a `version` that is no whole number from 1 and `requests` that are
+# no list of functions by name, where the entry gives them.
+option_entry_faults <- function(entry, key) {
+
+  faults <- listing_entry_faults(entry, key, "module")
+
+  if (length(faults)) {
+    return(faults)
+  }
+
+  version <- entry[["version"]]
+  requests <- entry[["requests"]]
+
+  fault <- function(...) paste0("Its entry for ", key, " gives ", ..., ".")
+
+  c(
+    if (not_null(version) && !is_count(version, allow_zero = FALSE)) {
+      fault("a version other than a whole number of 1 or more")
+    },
+    if (not_null(requests) && !is_request_list(requests)) {
+      fault("requests other than a list of functions by name")
+    }
+  )
+}
+
+# The board options of an app: those that the available packages list, by
+# package and then by ID, each with where R serves its module, the version of
+# its shape and its requests, as `listed_options()` reads them, which the app
+# holds as `serve()` reads them.
 # R names all but the requests in its reply to `hello`, and answers a request
 # of the option with the function that the app holds for it.
 # R reads them from every available package, as it does the modules that
 # packages offer each other, so that a reply names a board option that a
 # block's request reads, of a package whose block classes and plugins the app
 # offers none of.
-# R asks each board option's package for its version and its requests through
-# its methods of `board_option_version()` and `board_option_requests()`, which
-# the package registered as R read its listing, and so loaded it.
+# Two packages may each list a board option of one ID, since the client names
+# a board option by its package and its ID.
+# A package that lists none has no entry.
 app_options <- function(pkgs = available_packages()) {
-
-  options <- packages_options(pkgs)
-
-  Map(
-    function(x, id) {
-      requests <- board_option_requests(new_board_option(id))
-      c(x, list(version = option_version(id), requests = requests))
-    },
-    options,
-    names(options)
-  )
-}
-
-# The board options that the available packages list, by ID.
-available_options <- function() {
-  packages_options(available_packages())
+  Filter(length, lapply(set_names(nm = pkgs), listed_options))
 }
 
 # The output families that package `pkg` lists in the `families` of its
@@ -491,18 +502,18 @@ core_runtime <- function() {
   js_module("js/blockr-core.js", package = "blockr.core")
 }
 
-# The JSON Schema of the state of the plugins of the class with the ID `id`,
-# `{pkg}-{id}`, beside the module that the class's package lists for it, or
+# The JSON Schema of the state of the plugins of the class that the id `id`
+# names, beside the module that the class's package lists for it, or
 # `NULL` where none lists the class or its module ships none.
 plugin_class_schema <- function(id, classes = available_plugin_classes()) {
-  module_schema(classes[[id]][["module"]])
+  module_schema(plugin_class_entry(id, classes)[["module"]])
 }
 
-# The JSON Schema of the value of the board option with the ID `id`, beside the
-# module that the package that lists the board option gives it, or `NULL`
-# where no available package lists it or its module ships none.
-board_option_schema <- function(id, options = available_options()) {
-  module_schema(options[[id]][["module"]])
+# The JSON Schema of the value of the board option with the ID `id`, a list of
+# its package and its ID within it, beside the module that the package gives
+# it, or `NULL` where no available package lists it or its module ships none.
+board_option_schema <- function(id, options = app_options()) {
+  module_schema(options[[id[["package"]]]][[id[["id"]]]][["module"]])
 }
 
 # The JSON Schema that a module ships beside it, as `dag.schema.json` beside

@@ -36,7 +36,7 @@ output_fixture_values <- function() {
           ),
           table_output,
           utils::head(datasets::iris, 7L),
-          options = list(n_rows = 3L),
+          options = core_options(n_rows = 3L),
           params = list(page = 2L)
         ),
         output_sample(
@@ -47,7 +47,7 @@ output_fixture_values <- function() {
           ),
           table_output,
           datasets::airquality,
-          options = list(n_rows = 50L),
+          options = core_options(n_rows = 50L),
           params = list(page = 4L, sort = list(column = "Ozone", desc = TRUE))
         ),
         output_sample(
@@ -60,13 +60,13 @@ output_fixture_values <- function() {
           ),
           table_output,
           output_fixture_cells(),
-          options = list(n_rows = 50L)
+          options = core_options(n_rows = 50L)
         ),
         output_sample(
           "A table without rows, which has one page, holding no rows.",
           table_output,
           datasets::iris[0L, ],
-          options = list(n_rows = 50L)
+          options = core_options(n_rows = 50L)
         ),
         output_sample(
           paste(
@@ -76,7 +76,7 @@ output_fixture_values <- function() {
           ),
           unknown_total_output,
           utils::head(datasets::iris, 3L),
-          options = list(n_rows = 3L)
+          options = core_options(n_rows = 3L)
         )
       )
     ),
@@ -158,10 +158,16 @@ unknown_total_output <- function(result, options, info, params) {
 
   new_table_output(
     columns = table_columns(cols, names(result)),
-    rows = utils::head(result, options$n_rows),
+    rows = utils::head(result, options$blockr.core$n_rows),
     total = NA,
-    page_size = options$n_rows
+    page_size = options$blockr.core$n_rows
   )
+}
+
+# The values of core's board options given, as an output is asked with them,
+# by package and then by ID.
+core_options <- function(...) {
+  list(blockr.core = list(...))
 }
 
 # The renderer that draws `out`, an output of one of core's classes: that of
@@ -186,11 +192,11 @@ output_sample <- function(description, coercion, result, options = list(),
     `js/basic-text.js` = "blockr.core/basic-text.js?v=3c8f61d0",
     `js/basic-plot.js` = "blockr.core/basic-plot.js?v=f19d4a73"
   )
-  renderer <- list(id = drawn$id, module = urls[[drawn$module$path]])
+  renderer <- c(renderer_id(drawn), list(module = urls[[drawn$module$path]]))
 
   res <- list(
     description = description,
-    options = as_json_object(options),
+    options = as_json_object(lapply(options, as_json_object)),
     params = as_json_object(params),
     output = c(list(renderer = renderer), parts$output)
   )

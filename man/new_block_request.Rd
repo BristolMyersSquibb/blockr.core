@@ -28,7 +28,8 @@ run_block_request(
 \item{options}{For \code{new_block_request()}, the constructor of the board
 option the request reads, or a list of constructors named by the
 arguments that take their values, and for \code{run_block_request()}, the
-values of the board options it reads, by id}
+values of the board options it reads, by package and then by ID, as
+\code{list(blockr.core = list(n_rows = 5L))}}
 
 \item{volatile, action}{Whether the request is volatile or an action}
 
@@ -37,7 +38,8 @@ that takes a file that the client sends, or \code{NULL} for a request that
 takes none, and for \code{run_block_request()}, that file, as a list of its
 \code{datapath}, \code{name}, \code{type} and \code{size}, or \code{NULL}}
 
-\item{x}{A registry id or a block class}
+\item{x}{A block class, or the registry id of one that the block registry
+holds, as \code{\link[=registry_id_from_block]{registry_id_from_block()}} gives it}
 
 \item{name}{The name of the request}
 
@@ -67,11 +69,13 @@ A request reads board options only where \code{new_block_request()} names them,
 by their constructors. Given one constructor, the request takes the board
 option's value in its argument \code{options}, and given a named list of them,
 it takes each value in the argument of that name. A value comes whole,
-whatever its shape, a single value, several, \code{NULL} or a list. The client
-sends exactly the values of the board options a request reads, by id, and
-keeps its answers by them, so that a board option it does not read changes
-none of them, and an argument whose board option the client sends no value
-for is left missing.
+whatever its shape, a single value, several, \code{NULL} or a list.
+The client sends exactly the values of the board options a request reads,
+by the package of each and then by its ID, as a board holds them,
+and keeps its answers by them,
+so that a board option it does not read changes none of them,
+and an argument whose board option the client sends no value for is left
+missing.
 
 A request's answer is kept by the client, but for a \code{volatile} request,
 which goes to R every time and suits a cheap lookup outside the board, such
@@ -89,23 +93,22 @@ The client passes no value of its own for that argument, and sends no file
 with a request that names none.
 }
 \examples{
-new_dir_option <- function(value) {
-  new_board_option("dir", value)
-}
-
 dir_block <- new_block_class(
   "dir_block",
   expr = function(path = character()) bbquote(readLines(.(path))),
   ui = js_module("dir-block.js"),
   requests = list(
     files = new_block_request(
-      function(options, pattern = "") list.files(options, pattern),
-      options = new_dir_option,
+      function(dir = ".", pattern = "") list.files(dir, pattern),
       volatile = TRUE
     ),
     preview = new_block_request(
-      function(path, dir, n = 3L) readLines(file.path(dir, path), n),
-      options = list(dir = new_dir_option)
+      function(path, options) readLines(path, options),
+      options = new_n_rows_option
+    ),
+    head = new_block_request(
+      function(path, rows) readLines(path, rows),
+      options = list(rows = new_n_rows_option)
     ),
     count = new_block_request(
       function(upload) length(readLines(upload$datapath)),
@@ -114,14 +117,19 @@ dir_block <- new_block_class(
   )
 )
 
-dir_block$requests$preview
+dir_block$requests$head
 dir_block$requests$count
 
 pkg <- system.file(package = "blockr.core")
+rows <- list(blockr.core = list(n_rows = 3L))
 
-run_block_request(dir_block, "files", options = list(dir = pkg))
-run_block_request(dir_block, "preview", args = list(path = "DESCRIPTION"),
-                  options = list(dir = pkg))
+run_block_request(dir_block, "files", args = list(dir = pkg))
+run_block_request(dir_block, "preview",
+                  args = list(path = file.path(pkg, "DESCRIPTION")),
+                  options = rows)
+run_block_request(dir_block, "head",
+                  args = list(path = file.path(pkg, "DESCRIPTION")),
+                  options = rows)
 run_block_request(dir_block, "count",
                   file = list(datapath = file.path(pkg, "DESCRIPTION"),
                               name = "DESCRIPTION"))

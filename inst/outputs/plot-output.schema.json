@@ -5,31 +5,46 @@
     "renderer": {
       "type": "object",
       "properties": {
+        "package": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The renderer's package, or null for one whose module an app script serves."
+        },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "The renderer's id within its package, its name, which a request of its own names."
         },
         "module": {
-          "type": "string"
+          "type": "string",
+          "description": "Where R serves the renderer's module."
         },
         "css": {
-          "type": "string"
+          "type": "string",
+          "description": "Where R serves the stylesheet beside the module, where it has one."
         }
       },
       "required": [
+        "package",
         "id",
         "module"
-      ]
+      ],
+      "description": "The renderer that draws the output, which R adds to every output it sends, as the method of the output's class gives it in R, so that the client loads the renderer the first time that an output names it."
     },
     "width": {
-      "type": "number"
+      "type": "number",
+      "description": "The width it was drawn at, from the output's info, in CSS pixels."
     },
     "height": {
-      "type": "number"
+      "type": "number",
+      "description": "The height it was drawn at, from the output's info, in CSS pixels."
     }
   },
   "required": [
     "height",
     "renderer",
     "width"
-  ]
+  ],
+  "description": "A plot output, whose PNG travels as the output's binary body."
 }

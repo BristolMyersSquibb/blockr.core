@@ -18,7 +18,7 @@
 // 1. The `advanced` that the caller of menu() or trigger() gives.
 // 2. The `advanced` member of the module of the frontend that draws the
 //    board.
-// 3. Core's dialog (./dialog.tsx).
+// 3. Core's dialog (showDialog(), below).
 // Core calls the place with the board action's id, its label as the title, the
 // target, a mount() and a close(). The place renders the advanced action
 // through mount(), and calls close() as the user closes the place. A place
@@ -75,24 +75,46 @@ import type { BoardObject, CoreApi, FrontendModule, Notification, Notifier } fro
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, packageFromId, sourceModule } from "../util/index.ts";
+import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, interned, sourceModule } from "../util/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import { isElement, targetGiven } from "./given.ts";
 import { isBatch } from "./quick.ts";
 
+/**
+ * What the module of an advanced action exports as its default, beside the
+ * major of core's JS API that it was built against, as `export const api = 1`:
+ * a module that holds every option of its board action, as the block picker
+ * holds a new block's class, id, name and input, and that core shows in a
+ * place with enough room
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#the-advanced-action).
+ * It meets the contract of a UI module, with CoreApi in place of a host
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract).
+ */
 export interface AdvancedModule {
+  /**
+   * Draws the advanced action in `el`, and returns its cleanup, at once or
+   * once it resolves.
+   * Core calls it with the element, CoreApi, the target, a signal, which
+   * aborts as core unmounts the module, and done().
+   * Opened from the open icon of a quick action, it gets `picked` and
+   * `filter` too.
+   */
   render(args: {
     el: HTMLElement;
     core: CoreApi;
     target: Target;
-    // What the open icon handed it: the level's `picked` or the item's
-    // `advanced`, and the text in the level's filter.
+    /**
+     * What the open icon handed it: the level's `picked` or the item's
+     * `advanced`, and the text in the level's filter.
+     */
     picked?: Json;
     filter?: string;
     signal: AbortSignal;
-    // Runs the batch as one step of the user and ends the advanced action, or
-    // with no batch only ends it, and rejects where the batch is refused. It
-    // needs no `this`, so that a module may take it out of its args.
+    /**
+     * Runs the batch as one step of the user and ends the advanced action, or
+     * with no batch only ends it, and rejects where the batch is refused. It
+     * needs no `this`, so that a module may take it out of its args.
+     */
     done: (calls?: readonly CommandCall[], opts?: { notifier?(notifications: readonly Notification[]): void }) => Promise<void>;
   }): Rendered;
 }
@@ -141,7 +163,7 @@ export interface AdvancedParts {
   readonly raise: (notification: Omit<Notification, "id">) => void;
   // The plugin class that lists the board action with the id given, or
   // undefined for one of core's own.
-  readonly classOf: (id: string) => PluginClassId | undefined;
+  readonly classOf: (action: BoardAction) => PluginClassId | undefined;
   // Aborts as the next board opens, which ends every advanced action.
   readonly signal?: AbortSignal;
 }
@@ -248,10 +270,10 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
 
     const done = (calls?: readonly CommandCall[], opts?: { notifier?(notifications: readonly Notification[]): void }): Promise<void> => {
       if (signal.aborted) {
-        return Promise.reject(new Error(`The advanced action of the board action "${action.id}" has ended, so its done() runs nothing.`));
+        return Promise.reject(new Error(`The advanced action of the board action "${idText(action)}" has ended, so its done() runs nothing.`));
       }
       if (pending) {
-        return Promise.reject(new Error(`The advanced action of the board action "${action.id}" runs a done() already.`));
+        return Promise.reject(new Error(`The advanced action of the board action "${idText(action)}" runs a done() already.`));
       }
       let notifier: Notifier | undefined;
       try {
@@ -264,7 +286,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
       if (batch !== undefined && !isBatch(batch)) {
         return Promise.reject(
           new TypeError(
-            `The done() of the advanced action of the board action "${action.id}" takes a batch of commands, as [{ id: "blockr.core-remove_block", args: { id: "a" } }], or none.`,
+            `The done() of the advanced action of the board action "${idText(action)}" takes a batch of commands, as [{ id: core.id("blockr.core", "remove_block"), args: { id: "a" } }], or none.`,
           ),
         );
       }
@@ -304,11 +326,11 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
   // An advanced action that throws in render(), which is a fault of the
   // board action's package.
   function failed(action: BoardAction, error: unknown): void {
-    const why = new Error(`The advanced action of the board action "${action.id}" failed in render(): ${errorMessage(error)}`, { cause: error });
+    const why = new Error(`The advanced action of the board action "${idText(action)}" failed in render(): ${errorMessage(error)}`, { cause: error });
     log.error(why);
-    const plugin = parts.classOf(action.id);
+    const plugin = parts.classOf(action);
     parts.raise(
-      coreNotification("module_failed", "error", why.message, plugin === undefined ? {} : { module: sourceModule({ plugin }, packageFromId(plugin)) }),
+      coreNotification("module_failed", "error", why.message, plugin === undefined ? {} : { module: sourceModule({ plugin }, plugin.package) }),
     );
   }
 
@@ -431,7 +453,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
       returned = place(args);
     } catch (error) {
       log.error(
-        new Error(`The place that was to show the advanced action of the board action "${args.id}" failed, so core's dialog shows it: ${errorMessage(error)}`, {
+        new Error(`The place that was to show the advanced action of the board action "${idText(args.id)}" failed, so core's dialog shows it: ${errorMessage(error)}`, {
           cause: error,
         }),
       );
@@ -442,7 +464,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
       return parts.dialog(args, at);
     }
     if (typeof returned === "function") return returned as (deltas?: readonly Delta[]) => void;
-    log.error(`The place that shows the advanced action of the board action "${args.id}" returned no function, which core calls once done() ends it.`);
+    log.error(`The place that shows the advanced action of the board action "${idText(args.id)}" returned no function, which core calls once done() ends it.`);
     return () => undefined;
   }
 
@@ -486,7 +508,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
         };
         replace(shown);
         const args: PlaceArgs = Object.freeze({
-          id: action.id,
+          id: interned(action.package, action.id),
           title: action.label,
           target,
           mount: (el: HTMLElement, other?: Target) => mountIn(shown, el, other),
@@ -537,6 +559,51 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
     },
   };
 }
+
+// Shows the advanced action in core's dialog, in an element of its own at the
+// end of the page's body, until the function that it returns runs or the
+// signal aborts. The dialog draws with blockr.ui's components, so core loads
+// its code, and with it those components, as it first shows the dialog or
+// another of core's forms (./dialog.tsx), rather than as the page starts.
+// Where the code fails to load, core logs why and the dialog closes at once,
+// as it closes when the user closes it.
+// As it closes, it tells core through close(), and the keyboard's focus
+// returns to the element that the user triggered from.
+export const showDialog: ShowDialog = (args, at) => {
+  const doc = at.el.ownerDocument;
+  const host = doc.createElement("div");
+  doc.body.append(host);
+  let open = true;
+  // What unmounts the dialog, once its code has loaded and drawn it.
+  let unmount: (() => void) | undefined;
+  const offAbort = at.signal === undefined ? () => undefined : onAbort(at.signal, hide);
+
+  function hide(): void {
+    if (!open) return;
+    open = false;
+    offAbort();
+    if (unmount !== undefined) attempt(unmount);
+    host.remove();
+    args.close();
+    // The focus goes back to the element that the user triggered from where
+    // it is nowhere, and stays where code of the page moved it.
+    const active = doc.activeElement;
+    if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
+  }
+
+  import("./dialog.tsx").then(
+    ({ drawDialog }) => {
+      if (open) unmount = drawDialog(host, args, hide);
+    },
+    (error: unknown) => {
+      log.error(new Error(`Core's dialog failed to load, so it shows no advanced action of the board action "${idText(args.id)}": ${errorMessage(error)}`, { cause: error }));
+      hide();
+    },
+  );
+  return () => {
+    hide();
+  };
+};
 
 function sameTarget(a: Target, b: Target): boolean {
   return JSON.stringify(a) === JSON.stringify(b);

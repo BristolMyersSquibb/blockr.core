@@ -6,7 +6,7 @@
       "kind": "output",
       "block": "k",
       "revision": 14,
-      "options": { "n_rows": 50 },
+      "options": { "blockr.core": { "n_rows": 50 } },
       "info": {
         "width": 640,
         "height": 400,

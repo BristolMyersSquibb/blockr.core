@@ -50,7 +50,7 @@ import type { Json } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { log } from "../log/index.ts";
 import { activeSpanContext, keepContext } from "../trace/index.ts";
-import { asError, asLogical, asNumber, errorMessage, own } from "../util/index.ts";
+import { asError, asLogical, asNumber, errorMessage, idAttributes, own } from "../util/index.ts";
 import * as evaluations from "./evaluations.ts";
 import type { OneTime, Settled } from "./evaluations.ts";
 import { neededBlocks } from "./needs.ts";
@@ -62,88 +62,132 @@ import { bump, counter, opening, revise } from "./revisions.ts";
 import { blockStatuses, replyOutcome, unsent } from "./status.ts";
 import type { BlockStatus, Outcome, Unsent } from "./status.ts";
 
+/**
+ * The scheduler, which tracks what the client knows about evaluation, and
+ * which frontends, plugins and packages ask for evaluations, as Evaluation in
+ * the client has it
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10).
+ * It does three things:
+ * - It keeps a revision for each block. The revision goes up whenever the
+ *   block's recipe changes or something invalidates the block.
+ * - It has R evaluate what is demanded, with everything upstream of it.
+ *   Evaluations go by the evaluation priority each demand gives, and in
+ *   topological order within one priority.
+ * - It keeps each block's status from R's replies, and from the evaluations
+ *   that the transport could not send.
+ * There is one scheduler per board. Core creates it beside the store and hands
+ * it to frontends and plugins through `CoreApi`, which gives them some of its
+ * methods, and ends it as another board opens.
+ */
 export interface Scheduler {
-  // Keeps the blocks evaluated, with everything upstream of them, until the
-  // returned demand is released. The blocks are a set, such as what a view
-  // shows, or a function of the board. The scheduler calls such a function
-  // again after every change to the board. The evaluation priority is 0 unless
-  // given. The owner, such as "blockr.dock", says whose demand it is. The
-  // scheduler names the owner where needed, as when a function of the board
-  // throws.
+  /**
+   * Keeps the blocks evaluated, with everything upstream of them, until the
+   * returned demand is released. The blocks are a set, such as what a view
+   * shows, or a function of the board. The scheduler calls such a function
+   * again after every change to the board. The evaluation priority is 0 unless
+   * given. The owner, such as "blockr.dock", says whose demand it is. The
+   * scheduler names the owner where needed, as when a function of the board
+   * throws.
+   */
   demand(
     owner: string,
     blocks: Iterable<BlockId> | ((board: Board) => Iterable<BlockId>),
     options?: { priority?: number },
   ): Demand;
-  // A one-time evaluation. It brings the blocks and their upstream up to date
-  // without keeping them so. It resolves with each block's status by id once
-  // none of the blocks reads stale or unevaluated, at whatever revision each
-  // has by then. A block that leaves the board meanwhile is left out. The
-  // evaluation rejects once it is left with no block, or when the scheduler
-  // ends as another board opens. It stops once the signal aborts.
-  //
-  // With parameters, it evaluates each block once, whether the block is stale
-  // or not. R passes the parameters to the block's block_eval() method. Each
-  // evaluation goes once R holds what the block reads, at the revision the
-  // block has then. Once sent, it is never cancelled. The evaluation resolves
-  // with the statuses R's replies give. It rejects where an input or a block
-  // upstream keeps a block waiting, as the block's status says in
-  // `keptWaiting`, since no result is in sight. A block that R says waits goes
-  // to R, as for its save button.
+  /**
+   * A one-time evaluation. It brings the blocks and their upstream up to date
+   * without keeping them so. It resolves with each block's status by id once
+   * none of the blocks reads stale or unevaluated, at whatever revision each
+   * has by then. A block that leaves the board meanwhile is left out. The
+   * evaluation rejects once it is left with no block, or when the scheduler
+   * ends as another board opens. It stops once the signal aborts.
+   *
+   * With parameters, it evaluates each block once, whether the block is stale
+   * or not. R passes the parameters to the block's block_eval() method. Each
+   * evaluation goes once R holds what the block reads, at the revision the
+   * block has then. Once sent, it is never cancelled. The evaluation resolves
+   * with the statuses R's replies give. It rejects where an input or a block
+   * upstream keeps a block waiting, as the block's status says in
+   * `keptWaiting`, since no result is in sight. A block that R says waits goes
+   * to R, as for its save button.
+   */
   evaluate(
     blocks: Iterable<BlockId>,
     params?: Record<string, Json>,
     options?: { priority?: number; signal?: AbortSignal },
   ): Promise<Record<BlockId, BlockStatus>>;
-  // Gives the block and every block downstream of it a new revision. They
-  // evaluate again where something demands them, and turn stale where nothing
-  // does. A block that the board lacks is passed over.
+  /**
+   * Gives the block and every block downstream of it a new revision. They
+   * evaluate again where something demands them, and turn stale where nothing
+   * does. A block that the board lacks is passed over.
+   */
   invalidate(id: BlockId): void;
-  // The block's status now, or undefined for a block that the board lacks. It
-  // is the same object until subscribe() announces that it changed.
+  /**
+   * The block's status now, or undefined for a block that the board lacks. It
+   * is the same object until subscribe() announces that it changed.
+   */
   status(id: BlockId): BlockStatus | undefined;
-  // Calls `fn` after statuses change, with the blocks whose status changed.
+  /** Calls `fn` after statuses change, with the blocks whose status changed. */
   subscribe(fn: (changed: readonly BlockId[]) => void): () => void;
 
   // Core alone calls the methods below. Frontends and plugins get only
   // those above.
 
-  // Sends an output or a request to R through the client, as the client's own
-  // request() does. This way the scheduler sees everything R is asked to run.
-  // When the session ends before R replies, it sends an output, an output
-  // class's request and a block class's request to the next session again. It
-  // rejects an action, a board option's request and a plugin's with the
-  // SessionEndedError, since they may have run. Once the scheduler has ended,
-  // it rejects every request. A reply of `missing` goes back to the caller.
-  // The caller asks again once the blocks are evaluated at their current
-  // revisions. Only a fault in R makes R lack a result that reads ready at the
-  // block's current revision. The scheduler then invalidates that block first.
+  /**
+   * Sends an output or a request to R through the client, as the client's own
+   * request() does. This way the scheduler sees everything R is asked to run.
+   * When the session ends before R replies, it sends an output, an output
+   * class's request and a block class's request to the next session again. It
+   * rejects an action, a board option's request and a plugin's with the
+   * SessionEndedError, since they may have run. Once the scheduler has ended,
+   * it rejects every request. A reply of `missing` goes back to the caller.
+   * The caller asks again once the blocks are evaluated at their current
+   * revisions. Only a fault in R makes R lack a result that reads ready at the
+   * block's current revision. The scheduler then invalidates that block first.
+   */
   request(
     request: Extract<Parameters<Client["request"]>[0], { kind: "request" | "output" }>,
     options?: RequestOptions,
-  ): Promise<{ reply: Reply; body: Blob | null }>;
-  // The inputs of the block's recipe, in the order of its class's inputs, each
-  // with the upstream block that feeds it, or none where R binds it, and the
-  // inputs that no link feeds. It is undefined for a block that the board
-  // lacks. A block's UI module reads its inputs and has its requests read them
-  // through this.
+  ): Promise<{
+    /** R's reply. */
+    reply: Reply;
+    /** The binary body that came with the reply, or null for none. */
+    body: Blob | null;
+  }>;
+  /**
+   * The inputs of the block's recipe, in the order of its class's inputs, each
+   * with the upstream block that feeds it, or none where R binds it, and the
+   * inputs that no link feeds. It is undefined for a block that the board
+   * lacks. A block's UI module reads its inputs and has its requests read them
+   * through this.
+   */
   inputs(id: BlockId): Inputs | undefined;
-  // Lets the scheduler send evaluations. It holds them from its creation until
-  // then. Core calls it once the frontend's render() has returned.
+  /**
+   * Lets the scheduler send evaluations. It holds them from its creation until
+   * then. Core calls it once the frontend's render() has returned.
+   */
   start(): void;
-  // Hears that R answered the hello of a new session. That session holds no
-  // results, so every block gets a new revision. Every block then reads stale
-  // until it is evaluated again.
+  /**
+   * Hears that R answered the hello of a new session. That session holds no
+   * results, so every block gets a new revision. Every block then reads stale
+   * until it is evaluated again.
+   */
   session(): void;
 }
 
-// A demand that demand() returns. Only its holder replaces or releases it.
+/** A demand that demand() returns. Only its holder replaces or releases it. */
 export interface Demand {
-  // Replaces the blocks it demands, and its evaluation priority where given.
+  /**
+   * Replaces the blocks it demands, and its evaluation priority where given.
+   */
   set(
     blocks: Iterable<BlockId> | ((board: Board) => Iterable<BlockId>),
     options?: { priority?: number },
   ): void;
+  /**
+   * Ends the demand, after which the scheduler keeps none of its blocks
+   * evaluated for it.
+   */
   release(): void;
 }
 
@@ -217,7 +261,7 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
   // - The demands and the one-time evaluations.
   // - Whether it holds evaluations back.
   const board = signal<Board | undefined>(undefined);
-  const registry = signal<Readonly<Record<RegistryId, RegistryEntry>>>({});
+  const registry = signal<ReadonlyMap<RegistryId, RegistryEntry>>(new Map());
   const bound = signal<ReadonlySet<string>>(new Set(options.bound ?? []));
   const revisions = signal<ReadonlyMap<BlockId, number>>(new Map());
   const outcomes = signal<ReadonlyMap<BlockId, Outcome>>(new Map());
@@ -611,7 +655,7 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
   function resendable(request: Asking): boolean {
     if (request.kind === "output" || request.output !== undefined) return true;
     if (request.registry_id === undefined) return false;
-    const entry = own(store.blockRegistry(), request.registry_id);
+    const entry = store.blockRegistry().get(request.registry_id);
     return entry === undefined || own(entry.requests, request.name)?.action !== true;
   }
 
@@ -789,7 +833,7 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
       const span = {
         ...requestOptions.span,
         attributes: {
-          ...(block === undefined ? {} : { "blockr.block.registry_id": block.registry_id }),
+          ...(block === undefined ? {} : idAttributes("blockr.block.registry_id", block.registry_id)),
           ...requestOptions.span?.attributes,
         },
       };

@@ -1,17 +1,17 @@
 // The icons of core's board actions and of the rows of their quick actions,
 // SVG markup in the colour of the text around it, as a menu shows a row's icon
 // and a toolbar's button shows a board action's.
-// Each icon is Lucide's, from the icons that core draws (../icons/index.ts),
-// and blockr.ui's iconMarkup() writes it as markup
+// Each icon is Lucide's, and blockr.ui's iconMarkup() writes it as markup
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3#the-icons).
+// Core takes both from the file of the icons that it draws (../icons/index.ts).
 // The swatch of a stack's colour draws no icon, and stays core's own.
 // A board action that adds something shows what it adds, so that a menu of a
 // block tells Append block, Create link and Create stack apart: a box for a
-// block, a link for a link and layers for a stack. Add to stack shows the
-// layers as well. The board actions that remove show a bin.
+// block, a link for a link and layers for a stack.
+// Add to stack and Move to stack show the layers as well.
+// The board actions that remove show a bin.
 
-import { iconMarkup } from "@blockr/ui";
-import { Box, Layers, Link, Trash } from "../icons/index.ts";
+import { Box, iconMarkup, Layers, Link, Trash } from "../icons/index.ts";
 
 // The icon of the board actions that add a block.
 export const BLOCK = iconMarkup(Box);
@@ -19,7 +19,7 @@ export const BLOCK = iconMarkup(Box);
 // The icon of Create link.
 export const LINK = iconMarkup(Link);
 
-// The icon of Create stack and of Add to stack.
+// The icon of Create stack, of Add to stack and of Move to stack.
 export const STACK = iconMarkup(Layers);
 
 // The icon of the board actions that remove.

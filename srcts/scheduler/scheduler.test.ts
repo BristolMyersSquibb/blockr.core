@@ -22,6 +22,7 @@ import { recordSpans } from "../testing/spans.ts";
 import type { PlayedR } from "../testing/r.ts";
 import { coreOptions, reply as fixtureReply, hello, withPlugins } from "../testing/store.ts";
 import type { BlockId } from "../types/board.ts";
+import { interned } from "../util/index.ts";
 import { createScheduler } from "./index.ts";
 import type { BlockStatus, Scheduler, SchedulerOptions } from "./index.ts";
 import { counter } from "./revisions.ts";
@@ -59,10 +60,10 @@ async function setup(
 ): Promise<{ r: PlayedR; store: Store; scheduler: Scheduler }> {
   const r = playR();
   r.connect(capabilities);
-  const store = createStore();
+  const store = createStore({ hello: reply });
   for (const option of coreOptions) store.options.register(option);
   prepare?.(store);
-  await store.open(reply);
+  await store.open();
   const scheduler = createScheduler({ store, client: r.client, ...options });
   return { r, store, scheduler };
 }
@@ -93,7 +94,7 @@ function output(scheduler: Scheduler, block: BlockId): Omit<OutputRequest, "id">
     kind: "output",
     block,
     revision: blockStatus(scheduler, block).revision,
-    options: { n_rows: 50 },
+    options: { "blockr.core": { n_rows: 50 } },
     info,
     params: {},
   };
@@ -168,10 +169,10 @@ describe("revisions", () => {
     const { store, scheduler } = await setup(
       {},
       {
-        reply: withPlugins({ "test.pkg-zoom_plugin": { name: "Zoom", state: { zoom: 1 } } }),
+        reply: withPlugins({ "test.pkg": { zoom_plugin: { name: "Zoom", state: { zoom: 1 } } } }),
         prepare: (store) =>
           store.plugins.register({
-            id: "test.pkg-zoom_plugin",
+            id: interned("test.pkg", "zoom_plugin"),
             state: { schema: { type: "object", properties: { zoom: { type: "number" } } }, default: { zoom: 1 } },
           }),
       },
@@ -187,9 +188,9 @@ describe("revisions", () => {
     });
     store.apply({ blocks: { mod: { c: { locked: true } } } });
     store.apply({ stacks: { mod: { s1: { name: "Inputs" } } } });
-    store.apply({ options: { set: { n_rows: 20 } } });
+    store.apply({ options: { set: [{ id: interned("blockr.core", "n_rows"), value: 20 }] } });
     store.apply({ name: "Renamed" });
-    store.apply({ patches: [{ op: "replace", path: "/plugins/test.pkg-zoom_plugin/zoom", value: 2 }] });
+    store.apply({ patches: [{ op: "replace", path: "/plugins/test.pkg/zoom_plugin/zoom", value: 2 }] });
 
     expect(blockRevisions(scheduler)).toEqual(before);
   });
@@ -276,12 +277,12 @@ describe("revisions", () => {
   test("start with the first board the store opens, where the scheduler is created before the store holds one", async () => {
     const r = playR();
     r.connect();
-    const store = createStore();
+    const store = createStore({ hello });
     for (const option of coreOptions) store.options.register(option);
     const scheduler = createScheduler({ store, client: r.client });
     expect(blockRevisions(scheduler)).toEqual({});
 
-    await store.open(hello);
+    await store.open();
 
     expect(Object.keys(blockRevisions(scheduler))).toEqual(["a", "b", "c", "d", "e", "f"]);
     for (const id of ["a", "b", "c", "d", "e", "f"]) {
@@ -525,7 +526,7 @@ describe("demand and scheduling", () => {
       revision: blockStatus(scheduler, "c").revision,
       locked: null,
       recipe: {
-        registry_id: "blockr.core-merge_block",
+        registry_id: { package: "blockr.core", id: "merge_block" },
         state: { by: ["Species"], all_x: false, all_y: false },
         inputs: [
           { input: "x", block: "a", revision: blockStatus(scheduler, "a").revision },
@@ -866,7 +867,7 @@ describe("the end", () => {
     expect(heard).toEqual([]);
     expect(blockStatus(scheduler, "a").status).toBe("unevaluated");
     await expect(
-      scheduler.request({ kind: "request", type: "option", option: "data_dir", name: "list_dir", args: {} }),
+      scheduler.request({ kind: "request", type: "option", option: interned("blockr.io", "data_dir"), name: "list_dir", args: {} }),
     ).rejects.toThrow("Another board opened.");
   });
 
@@ -1073,7 +1074,7 @@ describe("evaluation in the background", () => {
     await tick(1000);
     const a = pendingRequest(r, "a");
 
-    const listing = scheduler.request({ kind: "request", type: "option", option: "data_dir", name: "list_dir", args: {} });
+    const listing = scheduler.request({ kind: "request", type: "option", option: interned("blockr.io", "data_dir"), name: "list_dir", args: {} });
     await tick(4999);
     expect(r.cancels()).toEqual([]);
     await tick(1);
@@ -1093,7 +1094,7 @@ describe("evaluation in the background", () => {
     const { r, scheduler } = await setup({ backgroundEvaluationDelay: 1 });
     scheduler.start();
     await tick(1000);
-    void scheduler.request({ kind: "request", type: "option", option: "data_dir", name: "list_dir", args: {} });
+    void scheduler.request({ kind: "request", type: "option", option: interned("blockr.io", "data_dir"), name: "list_dir", args: {} });
     await tick(60_000);
     expect(r.cancels()).toEqual([]);
   });
@@ -1159,7 +1160,7 @@ describe("requests", () => {
     r.reply({
       id: sent?.id ?? "",
       status: "ok",
-      output: { renderer: { id: "blockr.core-table_output", module: "blockr.core/js/basic-table.js" } },
+      output: { renderer: { package: "blockr.core", id: "table_output", module: "blockr.core/js/basic-table.js" } },
       conditions: [],
     });
     await expect(asking).resolves.toMatchObject({ reply: { status: "ok" } });
@@ -1212,7 +1213,7 @@ describe("requests", () => {
       scheduler.request({
         kind: "request",
         type: "block_class",
-        registry_id: "blockr.core-head_block",
+        registry_id: interned("blockr.core", "head_block"),
         block: "b",
         name: "n_max",
         args: {},
@@ -1223,14 +1224,14 @@ describe("requests", () => {
       scheduler.request({
         kind: "request",
         type: "block_class",
-        registry_id: "blockr.core-upload_block",
+        registry_id: interned("blockr.core", "upload_block"),
         block: "b",
         name: "upload",
         args: {},
         reads: [],
       }),
-      scheduler.request({ kind: "request", type: "option", option: "data_dir", name: "list_dir", args: {} }),
-      scheduler.request({ kind: "request", type: "plugin", plugin: "blockr.code-code_plugin", name: "script", args: {}, reads: [] }),
+      scheduler.request({ kind: "request", type: "option", option: interned("blockr.io", "data_dir"), name: "list_dir", args: {} }),
+      scheduler.request({ kind: "request", type: "plugin", plugin: interned("blockr.code", "code_plugin"), name: "script", args: {}, reads: [] }),
     ];
     // The ids of the outputs and requests sent, in order.
     const asked = () =>
@@ -1262,7 +1263,7 @@ describe("spans", () => {
     await evaluateAll(r);
 
     // The edit changes b's recipe, and so the recipe of c, which b feeds.
-    const edit = trace.getTracer("blockr.test").startSpan("command blockr.test-edit");
+    const edit = trace.getTracer("blockr.test").startSpan("command edit");
     context.with(trace.setSpan(context.active(), edit), () => {
       store.apply({ blocks: { mod: { b: { state: { n: 10 } } } } });
     });
@@ -1315,7 +1316,8 @@ describe("spans", () => {
     expect(outputs).toHaveLength(2);
     for (const span of outputs) {
       expect(span.parentSpanContext?.spanId).toBe(caller.spanContext().spanId);
-      expect(span.attributes["blockr.block.registry_id"]).toBe("blockr.core-dataset_block");
+      expect(span.attributes["blockr.block.registry_id"]).toBe("dataset_block");
+      expect(span.attributes["blockr.block.package"]).toBe("blockr.core");
     }
     recorded.restore();
   });

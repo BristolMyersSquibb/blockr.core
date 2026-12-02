@@ -28,7 +28,7 @@ import type { HostRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { keepContext } from "../trace/index.ts";
-import { givenNotifier, isObject, own, packageFromId, quoted, sourceModule } from "../util/index.ts";
+import { givenNotifier, idText, interned, internedRecord, isObject, nestedValue, own, quoted, sourceModule } from "../util/index.ts";
 import type { Replied } from "../util/index.ts";
 import type { Answers, ClassRequest } from "./answers.ts";
 
@@ -37,20 +37,37 @@ import type { Answers, ClassRequest } from "./answers.ts";
 // blocks it lacks evaluated again.
 const ATTEMPTS = 3;
 
-// Why a request rejects. Where R replied, the error holds the status and the
-// conditions of R's reply. Where the request did not go to R, it holds what
-// kept the request from R:
-// - In `notReady`, each block that the request reads and that is not ready,
-//   with its status, whatever the type of the request. A block class's
-//   request reads by input, so each of its entries also names the input that
-//   the block feeds. The request of an output reads the block of the output,
-//   which is not ready where no result of it is in sight.
-// - In `unlinked`, each input that the request reads and that no link feeds.
-//   Only a block class's request reads inputs, so only it fills `unlinked`.
+/**
+ * Why a request rejects. Where R replied, the error holds the status and the
+ * conditions of R's reply. Where the request did not go to R, it holds what
+ * kept the request from R, in `notReady` and `unlinked`.
+ */
 export class RequestError extends Error {
+  /** The status of R's reply, or null where the request did not go to R. */
   readonly status: Exclude<ReplyStatus, "ok"> | null;
+  /** The conditions of R's reply, none where the request did not go to R. */
   readonly conditions: readonly Condition[];
-  readonly notReady: readonly { readonly block: BlockId; readonly status: BlockStatus; readonly input?: string }[];
+  /**
+   * Each block that the request reads and that is not ready, with its status,
+   * whatever the type of the request.
+   * The request of an output reads the block of the output, which is not
+   * ready where no result of it is in sight.
+   */
+  readonly notReady: readonly {
+    /** The block's id. */
+    readonly block: BlockId;
+    /** The block's status. */
+    readonly status: BlockStatus;
+    /**
+     * The input that the block feeds, for a block class's request, which reads
+     * by input.
+     */
+    readonly input?: string;
+  }[];
+  /**
+   * Each input that the request reads and that no link feeds.
+   * Only a block class's request reads inputs, so only it fills `unlinked`.
+   */
   readonly unlinked: readonly string[];
 
   constructor(
@@ -98,14 +115,14 @@ export async function blockRequest(
 ): Promise<Json | Blob> {
   const spec = own(entry.requests, name);
   if (spec === undefined) {
-    throw new Error(`The block class "${entry.id}" has no request "${name}".`);
+    throw new Error(`The block class "${idText(entry)}" has no request "${name}".`);
   }
   if (!isObject(given)) {
     throw new TypeError(`The args of the request "${name}" are an object of state args and parameters.`);
   }
   if (opts.file !== undefined && spec.file !== true) {
     throw new TypeError(
-      `The request "${name}" of the block class "${entry.id}" takes no file, since its new_block_request() names no argument for one.`,
+      `The request "${name}" of the block class "${idText(entry)}" takes no file, since its new_block_request() names no argument for one.`,
     );
   }
   const notifier = givenNotifier(opts, `the request "${name}" of block "${block}"`);
@@ -113,7 +130,7 @@ export async function blockRequest(
   const what = `The request "${name}" of block "${block}"`;
   // The block's UI module, which made the request, with the package of its
   // class.
-  const module = sourceModule({ block }, packageFromId(entry.id));
+  const module = sourceModule({ block }, entry.package);
   const inCaller = keepContext();
 
   for (let attempt = 1; ; attempt++) {
@@ -134,16 +151,18 @@ export async function blockRequest(
     for (const [arg, value] of Object.entries(given)) {
       if (value !== undefined) args[arg] = value;
     }
-    const options: Record<string, Json> = {};
+    // The values of the board options that the request reads, by package and
+    // then by id, as the board holds them.
+    const options: Record<string, Record<string, Json>> = {};
     for (const id of spec.options) {
-      const value = own(board.options, id);
-      if (value !== undefined) options[id] = value;
+      const value = nestedValue(board.options, internedRecord(id));
+      if (value !== undefined) (options[id.package] ??= {})[id.id] = value;
     }
 
     const request: ClassRequest = {
       kind: "request",
       type: "block_class",
-      registry_id: entry.id,
+      registry_id: interned(entry.package, entry.id),
       block,
       name,
       args,

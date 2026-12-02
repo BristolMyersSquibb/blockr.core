@@ -18,6 +18,10 @@
 # served alone.
 # The evaluator knows its session by `session_id`, as by Shiny's token of the
 # session, and knows none unless given.
+# R makes it inside the Shiny session `shiny_session`, where given, as
+# `serve()`'s server function makes it inside the session, while the test
+# hands it messages and runs its queue outside the session, as R's event loop
+# does in an app.
 # It holds the output families that the available packages list, as `serve()`
 # reads them, unless `families` gives others.
 local_evaluator <- function(board = list(blocks = list()), data = list(),
@@ -25,6 +29,7 @@ local_evaluator <- function(board = list(blocks = list()), data = list(),
                             plugins = default_app_plugins(data),
                             frontend = default_frontend(plugins),
                             hello = TRUE, session_id = NULL,
+                            shiny_session = NULL,
                             families = app_families(),
                             frame = parent.frame()) {
 
@@ -52,14 +57,17 @@ local_evaluator <- function(board = list(blocks = list()), data = list(),
     .env = frame
   )
 
-  session$evaluator <- new_evaluator(
-    board = board,
-    data = data,
-    lock = lock,
-    plugins = plugins,
-    frontend = frontend,
-    families = families,
-    session_id = session_id
+  session$evaluator <- with_session(
+    shiny_session,
+    new_evaluator(
+      board = board,
+      data = data,
+      lock = lock,
+      plugins = plugins,
+      frontend = frontend,
+      families = families,
+      session_id = session_id
+    )
   )
 
   session$send <- function(message) {
@@ -155,21 +163,24 @@ sample_recipe <- function(block, inputs = list()) {
 
   recipes <- list(
     a = list(
-      "blockr.core-dataset_block",
+      pkg_id("blockr.core", "dataset_block"),
       list(dataset = "iris", package = "datasets")
     ),
-    b = list("blockr.core-head_block", list(n = 6L, direction = "head")),
+    b = list(
+      pkg_id("blockr.core", "head_block"),
+      list(n = 6L, direction = "head")
+    ),
     c = list(
-      "blockr.core-merge_block",
+      pkg_id("blockr.core", "merge_block"),
       list(by = "Species", all_x = FALSE, all_y = FALSE)
     ),
     d = list(
-      "blockr.core-subset_block",
+      pkg_id("blockr.core", "subset_block"),
       list(subset = "log(Sepal.Width - 3) > 0", select = "")
     ),
-    e = list("blockr.core-rbind_block", as_json_object(list())),
+    e = list(pkg_id("blockr.core", "rbind_block"), as_json_object(list())),
     f = list(
-      "blockr.core-scatter_block",
+      pkg_id("blockr.core", "scatter_block"),
       list(x = "Sepal.Length", y = "Sepal.Width")
     )
   )
@@ -306,7 +317,10 @@ local_block_class <- function(cls, frame = parent.frame()) {
   id <- cls[["id"]]
   entry <- register_block(block_constructor(cls), id, paste("A", id))
 
-  withr::defer(unregister_blocks(entry[["id"]]), envir = frame)
+  withr::defer(
+    unregister_blocks(pkg_id(entry[["package"]], entry[["id"]])),
+    envir = frame
+  )
 
   invisible(entry)
 }
@@ -520,7 +534,8 @@ report_export <- function(reads, format) {
 }
 
 # The requests that packages give, for the duration of `frame`:
-# blockr.io gives the requests of its board option data_dir,
+# blockr.io gives the requests of its board option data_dir, in the board
+# option's entry of its listing,
 # blockr.code's plugin class gives the request script, for the script of the
 # blocks it reads, and blockr.md's gives the request export, which reports
 # progress. The packages list their board option and plugin classes, since the
@@ -536,7 +551,18 @@ local_request_types <- function(frame = parent.frame()) {
 
   local_listing( # nolint: object_usage_linter.
     "blockr.io",
-    list(options = list(data_dir = list(module = "js/data-dir.js"))),
+    list(
+      options = list(
+        data_dir = list(
+          module = "js/data-dir.js",
+          requests = list(
+            list_dir = function(path = "") {
+              list(path = "/home/analyst", dirs = c("data", "projects"))
+            }
+          )
+        )
+      )
+    ),
     frame = frame
   )
 
@@ -558,19 +584,6 @@ local_request_types <- function(frame = parent.frame()) {
     blockr.code = "0.1.0",
     blockr.io = "0.1.0",
     blockr.md = "0.1.0",
-    frame = frame
-  )
-
-  testthat::local_mocked_s3_method(
-    "board_option_requests",
-    "data_dir_option",
-    function(x, ...) {
-      list(
-        list_dir = function(path = "") {
-          list(path = "/home/analyst", dirs = c("data", "projects"))
-        }
-      )
-    },
     frame = frame
   )
 
@@ -598,7 +611,7 @@ condition_class <- function(reply) {
 # with the data set given.
 locked_recipe_a <- function(dataset = "iris") {
   list(
-    registry_id = "blockr.core-dataset_block",
+    registry_id = pkg_id("blockr.core", "dataset_block"),
     state = list(dataset = dataset, package = "datasets"),
     inputs = list()
   )
@@ -609,7 +622,7 @@ locked_recipe_a <- function(dataset = "iris") {
 locked_recipe_b <- function(n = 6L,
                             inputs = list(recipe_input("a", 1L, "data"))) {
   list(
-    registry_id = "blockr.core-head_block",
+    registry_id = pkg_id("blockr.core", "head_block"),
     state = list(n = n, direction = "head"),
     inputs = inputs
   )

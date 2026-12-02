@@ -303,6 +303,8 @@ The action keeps the file where its package decides and returns its path.
 The module then submits that path into the block's state, as `file_path`.
 
 A request reads a __board option__, an option that a user changes while the app runs, only where `new_block_request()` names it by its constructor, in `options`.
+A board option is named by the package that lists it and its ID within that package, as `n_rows` of blockr.core.
+So two packages may each list a board option of one ID.
 The client then sends the board option's value with each request, and keeps the answers by it.
 A class names the board options that its UI module reads itself in the `options` of `new_block_class()`, by their constructors as well.
 
@@ -317,6 +319,7 @@ Core has three output families:
 - The family `plot_output()` shows a plot as an image, drawn at the size of the element that shows it.
 - The family `text_output()` shows any result as `print()` shows it. R shows the results of a class that leaves `output` out through this family.
 
+A family gets the values of the board options in `options`, by package and then by ID, as `options$blockr.core$n_rows`.
 A family is a generic that dispatches on the class of the result.
 So a package that knows another class of table adds a `table_output()` method that returns a table output, rather than a block class.
 Every block whose class names `table_output` then shows such a result as a table.
@@ -326,13 +329,14 @@ A method for lazy tables, which pages them in their database, has this shape, wi
 table_output.tbl_lazy <- function(result, options = list(), info = list(),
                                   params = list(), ...) {
   number <- if (is.null(params$page)) 1L else params$page
-  page <- fetch_page(result, number, options$n_rows)
+  size <- options$blockr.core$n_rows
+  page <- fetch_page(result, number, size)
   new_table_output(
     columns = data.frame(name = colnames(page), class = column_classes(page)),
     rows = page,
     total = NA,
     page = number,
-    page_size = options$n_rows
+    page_size = size
   )
 }
 ```
@@ -368,7 +372,7 @@ table_output <- new_output_family(
 1. R names the board options of the block class's output family, and the renderer of its outputs, in the class's entry of the block registry.
 2. The client puts those board options on the board, and loads the renderer.
 3. The client asks R for the block's first output, with the values of those board options.
-4. The renderer reads the values that the output was asked with through its host, as `host.option("n_rows")`, which throws for any other ID.
+4. The renderer reads the values that the output was asked with through its host, each by its package and its ID, as `host.option(host.id("blockr.core", "n_rows"))`, which throws for any other ID.
 
 A family that hands its results to other families names them in `families`, and then reads their board options too, and each of its outputs is drawn by the renderer of the family whose class the output has.
 A family that shows a model as a table of its coefficients hands its table to `table_output`:
@@ -487,7 +491,7 @@ Its UI draws a new sample by submitting a new seed when a user asks for one.
 ## The UI module
 
 A class's UI is an ES module that its package ships in `inst/`.
-Core loads it the first time it shows a block of the class, and mounts it with a __host__, through which the module reads and edits its one block.
+Core loads it the first time it shows a block of the class, and mounts it with a __host__, through which the module reads and edits its block and reaches the rest of the board.
 The module exports the major of core's JS API that it was built against, and a default with a `render()` function:
 
 ```ts
@@ -524,6 +528,7 @@ The host gives the module everything it may use:
 | `request(name, args, opts)` | a request of the class, with state args and parameters in `args`, whose reply's conditions core shows the user unless `opts.notifier` takes them |
 | `evaluate(params)` | a one-time evaluation of the block with parameters, which its `block_eval()` method reads |
 | `module(id)` | a module that another package offers, by its ID |
+| `core` | the `CoreApi` of the board, which frontends and plugins get too, for what the module reads or does beyond its block, such as the status of another block or a blockr option |
 
 A module meets the contract of a block's UI by these rules:
 
@@ -539,7 +544,7 @@ A module meets the contract of a block's UI by these rules:
 5. A module draws only inside its element and keeps nothing on the page, such as an element ID, since core can mount one block's UI in several places at once.
 
 Core's React SDK and its controls keep these rules for every input that they bind.
-A module reads the value of a board option through `host.context().option(id)`, as `option("n_rows")`.
+A module reads the value of a board option through `host.context().option(id)`, by the board option's package and its ID, as `option(host.id("blockr.core", "n_rows"))`.
 It reads only those that its class names in `options` and those that its requests read, since core puts only those on the board before it calls `render()`.
 For any other ID, `option()` throws an error that names the class and the ID, a misspelled one included.
 
@@ -593,10 +598,16 @@ The SDK holds these:
   It gives the input a `Bound`, the interface through which an input of blockr.ui takes the value that it shows and submits.
 - The hook `useRequest()` follows a request, which it asks again whenever its args or the revisions of the block's inputs change. Its `loading` says whether it is asking, while `answer` keeps the last answer and `error` says why the latest ask failed.
 - For the renderers of output classes, the function `outputRenderer()` and the hook `useOutput()`.
-- For the UIs of plugins, the hooks `useBoard()`, `useStatus()` and `useNotified()`, which follow the board, a block's status and the notifications about a board object through `CoreApi`.
-  A plugin's UI reads those about the plugin itself with `useNotified(core, { plugin })`, given the id of its class.
+- The hooks `useBoard()`, `useStatus()` and `useNotified()`, which follow the board, a block's status and the notifications about a board object through `CoreApi`.
+  A plugin's UI gets `CoreApi` as `core`.
+  A block's UI reaches it through its host, as `useStatus(host.core, id)` follows the status of another block.
+  A plugin's UI reads the notifications about the plugin itself with `useNotified(core, { plugin })`, given the id of its class.
   Given a function that takes plain data from the board, such as each block's name, as in `useBoard(core, (board) => Object.values(board.blocks).map((block) => block.name))`, `useBoard()` gives that data instead.
   The component then draws again only where that data changes, and not for a change of another part of the board, such as a block's state.
+
+The SDK holds what draws nothing, so that a page whose UIs use its hooks, but draw with no component of blockr.ui, loads no React Aria.
+What core draws for a UI comes from `@blockr/core/components`, as `NotificationList`, which shows the notifications that `useNotified()` gives.
+A plugin that draws a block draws its block icon with `BlockIcon` and its status dot with `StatusDot`, and places both itself.
 
 The components of blockr.ui are React Aria's, after React Aria's Tailwind starter kit, and draw with blockr.ui's theme variables.
 Those that an input binds take a `bound` from `useValue()`, and keep the contract's rules through it:
@@ -722,7 +733,7 @@ An arg without a default is optional in the type, as the merge block's `by?: rea
 
 A package keeps such sources outside `inst/`, such as in `srcts/`, and builds them into `inst/js/`.
 It builds with esbuild and core's build preset, `@blockr/core/build`, which extends the build preset of blockr.ui, `@blockr/ui/build`, with core's own entry points.
-The preset leaves the module's imports of React, of blockr.ui's components, `@blockr/ui`, of React Aria's three packages, `react-aria-components`, `react-aria` and `react-stately`, and of core's React SDK, its binding and its controls, as imports.
+The preset leaves the module's imports of React, of blockr.ui's components, `@blockr/ui`, of React Aria's three packages, `react-aria-components`, `react-aria` and `react-stately`, and of core's React SDK, its components, its binding and its controls, as imports.
 The page that R serves resolves them through an import map, to the one copy of each that blockr.ui or blockr.core ships, so the module's bundle holds none of them.
 The module then runs the components of the blockr.ui and the SDK of the blockr.core that it runs on, and its inputs take the classes of blockr.ui's stylesheet.
 A module imports React Aria's packages only for what no component of blockr.ui does.
@@ -791,14 +802,19 @@ A link to the R library would leave them unresolved.
 A copy does not follow an update of blockr.core, and npm removes it at its next install.
 So the package installs it before each script, rather than once.
 
-The schema can be written by hand, or generated from the type, such as with `ts-json-schema-generator`:
+The schema can be written by hand, or generated from the type in `build.ts`, with `typeSchemas()` from `@blockr/core/build`:
 
-```sh
-npx ts-json-schema-generator --path srcts/head-block/state.ts --type State \
-  --no-top-ref --no-type-check -o inst/js/head-block.schema.json
+```ts
+import { typeSchemas } from "@blockr/core/build";
+
+const schema = typeSchemas("srcts/head-block/state.ts", { tsconfig: "tsconfig.json" })("State");
+await writeFile("inst/js/head-block.schema.json", `${JSON.stringify(schema, null, 2)}\n`);
 ```
 
 That schema allows no state arg that the type lacks and requires each one that the type does not mark optional.
+The comment on each state arg becomes its description.
+A type that the state takes from core, such as `Json`, gets no description, since core's reference documents it.
+So an edit of a comment in core leaves the package's schema as it is.
 The package commits what it builds into `inst/js/`, since `R CMD check` and CRAN run no Node, and leaves the rest out of the R package in `.Rbuildignore`:
 
 ```
@@ -814,7 +830,7 @@ The package commits what it builds into `inst/js/`, since `R CMD check` and CRAN
 
 A module written in plain JS or TypeScript draws with core's controls, which are blockr.ui's inputs bound as `useValue()` binds them, through `controls()`.
 A package that bundles its modules imports `controls()` from `@blockr/core/controls`.
-A package that builds nothing reaches the controls through its host, as the module `blockr.core-controls`, and writes its modules in JS, type-checked through `// @ts-check`:
+A package that builds nothing reaches the controls through its host, as the module `controls` of blockr.core, whose ID the host's `id()` makes of the package and the module's ID, and writes its modules in JS, type-checked through `// @ts-check`:
 
 ```js
 // @ts-check
@@ -830,7 +846,7 @@ const ends = [
 export default {
   async render({ el, host, signal }) {
     const { controls } = /** @type {typeof import("@blockr/core/controls")} */ (
-      await host.module("blockr.core-controls")
+      await host.module(host.id("blockr.core", "controls"))
     );
     const ui = controls(host, signal);
     const n = ui.number("n", { label: "Number of rows", minValue: 0, step: 1 });
@@ -878,10 +894,9 @@ A class defined outside a package, such as in an app script, names a module besi
 
 ## Registration
 
-Each app holds the block classes that it offers in a __block registry__ of its own, under a __registry ID__ `{pkg}-{id}`, such as `blockr.core-head_block`.
-The class gives its registry ID: `{pkg}` is the package whose code calls `new_block_class()`, and `{id}` is the id that the class takes.
+Each app holds the block classes that it offers in a __block registry__ of its own, under a __registry ID__ of two parts, the class's package and its id, such as `list(package = "blockr.core", id = "head_block")`.
+The class gives its registry ID: the package is the one whose code calls `new_block_class()`, and the id is the one that the class takes.
 So renaming a constructor leaves the registry ID as it is, while changing a class's id changes it, and boards saved before then no longer find the class.
-A class's id holds no `-`, since a registry ID splits at its first `-`.
 The registry holds each class with its metadata, so that R evaluates a block, and resolves a request, without building a block.
 R sends the client each class's entry, with its data inputs, its module, the schema of its state, the state a new block starts with and its requests.
 
@@ -923,14 +938,15 @@ A class that names a function of its own package, such as a request, finds that 
 An `@include` tag, from which roxygen writes the `Collate` field, makes R source that file first.
 
 Registration reads the class from its constructor.
-A class defined outside a package, such as in an app script, records no package, and its registry ID is the class's id alone:
+A class defined outside a package, such as in an app script, records no package, so the package of its registry ID is `NULL`:
 
 ```{r}
 register_block(new_head_block, "Head", "Keeps the first or last rows")
 
-registry_id_from_block(new_head_block())
+id <- registry_id_from_block(new_head_block())
+id
 
-unregister_blocks("head_block")
+unregister_blocks(id)
 ```
 
 ## Testing
@@ -1057,7 +1073,11 @@ test("marks n above the rows of its input and submits a pick", async () => {
 ```
 
 The stub's `setState()` and `setContext()` change the state or the context from outside the module, as undo or a new revision of an input does.
-A module that reaches other packages' modules through its host gets them from the stub's option `modules`, such as `{ "blockr.core-controls": controls }`, with `controls` imported from `@blockr/core/controls`.
+A module that reaches other packages' modules through its host gets them from the stub's option `modules`, by package and then by id, such as `{ "blockr.core": { controls } }`, with `controls` imported from `@blockr/core/controls`.
+A module that reads the board through its host's `core` gets the `CoreApi` from the stub's option `core`.
+The function `stubCore()` of `@blockr/core/stubs` gives one in its `core`.
+It starts core on a board whose R replies come from the fixtures of the wire protocol.
+Without the option `core`, reading the host's `core` throws an error that names the option.
 
 A module written without React draws with core's controls, and a call that makes or changes a control draws the control at once, outside React's `act()`.
 So each test file of such a module turns off React's act environment, which [the stubs of blockr.ui turn on](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Drawing-and-acting.html#step):

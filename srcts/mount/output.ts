@@ -28,7 +28,8 @@
 //    output that names another renderer than the one drawing, as one of a
 //    subclass may, is drawn by that one. The renderer reads the values of
 //    those board options through its host's option(), as the output was
-//    asked with them.
+//    asked with them. Its host carries the CoreApi of the board as `core`,
+//    for what the renderer reads or does beyond the output it draws.
 // 4. It asks again when the revision, one of those board options, the info or
 //    the parameters change, while the block reads ready and the output is on
 //    screen. Meanwhile it keeps drawing the last output, whatever the block's
@@ -69,8 +70,8 @@
 import type { Store } from "../store/index.ts";
 import type { BlockStatus, Scheduler } from "../scheduler/index.ts";
 import type { Condition, OutputInfo, OutputReply, Reply } from "../protocol/index.ts";
-import type { BlockId, OptionId } from "../types/board.ts";
-import type { CoreFailure, SourceModule } from "../types/core-api.ts";
+import type { BlockId, Board, OptionId, RendererId } from "../types/board.ts";
+import type { CoreApi, CoreFailure, SourceModule } from "../types/core-api.ts";
 import type { OutputHost, OutputRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputRenderer } from "../types/outputs.ts";
@@ -84,7 +85,11 @@ import {
   isObject,
   jsonEqual,
   own,
-  packageFromId,
+  idText,
+  interned,
+  internedRecord,
+  nestedRecord,
+  nestedValue,
   sourceModule,
 } from "../util/index.ts";
 import { createLog, log } from "../log/index.ts";
@@ -114,10 +119,11 @@ export interface OutputEvent {
   readonly payload: Json;
 }
 
-// What an output was asked with.
+// What an output was asked with, the values of the board options by package
+// and then by id, as the board holds them.
 interface Asked {
   readonly revision: number;
-  readonly options: Readonly<Record<OptionId, Json>>;
+  readonly options: Board["options"];
   readonly info: OutputInfo;
   readonly params: Readonly<Record<string, Json>>;
 }
@@ -213,6 +219,9 @@ export interface OutputDeps {
   // holds what the output's element sits in, and what calls `fn` as it
   // changes.
   readonly onScreen: OnScreenOf;
+  // The CoreApi of the board. The host of each renderer that the mount draws
+  // with carries it as `core`.
+  readonly core: CoreApi;
 }
 
 // What CoreApi's onScreen says of the output of a block, by the output's
@@ -275,9 +284,9 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   if (found === undefined) {
     throw new Error(`The board holds no block "${block}" whose output to mount.`);
   }
-  const entry = own(store.blockRegistry(), found.registry_id);
+  const entry = store.blockRegistry().get(found.registry_id);
   if (entry === undefined) {
-    throw new Error(`The block registry has no class "${found.registry_id}" for block "${block}".`);
+    throw new Error(`The block registry has no class "${idText(found.registry_id)}" for block "${block}".`);
   }
 
   const shelf = deps.shelves.of(block);
@@ -288,19 +297,18 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   // class names for its outputs and every renderer of them reads, which the
   // mount keeps on the board while it lasts and asks with, the first time
   // included.
-  const outputOptions = entry.output_options ?? [];
-  // The registry id of the block's class, which names it in what the mount
-  // says.
-  const registryId = entry.id;
+  const outputOptions = (entry.output_options ?? []).map(internedRecord);
+  // How what the mount says names the block's class.
+  const className = idText(entry);
   // The renderers that may draw the block's output, by id: those that the
   // block class's entry names, one for each family whose outputs the class's
   // family makes, and any other that an output names. The mount loads each,
   // and asks once all are loaded, so that it asks for no output that no
   // renderer can draw. Where none is named, the mount learns the renderer from
   // the first output.
-  const expected = new Map<string, OutputRenderer>();
-  const ready = new Map<string, Prepared>();
-  const preparing = new Map<string, Promise<Prepared>>();
+  const expected = new Map<RendererId, OutputRenderer>();
+  const ready = new Map<RendererId, Prepared>();
+  const preparing = new Map<RendererId, Promise<Prepared>>();
 
   let info = measure.info(el);
   let held: Made | undefined;
@@ -328,31 +336,33 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
 
   // The renderer as the module of the block's output, with its package.
   const rendererModule = (renderer: OutputRenderer): SourceModule =>
-    sourceModule({ block }, packageFromId(renderer.id), renderer.id);
+    sourceModule({ block }, renderer.package, rendererIdOf(renderer));
 
   // Loads a renderer.
   function prepare(given: OutputRenderer): Promise<Prepared> {
-    let loading = preparing.get(given.id);
+    const id = rendererIdOf(given);
+    let loading = preparing.get(id);
     if (loading === undefined) {
       loading = (async () => {
-        const pkg = packageFromId(given.id);
+        const pkg = given.package;
         const source = given.css === undefined ? { module: given.module } : { module: given.module, css: given.css };
         const mod = mountableModule<OutputArgs>(await loader.load(source, pkg), given.module, pkg);
         return { renderer: given, mod };
       })();
-      preparing.set(given.id, loading);
+      preparing.set(id, loading);
     }
     return loading;
   }
 
   // Loads a renderer that may draw the block's output, then asks.
   function expect(given: OutputRenderer): void {
-    if (expected.has(given.id)) return;
-    expected.set(given.id, given);
+    const id = rendererIdOf(given);
+    if (expected.has(id)) return;
+    expected.set(id, given);
     prepare(given).then(
       (prepared) => {
         if (ended()) return;
-        ready.set(given.id, prepared);
+        ready.set(id, prepared);
         sync();
       },
       (failure: unknown) => {
@@ -372,11 +382,11 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   // change to the board, the scheduler may announce a new status before the
   // store has told the mount of the change, so the mount reads the board from
   // the store rather than from what it last heard.
-  function values(ids: readonly OptionId[]): Readonly<Record<OptionId, Json>> {
+  function values(ids: readonly OptionId[]): Board["options"] {
     const options = store.board().options;
-    return Object.fromEntries(
-      ids.flatMap((id) => {
-        const value = own(options, id);
+    return nestedRecord(
+      ids.flatMap((id): [OptionId, Json][] => {
+        const value = nestedValue(options, id);
         return value === undefined ? [] : [[id, value]];
       }),
     );
@@ -399,7 +409,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
     if (waiting.size === 0 && !onScreen()) return undefined;
     const ids = named();
     if (ids === undefined) return undefined;
-    if (ids.some((id) => !Object.hasOwn(store.board().options, id))) return undefined;
+    if (ids.some((id) => nestedValue(store.board().options, id) === undefined)) return undefined;
     const status = scheduler.status(block);
     if (status?.status !== "ready") return undefined;
     return { asked: { revision: status.revision, options: values(ids), info, params: shelf.params }, ids };
@@ -409,7 +419,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   function fits(asked: Asked, want: Asked, ids: readonly OptionId[]): boolean {
     if (asked.revision !== want.revision || !jsonEqual(asked.info, want.info)) return false;
     if (!jsonEqual(asked.params, want.params)) return false;
-    return ids.every((id) => jsonEqual(own(asked.options, id), own(want.options, id)));
+    return ids.every((id) => jsonEqual(nestedValue(asked.options, id), nestedValue(want.options, id)));
   }
 
   function sync(): void {
@@ -585,7 +595,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
     error = null;
     const named = next.output.renderer;
     expect(named);
-    if (drawing !== undefined && drawing.prepared.renderer.id !== named.id) unmountRenderer();
+    if (drawing !== undefined && rendererIdOf(drawing.prepared.renderer) !== rendererIdOf(named)) unmountRenderer();
     draw();
     announce();
     wake();
@@ -598,7 +608,15 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
     const named = held.output.renderer;
     prepare(named).then(
       (prepared) => {
-        if (ended() || drawing !== undefined || held?.output.renderer.id !== prepared.renderer.id || !onScreen()) return;
+        if (
+          ended() ||
+          drawing !== undefined ||
+          held === undefined ||
+          rendererIdOf(held.output.renderer) !== rendererIdOf(prepared.renderer) ||
+          !onScreen()
+        ) {
+          return;
+        }
         mountRenderer(prepared);
       },
       (failure: unknown) => {
@@ -620,7 +638,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
         else current.cleanup = rendered;
       } catch (failure) {
         if (signal.signal.aborted) return;
-        const pkg = packageFromId(prepared.renderer.id);
+        const pkg = prepared.renderer.package;
         const why = new ModuleError(prepared.renderer.module, pkg, `failed in render(): ${errorMessage(failure)}`, {
           cause: failure,
         });
@@ -650,11 +668,11 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
 
   // The values of the board options of the class's outputs, which an output
   // was asked with, and for those that it was not asked with, the board's.
-  function optionsFor(asked: Asked | undefined): Readonly<Record<OptionId, Json>> {
+  function optionsFor(asked: Asked | undefined): Board["options"] {
     const now = store.board().options;
-    return Object.fromEntries(
-      outputOptions.flatMap((id) => {
-        const value = asked !== undefined && Object.hasOwn(asked.options, id) ? asked.options[id] : own(now, id);
+    return nestedRecord(
+      outputOptions.flatMap((id): [OptionId, Json][] => {
+        const value = (asked === undefined ? undefined : nestedValue(asked.options, id)) ?? nestedValue(now, id);
         return value === undefined ? [] : [[id, value]];
       }),
     );
@@ -741,7 +759,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
       const fields = { output, name, args: { ...args }, options: target.asked.options, params: target.asked.params };
       const asked: OutputAsk =
         opts.scope === "renderer"
-          ? { kind: "request", type: "renderer", renderer: prepared.renderer.id, ...fields }
+          ? { kind: "request", type: "renderer", renderer: rendererIdOf(prepared.renderer), ...fields }
           : { kind: "request", type: "output_class", ...fields };
       const { reply, body } = await inCaller(() =>
         deps.answers.ask(
@@ -800,6 +818,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
       output: () => held?.output ?? null,
       body: () => held?.body ?? null,
       params: () => held?.asked.params ?? EMPTY,
+      id: interned,
       option(id) {
         let memo = named;
         if (memo === undefined || memo.for !== held) {
@@ -807,7 +826,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
             optionsFor(held?.asked),
             outputOptions,
             (unnamed) =>
-              `The output family of block class "${registryId}" names no board option "${unnamed}" in R, so the renderer "${prepared.renderer.id}" cannot read it.`,
+              `The output family of block class "${className}" names no board option "${unnamed}" in R, so the renderer "${idText(prepared.renderer)}" cannot read it.`,
           );
           memo = { for: held, read };
           named = memo;
@@ -859,6 +878,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
         return mine;
       },
       log: createLog(module.package ?? null),
+      core: deps.core,
       announce() {
         if (following) announceTo(listeners);
       },
@@ -908,7 +928,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   // Keeps the board options of the class's outputs on the board while the
   // mount lasts. Where one does not go onto the board, which core has
   // reported, the mount asks R for nothing, and the host's error() gives why.
-  const by = `the outputs of block class "${entry.id}"`;
+  const by = `the outputs of block class "${className}"`;
   const keepingOutputOptions = deps.keepOptions(outputOptions, by, lackOutputOptions);
   void keepingOutputOptions.added.then((failures) => {
     if (failures.length > 0) lackOutputOptions();
@@ -916,7 +936,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
 
   function lackOutputOptions(): void {
     if (ended()) return;
-    const missing = outputOptions.filter((id) => !Object.hasOwn(store.board().options, id));
+    const missing = outputOptions.filter((id) => nestedValue(store.board().options, id) === undefined);
     failed(coreFailure("board_option_failed", withoutOptions(by, missing)));
   }
 
@@ -962,4 +982,10 @@ function sorted(x: Json): Json {
     );
   }
   return x;
+}
+
+// The renderer's id, its package and its name, as core's table holds it, so
+// that === tells whether two outputs name the same renderer.
+function rendererIdOf(renderer: OutputRenderer): RendererId {
+  return interned(renderer.package, renderer.id);
 }

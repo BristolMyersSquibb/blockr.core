@@ -5,9 +5,16 @@
 # It also keeps what the server function exports for end-to-end tests,
 # as Shiny keeps it: each value's expression with the environment to evaluate
 # it in, by name.
-transport_session <- function() {
+# The HTTP request that opened it holds the entries of `request`, in the form
+# that Shiny gives them in `session$request`, as
+# `HTTP_POSIT_CONNECT_USER_SESSION_TOKEN` for a header.
+transport_session <- function(request = list()) {
 
   session <- shiny::MockShinySession$new()
+
+  # The mock's own request is an empty environment, which warns as it is read.
+  rm("request", envir = session)
+  session$request <- list2env(request)
 
   session$sent <- list()
   session$data_objs <- list()
@@ -188,6 +195,17 @@ served_replies <- function(app, ..., session = transport_session()) {
   )
 
   replies
+}
+
+# The head of the page of an app that serve() returned, as R makes the page
+# for a browser's request of the app's root.
+served_head <- function(app) {
+
+  page <- app$httpHandler(
+    list(REQUEST_METHOD = "GET", PATH_INFO = "/", QUERY_STRING = "")
+  )
+
+  sub(".*<head>(.*)</head>.*", "\\1", page$content)
 }
 
 # The block registry of an app that serve() returned, which serve() built for

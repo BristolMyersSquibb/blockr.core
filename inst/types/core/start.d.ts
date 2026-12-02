@@ -1,5 +1,5 @@
 import type { Place, ShowDialog, ShowMenu } from "../actions/index.ts";
-import type { LoaderOptions, Measure } from "../mount/index.ts";
+import type { LoaderOptions, LocalStorage, Measure } from "../mount/index.ts";
 import type { Transport } from "../protocol/index.ts";
 import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule } from "../types/core-api.ts";
@@ -18,7 +18,7 @@ export interface FrontEnds {
     render(core: CoreApi, signal: AbortSignal, failures: readonly string[]): Promise<void>;
     show(object: Parameters<CoreApi["show"]>[0], signal: AbortSignal): Promise<void>;
     advanced?(signal: AbortSignal): Place | undefined;
-    card?(core: CoreApi, signal: AbortSignal): void;
+    card?(core: CoreApi, signal: AbortSignal): Promise<void> | undefined;
 }
 export interface Changed {
     readonly package: string;
@@ -35,6 +35,7 @@ export interface StartOptions {
     readonly showDialog?: ShowDialog;
     readonly fail?: (error: Error) => void;
     readonly otel?: () => Promise<OtelModule>;
+    readonly localStorage?: LocalStorage;
 }
 export interface Started {
     readonly ready: Promise<CoreApi>;

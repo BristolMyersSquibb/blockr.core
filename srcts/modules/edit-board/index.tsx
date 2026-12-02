@@ -1,10 +1,14 @@
-// Core's Edit board plugin, the module of the plugin class
-// blockr.core-edit_board_plugin, whose default export is the class without its
-// id, with the plugin's `ui`, as The Edit board plugin has it
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.15).
-// An app runs it unless its rows leave it out, and every frontend places it as
-// it places any plugin whose class has a `ui`, where core mounts it with
-// mountPlugin().
+/**
+ * Core's Edit board plugin, the module of the plugin class
+ * edit_board_plugin of blockr.core, whose default export is the class without its
+ * id, with the plugin's `ui`, as The Edit board plugin has it
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.15).
+ * An app runs it unless its rows leave it out, and every frontend places it as
+ * it places any plugin whose class has a `ui`, where core mounts it with
+ * mountPlugin().
+ * @module
+ */
+
 // It adds the board's blocks, links and stacks through its forms, which are
 // the advanced actions of the board actions that play core's roles
 // add_block_role, add_link_role and add_stack_role on the board. Those are
@@ -32,10 +36,20 @@ import type { PluginClass } from "../../store/index.ts";
 import type { CoreApi } from "../../types/core-api.ts";
 import { EditBoard } from "./board.tsx";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
+/** The plugin class without its id, with its `ui`. */
 export default {
+  /**
+   * The plugin's UI, which every frontend places as it places any plugin whose
+   * class has a `ui`.
+   */
   ui: {
+    /** Draws the plugin in `el`, and returns the cleanup that unmounts it. */
     render({ el, core }: { el: HTMLElement; core: CoreApi; signal: AbortSignal }): () => void {
       const root = createRoot(el);
       flushSync(() => {

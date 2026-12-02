@@ -23,6 +23,9 @@ function jsonEqual(a, b) {
   return false;
 }
 
+// srcts/util/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
 // srcts/binding/binding.ts
 var PAUSE = 500;
 function bind(host, key, next, last, given) {
@@ -163,18 +166,19 @@ function createSource(host) {
   if ("option" in host) {
     return {
       value(key) {
+        const named = idText(host.option);
         if (typeof key === "function") {
-          throw new TypeError(`The value of the board option "${host.option}" is bound by its id, not through functions.`);
+          throw new TypeError(`The value of the board option "${named}" is bound by its id, not through functions.`);
         }
-        if (key !== host.option) {
-          throw new Error(`The host of the board option "${host.option}" holds no value "${key}".`);
+        if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
+          throw new Error(`The host of the board option "${named}" holds no value ${JSON.stringify(key)}.`);
         }
         return {
           get: () => host.value(),
           submit(value, opts) {
             if (jsonEqual(host.value(), value)) return null;
             if (value === void 0) {
-              return Promise.reject(new Error(`The board option "${host.option}" always holds a value, so none of it is unset.`));
+              return Promise.reject(new Error(`The board option "${named}" always holds a value, so none of it is unset.`));
             }
             return host.submit(value, opts);
           }
@@ -188,6 +192,9 @@ function createSource(host) {
   }
   return {
     value(key, change) {
+      if (typeof key !== "string" && typeof key !== "function") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key)}.`);
+      }
       const read = typeof key === "function" ? key : (state) => own(state, key);
       const build = typeof key === "function" ? change : (value) => ({ [key]: value });
       if (typeof build !== "function") {

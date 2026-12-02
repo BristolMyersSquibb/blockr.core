@@ -29,15 +29,17 @@ import {
 import { HELLO, stubCore } from "../../stubs/index.ts";
 import type { StubAdvanced, StubCoreOptions, StubMenu } from "../../stubs/index.ts";
 import type { HelloReply, Request } from "../../protocol/index.ts";
-import type { PluginClass, StorageControl } from "../../store/index.ts";
+import type { Option, PluginClass, StorageControl } from "../../store/index.ts";
 import { shownIcon } from "../../testing/icons.ts";
 import { classModule, listedModules, pluginUi } from "../../testing/plugins.ts";
+import { waitForLoaded } from "../../testing/loading.ts";
 import { logged } from "../../testing/logged.ts";
-import { withoutPlugins, withPlugins } from "../../testing/store.ts";
+import { withOptions, withoutPlugins, withPlugins } from "../../testing/store.ts";
 import type { GivenPlugin } from "../../testing/store.ts";
 import type { Board, JsonBoard, PluginClassId } from "../../types/board.ts";
 import type { CoreApi, Notification } from "../../types/core-api.ts";
 import type { LogLine } from "../../types/log.ts";
+import { idText, interned, nestedRecord } from "../../util/index.ts";
 import * as basic from "./index.tsx";
 
 // A module that writes what it draws and for which block, as a block's UI or
@@ -56,14 +58,25 @@ function stub(what: string) {
   };
 }
 
-const entries = Object.values(HELLO.block_registry);
-// The basic frontend is core's own, which the CoreApi for tests serves, while
-// core's Edit board plugin draws with a stub of its ui.
+const entries = HELLO.block_registry;
+// Each block's UI and each renderer is a stub, by the URL that R serves it at.
 const MODULES: Readonly<Record<string, unknown>> = {
-  "blockr.core-edit_board_plugin": classModule({ ui: pluginUi().ui }),
   ...Object.fromEntries(entries.map((entry) => [entry.module, stub("UI")])),
   ...Object.fromEntries(entries.flatMap((entry) => (entry.renderers ?? []).map((renderer) => [renderer.module, stub("Output")]))),
 };
+// The basic frontend is core's own, which the CoreApi for tests serves, while
+// core's Edit board plugin draws with a stub of its ui, by the package and the
+// id of its class.
+const OFFERED: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  "blockr.core": { edit_board_plugin: classModule({ ui: pluginUi().ui }) },
+};
+
+// The modules that a test offers by package and then by id, beside the stub of
+// the Edit board plugin's ui.
+function offering(given: StubCoreOptions["offered"] = {}): Readonly<Record<string, Readonly<Record<string, unknown>>>> {
+  const packages = new Set([...Object.keys(OFFERED), ...Object.keys(given)]);
+  return Object.fromEntries([...packages].map((pkg) => [pkg, { ...OFFERED[pkg], ...given[pkg] }]));
+}
 
 interface Drawn {
   el: HTMLElement;
@@ -91,7 +104,9 @@ const stops: (() => void)[] = [];
 async function drawn(options: StubCoreOptions = {}): Promise<Drawn> {
   const el = document.createElement("div");
   document.body.append(el);
-  const stubbed = await act(() => stubCore({ el, ...options, modules: { ...MODULES, ...options.modules } }));
+  const stubbed = await act(() =>
+    stubCore({ el, ...options, modules: { ...MODULES, ...options.modules }, offered: offering(options.offered) }),
+  );
   stops.push(stubbed.stop);
   const settled = () => act(() => stubbed.settled());
   await settled();
@@ -146,8 +161,8 @@ function card(el: HTMLElement, name: string): HTMLElement {
   return find(el, `article[aria-label="${name}"]`);
 }
 
-// The status that the badge in a card's header shows.
-const badge = (card: HTMLElement): string => find(card, "header [data-status]").textContent;
+// The status that the status dot in a card's header reads.
+const dot = (card: HTMLElement): string | undefined => find(card, "header [data-status]").dataset.status;
 
 // The line of a card's footer, a ready block's summary, or null where the card
 // draws no footer.
@@ -304,27 +319,28 @@ function groupOpen(group: HTMLElement): boolean {
 }
 
 // The class of core's basic frontend, which raises its own notifications.
-const BASIC = "blockr.core-basic_frontend_plugin";
+const BASIC = interned("blockr.core", "basic_frontend_plugin");
 
 // The class of core's Edit board plugin, which the page shows in a section.
-const EDIT_BOARD = "blockr.core-edit_board_plugin";
+const EDIT_BOARD = interned("blockr.core", "edit_board_plugin");
 
 // The class of core's own storage plugin, which the app of the fixture hello
 // runs.
-const FILE_STORAGE = "blockr.core-file_storage_plugin";
+const FILE_STORAGE = interned("blockr.core", "file_storage_plugin");
 
-// The app's plugin of the class given, with the name given, as the reply names
-// it.
-const plugin = (cls: PluginClass, name: string): Readonly<Record<PluginClassId, GivenPlugin>> => ({ [cls.id]: { name } });
+// The app's plugins of the classes given, each with the name given, as the
+// reply names them, by the package and then by the id of each one's class.
+const plugins = (...given: readonly (readonly [PluginClass, string])[]): Readonly<Record<string, Readonly<Record<string, GivenPlugin>>>> =>
+  nestedRecord(given.map(([cls, name]) => [cls.id, { name }] as const));
 
 // What the test gives core for an app that runs the plugins given, of the
 // classes given, each the default export of its class's module.
 function withClasses(
   classes: readonly PluginClass[],
-  plugins: Readonly<Record<PluginClassId, GivenPlugin>>,
+  running: Readonly<Record<string, Readonly<Record<string, GivenPlugin>>>>,
   hello = HELLO,
 ): StubCoreOptions {
-  return { hello: withPlugins(plugins, hello), modules: listedModules(classes) };
+  return { hello: withPlugins(running, hello), ...listedModules(classes) };
 }
 
 // The text of the board that the page saves, as `edit` changes it.
@@ -359,7 +375,7 @@ describe("the page", () => {
     expect(groupOpen(stack)).toBe(true);
 
     await click(titled(stack));
-    await act(() => core.commands.run("blockr.core-change_board", { name: "Sepals" }));
+    await act(() => core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
     await settled();
     expect(core.store.board().name).toBe("Sepals");
     // It stays collapsed as the board changes, and its blocks' UIs stay.
@@ -379,7 +395,7 @@ describe("the page", () => {
     }
     expect(card(el, "Head").textContent).toContain("UI of b");
     expect(card(el, "Head").textContent).toContain("Output of b");
-    expect(badge(card(el, "Head"))).toBe("ready");
+    expect(dot(card(el, "Head"))).toBe("ready");
   });
 });
 
@@ -399,7 +415,7 @@ describe("a card", () => {
     });
 
     const head = card(el, "Head");
-    expect(badge(head)).toBe("ready");
+    expect(dot(head)).toBe("ready");
     // The footer is the last line of the output's box, whose end holds the
     // handle that resizes the box, and the pills sit below the box.
     const footer = find(head, "footer");
@@ -435,7 +451,7 @@ describe("a card", () => {
     });
 
     const merge = card(el, "Merge");
-    expect(badge(merge)).toBe("invalid");
+    expect(dot(merge)).toBe("invalid");
     expect(summary(merge)).toBeNull();
     expect(pills(merge)).toEqual(["1 message"]);
     expect(banners(merge)).toEqual([]);
@@ -452,7 +468,7 @@ describe("a card", () => {
           ? { status: "error", conditions: [{ severity: "error", class: ["simpleError", "error", "condition"], phase: "expr", message: "No rows" }] }
           : undefined,
     });
-    expect(badge(card(el, "Head"))).toBe("ready");
+    expect(dot(card(el, "Head"))).toBe("ready");
 
     // The user changes the block's state, and R fails to evaluate it.
     fails = true;
@@ -463,7 +479,7 @@ describe("a card", () => {
 
     expect(find(card(el, "Iris"), '[aria-label="Output"]').dataset.ready).toBe("true");
     const head = card(el, "Head");
-    expect(badge(head)).toBe("failed");
+    expect(dot(head)).toBe("failed");
     expect(find(head, '[aria-label="Output"]').dataset.ready).toBe("false");
     expect(find(head, '[aria-label="Output"]').className).toContain("bc:opacity-50");
     expect(find(head, '[aria-label="Output"]').className).toContain("bc:grayscale");
@@ -482,7 +498,7 @@ describe("a card", () => {
     expect(core.scheduler.status("c")?.status).toBe("waiting");
     const why = core.scheduler.status("c")?.reason;
     expect(why).toMatch(/^This block is waiting for/);
-    expect(badge(card(el, "Merge"))).toBe("waiting");
+    expect(dot(card(el, "Merge"))).toBe("waiting");
     expect(pills(card(el, "Merge"))).toEqual(["1 message"]);
     await click(button(card(el, "Merge"), "1 message"));
     expect(banners(card(el, "Merge"))).toEqual([["message", why]]);
@@ -498,13 +514,13 @@ describe("a card", () => {
     });
 
     const output = (name: string): HTMLElement => find(card(el, name), '[aria-label="Output"]');
-    expect(badge(card(el, "Head"))).toBe("failed");
+    expect(dot(card(el, "Head"))).toBe("failed");
     expect(output("Head").className).toContain("bc:h-0");
     expect(output("Head").parentElement?.className).not.toContain("bc:h-104");
     expect(summary(card(el, "Head"))).toBeNull();
     expect(pills(card(el, "Head"))).toEqual(["error"]);
     expect(banners(card(el, "Head"))).toEqual([["error", "No rows"]]);
-    expect(badge(card(el, "Merge"))).toBe("waiting");
+    expect(dot(card(el, "Merge"))).toBe("waiting");
     expect(output("Merge").className).toContain("bc:h-0");
 
     // The user changes the block's state, and R evaluates it.
@@ -514,15 +530,15 @@ describe("a card", () => {
     });
     await settled();
 
-    expect(badge(card(el, "Head"))).toBe("ready");
+    expect(dot(card(el, "Head"))).toBe("ready");
     expect(output("Head").className).toContain("bc:flex-1");
     expect(output("Head").parentElement?.className).toContain("bc:h-104");
     expect(summary(card(el, "Head"))).not.toBeNull();
-    expect(badge(card(el, "Merge"))).toBe("ready");
+    expect(dot(card(el, "Merge"))).toBe("ready");
     expect(output("Merge").className).toContain("bc:flex-1");
   });
 
-  test("draws the dot of its block's status in the colour that core's stylesheet holds for the status, which every plugin draws it in, and the word in the muted text colour", async () => {
+  test("draws the block icon, with core's status dot on its lower right corner, in the theme variable that core maps the status onto", async () => {
     const { el } = await drawn({
       evaluate: (request) =>
         request.block === "b"
@@ -530,20 +546,32 @@ describe("a card", () => {
           : undefined,
     });
 
-    // The colours of the badge's dot and of its word.
-    // The border takes a quarter of the word's colour.
-    const colours = (name: string): { dot: string[]; word: string[] } => {
-      const shown = find(card(el, name), "header [data-status]");
-      const of = (part: Element): string[] =>
-        part.className.split(" ").filter((cls) => /^bc:(bg|text)-/.test(cls) && cls !== "bc:text-xs");
-      return { dot: of(find(shown, '[aria-hidden="true"]')), word: of(shown) };
-    };
-    expect(badge(card(el, "Iris"))).toBe("ready");
-    expect(colours("Iris")).toEqual({ dot: ["bc:bg-status-ready"], word: ["bc:text-muted-foreground"] });
-    expect(badge(card(el, "Head"))).toBe("failed");
-    expect(colours("Head")).toEqual({ dot: ["bc:bg-status-failed"], word: ["bc:text-muted-foreground"] });
-    expect(badge(card(el, "Merge"))).toBe("waiting");
-    expect(colours("Merge")).toEqual({ dot: ["bc:bg-status-waiting"], word: ["bc:text-muted-foreground"] });
+    // The block icon is 32px, in the colour of the class's category, with
+    // the class's icon. The class's name shows beside it, so the block icon
+    // is hidden from a screen reader and names the class in no tooltip.
+    const blockIcon = find(card(el, "Head"), "header [data-category]");
+    expect(blockIcon.dataset.category).toBe("transform");
+    expect(blockIcon.dataset.size).toBe("32");
+    expect(blockIcon.style.color).toBe("var(--bc-color-category-transform, var(--bc-color-category-uncategorized))");
+    expect(blockIcon.querySelector("svg")).not.toBeNull();
+    expect(blockIcon.getAttribute("aria-hidden")).toBe("true");
+    expect(blockIcon.tabIndex).toBe(-1);
+    expect(find(card(el, "Iris"), "header [data-category]").dataset.category).toBe("input");
+
+    // The dot sits on the block icon's lower right corner, in the colour of the
+    // theme variable for the status that it reads.
+    const tone = (name: string): string[] =>
+      find(card(el, name), "header [data-status]").className.split(" ").filter((cls) => cls.startsWith("bc:text-"));
+    const shown = find(card(el, "Head"), "header [data-status]");
+    expect(shown.parentElement).toBe(blockIcon.parentElement);
+    expect(shown.className).toContain("bc:absolute bc:-bottom-[2px] bc:-right-[2px]");
+    expect(dot(card(el, "Iris"))).toBe("ready");
+    expect(tone("Iris")).toEqual(["bc:text-success"]);
+    expect(dot(card(el, "Head"))).toBe("failed");
+    expect(tone("Head")).toEqual(["bc:text-destructive"]);
+    expect(dot(card(el, "Merge"))).toBe("waiting");
+    expect(tone("Merge")).toEqual(["bc:text-warning"]);
+    expect(await tipOnFocus(find(card(el, "Merge"), "header [data-status]"))).toBe("Waiting for a data input");
   });
 
   test("opens its block's menu of board actions, which core draws, from its button, so that every board action on the block shows, those of packages too", async () => {
@@ -557,7 +585,17 @@ describe("a card", () => {
     // The button shows Lucide's ellipsis.
     expect(shownIcon(actions)).toEqual(Ellipsis);
     // Links feed every input of the head block, so it offers no Prepend block.
-    expect(labels(head)).toEqual(["Append block", "Create link", "Create stack", "Rename", "Edit inputs", "Copy block ID", "Remove block"]);
+    // The stack Input holds it, so it offers Remove from stack.
+    expect(labels(head)).toEqual([
+      "Append block",
+      "Create link",
+      "Create stack",
+      "Rename",
+      "Edit inputs",
+      "Remove from stack",
+      "Copy block ID",
+      "Remove block",
+    ]);
     head.escape();
     // The bind block is variadic, so it takes one more link, and no stack
     // holds it, as the stack Input holds the head block, so it joins one.
@@ -603,7 +641,7 @@ describe("a card", () => {
     await inMenu(() => appending.pick("subset block"));
     await settled();
     const [subset] = added(board());
-    expect(subset?.[1].registry_id).toBe("blockr.core-subset_block");
+    expect(subset?.[1].registry_id).toBe(interned("blockr.core", "subset_block"));
     expect(Object.values(board().links)).toContainEqual({ from: "b", to: subset?.[0], input: "data" });
     expect(card(el, "Subset").textContent).toContain(`UI of ${subset?.[0] ?? ""}`);
     await step(() => {
@@ -622,6 +660,8 @@ describe("a card", () => {
     const shown = page.advanced();
     expect(shown).toMatchObject({ title: "Prepend block", target: { block: "e" } });
     const form = shown?.el ?? document.body;
+    // Core draws the picker once it has loaded it.
+    await waitForLoaded(() => labelled(form, "Block class"));
     expect(labelled(form, "Block class").value).toBe("data");
     await chosen(form, "Block class", "dataset", "dataset block");
     await step(() => {
@@ -653,17 +693,73 @@ describe("the toolbar", () => {
     await click(button(el, "Options"));
     await settled();
     // The board holds n_rows, which the table renderer names, and dark_mode,
-    // which core's basic frontend requires.
-    expect(Object.keys(board().options).sort()).toEqual(["dark_mode", "n_rows"]);
+    // which core's basic frontend requires, both under blockr.core.
+    expect(Object.keys(board().options)).toEqual(["blockr.core"]);
+    expect(Object.keys(board().options["blockr.core"] ?? {}).sort()).toEqual(["dark_mode", "n_rows"]);
     expect(texts(dialog(), "h3")).toEqual(["Table options", "Theme options"]);
     // The categories sit in one box, which draws a line between each two.
     const boxes = new Set([...dialog().querySelectorAll("section")].map((section) => section.parentElement));
     expect([...boxes].map((box) => box?.className)).toEqual([expect.stringMatching(/(^| )bc:divide-y( |$)/)]);
-    expect(dialog().textContent).toContain("Preview rows");
+    // Core draws the UIs of its board options once it has loaded them.
+    await waitForLoaded(() => {
+      expect(dialog().textContent).toContain("Preview rows");
+      toggleButton(find(dialog(), 'section[aria-label="Theme options"]'), "Light/dark mode", "Dark");
+    });
 
     await click(toggleButton(find(dialog(), 'section[aria-label="Theme options"]'), "Light/dark mode", "Dark"));
-    expect(board().options.dark_mode).toBe("dark");
+    expect(board().options["blockr.core"]?.dark_mode).toBe("dark");
     expect(document.documentElement.getAttribute("data-bk-mode")).toBe("dark");
+  });
+
+  test("lists the categories in alphabetical order, and the board options of each by their labels, whatever order the packages list them in and the board holds them in", async () => {
+    // A board option of blockr.test whose UI shows its label.
+    const option = (id: string, label: string, category: string): Option => ({
+      id: interned("blockr.test", id),
+      label,
+      category,
+      schema: { type: "boolean" },
+      default: false,
+      ui: {
+        render({ el }) {
+          el.append(Object.assign(document.createElement("p"), { textContent: label }));
+        },
+      },
+    });
+    const given = [option("zoom", "Zoom", "View options"), option("grid", "Grid", "View options"), option("accent", "Accent color", "Color options")];
+    const json = HELLO.board;
+    const hello = withOptions(
+      given.map(({ id }) => id),
+      {
+        ...HELLO,
+        packages: { ...HELLO.packages, "blockr.test": "0.1.0" },
+        board: {
+          ...json,
+          packages: { ...json.packages, "blockr.test": "0.1.0" },
+          board: {
+            ...json.board,
+            options: { "blockr.test": Object.fromEntries(given.map(({ id }) => [id.id, { value: false, version: 1 }])), ...json.board.options },
+          },
+        },
+      },
+    );
+    const { el, core, board, settled } = await drawn({ hello, ...listedModules([], given) });
+
+    await click(button(el, "Options"));
+    await settled();
+    // R lists the board options of blockr.test after core's, and the board
+    // holds them ahead of core's, each in the order given.
+    expect([...core.options.registered().keys()].map(idText)).toEqual([
+      "n_rows of blockr.core",
+      "dark_mode of blockr.core",
+      "zoom of blockr.test",
+      "grid of blockr.test",
+      "accent of blockr.test",
+    ]);
+    expect(Object.keys(board().options)).toEqual(["blockr.test", "blockr.core"]);
+    expect(texts(dialog(), "h3")).toEqual(["Color options", "Table options", "Theme options", "View options"]);
+    await waitForLoaded(() => {
+      expect(texts(find(dialog(), 'section[aria-label="View options"]'), "p")).toEqual(["Grid", "Zoom"]);
+    });
   });
 
   test("renames the board", async () => {
@@ -754,7 +850,7 @@ function storagePlugin(controls: (args: { core: CoreApi; plugin: PluginClassId }
   let current = controls;
   const listeners = new Set<() => void>();
   const cls: PluginClass = {
-    id: "blockr.test-session_plugin",
+    id: interned("blockr.test", "session_plugin"),
     storage: {
       controls: (args) => current(args),
       subscribe(listener) {
@@ -766,7 +862,7 @@ function storagePlugin(controls: (args: { core: CoreApi; plugin: PluginClassId }
     },
   };
   return {
-    options: withClasses([cls], plugin(cls, "Session"), withoutPlugins(HELLO, FILE_STORAGE)),
+    options: withClasses([cls], plugins([cls, "Session"]), withoutPlugins(HELLO, FILE_STORAGE)),
     set(next: (args: { core: CoreApi; plugin: PluginClassId }) => readonly StorageControl[]): void {
       current = next;
       for (const listener of [...listeners]) listener();
@@ -921,8 +1017,10 @@ describe("the storage controls", () => {
     expect(parts(page.el).slice(-2)).toEqual(["Saved", "Share"]);
 
     // The controls read the board, as a status may show the board's name.
-    storage.set(() => [{ kind: "status", id: "saved", text: `Unsaved ${page.board().name}` }]);
-    await act(() => page.core.commands.run("blockr.core-change_board", { name: "Sepals" }));
+    await step(() => {
+      storage.set(() => [{ kind: "status", id: "saved", text: `Unsaved ${page.board().name}` }]);
+    });
+    await act(() => page.core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
     expect(parts(page.el).at(-1)).toBe("Unsaved Sepals");
 
     page.stop();
@@ -944,7 +1042,7 @@ describe("the storage controls", () => {
       { kind: "button", id: "odd", label: "Odd", shortcut: "Hyper+O", run: ran("odd") },
     ]);
     const { el, core, board } = await drawn(storage.options);
-    await act(() => core.commands.run("blockr.core-change_board", { name: "Sepals" }));
+    await act(() => core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
 
     const save = new KeyboardEvent("keydown", { key: "s", ctrlKey: true, bubbles: true, cancelable: true });
     await step(() => {
@@ -1020,7 +1118,6 @@ describe("the storage controls", () => {
   });
 
   test("draw the first of the controls of one list that share an id, and a warning in their place where controls() fails, of which the page hears once", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { runs, ran } = running();
     const storage = storagePlugin(() => [
       { kind: "button", id: "save", label: "Save", shortcut: "Mod+S", run: ran("save") },
@@ -1049,7 +1146,7 @@ describe("the storage controls", () => {
       expect(await tipOnFocus(find(warning, '[role="button"]'))).toBe("The storage controls failed: No session.");
       expect(parts(page.el)).toEqual(["Options", "Undo", "Redo", "Storage failed"]);
       // It draws again with the same failure, which the page has heard of.
-      await act(() => page.core.commands.run("blockr.core-change_board", { name: "Sepals" }));
+      await act(() => page.core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
       await step(() => {
         press(document.body, "s", { ctrlKey: true });
       });
@@ -1068,20 +1165,14 @@ describe("the storage controls", () => {
 describe("a plugin", () => {
   // A class whose plugin runs from its start alone, with no place on the
   // screen.
-  const bridge: PluginClass = { id: "blockr.test-bridge_plugin", start: () => undefined };
+  const bridge: PluginClass = { id: interned("blockr.test", "bridge_plugin"), start: () => undefined };
 
   test("whose class has a ui shows beside the board in a section of its own, which the user collapses without core unmounting its UI", async () => {
     const ui = pluginUi();
-    const notes: PluginClass = { id: "blockr.test-notes_plugin", ui: ui.ui };
+    const notes: PluginClass = { id: interned("blockr.test", "notes_plugin"), ui: ui.ui };
     // A class whose plugin draws with the ui of the notes' class.
-    const later: PluginClass = { id: "blockr.test-later_plugin", ui: ui.ui };
-    const page = await drawn(
-      withClasses([notes, bridge, later], {
-        ...plugin(notes, "To do"),
-        ...plugin(bridge, "Bridge"),
-        ...plugin(later, "Later"),
-      }),
-    );
+    const later: PluginClass = { id: interned("blockr.test", "later_plugin"), ui: ui.ui };
+    const page = await drawn(withClasses([notes, bridge, later], plugins([notes, "To do"], [bridge, "Bridge"], [later, "Later"])));
     const shown = () => sections(page.el).map((drawn) => [titled(drawn).textContent, isOpen(drawn)]);
 
     // Each section starts open, in the order of the app's plugins, titled by
@@ -1104,7 +1195,7 @@ describe("a plugin", () => {
     // A collapsed section stays collapsed as the board changes, and its
     // plugin's UI stays mounted.
     await click(titled(section(page.el, "To do")));
-    await act(() => page.core.commands.run("blockr.core-change_board", { name: "Sepals" }));
+    await act(() => page.core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
     await page.settled();
     expect(page.board().name).toBe("Sepals");
     expect(shown()).toEqual([
@@ -1179,7 +1270,7 @@ describe("a plugin", () => {
 
   test("whose ui cannot draw shows why on its section, from its pill, and in no toast, while the section leaves the element of its ui empty", async () => {
     const broken: PluginClass = {
-      id: "blockr.test-broken_plugin",
+      id: interned("blockr.test", "broken_plugin"),
       ui: {
         render() {
           throw new Error("No canvas.");
@@ -1190,13 +1281,13 @@ describe("a plugin", () => {
     let page: Drawn;
     let errors: readonly LogLine[];
     try {
-      page = await drawn(withClasses([broken], plugin(broken, "Broken")));
+      page = await drawn(withClasses([broken], plugins([broken, "Broken"])));
     } finally {
       reported.restore();
       errors = reported.errors();
     }
     expect(errors.map((line) => line.error?.message)).toEqual([
-      'The ui of the plugin class "blockr.test-broken_plugin" failed in render(): No canvas.',
+      'The ui of the plugin class "broken_plugin of blockr.test" failed in render(): No canvas.',
     ]);
 
     const shown = section(page.el, "Broken");
@@ -1204,7 +1295,7 @@ describe("a plugin", () => {
     expect(banners(shown)).toEqual([]);
     expect(toasts(page.el)).toEqual([]);
     await click(button(shown, "error"));
-    expect(banners(shown)).toEqual([["error", 'The ui of the plugin class "blockr.test-broken_plugin" failed in render(): No canvas.']]);
+    expect(banners(shown)).toEqual([["error", 'The ui of the plugin class "broken_plugin of blockr.test" failed in render(): No canvas.']]);
     expect(bodyOf(shown).textContent).toBe("");
   });
 });
@@ -1246,7 +1337,7 @@ describe("what is on screen", () => {
       return { top: 0, bottom: height, left: 0, right: width, width, height, x: 0, y: 0, toJSON: () => ({}) };
     });
     const { core } = await drawn();
-    expect(core.onScreen.get()).toEqual({ blocks: ["b"], plugins: ["blockr.core-edit_board_plugin"] });
+    expect(core.onScreen.get()).toEqual({ blocks: ["b"], plugins: [EDIT_BOARD] });
   });
 
   test("has core ask R for a card's output once the card is in view, while the card keeps the room of its output, and keep drawing the output as the card leaves", async () => {
@@ -1328,7 +1419,7 @@ describe("showing a block or a plugin", () => {
 // either.
 function droppingHello(): HelloReply {
   const json = HELLO.board;
-  const filter = { registry_id: "blockr.dplyr-filter_block", version: 1, state: {}, name: "Filter", locked: null };
+  const filter = { registry_id: { package: "blockr.dplyr", id: "filter_block" }, version: 1, state: {}, name: "Filter", locked: null };
   return {
     ...HELLO,
     board: {
@@ -1337,8 +1428,8 @@ function droppingHello(): HelloReply {
       board: {
         ...json.board,
         blocks: { ...json.board.blocks, x: filter },
-        plugins: { ...json.board.plugins, "blockr.gone-gone_plugin": { state: {}, version: 1 } },
-        options: { ...json.board.options, zoom: { value: 2, version: 1, package: "blockr.zoom" } },
+        plugins: { ...json.board.plugins, "blockr.gone": { gone_plugin: { state: {}, version: 1 } } },
+        options: { ...json.board.options, "blockr.zoom": { zoom: { value: 2, version: 1 } } },
       },
     },
   };
@@ -1354,8 +1445,8 @@ describe("what the user learns", () => {
         "Board",
         [
           'The board opened without the block "Filter", since this app lacks the package blockr.dplyr 0.3.0.',
-          'The board opened without the state of the plugin "blockr.gone-gone_plugin", since this app does not run it.',
-          'The board opened without the value of the board option "zoom", since this app lacks the package blockr.zoom 0.1.0.',
+          'The board opened without the state of the plugin "gone_plugin of blockr.gone", since this app does not run it.',
+          'The board opened without the value of the board option "zoom of blockr.zoom", since this app lacks the package blockr.zoom 0.1.0.',
         ].join("\n"),
       ],
     ]);
@@ -1363,7 +1454,7 @@ describe("what the user learns", () => {
 
     // A board that opens later starts core and the frontend again, which shows
     // only the toast of what that board dropped.
-    const read = { registry_id: "blockr.io-read_block", version: 1, state: {}, name: "Read", locked: null };
+    const read = { registry_id: { package: "blockr.io", id: "read_block" }, version: 1, state: {}, name: "Read", locked: null };
     const later = (json: JsonBoard): JsonBoard => ({
       ...json,
       packages: { ...json.packages, "blockr.io": "0.1.0" },
@@ -1466,7 +1557,7 @@ describe("what the user learns", () => {
     // feeds Head's one input from Wide sepals, in a step that is no undo step.
     // So the store refuses to undo the user's step, the history's last, which
     // would give that input a second link.
-    await act(() => core.commands.run("blockr.core-remove_link", { id: "ab" }));
+    await act(() => core.commands.run(interned("blockr.core", "remove_link"), { id: "ab" }));
     act(() => {
       core.store.apply({ links: { add: { db: { from: "d", to: "b", input: "data" } } } }, "assistant", { undo: false });
     });
@@ -1486,10 +1577,10 @@ describe("what the user learns", () => {
     expect(toasts(el)).toEqual([["error", "Board", refusal]]);
 
     // A command that the command registry refuses shows alike.
-    await act(() => expect(core.commands.run("blockr.core-remove_block", { id: "nowhere" })).rejects.toThrow());
+    await act(() => expect(core.commands.run(interned("blockr.core", "remove_block"), { id: "nowhere" })).rejects.toThrow());
     expect(toasts(el)).toEqual([
       ["error", "Board", refusal],
-      ["error", "Board", expect.stringMatching(/^The command "blockr\.core-remove_block" refused to run/)],
+      ["error", "Board", expect.stringMatching(/^The command "remove_block of blockr\.core" refused to run/)],
     ]);
     // The frontend raises none of its own.
     expect(core.notifications.get().map(({ source, about }) => [source, about])).toEqual([
@@ -1598,7 +1689,7 @@ describe("what the user learns", () => {
 describe("undo and redo", () => {
   test("are bound to their shortcuts, which a text field keeps for its own typing", async () => {
     const { el, core, board } = await drawn();
-    await act(() => core.commands.run("blockr.core-change_board", { name: "Sepals" }));
+    await act(() => core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
 
     await step(() => {
       press(document.body, "z", { ctrlKey: true });
@@ -1626,7 +1717,7 @@ describe("undo and redo", () => {
     const { el, core, board } = await drawn();
     expect([button(el, "Undo").disabled, button(el, "Redo").disabled]).toEqual([true, true]);
 
-    await act(() => core.commands.run("blockr.core-change_board", { name: "Sepals" }));
+    await act(() => core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
     expect([button(el, "Undo").disabled, button(el, "Redo").disabled]).toEqual([false, true]);
 
     await click(button(el, "Undo"));
@@ -1636,7 +1727,7 @@ describe("undo and redo", () => {
 
   test("take back and apply again the steps of every origin, the assistant's among them", async () => {
     const { el, core, board } = await drawn();
-    await act(() => core.commands.run("blockr.core-change_board", { name: "Sepals" }, "assistant"));
+    await act(() => core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }, "assistant"));
     expect([button(el, "Undo").disabled, button(el, "Redo").disabled]).toEqual([false, true]);
 
     await click(button(el, "Undo"));
@@ -1664,8 +1755,8 @@ function lockedHello(lock: HelloReply["lock"]): HelloReply {
 
 describe("a locked board", () => {
   test("draws no control for what the board lock fixes, and the UI only of the blocks it leaves open", async () => {
-    const notes: PluginClass = { id: "blockr.test-notes_plugin", ui: pluginUi().ui };
-    const page = await drawn(withClasses([notes], plugin(notes, "To do"), lockedHello({ board: true, load: true })));
+    const notes: PluginClass = { id: interned("blockr.test", "notes_plugin"), ui: pluginUi().ui };
+    const page = await drawn(withClasses([notes], plugins([notes, "To do"]), lockedHello({ board: true, load: true })));
     const { el } = page;
 
     // The board options, the history, saving and the plugins stay, since no
@@ -1690,7 +1781,7 @@ describe("a locked board", () => {
     await click(button(el, "Options"));
     await settled();
     await click(toggleButton(find(dialog(), 'section[aria-label="Theme options"]'), "Light/dark mode", "Dark"));
-    expect(board().options.dark_mode).toBe("dark");
+    expect(board().options["blockr.core"]?.dark_mode).toBe("dark");
   });
 
   test("under the load lock alone, draws every control but the one for opening a board", async () => {
@@ -1705,7 +1796,7 @@ describe("a locked board", () => {
 
 describe("the cleanup that render() returns", () => {
   test("ends what the frontend drew, demanded and bound", async () => {
-    const stubbed = await stubCore({ modules: MODULES });
+    const stubbed = await stubCore({ modules: MODULES, offered: OFFERED });
     const el = document.createElement("div");
     document.body.append(el);
     let cleanup = (): void => undefined;
@@ -1714,7 +1805,7 @@ describe("the cleanup that render() returns", () => {
     });
     await act(() => stubbed.settled());
     expect(el.querySelectorAll("article")).toHaveLength(6);
-    await act(() => stubbed.core.commands.run("blockr.core-change_board", { name: "Sepals" }));
+    await act(() => stubbed.core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
 
     act(() => {
       cleanup();

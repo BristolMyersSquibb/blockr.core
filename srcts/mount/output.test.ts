@@ -16,18 +16,35 @@ import type { PlayedR } from "../testing/r.ts";
 import { logged } from "../testing/logged.ts";
 import { handedOn } from "../testing/notifications.ts";
 import { coreOptions, hello, noCore, noUi } from "../testing/store.ts";
+import type { BlockId, OptionId } from "../types/board.ts";
 import type { Notification, Raised, SourceModule } from "../types/core-api.ts";
 import type { OutputHost, OutputModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputRenderer } from "../types/outputs.ts";
 import type { RegistryEntry } from "../types/registry.ts";
+import { idText, interned, nestedValue } from "../util/index.ts";
 import type { Notify, Raise, Replied } from "../util/index.ts";
 import { createLoader, createMounts, ModuleError, RequestError } from "./index.ts";
 import type { Measure, Mounts, OnScreenOf, OutputEvent } from "./index.ts";
 
-const TABLE: OutputRenderer = { id: "blockr.core-table_output", module: "blockr.core/basic-table.js?v=b7e2a915" };
-const PREVIEW: OutputRenderer = { id: "mypkg-labelled_table", module: "mypkg/labelled-table.js?v=1", css: "mypkg/labelled-table.css?v=2" };
-const TEXT: OutputRenderer = { id: "blockr.core-text_output", module: "blockr.core/basic-text.js?v=3c8f61d0" };
+const TABLE: OutputRenderer = { package: "blockr.core", id: "table_output", module: "blockr.core/basic-table.js?v=b7e2a915" };
+const PREVIEW: OutputRenderer = {
+  package: "mypkg",
+  id: "labelled_table",
+  module: "mypkg/labelled-table.js?v=1",
+  css: "mypkg/labelled-table.css?v=2",
+};
+const TEXT: OutputRenderer = { package: "blockr.core", id: "text_output", module: "blockr.core/basic-text.js?v=3c8f61d0" };
+// The id of core's plain table renderer, as core's table holds it.
+const TABLE_ID = interned("blockr.core", "table_output");
+
+// Core's board option n_rows, and those of a package blockr.test that the
+// tests define, as core's table holds their ids.
+const N_ROWS = interned("blockr.core", "n_rows");
+const ZOOM = interned("blockr.test", "zoom");
+const NOWHERE = interned("blockr.test", "nowhere");
+const BROKEN = interned("blockr.test", "broken");
+const ONCE = interned("blockr.test", "once");
 
 const INFO: OutputInfo = {
   width: 640,
@@ -43,20 +60,33 @@ const INFO: OutputInfo = {
 // mounts bring theirs.
 const bare: HelloReply = { ...hello, board: { ...hello.board, board: { ...hello.board.board, options: {} } } };
 
+// The board options given, each as a record of its package and its id, as
+// JSON holds it.
+function records(ids: readonly OptionId[]): { package: string; id: string }[] {
+  return ids.map((id) => ({ package: id.package, id: id.id }));
+}
+
 // The reply bare, whose block classes' entries name the board options given
 // for their outputs, as R names those that the output family of a class
 // holds.
-function outputsRead(ids: readonly string[]): HelloReply {
+function outputsRead(ids: readonly OptionId[]): HelloReply {
   return {
     ...bare,
-    block_registry: Object.fromEntries(
-      Object.entries(bare.block_registry).map(([id, entry]) => [id, { ...entry, output_options: [...ids] }]),
-    ),
+    block_registry: bare.block_registry.map((entry) => ({ ...entry, output_options: records(ids) })),
   };
 }
 
-// A board option that a renderer of table outputs may name besides n_rows.
-const zoom: Option = { id: "zoom", label: "Zoom", category: "View options", schema: { type: "number" }, default: 1, ui: noUi };
+// How what core says names the class of the block given on the store's board,
+// as "head_block of blockr.core".
+function className(store: Store, block: BlockId): string {
+  const id = store.board().blocks[block]?.registry_id;
+  if (id === undefined) throw new Error(`The board holds no block "${block}".`);
+  return idText(id);
+}
+
+// A board option of blockr.test that a renderer of table outputs may name
+// besides n_rows.
+const zoom: Option = { id: ZOOM, label: "Zoom", category: "View options", schema: { type: "number" }, default: 1, ui: noUi };
 
 // A renderer that keeps each host it is mounted with, and each output that
 // its host held as it announced one.
@@ -208,9 +238,9 @@ async function setup(
   async function open(given: HelloReply): Promise<Setup> {
     const controller = new AbortController();
     const { signal } = controller;
-    const store = createStore({ signal });
+    const store = createStore({ hello: given, signal });
     for (const option of [...coreOptions, zoom, ...options]) store.options.register(option);
-    await store.open(given);
+    await store.open();
     const commands = createCommands(store, { signal });
     const scheduler = createScheduler({ store, client: r.client, nextRevision: page, signal });
     scheduler.start();
@@ -303,17 +333,17 @@ afterEach(() => {
 describe("asking", () => {
   test("loads the renderer that the entry names and adds the board options of the class's outputs before it asks R", async () => {
     const table = renderer();
-    const s = await setup({ [TABLE.module]: table.exports }, { reply: outputsRead(["n_rows", "zoom"]) });
+    const s = await setup({ [TABLE.module]: table.exports }, { reply: outputsRead([N_ROWS, ZOOM]) });
     const el = await ready(s);
 
     expect(s.imported).toEqual([TABLE.module]);
-    expect(s.store.board().options).toEqual({ n_rows: 50, zoom: 1 });
+    expect(s.store.board().options).toEqual({ "blockr.core": { n_rows: 50 }, "blockr.test": { zoom: 1 } });
     expect(outputs(s.r)).toHaveLength(1);
     expect(lastOutput(s.r)).toMatchObject({
       kind: "output",
       block: "b",
       revision: s.scheduler.status("b")?.revision,
-      options: { n_rows: 50, zoom: 1 },
+      options: { "blockr.core": { n_rows: 50 }, "blockr.test": { zoom: 1 } },
       info: INFO,
       params: {},
     });
@@ -326,7 +356,10 @@ describe("asking", () => {
 
     expect(table.mounts).toHaveLength(1);
     expect(table.host().output()).toMatchObject({ renderer: TABLE, total: 150 });
-    expect([table.host().option("n_rows"), table.host().option("zoom")]).toEqual([50, 1]);
+    expect([table.host().option(N_ROWS), table.host().option(ZOOM)]).toEqual([50, 1]);
+    // The renderer names a board option by the id that its host gives, which
+    // is core's.
+    expect(table.host().id("blockr.core", "n_rows")).toBe(N_ROWS);
     expect(table.host().params()).toEqual({});
     expect(table.host().loading()).toBe(false);
     expect(el.textContent).toContain('"total":150');
@@ -371,12 +404,12 @@ describe("asking", () => {
     expect(table.host().loading()).toBe(false);
 
     // A board option that the renderer names, but not one it does not.
-    s.store.apply({ options: { set: { dark_mode: "dark" } } });
+    s.store.apply({ options: { set: [{ id: interned("blockr.core", "dark_mode"), value: "dark" }] } });
     await tick();
     expect(outputs(s.r)).toHaveLength(2);
-    s.store.apply({ options: { set: { n_rows: 10 } } });
+    s.store.apply({ options: { set: [{ id: N_ROWS, value: 10 }] } });
     await tick();
-    expect(lastOutput(s.r).options).toEqual({ n_rows: 10 });
+    expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 10 } });
     replyTable(s.r, lastOutput(s.r));
     await tick();
 
@@ -675,24 +708,19 @@ describe("board options", () => {
     const text = renderer();
     const themed: HelloReply = {
       ...bare,
-      block_registry: Object.fromEntries(
-        Object.entries(bare.block_registry).map(([id, entry]) => [
-          id,
-          { ...entry, output_options: ["zoom"], renderers: [TEXT] },
-        ]),
-      ),
+      block_registry: bare.block_registry.map((entry) => ({ ...entry, output_options: records([ZOOM]), renderers: [TEXT] })),
     };
     const s = await setup({ [TEXT.module]: text.exports }, { reply: themed });
     await ready(s);
-    expect(s.store.board().options).toEqual({ zoom: 1 });
-    expect(lastOutput(s.r).options).toEqual({ zoom: 1 });
+    expect(s.store.board().options).toEqual({ "blockr.test": { zoom: 1 } });
+    expect(lastOutput(s.r).options).toEqual({ "blockr.test": { zoom: 1 } });
 
     s.r.reply({ id: lastOutput(s.r).id, status: "ok", output: { renderer: TEXT, text: "a" }, conditions: [] });
     await tick();
-    s.store.apply({ options: { set: { zoom: 2 } } });
+    s.store.apply({ options: { set: [{ id: ZOOM, value: 2 }] } });
     await tick();
     expect(outputs(s.r)).toHaveLength(2);
-    expect(lastOutput(s.r).options).toEqual({ zoom: 2 });
+    expect(lastOutput(s.r).options).toEqual({ "blockr.test": { zoom: 2 } });
   });
 
   test("that the class's outputs read and that do not go onto the board leave the output unasked, with why", async () => {
@@ -700,36 +728,31 @@ describe("board options", () => {
     const text = renderer();
     const lacking: HelloReply = {
       ...bare,
-      block_registry: Object.fromEntries(
-        Object.entries(bare.block_registry).map(([id, entry]) => [
-          id,
-          { ...entry, output_options: ["nowhere"], renderers: [TEXT] },
-        ]),
-      ),
+      block_registry: bare.block_registry.map((entry) => ({ ...entry, output_options: records([NOWHERE]), renderers: [TEXT] })),
     };
     const s = await setup({ [TEXT.module]: text.exports }, { reply: lacking });
     await ready(s);
     reported.restore();
 
-    const cls = String(s.store.board().blocks.b?.registry_id);
-    const why = `The board option "nowhere", which the outputs of block class "${cls}" requires, is defined by no package loaded.`;
+    const cls = className(s.store, "b");
+    const why = `The board option "nowhere of blockr.test", which the outputs of block class "${cls}" requires, is defined by no package loaded.`;
     expect(reported.errors().map((line) => line.message)).toEqual([why]);
     expect(outputs(s.r)).toHaveLength(0);
     expect(s.raised.map((n) => [n.source, n.about, n.message])).toEqual([
-      [{ kind: "core", code: "board_option_failed" }, { option: "nowhere" }, why],
+      [{ kind: "core", code: "board_option_failed" }, { option: NOWHERE }, why],
     ]);
   });
 
   test("whose default fails leave the element empty, and core asks R for no output", async () => {
     const reported = logged();
     const table = renderer();
-    const broken: Option = { ...zoom, id: "broken", default: () => Promise.reject(new Error("No value today.")) };
-    const s = await setup({ [TABLE.module]: table.exports }, { reply: outputsRead(["n_rows", "broken"]), options: [broken] });
+    const broken: Option = { ...zoom, id: BROKEN, default: () => Promise.reject(new Error("No value today.")) };
+    const s = await setup({ [TABLE.module]: table.exports }, { reply: outputsRead([N_ROWS, BROKEN]), options: [broken] });
     const el = await ready(s);
     reported.restore();
 
-    const cls = String(s.store.board().blocks.b?.registry_id);
-    const why = `The default of the board option "broken", which the outputs of block class "${cls}" requires, failed: No value today.`;
+    const cls = className(s.store, "b");
+    const why = `The default of the board option "broken of blockr.test", which the outputs of block class "${cls}" requires, failed: No value today.`;
     expect(el.textContent).toBe("");
     expect(reported.errors().map((line) => line.message)).toEqual([why]);
     expect(outputs(s.r)).toHaveLength(0);
@@ -742,42 +765,42 @@ describe("board options", () => {
     let calls = 0;
     const once: Option = {
       ...zoom,
-      id: "once",
+      id: ONCE,
       default: () => (++calls === 1 ? Promise.resolve(1) : Promise.reject(new Error("No value any more."))),
     };
-    const s = await setup({ [TABLE.module]: table.exports }, { reply: outputsRead(["n_rows", "once"]), options: [once] });
+    const s = await setup({ [TABLE.module]: table.exports }, { reply: outputsRead([N_ROWS, ONCE]), options: [once] });
     await ready(s);
-    expect(lastOutput(s.r).options).toEqual({ n_rows: 50, once: 1 });
+    expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 50 }, "blockr.test": { once: 1 } });
     replyTable(s.r, lastOutput(s.r));
     await tick();
     expect(table.host().error()).toBeNull();
 
     // The renderer keeps its output and gets why, while core asks R for
     // nothing as long as the board lacks the value.
-    s.store.apply({ options: { unset: ["once"] } });
+    s.store.apply({ options: { unset: [ONCE] } });
     await tick();
     reported.restore();
-    const cls = String(s.store.board().blocks.b?.registry_id);
-    const why = `The default of the board option "once", which the outputs of block class "${cls}" requires, failed: No value any more.`;
-    const lacking = `Without the board option "once", the outputs of block class "${cls}" cannot draw.`;
+    const cls = className(s.store, "b");
+    const why = `The default of the board option "once of blockr.test", which the outputs of block class "${cls}" requires, failed: No value any more.`;
+    const lacking = `Without the board option "once of blockr.test", the outputs of block class "${cls}" cannot draw.`;
     expect(table.host().error()).toEqual({ kind: "core", code: "board_option_failed", message: lacking });
     expect(table.host().output()).toMatchObject({ total: 150 });
     expect(outputs(s.r)).toHaveLength(1);
     expect(reported.errors().map((line) => line.message)).toEqual([why]);
     expect(s.raised.map((n) => [n.source, n.about, n.message])).toEqual([
-      [{ kind: "core", code: "board_option_failed", module: { object: { option: "once" } } }, { option: "once" }, why],
+      [{ kind: "core", code: "board_option_failed", module: { object: { option: ONCE }, package: "blockr.test" } }, { option: ONCE }, why],
     ]);
 
     // Once the board holds a value, core asks again, and the next output
     // clears the error.
-    s.store.apply({ options: { set: { once: 2 } } });
+    s.store.apply({ options: { set: [{ id: ONCE, value: 2 }] } });
     await tick();
     expect(outputs(s.r)).toHaveLength(2);
-    expect(lastOutput(s.r).options).toEqual({ n_rows: 50, once: 2 });
+    expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 50 }, "blockr.test": { once: 2 } });
     replyTable(s.r, lastOutput(s.r));
     await tick();
     expect(table.host().error()).toBeNull();
-    expect(s.raised.map((n) => n.about)).toEqual([{ option: "once" }]);
+    expect(s.raised.map((n) => n.about)).toEqual([{ option: ONCE }]);
   });
 
   test("that the output family does not name, a misspelled one among them, the renderer cannot read, which throws naming the class, the renderer and the board option", async () => {
@@ -787,27 +810,30 @@ describe("board options", () => {
     replyTable(s.r, lastOutput(s.r));
     await tick();
 
-    const cls = String(s.store.board().blocks.b?.registry_id);
+    const cls = className(s.store, "b");
     const unnamed = (id: string): string =>
-      `The output family of block class "${cls}" names no board option "${id}" in R, so the renderer "${TABLE.id}" cannot read it.`;
-    expect(table.host().option("n_rows")).toBe(50);
-    expect(() => table.host().option("zoom")).toThrow(unnamed("zoom"));
-    expect(() => table.host().option("n_row")).toThrow(unnamed("n_row"));
+      `The output family of block class "${cls}" names no board option "${id}" in R, so the renderer "${idText(TABLE)}" cannot read it.`;
+    expect(table.host().option(N_ROWS)).toBe(50);
+    expect(() => table.host().option(ZOOM)).toThrow(unnamed("zoom of blockr.test"));
+    expect(() => table.host().option(interned("blockr.core", "n_row"))).toThrow(unnamed("n_row of blockr.core"));
+    // A board option of another package of the same id is another board
+    // option.
+    expect(() => table.host().option(interned("blockr.test", "n_rows"))).toThrow(unnamed("n_rows of blockr.test"));
   });
 
   test("come onto the board again once a delta removes them, while the output is mounted", async () => {
     const table = renderer();
     const s = await setup({ [TABLE.module]: table.exports });
-    s.store.apply({ options: { set: { n_rows: 25 } } });
+    s.store.apply({ options: { set: [{ id: N_ROWS, value: 25 }] } });
     await ready(s);
-    expect(lastOutput(s.r).options).toEqual({ n_rows: 25 });
+    expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 25 } });
     replyTable(s.r, lastOutput(s.r));
     await tick();
 
-    s.store.apply({ options: { unset: ["n_rows"] } });
+    s.store.apply({ options: { unset: [N_ROWS] } });
     await tick();
-    expect(s.store.board().options.n_rows).toBe(50);
-    expect(lastOutput(s.r).options).toEqual({ n_rows: 50 });
+    expect(nestedValue(s.store.board().options, N_ROWS)).toBe(50);
+    expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 50 } });
   });
 });
 
@@ -822,7 +848,7 @@ describe("the renderer", () => {
 
     expect(table.mounts).toHaveLength(0);
     expect(preview.mounts).toHaveLength(1);
-    expect(preview.host().option("n_rows")).toBe(50);
+    expect(preview.host().option(N_ROWS)).toBe(50);
     // Every renderer reads the board options of the class's outputs, which
     // the output was asked with, so core asks nothing more.
     expect(outputs(s.r)).toHaveLength(1);
@@ -833,14 +859,12 @@ describe("the renderer", () => {
     const preview = renderer();
     const both: HelloReply = {
       ...bare,
-      block_registry: Object.fromEntries(
-        Object.entries(bare.block_registry).map(([id, entry]) => [id, { ...entry, renderers: [TABLE, PREVIEW] }]),
-      ),
+      block_registry: bare.block_registry.map((entry) => ({ ...entry, renderers: [TABLE, PREVIEW] })),
     };
     const s = await setup({ [TABLE.module]: table.exports, [PREVIEW.module]: preview.exports }, { reply: both });
     await ready(s);
     expect(s.imported).toEqual([TABLE.module, PREVIEW.module]);
-    expect(lastOutput(s.r).options).toEqual({ n_rows: 50 });
+    expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 50 } });
 
     replyTable(s.r, lastOutput(s.r), 150, PREVIEW);
     await tick();
@@ -853,20 +877,17 @@ describe("the renderer", () => {
     const text = renderer();
     const plain: HelloReply = {
       ...bare,
-      board: { ...bare.board, board: { ...bare.board.board, options: { dark_mode: { value: "dark", version: 1, package: "blockr.core" } } } },
-      block_registry: Object.fromEntries(
-        Object.entries(bare.block_registry).map(([id, entry]) => [
-          id,
-          Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "renderers")) as unknown as RegistryEntry,
-        ]),
+      board: { ...bare.board, board: { ...bare.board.board, options: { "blockr.test": { zoom: { value: 2, version: 1 } } } } },
+      block_registry: bare.block_registry.map(
+        (entry) => Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "renderers")) as unknown as RegistryEntry,
       ),
     };
     const s = await setup({ [TEXT.module]: text.exports }, { reply: plain });
     await ready(s);
     // The board options that the class's output family reads, which core put
     // on the board, and no other.
-    expect(lastOutput(s.r).options).toEqual({ n_rows: 50 });
-    expect(s.store.board().options).toEqual({ dark_mode: "dark", n_rows: 50 });
+    expect(lastOutput(s.r).options).toEqual({ "blockr.core": { n_rows: 50 } });
+    expect(s.store.board().options).toEqual({ "blockr.test": { zoom: 2 }, "blockr.core": { n_rows: 50 } });
 
     s.r.reply({ id: lastOutput(s.r).id, status: "ok", output: { renderer: TEXT, text: "a" }, conditions: [] });
     await tick();
@@ -896,7 +917,7 @@ describe("the renderer", () => {
           severity: "error",
           message:
             "The module blockr.core/basic-table.js of blockr.core was built against major 2 of core's JS API, where core's is 1.",
-          source: { kind: "core", code: "module_failed", module: { object: { block: "b" }, renderer: TABLE.id, package: "blockr.core" } },
+          source: { kind: "core", code: "module_failed", module: { object: { block: "b" }, renderer: TABLE_ID, package: "blockr.core" } },
           about: { block: "b" },
         }),
       ]),
@@ -926,7 +947,7 @@ describe("the renderer", () => {
       {
         severity: "error",
         message: "The module blockr.core/basic-table.js of blockr.core failed in render(): boom",
-        source: { kind: "core", code: "module_failed", module: { object: { block: "b" }, renderer: TABLE.id, package: "blockr.core" } },
+        source: { kind: "core", code: "module_failed", module: { object: { block: "b" }, renderer: TABLE_ID, package: "blockr.core" } },
         about: { block: "b" },
       },
     ]);
@@ -983,8 +1004,25 @@ describe("a request", () => {
     await tick();
     const revision = s.scheduler.status("b")?.revision ?? 0;
     expect(requests(s.r)).toMatchObject([
-      { kind: "request", type: "output_class", output: { block: "b", revision }, name: "download", args: { format: "csv" }, options: { n_rows: 50 }, params: { page: 2 } },
-      { kind: "request", type: "renderer", renderer: TABLE.id, output: { block: "b", revision }, name: "labels", args: {}, options: { n_rows: 50 }, params: { page: 2 } },
+      {
+        kind: "request",
+        type: "output_class",
+        output: { block: "b", revision },
+        name: "download",
+        args: { format: "csv" },
+        options: { "blockr.core": { n_rows: 50 } },
+        params: { page: 2 },
+      },
+      {
+        kind: "request",
+        type: "renderer",
+        renderer: TABLE_ID,
+        output: { block: "b", revision },
+        name: "labels",
+        args: {},
+        options: { "blockr.core": { n_rows: 50 } },
+        params: { page: 2 },
+      },
     ]);
     const [first, second] = requests(s.r);
     s.r.reply({ id: first?.id ?? "", status: "ok", value: ["a,b"], conditions: [] });
@@ -1064,8 +1102,8 @@ describe("a request", () => {
     s.r.reply({ id: requests(s.r)[1]?.id ?? "", status: "ok", value: [], conditions: [warning] });
     await sorted;
     expect(s.replies).toEqual([
-      [{ object: { block: "b" }, renderer: TABLE.id, package: "blockr.core" }, { type: "output_class", name: "download" }, [failure]],
-      [{ object: { block: "b" }, renderer: TABLE.id, package: "blockr.core" }, { type: "renderer", name: "sort" }, [warning]],
+      [{ object: { block: "b" }, renderer: TABLE_ID, package: "blockr.core" }, { type: "output_class", name: "download" }, [failure]],
+      [{ object: { block: "b" }, renderer: TABLE_ID, package: "blockr.core" }, { type: "renderer", name: "sort" }, [warning]],
     ]);
   });
 });
@@ -1227,7 +1265,7 @@ describe("a mount", () => {
     const given: Raised = { severity: "warning", code: "truncated", message: "Only the first 150 rows show." };
     const withdraw = table.host().notify(given);
     table.host().notify({ ...given, code: "sorted", message: "Sorted." });
-    const module = { object: { block: "b" }, renderer: TABLE.id, package: "blockr.core" };
+    const module = { object: { block: "b" }, renderer: TABLE_ID, package: "blockr.core" };
     expect(s.notified).toEqual([
       { module, notification: given },
       { module, notification: { ...given, code: "sorted", message: "Sorted." } },
@@ -1241,6 +1279,16 @@ describe("a mount", () => {
     expect(s.notified).toEqual([]);
     table.host().notify(given);
     expect(s.notified).toEqual([]);
+  });
+
+  test("gives the renderer the CoreApi of the board through its host's core", async () => {
+    const table = renderer();
+    const s = await setup({ [TABLE.module]: table.exports });
+    await ready(s);
+    replyTable(s.r, lastOutput(s.r));
+    await tick();
+
+    expect(table.host().core).toBe(noCore());
   });
 
   test("logs what the renderer gives its host's log, naming the renderer's package", async () => {

@@ -35,7 +35,12 @@ test_that("any result prints into a text output, at R's width", {
   fit <- stats::lm(dist ~ speed, datasets::cars)
 
   expect_identical(
-    text_output(fit, list(n_rows = 5L), list(width = 640), list())$text,
+    text_output(
+      fit,
+      list(blockr.core = list(n_rows = 5L)),
+      list(width = 640),
+      list()
+    )$text,
     paste(utils::capture.output(print(fit)), collapse = "\n")
   )
 })
