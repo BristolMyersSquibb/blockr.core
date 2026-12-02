@@ -26,9 +26,11 @@ import { isPackageName } from "./util.ts";
 // table.
 const made = /* @__PURE__ */ new Map<string | null, Map<string, Id<string | null>>>();
 
-// The id of `id` in `pkg`, the same object for the same pair, or for a pkg of
-// null, the id of what an app script defines.
-// It throws a TypeError for a package or an id that is no non-empty string.
+/**
+ * The id of `id` in `pkg`, the same object for the same pair, or for a pkg of
+ * null, the id of what an app script defines.
+ * It throws a TypeError for a package or an id that is no non-empty string.
+ */
 export function interned<P extends string | null>(pkg: P, id: string): Id<P> {
   if (pkg !== null && !isPackageName(pkg)) {
     throw new TypeError(`The package ${JSON.stringify(pkg)} is no non-empty string.`);

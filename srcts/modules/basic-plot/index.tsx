@@ -1,7 +1,11 @@
-// Core's plain renderer of plot outputs, plot_output of blockr.core, which draws
-// every plot output unless an app names another renderer for the class in the
-// blockr option `renderers`
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#renderers).
+/**
+ * Core's plain renderer of plot outputs, plot_output of blockr.core, which draws
+ * every plot output unless an app names another renderer for the class in the
+ * blockr option `renderers`
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#renderers).
+ * @module
+ */
+
 // It shows the PNG that the output's body holds at the size it was drawn at,
 // in CSS pixels, which R took from the output's info, so that a PNG drawn for
 // a display of twice the density shows sharp on it.
@@ -12,8 +16,13 @@ import { outputRenderer } from "../../react/index.ts";
 import type { OutputProps } from "../../react/index.ts";
 import type { PlotOutput } from "../../types/outputs.ts";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
+/** The renderer, which core mounts for each plot output that it draws. */
 export default outputRenderer<PlotOutput>(Plot);
 
 function Plot({ output, body }: OutputProps<PlotOutput>): ReactElement | null {

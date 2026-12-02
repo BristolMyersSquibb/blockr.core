@@ -919,7 +919,12 @@ function Advanced({ core, role, target }) {
 import { jsx as jsx11 } from "react/jsx-runtime";
 var api = 1;
 var edit_board_default = {
+  /**
+   * The plugin's UI, which every frontend places as it places any plugin whose
+   * class has a `ui`.
+   */
   ui: {
+    /** Draws the plugin in `el`, and returns the cleanup that unmounts it. */
     render({ el, core }) {
       const root = createRoot2(el);
       flushSync2(() => {

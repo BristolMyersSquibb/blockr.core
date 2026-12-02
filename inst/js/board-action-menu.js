@@ -68,7 +68,13 @@ function readShortcut(text) {
 // srcts/modules/board-action-menu/index.tsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var api = 1;
-var board_action_menu_default = { render };
+var board_action_menu_default = {
+  /**
+   * Draws the open menu at the anchor, and returns what core calls as the menu
+   * closes.
+   */
+  render
+};
 function render({ menu, el, anchor }) {
   const doc = el.ownerDocument;
   const host = doc.createElement("div");

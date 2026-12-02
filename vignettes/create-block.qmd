@@ -802,14 +802,19 @@ A link to the R library would leave them unresolved.
 A copy does not follow an update of blockr.core, and npm removes it at its next install.
 So the package installs it before each script, rather than once.
 
-The schema can be written by hand, or generated from the type, such as with `ts-json-schema-generator`:
+The schema can be written by hand, or generated from the type in `build.ts`, with `typeSchemas()` from `@blockr/core/build`:
 
-```sh
-npx ts-json-schema-generator --path srcts/head-block/state.ts --type State \
-  --no-top-ref --no-type-check -o inst/js/head-block.schema.json
+```ts
+import { typeSchemas } from "@blockr/core/build";
+
+const schema = typeSchemas("srcts/head-block/state.ts", { tsconfig: "tsconfig.json" })("State");
+await writeFile("inst/js/head-block.schema.json", `${JSON.stringify(schema, null, 2)}\n`);
 ```
 
 That schema allows no state arg that the type lacks and requires each one that the type does not mark optional.
+The comment on each state arg becomes its description.
+A type that the state takes from core, such as `Json`, gets no description, since core's reference documents it.
+So an edit of a comment in core leaves the package's schema as it is.
 The package commits what it builds into `inst/js/`, since `R CMD check` and CRAN run no Node, and leaves the rest out of the R package in `.Rbuildignore`:
 
 ```

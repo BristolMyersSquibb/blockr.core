@@ -1,15 +1,20 @@
-// A stub of each host that core gives the modules it mounts, which the build
-// ships beside core's types, as `@blockr/core/stubs`, so that a module mounts
-// in a test runner with a state, requests answered from fixtures and a record
-// of what it submitted, needing neither R nor a browser
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#testing),
-// and a CoreApi for tests, on which a frontend or a plugin runs on a
-// board with R played from the protocol's fixtures
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#testing).
-// Loading them makes happy-dom, the DOM that the tests run on, do as a
-// browser does where core's UIs need it: where blockr.ui's components, which
-// core's UIs draw with, need it, through the stubs of blockr.ui, and where
-// core's basic frontend needs it (../testing/dom.ts).
+/**
+ * A stub of each host that core gives the modules it mounts, and a CoreApi for
+ * tests, which the build ships beside core's types, as `@blockr/core/stubs`.
+ *
+ * With a stub of its host, a module mounts in a test runner with a state,
+ * requests answered from fixtures and a record of what it submitted, needing
+ * neither R nor a browser
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#testing).
+ * On the CoreApi for tests, a frontend or a plugin runs on a board with R
+ * played from the protocol's fixtures
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#testing).
+ * Loading them makes happy-dom, the DOM that the tests run on, do as a
+ * browser does where core's UIs need it: where blockr.ui's components, which
+ * core's UIs draw with, need it, through the stubs of blockr.ui, and where
+ * core's basic frontend needs it.
+ * @module
+ */
 
 import "@blockr/ui/stubs";
 import "../testing/dom.ts";
@@ -26,6 +31,7 @@ export { READY } from "./util.ts";
 export type { StubContext } from "./util.ts";
 export { HELLO, INFO, stubCore } from "./core.ts";
 export type { Answer, StubCore, StubCoreOptions } from "./core.ts";
+export type { Measure } from "../mount/index.ts";
 export type { StubMenu } from "./menu.ts";
 export { menuModuleTests } from "./menu-module.ts";
 export type { MenuModuleTest } from "./menu-module.ts";

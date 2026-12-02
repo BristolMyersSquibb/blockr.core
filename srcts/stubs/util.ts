@@ -10,8 +10,10 @@ import type { Json } from "../types/json.ts";
 import type { Log, LogLine } from "../types/log.ts";
 import { checkRaised, idText, isIdRecord, jsonEqual, nestedValue, own } from "../util/index.ts";
 
-// The status of a block that R evaluated at its first revision, with no
-// conditions.
+/**
+ * The status of a block that R evaluated at its first revision, with no
+ * conditions.
+ */
 export const READY: BlockStatus = Object.freeze({
   status: "ready",
   revision: 1,
@@ -26,14 +28,23 @@ export const READY: BlockStatus = Object.freeze({
   unsent: null,
 });
 
-// What a test gives a stub's block context: the block's name, status and
-// linked inputs, and in `options` the values of the board options that the
-// block's class reads, by the package of each and then by its id, as the board
-// holds them, as { "blockr.core": { n_rows: 5 } }.
+/**
+ * What a test gives a stub's block context: the block's name, status and
+ * linked inputs, and in `options` the values of the board options that the
+ * block's class reads, by the package of each and then by its id, as the board
+ * holds them, as `{ "blockr.core": { n_rows: 5 } }`.
+ */
 export interface StubContext {
+  /** The block's name, "Block" unless given. */
   readonly name?: string;
+  /** The block's status, that of a ready block unless given. */
   readonly status?: BlockStatus;
+  /** The block's linked inputs, none unless given. */
   readonly inputs?: BlockContext["inputs"];
+  /**
+   * The values of the board options that the block's class reads, by the
+   * package of each and then by its id, none unless given.
+   */
   readonly options?: Board["options"];
 }
 

@@ -49,11 +49,15 @@ export interface LoaderOptions {
   readonly stylesheet?: (url: string) => Promise<void>;
 }
 
-// Why a module could not be used: it failed to load, declares another major
-// of core's JS API, or failed as core called it. It names the module, by its
-// URL without the query that R adds, and its package.
+/**
+ * Why a module could not be used: it failed to load, declares another major
+ * of core's JS API, or failed as core called it. It names the module, by its
+ * URL without the query that R adds, and its package.
+ */
 export class ModuleError extends Error {
+  /** The module's URL, without the query that R adds. */
   readonly module: string;
+  /** The module's package, or null for a module that an app script serves. */
   readonly package: string | null;
 
   constructor(module: string, pkg: string | null, what: string, options?: ErrorOptions) {

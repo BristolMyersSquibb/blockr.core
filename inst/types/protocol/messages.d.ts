@@ -61,8 +61,17 @@ export interface OptionEntry {
     css?: string;
     version: number;
 }
+/**
+ * The locks that the app sets, each true where the app sets it: the board lock,
+ * the blockr option `locked`, which fixes what a board holds but its blocks'
+ * state, its board options and its plugins' state, and the load lock, the
+ * blockr option `lock_load`, which fixes the app to its opening board. Each
+ * block's `locked` says whether the board lock leaves the block open.
+ */
 export interface Lock {
+    /** Whether the board lock is on. */
     board: boolean;
+    /** Whether the load lock is on. */
     load: boolean;
 }
 export interface BlockrOptionsRequest {
@@ -111,12 +120,26 @@ export interface EvaluateReply {
     stdout: string;
     stderr: string;
 }
+/**
+ * A condition that R raised for what the client asked of it, as R's reply
+ * holds it.
+ */
 export interface Condition {
+    /** Whether it is an error, a warning or a message. */
     severity: "error" | "warning" | "message";
+    /**
+     * The class vector it has in R, as ["simpleWarning", "warning", "condition"].
+     */
     class: string[];
+    /**
+     * What raised it. A condition that R raises itself, such as for an
+     * evaluation that a lock refuses, has none.
+     */
     phase?: Phase;
+    /** Its message, as conditionMessage() gives it in R. */
     message: string;
 }
+/** What raised a condition in R. */
 export type Phase = "expr" | "inputs" | "block_eval" | "result_summary" | "output" | "request";
 export interface BlockClassRequest extends Traced {
     id: string;
@@ -209,13 +232,26 @@ export interface OutputRequest extends Traced {
     info: OutputInfo;
     params: Record<string, Json>;
 }
+/**
+ * What the client measured for the output's element: its size in CSS pixels,
+ * pixel ratio, colours and font.
+ */
 export interface OutputInfo {
+    /** The element's width, in CSS pixels. */
     width: number;
+    /** The element's height, in CSS pixels. */
     height: number;
+    /** The display's pixel ratio, as the browser's devicePixelRatio gives it. */
     pixel_ratio: number;
+    /**
+     * The colour of the element's background, as a hex colour, such as "#ffffff".
+     */
     bg: string;
+    /** The colour of the element's text, as a hex colour. */
     fg: string;
+    /** The brand colour of the page's theme, as a hex colour. */
     accent: string;
+    /** The element's font, as CSS's font-family gives it. */
     font: string;
 }
 export interface OutputReply {

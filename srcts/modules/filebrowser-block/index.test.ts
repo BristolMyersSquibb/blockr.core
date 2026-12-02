@@ -11,6 +11,7 @@ import { shownIcon } from "../../testing/icons.ts";
 import { blockFixture, mountOnPage, settle } from "../../testing/modules.ts";
 import { holdRequests } from "../../testing/requests.ts";
 import * as browser from "./index.tsx";
+import { asListing, asVolumes, modifiedText, sizeText } from "./listing.ts";
 import type { State } from "./state.ts";
 
 const fixture = blockFixture("file-browser", "filebrowser_block");
@@ -93,8 +94,8 @@ test("lists the directories first, then the files, each with its size where it i
   expect(texts(view.el, '[role="columnheader"]')).toEqual(["Name", "Size", "Modified"]);
   const cells = rows(view.el).map((row) => texts(row, '[role="rowheader"], [role="gridcell"]'));
   expect(cells).toEqual([
-    ["data", "—", browser.modifiedText("2026-11-02T09:14:00Z")],
-    ["notes.txt", "6 B", browser.modifiedText("2026-11-19T16:51:00Z")],
+    ["data", "—", modifiedText("2026-11-02T09:14:00Z")],
+    ["notes.txt", "6 B", modifiedText("2026-11-19T16:51:00Z")],
   ]);
   // A directory shows Lucide's folder in the accent colour, a file Lucide's
   // file in the muted one, and the button that goes up a directory Lucide's
@@ -240,8 +241,8 @@ test("gives a volume that is gone up for the first, and lists nothing where its 
 });
 
 test("shows a size in bytes below a kilobyte, and otherwise in the largest unit that keeps it at 1 or more", () => {
-  expect([0, 6, 1023].map((bytes) => browser.sizeText(bytes))).toEqual(["0 B", "6 B", "1023 B"]);
-  expect([1024, 12_700, 5 * 1024 ** 2, 3.5 * 1024 ** 3].map((bytes) => browser.sizeText(bytes))).toEqual([
+  expect([0, 6, 1023].map((bytes) => sizeText(bytes))).toEqual(["0 B", "6 B", "1023 B"]);
+  expect([1024, 12_700, 5 * 1024 ** 2, 3.5 * 1024 ** 3].map((bytes) => sizeText(bytes))).toEqual([
     "1.0 KB",
     "12.4 KB",
     "5.0 MB",
@@ -253,28 +254,28 @@ test("shows the time an entry changed last in the browser's time zone, to the mi
   // The time of 08:03 on 20 November 2026 in the time zone that the test runs
   // in, as R sends it, in UTC.
   const at = new Date(2026, 10, 20, 8, 3, 30).toISOString();
-  expect(browser.modifiedText(at)).toBe("2026-11-20 08:03");
-  expect(browser.modifiedText(null)).toBe("");
-  expect(browser.modifiedText("yesterday")).toBe("yesterday");
+  expect(modifiedText(at)).toBe("2026-11-20 08:03");
+  expect(modifiedText(null)).toBe("");
+  expect(modifiedText("yesterday")).toBe("yesterday");
 });
 
 test("reads the volumes and R's listing as they are given, and fails on another shape", () => {
-  expect(browser.asVolumes(undefined)).toEqual({});
-  expect(browser.asVolumes({ here: "." })).toEqual({ here: "." });
-  expect(() => browser.asVolumes({ here: 1 })).toThrow(
+  expect(asVolumes(undefined)).toEqual({});
+  expect(asVolumes({ here: "." })).toEqual({ here: "." });
+  expect(() => asVolumes({ here: 1 })).toThrow(
     'The state arg volumes is {"here":1}, where the file browser takes the path of each volume by its name.',
   );
-  expect(() => browser.asVolumes(["."])).toThrow('The state arg volumes is ["."]');
+  expect(() => asVolumes(["."])).toThrow('The state arg volumes is ["."]');
 
-  expect(browser.asListing(undefined)).toEqual({ dirs: [], files: [] });
+  expect(asListing(undefined)).toEqual({ dirs: [], files: [] });
   const listing = {
     dirs: [{ name: "data", modified: "2026-11-02T09:14:00Z" }],
     files: [{ name: "broken", size: null, modified: null }],
   };
-  expect(browser.asListing(listing)).toEqual(listing);
-  expect(() => browser.asListing({ dirs: ["data"], files: [] })).toThrow(
+  expect(asListing(listing)).toEqual(listing);
+  expect(() => asListing({ dirs: ["data"], files: [] })).toThrow(
     'R answered list_dir with {"dirs":["data"],"files":[]}, where the file browser takes the dirs and the files that it lists, each with its name and the time it changed last, and each file with its size.',
   );
-  expect(() => browser.asListing({ dirs: [], files: [{ name: "a", modified: null }] })).toThrow("R answered list_dir with");
-  expect(() => browser.asListing(null)).toThrow("R answered list_dir with null");
+  expect(() => asListing({ dirs: [], files: [{ name: "a", modified: null }] })).toThrow("R answered list_dir with");
+  expect(() => asListing(null)).toThrow("R answered list_dir with null");
 });

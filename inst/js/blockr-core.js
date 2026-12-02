@@ -3822,6 +3822,7 @@ function isDeltas(delta) {
 
 // srcts/store/error.ts
 var StoreError = class extends Error {
+  /** Each failure, in a sentence. */
   failures;
   constructor(message, failures) {
     super([message, ...failures.map((failure) => `- ${failure}`)].join("\n"));
@@ -5044,7 +5045,9 @@ function sorted(x) {
 // srcts/mount/load.ts
 var API = 1;
 var ModuleError = class extends Error {
+  /** The module's URL, without the query that R adds. */
   module;
+  /** The module's package, or null for a module that an app script serves. */
   package;
   constructor(module, pkg, what, options) {
     const name3 = module.replace(/[?#].*$/, "");
@@ -5255,9 +5258,21 @@ function drawn(colour) {
 // srcts/mount/requests.ts
 var ATTEMPTS = 3;
 var RequestError = class extends Error {
+  /** The status of R's reply, or null where the request did not go to R. */
   status;
+  /** The conditions of R's reply, none where the request did not go to R. */
   conditions;
+  /**
+   * Each block that the request reads and that is not ready, with its status,
+   * whatever the type of the request.
+   * The request of an output reads the block of the output, which is not
+   * ready where no result of it is in sight.
+   */
   notReady;
+  /**
+   * Each input that the request reads and that no link feeds.
+   * Only a block class's request reads inputs, so only it fills `unlinked`.
+   */
   unlinked;
   constructor(message, fields = {}) {
     const conditions = fields.conditions ?? [];
@@ -7406,27 +7421,34 @@ function command(def) {
 
 // srcts/commands/commands.ts
 var CommandError = class extends Error {
-  // The id of the command that was stopped, such as
-  // { package: "blockr.core", id: "remove_block" }. It is left out only where
-  // the store refused a batch as a whole, after the dry run of each command's
-  // deltas had passed, which the first line says. There, a plugin class's
-  // afterStep failed, or returned what the store refuses, and the failures name
-  // the class.
+  /**
+   * The id of the command that was stopped, such as
+   * { package: "blockr.core", id: "remove_block" }. It is left out only where
+   * the store refused a batch as a whole, after the dry run of each command's
+   * deltas had passed, which the first line says. There, a plugin class's
+   * afterStep failed, or returned what the store refuses, and the failures name
+   * the class.
+   */
   command;
-  // What stopped the command:
-  // - "registry": the command registry refused to run it, as where no command
-  //   has its id, its args fail their schema or the store holds no board.
-  // - "preflight": its preflight() answered false. The assistant's edit tool
-  //   reads this to tell the model what to check.
-  // - "command": the command refused, throwing the refusal() of its context.
-  // - "code": the command's own preflight(), prepare() or run() threw
-  //   anything else. That is the cause, and the command registry has logged
-  //   it at error.
-  // - "store": the store refused its deltas. The StoreError is the cause.
+  /**
+   * What stopped the command:
+   * - "registry": the command registry refused to run it, as where no command
+   *   has its id, its args fail their schema or the store holds no board.
+   * - "preflight": its preflight() answered false. The assistant's edit tool
+   *   reads this to tell the model what to check.
+   * - "command": the command refused, throwing the refusal() of its context.
+   * - "code": the command's own preflight(), prepare() or run() threw
+   *   anything else. That is the cause, and the command registry has logged
+   *   it at error.
+   * - "store": the store refused its deltas. The StoreError is the cause.
+   */
   by;
+  /** Each failure, in a sentence. */
   failures;
-  // The command's place in the batch that run() or plan() was given, counted
-  // from 0, where it was stopped as one of a batch.
+  /**
+   * The command's place in the batch that run() or plan() was given, counted
+   * from 0, where it was stopped as one of a batch.
+   */
   index;
   constructor(fields) {
     super(

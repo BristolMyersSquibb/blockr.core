@@ -85,23 +85,28 @@
 //   ships the JSON Schema of the block's state beside it,
 //   as <name>.schema.json, from the type State that the file exports.
 //   R writes the state of the blocks it builds by it.
+//   That schema, and those of the outputs and of a JSON board, come from
+//   typeSchemas(), which a package's build imports from `@blockr/core/build`
+//   for the schemas of its own modules' states.
 // - The types that modules are written against, srcts/index.ts, and the stubs
 //   of the hosts, srcts/stubs/index.ts, go into inst/types, which a package's
 //   build resolves as `@blockr/core`, and so do core's React SDK, srcts/react,
 //   the components that core draws, srcts/components, its binding,
-//   srcts/binding, and the build preset, srcts/build, each as the export of its
-//   name, such as `@blockr/core/react`: their declarations, the SDK, the
-//   components and the binding bundled for a package's tests, whose build
-//   leaves its imports of them to the page's import map, the preset bundled
-//   for a package's build, with the preset of blockr.ui left an import, the
-//   stubs bundled for a test runner, and the package.json that names them.
+//   srcts/binding, and the build preset with typeSchemas(), srcts/build, each
+//   as the export of its name, such as `@blockr/core/react`: their
+//   declarations, the SDK, the components and the binding bundled for a
+//   package's tests, whose build leaves its imports of them to the page's
+//   import map, the preset and typeSchemas() bundled for a package's build,
+//   with the preset of blockr.ui left an import, the stubs bundled for a test
+//   runner, and the package.json that names them.
 //   That package.json names React, React Aria's components and
 //   OpenTelemetry's API as its peers.
 //   The bundles leave their imports of blockr.ui an import, which a package
 //   resolves to the `@blockr/ui` that blockr.core::install_js_types()
 //   installs beside `@blockr/core`.
 //   It names @preact/signals-core and @cfworker/json-schema as its
-//   dependencies, since core's code imports them beside React.
+//   dependencies, since core's code imports them beside React, and
+//   ts-json-schema-generator, which typeSchemas() imports.
 //   The bundles leave each package that it names an import, which a
 //   package's tests resolve to the copy that npm installs with `@blockr/core`.
 //   So the stubs hold core's own code alone.
@@ -139,13 +144,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import tailwindcss from "@tailwindcss/postcss";
 import * as esbuild from "esbuild";
 import postcss from "postcss";
-import { createGenerator } from "ts-json-schema-generator";
 import ts from "typescript";
 import { staticImports, themeCheck, vendorCheck } from "@blockr/ui/build";
 import { IMPORTS, importFile, OTEL_API } from "../import-map/index.ts";
 import type { Import } from "../import-map/index.ts";
 import { listing } from "../util/index.ts";
 import { preset } from "./preset.ts";
+import { typeSchemas } from "./schema.ts";
 
 // Core's repo, whose node_modules holds the packages that the build writes
 // into inst/js.
@@ -862,7 +867,7 @@ async function outputSchemas(root: string): Promise<string[]> {
     }
   }
 
-  const schema = typeSchemas(root, types);
+  const schema = rootSchemas(root, types, true);
   const written: string[] = [];
 
   for (const name of names) {
@@ -892,7 +897,7 @@ async function boardSchema(root: string): Promise<string[]> {
       await rm(join(out, name));
     }
   }
-  await writeJson(file, typeSchemas(root, types)("JsonBoard"));
+  await writeJson(file, rootSchemas(root, types, true)("JsonBoard"));
 
   return [relative(root, file)];
 }
@@ -950,7 +955,7 @@ async function stateSchemas(root: string): Promise<string[]> {
     if (!dir.isDirectory() || !existsSync(source)) continue;
 
     const file = join(root, "inst", "js", `${dir.name}.schema.json`);
-    const schema = typeSchemas(root, source, false)("State");
+    const schema = rootSchemas(root, source, false)("State");
 
     await mkdir(dirname(file), { recursive: true });
     // A state with no state args has no properties,
@@ -963,27 +968,11 @@ async function stateSchemas(root: string): Promise<string[]> {
 }
 
 // The JSON Schema of each type that the file at `path` exports, by the type's
-// name, without definitions where it needs none.
-// An object that its type gives no index signature allows other properties,
-// unless `additionalProperties` is false.
-function typeSchemas(root: string, path: string, additionalProperties = true) {
+// name, through typeSchemas(), with the compiler options of the
+// tsconfig.client.json at `root`, where it has one.
+function rootSchemas(root: string, path: string, additionalProperties: boolean) {
   const tsconfig = join(root, "tsconfig.client.json");
-  const generator = createGenerator({
-    path,
-    ...(existsSync(tsconfig) ? { tsconfig } : {}),
-    expose: "export",
-    topRef: false,
-    additionalProperties,
-    skipTypeCheck: true,
-  });
-
-  return (name: string) => {
-    const schema = generator.createSchema(name);
-    if (Object.keys(schema.definitions ?? {}).length === 0) {
-      delete schema.definitions;
-    }
-    return schema;
-  };
+  return typeSchemas(path, { ...(existsSync(tsconfig) ? { tsconfig } : {}), additionalProperties });
 }
 
 // Writes the words that ids are made of, from srcts/store/words.ts, into
@@ -1026,10 +1015,10 @@ function packageVersion(name: string): string {
 
 // The package that inst/types is: the types modules are written against, as
 // `@blockr/core`, the stubs of the hosts, as `@blockr/core/stubs`, and core's
-// React SDK, the components that core draws, its binding, the build preset,
-// its controls and its helpers for ids, as `@blockr/core/react`,
-// `@blockr/core/components`, `@blockr/core/binding`, `@blockr/core/build`,
-// `@blockr/core/controls` and `@blockr/core/ids`.
+// React SDK, the components that core draws, its binding, the build preset
+// with typeSchemas(), its controls and its helpers for ids, as
+// `@blockr/core/react`, `@blockr/core/components`, `@blockr/core/binding`,
+// `@blockr/core/build`, `@blockr/core/controls` and `@blockr/core/ids`.
 // Its bundles leave React an import, so it names the React that blockr.ui's
 // files hold, at that version, as its peer.
 // So npm installs that React with `@blockr/core` where a package has none, and
@@ -1059,6 +1048,13 @@ function packageVersion(name: string): string {
 // So no signal or validator passes between the stubs and a package's code,
 // and a package may depend on other versions of the two packages.
 // Then npm puts core's versions in the node_modules of `@blockr/core`.
+// The build's typeSchemas() makes JSON Schemas with ts-json-schema-generator,
+// which the bundle of the build leaves an import as well.
+// So the package names the generator as a dependency too, at the version that
+// core's build makes its own schemas with, and a package's build makes the
+// schemas of its modules' states as core's does, with no generator of its own.
+// It is no peer either, since what passes between core's code and a package's
+// is a schema, which is plain JSON.
 // The bundles leave their imports of blockr.ui imports as well: the
 // components, which core's UIs draw with, the stubs of blockr.ui, which make
 // happy-dom do as a browser does, and its build preset, which core's extends.
@@ -1070,7 +1066,7 @@ export const TYPES_PACKAGE = {
   name: "@blockr/core",
   private: true,
   description:
-    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK, its binding and the build preset that they may be built with, the components and the controls they may draw with, and the helpers for ids, as the R package blockr.core ships them.",
+    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK and its binding, the build preset that they may be built with and the helper that makes the JSON Schemas of their states, the components and the controls they may draw with, and the helpers for ids, as the R package blockr.core ships them.",
   type: "module",
   exports: {
     ".": { types: "./index.d.ts" },
@@ -1085,6 +1081,7 @@ export const TYPES_PACKAGE = {
   dependencies: {
     "@preact/signals-core": packageVersion("@preact/signals-core"),
     "@cfworker/json-schema": packageVersion("@cfworker/json-schema"),
+    "ts-json-schema-generator": packageVersion("ts-json-schema-generator"),
   },
   peerDependencies: {
     react: packageVersion("react"),
