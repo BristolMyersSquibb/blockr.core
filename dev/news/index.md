@@ -712,6 +712,20 @@
   above any that the page has given
   ([\#497](https://github.com/BristolMyersSquibb/blockr.core/issues/497)).
 
+- The store’s [`open()`](https://rdrr.io/r/base/connections.html) opens
+  the board that R sent where it is given no text, so that a plugin
+  opens that board without holding its text, as a storage plugin’s New
+  does once the page has opened another board. Through `CoreApi`, core
+  starts again in place for it, as for a board’s text, opens the board
+  of R’s reply to the new hello, and calls no
+  [`load()`](https://rdrr.io/r/base/load.html) of the storage plugin. It
+  opens that board under the load lock too, since the lock fixes the app
+  to it. Given no text, the store’s `check()` checks that board. The
+  store takes R’s reply to `hello` as it is created, and its
+  [`open()`](https://rdrr.io/r/base/connections.html) no longer takes a
+  reply
+  ([\#925](https://github.com/BristolMyersSquibb/blockr.core/issues/925)).
+
 - While core starts, as the page starts and as another board opens, the
   page shows a small gray spinner over the line “Loading the board…” in
   the middle of the window. It fades in after a moment, so that a board
@@ -2764,7 +2778,7 @@
   a block class, `BlockIcon`, and the status dot of a block,
   `StatusDot`, so that every plugin that draws a block draws them alike.
   Each plugin places them itself, as core’s basic frontend puts the dot
-  on the block icon’s upper right corner in its cards, in place of the
+  on the block icon’s lower right corner in its cards, in place of the
   status badge that they showed. The block icon is a square in the color
   of the class’s category, tinted behind the class’s icon, at 32, 24, 20
   or 16 pixels, and names the class in a tooltip where the plugin asks
