@@ -8,5 +8,6 @@ export interface PluginRequestDeps {
     readonly plugins: Pick<RunningPlugins, "appPlugins">;
     readonly scheduler: Pick<Scheduler, "evaluate" | "request" | "status">;
     readonly replied: Replied;
+    readonly loading?: PluginClassId;
 }
 export declare function pluginRequest(deps: PluginRequestDeps, named: PluginClassId, name: string, args: Readonly<Record<string, Json>>, opts: RequestOpts): Promise<Json | Blob>;

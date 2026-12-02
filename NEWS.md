@@ -1098,6 +1098,11 @@
   As each board opens, core puts the user's pick on it in place of the default.
   Core's `dark_mode` keeps its value with the user, so `new_dark_mode_option()` takes no value, and an app sets the default through the blockr option `dark_mode`.
   R writes into the page's head a line that sets `data-bk-mode` before the page first paints, from the user's pick, else the blockr option `dark_mode`, else the mode that the user's system prefers, so that core's loading note draws in the page's mode too (#867).
+* As the page starts, `core.request()` sends the requests of the app's storage plugin from the call of its `load()` on, though no board is open yet.
+  A storage plugin may need R there to name the board to open, as blockr.storage asks R which backend to use.
+  A request that the plugin sent there still resolves once the board has opened.
+  Until the board opens, core refuses a request of the storage plugin that reads blocks, since no board holds them yet.
+  It still refuses the requests of every other plugin until then (#923).
 
 # blockr.core 0.1.4
 

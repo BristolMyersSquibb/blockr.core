@@ -14,7 +14,7 @@ import type { MenuModule, OpenMenu } from "../actions/index.ts";
 import coreMenu from "../modules/board-action-menu/index.tsx";
 // eslint-disable-next-line no-restricted-imports
 import fileStorage from "../modules/file-storage/index.ts";
-import type { EvaluateRequest, HelloReply, Reply, Request, Transport, TransportListener } from "../protocol/index.ts";
+import type { EvaluateRequest, HelloReply, PluginRequest, Reply, Request, Transport, TransportListener } from "../protocol/index.ts";
 import { memoryStorage, pickKey } from "../mount/index.ts";
 import { coreOptions } from "../options/index.ts";
 import type { Option, PluginClass, Storage } from "../store/index.ts";
@@ -31,7 +31,7 @@ import type { JsonBoard, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Notification, PluginModule } from "../types/core-api.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
-import { idText, interned, own } from "../util/index.ts";
+import { errorMessage, idText, interned, own } from "../util/index.ts";
 import { loadingNote, pageFrontEnds, start } from "./index.ts";
 import type { StartOptions } from "./index.ts";
 
@@ -134,6 +134,8 @@ function playedR() {
       heard().received(item, null);
     },
     evaluations: () => sent.filter((request): request is EvaluateRequest => request.kind === "evaluate"),
+    // The plugins' requests that core sent, in the order it sent them.
+    pluginRequests: () => sent.filter((request): request is PluginRequest => request.kind === "request" && request.type === "plugin"),
     // Answers every evaluation that waits on R with ok, until none waits.
     async evaluateAll(): Promise<void> {
       for (let i = 0; i < 20; i++) {
@@ -244,6 +246,12 @@ function session(load: Storage["load"]) {
         }),
   };
   return { loads, exports: classModule({ storage }) };
+}
+
+// R's reply of ok to the plugin's request given, with the answer given.
+function answered(request: PluginRequest | undefined, value: Json): Reply {
+  if (request === undefined) throw new Error("Core sent no such request.");
+  return { id: request.id, status: "ok", value, conditions: [] };
 }
 
 // R's reply to hello, that of the fixture hello unless given, whose app saves
@@ -791,6 +799,75 @@ describe("starting the page", () => {
 
     expect(storage.loads).toEqual([]);
     expect(core.store.board().name).toBe("Iris review");
+  });
+
+  test("sends the storage plugin's own requests while its load() runs, though no board is open yet", async () => {
+    // The plugin asks R which backend to use, then reads through R the board
+    // that the page's URL names, and names that board.
+    const heard: unknown[] = [];
+    const storage = session(async ({ core, plugin }) => {
+      heard.push(await core.request(plugin, "backend"), core.store.hasBoard());
+      const text = await core.request<string>(plugin, "read", { id: "report" });
+      return typeof text === "string" ? text : undefined;
+    });
+    const s = setup({ [BASIC]: frontEnd().exports, [pluginUrl(SESSION)]: storage.exports });
+    s.r.session(withSession());
+    await tick();
+    s.r.options();
+    await tick();
+
+    expect(s.r.pluginRequests()).toEqual([expect.objectContaining({ type: "plugin", plugin: SESSION, name: "backend", args: {}, reads: [] })]);
+    s.r.reply(answered(s.r.pluginRequests()[0], { backend: "folder" }));
+    await tick();
+    const read = s.r.pluginRequests()[1];
+    expect(read).toMatchObject({ plugin: SESSION, name: "read", args: { id: "report" }, reads: [] });
+    s.r.reply(answered(read, JSON.stringify({ ...hello.board, board: { ...hello.board.board, name: "From the URL" } })));
+    const core = await s.started.ready;
+
+    expect(heard).toEqual([{ backend: "folder" }, false]);
+    expect(core.store.board().name).toBe("From the URL");
+  });
+
+  test("resolves a request that the storage plugin sent while its load() ran once the board has opened", async () => {
+    // The plugin asks R which backend to use, and resolves load() at once, as
+    // where the page's URL names no board.
+    let backend: Promise<unknown> | undefined;
+    const storage = session(({ core, plugin }) => {
+      backend = core.request(plugin, "backend");
+      return Promise.resolve(undefined);
+    });
+    const s = setup({ [BASIC]: frontEnd().exports, [pluginUrl(SESSION)]: storage.exports });
+    s.r.session(withSession());
+    await tick();
+    s.r.options();
+    const core = await s.started.ready;
+
+    expect(core.store.board().name).toBe("Iris review");
+    s.r.reply(answered(s.r.pluginRequests()[0], { backend: "folder" }));
+    await expect(backend).resolves.toEqual({ backend: "folder" });
+  });
+
+  test("refuses, while the storage plugin's load() runs, a request of another plugin and one of the storage plugin that reads blocks", async () => {
+    const refused: string[] = [];
+    const storage = session(async ({ core, plugin }) => {
+      for (const sent of [core.request(BASIC_FRONTEND, "theme"), core.request(plugin, "read", {}, { reads: ["b"] })]) {
+        await sent.catch((error: unknown) => {
+          refused.push(errorMessage(error));
+        });
+      }
+      return undefined;
+    });
+    const s = setup({ [BASIC]: frontEnd().exports, [pluginUrl(SESSION)]: storage.exports });
+    s.r.session(withSession());
+    await tick();
+    s.r.options();
+    await s.started.ready;
+
+    expect(refused).toEqual([
+      'The app runs no plugin "basic_frontend_plugin of blockr.core" on the open board, so its request did not go to R.',
+      'The request "read" of the plugin "session_plugin of blockr.session" reads the block "b" before a board is open, so it did not go to R.',
+    ]);
+    expect(s.r.pluginRequests()).toEqual([]);
   });
 
   test("opens no board where a module fails to load or core refuses what it defines, and shows why in its place, naming each module with its package", async () => {

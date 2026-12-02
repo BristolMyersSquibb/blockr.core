@@ -360,6 +360,10 @@ export interface CoreApi {
      * evaluated first, and keeps none of its answers, since it may write. Each
      * condition of R's reply, ok or error, raises a notification about the
      * plugin, unless the request's notifier takes them.
+     * The app's plugins run once the board opens. Before that, as the page
+     * starts, core sends the requests of the app's storage plugin alone, from
+     * the call of its `Storage.load()` on. It refuses one that reads blocks
+     * until the board opens, since no board holds them yet.
      */
     request<T = Json>(plugin: PluginClassId, name: string, args?: Readonly<Record<string, Json>>, opts?: RequestOpts): Promise<T | Blob>;
     /**

@@ -20,6 +20,15 @@
 // The request's span goes under the span that was active as the caller called
 // `CoreApi.request()`, though core sends the request only once the blocks it
 // reads are evaluated (../trace/index.ts).
+//
+// Core sends the requests of the app's plugins once the board is open. Before
+// that, it sends the requests of the app's storage plugin alone, from the call
+// of the plugin's storage.load() on, as the page starts (./start.ts).
+// The storage plugin may need R to name the board to open: the storage plugin
+// of blockr.storage asks R which backend to use
+// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#starting-the-page).
+// Before the board opens, core refuses a request that reads blocks, since no
+// board holds them yet.
 
 import type { BlockRevision, Condition } from "../protocol/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
@@ -44,11 +53,15 @@ export interface PluginRequestDeps {
   // the plugin's requests, which concern the plugin (./notifications.ts), or
   // hands them to the request's notifier.
   readonly replied: Replied;
+  // The app's storage plugin, by the id of its class, where core calls its
+  // storage.load() as the page starts (./start.ts). Core sends the plugin's
+  // requests before the board opens as well.
+  readonly loading?: PluginClassId;
 }
 
-// Sends the request `name` of the plugin that runs whose class has the id
-// `plugin`, and resolves with its answer as R writes it, or with the File of a
-// download.
+// Sends the request `name` of the plugin whose class has the id `plugin`, one
+// that runs or the storage plugin of `loading`, and resolves with its answer as
+// R writes it, or with the File of a download.
 export async function pluginRequest(
   deps: PluginRequestDeps,
   named: PluginClassId,
@@ -57,7 +70,11 @@ export async function pluginRequest(
   opts: RequestOpts,
 ): Promise<Json | Blob> {
   const plugin = givenPluginClassId(named, "A plugin's request");
-  if (!deps.plugins.appPlugins().has(plugin)) {
+  const runs = deps.plugins.appPlugins().has(plugin);
+  // Whether the plugin is the storage plugin whose storage.load() core called,
+  // and no board is open yet.
+  const early = !runs && plugin === deps.loading;
+  if (!runs && !early) {
     throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board, so its request did not go to R.`);
   }
   if (typeof name !== "string" || name === "") {
@@ -72,6 +89,10 @@ export async function pluginRequest(
   }
   const notifier = givenNotifier(opts, `the request "${name}" of the plugin "${idText(plugin)}"`);
   const what = `The request "${name}" of the plugin "${idText(plugin)}"`;
+  if (early && reads.length > 0) {
+    const blocks = [...new Set(reads)];
+    throw new Error(`${what} reads ${blocks.length === 1 ? "the block" : "the blocks"} ${quoted(blocks)} before a board is open, so it did not go to R.`);
+  }
   // The plugin class's module, which made the request.
   const module = sourceModule({ plugin }, plugin.package);
   const inCaller = keepContext();

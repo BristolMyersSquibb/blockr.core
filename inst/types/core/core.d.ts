@@ -23,6 +23,7 @@ export interface CoreParts {
     readonly randId?: Json | undefined;
     readonly lock: Lock;
     readonly plugins: ReadonlyMap<PluginClassId, PluginEntry>;
+    readonly loading?: PluginClassId;
     readonly options: Readonly<Record<OptionId, OptionEntry>>;
     readonly notifications: Holder;
     readonly measure?: Measure;
