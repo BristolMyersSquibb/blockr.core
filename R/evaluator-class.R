@@ -644,7 +644,7 @@ request_subject <- function(job) {
   of <- if (inherits(req, "block_class_request")) {
     paste("block class", pkg_id_label(req[["registry_id"]]))
   } else if (inherits(req, "option_request")) {
-    paste("board option", req[["option"]])
+    paste("board option", pkg_id_label(req[["option"]]))
   } else if (inherits(req, "plugin_request")) {
     paste("plugin class", pkg_id_label(req[["plugin"]]))
   }

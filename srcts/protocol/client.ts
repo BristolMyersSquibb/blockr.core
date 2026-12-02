@@ -524,7 +524,7 @@ function requestAttributes(request: Asked): Attributes {
         case "block_class":
           return { ...named, "blockr.block.id": request.block, ...idAttributes("blockr.block.registry_id", request.registry_id) };
         case "option":
-          return { ...named, "blockr.option.id": request.option };
+          return { ...named, ...idAttributes("blockr.option.id", request.option) };
         case "plugin":
           return { ...named, ...idAttributes("blockr.plugin.class_id", request.plugin) };
         case "output_class":

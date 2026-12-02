@@ -153,7 +153,7 @@ describe("core's board actions", () => {
       [ADD_TO_STACK, "Add to stack", "edit"],
       [REMOVE_SELECTED, "Remove", "remove"],
     ]);
-    expect(on({ option: "n_rows" })).toEqual([]);
+    expect(on({ option: interned("blockr.core", "n_rows") })).toEqual([]);
     expect(on({ plugin: interned("blockr.core", "edit_board_plugin") })).toEqual([]);
 
     // Copy block ID's row shows the block's id.
@@ -194,7 +194,15 @@ describe("core's board actions", () => {
     expect(on({ link: "nowhere" })).toEqual([]);
     expect(on({ stack: "nowhere" })).toEqual([]);
     expect(on({ selection: [] })).toEqual([]);
-    expect(on({ selection: [{ block: "nowhere" }, { option: "n_rows" }, { plugin: interned("blockr.core", "edit_board_plugin") }] })).toEqual([]);
+    expect(
+      on({
+        selection: [
+          { block: "nowhere" },
+          { option: interned("blockr.core", "n_rows") },
+          { plugin: interned("blockr.core", "edit_board_plugin") },
+        ],
+      }),
+    ).toEqual([]);
     s.stop();
   });
 
@@ -371,14 +379,15 @@ describe("the board actions that remove", () => {
   test("remove every block, link and stack of a selection in one step, a link of a removed block among them, and leave out what else it holds", async () => {
     const s = await stubCore();
     const board = s.core.store.board();
-    s.core.selection.set([{ link: "ab" }, { block: "b" }, { link: "ad" }, { stack: "s1" }, { option: "n_rows" }]);
+    const nRows = interned("blockr.core", "n_rows");
+    s.core.selection.set([{ link: "ab" }, { block: "b" }, { link: "ad" }, { stack: "s1" }, { option: nRows }]);
 
     await s.core.boardActions.trigger(REMOVE_SELECTED, { selection: s.core.selection.get() }, { el });
 
     expect(objects(s.core)).toEqual({ blocks: ["a", "c", "d", "e", "f"], links: ["ac", "de", "keen_finch"], stacks: [] });
-    expect(Object.hasOwn(s.core.store.board().options, "n_rows")).toBe(true);
+    expect(s.core.store.board().options["blockr.core"]).toHaveProperty("n_rows");
     // What left the board leaves the selection, and the board option stays.
-    expect(s.core.selection.get()).toEqual([{ option: "n_rows" }]);
+    expect(s.core.selection.get()).toEqual([{ option: nRows }]);
     s.core.store.undo();
     expect(s.core.store.board()).toEqual(board);
     expect(s.core.store.canUndo()).toBe(false);

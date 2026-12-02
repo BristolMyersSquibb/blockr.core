@@ -108,7 +108,10 @@ request_attributes <- function(req, read) {
       )
     },
     if (inherits(read, "option_request")) {
-      list(blockr.option.id = read[["option"]])
+      list(
+        blockr.option.package = read[["option"]][["package"]],
+        blockr.option.id = read[["option"]][["id"]]
+      )
     },
     if (inherits(read, "plugin_request")) {
       list(

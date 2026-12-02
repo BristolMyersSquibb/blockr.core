@@ -89,7 +89,7 @@ test_that("board constructor", {
   expect_type(inps, "list")
   expect_true(all(lgl_ply(inps, is.character)))
 
-  expect_type(board_option_ids(board), "character")
+  expect_type(board_option_ids(board), "list")
 })
 
 test_that("the getters of a board check that they read one", {

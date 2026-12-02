@@ -47,7 +47,7 @@ function controls(host, signal) {
     put(() => /* @__PURE__ */ jsx(Slot, { node }));
   }
   function bindTo(target, show, options) {
-    const binding = typeof target === "string" ? bindValue(host, target, show, options) : bindValue(host, target.read, target.change, show, options);
+    const binding = typeof target === "string" ? bindValue(host, target, show, options) : "read" in target ? bindValue(host, target.read, target.change, show, options) : bindValue(host, target, show, options);
     bindings.push(binding);
     return binding;
   }
@@ -93,9 +93,14 @@ function controls(host, signal) {
     redraw();
   }
   function get(key) {
-    if (!("option" in host)) return own(host.state(), key);
-    if (key !== host.option) {
-      throw new Error(`The host of the board option "${host.option}" holds no value "${key}".`);
+    if (!("option" in host)) {
+      if (typeof key !== "string") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key)}.`);
+      }
+      return own(host.state(), key);
+    }
+    if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
+      throw new Error(`The host of the board option "${idText(host.option)}" holds no value ${JSON.stringify(key)}.`);
     }
     return host.value();
   }

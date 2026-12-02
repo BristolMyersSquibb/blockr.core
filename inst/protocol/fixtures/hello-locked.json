@@ -53,7 +53,7 @@
                 "options": []
               }
             },
-            "output_options": ["n_rows"],
+            "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -98,7 +98,7 @@
             "requests": {
               "n_max": { "inputs": ["data"], "state_args": [], "options": [] }
             },
-            "output_options": ["n_rows"],
+            "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -124,7 +124,7 @@
             "id": "basic_frontend_plugin",
             "name": "Basic frontend",
             "version": 1,
-            "options": ["dark_mode"],
+            "options": [{ "package": "blockr.core", "id": "dark_mode" }],
             "module": "blockr.core/basic.js?v=0f3d8e21",
             "css": "blockr.core/basic.css?v=6a9b2c4e"
           },
@@ -147,15 +147,15 @@
         ],
         "frontend": {},
         "options": {
-          "n_rows": {
-            "package": "blockr.core",
-            "module": "blockr.core/n-rows-option.js?v=2b9c7e14",
-            "version": 1
-          },
-          "dark_mode": {
-            "package": "blockr.core",
-            "module": "blockr.core/dark-mode-option.js?v=a47e2c19",
-            "version": 1
+          "blockr.core": {
+            "n_rows": {
+              "module": "blockr.core/n-rows-option.js?v=2b9c7e14",
+              "version": 1
+            },
+            "dark_mode": {
+              "module": "blockr.core/dark-mode-option.js?v=a47e2c19",
+              "version": 1
+            }
           }
         },
         "lock": { "board": true, "load": true },
@@ -184,7 +184,7 @@
             "links": { "ab": { "from": "a", "to": "b", "input": "data" } },
             "stacks": {},
             "options": {
-              "n_rows": { "value": 50, "version": 1, "package": "blockr.core" }
+              "blockr.core": { "n_rows": { "value": 50, "version": 1 } }
             },
             "plugins": {}
           }

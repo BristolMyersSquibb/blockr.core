@@ -55,7 +55,7 @@ import { isLogged } from "../commands/index.ts";
 import type { CommandCall, Commands } from "../commands/index.ts";
 import { announceTo, createMounts } from "../mount/index.ts";
 import type { Loader, Measure, OnScreenOf, OutputEvent, UserPicks } from "../mount/index.ts";
-import type { Lock, OptionEntry, PluginEntry } from "../protocol/index.ts";
+import type { HelloReply, Lock, PluginEntry } from "../protocol/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import { asRandId, isOrigin, mintId } from "../store/index.ts";
 import type { Origin, Store } from "../store/index.ts";
@@ -69,6 +69,7 @@ import {
   errorMessage,
   givenNotifier,
   givenModuleId,
+  givenOptionId,
   holdsObject,
   idText,
   interned,
@@ -78,7 +79,8 @@ import {
   isIdRecord,
   isPackageName,
   jsonEqual,
-  own,
+  nestedEntries,
+  nestedValue,
   sourceModule,
 } from "../util/index.ts";
 import type { Refused } from "../util/index.ts";
@@ -123,8 +125,8 @@ export interface CoreParts {
   // rows that `serve()` takes.
   readonly plugins: ReadonlyMap<PluginClassId, PluginEntry>;
   // The board options that the loaded packages list, from the same reply, by
-  // id, which name the package of each.
-  readonly options: Readonly<Record<OptionId, OptionEntry>>;
+  // package and then by id, each with the version of the shape of its value.
+  readonly options: HelloReply["options"];
   // The notifications of the board, which core made with its store before it
   // imported the modules that the reply names (./notifications.ts).
   readonly notifications: Holder;
@@ -172,8 +174,6 @@ export function createCore(parts: CoreParts): Core {
   // what a frontend reads of them as the scheduler announces a status holds
   // that status's conditions.
   notifications.follow(scheduler);
-  // The package that lists a board option, from R's reply.
-  const optionPackage = (id: OptionId): string | undefined => own(parts.options, id)?.package;
 
   const listeners = new Set<(event: OutputEvent) => void>();
   parts.signal?.addEventListener(
@@ -296,7 +296,10 @@ export function createCore(parts: CoreParts): Core {
     options: {
       register: (def) => store.options.register(def),
       registered: () => store.options.registered(),
-      value: (id) => (store.hasBoard() ? own(store.board().options, id) : undefined),
+      value: (id) => {
+        const option = givenOptionId(id, "core.options.value()");
+        return store.hasBoard() ? nestedValue(store.board().options, option) : undefined;
+      },
     },
     plugins: {
       appPlugins: () => plugins.appPlugins(),
@@ -349,13 +352,13 @@ export function createCore(parts: CoreParts): Core {
     if (board.options !== heard || opened) {
       const before = opened ? {} : heard;
       heard = board.options;
-      for (const [id, value] of Object.entries(board.options)) {
-        if (!jsonEqual(own(before, id), value)) changed(id, value);
+      for (const [id, value] of nestedEntries(board.options)) {
+        if (!jsonEqual(nestedValue(before, id), value)) changed(id, value);
       }
     }
     if (opened || (change.delta.options?.unset?.length ?? 0) > 0) {
-      const lacking = Object.values(store.options.registered())
-        .filter((def) => def.onChange !== undefined && !Object.hasOwn(board.options, def.id))
+      const lacking = [...store.options.registered().values()]
+        .filter((def) => def.onChange !== undefined && nestedValue(board.options, def.id) === undefined)
         .map((def) => def.id);
       if (lacking.length > 0) void mounts.addOptions(lacking, "its onChange");
     }
@@ -369,11 +372,11 @@ export function createCore(parts: CoreParts): Core {
   const raisedBy = new Map<OptionId, (() => void)[]>();
 
   function changed(id: OptionId, value: Json): void {
-    const def = own(store.options.registered(), id);
+    const def = store.options.registered().get(id);
     if (def?.onChange === undefined) return;
     const raisedNow: (() => void)[] = [];
     // The board option's module, which defines its onChange().
-    const module = sourceModule({ option: id }, optionPackage(id));
+    const module = sourceModule({ option: id }, id.package);
     const notify = (notification: Raised): (() => void) => {
       const withdraw = notifications.notify(module, notification);
       raisedNow.push(withdraw);
@@ -385,7 +388,7 @@ export function createCore(parts: CoreParts): Core {
     } catch (error) {
       log.error(asError(error));
       failure = raise(
-        coreNotification("on_change_failed", "error", `The onChange of the board option "${id}" failed: ${errorMessage(error)}`, {
+        coreNotification("on_change_failed", "error", `The onChange of the board option "${idText(id)}" failed: ${errorMessage(error)}`, {
           module,
         }),
       );
@@ -722,6 +725,6 @@ function unheld(object: BoardObject): string {
   if ("block" in object) return `The board holds no block ${JSON.stringify(object.block)} to select.`;
   if ("link" in object) return `The board holds no link ${JSON.stringify(object.link)} to select.`;
   if ("stack" in object) return `The board holds no stack ${JSON.stringify(object.stack)} to select.`;
-  if ("option" in object) return `The board holds no board option ${JSON.stringify(object.option)} to select.`;
+  if ("option" in object) return `The board holds no board option "${idText(object.option)}" to select.`;
   return `The app runs no plugin "${idText(object.plugin)}" to select.`;
 }

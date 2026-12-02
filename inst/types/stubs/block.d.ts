@@ -1,5 +1,5 @@
 import type { BlockStatus } from "../scheduler/index.ts";
-import type { BlockId, OptionId } from "../types/board.ts";
+import type { BlockId, Board } from "../types/board.ts";
 import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
@@ -20,8 +20,11 @@ export interface BlockFixture {
         readonly name: string;
         /** The args that it was called with. */
         readonly args: Readonly<Record<string, Json>>;
-        /** The values of the board options that it was called with. */
-        readonly options: Readonly<Record<OptionId, Json>>;
+        /**
+         * The values of the board options that it was called with, by the package
+         * of each and then by its id.
+         */
+        readonly options: Board["options"];
         /**
          * The file it was sent, where it was sent one, as Shiny's fileInput()
          * gives a file.

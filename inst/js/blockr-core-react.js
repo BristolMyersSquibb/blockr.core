@@ -54,7 +54,7 @@ function outputSnapshot(host) {
 }
 function useValue(host, key, change) {
   const read = typeof key === "function" ? key : null;
-  const name = typeof key === "function" ? null : key ?? ("option" in host ? host.option : "");
+  const name = typeof key === "function" ? null : key ?? "";
   const given = read === null || change === void 0 ? null : { read, change };
   const [value, setValue] = useState(() => held(host, name, { current: given }));
   const [error, setError] = useState(null);
@@ -125,6 +125,7 @@ function start(host, name, functions, show, refused) {
     },
     notifier: () => void 0
   };
+  if ("option" in host) return bind(host, host.option, show, options);
   if (name !== null) return bind(host, name, show, options);
   return bind(
     host,

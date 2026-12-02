@@ -299,6 +299,10 @@ function findPath(from, to, downstream) {
 var HEX_COLOR = "^#[0-9a-fA-F]{6}$";
 var hexColor = new RegExp(HEX_COLOR);
 
+// srcts/store/commit.ts
+var ID_EXAMPLE = '{ package: "blockr.core", id: "n_rows" }';
+var SET_EXAMPLE = `{ id: ${ID_EXAMPLE}, value: 50 }`;
+
 // srcts/store/open.ts
 var COLLECTIONS = ["blocks", "links", "stacks", "options", "plugins"];
 var PROPERTIES = ["id", "name", ...COLLECTIONS];
@@ -338,6 +342,16 @@ var name = {
 var state = {
   type: "object",
   description: "Values of a block's state args, which the schema of its class types."
+};
+var optionId = {
+  type: "object",
+  properties: {
+    package: { ...packageName, description: "The package that lists the board option." },
+    id: { type: "string", minLength: 1, description: "The board option's id within its package." }
+  },
+  required: ["package", "id"],
+  additionalProperties: false,
+  description: 'The id of a board option, its package and its id within the package, such as { "package": "blockr.core", "id": "n_rows" }.'
 };
 var pluginClassId = {
   type: "object",

@@ -5,7 +5,7 @@ import type { OptionId } from "../types/board.ts";
 import type { Notifier } from "../types/core-api.ts";
 import type { BlockHost, HostRequestOpts, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { asError, errorMessage, jsonEqual, own } from "../util/index.ts";
+import { asError, errorMessage, idText, isIdRecord, jsonEqual, own } from "../util/index.ts";
 
 /**
  * How long a binding waits after the last keystroke before it submits,
@@ -206,7 +206,10 @@ export function bind<S extends State>(
   show: Show,
   options?: BindOptions,
 ): Binding;
-/** A board option's host holds one value, under the board option's id. */
+/**
+ * A board option's host holds one value, under the board option's id, as the
+ * host gives it in `option`.
+ */
 export function bind<V extends Json>(
   host: OptionHost<V>,
   key: OptionId,
@@ -215,7 +218,7 @@ export function bind<V extends Json>(
 ): Binding;
 export function bind(
   host: BlockHost | OptionHost,
-  key: string | Read,
+  key: string | OptionId | Read,
   next: Change | Show,
   last?: Show | BindOptions,
   given?: BindOptions,
@@ -415,7 +418,7 @@ interface Source {
   // Given a function in place of the key, the value is what that function
   // reads from a block's state, and `change` builds the change that sets it.
   // Throws where the host holds no value under the key.
-  value(key: string | Read, change: Change | undefined): Value;
+  value(key: string | OptionId | Read, change: Change | undefined): Value;
   // Follows the values, and what a request reads besides them.
   onValues(fn: () => void): () => void;
   onContext(fn: () => void): () => void;
@@ -428,18 +431,21 @@ function createSource(host: BlockHost | OptionHost): Source {
   if ("option" in host) {
     return {
       value(key) {
+        const named = idText(host.option);
         if (typeof key === "function") {
-          throw new TypeError(`The value of the board option "${host.option}" is bound by its id, not through functions.`);
+          throw new TypeError(`The value of the board option "${named}" is bound by its id, not through functions.`);
         }
-        if (key !== host.option) {
-          throw new Error(`The host of the board option "${host.option}" holds no value "${key}".`);
+        // The binding holds no table of ids (../util/interned.ts), so it
+        // compares the package and the id.
+        if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
+          throw new Error(`The host of the board option "${named}" holds no value ${JSON.stringify(key)}.`);
         }
         return {
           get: () => host.value(),
           submit(value, opts) {
             if (jsonEqual(host.value(), value)) return null;
             if (value === undefined) {
-              return Promise.reject(new Error(`The board option "${host.option}" always holds a value, so none of it is unset.`));
+              return Promise.reject(new Error(`The board option "${named}" always holds a value, so none of it is unset.`));
             }
             return host.submit(value, opts);
           },
@@ -453,6 +459,9 @@ function createSource(host: BlockHost | OptionHost): Source {
   }
   return {
     value(key, change) {
+      if (typeof key !== "string" && typeof key !== "function") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key)}.`);
+      }
       const read: Read = typeof key === "function" ? key : (state) => own(state, key);
       const build: Change | undefined = typeof key === "function" ? change : (value) => ({ [key]: value });
       if (typeof build !== "function") {

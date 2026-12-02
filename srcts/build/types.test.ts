@@ -235,7 +235,7 @@ const head: BlockModule<HeadState> = {
   render({ el, host, signal }) {
     const draw = (): void => {
       el.textContent = String(host.state().n);
-      el.dataset.rows = JSON.stringify(host.context().option("n_rows"));
+      el.dataset.rows = JSON.stringify(host.context().option(host.id("blockr.core", "n_rows")));
     };
     draw();
     signal.addEventListener("abort", () => {
@@ -386,7 +386,7 @@ import * as head from "./head-block.ts";
 
 declare const fixture: BlockFixture;
 const host: StubBlockHost<{ n: number; direction: "head" | "tail" }> = stubBlockHost(fixture, {
-  context: { options: { n_rows: 10 } },
+  context: { options: { "blockr.core": { n_rows: 10 } } },
 });
 const mounted = await mount(head, host);
 await host.submit({ n: 2 });

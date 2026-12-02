@@ -1467,10 +1467,10 @@ describe("the sentence that names a refused edit", () => {
     expect(editTitle(board, core("remove_stack"), { stack: "gone" })).toBe('Could not remove the stack "gone".');
     // The targets of the menus that the plugin does not open, by their ids.
     const other = { package: "blockr.test", id: "check_action", label: "Check" };
-    const targets: Target[] = [{ board: true }, { option: "n_rows" }, { plugin: interned("blockr.test", "doc_plugin") }];
+    const targets: Target[] = [{ board: true }, { option: interned("blockr.core", "n_rows") }, { plugin: interned("blockr.test", "doc_plugin") }];
     expect(targets.map((target) => editTitle(board, other, target))).toEqual([
       "Check failed for the board.",
-      'Check failed for the board option "n_rows".',
+      'Check failed for the board option "n_rows of blockr.core".',
       'Check failed for the plugin "doc_plugin of blockr.test".',
     ]);
   });
@@ -1699,7 +1699,7 @@ describe("each part of the plugin", () => {
       core.store.apply({ blocks: { mod: { b: { state: { n: 3, direction: "head" } } } } });
     });
     await step(() => {
-      core.store.apply({ options: { set: { n_rows: 25 } } });
+      core.store.apply({ options: { set: [{ id: interned("blockr.core", "n_rows"), value: 25 }] } });
     });
     await step(() => {
       core.store.apply({ patches: [{ op: "replace", path: "/plugins/blockr.test/notes_plugin/text", value: "Done" }] });
@@ -1721,13 +1721,16 @@ describe("each part of the plugin", () => {
   test("follows what the board actions offer on its rows, which may read any part of the board, such as a board option", async () => {
     // Under the board lock, none of core's board actions applies to a link, so
     // a row of the links shows a "…" only where this one applies.
-    const counted: Omit<BoardAction, "package"> = { ...action("Count rows", ["link"], () => undefined), offers: (board) => board.options.n_rows === 25 };
+    const counted: Omit<BoardAction, "package"> = {
+      ...action("Count rows", ["link"], () => undefined),
+      offers: (board) => board.options["blockr.core"]?.n_rows === 25,
+    };
     const { el, core } = await withActions([counted], { ...HELLO, lock: { board: true, load: false } });
     const offered = (): string[] => rows(el, "Links").filter((id) => row(section(el, "Links"), id).querySelector("button") !== null);
     expect(offered()).toEqual([]);
 
     await step(() => {
-      core.store.apply({ options: { set: { n_rows: 25 } } });
+      core.store.apply({ options: { set: [{ id: interned("blockr.core", "n_rows"), value: 25 }] } });
     });
     expect(offered()).toHaveLength(7);
   });

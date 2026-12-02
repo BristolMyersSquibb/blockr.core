@@ -54,7 +54,7 @@ test_that("a renderer holds its name, its module and its own requests", {
 
 test_that("another package's renderer draws where the deployment names it", {
 
-  table <- table_output(datasets::BOD, options = list(n_rows = 2L))
+  table <- table_output(datasets::BOD, options = core_options(n_rows = 2L))
   preview <- new_renderer("preview", test_module("preview.js", "blockr.ui"))
 
   expect_identical(
@@ -98,7 +98,7 @@ test_that("an output is drawn by the renderer of its class's family", {
     c("words_output", "table_output")
   )
 
-  tbl <- words_output(datasets::BOD, options = list(n_rows = 2L))
+  tbl <- words_output(datasets::BOD, options = core_options(n_rows = 2L))
 
   expect_identical(
     renderer_labels(list(drawing_renderer(words_output, tbl))),
@@ -155,7 +155,7 @@ test_that("an open family's outputs are drawn by the listed families", {
     c("words_output", "table_output")
   )
 
-  tbl <- any_output(datasets::BOD, options = list(n_rows = 2L))
+  tbl <- any_output(datasets::BOD, options = core_options(n_rows = 2L))
 
   expect_identical(drawing_renderer(any_output, any_output("hi"), listed),
                    words)

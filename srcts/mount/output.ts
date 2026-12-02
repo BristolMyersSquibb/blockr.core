@@ -70,7 +70,7 @@
 import type { Store } from "../store/index.ts";
 import type { BlockStatus, Scheduler } from "../scheduler/index.ts";
 import type { Condition, OutputInfo, OutputReply, Reply } from "../protocol/index.ts";
-import type { BlockId, OptionId, RendererId } from "../types/board.ts";
+import type { BlockId, Board, OptionId, RendererId } from "../types/board.ts";
 import type { CoreApi, CoreFailure, SourceModule } from "../types/core-api.ts";
 import type { OutputHost, OutputRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
@@ -87,6 +87,9 @@ import {
   own,
   idText,
   interned,
+  internedRecord,
+  nestedRecord,
+  nestedValue,
   sourceModule,
 } from "../util/index.ts";
 import { createLog, log } from "../log/index.ts";
@@ -116,10 +119,11 @@ export interface OutputEvent {
   readonly payload: Json;
 }
 
-// What an output was asked with.
+// What an output was asked with, the values of the board options by package
+// and then by id, as the board holds them.
 interface Asked {
   readonly revision: number;
-  readonly options: Readonly<Record<OptionId, Json>>;
+  readonly options: Board["options"];
   readonly info: OutputInfo;
   readonly params: Readonly<Record<string, Json>>;
 }
@@ -293,7 +297,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   // class names for its outputs and every renderer of them reads, which the
   // mount keeps on the board while it lasts and asks with, the first time
   // included.
-  const outputOptions = entry.output_options ?? [];
+  const outputOptions = (entry.output_options ?? []).map(internedRecord);
   // How what the mount says names the block's class.
   const className = idText(entry);
   // The renderers that may draw the block's output, by id: those that the
@@ -378,11 +382,11 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   // change to the board, the scheduler may announce a new status before the
   // store has told the mount of the change, so the mount reads the board from
   // the store rather than from what it last heard.
-  function values(ids: readonly OptionId[]): Readonly<Record<OptionId, Json>> {
+  function values(ids: readonly OptionId[]): Board["options"] {
     const options = store.board().options;
-    return Object.fromEntries(
-      ids.flatMap((id) => {
-        const value = own(options, id);
+    return nestedRecord(
+      ids.flatMap((id): [OptionId, Json][] => {
+        const value = nestedValue(options, id);
         return value === undefined ? [] : [[id, value]];
       }),
     );
@@ -405,7 +409,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
     if (waiting.size === 0 && !onScreen()) return undefined;
     const ids = named();
     if (ids === undefined) return undefined;
-    if (ids.some((id) => !Object.hasOwn(store.board().options, id))) return undefined;
+    if (ids.some((id) => nestedValue(store.board().options, id) === undefined)) return undefined;
     const status = scheduler.status(block);
     if (status?.status !== "ready") return undefined;
     return { asked: { revision: status.revision, options: values(ids), info, params: shelf.params }, ids };
@@ -415,7 +419,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   function fits(asked: Asked, want: Asked, ids: readonly OptionId[]): boolean {
     if (asked.revision !== want.revision || !jsonEqual(asked.info, want.info)) return false;
     if (!jsonEqual(asked.params, want.params)) return false;
-    return ids.every((id) => jsonEqual(own(asked.options, id), own(want.options, id)));
+    return ids.every((id) => jsonEqual(nestedValue(asked.options, id), nestedValue(want.options, id)));
   }
 
   function sync(): void {
@@ -664,11 +668,11 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
 
   // The values of the board options of the class's outputs, which an output
   // was asked with, and for those that it was not asked with, the board's.
-  function optionsFor(asked: Asked | undefined): Readonly<Record<OptionId, Json>> {
+  function optionsFor(asked: Asked | undefined): Board["options"] {
     const now = store.board().options;
-    return Object.fromEntries(
-      outputOptions.flatMap((id) => {
-        const value = asked !== undefined && Object.hasOwn(asked.options, id) ? asked.options[id] : own(now, id);
+    return nestedRecord(
+      outputOptions.flatMap((id): [OptionId, Json][] => {
+        const value = (asked === undefined ? undefined : nestedValue(asked.options, id)) ?? nestedValue(now, id);
         return value === undefined ? [] : [[id, value]];
       }),
     );
@@ -814,6 +818,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
       output: () => held?.output ?? null,
       body: () => held?.body ?? null,
       params: () => held?.asked.params ?? EMPTY,
+      id: interned,
       option(id) {
         let memo = named;
         if (memo === undefined || memo.for !== held) {
@@ -931,7 +936,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
 
   function lackOutputOptions(): void {
     if (ended()) return;
-    const missing = outputOptions.filter((id) => !Object.hasOwn(store.board().options, id));
+    const missing = outputOptions.filter((id) => nestedValue(store.board().options, id) === undefined);
     failed(coreFailure("board_option_failed", withoutOptions(by, missing)));
   }
 

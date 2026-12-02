@@ -1,6 +1,6 @@
 // The one object for each pair of a package and an id, the ids of block
-// classes, plugin classes, renderers, modules, commands and board actions
-// (Id, ../types/board.ts).
+// classes, plugin classes, renderers, modules, commands, board actions and
+// board options (Id, ../types/board.ts).
 // A table holds each object that interned() made, by package and then by id,
 // so that it gives the same object for the same pair, as interning does: as
 // Java interns strings, and as the TC39 proposal for composites makes

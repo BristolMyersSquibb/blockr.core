@@ -24,7 +24,7 @@ export type { Log, LogLevel, LogLine } from "./types/log.ts";
 export type { BlockOutput, OutputFixture, OutputFixtures, OutputRenderer, PlotOutput, TableColumn, TableOutput, TableParams, TextOutput, } from "./types/outputs.ts";
 export type { BlockContext, BlockHost, BlockModule, HostRequestOpts, OptionHost, OptionModule, OutputHost, OutputModule, OutputRequestOpts, Rendered, State, } from "./types/hosts.ts";
 export type { BlockRegistry, BoardObject, CoreApi, CoreCode, CoreFailure, CoreSource, EvaluatePhase, FrontendModule, MenuOpts, ModuleSource, Notification, NotificationSource, Notifier, OnScreen, OutputEvents, Plugin, PluginModule, Raised, RequestOpts, RRequest, RSource, Severity, SourceModule, } from "./types/core-api.ts";
-export type { BlockMod, Change, Delta, Dropped, Migration, Option, Options, Origin, Patch, PluginClass, Plugins, Storage, StorageControl, Store, StoreError, Values, } from "./store/index.ts";
+export type { BlockMod, Change, Delta, Dropped, Migration, Option, Options, OptionValue, Origin, Patch, PluginClass, Plugins, Storage, StorageControl, Store, StoreError, Values, } from "./store/index.ts";
 export type { Command, CommandContext, CommandError, Commands } from "./commands/index.ts";
 export type { AdvancedModule, BoardAction, CommandCall, MenuModule, OpenMenu, QuickLevel, QuickRow, Role, ShownLevel, ShownRow, Target, } from "./actions/index.ts";
 export type { BlockStatus, Demand, KeptWaiting, Scheduler, Status } from "./scheduler/index.ts";

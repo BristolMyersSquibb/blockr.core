@@ -8,7 +8,7 @@
 import type { Condition } from "../protocol/index.ts";
 import type { Board, PluginClassId, RendererId } from "../types/board.ts";
 import type { BoardObject, CoreCode, Notification, Notifier, Raised, RRequest, SourceModule } from "../types/core-api.ts";
-import { internedRecord, isIdRecord } from "./ids.ts";
+import { internedRecord, isIdRecord, nestedValue } from "./ids.ts";
 import { isObject } from "./util.ts";
 
 // Raises a notification of the open board, and returns what withdraws it.
@@ -105,28 +105,37 @@ const SEVERITIES: readonly unknown[] = ["message", "warning", "error"];
 const KINDS = ["block", "link", "stack", "option", "plugin"] as const;
 
 // Whether the value names one board object, by its id: a non-empty string, or
-// for a plugin, the package and the id of its class, as
+// for a board option, its package and its id within the package, as
+// { option: { package: "blockr.core", id: "n_rows" } }, and for a plugin, the
+// package and the id of its class, as
 // { plugin: { package: "blockr.dag", id: "dag_plugin" } }.
-// One that names a plugin may hold a record of the package and the id that
-// core's table does not, so a caller interns it before it keeps it
-// (internedObject(), below).
+// One that names a board option or a plugin may hold a record of the package
+// and the id that core's table does not, so a caller interns it before it
+// keeps it (internedObject(), below).
 export function isBoardObject(value: unknown): value is BoardObject {
   if (!isObject(value)) return false;
   const keys = Object.keys(value);
   const [kind] = keys;
   if (keys.length !== 1 || kind === undefined || !(KINDS as readonly string[]).includes(kind)) return false;
   const id = value[kind];
-  if (kind === "plugin") return isIdRecord(id);
+  if (kind === "plugin" || kind === "option") return isIdRecord(id);
   return typeof id === "string" && id !== "";
 }
 
-// The board object with the id of a plugin's class as core's table holds it,
-// so that === compares it with the ids that core holds, or the board object
-// itself where it names no plugin or names one by such an id already.
+// The board object with the id of a board option or of a plugin's class as
+// core's table holds it, so that === compares it with the ids that core holds,
+// or the board object itself where it names neither or names one by such an
+// id already.
 export function internedObject<T extends BoardObject>(object: T): T {
-  if (!("plugin" in object)) return object;
-  const id = internedRecord(object.plugin);
-  return id === object.plugin ? object : { ...object, plugin: id };
+  if ("plugin" in object) {
+    const id = internedRecord(object.plugin);
+    return id === object.plugin ? object : { ...object, plugin: id };
+  }
+  if ("option" in object) {
+    const id = internedRecord(object.option);
+    return id === object.option ? object : { ...object, option: id };
+  }
+  return object;
 }
 
 // Whether the board holds the board object: a block, a link or a stack that
@@ -136,7 +145,7 @@ export function holdsObject(board: Board, object: BoardObject, plugins: Readonly
   if ("block" in object) return Object.hasOwn(board.blocks, object.block);
   if ("link" in object) return Object.hasOwn(board.links, object.link);
   if ("stack" in object) return Object.hasOwn(board.stacks, object.stack);
-  if ("option" in object) return Object.hasOwn(board.options, object.option);
+  if ("option" in object) return nestedValue(board.options, internedRecord(object.option)) !== undefined;
   return plugins.has(internedRecord(object.plugin));
 }
 

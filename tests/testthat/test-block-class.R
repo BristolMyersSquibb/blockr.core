@@ -503,7 +503,7 @@ test_that("str_value() is extensible via NextMethod()", {
 test_that("a block's board options are those its UI module and requests read", {
 
   # A board option of a package, beside core's
-  new_zoom_option <- function(value) new_board_option("zoom", value)
+  new_zoom_option <- option_ctor("zoom")
 
   with_opts <- block_constructor(
     new_block_class(
@@ -526,8 +526,11 @@ test_that("a block's board options are those its UI module and requests read", {
   )
 
   expect_setequal(
-    names(board_options(with_opts())),
-    c("zoom", "n_rows", "dark_mode")
+    chr_ply(lapply(board_options(with_opts()), board_option_id), pkg_id_label),
+    c(
+      "zoom of blockr.test",
+      paste(c("n_rows", "dark_mode"), "of blockr.core")
+    )
   )
   expect_length(board_options(new_class_head_block()), 0L)
 })
@@ -547,7 +550,10 @@ test_that("a block class holds the board options its UI module reads", {
     options = list(new_n_rows_option, new_dark_mode_option)
   )
 
-  expect_identical(option_ctor_ids(two$options), c("n_rows", "dark_mode"))
+  expect_identical(
+    option_ctor_ids(two$options),
+    core_option_ids("n_rows", "dark_mode")
+  )
   expect_null(new_block_class("opts_block", "data", expr, ui)$options)
   expect_null(new_block_class("opts_block", "data", expr, ui,
                               options = list())$options)

@@ -20,11 +20,11 @@
 // registry refuses a submit, core tells the user why through a notification
 // of the code `board_edit_failed` about the board option, unless the submit's
 // notifier takes it, and submit() rejects with the reason.
-// Where the UI fails in render(), the error names the board option, since only
-// one package can register its id. Core leaves the element empty, so that the
-// frontend alone says where the failure shows, and raises a notification that
-// concerns the board option, which holds until the next board opens. Its
-// source names the board option's module, with the board option's package.
+// Where the UI fails in render(), the error names the board option, by its
+// package and its id. Core leaves the element empty, so that the frontend
+// alone says where the failure shows, and raises a notification that concerns
+// the board option, which holds until the next board opens. Its source names
+// the board option's module, with the board option's package.
 // What the UI raises through its host's notify() names that module as its
 // source, and holds until the mount ends at the latest. Each condition of R's
 // reply to a request, ok or error, raises a notification that concerns the
@@ -39,7 +39,19 @@ import type { CoreApi, SourceModule } from "../types/core-api.ts";
 import type { HostRequestOpts, OptionHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { createLog, log } from "../log/index.ts";
-import { asError, checkRaised, coreNotification, errorMessage, givenNotifier, interned, isObject, own, sourceModule } from "../util/index.ts";
+import {
+  asError,
+  checkRaised,
+  coreNotification,
+  errorMessage,
+  givenNotifier,
+  givenOptionId,
+  idText,
+  interned,
+  isObject,
+  nestedValue,
+  sourceModule,
+} from "../util/index.ts";
 import type { Notify, Raise, Refused, Replied } from "../util/index.ts";
 import { RequestError } from "./requests.ts";
 import { announceTo, attempt, onAbort, REPLACED } from "./shared.ts";
@@ -68,22 +80,25 @@ export interface OptionDeps {
   // Tells the user why the store or the command registry refused a submit,
   // or hands that to the submit's notifier.
   readonly refused: Refused;
-  // The package that lists a board option, from R's reply to `hello`.
-  readonly optionPackage: (option: OptionId) => string | undefined;
   // The CoreApi of the board, which the host carries as `core`.
   readonly core: CoreApi;
 }
 
 // Mounts the UI of the board option in the element until the returned cleanup
 // runs. It throws where no package registers such a board option.
-export function mountOption(deps: OptionDeps, el: HTMLElement, option: OptionId): () => void {
+// It takes the board option's id as core gives it, and a record of the package
+// and the id that a frontend in plain JS may give.
+export function mountOption(deps: OptionDeps, el: HTMLElement, given: OptionId): () => void {
   const { store } = deps;
   if (deps.replaced.aborted) throw new Error(REPLACED);
-  const def = own(store.options.registered(), option);
+  const option = givenOptionId(given, "mountOption()");
+  // How what the mount says names the board option.
+  const named = idText(option);
+  const def = store.options.registered().get(option);
   if (def === undefined) {
-    throw new Error(`No package registers the board option "${option}" whose UI to mount.`);
+    throw new Error(`No package registers the board option "${named}" whose UI to mount.`);
   }
-  const module = sourceModule({ option }, deps.optionPackage(option));
+  const module = sourceModule({ option }, option.package);
 
   const controller = new AbortController();
   const ended = (): boolean => controller.signal.aborted;
@@ -101,11 +116,11 @@ export function mountOption(deps: OptionDeps, el: HTMLElement, option: OptionId)
   }
 
   const unboundError = (): Error =>
-    new Error(`Another board opened, so the host of the board option "${option}" no longer changes it.`);
+    new Error(`Another board opened, so the host of the board option "${named}" no longer changes it.`);
 
   // The value as the board holds it.
   function current(): Json | undefined {
-    return own(store.board().options, option);
+    return nestedValue(store.board().options, option);
   }
 
   const host: OptionHost = {
@@ -127,7 +142,7 @@ export function mountOption(deps: OptionDeps, el: HTMLElement, option: OptionId)
     },
     async submit(next, opts) {
       if (!bound()) throw unboundError();
-      const notifier = givenNotifier(opts, `a submit of the board option "${option}"`);
+      const notifier = givenNotifier(opts, `a submit of the board option "${named}"`);
       try {
         await deps.commands.run(interned("blockr.core", "set_option"), { id: option, value: next });
       } catch (error) {
@@ -189,7 +204,7 @@ export function mountOption(deps: OptionDeps, el: HTMLElement, option: OptionId)
 
   void (async () => {
     // Core has reported why the board holds no value, and raised it.
-    const kept = deps.keepOptions([option], `the UI of the board option "${option}"`, end);
+    const kept = deps.keepOptions([option], `the UI of the board option "${named}"`, end);
     stopKeeping = kept.stop;
     const failures = await kept.added;
     if (ended()) return;
@@ -205,7 +220,7 @@ export function mountOption(deps: OptionDeps, el: HTMLElement, option: OptionId)
       if (ended()) attempt(rendered);
       else cleanup = rendered;
     } catch (error) {
-      fail(new Error(`The UI of the board option "${option}" failed in render(): ${errorMessage(error)}`, { cause: error }));
+      fail(new Error(`The UI of the board option "${named}" failed in render(): ${errorMessage(error)}`, { cause: error }));
     }
   })();
 
@@ -230,7 +245,8 @@ async function optionRequest(
   args: Readonly<Record<string, Json>>,
   opts: HostRequestOpts,
 ): Promise<Json | Blob> {
-  const notifier = givenNotifier(opts, `the request "${name}" of the board option "${option}"`);
+  const named = idText(option);
+  const notifier = givenNotifier(opts, `the request "${name}" of the board option "${named}"`);
   const { reply, body } = await deps.scheduler.request(
     { kind: "request", type: "option", option, name, args: { ...args } },
     {
@@ -246,10 +262,10 @@ async function optionRequest(
       if (body !== null) return body;
       return "value" in reply && reply.value !== undefined ? reply.value : null;
     case "cancelled":
-      throw new RequestError(`R cancelled the request "${name}" of the board option "${option}".`, { status: "cancelled" });
+      throw new RequestError(`R cancelled the request "${name}" of the board option "${named}".`, { status: "cancelled" });
     default:
       deps.replied(module, { type: "option", name }, conditions, notifier);
-      throw new RequestError(`R replied ${reply.status} to the request "${name}" of the board option "${option}".`, {
+      throw new RequestError(`R replied ${reply.status} to the request "${name}" of the board option "${named}".`, {
         status: reply.status,
         conditions,
       });

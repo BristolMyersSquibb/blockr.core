@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Checkbox, ComboBox, ComboBoxItem, FormLayout, NumberField, TextField } from "@blockr/ui";
 import { draw, find, labelled, optionFromLabel, step, texts, toggle, type } from "@blockr/ui/stubs";
 import { PAUSE } from "../binding/index.ts";
-import { stubBlockHost, stubOptionHost } from "../stubs/index.ts";
+import { id, stubBlockHost, stubOptionHost } from "../stubs/index.ts";
 import type { BlockFixture, StubBlockHost } from "../stubs/index.ts";
 import { holdRequests } from "../testing/requests.ts";
 import type { BlockHost, OptionHost } from "../types/hosts.ts";
@@ -276,7 +276,7 @@ describe("useRequest()", () => {
 
   test("asks again as its parameters change, and keeps the last answer where a request fails", async () => {
     const host = stubOptionHost<string>({
-      option: "data_dir",
+      option: id("blockr.io", "data_dir"),
       value: "/data",
       requests: [{ name: "list", args: { pattern: "a" }, answer: ["a.csv"] }],
     });
@@ -294,7 +294,7 @@ describe("useRequest()", () => {
 
   test("is loading from each ask until its answer or its failure, and keeps the last answer and error meanwhile", async () => {
     const host = stubOptionHost<string>({
-      option: "data_dir",
+      option: id("blockr.io", "data_dir"),
       value: "/data",
       requests: [{ name: "list", args: { pattern: "a" }, answer: ["a.csv"] }],
     });

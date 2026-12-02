@@ -9,7 +9,8 @@ new_output_family(fun, class, options = NULL, renderer = NULL, families = NULL)
 \arguments{
 \item{fun}{The function that makes an output from the result, with the
 board option values, the \code{info} and the parameters that the output was
-asked with, as \code{options}, \code{info} and \code{params}}
+asked with, as \code{options}, \code{info} and \code{params}, the board option values by
+package and then by ID}
 
 \item{class}{The family's class, such as \code{"table_output"}, which no other
 family has}
@@ -107,7 +108,7 @@ coef_output <- new_output_family(
 )
 
 fit <- stats::lm(Sepal.Length ~ Sepal.Width, datasets::iris)
-coef_output(fit, options = list(n_rows = 5L))$total
+coef_output(fit, options = list(blockr.core = list(n_rows = 5L)))$total
 
 # An open family, which hands a data frame to table_output and any other
 # result to text_output, both of which core lists

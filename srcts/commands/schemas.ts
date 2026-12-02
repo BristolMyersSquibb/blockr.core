@@ -92,9 +92,15 @@ export const color: JsonSchema = {
 };
 
 export const optionId: JsonSchema = {
-  type: "string",
-  minLength: 1,
-  description: 'The id of a board option, such as "n_rows".',
+  type: "object",
+  properties: {
+    package: { ...packageName, description: "The package that lists the board option." },
+    id: { type: "string", minLength: 1, description: "The board option's id within its package." },
+  },
+  required: ["package", "id"],
+  additionalProperties: false,
+  description:
+    'The id of a board option, its package and its id within the package, such as { "package": "blockr.core", "id": "n_rows" }.',
 };
 
 export const value: JsonSchema = {

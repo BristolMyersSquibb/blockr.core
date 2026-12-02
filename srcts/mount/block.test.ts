@@ -19,11 +19,11 @@ import { logged } from "../testing/logged.ts";
 import { handedOn } from "../testing/notifications.ts";
 import { recordSpans } from "../testing/spans.ts";
 import { coreOptions, hello, noCore, noUi } from "../testing/store.ts";
-import type { BlockId } from "../types/board.ts";
+import type { BlockId, OptionId } from "../types/board.ts";
 import type { Notification, Raised, SourceModule } from "../types/core-api.ts";
 import type { BlockContext, BlockHost, BlockModule } from "../types/hosts.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { interned } from "../util/index.ts";
+import { interned, nestedValue } from "../util/index.ts";
 import type { Replied } from "../util/index.ts";
 import { createLoader, createMounts, ModuleError, RequestError } from "./index.ts";
 import type { Mounts, Source } from "./index.ts";
@@ -36,6 +36,14 @@ const UPLOAD = "blockr.core/upload-block.js?v=d5932c60";
 const head = registryEntry("blockr.core", "head_block");
 // The registry id of the head block's class, as core's table holds it.
 const HEAD_ID = interned("blockr.core", "head_block");
+
+// Core's board options n_rows and dark_mode, and those of a package
+// blockr.test that the tests define, as core's table holds their ids.
+const N_ROWS = interned("blockr.core", "n_rows");
+const ZOOM = interned("blockr.test", "zoom");
+const BROKEN = interned("blockr.test", "broken");
+const UNFIT = interned("blockr.test", "unfit");
+const NOWHERE = interned("blockr.test", "nowhere");
 
 function registryEntry(pkg: string, id: string): RegistryEntry {
   const entry = hello.block_registry.find((found) => found.package === pkg && found.id === id);
@@ -58,15 +66,15 @@ const withRequests: HelloReply = {
     ...head,
     requests: {
       ...head.requests,
-      columns: { inputs: ["data"], state_args: ["direction"], options: ["n_rows"] },
+      columns: { inputs: ["data"], state_args: ["direction"], options: [{ package: "blockr.core", id: "n_rows" }] },
       listing: { inputs: [], state_args: [], options: [], volatile: true },
     },
   }),
 };
 
-// A board option that no board of the fixtures holds.
+// A board option of blockr.test that no board of the fixtures holds.
 const zoom: Option = {
-  id: "zoom",
+  id: ZOOM,
   label: "Zoom",
   category: "View options",
   schema: { type: "number" },
@@ -76,10 +84,12 @@ const zoom: Option = {
 
 // The reply given, hello unless given, whose head block's class names the board
 // options given for its UI module, as R names those that `new_block_class()`
-// takes in `options`.
-function headReading(ids: readonly string[], reply: HelloReply = hello): HelloReply {
+// takes in `options`: each as a record of its package and its id, as JSON
+// holds it.
+function headReading(ids: readonly OptionId[], reply: HelloReply = hello): HelloReply {
   const entry = reply.block_registry.find((found) => found.package === head.package && found.id === head.id) ?? head;
-  return { ...reply, block_registry: replacing(reply.block_registry, { ...entry, options: ids }) };
+  const options = ids.map((id) => ({ package: id.package, id: id.id }));
+  return { ...reply, block_registry: replacing(reply.block_registry, { ...entry, options }) };
 }
 
 // A UI module that keeps each host it is mounted with and its element and
@@ -393,27 +403,30 @@ describe("loading", () => {
 describe("board options", () => {
   test("come onto the board as the module of a class that names them loads, each with its default where the board lacks it", async () => {
     const ui = recorder();
-    const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["zoom", "n_rows"]), options: [zoom] });
-    store.apply({ options: { set: { n_rows: 25 } } });
+    const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading([ZOOM, N_ROWS]), options: [zoom] });
+    store.apply({ options: { set: [{ id: N_ROWS, value: 25 }] } });
 
     mounts.mountBlock(document.createElement("div"), "b");
     await tick();
 
-    expect(store.board().options).toMatchObject({ zoom: 1, n_rows: 25 });
+    expect(store.board().options).toMatchObject({ "blockr.test": { zoom: 1 }, "blockr.core": { n_rows: 25 } });
     // The module renders once the board holds them.
     const context = ui.mounts[0]?.context;
-    expect([context?.option("zoom"), context?.option("n_rows")]).toEqual([1, 25]);
+    expect([context?.option(ZOOM), context?.option(N_ROWS)]).toEqual([1, 25]);
+    // A module in plain JS may name a board option by a record of its package
+    // and its id, which core's table does not hold.
+    expect(context?.option({ package: "blockr.test", id: "zoom" } as OptionId)).toBe(1);
     // Undo leaves them on the board, since a step that sets only board option
     // values is no undo step.
     store.undo();
     store.undo("blockr.core");
-    expect(store.board().options).toMatchObject({ zoom: 1, n_rows: 25 });
+    expect(store.board().options).toMatchObject({ "blockr.test": { zoom: 1 }, "blockr.core": { n_rows: 25 } });
     expect([store.canUndo(), store.canUndo("blockr.core")]).toEqual([false, false]);
   });
 
   test("take a default that is a function, which the mounts that add it at once call once", async () => {
     const ui = recorder();
-    const reply = headReading(["zoom"]);
+    const reply = headReading([ZOOM]);
     let calls = 0;
     const lazy: Option = {
       ...zoom,
@@ -427,7 +440,7 @@ describe("board options", () => {
     s.mounts.mountBlock(document.createElement("div"), "b");
     s.mounts.mountBlock(document.createElement("div"), "b");
     await tick();
-    expect(s.store.board().options.zoom).toBe(2);
+    expect(nestedValue(s.store.board().options, ZOOM)).toBe(2);
 
     expect(calls).toBe(1);
 
@@ -436,13 +449,13 @@ describe("board options", () => {
     const next = await s.next(reply);
     next.mounts.mountBlock(document.createElement("div"), "b");
     await tick();
-    expect(next.store.board().options.zoom).toBe(2);
+    expect(nestedValue(next.store.board().options, ZOOM)).toBe(2);
     expect(calls).toBe(2);
   });
 
   test("whose default resolves once another board opened land on neither board", async () => {
     const ui = recorder();
-    const reply = headReading(["zoom"]);
+    const reply = headReading([ZOOM]);
     const pending: ((value: number) => void)[] = [];
     const lazy: Option = { ...zoom, default: () => new Promise((done) => pending.push(done)) };
     const s = await setup({ [HEAD]: ui.exports }, { reply, options: [lazy] });
@@ -452,61 +465,61 @@ describe("board options", () => {
     const next = await s.next(reply);
     pending[0]?.(2);
     await tick();
-    expect(Object.hasOwn(s.store.board().options, "zoom")).toBe(false);
-    expect(Object.hasOwn(next.store.board().options, "zoom")).toBe(false);
+    expect(nestedValue(s.store.board().options, ZOOM)).toBeUndefined();
+    expect(nestedValue(next.store.board().options, ZOOM)).toBeUndefined();
     expect(ui.mounts).toHaveLength(0);
 
     next.mounts.mountBlock(document.createElement("div"), "b");
     await tick();
     pending[1]?.(3);
     await tick();
-    expect(next.store.board().options.zoom).toBe(3);
+    expect(nestedValue(next.store.board().options, ZOOM)).toBe(3);
   });
 
   test("keep a value set while the default resolves", async () => {
     const ui = recorder();
     let resolve: (value: number) => void = () => undefined;
     const lazy: Option = { ...zoom, default: () => new Promise((done) => (resolve = done)) };
-    const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["zoom"]), options: [lazy] });
+    const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading([ZOOM]), options: [lazy] });
 
     mounts.mountBlock(document.createElement("div"), "b");
     await tick();
-    store.apply({ options: { set: { zoom: 3 } } });
+    store.apply({ options: { set: [{ id: ZOOM, value: 3 }] } });
     resolve(2);
     await tick();
 
-    expect(store.board().options.zoom).toBe(3);
+    expect(nestedValue(store.board().options, ZOOM)).toBe(3);
   });
 
   test("come onto the board again once a delta removes them, while the module of a class that names them is mounted", async () => {
     const ui = recorder();
-    const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["zoom"]), options: [zoom] });
-    store.apply({ options: { set: { zoom: 5 } } });
+    const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading([ZOOM]), options: [zoom] });
+    store.apply({ options: { set: [{ id: ZOOM, value: 5 }] } });
     const unmount = mounts.mountBlock(document.createElement("div"), "b");
     await tick();
     const host = ui.host();
-    expect(host.context().option("zoom")).toBe(5);
+    expect(host.context().option(ZOOM)).toBe(5);
 
-    store.apply({ options: { unset: ["zoom"] } });
+    store.apply({ options: { unset: [ZOOM] } });
     await tick();
-    expect(store.board().options.zoom).toBe(1);
-    expect(host.context().option("zoom")).toBe(1);
+    expect(nestedValue(store.board().options, ZOOM)).toBe(1);
+    expect(host.context().option(ZOOM)).toBe(1);
 
     // Once the module is unmounted, nothing adds it again.
     unmount();
-    store.apply({ options: { unset: ["zoom"] } });
+    store.apply({ options: { unset: [ZOOM] } });
     await tick();
-    expect(Object.hasOwn(store.board().options, "zoom")).toBe(false);
+    expect(nestedValue(store.board().options, ZOOM)).toBeUndefined();
   });
 
   test("whose default fails or does not go onto the board leave the block's element empty, in place of the module, and raise why about each board option, and that the module cannot draw about the block", async () => {
     const reported = logged();
     const ui = recorder();
-    const broken: Option = { ...zoom, id: "broken", default: () => Promise.reject(new Error("No zoom today.")) };
-    const unfit: Option = { ...zoom, id: "unfit", default: () => Promise.resolve("big") };
+    const broken: Option = { ...zoom, id: BROKEN, default: () => Promise.reject(new Error("No zoom today.")) };
+    const unfit: Option = { ...zoom, id: UNFIT, default: () => Promise.resolve("big") };
     const { store, mounts, scheduler, r, raised } = await setup(
       { [HEAD]: ui.exports },
-      { reply: headReading(["broken", "unfit", "zoom"]), options: [zoom, broken, unfit] },
+      { reply: headReading([BROKEN, UNFIT, ZOOM]), options: [zoom, broken, unfit] },
     );
     const els = [document.createElement("div"), document.createElement("div")];
     for (const el of els) mounts.mountBlock(el, "b");
@@ -515,13 +528,15 @@ describe("board options", () => {
     reported.restore();
 
     const what = 'which the UI module of block class "head_block of blockr.core" requires';
-    const failed = `The default of the board option "broken", ${what}, failed: No zoom today.`;
-    const refused = `The default of the board option "unfit", ${what}, did not go onto the board: `;
+    const failed = `The default of the board option "broken of blockr.test", ${what}, failed: No zoom today.`;
+    const refused = `The default of the board option "unfit of blockr.test", ${what}, did not go onto the board: `;
     for (const el of els) expect(el.textContent).toBe("");
-    const lacking = cannotDraw('Without the board options "broken" and "unfit", the UI module of block class "head_block of blockr.core" cannot draw.');
+    const lacking = cannotDraw(
+      'Without the board options "broken of blockr.test" and "unfit of blockr.test", the UI module of block class "head_block of blockr.core" cannot draw.',
+    );
     expect(raisedCodes(raised)).toEqual([
-      ["board_option_failed", { option: "broken" }],
-      ["board_option_failed", { option: "unfit" }],
+      ["board_option_failed", { option: BROKEN }],
+      ["board_option_failed", { option: UNFIT }],
       ["module_failed", { block: "b" }],
       ["module_failed", { block: "b" }],
     ]);
@@ -529,8 +544,8 @@ describe("board options", () => {
     // Each is reported once, however many mounts require it.
     expect(reported.errors().map((line) => line.message)).toEqual([failed, expect.stringMatching(new RegExp(`^${refused}`))]);
     expect(ui.mounts).toHaveLength(0);
-    expect(store.board().options).toMatchObject({ zoom: 1 });
-    expect(Object.keys(store.board().options)).not.toContain("unfit");
+    expect(store.board().options).toMatchObject({ "blockr.test": { zoom: 1 } });
+    expect(nestedValue(store.board().options, UNFIT)).toBeUndefined();
     // The block still evaluates.
     expect(scheduler.status("b")?.status).toBe("ready");
   });
@@ -538,17 +553,18 @@ describe("board options", () => {
   test("that no package defines leave the block's element empty, in place of the module, and raise why", async () => {
     const reported = logged();
     const ui = recorder();
-    const { mounts, raised } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["nowhere"]) });
+    const { mounts, raised } = await setup({ [HEAD]: ui.exports }, { reply: headReading([NOWHERE]) });
     const el = document.createElement("div");
     mounts.mountBlock(el, "b");
     await tick();
     reported.restore();
 
-    const why = 'The board option "nowhere", which the UI module of block class "head_block of blockr.core" requires, is defined by no package loaded.';
+    const why =
+      'The board option "nowhere of blockr.test", which the UI module of block class "head_block of blockr.core" requires, is defined by no package loaded.';
     expect(el.textContent).toBe("");
     expect(raised).toEqual([
-      { severity: "error", message: why, source: { kind: "core", code: "board_option_failed" }, about: { option: "nowhere" } },
-      cannotDraw('Without the board option "nowhere", the UI module of block class "head_block of blockr.core" cannot draw.'),
+      { severity: "error", message: why, source: { kind: "core", code: "board_option_failed" }, about: { option: NOWHERE } },
+      cannotDraw('Without the board option "nowhere of blockr.test", the UI module of block class "head_block of blockr.core" cannot draw.'),
     ]);
     expect(reported.errors().map((line) => line.message)).toEqual([why]);
     expect(ui.mounts).toHaveLength(0);
@@ -562,23 +578,26 @@ describe("board options", () => {
       ...zoom,
       default: () => (++calls === 1 ? Promise.resolve(1) : Promise.reject(new Error("No zoom any more."))),
     };
-    const { store, mounts, raised } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["zoom"]), options: [once] });
+    const { store, mounts, raised } = await setup({ [HEAD]: ui.exports }, { reply: headReading([ZOOM]), options: [once] });
     const el = document.createElement("div");
     mounts.mountBlock(el, "b");
     await tick();
     expect(ui.mounts).toHaveLength(1);
 
-    store.apply({ options: { unset: ["zoom"] } });
+    store.apply({ options: { unset: [ZOOM] } });
     await tick();
     reported.restore();
 
-    const why = 'The default of the board option "zoom", which the UI module of block class "head_block of blockr.core" requires, failed: No zoom any more.';
+    const why =
+      'The default of the board option "zoom of blockr.test", which the UI module of block class "head_block of blockr.core" requires, failed: No zoom any more.';
     expect(el.textContent).toBe("");
     expect(raisedCodes(raised)).toEqual([
-      ["board_option_failed", { option: "zoom" }],
+      ["board_option_failed", { option: ZOOM }],
       ["module_failed", { block: "b" }],
     ]);
-    expect(raised[1]).toEqual(cannotDraw('Without the board option "zoom", the UI module of block class "head_block of blockr.core" cannot draw.'));
+    expect(raised[1]).toEqual(
+      cannotDraw('Without the board option "zoom of blockr.test", the UI module of block class "head_block of blockr.core" cannot draw.'),
+    );
     expect(ui.cleanups()).toBe(1);
     expect(ui.mounts[0]?.signal.aborted).toBe(true);
     expect(reported.errors().map((line) => line.message)).toEqual([why]);
@@ -586,28 +605,38 @@ describe("board options", () => {
 
   test("that a request of the class reads come onto the board too, though the class names none for its module, and the module reads them", async () => {
     const ui = recorder();
-    const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["zoom"], withRequests), options: [zoom] });
+    const { store, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading([ZOOM], withRequests), options: [zoom] });
     mounts.mountBlock(document.createElement("div"), "b");
     await tick();
 
     // The request "columns" reads n_rows.
-    expect(store.board().options).toMatchObject({ zoom: 1, n_rows: 50 });
+    expect(store.board().options).toMatchObject({ "blockr.test": { zoom: 1 }, "blockr.core": { n_rows: 50 } });
     const context = ui.host().context();
-    expect([context.option("zoom"), context.option("n_rows")]).toEqual([1, 50]);
+    expect([context.option(ZOOM), context.option(N_ROWS)]).toEqual([1, 50]);
   });
 
   test("that the class does not read, a misspelled one among them, the module cannot read, which throws naming the class and the board option", async () => {
     const ui = recorder();
-    const { mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["zoom"]), options: [zoom] });
+    const { mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading([ZOOM]), options: [zoom] });
     mounts.mountBlock(document.createElement("div"), "b");
     await tick();
     const context = ui.host().context();
 
-    expect(() => context.option("n_rows")).toThrow(
-      'The block class "head_block of blockr.core" names no board option "n_rows" in R, so its UI module cannot read it.',
+    expect(() => context.option(N_ROWS)).toThrow(
+      'The block class "head_block of blockr.core" names no board option "n_rows of blockr.core" in R, so its UI module cannot read it.',
     );
-    expect(() => context.option("zom")).toThrow(
-      'The block class "head_block of blockr.core" names no board option "zom" in R, so its UI module cannot read it.',
+    expect(() => context.option(interned("blockr.test", "zom"))).toThrow(
+      'The block class "head_block of blockr.core" names no board option "zom of blockr.test" in R, so its UI module cannot read it.',
+    );
+    // A board option of another package of the same id is another board
+    // option.
+    expect(() => context.option(interned("blockr.core", "zoom"))).toThrow(
+      'The block class "head_block of blockr.core" names no board option "zoom of blockr.core" in R, so its UI module cannot read it.',
+    );
+    // A module in plain JS may name it by its id alone, which names no
+    // package.
+    expect(() => context.option("zoom" as unknown as OptionId)).toThrow(
+      'option() names a board option by its id, as core.id("blockr.core", "n_rows") gives it, not by "zoom".',
     );
   });
 
@@ -625,9 +654,9 @@ describe("board options", () => {
     await tick();
 
     const hostOf = (block: string): BlockHost | undefined => ui.mounts.find(({ host }) => host.block === block)?.host;
-    expect(hostOf("b")?.context().option("n_rows")).toBe(50);
-    expect(() => hostOf("c")?.context().option("n_rows")).toThrow(
-      'The block class "merge_block of blockr.core" names no board option "n_rows" in R, so its UI module cannot read it.',
+    expect(hostOf("b")?.context().option(N_ROWS)).toBe(50);
+    expect(() => hostOf("c")?.context().option(N_ROWS)).toThrow(
+      'The block class "merge_block of blockr.core" names no board option "n_rows of blockr.core" in R, so its UI module cannot read it.',
     );
   });
 });
@@ -635,7 +664,7 @@ describe("board options", () => {
 describe("the host", () => {
   test("gives the block's state and context, the same objects until it announces a change", async () => {
     const ui = recorder();
-    const { mounts, scheduler } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["n_rows"]) });
+    const { mounts, scheduler } = await setup({ [HEAD]: ui.exports }, { reply: headReading([N_ROWS]) });
     mounts.mountBlock(document.createElement("div"), "b");
     await tick();
     const host = ui.host();
@@ -649,7 +678,7 @@ describe("the host", () => {
       inputs: [{ input: "data", revision: blockRevision(scheduler, "a") }],
     });
     expect(Object.keys(host.context())).toEqual(["name", "status", "inputs", "option"]);
-    expect(host.context().option("n_rows")).toBe(50);
+    expect(host.context().option(N_ROWS)).toBe(50);
   });
 
   test("announces a change it did not make, the state before the context", async () => {
@@ -674,7 +703,7 @@ describe("the host", () => {
 
   test("announces a new status from R, a new revision of an input, a new name and a new value of a board option that the class reads", async () => {
     const ui = recorder();
-    const { r, store, scheduler, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading(["n_rows"]) });
+    const { r, store, scheduler, mounts } = await setup({ [HEAD]: ui.exports }, { reply: headReading([N_ROWS]) });
     mounts.mountBlock(document.createElement("div"), "b");
     await tick();
     const host = ui.host();
@@ -694,12 +723,12 @@ describe("the host", () => {
     store.apply({ blocks: { mod: { b: { name: "First rows" } } } });
     expect(contexts.at(-1)?.name).toBe("First rows");
 
-    store.apply({ options: { set: { n_rows: 10 } } });
-    expect(contexts.at(-1)?.option("n_rows")).toBe(10);
+    store.apply({ options: { set: [{ id: N_ROWS, value: 10 }] } });
+    expect(contexts.at(-1)?.option(N_ROWS)).toBe(10);
 
     // A board option that the class does not read is no news to the module.
     const heard = contexts.length;
-    store.apply({ options: { set: { dark_mode: "dark" } } });
+    store.apply({ options: { set: [{ id: interned("blockr.core", "dark_mode"), value: "dark" }] } });
     expect(contexts).toHaveLength(heard);
   });
 
@@ -1019,11 +1048,11 @@ describe("a request", () => {
 
     void host.request("columns", { limit: 10 });
     await evaluateAll(r);
-    expect(lastRequest(r)).toMatchObject({ args: { direction: "head", limit: 10 }, options: { n_rows: 50 } });
+    expect(lastRequest(r)).toMatchObject({ args: { direction: "head", limit: 10 }, options: { "blockr.core": { n_rows: 50 } } });
 
     void host.request("columns", { direction: "tail" });
     await tick();
-    expect(lastRequest(r)).toMatchObject({ args: { direction: "tail" }, options: { n_rows: 50 } });
+    expect(lastRequest(r)).toMatchObject({ args: { direction: "tail" }, options: { "blockr.core": { n_rows: 50 } } });
   });
 
   test("that reads no inputs goes to R at once", async () => {

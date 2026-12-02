@@ -289,7 +289,8 @@ print.reply_body <- function(x, ...) {
 #'
 #' @param fun The function that makes an output from the result, with the
 #'   board option values, the `info` and the parameters that the output was
-#'   asked with, as `options`, `info` and `params`
+#'   asked with, as `options`, `info` and `params`, the board option values by
+#'   package and then by ID
 #' @param class The family's class, such as `"table_output"`, which no other
 #'   family has
 #' @param options The constructors of the board options that `fun` itself
@@ -315,7 +316,7 @@ print.reply_body <- function(x, ...) {
 #' )
 #'
 #' fit <- stats::lm(Sepal.Length ~ Sepal.Width, datasets::iris)
-#' coef_output(fit, options = list(n_rows = 5L))$total
+#' coef_output(fit, options = list(blockr.core = list(n_rows = 5L)))$total
 #'
 #' # An open family, which hands a data frame to table_output and any other
 #' # result to text_output, both of which core lists
@@ -545,7 +546,8 @@ family_option_ids <- function(x, families = app_families()) {
 #' takes it:
 #'
 #' * The result that the output was made from, in `result`.
-#' * The board option values that the output was asked with, in `options`.
+#' * The board option values that the output was asked with, in `options`, by
+#'   package and then by ID.
 #' * The parameters that the output was asked with, in `params`.
 #' * A file that the renderer sends, such as the bitmap of a chart, in `file`.
 #' * Any other argument, from the `args` that the renderer passes.
@@ -570,7 +572,7 @@ family_option_ids <- function(x, families = app_families()) {
 #' @param result The result that the output was made from
 #' @param args Further arguments by name, which the renderer passes
 #' @param options The board option values that the output was asked with, by
-#'   board option id
+#'   package and then by board option ID
 #' @param params The parameters that the output was asked with
 #' @param file A file that the renderer sends, or `NULL`
 #' @param renderer The renderer whose own request it is, made by

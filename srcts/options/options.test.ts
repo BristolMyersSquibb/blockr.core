@@ -17,6 +17,7 @@ import { stubOptionHost } from "../stubs/index.ts";
 import { mountReact } from "../testing/react.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
+import { idText, interned } from "../util/index.ts";
 import { coreOptions, darkMode, nRows, optionSchemas, setTheme } from "./index.ts";
 
 // CoreApi with its blockrOption(), with the values that R holds, which records
@@ -79,13 +80,13 @@ describe("core's board options", () => {
     }
   });
 
-  test("register with the store under the ids that R gives them, which reads no default as they do", () => {
+  test("register with the store under the ids that R gives them, blockr.core and their ids within core, which reads no default as they do", () => {
     const { asked } = blockr();
     const store = createStore();
 
-    for (const [id, def] of Object.entries(coreOptions)) store.options.register({ ...def, id });
+    for (const [id, def] of Object.entries(coreOptions)) store.options.register({ ...def, id: interned("blockr.core", id) });
 
-    expect(Object.keys(store.options.registered())).toEqual(["n_rows", "dark_mode"]);
+    expect([...store.options.registered().keys()].map(idText)).toEqual(["n_rows of blockr.core", "dark_mode of blockr.core"]);
     expect(asked).toEqual([]);
   });
 
@@ -128,24 +129,24 @@ describe("core's board options", () => {
     const { core } = blockr({ n_rows: 0, dark_mode: "blue" });
 
     await expect(resolveDefault(nRows, core)).rejects.toThrow(
-      "The blockr option n_rows is 0, which the board option n_rows does not take.",
+      "The blockr option n_rows is 0, which the board option n_rows of blockr.core does not take.",
     );
     await expect(resolveDefault(darkMode, core)).rejects.toThrow(
-      'The blockr option dark_mode is "blue", which the board option dark_mode does not take.',
+      'The blockr option dark_mode is "blue", which the board option dark_mode of blockr.core does not take.',
     );
 
     const strings = blockr({ n_rows: "many", dark_mode: "yes" }).core;
     await expect(resolveDefault(nRows, strings)).rejects.toThrow(
-      'The blockr option n_rows is "many", which the board option n_rows does not take.',
+      'The blockr option n_rows is "many", which the board option n_rows of blockr.core does not take.',
     );
     await expect(resolveDefault(nRows, blockr({ n_rows: "Inf" }).core)).rejects.toThrow(
-      'The blockr option n_rows is "Inf", which the board option n_rows does not take.',
+      'The blockr option n_rows is "Inf", which the board option n_rows of blockr.core does not take.',
     );
     await expect(resolveDefault(darkMode, strings)).rejects.toThrow(
-      'The blockr option dark_mode is "yes", which the board option dark_mode does not take.',
+      'The blockr option dark_mode is "yes", which the board option dark_mode of blockr.core does not take.',
     );
     await expect(resolveDefault(darkMode, blockr({ dark_mode: null }).core)).rejects.toThrow(
-      "The blockr option dark_mode is null, which the board option dark_mode does not take.",
+      "The blockr option dark_mode is null, which the board option dark_mode of blockr.core does not take.",
     );
   });
 });
@@ -180,7 +181,7 @@ describe("the UIs of core's board options", () => {
   // Mounts a board option's UI module as core mounts it, with the stub of its
   // host holding the value.
   async function mounted<V extends Json>(id: string, option: Omit<Option, "id">, value: V) {
-    const host = stubOptionHost<V>({ option: id, value });
+    const host = stubOptionHost<V>({ option: interned("blockr.core", id), value });
     const { el } = await mountReact({ api: 1, default: option.ui }, host);
     return { el, host };
   }

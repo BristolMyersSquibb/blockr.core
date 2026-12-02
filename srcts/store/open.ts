@@ -119,12 +119,10 @@ export interface Dropped {
       };
   /**
    * The package that what the store dropped comes from: the package itself,
-   * the package of a block's class or of a plugin's class, which their ids
-   * hold, or the package that the JSON board records beside a board option's
-   * value.
+   * or the package of a block's class, of a plugin's class or of a board
+   * option, which their ids hold.
    * It is null where nothing names one, as for a block class that an app
-   * script defines, whose id holds no package, or for a board option that no
-   * package listed where the board was written.
+   * script defines, whose id holds no package.
    */
   readonly package: string | null;
 }
@@ -178,9 +176,9 @@ export function isVersion(value: unknown): value is number {
 
 // What a JSON board records beside what the board holds: the versions that its
 // migrations key on, one for each plugin's state, one for each block's state and
-// one for each board option's value, the package that lists each board option,
-// or null for none, the package and the id of each block's class, and the
-// plugins by the packages and the ids of their classes.
+// one for each board option's value, the package and the id of each block's
+// class, the plugins by the packages and the ids of their classes, and the
+// board options' values by the packages and the ids of the board options.
 function checkRecorded(board: Readonly<Record<string, unknown>>): void {
   const failures: string[] = [];
   for (const [pkg, byId] of Object.entries(board.plugins as Readonly<Record<string, unknown>>)) {
@@ -204,26 +202,25 @@ function checkRecorded(board: Readonly<Record<string, unknown>>): void {
       );
     }
   }
-  for (const [id, option] of Object.entries(board.options as Readonly<Record<string, unknown>>)) {
-    if (
-      !isObject(option) ||
-      !Object.hasOwn(option, "value") ||
-      !isVersion(option.version) ||
-      !(option.package === null || typeof option.package === "string")
-    ) {
+  for (const [pkg, byId] of Object.entries(board.options as Readonly<Record<string, unknown>>)) {
+    if (!isPackageName(pkg) || !isObject(byId)) {
       failures.push(
-        `The board option "${id}" is recorded as no value with the version of its shape and the package that lists it.`,
+        `The board holds board options under "${pkg}", where it holds the board options of a package by their ids.`,
       );
+      continue;
+    }
+    for (const [id, option] of Object.entries(byId)) {
+      if (id === "" || !isObject(option) || !Object.hasOwn(option, "value") || !isVersion(option.version)) {
+        failures.push(`The board option "${id}" of ${pkg} is recorded as no value with the version of its shape.`);
+      }
     }
   }
   if (failures.length > 0) throw new StoreError(refused, failures);
 }
 
 // The board that a JSON board holds, without the versions that it records,
-// which only its migrations read, and without the package of each board
-// option, which only names what the store drops, so that each board option
-// holds its value and each plugin its state, and without what core's board
-// does not hold.
+// which only its migrations read, so that each board option holds its value and
+// each plugin its state, and without what core's board does not hold.
 // Each block names its class by the registry id as core's table holds it, so
 // that === compares it with the ids of the block registry.
 function unversioned(board: JsonBoard["board"]): Board {
@@ -239,7 +236,7 @@ function unversioned(board: JsonBoard["board"]): Board {
         },
       ]),
     ),
-    options: Object.fromEntries(Object.entries(board.options).map(([id, option]) => [id, option.value])),
+    options: nestedRecord(nestedEntries(board.options).map(([id, option]) => [id, option.value])),
     plugins: nestedRecord(nestedEntries(board.plugins).map(([cls, plugin]) => [cls, plugin.state])),
   } as unknown as Board;
 }
@@ -320,16 +317,16 @@ function migrate(
     }),
   );
 
-  const options = Object.fromEntries(
-    Object.entries(board.options).map(([id, value]) => {
+  const options = nestedRecord(
+    nestedEntries(board.options).map(([id, value]): [OptionId, Json] => {
       const def = registrations.option(id)?.def;
       if (def === undefined) return [id, value];
-      const from = own(json.options, id)?.version;
-      const to = own(reply.options, id)?.version ?? 1;
+      const from = nestedValue(json.options, id)?.version;
+      const to = nestedValue(reply.options, id)?.version ?? 1;
       if (from === undefined || from === to) return [id, value];
       if (from > to) {
         failures.add(
-          `The board records version ${String(from)} of the value of the board option "${id}", while R gives version ${String(to)}.`,
+          `The board records version ${String(from)} of the value of the board option "${idText(id)}", while R gives version ${String(to)}.`,
         );
         return [id, value];
       }
@@ -352,7 +349,7 @@ function migrate(
 // mounts each pick of the user's from an earlier version (../mount/block.ts).
 export function migratedOption(def: Option, value: Json, from: number): Json {
   if (def.migrate === undefined) return value;
-  return migratedValue(`The migration of the board option "${def.id}"`, { "blockr.option.id": def.id }, () =>
+  return migratedValue(`The migration of the board option "${idText(def.id)}"`, idAttributes("blockr.option.id", def.id), () =>
     def.migrate?.(frozenCopy(value), from),
   );
 }
@@ -404,11 +401,15 @@ export function openJsonBoard(
 
   // The values of the board options that keep their value with the user,
   // which the store drops before anything else reads the board.
-  const withUser = Object.keys(unread.options).filter((id) => registrations.option(id)?.def.scope === "user");
-  const read = { ...unread, options: without(unread.options, withUser) };
-  const userOptions: Dropped[] = withUser.map((id) => ({
+  const withUser = new Set(
+    nestedEntries(unread.options)
+      .map(([id]) => id)
+      .filter((id) => registrations.option(id)?.def.scope === "user"),
+  );
+  const read = { ...unread, options: valuesWithout(unread.options, withUser) };
+  const userOptions: Dropped[] = [...withUser].map((id) => ({
     about: { option: id, scope: "user" },
-    package: own(json.board.options, id)?.package ?? null,
+    package: id.package,
   }));
 
   const held = keptPlugins(read.plugins, app, registeredClass);
@@ -426,25 +427,28 @@ export function openJsonBoard(
   }));
   const gone = lacking.map(([id]) => id);
 
-  const unclaimed = Object.keys(migrated.options).filter((id) => registrations.option(id) === undefined);
-  const options: Dropped[] = unclaimed.map((id) => ({
+  const unclaimed = new Set(
+    nestedEntries(migrated.options)
+      .map(([id]) => id)
+      .filter((id) => registrations.option(id) === undefined),
+  );
+  const options: Dropped[] = [...unclaimed].map((id) => ({
     about: { option: id },
-    package: own(json.board.options, id)?.package ?? null,
+    package: id.package,
   }));
 
-  const kept = remove({ ...migrated, options: without(migrated.options, unclaimed) }, gone, registrations);
+  const kept = remove({ ...migrated, options: valuesWithout(migrated.options, unclaimed) }, gone, registrations);
   const board: Board = { ...kept, plugins: pluginsWithDefaults(kept.plugins, app, registeredClass) };
 
   const failures = check(board, registry, registrations);
   if (failures.length > 0) throw new StoreError(refused, failures);
 
   // The packages that something on the board comes from: a block's class, a
-  // plugin's class, or a board option, which the JSON board records beside the
-  // board option's value.
+  // plugin's class, or a board option.
   const used = new Set([
     ...Object.values(read.blocks).map((block) => block.registry_id.package),
     ...nestedEntries(read.plugins).map(([cls]) => cls.package),
-    ...Object.values(json.board.options).map((option) => option.package),
+    ...nestedEntries(unread.options).map(([id]) => id.package),
   ]);
   const packages: Dropped[] = Object.entries(json.packages)
     .filter(([pkg]) => used.has(pkg) && own(reply.packages, pkg) === undefined)
@@ -464,4 +468,11 @@ function remove(board: Board, gone: readonly string[], registrations: Registrati
   const committed = commit(board, delta);
   if ("failures" in committed) throw new StoreError(refused, committed.failures);
   return committed.board;
+}
+
+// The board option values, by package and then by id, without those of the
+// board options `ids`, and without a package whose values all go.
+function valuesWithout(options: Board["options"], ids: ReadonlySet<OptionId>): Board["options"] {
+  if (ids.size === 0) return options;
+  return nestedRecord(nestedEntries(options).filter(([id]) => !ids.has(id)));
 }

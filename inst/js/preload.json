@@ -69,16 +69,6 @@
     "./vendor-7a7e87af.js",
     "@blockr/core/ids"
   ],
-  "board-2080a916.js": [
-    "react-dom",
-    "react-dom/client",
-    "@blockr/ui",
-    "react",
-    "./vendor-7a7e87af.js",
-    "react/jsx-runtime",
-    "@blockr/core/ids",
-    "@blockr/core/react"
-  ],
   "board-action-menu.js": [
     "react",
     "react-dom",
@@ -88,6 +78,16 @@
     "./vendor-7a7e87af.js",
     "@blockr/core/ids",
     "react/jsx-runtime"
+  ],
+  "board-c2f16d37.js": [
+    "react-dom",
+    "react-dom/client",
+    "@blockr/ui",
+    "react",
+    "./vendor-7a7e87af.js",
+    "react/jsx-runtime",
+    "@blockr/core/ids",
+    "@blockr/core/react"
   ],
   "csv-block.js": [
     "@blockr/ui",
