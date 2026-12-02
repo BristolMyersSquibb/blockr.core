@@ -30,7 +30,7 @@ export interface StatusDotProps {
  * so that each draws a block's status alike, as core's basic frontend, the
  * dock's cards and the DAG's nodes do
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot).
- * The plugin places the dot, as the dock's card puts it on the upper right
+ * The plugin places the dot, as the dock's card puts it on the lower right
  * corner of the block icon.
  * - The dot reads the block's status from the scheduler, except that it reads
  *   failed while an error about the block's output concerns the block: R's,

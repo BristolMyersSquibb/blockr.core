@@ -14409,7 +14409,7 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
         /* @__PURE__ */ jsxs12("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
           /* @__PURE__ */ jsxs12("span", { className: "bc:relative bc:inline-flex bc:shrink-0", children: [
             /* @__PURE__ */ jsx15(BlockIcon, { core, registryId: block.registry_id, size: 32 }),
-            /* @__PURE__ */ jsx15(StatusDot, { core, block: id2, className: "bc:absolute bc:-top-[2px] bc:-right-[2px]" })
+            /* @__PURE__ */ jsx15(StatusDot, { core, block: id2, className: "bc:absolute bc:-bottom-[2px] bc:-right-[2px]" })
           ] }),
           /* @__PURE__ */ jsx15("h3", { className: classes.heading, children: block.name }),
           /* @__PURE__ */ jsx15("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? idText(block.registry_id) }),
