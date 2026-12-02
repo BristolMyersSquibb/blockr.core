@@ -484,6 +484,13 @@
   which R sends to the client as progress notes
   ([\#430](https://github.com/BristolMyersSquibb/blockr.core/issues/430),
   [\#505](https://github.com/BristolMyersSquibb/blockr.core/issues/505)).
+  R runs a plugin’s request inside the Shiny session that the request
+  comes from, so that its function finds the session with
+  [`get_session()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/get_session.md).
+  There it reads what the server attached to the session, such as the
+  session token that Posit Connect sends in a header of the HTTP request
+  that opened it
+  ([\#924](https://github.com/BristolMyersSquibb/blockr.core/issues/924)).
 
 - Core’s client draws table, text and plot outputs with renderers of its
   own, written in React: a table that pages and sorts through its
