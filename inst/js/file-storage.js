@@ -98,6 +98,7 @@ function pickFile(doc = document) {
 // srcts/modules/file-storage/index.ts
 var api = 1;
 var file_storage_default = {
+  /** Its storage controls, Save and Open. */
   storage: coreStorage()
 };
 export {

@@ -736,12 +736,15 @@ test("writes an id in a state as JSON holds it, without the brand that only the 
     definitions: Record<string, unknown>;
   };
   expect(schema).toMatchObject({ properties: { about: { $ref: "#/definitions/PluginClassId" } } });
-  expect(schema.definitions.Id).toEqual({
+  // The schema takes the descriptions of an id and its properties from the
+  // comments of the types.
+  expect(schema.definitions.Id).toMatchObject({
     type: "object",
     properties: { package: { type: "string" }, id: { type: "string" } },
     required: ["package", "id"],
     additionalProperties: false,
   });
+  expect(Object.keys((schema.definitions.Id as { properties: object }).properties)).toEqual(["package", "id"]);
 }, 60_000);
 
 test("writes no schemas without the types and modules they come from", async () => {

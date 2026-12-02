@@ -1,12 +1,43 @@
+/**
+ * What core ships for the ids of what packages define, beside CoreApi's id(),
+ * which makes one, as `@blockr/core/ids`: how a message names an id, and
+ * whether a value holds one as JSON holds one.
+ *
+ * The page's import map serves them, so that every module imports the one
+ * copy, core's runtime too.
+ * Neither keeps a table of ids, so code that gets no `core` uses them as well,
+ * such as the code of a plugin's class that reads the plugin's state.
+ * @module
+ */
+/**
+ * How a message names an id, as "head_block of blockr.core", or by the id
+ * alone for what an app script defines.
+ */
 export declare function idText(x: {
     readonly package: string | null;
     readonly id: string;
 }): string;
+/**
+ * Whether `x` holds a package and an id as an id does, as JSON gives one: an
+ * object of exactly `package`, a non-empty string, or null where `nullable`
+ * is true, and `id`, a non-empty string.
+ * These are the pairs that CoreApi's id() takes.
+ */
 export declare function isIdRecord(x: unknown, nullable?: false): x is {
+    /** The package, a non-empty string. */
     readonly package: string;
+    /** The id within the package, a non-empty string. */
     readonly id: string;
 };
+/**
+ * Whether `x` holds a package and an id, or null and an id, where `nullable` is
+ * true.
+ */
 export declare function isIdRecord(x: unknown, nullable: true): x is {
+    /**
+     * The package, a non-empty string, or null for what an app script defines.
+     */
     readonly package: string | null;
+    /** The id within the package, a non-empty string. */
     readonly id: string;
 };

@@ -61,10 +61,20 @@ async function write(files: Record<string, string>): Promise<void> {
 // `@blockr/ui` name them, and Lucide and @internationalized/date, which npm
 // installs as the dependencies of `@blockr/ui`, whose declarations name their
 // types.
+// So does ts-json-schema-generator, which npm installs as a dependency of
+// `@blockr/core`, whose declarations name its type of a schema.
 async function installTypes(): Promise<void> {
   await cp(join(repo, "inst", "types"), join(root, "node_modules", "@blockr", "core"), { recursive: true });
   await cp(join(repo, "node_modules", "@blockr", "ui"), join(root, "node_modules", "@blockr", "ui"), { recursive: true });
-  for (const name of ["@opentelemetry/api", "react-aria-components", "react-aria", "react-stately", "@internationalized/date", "lucide"]) {
+  for (const name of [
+    "@opentelemetry/api",
+    "react-aria-components",
+    "react-aria",
+    "react-stately",
+    "@internationalized/date",
+    "lucide",
+    "ts-json-schema-generator",
+  ]) {
     await mkdir(dirname(join(root, "node_modules", name)), { recursive: true });
     await symlink(join(repo, "node_modules", name), join(root, "node_modules", name), "dir");
   }
@@ -160,7 +170,7 @@ async function installedVersion(name: string): Promise<string> {
   return (JSON.parse(await readFile(join(repo, "node_modules", name, "package.json"), "utf8")) as { version: string }).version;
 }
 
-test("what a package's tests load imports no package but those that `@blockr/core` names as its peers or its dependencies, at the versions that core ships", async () => {
+test("what a package's tests and build load imports no package but those that `@blockr/core` names as its peers or its dependencies, at the versions that core ships", async () => {
   const manifest = JSON.parse(await readFile(join(repo, "inst/types/package.json"), "utf8")) as typeof TYPES_PACKAGE;
   const installed = createRequire(import.meta.url);
   expect(manifest.peerDependencies).toEqual({
@@ -172,6 +182,7 @@ test("what a package's tests load imports no package but those that `@blockr/cor
   expect(manifest.dependencies).toEqual({
     "@preact/signals-core": await installedVersion("@preact/signals-core"),
     "@cfworker/json-schema": await installedVersion("@cfworker/json-schema"),
+    "ts-json-schema-generator": await installedVersion("ts-json-schema-generator"),
   });
 
   // The stubs draw core's UIs, the board options' among them, with React and
@@ -180,7 +191,7 @@ test("what a package's tests load imports no package but those that `@blockr/cor
   // Beside the packages that the package.json names, the bundles import
   // blockr.ui, which a package installs beside `@blockr/core`.
   const named = { ...manifest.peerDependencies, ...manifest.dependencies, "@blockr/ui": "" };
-  for (const name of ["stubs", "react", "binding", "controls", "ids"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "build"]) {
     expect((await importedPackages(name)).filter((pkg) => !Object.hasOwn(named, pkg))).toEqual([]);
   }
 });

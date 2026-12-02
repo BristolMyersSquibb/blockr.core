@@ -1206,7 +1206,19 @@ function editable(target) {
 import { jsx as jsx12 } from "react/jsx-runtime";
 var api = 1;
 var basic_default = {
-  frontend: { render, show }
+  /** The frontend, which draws the page. */
+  frontend: {
+    /**
+     * Draws the board that the store holds, and returns the cleanup that undoes
+     * what it set up.
+     */
+    render,
+    /**
+     * Opens the group of a block's stack, or a plugin's section, where the
+     * user collapsed it, and scrolls the card or the section into view.
+     */
+    show
+  }
 };
 var drawn = /* @__PURE__ */ new WeakMap();
 function render({ el, core }) {

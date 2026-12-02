@@ -40,17 +40,27 @@ import { idText, isObject, quoted } from "../util/index.ts";
 import type { BoardAction } from "./actions.ts";
 import { kindsFailure } from "./targets.ts";
 
+/**
+ * A role: an edit that callers rely on, which one board action plays in each
+ * app, by default the board action that the role names, or one that the app
+ * picks in the blockr option `board_actions`
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#roles).
+ */
 export interface Role {
-  // Global, naming no package, as "append_block_role".
+  /** Global, naming no package, as "append_block_role". */
   readonly id: string;
-  // The targets of the board action that plays it.
+  /** The targets of the board action that plays it. */
   readonly on: BoardAction["on"];
-  // The board action that plays it where the app picks none, one of the
-  // board actions of the role's class, by its id within the class's package,
-  // as "append_block_action".
+  /**
+   * The board action that plays it where the app picks none, one of the
+   * board actions of the role's class, by its id within the class's package,
+   * as "append_block_action".
+   */
   readonly default: string;
-  // Where a caller mounts the advanced action of the board action that plays
-  // it, as the Edit board plugin mounts that of Add block.
+  /**
+   * Where a caller mounts the advanced action of the board action that plays
+   * it, as the Edit board plugin mounts that of Add block.
+   */
   readonly advanced?: true;
 }
 

@@ -54,18 +54,20 @@ import { interned, jsonEqual } from "../util/index.ts";
 import { renderable } from "./mount.ts";
 import { acting } from "./util.ts";
 
-// One test of a module that draws the menus of board actions: what it checks,
-// as a test runner names it, and what runs it, which rejects with what the
-// module failed to do.
+/** One test of a module that draws the menus of board actions. */
 export interface MenuModuleTest {
+  /** What the test checks, as a test runner names it. */
   readonly name: string;
+  /** Runs the test, and rejects with what the module failed to do. */
   readonly run: () => Promise<void>;
 }
 
-// The tests of the module, given as what it exports, as a package's test
-// imports it.
-// Each rejects where the module does not declare core's JS API major, or has no
-// default export with a render() function, as core refuses such a module.
+/**
+ * The tests of the module, given as what it exports, as a package's test
+ * imports it.
+ * Each rejects where the module does not declare core's JS API major, or has no
+ * default export with a render() function, as core refuses such a module.
+ */
 export function menuModuleTests(exports: unknown): readonly MenuModuleTest[] {
   return TESTS.map(({ name, check }) => ({ name, run: () => running(exports, check) }));
 }

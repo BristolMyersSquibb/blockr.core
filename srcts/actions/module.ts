@@ -45,12 +45,16 @@ import { errorMessage, idText, interned, isIdRecord, isObject } from "../util/in
 import type { MenuPlace, ShowMenu } from "./actions.ts";
 import type { DrivenMenu, OpenMenu } from "./quick.ts";
 
-// What a module that draws the menus of board actions exports as its default,
-// beside the major of core's JS API that it was built against, as
-// `export const api = 1`.
-// Its render() draws the open menu at the anchor, and returns what core calls
-// as the menu closes.
+/**
+ * What a module that draws the menus of board actions exports as its default,
+ * beside the major of core's JS API that it was built against, as
+ * `export const api = 1`.
+ */
 export interface MenuModule {
+  /**
+   * Draws the open menu at the anchor, and returns what core calls as the menu
+   * closes.
+   */
   render(args: { readonly menu: OpenMenu; readonly el: HTMLElement; readonly anchor: DOMRect }): () => void;
 }
 

@@ -3,13 +3,15 @@
   "type": "object",
   "properties": {
     "format": {
-      "type": "number"
+      "type": "number",
+      "description": "The version of the format."
     },
     "packages": {
       "type": "object",
       "additionalProperties": {
         "type": "string"
-      }
+      },
+      "description": "The version of each package that the board's block classes, plugin classes and board options come from, by the package's name."
     },
     "board": {
       "type": "object",
@@ -18,13 +20,15 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/definitions/JsonBlock"
-          }
+          },
+          "description": "Its blocks, by their ids."
         },
         "options": {
           "type": "object",
           "additionalProperties": {
             "$ref": "#/definitions/JsonOption"
-          }
+          },
+          "description": "Each board option's value, by the board option's id."
         },
         "plugins": {
           "type": "object",
@@ -33,25 +37,30 @@
             "additionalProperties": {
               "$ref": "#/definitions/JsonPlugin"
             }
-          }
+          },
+          "description": "The state of each plugin by the package of its class, then by the id of its class within that package, as `{ \"blockr.dag\": { \"dag_plugin\": { state: { positions: {} }, version: 1 } } }`."
         },
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "The board's id, with which the name of a file that the client saves it to starts."
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "description": "The board's name, as a frontend shows it."
         },
         "links": {
           "type": "object",
           "additionalProperties": {
             "$ref": "#/definitions/Link"
-          }
+          },
+          "description": "Its links, by their ids."
         },
         "stacks": {
           "type": "object",
           "additionalProperties": {
             "$ref": "#/definitions/Stack"
-          }
+          },
+          "description": "Its stacks, by their ids."
         }
       },
       "required": [
@@ -62,7 +71,8 @@
         "options",
         "plugins",
         "stacks"
-      ]
+      ],
+      "description": "The board, with each block, board option and plugin as a JSON board holds it."
     }
   },
   "required": [
@@ -70,6 +80,7 @@
     "packages",
     "board"
   ],
+  "description": "A JSON board, the one format of a board outside the store: the board, the version of the format, and the version of every package that the board's block classes, plugin classes and board options come from, which names what to install. The client saves a board as one, and R writes the opening board that an app script built as one, with every id. The board records the version of each shape that a definition outside core gives it, beside what it holds in that shape, and migrations key on those versions, while the format versions core's own.",
   "definitions": {
     "JsonBlock": {
       "type": "object",
@@ -78,16 +89,19 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/definitions/Json"
-          }
+          },
+          "description": "Its block state: its values for the formals of its class's `expr`, as `{ n: 6 }`."
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "description": "Its name, as the user sees it, as \"Head\"."
         },
         "locked": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Its lock, which fixes its state where the board lock is on: true locks the block, false leaves it open, and null follows the board lock, so that the board lock locks the block. The store's locked() says which blocks a lock fixes, so that no frontend reads null as open."
         },
         "registry_id": {
           "type": "object",
@@ -96,19 +110,23 @@
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "description": "The package of its class, or null for a class that an app script defines."
             },
             "id": {
-              "type": "string"
+              "type": "string",
+              "description": "The id of its class within the package."
             }
           },
           "required": [
             "package",
             "id"
-          ]
+          ],
+          "description": "Its class's registry id, as a plain record, as `{ package: \"blockr.core\", id: \"head_block\" }`."
         },
         "version": {
-          "type": "number"
+          "type": "number",
+          "description": "The version of its class's state."
         }
       },
       "required": [
@@ -117,7 +135,8 @@
         "registry_id",
         "state",
         "version"
-      ]
+      ],
+      "description": "A block as a JSON board holds it, with the version of its class's state, which the class's entry in the block registry gives."
     },
     "Json": {
       "anyOf": [
@@ -145,84 +164,100 @@
             "$ref": "#/definitions/Json"
           }
         }
-      ]
+      ],
+      "description": "A plain JSON value that the client and R exchange, read-only, so that nothing changes a value that the board holds in place."
     },
     "JsonOption": {
       "type": "object",
       "properties": {
         "value": {
-          "$ref": "#/definitions/Json"
+          "$ref": "#/definitions/Json",
+          "description": "The board option's value."
         },
         "version": {
-          "type": "number"
+          "type": "number",
+          "description": "The version of the value's shape."
         },
         "package": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "The package that lists the board option, or null where no package lists it."
         }
       },
       "required": [
         "value",
         "version",
         "package"
-      ]
+      ],
+      "description": "A board option's value as a JSON board holds it, with the version of the value's shape, which R's `board_option_version()` gives, and the package that lists the board option, or null where no package lists it. A board option's id holds no package, unlike the id of a block's class or of a plugin's class, which holds the package beside the id within it. So the JSON board records the package here, and a board that opens without the package names it."
     },
     "JsonPlugin": {
       "type": "object",
       "properties": {
         "state": {
-          "$ref": "#/definitions/Json"
+          "$ref": "#/definitions/Json",
+          "description": "The plugin's state."
         },
         "version": {
-          "type": "number"
+          "type": "number",
+          "description": "The version of the state's shape."
         }
       },
       "required": [
         "state",
         "version"
-      ]
+      ],
+      "description": "A plugin's state as a JSON board holds it, under the package and the id of the plugin's class, with the version of the state's shape, which R's `plugin_version()` gives for the class."
     },
     "Link": {
       "type": "object",
       "properties": {
         "from": {
-          "$ref": "#/definitions/BlockId"
+          "$ref": "#/definitions/BlockId",
+          "description": "The block whose result it carries."
         },
         "to": {
-          "$ref": "#/definitions/BlockId"
+          "$ref": "#/definitions/BlockId",
+          "description": "The block whose data input it feeds."
         },
         "input": {
-          "type": "string"
+          "type": "string",
+          "description": "The input of the target it feeds, empty for a positional link into a variadic block."
         }
       },
       "required": [
         "from",
         "to",
         "input"
-      ]
+      ],
+      "description": "A link, which feeds the result of one block into a data input of another."
     },
     "BlockId": {
-      "type": "string"
+      "type": "string",
+      "description": "A block's id, unique among the blocks of the board, as \"calm_heron\"."
     },
     "Stack": {
       "type": "object",
       "properties": {
         "name": {
-          "type": "string"
+          "type": "string",
+          "description": "Its name, as the user sees it."
         },
         "blocks": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/BlockId"
-          }
+          },
+          "description": "Its blocks, in its order."
         },
         "color": {
           "type": [
             "string",
             "null"
           ],
+          "description": "The colour that frontends draw the stack in, a hex colour of six digits such as \"#66c2a5\", or null for none. A frontend draws a stack without a colour in a default of its own.",
           "pattern": "^#[0-9a-fA-F]{6}$"
         }
       },
@@ -230,7 +265,8 @@
         "name",
         "blocks",
         "color"
-      ]
+      ],
+      "description": "A stack, which groups blocks of the board under a name."
     }
   }
 }

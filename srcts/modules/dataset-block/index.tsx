@@ -1,8 +1,11 @@
-// The UI of the dataset block: a select of the data frames that the block's
-// package ships, which the request datasets gives.
-// While the request asks again, as after the package changed,
-// and after an ask failed, the data frames may be those of another package,
-// so the select marks no dataset.
+/**
+ * The UI of the dataset block: a select of the data frames that the block's
+ * package ships, which the request datasets gives.
+ * While the request asks again, as after the package changed,
+ * and after an ask failed, the data frames may be those of another package,
+ * so the select marks no dataset.
+ * @module
+ */
 
 import type { ReactElement } from "react";
 import { ComboBox, ComboBoxItem, FormLayout } from "@blockr/ui";
@@ -12,6 +15,10 @@ import type { ModuleProps } from "../../react/index.ts";
 import type { BlockHost } from "../../types/hosts.ts";
 import type { State } from "./state.ts";
 
+/**
+ * The major of core's JS API that the module was built against, which core
+ * checks as it loads the module.
+ */
 export const api = 1;
 
 function DatasetBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
@@ -34,4 +41,5 @@ function DatasetBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
   );
 }
 
+/** The UI module, which core mounts for each dataset block. */
 export default reactModule(DatasetBlock);
