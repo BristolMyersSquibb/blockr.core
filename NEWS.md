@@ -253,6 +253,8 @@
   The package that ships a board option gives the board option's requests with a method of `board_option_requests()` for the board option's class, and the package of a plugin class gives the class's requests with a method of `plugin_requests()` for the class.
   R calls a plugin's request with its args by name, the blocks that it reads in `reads`, each with its result and its block expression, and the request's body in `file`.
   A request's function reports how far it has come with `report_progress()`, which R sends to the client as progress notes (#430, #505).
+  R runs a plugin's request inside the Shiny session that the request comes from, so that its function finds the session with `get_session()`.
+  There it reads what the server attached to the session, such as the session token that Posit Connect sends in a header of the HTTP request that opened it (#924).
 * Core's client draws table, text and plot outputs with renderers of its own, written in React: a table that pages and sorts through its output's parameters, printed text that scrolls at R's width, and a plot's PNG at the size it was drawn at.
   The package ships the one copy of React on the page, as an ES module for each of React's entry points that core's modules import, such as `react` and `react-dom/client`, all of which read React from one minified file.
   That file also holds the two libraries that core's runtime uses beside React, `@preact/signals-core` and `@cfworker/json-schema`, so that the runtime holds core's own code alone.

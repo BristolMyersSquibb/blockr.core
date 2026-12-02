@@ -245,6 +245,9 @@ R calls a block class's request with each of its inputs bound to the result the 
 It calls a board option's request with its args by name, and an output class's request with its args, the result its output was made from, and the board option values and parameters that output was asked with ([What a package declares in R](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#what-a-package-declares-in-r)).
 It calls a plugin's request with its args by name, and with the results that the request reads in the argument `reads`, where its function takes one.
 That argument holds each result by block id, as a list of the block's `result` and the block expression `expr` that R built for it.
+R runs every request later, from its event loop, where Shiny sets no session.
+A plugin's request runs inside the Shiny session that it comes from all the same, so that its function finds the session through `shiny::getDefaultReactiveDomain()`.
+There the function reads what the server attached to the session, such as the headers of the HTTP request that opened it.
 R calls a renderer's request as it calls an output class's, and the client keeps its answer as it keeps an output class's.
 A renderer brings requests of its own for what its output does not hold, such as the labels of a table's columns ([Renderers](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#renderers)).
 R checks the results that a request of any type reads, and replies `missing` where it lacks one, so that a request's function gets only results that R holds.

@@ -217,6 +217,8 @@ answer_output <- function(ev, job) {
 # A request, which R answers through `request_call()`, by the request's class.
 # First R checks the results that the request reads, whatever its type,
 # and replies `missing` where it lacks one.
+# It hands `request_call()` the Shiny session that the evaluator keeps,
+# in which R runs a plugin's request.
 answer_object_request <- function(ev, job) {
 
   req <- job[["req"]]
@@ -231,13 +233,15 @@ answer_object_request <- function(ev, job) {
     held_reads(ev, req[["reads"]]),
     registry = ev$registry,
     options = ev$options,
-    plugins = ev$plugins
+    plugins = ev$plugins,
+    session = ev$session
   )
 
   answer_call(job[["id"]], call)
 }
 
 # Runs a request's function with the arguments that R bound for it,
+# inside the Shiny session that the call names, where it names one,
 # and replies with its answer.
 # The answer is a value, written with every vector as an array, or a reply body.
 # The reply carries every message and warning that the function raised.
@@ -247,7 +251,10 @@ answer_call <- function(id, call) {
   ran <- run_phase(
     "request",
     {
-      res <- do.call(call[["fun"]], call[["args"]], quote = TRUE)
+      res <- with_session(
+        call[["session"]],
+        do.call(call[["fun"]], call[["args"]], quote = TRUE)
+      )
       if (is_reply_body(res)) res else encode_answer(res)
     }
   )

@@ -8,3 +8,14 @@
 get_session <- function() {
   shiny::getDefaultReactiveDomain()
 }
+
+# Evaluates `expr` inside the Shiny session `session`, so that `get_session()`
+# finds the session there, or evaluates it as it is where `session` is `NULL`.
+with_session <- function(session, expr) {
+
+  if (is.null(session)) {
+    return(expr)
+  }
+
+  shiny::withReactiveDomain(session, expr)
+}

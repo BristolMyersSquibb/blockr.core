@@ -26,6 +26,14 @@
 # module, and none for a block that `serve()` serves alone.
 # R answers a plugin's request with the function that `plugins` holds for it,
 # and refuses one of a plugin class that the app does not run.
+# The evaluator keeps the Shiny session that it is made in,
+# as `serve()`'s server function makes it,
+# and R runs a plugin's request inside that session (see `with_session()`).
+# R runs each request later, from its event loop, where Shiny sets no session.
+# Inside the kept session, the request's function finds it with
+# `get_session()`, and reads what the server attached to it,
+# such as the headers of the HTTP request that opened it.
+# An evaluator made outside a session, as in a test, keeps none.
 # Beside them, it carries in `frontend` what the app's frontend reads of the
 # arguments of `serve()`, as JSON, which `frontend_reply()` wrote as the app
 # started, and an empty JSON object for a block that `serve()` serves alone.
@@ -146,6 +154,7 @@ new_evaluator <- function(board, data = list(), lock = NULL,
   ev$modules <- modules
   ev$families <- families
   ev$session_id <- session_id
+  ev$session <- get_session()
   ev$started <- FALSE
   ev$shared <- character()
   ev$results <- new.env(parent = emptyenv())
