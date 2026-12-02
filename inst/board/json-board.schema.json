@@ -26,9 +26,12 @@
         "options": {
           "type": "object",
           "additionalProperties": {
-            "$ref": "#/definitions/JsonOption"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/definitions/JsonOption"
+            }
           },
-          "description": "Each board option's value, by the board option's id."
+          "description": "The value of each board option by the package that lists the board option and then by the board option's id within it, as `{ \"blockr.core\": { \"n_rows\": { value: 50, version: 1 } } }`."
         },
         "plugins": {
           "type": "object",
@@ -177,21 +180,13 @@
         "version": {
           "type": "number",
           "description": "The version of the value's shape."
-        },
-        "package": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "The package that lists the board option, or null where no package lists it."
         }
       },
       "required": [
         "value",
-        "version",
-        "package"
+        "version"
       ],
-      "description": "A board option's value as a JSON board holds it, with the version of the value's shape, which R's `board_option_version()` gives, and the package that lists the board option, or null where no package lists it. A board option's id holds no package, unlike the id of a block's class or of a plugin's class, which holds the package beside the id within it. So the JSON board records the package here, and a board that opens without the package names it."
+      "description": "A board option's value as a JSON board holds it, under the package and the id of the board option, with the version of the value's shape, which the board option's entry in its package's listing gives in R."
     },
     "JsonPlugin": {
       "type": "object",

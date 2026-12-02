@@ -11,11 +11,13 @@
 #' then draws it.
 #'
 #' The family takes the result and what the renderer asks with: the board
-#' option values in `options`, what the client measured for the output's
-#' element in `info`, and the output's parameters in `params`. The method for
+#' option values in `options`, by package and then by ID, what the client
+#' measured for the output's element in `info`, and the output's parameters in
+#' `params`. The method for
 #' data frames reads three parameters. It shows page `params$page`, the first
-#' by default. A page holds `params$page_size` rows, or else as many as the
-#' board option `n_rows` gives.
+#' by default.
+#' A page holds `params$page_size` rows, or else as many as core's board option
+#' `n_rows` gives, `options$blockr.core$n_rows`.
 #' The family holds the constructor of `n_rows` (see [new_output_family()]), so
 #' that the client puts it on the board before it asks for the first table
 #' output of a block, and sends its value with every output request.
@@ -56,7 +58,8 @@
 #'   adds, and otherwise passed on to methods
 #' @param class The classes of a subclass, which come before `table_output`
 #' @param result The result to make an output from
-#' @param options The values of the board options, by board option id
+#' @param options The values of the board options, by package and then by
+#'   board option ID, as `list(blockr.core = list(n_rows = 5L))`
 #' @param info What the client measured for the output's element
 #' @param params The output's parameters
 #'
@@ -69,7 +72,7 @@
 #'
 #' out <- table_output(
 #'   datasets::iris,
-#'   options = list(n_rows = 5L),
+#'   options = list(blockr.core = list(n_rows = 5L)),
 #'   params = list(page = 2L, sort = list(column = "Sepal.Length"))
 #' )
 #'
@@ -161,7 +164,11 @@ table_output <- new_output_family(
 table_output.data.frame <- function(result, options = list(),
                                     info = list(), params = list(), ...) {
 
-  size <- coal(params[["page_size"]], options[["n_rows"]], fail_all = FALSE)
+  size <- coal(
+    params[["page_size"]],
+    options[["blockr.core"]][["n_rows"]],
+    fail_all = FALSE
+  )
 
   if (is.null(size)) {
     blockr_abort(

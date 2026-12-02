@@ -1,6 +1,7 @@
 # The value of the board option n_rows that the client sends with every output
-# request, the default of its definition where the board holds none
-n_rows <- list(n_rows = 50L)
+# request, the default of its definition where the board holds none, under
+# blockr.core, the package that lists it
+n_rows <- core_options(n_rows = 50L)
 
 table_json <- function(x) {
   as.character(encode_message(shape_output(x)$output))
@@ -112,7 +113,8 @@ test_that("a data frame's table output pages by n_rows and its parameters", {
 
   iris <- datasets::iris
 
-  out <- table_output(utils::head(iris, 7L), options = list(n_rows = 3L),
+  out <- table_output(utils::head(iris, 7L),
+                      options = core_options(n_rows = 3L),
                       params = list(page = 2L))
 
   expect_identical(out$total, 7L)
@@ -122,12 +124,13 @@ test_that("a data frame's table output pages by n_rows and its parameters", {
   expect_identical(out$columns$name, names(iris))
   expect_identical(out$columns$class, c(rep("numeric", 4L), "factor"))
 
-  out <- table_output(utils::head(iris, 7L), options = list(n_rows = 3L),
+  out <- table_output(utils::head(iris, 7L),
+                      options = core_options(n_rows = 3L),
                       params = list(page = 3L))
 
   expect_identical(out$rows$Sepal.Length, iris$Sepal.Length[7L])
 
-  out <- table_output(iris, options = list(n_rows = 3L),
+  out <- table_output(iris, options = core_options(n_rows = 3L),
                       params = list(page = 2L, page_size = 10L))
 
   expect_identical(out$rows$Sepal.Length, iris$Sepal.Length[11:20])
@@ -152,7 +155,7 @@ test_that("a data frame's table output pages by n_rows and its parameters", {
     class = "table_output_params_invalid"
   )
   expect_error(
-    table_output(utils::head(iris, 7L), options = list(n_rows = 3L),
+    table_output(utils::head(iris, 7L), options = core_options(n_rows = 3L),
                  params = list(page = 4L)),
     class = "table_output_params_invalid"
   )
@@ -195,7 +198,7 @@ test_that("a data frame's table output sorts by its parameters", {
 
   paged <- table_output(
     df,
-    options = list(n_rows = 2L),
+    options = core_options(n_rows = 2L),
     params = list(page = 2L, sort = list(column = "x", desc = TRUE))
   )
   expect_identical(paged$rows$x, c(1, NA))
@@ -324,7 +327,7 @@ test_that("tables of other data frame classes page as data frames do", {
   skip_if_not_installed("tibble")
 
   tbl <- tibble::as_tibble(datasets::mtcars)
-  out <- table_output(tbl, options = list(n_rows = 2L),
+  out <- table_output(tbl, options = core_options(n_rows = 2L),
                       params = list(sort = list(column = "mpg")))
 
   expect_identical(out$rows$mpg, sort(datasets::mtcars$mpg)[1:2])

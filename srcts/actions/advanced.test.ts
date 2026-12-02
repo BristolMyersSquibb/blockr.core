@@ -86,7 +86,6 @@ function stubbed(classes: readonly PluginClass[], options: StubCoreOptions = {},
   return stubCore({
     hello: withPlugins(nestedRecord(classes.map(({ id }) => [id, { name: id.id }] as const)), replied),
     ...options,
-    modules: { ...listed.modules, ...options.modules },
     offered: { ...listed.offered, ...options.offered },
   });
 }

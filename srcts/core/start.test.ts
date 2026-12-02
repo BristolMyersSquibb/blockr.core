@@ -27,11 +27,11 @@ import type { Recorded } from "../testing/spans.ts";
 import { hello, optionUrl, pluginUrl, reply, withOptions, withoutPlugins, withPlugins } from "../testing/store.ts";
 import type { GivenPlugin } from "../testing/store.ts";
 import { startPage } from "../page/index.ts";
-import type { JsonBoard, PluginClassId } from "../types/board.ts";
+import type { Board, JsonBoard, OptionId, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Notification, PluginModule } from "../types/core-api.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
-import { errorMessage, idText, interned, own } from "../util/index.ts";
+import { errorMessage, idText, interned, nestedValue, own } from "../util/index.ts";
 import { loadingNote, pageFrontEnds, start } from "./index.ts";
 import type { StartOptions } from "./index.ts";
 
@@ -44,6 +44,14 @@ const BASIC = "blockr.core/basic.js?v=0f3d8e21";
 const BASIC_FRONTEND: PluginClassId = interned("blockr.core", "basic_frontend_plugin");
 const FILE_STORAGE: PluginClassId = interned("blockr.core", "file_storage_plugin");
 const EDIT_BOARD: PluginClassId = interned("blockr.core", "edit_board_plugin");
+
+// Core's board options, and the board options of blockr.test's that the tests
+// here register, beside one that no package defines.
+const N_ROWS: OptionId = interned("blockr.core", "n_rows");
+const DARK_MODE: OptionId = interned("blockr.core", "dark_mode");
+const ZOOM: OptionId = interned("blockr.test", "zoom");
+const GAP: OptionId = interned("blockr.test", "gap");
+const NOWHERE: OptionId = interned("blockr.test", "nowhere");
 
 // The modules of core's own plugin classes and board options at the URLs that
 // the fixture hello names, which every test serves but for core's basic
@@ -58,7 +66,7 @@ const CORE: Readonly<Record<string, unknown>> = {
   "blockr.core/file-storage.js?v=8e1f0b2d": { api: 1, default: fileStorage },
   "blockr.core/edit-board.js?v=5c1e7a39": classModule({ ui: { render: () => undefined } }),
   ...Object.fromEntries(
-    Object.entries(hello.options).map(([id, entry]) => [entry.module, { api: 1, default: own(coreOptions, id) }]),
+    Object.entries(hello.options["blockr.core"] ?? {}).map(([id, entry]) => [entry.module, { api: 1, default: own(coreOptions, id) }]),
   ),
 };
 
@@ -272,7 +280,7 @@ function unfit(): JsonBoard {
     board: {
       ...board,
       blocks: { ...board.blocks, b: { ...b, state: { ...b.state, n: -1 } } },
-      options: { ...board.options, n_rows: { value: 0, version: 1, package: "blockr.core" } },
+      options: { ...board.options, "blockr.core": { ...board.options["blockr.core"], n_rows: { value: 0, version: 1 } } },
     },
   };
 }
@@ -281,7 +289,7 @@ function unfit(): JsonBoard {
 const unfitness = [
   "The store refused to open the board",
   'The state of the block "b" fails its schema at /n: -1 is less than 0.',
-  'The value of the board option "n_rows" fails its schema: 0 is less than 1.',
+  'The value of the board option "n_rows of blockr.core" fails its schema: 0 is less than 1.',
 ].join("\n- ");
 
 async function tick(ms = 0): Promise<void> {
@@ -610,7 +618,7 @@ describe("starting the page", () => {
   test("imports the module of each of the app's plugin classes and board options before it opens the board, once for the page", async () => {
     const held = gate();
     const basic = frontEnd();
-    const rows = hello.options.n_rows?.module ?? "";
+    const rows = hello.options["blockr.core"]?.n_rows?.module ?? "";
     const s = setup({ [BASIC]: basic.exports, [rows]: held.opened.then(() => CORE[rows]) });
     s.r.session();
     await tick();
@@ -621,7 +629,7 @@ describe("starting the page", () => {
     // board actions, which the blockr option board_action_menu names unless
     // the app names another, before it opens the board, and draws nothing
     // until then.
-    const listed = [...hello.plugins, ...Object.values(hello.options)].map((entry) => entry.module).concat(MENU);
+    const listed = [...hello.plugins, ...Object.values(hello.options["blockr.core"] ?? {})].map((entry) => entry.module).concat(MENU);
     expect(new Set(s.imported)).toEqual(new Set(listed));
     expect(s.started.core()).toBeUndefined();
     expect(basic.renders).toHaveLength(0);
@@ -631,7 +639,7 @@ describe("starting the page", () => {
     expect(basic.renders).toHaveLength(1);
     // Each registered under the id that R gives it.
     expect([...core.plugins.appPlugins().keys()]).toEqual([BASIC_FRONTEND, FILE_STORAGE, EDIT_BOARD]);
-    expect(Object.keys(core.options.registered())).toEqual(["n_rows", "dark_mode"]);
+    expect([...core.options.registered().keys()]).toEqual([N_ROWS, DARK_MODE]);
 
     // A board that opens later registers them again, from what the page
     // imported once.
@@ -641,7 +649,7 @@ describe("starting the page", () => {
     s.r.answer();
     await opening;
     expect(s.imported).toHaveLength(imported);
-    expect(Object.keys(s.started.core()?.options.registered() ?? {})).toEqual(["n_rows", "dark_mode"]);
+    expect([...(s.started.core()?.options.registered().keys() ?? [])]).toEqual([N_ROWS, DARK_MODE]);
   });
 
   test("sends R nothing to evaluate before the frontend's render() has resolved", async () => {
@@ -872,7 +880,7 @@ describe("starting the page", () => {
 
   test("opens no board where a module fails to load or core refuses what it defines, and shows why in its place, naming each module with its package", async () => {
     const reply = withOptions(
-      ["zoom", "gap"],
+      [ZOOM, GAP],
       withPlugins({
         "blockr.bad": { bad_plugin: { name: "Bad" } },
         "blockr.missing": { missing_plugin: { name: "Missing" } },
@@ -888,8 +896,8 @@ describe("starting the page", () => {
       [BASIC]: basic.exports,
       [pluginUrl({ package: "blockr.bad", id: "bad_plugin" })]: classModule({ start: "now" } as unknown as Omit<PluginClass, "id">),
       [pluginUrl({ package: "blockr.good", id: "good_plugin" })]: classModule(),
-      [optionUrl("zoom")]: optionModule(zoom),
-      [optionUrl("gap")]: { api: 1 },
+      [optionUrl(ZOOM)]: optionModule(zoom),
+      [optionUrl(GAP)]: { api: 1 },
     };
     const reported = logged();
     const started = startPage({
@@ -911,7 +919,7 @@ describe("starting the page", () => {
     // One line for each module, the board options' first, then the plugin
     // classes', each in the order of the reply.
     const why = [
-      'The module blockr.test/zoom.js of blockr.test defines a board option that core refuses: The board option "zoom" has no UI module with a render() function.',
+      'The module blockr.test/zoom.js of blockr.test defines a board option that core refuses: The board option "zoom of blockr.test" has no UI module with a render() function.',
       "The module blockr.test/gap.js of blockr.test has no default export, an object.",
       'The module blockr.bad/bad_plugin.js of blockr.bad defines a plugin class that core refuses: The plugin class "bad_plugin of blockr.bad" has a start that is no function.',
       "The module blockr.missing/missing_plugin.js of blockr.missing failed to load: Failed to fetch dynamically imported module: blockr.missing/missing_plugin.js",
@@ -1582,9 +1590,9 @@ describe("a board opened later", () => {
     // state of a plugin of a third such package. It lists a fourth such
     // package, which nothing on the board comes from, so the warning leaves
     // it out. The board also holds a block whose class blockr.core lacks, the
-    // state of a plugin that the app does not run, two board options that no
-    // package defines, and a board option of a fifth package that R did not
-    // load, which the warning names for it.
+    // state of a plugin that the app does not run, two board options of
+    // blockr.core that no package defines, and a board option of a fifth
+    // package that R did not load, which the warning names for it.
     const copied = JSON.stringify({
       ...hello.board,
       packages: {
@@ -1607,9 +1615,12 @@ describe("a board opened later", () => {
         plugins: { "blockr.dock": { dock_plugin: { state: {}, version: 1 } }, "blockr.gone": { gone_plugin: { state: {}, version: 1 } } },
         options: {
           ...hello.board.board.options,
-          zoom: { value: 2, version: 1, package: null },
-          tilt: { value: 0, version: 1, package: null },
-          shade: { value: 1, version: 1, package: "blockr.shade" },
+          "blockr.core": {
+            ...hello.board.board.options["blockr.core"],
+            zoom: { value: 2, version: 1 },
+            tilt: { value: 0, version: 1 },
+          },
+          "blockr.shade": { shade: { value: 1, version: 1 } },
         },
       },
     });
@@ -1624,8 +1635,8 @@ describe("a board opened later", () => {
       [
         'The blocks "Filter", "Plot", "Arrange" and "Gone" were left out, since this app lacks the packages blockr.dplyr 0.1.4 and blockr.ggplot 0.2.0 and the class gone_block of blockr.core.',
         'The states of the plugins "dock_plugin of blockr.dock" and "gone_plugin of blockr.gone" were left out, since this app does not run them.',
-        'The value of the board option "shade" was left out, since this app lacks the package blockr.shade 0.4.0.',
-        'The values of the board options "zoom" and "tilt" were left out, since no package of this app defines them.',
+        'The value of the board option "shade of blockr.shade" was left out, since this app lacks the package blockr.shade 0.4.0.',
+        'The values of the board options "zoom of blockr.core" and "tilt of blockr.core" were left out, since no package of this app defines them.',
         "This app lacks the package blockr.dock 0.3.0.",
       ].join("\n"),
     ]);
@@ -1772,16 +1783,18 @@ describe("board options", () => {
     return { ...s, core };
   }
 
-  // Opens a board that holds the values given, and answers the hello with
-  // which core starts again.
-  async function reopen(s: Setup, core: CoreApi, values: Readonly<Record<string, Json>>): Promise<CoreApi> {
-    const listed = withOptions(["zoom"]).options;
+  // Opens a board that holds the values given, by package and then by id, and
+  // answers the hello with which core starts again.
+  async function reopen(s: Setup, core: CoreApi, values: Board["options"]): Promise<CoreApi> {
     const options = Object.fromEntries(
-      Object.entries(values).map(([id, value]) => [id, { value, version: 1, package: own(listed, id)?.package ?? null }]),
+      Object.entries(values).map(([pkg, byId]) => [
+        pkg,
+        Object.fromEntries(Object.entries(byId).map(([id, value]) => [id, { value, version: 1 }])),
+      ]),
     );
     const opening = core.store.open(JSON.stringify({ ...hello.board, board: { ...hello.board.board, options } }));
     await tick();
-    s.r.answer(withOptions(["zoom"]));
+    s.r.answer(withOptions([ZOOM]));
     await opening;
     await tick();
     const next = s.started.core();
@@ -1793,7 +1806,7 @@ describe("board options", () => {
     const heard: Json[] = [];
     let calls = 0;
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -1809,19 +1822,19 @@ describe("board options", () => {
     const s = await started(zoom);
     // Though nothing on the page requires zoom.
     expect(heard).toEqual([1]);
-    expect(s.core.store.board().options.zoom).toBe(1);
+    expect(nestedValue(s.core.store.board().options, ZOOM)).toBe(1);
 
     // A delta that removes the value has core add the default again, which it
     // resolves again, since it keeps none.
-    s.core.store.apply({ options: { set: { zoom: 2 } } });
-    s.core.store.apply({ options: { unset: ["zoom"] } });
+    s.core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 2 }] } });
+    s.core.store.apply({ options: { unset: [ZOOM] } });
     await tick();
     expect(heard).toEqual([1, 2, 1]);
-    expect(s.core.store.board().options.zoom).toBe(1);
+    expect(nestedValue(s.core.store.board().options, ZOOM)).toBe(1);
     expect(calls).toBe(2);
 
     // Each board that opens later has it called again.
-    const next = await reopen(s, s.core, { zoom: 3 });
+    const next = await reopen(s, s.core, { "blockr.test": { zoom: 3 } });
     expect(heard).toEqual([1, 2, 1, 3]);
     await reopen(s, next, {});
     expect(heard).toEqual([1, 2, 1, 3, 1]);
@@ -1831,7 +1844,7 @@ describe("board options", () => {
   test("whose onChange throws raise a notification that concerns the board option, with its package, until its next call returns", async () => {
     let failing = true;
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -1848,14 +1861,14 @@ describe("board options", () => {
         .get()
         .filter((n) => notificationCode(n) === "on_change_failed")
         .map((n) => [n.about, n.source, n.message]);
-    const source = { kind: "core", code: "on_change_failed", module: { object: { option: "zoom" }, package: "blockr.test" } };
-    expect(changes()).toEqual([[{ option: "zoom" }, source, 'The onChange of the board option "zoom" failed: No zoom of 1.']]);
+    const source = { kind: "core", code: "on_change_failed", module: { object: { option: ZOOM }, package: "blockr.test" } };
+    expect(changes()).toEqual([[{ option: ZOOM }, source, 'The onChange of the board option "zoom of blockr.test" failed: No zoom of 1.']]);
 
-    s.core.store.apply({ options: { set: { zoom: 2 } } });
-    expect(changes()).toEqual([[{ option: "zoom" }, source, 'The onChange of the board option "zoom" failed: No zoom of 2.']]);
+    s.core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 2 }] } });
+    expect(changes()).toEqual([[{ option: ZOOM }, source, 'The onChange of the board option "zoom of blockr.test" failed: No zoom of 2.']]);
 
     failing = false;
-    s.core.store.apply({ options: { set: { zoom: 3 } } });
+    s.core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 3 }] } });
     expect(changes()).toEqual([]);
     reported.restore();
     expect(reported.errors().map((line) => line.message)).toEqual(["No zoom of 1.", "No zoom of 2."]);
@@ -1864,7 +1877,7 @@ describe("board options", () => {
   test("that keep their value with the user go onto each board with the user's pick, which whatever sets the value keeps, while no file saves it", async () => {
     const heard: Json[] = [];
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -1879,31 +1892,34 @@ describe("board options", () => {
     const s = await started(zoom, { localStorage: storage });
     // Core stores nothing for the default.
     expect(heard).toEqual([1]);
-    expect(s.core.store.board().options.zoom).toBe(1);
-    expect(storage.getItem(pickKey("blockr.test", "zoom"))).toBeNull();
+    expect(nestedValue(s.core.store.board().options, ZOOM)).toBe(1);
+    expect(storage.getItem(pickKey(ZOOM))).toBeNull();
 
     // A command sets the user's pick, and no saved board holds it.
-    await s.core.commands.run(interned("blockr.core", "set_option"), { id: "zoom", value: 2 });
+    await s.core.commands.run(interned("blockr.core", "set_option"), { id: ZOOM, value: 2 });
     expect(heard).toEqual([1, 2]);
-    expect(storage.getItem(pickKey("blockr.test", "zoom"))).toBe('{"value":2,"version":1}');
-    expect(Object.keys(s.core.store.jsonBoard().board.options)).not.toContain("zoom");
+    expect(storage.getItem(pickKey(ZOOM))).toBe('{"value":2,"version":1}');
+    expect(nestedValue(s.core.store.jsonBoard().board.options, ZOOM)).toBeUndefined();
 
     // A board that opens later takes the user's pick, and opens without the
     // value that it holds, naming it.
-    const next = await reopen(s, s.core, { zoom: 3 });
+    const next = await reopen(s, s.core, { "blockr.test": { zoom: 3 } });
     expect(heard).toEqual([1, 2, 2]);
-    expect(next.store.board().options.zoom).toBe(2);
+    expect(nestedValue(next.store.board().options, ZOOM)).toBe(2);
     expect(held(next, (n) => notificationCode(n) === "board_objects_dropped")).toEqual([
       {
         severity: "warning",
-        message: 'The board opened without the value of the board option "zoom", since it keeps its value with the user, in the browser.',
+        message: 'The board opened without the value of the board option "zoom of blockr.test", since it keeps its value with the user, in the browser.',
         source: { kind: "core", code: "board_objects_dropped" },
       },
     ]);
   });
 
   test("switch the page to the mode that the user picked for dark_mode as the board opens", async () => {
-    const s = setup({ [BASIC]: frontEnd().exports }, { localStorage: memoryStorage({ [pickKey("blockr.core", "dark_mode")]: JSON.stringify({ value: "dark", version: 1 }) }) });
+    const s = setup(
+      { [BASIC]: frontEnd().exports },
+      { localStorage: memoryStorage({ [pickKey(DARK_MODE)]: JSON.stringify({ value: "dark", version: 1 }) }) },
+    );
     s.r.session(hello);
     await tick();
     s.r.options();
@@ -1911,14 +1927,14 @@ describe("board options", () => {
     await tick();
 
     expect(document.documentElement.getAttribute("data-bk-mode")).toBe("dark");
-    expect(core.store.board().options.dark_mode).toBe("dark");
+    expect(nestedValue(core.store.board().options, DARK_MODE)).toBe("dark");
     s.started.stop();
     document.documentElement.removeAttribute("data-bk-mode");
   });
 
   test("give their values as the board holds them through value()", async () => {
     const zoom: Option = {
-      id: "zoom",
+      id: ZOOM,
       label: "Zoom",
       category: "View options",
       schema: { type: "number" },
@@ -1928,11 +1944,17 @@ describe("board options", () => {
     const s = await started(zoom);
     // The board of the fixture hello holds n_rows, while nothing on the page
     // requires zoom, so the board holds no value of it.
-    expect(s.core.options.value("n_rows")).toBe(50);
-    expect(s.core.options.value("zoom")).toBeUndefined();
+    expect(s.core.options.value(N_ROWS)).toBe(50);
+    expect(s.core.options.value(ZOOM)).toBeUndefined();
 
-    s.core.store.apply({ options: { set: { zoom: 3 } } });
-    expect(s.core.options.value("zoom")).toBe(3);
+    s.core.store.apply({ options: { set: [{ id: interned("blockr.test", "zoom"), value: 3 }] } });
+    expect(s.core.options.value(ZOOM)).toBe(3);
+    // A plugin in plain JS may name the board option by a record of its
+    // package and its id, but not by its id alone.
+    expect(s.core.options.value({ package: "blockr.test", id: "zoom" } as OptionId)).toBe(3);
+    expect(() => s.core.options.value("zoom" as unknown as OptionId)).toThrow(
+      'core.options.value() names a board option by its id, as core.id("blockr.core", "n_rows") gives it, not by "zoom".',
+    );
   });
 });
 
@@ -1947,7 +1969,7 @@ describe("the frontend and the plugins", () => {
     options?: JsonBoard["board"]["options"],
     instead: readonly PluginClassId[] = [],
   ): HelloReply {
-    const base = withOptions(["zoom"], withPlugins(plugins, withoutPlugins(hello, ...instead)));
+    const base = withOptions([ZOOM], withPlugins(plugins, withoutPlugins(hello, ...instead)));
     return {
       ...base,
       board: options === undefined ? base.board : { ...base.board, board: { ...base.board.board, options } },
@@ -1956,11 +1978,11 @@ describe("the frontend and the plugins", () => {
 
   // A frontend that records which plugin it draws and the board's values of
   // the board options given as its render() runs.
-  function recording(...ids: string[]) {
+  function recording(...ids: OptionId[]) {
     const seen: unknown[] = [];
     const frontend: PluginModule = {
       render({ core, plugin }) {
-        seen.push([plugin, ...ids.map((id) => core.store.board().options[id])]);
+        seen.push([plugin, ...ids.map((id) => nestedValue(core.store.board().options, id))]);
         return undefined;
       },
     };
@@ -1974,19 +1996,19 @@ describe("the frontend and the plugins", () => {
     default: 1,
     ui: { render: () => undefined },
   });
-  const ZOOM = optionUrl("zoom");
+  const ZOOM_MODULE = optionUrl(ZOOM);
 
   // The modules of blockr.test's plugin classes given, by the URLs that the
   // reply of replied() names, with that of its board option zoom.
   function listed(classes: readonly PluginClass[]): Readonly<Record<string, unknown>> {
-    return { [ZOOM]: zoom, ...Object.fromEntries(classes.map(({ id, ...def }) => [pluginUrl(id), classModule(def)])) };
+    return { [ZOOM_MODULE]: zoom, ...Object.fromEntries(classes.map(({ id, ...def }) => [pluginUrl(id), classModule(def)])) };
   }
   const GRID: PluginClassId = interned("blockr.test", "grid_plugin");
   // The app's plugin of blockr.test's class of the name given, by the id of the
   // class within blockr.test, as the reply names it.
   // The reply names the board options given for it, as R names those that the
   // class's method of `plugin_options()` gives.
-  const plugin = (name: string, options?: readonly string[]): Readonly<Record<string, GivenPlugin>> => ({
+  const plugin = (name: string, options?: readonly OptionId[]): Readonly<Record<string, GivenPlugin>> => ({
     [`${name}_plugin`]: options === undefined ? { name } : { name, options },
   });
 
@@ -2001,11 +2023,11 @@ describe("the frontend and the plugins", () => {
   }
 
   test("draws every board with the app's frontend, whose render() gets the id of its class once the board options of its class are on the board", async () => {
-    const front = recording("zoom");
+    const front = recording(ZOOM);
     const basic = frontEnd();
     const frontend: PluginClass = { id: GRID, frontend: front.frontend };
     // An app whose frontend takes the place of core's basic frontend.
-    const reply = replied({ "blockr.test": { grid_plugin: { name: "Grid", options: ["zoom"] } } }, {}, [BASIC_FRONTEND]);
+    const reply = replied({ "blockr.test": { grid_plugin: { name: "Grid", options: [ZOOM] } } }, {}, [BASIC_FRONTEND]);
     const s = await started({ ...listed([frontend]), [BASIC]: basic.exports }, reply);
 
     expect(front.seen).toEqual([[GRID, 1]]);
@@ -2017,7 +2039,7 @@ describe("the frontend and the plugins", () => {
     // The app runs no basic frontend, so the board takes none of the board
     // options that it requires, but for dark_mode, whose onChange core calls
     // as every board opens.
-    expect(s.core.store.board().options).toEqual({ zoom: 1, dark_mode: "light" });
+    expect(s.core.store.board().options).toEqual({ "blockr.test": { zoom: 1 }, "blockr.core": { dark_mode: "light" } });
     // The frontend's state stays out of the board, since its class keeps none.
     expect(s.core.store.board().plugins).toEqual({});
 
@@ -2040,7 +2062,7 @@ describe("the frontend and the plugins", () => {
   });
 
   test("draws the board of a core app with core's basic frontend, which gets the id of its class, once its board options are on the board", async () => {
-    const basic = recording("dark_mode");
+    const basic = recording(DARK_MODE);
     const empty = { ...hello, board: { ...hello.board, board: { ...hello.board.board, options: {} } } };
     await started({ [BASIC]: basicModule(basic.frontend) }, empty);
 
@@ -2105,11 +2127,11 @@ describe("the frontend and the plugins", () => {
     const reported = logged();
     const s = await started(
       listed([frontend]),
-      replied({ "blockr.test": { grid_plugin: { name: "Grid", options: ["zoom", "nowhere"] } } }, {}, [BASIC_FRONTEND]),
+      replied({ "blockr.test": { grid_plugin: { name: "Grid", options: [ZOOM, NOWHERE] } } }, {}, [BASIC_FRONTEND]),
     );
     reported.restore();
 
-    const why = 'The board option "nowhere", which the plugin class "grid_plugin of blockr.test" requires, is defined by no package loaded.';
+    const why = 'The board option "nowhere of blockr.test", which the plugin class "grid_plugin of blockr.test" requires, is defined by no package loaded.';
     expect(front.renders).toHaveLength(0);
     expect(s.el.firstElementChild?.getAttribute("role")).toBe("alert");
     expect(s.el.textContent).toBe(why);
@@ -2119,7 +2141,10 @@ describe("the frontend and the plugins", () => {
     // option that it requires.
     const basic = frontEnd();
     const again = logged();
-    const lacking = Object.fromEntries(Object.entries(hello.options).filter(([id]) => id !== "dark_mode"));
+    const lacking = {
+      ...hello.options,
+      "blockr.core": Object.fromEntries(Object.entries(hello.options["blockr.core"] ?? {}).filter(([id]) => id !== "dark_mode")),
+    };
     const t = await started(
       { [BASIC]: basic.exports },
       { ...hello, options: lacking, board: { ...hello.board, board: { ...hello.board.board, options: {} } } },
@@ -2127,7 +2152,7 @@ describe("the frontend and the plugins", () => {
     again.restore();
     expect(basic.renders).toHaveLength(0);
     expect(t.el.textContent).toBe(
-      'The board option "dark_mode", which the plugin class "basic_frontend_plugin of blockr.core" requires, is defined by no package loaded.',
+      'The board option "dark_mode of blockr.core", which the plugin class "basic_frontend_plugin of blockr.core" requires, is defined by no package loaded.',
     );
   });
 
@@ -2205,21 +2230,21 @@ describe("the frontend and the plugins", () => {
       {
         id: interned("blockr.test", "fine_plugin"),
         start: ({ core }) => {
-          events.push(`fine starts with zoom at ${JSON.stringify(core.options.value("zoom"))}`);
+          events.push(`fine starts with zoom at ${JSON.stringify(core.options.value(ZOOM))}`);
         },
       },
     ];
     const reported = logged();
     const s = await started(
       { ...listed(classes), [BASIC]: frontEnd().exports },
-      replied({ "blockr.test": { ...plugin("needy", ["zoom", "nowhere"]), ...plugin("broken"), ...plugin("fine", ["zoom"]) } }),
+      replied({ "blockr.test": { ...plugin("needy", [ZOOM, NOWHERE]), ...plugin("broken"), ...plugin("fine", [ZOOM]) } }),
     );
     reported.restore();
 
     expect(events).toEqual(["fine starts with zoom at 1"]);
-    expect(s.core.store.board().options.zoom).toBe(1);
+    expect(nestedValue(s.core.store.board().options, ZOOM)).toBe(1);
     expect(reported.errors().map((line) => line.message)).toEqual([
-      'The board option "nowhere", which the plugin class "needy_plugin of blockr.test" requires, is defined by no package loaded.',
+      'The board option "nowhere of blockr.test", which the plugin class "needy_plugin of blockr.test" requires, is defined by no package loaded.',
       'The plugin "needy_plugin of blockr.test" does not start, since board options that its class requires did not go onto the board.',
       'The start of the plugin class "broken_plugin of blockr.test" failed: boom',
     ]);
@@ -2232,13 +2257,13 @@ describe("the frontend and the plugins", () => {
     };
     const s = await started(
       { ...listed([storing]), [BASIC]: frontEnd().exports },
-      replied({ "blockr.test": plugin("store", ["zoom"]) }, undefined, [FILE_STORAGE]),
+      replied({ "blockr.test": plugin("store", [ZOOM]) }, undefined, [FILE_STORAGE]),
     );
-    expect(s.core.store.board().options.zoom).toBe(1);
+    expect(nestedValue(s.core.store.board().options, ZOOM)).toBe(1);
 
-    s.core.store.apply({ options: { unset: ["zoom"] } });
+    s.core.store.apply({ options: { unset: [ZOOM] } });
     await tick();
-    expect(s.core.store.board().options.zoom).toBe(1);
+    expect(nestedValue(s.core.store.board().options, ZOOM)).toBe(1);
   });
 });
 
@@ -2717,7 +2742,9 @@ describe("a block that serve() serves alone", () => {
     // R names no plugin for a block served alone, so none runs, and core
     // imports the modules of core's board options alone. It imports no module
     // that draws the menus of board actions, since the block shows no menu.
-    expect(new Set(s.imported)).toEqual(new Set(Object.values(helloBlock.options).map((entry) => entry.module)));
+    expect(new Set(s.imported)).toEqual(
+      new Set(Object.values(helloBlock.options).flatMap((byId) => Object.values(byId).map((entry) => entry.module))),
+    );
     expect(s.imported).not.toContain(MENU);
     expect(core.plugins.appPlugins().size).toBe(0);
     expect(core.plugins.storage()).toBeUndefined();
@@ -2729,7 +2756,8 @@ describe("a block that serve() serves alone", () => {
 
     // The board takes dark_mode, which switches the page's theme, as every
     // board does.
-    expect(Object.keys(core.store.board().options).sort()).toEqual(["dark_mode", "n_rows"]);
+    expect(Object.keys(core.store.board().options)).toEqual(["blockr.core"]);
+    expect(Object.keys(core.store.board().options["blockr.core"] ?? {}).sort()).toEqual(["dark_mode", "n_rows"]);
   });
 
   test("takes no pick of board_actions, which names board actions of plugins that do not run, so that core's own play core's roles", async () => {

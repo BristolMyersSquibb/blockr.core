@@ -76,7 +76,7 @@ read_evaluate_lock <- function(x) {
 read_output <- function(req) {
   list(
     output = read_block_revision(req, "An output"),
-    options = read_map(req, "options"),
+    options = read_option_values(req),
     info = read_map(req, "info"),
     params = read_map(req, "params")
   )
@@ -101,13 +101,13 @@ read_request <- function(req) {
       list(
         registry_id = read_pkg_id(req, "registry_id"),
         reads = read_reads(req[["reads"]], input = TRUE),
-        options = read_map(req, "options")
+        options = read_option_values(req)
       ),
       read_call(req)
     ),
     output_class = read_output_request(req, NULL),
     renderer = read_output_request(req, read_pkg_id(req, "renderer")),
-    option = c(list(option = read_id(req, "option")), read_call(req)),
+    option = c(list(option = read_option(req)), read_call(req)),
     plugin = c(
       list(
         plugin = read_plugin_class(req),
@@ -171,15 +171,37 @@ read_pkg_id <- function(req, field) {
   pkg_id(x[["package"]], x[["id"]])
 }
 
-read_id <- function(req, field) {
+# The board option whose request it is, as an id: the package that lists the
+# board option and its ID within it, as the package blockr.io and the ID
+# data_dir.
+read_option <- function(req) {
 
-  if (!is_nonempty_string(req[[field]])) {
+  x <- req[["option"]]
+
+  if (!is_pkg_id(x) || is.null(x[["package"]])) {
     protocol_abort(
-      "A request of type {req$type} names an id in `{field}`."
+      "A request of type option names the board option in `option`, as its ",
+      "package and its id, such as the package blockr.io and the id data_dir."
     )
   }
 
-  req[[field]]
+  pkg_id(x[["package"]], x[["id"]])
+}
+
+# The values of the board options that a request or an output carries in
+# `options`, an object by package of objects by ID, as a board holds them.
+read_option_values <- function(req) {
+
+  res <- read_map(req, "options")
+
+  if (!all(lgl_ply(res, is_json_object))) {
+    protocol_abort(
+      "The property `options` of a request holds the values of board options ",
+      "by package and then by id."
+    )
+  }
+
+  res
 }
 
 # A request of an output's class or of its renderer.
@@ -193,7 +215,7 @@ read_output_request <- function(req, renderer) {
       output = output,
       renderer = renderer,
       reads = list(output),
-      options = read_map(req, "options"),
+      options = read_option_values(req),
       params = read_map(req, "params")
     ),
     read_call(req)

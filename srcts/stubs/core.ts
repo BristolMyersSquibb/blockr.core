@@ -35,7 +35,7 @@ import type { CoreApi, MenuOpts } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import type { BlockOutput, OutputFixtures } from "../types/outputs.ts";
-import { errorMessage, interned, isObject, nestedValue } from "../util/index.ts";
+import { errorMessage, interned, isObject, nestedEntries, nestedValue } from "../util/index.ts";
 import { stubDialogs } from "./advanced.ts";
 import type { StubAdvanced } from "./advanced.ts";
 import { stubMenus } from "./menu.ts";
@@ -113,7 +113,7 @@ export interface StubCoreOptions {
   readonly blockrOptions?: Readonly<Record<string, Json>>;
   /**
    * What each module that core imports exports, by the URL that R serves it
-   * at, or by the id of a board option, for its module.
+   * at.
    * The stub gives the modules of core's own plugin classes and board options,
    * as the page imports them, unless the test gives its own. A module that the
    * test leaves out fails to load, so that stubCore() rejects with why core
@@ -123,10 +123,12 @@ export interface StubCoreOptions {
   /**
    * What each module exports that R's reply names by a package and an id, by
    * the package and then by the id: the module of the class of one of the
-   * app's plugins, and a module that packages offer each other's UIs, as
-   * { "blockr.test": { notes_plugin: { api: 1, default: … }, menu: … } }.
-   * R serves a module that the test gives here and that R's reply does not
-   * name as one that packages offer each other, which it then names so.
+   * app's plugins, the module of a board option, and a module that packages
+   * offer each other's UIs, as
+   * { "blockr.test": { notes_plugin: { api: 1, default: … }, compact: …, menu: … } }.
+   * R serves a module that the test gives here and that R's reply names
+   * neither for a plugin nor for a board option nor as one that packages offer
+   * each other, which it then names so.
    */
   readonly offered?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   /**
@@ -281,7 +283,9 @@ export async function stubCore(options: StubCoreOptions = {}): Promise<StubCore>
   for (const [pkg, byId] of Object.entries(offered)) {
     for (const id of Object.keys(byId)) {
       const key = interned(pkg, id);
-      if (plugins.has(key) || nestedValue(base.modules, key) !== undefined) continue;
+      if (plugins.has(key) || nestedValue(base.modules, key) !== undefined || nestedValue(base.options, key) !== undefined) {
+        continue;
+      }
       (modules[pkg] ??= {})[id] = { module: moduleUrl(pkg, id) };
     }
   }
@@ -292,23 +296,19 @@ export async function stubCore(options: StubCoreOptions = {}): Promise<StubCore>
     if (Object.hasOwn(given, url)) return given[url];
     const ids = [
       ...hello.plugins.filter((entry) => entry.module === url).map((entry) => interned(entry.package, entry.id)),
-      ...Object.entries(hello.modules).flatMap(([pkg, byId]) =>
-        Object.entries(byId)
-          .filter(([, source]) => source.module === url)
-          .map(([id]) => interned(pkg, id)),
-      ),
+      ...nestedEntries(hello.modules)
+        .filter(([, source]) => source.module === url)
+        .map(([id]) => id),
+      ...nestedEntries(hello.options)
+        .filter(([, entry]) => entry.module === url)
+        .map(([id]) => id),
     ];
-    const options = Object.entries(hello.options)
-      .filter(([, entry]) => entry.module === url)
-      .map(([id]) => id);
     const id = ids.find((key) => nestedValue(offered, key) !== undefined);
     if (id !== undefined) return nestedValue(offered, id);
-    const option = options.find((key) => Object.hasOwn(given, key));
-    if (option !== undefined) return given[option];
     const cls = ids.find((key) => nestedValue(CORE_CLASSES, key) !== undefined);
     if (cls !== undefined) return nestedValue(CORE_CLASSES, cls);
-    const core = options.find((key) => Object.hasOwn(coreOptions, key));
-    return core === undefined ? undefined : { api: 1, default: coreOptions[core] };
+    const core = ids.find((key) => key.package === "blockr.core" && Object.hasOwn(coreOptions, key.id));
+    return core === undefined ? undefined : { api: 1, default: coreOptions[core.id] };
   };
 
   const logged: LogLine[] = [];

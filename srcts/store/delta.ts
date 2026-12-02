@@ -103,7 +103,7 @@ export interface Delta {
    * The values of board options that it sets and removes, by the board options'
    * ids.
    */
-  readonly options?: Values<OptionId>;
+  readonly options?: Values;
   /** The board's new name. */
   readonly name?: string;
   /**
@@ -126,16 +126,25 @@ export function isDeltas(delta: Delta | readonly Delta[]): delta is readonly Del
 }
 
 /**
- * Values by name that a delta sets, and names whose values it removes, as a
- * collection entry's change sets and removes its properties: board option
- * values by id.
+ * The board option values that a delta sets, each by the board option's id
+ * and its value, as `[{ id: core.id("blockr.core", "n_rows"), value: 50 }]`,
+ * and the board options whose values it removes, each by its id.
+ * A caller in plain JS may give an id as a record of the package and the id.
  * Undo and redo leave them as they are.
  */
-export interface Values<K extends string> {
-  /** The values that it sets, by name. */
-  readonly set?: Readonly<Record<K, Json>>;
-  /** The names whose values it removes. */
-  readonly unset?: readonly K[];
+export interface Values {
+  /** The values that it sets, each with the board option's id. */
+  readonly set?: readonly OptionValue[];
+  /** The ids of the board options whose values it removes. */
+  readonly unset?: readonly OptionId[];
+}
+
+/** A board option's value that a delta sets. */
+export interface OptionValue {
+  /** The board option's id. */
+  readonly id: OptionId;
+  /** The value. */
+  readonly value: Json;
 }
 
 /** What a delta changes of a block that the board holds. */

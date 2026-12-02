@@ -2,31 +2,22 @@
 % Please edit documentation in R/request-types.R
 \name{request-types}
 \alias{request-types}
-\alias{board_option_requests}
-\alias{board_option_requests.board_option}
 \alias{plugin_requests}
 \alias{plugin_requests.plugin}
 \title{Request types}
 \usage{
-board_option_requests(x, ...)
-
-\method{board_option_requests}{board_option}(x, ...)
-
 plugin_requests(x, ...)
 
 \method{plugin_requests}{plugin}(x, ...)
 }
 \arguments{
-\item{x}{A board option, for \code{board_option_requests()}, and for
-\code{plugin_requests()}, a plugin, which the constructor of the plugin's class
-makes}
+\item{x}{A plugin, which the constructor of the plugin's class makes}
 
 \item{...}{Generic consistency}
 }
 \value{
-The generics \code{board_option_requests()} and \code{plugin_requests()}
-return the requests of a board option and of a plugin class, each a list of
-functions by name.
+The generic \code{plugin_requests()} returns the requests of a plugin
+class, a list of functions by name.
 }
 \description{
 A request asks R for an answer that the client needs,
@@ -55,9 +46,9 @@ which has to be the one that \code{renderer} names, by the package of its
 module and its name.
 \item The type \code{option}, a board option's request,
 which the board option's UI sends.
-R finds it among the requests of the board option that \code{option} names,
-which \code{\link[=serve]{serve()}} gets from the method of \code{board_option_requests()} for the
-board option's class, \verb{\{id\}_option}, as it builds the app.
+R finds it among the requests of the board option that \code{option} names by
+its package and its ID, which \code{\link[=serve]{serve()}} reads from the board option's
+entry in that package's listing as it builds the app.
 \item The type \code{plugin}, a plugin's request,
 which a plugin sends through \code{CoreApi.request()} in the client.
 R finds it among the requests of the app's plugin whose class \code{plugin}
@@ -78,11 +69,12 @@ or with an \code{error} that names the phase \code{request} where the function f
 A function may answer with a file that \code{\link[=new_reply_body]{new_reply_body()}} makes,
 and reports how far it has come with \code{\link[=report_progress]{report_progress()}}.
 
-The package that ships a board option gives the board option's requests with
-a method of \code{board_option_requests()} for the board option's class.
+The package that ships a board option gives the board option's requests in
+the board option's entry of its \code{._BLOCKR_MODULES_}, in \code{requests}, beside
+its module (see \code{\link[=read_blocks_yml]{read_blocks_yml()}}).
 The package of a plugin class gives the class's requests with a method of
 \code{plugin_requests()} for the class.
-Each method returns the requests as a list of functions by name.
+Each gives the requests as a list of functions by name.
 R calls a board option's request, or a plugin's, with the arguments that the
 client passes, by name, and with the request's body in its argument \code{file},
 where the function takes one.
@@ -97,12 +89,18 @@ so the client keeps none of their answers.
 R runs a plugin's request on a locked board as on any other.
 }
 \examples{
-# A package that ships the board option data_dir gives its requests.
-board_option_requests.data_dir_option <- function(x, ...) {
-  list(list_dir = function(path = ".") list.files(path))
-}
+# A package that ships the board option data_dir lists its requests beside
+# its module, in the board option's entry of its `._BLOCKR_MODULES_`.
+listing <- list(
+  options = list(
+    data_dir = list(
+      module = "js/data-dir.js",
+      requests = list(list_dir = function(path = ".") list.files(path))
+    )
+  )
+)
 
-names(board_option_requests(new_board_option("data_dir")))
+names(listing$options$data_dir$requests)
 
 # blockr.code, whose plugin class is code_plugin, gives the request
 # script, for the code of the blocks that the request reads.

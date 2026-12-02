@@ -597,8 +597,7 @@ checked_plugin_requests <- function(x) {
 
   reqs <- plugin_requests(x)
 
-  if (!is.list(reqs) || is.object(reqs) || !all(lgl_ply(reqs, is.function)) ||
-        !has_unique_names(reqs)) {
+  if (!is_request_list(reqs)) {
     blockr_abort(
       "The method of `plugin_requests()` for plugin class ",
       "{pkg_id_label(plugin_class_id(x))} returns no list of functions by ",

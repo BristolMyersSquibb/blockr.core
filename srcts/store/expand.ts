@@ -14,9 +14,9 @@
 // logs it at error, whoever applies the deltas: the command registry, an undo
 // or a redo, or a plugin itself (thrown(), ./error.ts).
 
-import type { Board, PluginClassId, Stack, StackId } from "../types/board.ts";
-import { idAttributes, idText, jsonEqual, nestedEntries, own, quoted } from "../util/index.ts";
-import type { Delta, Patch } from "./delta.ts";
+import type { Board, OptionId, PluginClassId, Stack, StackId } from "../types/board.ts";
+import { idAttributes, idText, internedRecord, isIdRecord, isObject, jsonEqual, nestedEntries, own, quoted } from "../util/index.ts";
+import type { Delta, OptionValue, Patch } from "./delta.ts";
 import { thrown } from "./error.ts";
 import { malformed, overlap, segmentsFromPath } from "./patch.ts";
 import type { Registrations } from "./registrations.ts";
@@ -30,7 +30,7 @@ export function expand(
   board: Board,
   registrations: Pick<Registrations, "plugin">,
 ): Delta | { readonly failures: readonly string[] } {
-  let expanded = delta;
+  let expanded = internedOptions(delta);
 
   for (let round = 0; round < ROUNDS; round++) {
     const adding: PluginClassId[] = [];
@@ -122,6 +122,36 @@ export function afterStep(
 
   if (failures.length > 0) return { failures };
   return patches.length === 0 ? undefined : { patches };
+}
+
+// The delta with each board option whose value it sets or removes named by
+// its id as core's table holds it, where a caller in plain JS gave a record of
+// the package and the id, so that what reads the delta finds the board option
+// by ===. What names no board option stays, for commit() to refuse, as does
+// what a delta gives where it gives no list.
+function internedOptions(delta: Delta): Delta {
+  const { options } = delta;
+  if (options === undefined) return delta;
+  const set = mapped(options.set, (given): OptionValue => {
+    if (!isObject(given) || !isIdRecord(given.id)) return given;
+    const id = internedRecord(given.id);
+    return id === given.id ? given : { ...given, id };
+  });
+  const unset = mapped(options.unset, (id): OptionId => (isIdRecord(id) ? internedRecord(id) : id));
+  if (set === options.set && unset === options.unset) return delta;
+  return {
+    ...delta,
+    options: { ...options, ...(set === undefined ? {} : { set }), ...(unset === undefined ? {} : { unset }) },
+  };
+}
+
+// The list given with `fn` applied to each entry, or the list itself where
+// `fn` gives back each entry. What is no list, such as none, stays as given.
+function mapped<T>(given: readonly T[] | undefined, fn: (x: T) => T): readonly T[] | undefined {
+  if (!Array.isArray(given)) return given;
+  const list = given as readonly T[];
+  const next = list.map(fn);
+  return next.every((x, i) => x === list[i]) ? list : next;
 }
 
 // Removing a block removes the links into and out of it and takes it out of

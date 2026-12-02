@@ -39,7 +39,7 @@ export interface HelloReply {
     }>>;
     plugins: PluginEntry[];
     frontend: Record<string, Json>;
-    options: Record<OptionId, OptionEntry>;
+    options: Record<string, Record<string, OptionEntry>>;
     lock: Lock;
     board: JsonBoard;
     bound?: string[];
@@ -49,12 +49,14 @@ export interface PluginEntry {
     id: string;
     name: string;
     version: number;
-    options?: OptionId[];
+    options?: {
+        package: string;
+        id: string;
+    }[];
     module: string;
     css?: string;
 }
 export interface OptionEntry {
-    package: string;
     module: string;
     css?: string;
     version: number;
@@ -148,7 +150,7 @@ export interface BlockClassRequest extends Traced {
     name: string;
     args: Record<string, Json>;
     reads: RecipeInput[];
-    options?: Record<OptionId, Json>;
+    options?: Record<string, Record<string, Json>>;
     body?: Body;
     option?: never;
     output?: never;
@@ -187,7 +189,7 @@ export interface OutputClassRequest extends Traced {
     output: BlockRevision;
     name: string;
     args: Record<string, Json>;
-    options: Record<OptionId, Json>;
+    options: Record<string, Record<string, Json>>;
     params: Record<string, Json>;
     body?: Body;
     registry_id?: never;
@@ -202,7 +204,7 @@ export interface RendererRequest extends Traced {
     output: BlockRevision;
     name: string;
     args: Record<string, Json>;
-    options: Record<OptionId, Json>;
+    options: Record<string, Record<string, Json>>;
     params: Record<string, Json>;
     body?: Body;
     registry_id?: never;
@@ -226,7 +228,7 @@ export interface OutputRequest extends Traced {
     kind: "output";
     block: BlockId;
     revision: number;
-    options: Record<OptionId, Json>;
+    options: Record<string, Record<string, Json>>;
     info: OutputInfo;
     params: Record<string, Json>;
 }

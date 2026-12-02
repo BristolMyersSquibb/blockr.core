@@ -208,14 +208,72 @@ test_that("a package lists its board options by ID, each with its module", {
     list(options = list(grid_gap = list(module = "js/grid-gap.js")))
   )
 
+  # A board option whose entry gives no version is at version 1, and one that
+  # gives no requests has none
   expect_identical(
     listed_options("blockr.test"),
     list(
       grid_gap = list(
-        package = "blockr.test",
-        module = test_module("js/grid-gap.js")
+        module = test_module("js/grid-gap.js"),
+        version = 1L,
+        requests = list()
       )
     )
+  )
+
+  ping <- function() "pong"
+
+  local_listing(
+    "blockr.test",
+    list(
+      options = list(
+        grid_gap = list(
+          module = "js/grid-gap.js",
+          version = 2,
+          requests = list(ping = ping)
+        )
+      )
+    )
+  )
+
+  expect_identical(
+    listed_options("blockr.test"),
+    list(
+      grid_gap = list(
+        module = test_module("js/grid-gap.js"),
+        version = 2L,
+        requests = list(ping = ping)
+      )
+    )
+  )
+
+  local_listing(
+    "blockr.test",
+    list(
+      options = list(
+        grid_gap = list(module = "js/grid-gap.js", version = 0L),
+        zoom = list(module = "js/zoom.js", requests = list("pong"))
+      )
+    )
+  )
+
+  err <- expect_error(
+    listed_options("blockr.test"),
+    class = "package_options_invalid"
+  )
+
+  expect_match(
+    conditionMessage(err),
+    paste(
+      "Its entry for grid_gap gives a version other than a whole number of 1",
+      "or more."
+    ),
+    fixed = TRUE
+  )
+  expect_match(
+    conditionMessage(err),
+    "Its entry for zoom gives requests other than a list of functions by name.",
+    fixed = TRUE
   )
 
   local_listing(
@@ -247,7 +305,7 @@ test_that("a package lists its board options by ID, each with its module", {
   )
 })
 
-test_that("two packages that list one board option stop the app", {
+test_that("two packages may each list a board option of one ID", {
 
   local_listing(
     "blockr.one",
@@ -258,17 +316,18 @@ test_that("two packages that list one board option stop the app", {
     list(options = list(grid_gap = list(module = "js/grid-gap.js")))
   )
 
-  expect_error(
-    packages_options(c("blockr.one", "blockr.two")),
-    paste(
-      "The board option grid_gap is listed by more than one package, grid_gap",
-      "by blockr.one and blockr.two"
-    ),
-    fixed = TRUE,
-    class = "package_options_conflict"
+  options <- app_options(c("blockr.one", "blockr.two"))
+
+  expect_named(options, c("blockr.one", "blockr.two"))
+  expect_named(options[["blockr.one"]], "grid_gap")
+  expect_named(options[["blockr.two"]], "grid_gap")
+  expect_identical(
+    options[["blockr.two"]][["grid_gap"]][["module"]],
+    test_module("js/grid-gap.js", "blockr.two")
   )
 
-  expect_named(packages_options("blockr.one"), "grid_gap")
+  # A package that lists none has no entry
+  expect_named(app_options(c("blockr.one", "utils")), "blockr.one")
 })
 
 test_that("a package lists its output families by name", {
@@ -365,26 +424,26 @@ test_that("two packages that list a family of one class stop the app", {
 
 test_that("a reply names the board options of every available package", {
 
-  local_listing(
-    "blockr.test",
-    list(options = list(grid_gap = list(module = "js/grid-gap.js")))
-  )
-  local_board_option_version("grid_gap", 2L)
-
   ping <- function() "pong"
 
-  testthat::local_mocked_s3_method(
-    "board_option_requests",
-    "grid_gap_option",
-    function(x, ...) list(ping = ping)
+  local_listing(
+    "blockr.test",
+    list(
+      options = list(
+        grid_gap = list(
+          module = "js/grid-gap.js",
+          version = 2L,
+          requests = list(ping = ping)
+        )
+      )
+    )
   )
 
-  # The version and the requests of each come from its methods of
-  # `board_option_version()` and `board_option_requests()`
+  # The version and the requests of each come from its entry in its package's
+  # listing
   expect_identical(
-    app_options()[["grid_gap"]],
+    app_options()[["blockr.test"]][["grid_gap"]],
     list(
-      package = "blockr.test",
       module = test_module("js/grid-gap.js"),
       version = 2L,
       requests = list(ping = ping)
@@ -394,7 +453,7 @@ test_that("a reply names the board options of every available package", {
   # Core's own are among them
   core <- c("n_rows", "dark_mode")
 
-  expect_true(all(core %in% names(app_options())))
+  expect_true(all(core %in% names(app_options()[["blockr.core"]])))
 
   # A package that offers no block class or plugin to the app, such as one
   # whose board option the requests of another package's blocks read
@@ -406,7 +465,7 @@ test_that("a reply names the board options of every available package", {
 
   reply <- loaded_reply()
 
-  expect_identical(reply$options[["zoom"]]$package, "blockr.other")
+  expect_named(reply$options[["blockr.other"]], "zoom")
   expect_true(all(c("blockr.test", "blockr.other") %in% names(reply$packages)))
 })
 
@@ -421,8 +480,12 @@ test_that("R reads the schema that a module ships beside it", {
 
   # R finds the schema of a board option beside the module of the package that
   # lists it, and of no board option that no package lists
-  expect_identical(board_option_schema("n_rows"), schema)
-  expect_null(board_option_schema("no_such_option"))
+  expect_identical(
+    board_option_schema(pkg_id("blockr.core", "n_rows")),
+    schema
+  )
+  expect_null(board_option_schema(pkg_id("blockr.core", "no_such_option")))
+  expect_null(board_option_schema(pkg_id("blockr.none", "n_rows")))
 
   # Core's plugin classes keep no state, so they ship no schema
   expect_null(

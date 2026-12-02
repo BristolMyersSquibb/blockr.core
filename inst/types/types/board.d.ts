@@ -5,13 +5,11 @@ export type BlockId = string;
 export type LinkId = string;
 /** A stack's id, unique among the stacks of the board. */
 export type StackId = string;
-/** A board option's id, as "n_rows". */
-export type OptionId = string;
 declare const interned: unique symbol;
 /**
  * What a package defines, such as a block class, a plugin class, a renderer,
- * a module that it offers other packages, a command or a board action, named
- * by the package and by the id within that package, as
+ * a module that it offers other packages, a command, a board action or a board
+ * option, named by the package and by the id within that package, as
  * `{ package: "blockr.core", id: "head_block" }`.
  * The package is null only for what an app script defines: a block class, or
  * a renderer whose module the script serves.
@@ -78,6 +76,14 @@ export type CommandId = Id;
  */
 export type BoardActionId = Id;
 /**
+ * A board option's id: the package that lists the board option in R, with the
+ * module that defines it, and the board option's id within the package, as
+ * `{ package: "blockr.core", id: "n_rows" }`.
+ * Two packages may each list a board option of one id, as two may each define
+ * a block class of one id.
+ */
+export type OptionId = Id;
+/**
  * A board has no class of its own. What a package adds to a board, such as the
  * dock's views, is the state of one of its plugins, under the package and the
  * id of the plugin's class in `plugins`, which core carries without reading
@@ -97,8 +103,12 @@ export interface Board {
     readonly links: Readonly<Record<LinkId, Link>>;
     /** Its stacks, by their ids. */
     readonly stacks: Readonly<Record<StackId, Stack>>;
-    /** Each board option's value by the board option's id, as { n_rows: 50 }. */
-    readonly options: Readonly<Record<OptionId, Json>>;
+    /**
+     * Each board option's value by the package that lists the board option and
+     * then by the board option's id within it, as
+     * `{ "blockr.core": { n_rows: 50 } }`.
+     */
+    readonly options: Readonly<Record<string, Readonly<Record<string, Json>>>>;
     /**
      * The state of each plugin whose class has `state`, by the package of the
      * plugin's class and then by the class's id within it, in the shape that the
@@ -179,8 +189,12 @@ export interface JsonBoard {
     readonly board: Omit<Board, "blocks" | "options" | "plugins"> & {
         /** Its blocks, by their ids. */
         readonly blocks: Readonly<Record<BlockId, JsonBlock>>;
-        /** Each board option's value, by the board option's id. */
-        readonly options: Readonly<Record<OptionId, JsonOption>>;
+        /**
+         * The value of each board option by the package that lists the board
+         * option and then by the board option's id within it, as
+         * `{ "blockr.core": { "n_rows": { value: 50, version: 1 } } }`.
+         */
+        readonly options: Readonly<Record<string, Readonly<Record<string, JsonOption>>>>;
         /**
          * The state of each plugin by the package of its class, then by the id of
          * its class within that package, as
@@ -210,23 +224,15 @@ export interface JsonBlock extends Omit<Block, "registry_id"> {
     readonly version: number;
 }
 /**
- * A board option's value as a JSON board holds it, with the version of the
- * value's shape, which R's `board_option_version()` gives, and the package
- * that lists the board option, or null where no package lists it.
- * A board option's id holds no package, unlike the id of a block's class or of
- * a plugin's class, which holds the package beside the id within it.
- * So the JSON board records the package here, and a board that opens without
- * the package names it.
+ * A board option's value as a JSON board holds it, under the package and the
+ * id of the board option, with the version of the value's shape, which the
+ * board option's entry in its package's listing gives in R.
  */
 export interface JsonOption {
     /** The board option's value. */
     readonly value: Json;
     /** The version of the value's shape. */
     readonly version: number;
-    /**
-     * The package that lists the board option, or null where no package lists it.
-     */
-    readonly package: string | null;
 }
 /**
  * A plugin's state as a JSON board holds it, under the package and the id of

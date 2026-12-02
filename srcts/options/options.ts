@@ -1,7 +1,7 @@
 // Core's board options, each an instance of Option without its id, which the
 // module of the board option in ../modules exports as its default, and which
-// core registers under the id that R's reply to `hello` gives it, as Board
-// options has it
+// core registers under the id that R's reply to `hello` gives it, blockr.core
+// and the board option's id within core, as Board options has it
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#defining-a-board-option):
 // n_rows, the rows of a table output's page, and dark_mode, which switches the
 // theme. Each keeps the label and the category of today's R constructor, and
@@ -29,7 +29,6 @@
 // was set.
 
 import type { Option } from "../store/index.ts";
-import type { OptionId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { asLogical, asNumber, loadedModule } from "../util/index.ts";
@@ -95,8 +94,9 @@ export const darkMode: Omit<Option, "id"> = {
   },
 };
 
-// Core's board options by id, as core lists them in R, each with its module.
-export const coreOptions: Readonly<Record<OptionId, Omit<Option, "id">>> = {
+// Core's board options by id within core, as core lists them in R, each with
+// its module.
+export const coreOptions: Readonly<Record<string, Omit<Option, "id">>> = {
   n_rows: nRows,
   dark_mode: darkMode,
 };
@@ -124,9 +124,11 @@ function preferredTheme(): "light" | "dark" {
 // The value of the blockr option, as the default reads what R sent, where the
 // board option's schema takes it. A value that the schema refuses fails the
 // default, naming what R sent.
-function checked(id: OptionId, takes: (value: Json) => boolean, sent: Json, value: Json = sent): Json {
+function checked(name: string, takes: (value: Json) => boolean, sent: Json, value: Json = sent): Json {
   if (takes(value)) return value;
-  throw new TypeError(`The blockr option ${id} is ${JSON.stringify(sent)}, which the board option ${id} does not take.`);
+  throw new TypeError(
+    `The blockr option ${name} is ${JSON.stringify(sent)}, which the board option ${name} of blockr.core does not take.`,
+  );
 }
 
 // Whether each of core's board options takes a value, as its schema in

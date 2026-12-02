@@ -28,7 +28,7 @@ import type { HostRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { keepContext } from "../trace/index.ts";
-import { givenNotifier, idText, interned, isObject, own, quoted, sourceModule } from "../util/index.ts";
+import { givenNotifier, idText, interned, internedRecord, isObject, nestedValue, own, quoted, sourceModule } from "../util/index.ts";
 import type { Replied } from "../util/index.ts";
 import type { Answers, ClassRequest } from "./answers.ts";
 
@@ -151,10 +151,12 @@ export async function blockRequest(
     for (const [arg, value] of Object.entries(given)) {
       if (value !== undefined) args[arg] = value;
     }
-    const options: Record<string, Json> = {};
+    // The values of the board options that the request reads, by package and
+    // then by id, as the board holds them.
+    const options: Record<string, Record<string, Json>> = {};
     for (const id of spec.options) {
-      const value = own(board.options, id);
-      if (value !== undefined) options[id] = value;
+      const value = nestedValue(board.options, internedRecord(id));
+      if (value !== undefined) (options[id.package] ??= {})[id.id] = value;
     }
 
     const request: ClassRequest = {

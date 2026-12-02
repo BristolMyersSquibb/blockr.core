@@ -50,12 +50,10 @@ export interface Dropped {
     };
     /**
      * The package that what the store dropped comes from: the package itself,
-     * the package of a block's class or of a plugin's class, which their ids
-     * hold, or the package that the JSON board records beside a board option's
-     * value.
+     * or the package of a block's class, of a plugin's class or of a board
+     * option, which their ids hold.
      * It is null where nothing names one, as for a block class that an app
-     * script defines, whose id holds no package, or for a board option that no
-     * package listed where the board was written.
+     * script defines, whose id holds no package.
      */
     readonly package: string | null;
 }

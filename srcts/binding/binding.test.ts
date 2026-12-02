@@ -7,7 +7,12 @@ import { READY, stubBlockHost, stubOptionHost } from "../stubs/index.ts";
 import type { BlockFixture } from "../stubs/index.ts";
 import { holdRequests } from "../testing/requests.ts";
 import type { Json } from "../types/json.ts";
+import { interned } from "../util/index.ts";
 import { bind, follow, PAUSE } from "./index.ts";
+
+// Core's board options n_rows and dark_mode, by their ids.
+const N_ROWS = interned("blockr.core", "n_rows");
+const DARK_MODE = interned("blockr.core", "dark_mode");
 
 // A block whose fixture lists four states, of two `columns` and two labels.
 const fixture: BlockFixture = {
@@ -74,9 +79,9 @@ describe("a binding", () => {
       [{ label: "y" }, {}],
     ]);
 
-    const option = stubOptionHost({ option: "n_rows", value: 50 });
+    const option = stubOptionHost({ option: N_ROWS, value: 50 });
     const submitOption = vi.spyOn(option, "submit");
-    await bind(option, "n_rows", () => undefined, { notifier }).commit(10);
+    await bind(option, N_ROWS, () => undefined, { notifier }).commit(10);
     expect(submitOption.mock.calls).toEqual([[10, { notifier }]]);
   });
 
@@ -120,17 +125,17 @@ describe("a binding", () => {
     expect(await columns.unset()).toBe(true);
     expect([host.submitted, shown]).toEqual([[{ label: "x" }], [["a"], undefined]]);
 
-    const option = stubOptionHost<number>({ option: "n_rows", value: 25 });
+    const option = stubOptionHost<number>({ option: N_ROWS, value: 25 });
     const refused: unknown[] = [];
-    const rows = bind(option, "n_rows", () => undefined, { settled: (error) => refused.push(error) });
+    const rows = bind(option, N_ROWS, () => undefined, { settled: (error) => refused.push(error) });
     expect(await rows.unset()).toBe(false);
-    expect(String(refused[0])).toContain('The board option "n_rows" always holds a value');
+    expect(String(refused[0])).toContain('The board option "n_rows of blockr.core" always holds a value');
   });
 
   test("binds a board option's value under its id, and nothing else", async () => {
-    const host = stubOptionHost<number>({ option: "n_rows", value: 25 });
+    const host = stubOptionHost<number>({ option: N_ROWS, value: 25 });
     const shown: (Json | undefined)[] = [];
-    const rows = bind(host, "n_rows", (value) => shown.push(value));
+    const rows = bind(host, N_ROWS, (value) => shown.push(value));
 
     rows.type(50);
     await vi.advanceTimersByTimeAsync(PAUSE);
@@ -138,9 +143,18 @@ describe("a binding", () => {
 
     expect(host.submitted).toEqual([50]);
     expect(shown).toEqual([25, 50, 10]);
-    expect(() => bind(host, "dark_mode", () => undefined)).toThrow(
-      'The host of the board option "n_rows" holds no value "dark_mode".',
+    expect(() => bind(host, DARK_MODE, () => undefined)).toThrow(
+      'The host of the board option "n_rows of blockr.core" holds no value {"package":"blockr.core","id":"dark_mode"}.',
     );
+    // A board option of another package's of the same id is another board
+    // option, and the id within the package names none.
+    expect(() => bind(host, interned("blockr.test", "n_rows"), () => undefined)).toThrow(
+      'The host of the board option "n_rows of blockr.core" holds no value {"package":"blockr.test","id":"n_rows"}.',
+    );
+    expect(() => {
+      // @ts-expect-error: a board option's value is bound by its id, which names its package.
+      bind(host, "n_rows", () => undefined);
+    }).toThrow('The host of the board option "n_rows of blockr.core" holds no value "n_rows".');
   });
 });
 
@@ -259,7 +273,7 @@ describe("a binding made with two functions", () => {
 
   test("takes a second that builds the change, and binds no board option's value through functions", () => {
     const host = stubBlockHost<Joined>(joinFixture);
-    const option = stubOptionHost<number>({ option: "n_rows", value: 25 });
+    const option = stubOptionHost<number>({ option: N_ROWS, value: 25 });
 
     expect(() => {
       // @ts-expect-error: a state arg's name builds no change.
@@ -268,7 +282,7 @@ describe("a binding made with two functions", () => {
     expect(() => {
       // @ts-expect-error: a board option's value is bound by its id alone.
       bind(option, (value: Json) => value, (value: Json) => value, () => undefined);
-    }).toThrow('The value of the board option "n_rows" is bound by its id, not through functions.');
+    }).toThrow('The value of the board option "n_rows of blockr.core" is bound by its id, not through functions.');
   });
 
   test("unsets through the change that the second builds from undefined, and submits nothing where that change is held already", async () => {
@@ -303,7 +317,7 @@ describe("a followed request", () => {
 
   test("asks a board option's request again once what it reads changes", async () => {
     const host = stubOptionHost<string>({
-      option: "data_dir",
+      option: interned("blockr.io", "data_dir"),
       value: "/data",
       requests: [
         { name: "list_dir", args: { path: "/data" }, answer: ["a"] },

@@ -182,7 +182,10 @@ export declare function bind<S extends State>(host: BlockHost<S>, key: Extract<k
  * replaced.
  */
 export declare function bind<S extends State>(host: BlockHost<S>, read: Read<S>, change: Change<S>, show: Show, options?: BindOptions): Binding;
-/** A board option's host holds one value, under the board option's id. */
+/**
+ * A board option's host holds one value, under the board option's id, as the
+ * host gives it in `option`.
+ */
 export declare function bind<V extends Json>(host: OptionHost<V>, key: OptionId, show: Show, options?: BindOptions): Binding;
 /**
  * Follows a request of the block's class or of the board option,

@@ -114,7 +114,7 @@ const reference: Record<string, Section> = {
         title: "Store",
         description:
           "The store, which holds the board, and the deltas in which every change to the board passes through it.",
-        members: ["Store", "Change", "Origin", "Delta", "BlockMod", "Values", "Patch", "StoreError"],
+        members: ["Store", "Change", "Origin", "Delta", "BlockMod", "Values", "OptionValue", "Patch", "StoreError"],
       },
       {
         title: "Saving and opening",

@@ -185,7 +185,11 @@ test_that("R's span of an output names the registry id of its block's class", {
     session <- local_evaluator(session_id = "token-1")
     hold_result(session, "a", 2L)
     session$receive(
-      list(traced(output_request("18", "a", 2L, obj(n_rows = 5L))))
+      list(
+        traced(
+          output_request("18", "a", 2L, obj(blockr.core = obj(n_rows = 5L)))
+        )
+      )
     )
     session$run()
   })
@@ -249,6 +253,46 @@ test_that("R's span of a request names the request and what it belongs to", {
       blockr.request.name = "x",
       blockr.plugin.package = "blockr.notes",
       blockr.plugin.class_id = "notes_plugin"
+    )
+  )
+})
+
+test_that("R's span of a board option's request names the board option", {
+
+  local_request_types()
+
+  spans <- recorded_spans({
+    session <- local_evaluator()
+    session$receive(
+      list(
+        traced(
+          list(
+            id = "5",
+            kind = "request",
+            type = "option",
+            option = pkg_id("blockr.io", "data_dir"),
+            name = "list_dir",
+            args = obj()
+          )
+        )
+      )
+    )
+    session$run()
+  })
+
+  expect_named(spans, "request list_dir")
+
+  # The board option by its package and its ID, each an attribute of its own
+  expect_identical(
+    span_attributes(spans[["request list_dir"]])[c(
+      "blockr.request.type", "blockr.request.name", "blockr.option.package",
+      "blockr.option.id"
+    )],
+    list(
+      blockr.request.type = "option",
+      blockr.request.name = "list_dir",
+      blockr.option.package = "blockr.io",
+      blockr.option.id = "data_dir"
     )
   )
 })

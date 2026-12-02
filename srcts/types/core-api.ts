@@ -195,6 +195,9 @@ export interface CoreApi {
   /**
    * The board options that packages define, by id, and the value of each, as
    * the board holds it, which is undefined where the board holds none.
+   * A board option's id is its package and its id within the package, as
+   * `core.id("blockr.core", "n_rows")` gives it, so that two packages may each
+   * define a board option of one id.
    */
   readonly options: Options & {
     /**

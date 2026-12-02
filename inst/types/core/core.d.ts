@@ -1,10 +1,10 @@
 import type { BoardActions, Place, ShowDialog, ShowMenu } from "../actions/index.ts";
 import type { Commands } from "../commands/index.ts";
 import type { Loader, Measure, UserPicks } from "../mount/index.ts";
-import type { Lock, OptionEntry, PluginEntry } from "../protocol/index.ts";
+import type { HelloReply, Lock, PluginEntry } from "../protocol/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import type { Store } from "../store/index.ts";
-import type { OptionId, PluginClassId } from "../types/board.ts";
+import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { BlockrOptions } from "./blockr-options.ts";
@@ -24,7 +24,7 @@ export interface CoreParts {
     readonly lock: Lock;
     readonly plugins: ReadonlyMap<PluginClassId, PluginEntry>;
     readonly loading?: PluginClassId;
-    readonly options: Readonly<Record<OptionId, OptionEntry>>;
+    readonly options: HelloReply["options"];
     readonly notifications: Holder;
     readonly measure?: Measure;
     readonly page?: HTMLElement;

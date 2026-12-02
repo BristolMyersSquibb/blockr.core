@@ -46,7 +46,7 @@ import type { PluginClass, Storage, Store } from "../store/index.ts";
 import type { OptionId, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Plugin, PluginModule } from "../types/core-api.ts";
 import { log } from "../log/index.ts";
-import { asError, coreNotification, errorMessage, givenPluginClassId, idText, sourceModule } from "../util/index.ts";
+import { asError, coreNotification, errorMessage, givenPluginClassId, idText, internedRecord, nestedValue, sourceModule } from "../util/index.ts";
 import type { Raise } from "../util/index.ts";
 
 // What the render() of the `ui` of a plugin's class gets.
@@ -123,8 +123,8 @@ export function runPlugins(deps: RunningDeps): RunningPlugins {
   }
 
   // The board options that the plugin of a class reads, as R names them in
-  // the plugin's entry.
-  const optionsOf = (id: PluginClassId): readonly OptionId[] => deps.plugins.get(id)?.options ?? [];
+  // the plugin's entry, each by its id as core's table holds it.
+  const optionsOf = (id: PluginClassId): readonly OptionId[] => (deps.plugins.get(id)?.options ?? []).map(internedRecord);
 
   function opened(): void {
     for (const id of appPlugins().keys()) {
@@ -263,7 +263,7 @@ export function runPlugins(deps: RunningDeps): RunningPlugins {
     // names and that the board lacks, beside the notification about each board
     // option, which core has reported.
     function lacking(ids: readonly OptionId[]): void {
-      const missing = ids.filter((id) => !Object.hasOwn(store.board().options, id));
+      const missing = ids.filter((id) => nestedValue(store.board().options, id) === undefined);
       cannotDraw(withoutOptions(`the ui of the plugin class "${idText(plugin)}"`, missing));
     }
 

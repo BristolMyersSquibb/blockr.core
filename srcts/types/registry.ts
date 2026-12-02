@@ -3,7 +3,6 @@
 // cannot read off a class that stays in R.
 // They are read-only, for neither side to edit.
 
-import type { OptionId } from "./board.ts";
 import type { Json, JsonSchema } from "./json.ts";
 import type { OutputRenderer } from "./outputs.ts";
 
@@ -64,13 +63,19 @@ export interface RegistryEntry {
   /** What a new block starts with, from `expr` called without args. */
   readonly state: Readonly<Record<string, Json>>;
   /**
-   * The board options that the class's UI module reads itself, by id, whose
+   * The board options that the class's UI module reads itself, each by its
+   * package and its id, as `{ package: "blockr.core", id: "n_rows" }`, whose
    * constructors the class names in `options`, which R names in every entry.
    * Core puts them on the board, with those that the class's requests read,
    * before it calls the module's render(), and the module reads all of them
    * through its host's context.
    */
-  readonly options?: readonly OptionId[];
+  readonly options?: readonly {
+    /** The package that lists the board option. */
+    readonly package: string;
+    /** The board option's id within the package. */
+    readonly id: string;
+  }[];
   /**
    * The class's requests, by name, with what each reads and how the client
    * treats it.
@@ -83,8 +88,16 @@ export interface RegistryEntry {
         readonly inputs: readonly string[];
         /** The state args that its function names, which the host fills in. */
         readonly state_args: readonly string[];
-        /** The board options that it reads, which R binds. */
-        readonly options: readonly OptionId[];
+        /**
+         * The board options that it reads, each by its package and its id,
+         * which R binds.
+         */
+        readonly options: readonly {
+          /** The package that lists the board option. */
+          readonly package: string;
+          /** The board option's id within the package. */
+          readonly id: string;
+        }[];
         /** Never kept by the client. */
         readonly volatile?: true;
         /** Acts rather than reads, and runs once per call. */
@@ -99,15 +112,21 @@ export interface RegistryEntry {
     >
   >;
   /**
-   * The board options of the class's outputs, by id, whose constructors the
-   * output family that the class names holds, with those of the families that
-   * it hands its results to, which R names in every entry: those that the
-   * families read, and those that the renderers of their outputs read, since
-   * no renderer names any of its own. Core puts them on the board before it
-   * asks for a block's first output, sends their values with every output
-   * request, and gives them to the renderer through its host's option().
+   * The board options of the class's outputs, each by its package and its id,
+   * whose constructors the output family that the class names holds, with
+   * those of the families that it hands its results to, which R names in every
+   * entry: those that the families read, and those that the renderers of their
+   * outputs read, since no renderer names any of its own. Core puts them on the
+   * board before it asks for a block's first output, sends their values with
+   * every output request, and gives them to the renderer through its host's
+   * option().
    */
-  readonly output_options?: readonly OptionId[];
+  readonly output_options?: readonly {
+    /** The package that lists the board option. */
+    readonly package: string;
+    /** The board option's id within the package. */
+    readonly id: string;
+  }[];
   /**
    * The renderers of the class's outputs: that of the output family that the
    * class names, and of each family that it hands its results to, each the

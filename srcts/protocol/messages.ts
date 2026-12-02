@@ -107,8 +107,9 @@ export interface HelloReply {
   // `serve()` serves alone, which has no frontend.
   frontend: Record<string, Json>;
   // The board options that the packages loaded in R list, core's among them,
-  // each under its id.
-  options: Record<OptionId, OptionEntry>;
+  // by the package that lists each and then by its id within the package, as
+  // { "blockr.core": { n_rows: { module: "…", version: 1 } } }.
+  options: Record<string, Record<string, OptionEntry>>;
   // The locks that the app sets.
   lock: Lock;
   // The opening board, as a JSON board: the one an app script built, which R
@@ -122,29 +123,26 @@ export interface HelloReply {
 
 // One of the app's plugins in the reply to `hello`: the package and the id of
 // its class, the name of its class, which titles its panel, as "Document", the
-// version
-// of its class's state, which the class's method of R's `plugin_version()`
-// gives, 1 for a class without one, the ids of the board options that its
-// plugin reads, which the class's method of R's `plugin_options()` names, and
-// where R serves the module of its class, whose default export is the class's
-// PluginClass without its id.
+// version of its class's state, which the class's method of R's
+// `plugin_version()` gives, 1 for a class without one, the board options that
+// its plugin reads, each by its package and its id, which the class's method
+// of R's `plugin_options()` names, and where R serves the module of its class,
+// whose default export is the class's PluginClass without its id.
 export interface PluginEntry {
   package: string;
   id: string;
   name: string;
   version: number;
-  options?: OptionId[];
+  options?: { package: string; id: string }[];
   module: string;
   css?: string;
 }
 
-// A board option, under its id in the reply to `hello`: the package that lists
-// it in R, where R serves its module, whose default export is the board
-// option's Option without its id, and the version of the shape of its value,
-// which the method of R's `board_option_version()` for the board option gives,
-// 1 for one without.
+// A board option, under its package and its id in the reply to `hello`: where
+// R serves its module, whose default export is the board option's Option
+// without its id, and the version of the shape of its value, which the board
+// option's entry in its package's listing gives in R, 1 for one without.
 export interface OptionEntry {
-  package: string;
   module: string;
   css?: string;
   version: number;
@@ -280,16 +278,18 @@ export interface BlockClassRequest extends Traced {
   args: Record<string, Json>;
   // The results it reads, by the input each feeds.
   reads: RecipeInput[];
-  // The values of the board options that it reads, where it reads any.
-  options?: Record<OptionId, Json>;
+  // The values of the board options that it reads, where it reads any, by
+  // the package of each and then by its id, as the board holds them.
+  options?: Record<string, Record<string, Json>>;
   body?: Body;
   option?: never;
   output?: never;
   renderer?: never;
 }
 
-// A board option's request, which R finds among the requests that
-// board_option_requests() returns for the board option's class.
+// A board option's request, which R finds among the requests that the board
+// option's entry in its package's listing gives. It names the board option by
+// its package and its id, as { package: "blockr.io", id: "data_dir" }.
 export interface BoardOptionRequest extends Traced {
   id: string;
   kind: "request";
@@ -334,8 +334,9 @@ export interface OutputClassRequest extends Traced {
   output: BlockRevision;
   name: string;
   args: Record<string, Json>;
-  // The board option values and parameters that its output was asked with.
-  options: Record<OptionId, Json>;
+  // The board option values and parameters that its output was asked with,
+  // the values by the package of each board option and then by its id.
+  options: Record<string, Record<string, Json>>;
   params: Record<string, Json>;
   body?: Body;
   registry_id?: never;
@@ -355,8 +356,9 @@ export interface RendererRequest extends Traced {
   output: BlockRevision;
   name: string;
   args: Record<string, Json>;
-  // The board option values and parameters that its output was asked with.
-  options: Record<OptionId, Json>;
+  // The board option values and parameters that its output was asked with,
+  // the values by the package of each board option and then by its id.
+  options: Record<string, Record<string, Json>>;
   params: Record<string, Json>;
   body?: Body;
   registry_id?: never;
@@ -376,7 +378,9 @@ export interface OutputRequest extends Traced {
   kind: "output";
   block: BlockId;
   revision: number;
-  options: Record<OptionId, Json>;
+  // The values of the board options of the block's outputs, by the package of
+  // each and then by its id, as the board holds them.
+  options: Record<string, Record<string, Json>>;
   info: OutputInfo;
   params: Record<string, Json>;
 }

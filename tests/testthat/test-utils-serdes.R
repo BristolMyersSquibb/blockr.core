@@ -20,7 +20,7 @@ test_that("a board is written as a JSON board", {
   expect_identical(res$format, 1)
 
   # The block class is from no package and the board holds no plugin, so the
-  # JSON board records only the package that lists the board options
+  # JSON board records only the package of the board options
   expect_identical(
     res$packages,
     list(blockr.core = as.character(pkg_version("blockr.core")))
@@ -53,8 +53,10 @@ test_that("a board is written as a JSON board", {
           "s1": { "name": "Input", "blocks": ["a"], "color": null }
         },
         "options": {
-          "n_rows": { "value": 25, "version": 1, "package": "blockr.core" },
-          "zoom": { "value": 2, "version": 1, "package": null }
+          "blockr.core": {
+            "n_rows": { "value": 25, "version": 1 },
+            "zoom": { "value": 2, "version": 1 }
+          }
         },
         "plugins": {}
       }'
@@ -66,7 +68,8 @@ test_that("a board is written as a JSON board", {
   res <- blockr_ser(board)$board
 
   expect_s3_class(res$stacks$s1$blocks, "AsIs")
-  expect_named(res$options, c("n_rows", "zoom"))
+  expect_named(res$options, "blockr.core")
+  expect_named(res$options$blockr.core, c("n_rows", "zoom"))
   expect_identical(res$plugins, set_names(list(), character()))
 })
 
@@ -316,7 +319,7 @@ test_that("a board that the format cannot hold fails as it is written", {
 
   expect_error(
     blockr_ser(new_board(options = new_n_rows_option(as.Date("2024-01-01")))),
-    "The value of board option n_rows holds a value of class Date",
+    "The value of board option n_rows of blockr.core holds a value of class",
     class = "board_value_invalid"
   )
 
@@ -341,16 +344,19 @@ test_that("the board holds the board options the script gives, by schema", {
   expect_identical(
     read_json_strictly(encode_message(blockr_ser(board)))$board$options,
     read_json_strictly(
-      '{ "n_rows": { "value": 5, "version": 1, "package": "blockr.core" } }'
+      '{ "blockr.core": { "n_rows": { "value": 5, "version": 1 } } }'
     )
   )
 
   # Core puts the schema of each of its board options beside its module
   for (id in c("n_rows", "dark_mode")) {
-    expect_type(board_option_schema(id), "list")
+    expect_type(board_option_schema(pkg_id("blockr.core", id)), "list")
   }
 
-  expect_identical(board_option_schema("n_rows")$type, "integer")
+  expect_identical(
+    board_option_schema(pkg_id("blockr.core", "n_rows"))$type,
+    "integer"
+  )
 })
 
 test_that("a plugin's state is written by the schema of its class", {
@@ -397,7 +403,6 @@ test_that("a plugin's state is written by the schema of its class", {
     }
   )
 
-  local_board_option_version("tags", 2L)
   local_versions(blockr.test = "0.1.0")
 
   notes <- plugin_ctor(
@@ -407,10 +412,11 @@ test_that("a plugin's state is written by the schema of its class", {
   grid <- plugin_ctor(function(cols = "a") NULL, "grid_plugin")
 
   # The package lists the classes and the board option, each with the module
-  # beside which it ships the schema, but for the grid's, which has none
+  # beside which it ships the schema, but for the grid's, which has none, and
+  # gives the board option version 2
   local_listing(
     "blockr.test",
-    list(options = list(tags = list(module = "js/tags.js")))
+    list(options = list(tags = list(module = "js/tags.js", version = 2L)))
   )
   local_plugin_classes(
     Notes = notes,
@@ -419,7 +425,7 @@ test_that("a plugin's state is written by the schema of its class", {
   )
 
   board <- new_board(
-    options = new_board_option("tags", "draft"),
+    options = option_ctor("tags")("draft"),
     plugins = list(
       notes(
         notes = list(n1 = list(text = "To check", blocks = "a"), n2 = list()),
@@ -447,7 +453,7 @@ test_that("a plugin's state is written by the schema of its class", {
         "links": {},
         "stacks": {},
         "options": {
-          "tags": { "value": ["draft"], "version": 2, "package": "blockr.test" }
+          "blockr.test": { "tags": { "value": ["draft"], "version": 2 } }
         },
         "plugins": {
           "blockr.test": {
@@ -549,14 +555,18 @@ test_that("R finds a schema beside the module that a package lists", {
     modules = list(Views = "js/views.js", Other = "js/views.js")
   )
 
-  # The board option of blockr.two, which names no package in its ID
+  # The board option tags of blockr.two, and one of the same ID of blockr.three,
+  # which lists none
   local_listing(
     "blockr.two",
     list(options = list(tags = list(module = "js/tags.js")))
   )
 
   board <- new_board(
-    options = new_board_option("tags", "draft"),
+    options = c(
+      option_ctor("tags", "blockr.two")("draft"),
+      option_ctor("tags", "blockr.three")("draft")
+    ),
     plugins = list(views(), other())
   )
 
@@ -571,13 +581,15 @@ test_that("R finds a schema beside the module that a package lists", {
     read_json_strictly('{ "views": "main" }')
   )
 
-  # A board option's ID names no package, so its schema is the one beside the
-  # module of the package that lists it, which the JSON board records
+  # A board option's schema is the one beside the module that its package
+  # lists for it, so the value of the board option of the same ID of a package
+  # that lists none is bare
   expect_identical(
     res$options,
     read_json_strictly(
       '{
-        "tags": { "value": ["draft"], "version": 1, "package": "blockr.two" }
+        "blockr.two": { "tags": { "value": ["draft"], "version": 1 } },
+        "blockr.three": { "tags": { "value": "draft", "version": 1 } }
       }'
     )
   )
@@ -637,42 +649,48 @@ test_that("a JSON board records the package of each board option", {
 
   local_versions(blockr.two = "0.3.0")
 
-  # The board option of blockr.two, which names no package in its ID
   local_listing(
     "blockr.two",
     list(options = list(tags = list(module = "js/tags.js")))
   )
 
+  # The board option tags of blockr.two, and one of core's that no package
+  # lists
   board <- new_board(
     options = c(
-      new_board_option("tags", "draft"),
+      option_ctor("tags", "blockr.two")("draft"),
       new_board_option("unlisted", 1L)
     )
   )
 
   res <- read_json_strictly(encode_message(blockr_ser(board)))
 
-  # The package that lists the board option, beside its value and among the
-  # board's packages, while a board option that no package lists has none
+  # Each value under its package, which is among the board's packages, and a
+  # board option that no package lists at version 1
   expect_identical(
     res$board$options,
     read_json_strictly(
       '{
-        "tags": { "value": "draft", "version": 1, "package": "blockr.two" },
-        "unlisted": { "value": 1, "version": 1, "package": null }
+        "blockr.two": { "tags": { "value": "draft", "version": 1 } },
+        "blockr.core": { "unlisted": { "value": 1, "version": 1 } }
       }'
     )
   )
-  expect_identical(res$packages, list(blockr.two = "0.3.0"))
-
-  # R reads no listing for a board that holds no board option
-  local_mocked_bindings(
-    available_options = function() stop("R read the listings.")
+  expect_identical(
+    res$packages,
+    list(
+      blockr.core = as.character(pkg_version("blockr.core")),
+      blockr.two = "0.3.0"
+    )
   )
 
+  # R reads no listing for a board that holds no board option
+  local_mocked_bindings(app_options = function() stop("R read the listings."))
+
   expect_identical(
-    board_packages(list(blocks = list(), plugins = list(), options = list())),
-    set_names(list(), character())
+    read_json_strictly(encode_message(blockr_ser(new_board(id = "empty"))))$
+      board$options,
+    read_json_strictly("{}")
   )
 })
 

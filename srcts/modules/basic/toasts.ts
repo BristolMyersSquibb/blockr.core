@@ -115,7 +115,7 @@ export function concerned(
   board: Board,
 ): string {
   if (about === undefined) return "Board";
-  if ("option" in about) return `Board option "${own(core.options.registered(), about.option)?.label ?? about.option}"`;
+  if ("option" in about) return `Board option "${core.options.registered().get(about.option)?.label ?? idText(about.option)}"`;
   if ("plugin" in about) return `Plugin "${core.plugins.appPlugins().get(about.plugin)?.name ?? idText(about.plugin)}"`;
   if ("stack" in about) return `Stack "${own(board.stacks, about.stack)?.name ?? about.stack}"`;
   const block = (id: string): string => `"${own(board.blocks, id)?.name ?? id}"`;

@@ -148,18 +148,16 @@ local_plugin_classes <- function(..., modules = list(),
   invisible()
 }
 
-# Gives the board option `id` a method of `board_option_version()` that gives
-# `version`, from a namespace of `package`, until `frame` ends.
-local_board_option_version <- function(id, version, package = "blockr.test",
-                                       frame = parent.frame()) {
+# The IDs of core's board options given, as a list, as R gives the IDs of the
+# board options that a component reads.
+core_option_ids <- function(...) {
+  lapply(c(...), pkg_id, package = "blockr.core")
+}
 
-  local_method(
-    "board_option_version",
-    paste0(id, "_option"),
-    version,
-    package,
-    frame
-  )
+# A board option constructor of `package`, which makes board options of the
+# ID `id`, as a constructor that the package defines does.
+option_ctor <- function(id, package = "blockr.test") {
+  function(value) new_board_option(id, value, package = package)
 }
 
 # A method of `generic` for `class` that returns `value`, from a namespace of

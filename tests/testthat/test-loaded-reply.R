@@ -1,3 +1,8 @@
+# A board option of core's, as R names it in JSON, by its package and its ID.
+option_json <- function(id) {
+  paste0("{\"package\":\"blockr.core\",\"id\":\"", id, "\"}")
+}
+
 # The JSON that R writes for a part of what it tells the client.
 json <- function(x) {
   as.character(encode_message(x))
@@ -141,7 +146,7 @@ test_that("a request says what it reads, and whether volatile or an action", {
     paste0(
       "{\"columns\":{\"inputs\":[\"data\"],\"state_args\":[],\"options\":[]},",
       "\"page\":{\"inputs\":[\"data\"],\"state_args\":[\"sep\"],",
-      "\"options\":[\"n_rows\"]},",
+      "\"options\":[", option_json("n_rows"), "]},",
       "\"files\":{\"inputs\":[],\"state_args\":[],\"options\":[],",
       "\"volatile\":true},",
       "\"upload\":{\"inputs\":[],\"state_args\":[],\"options\":[],",
@@ -176,11 +181,12 @@ test_that("R says where it serves what packages list", {
   expect_match(grid$module, url("grid.js"))
   expect_match(grid$css, url("grid.css"))
 
-  # The module of each board option that a loaded package lists
-  gap <- reply$options[["grid_gap"]]
+  # The module of each board option that a loaded package lists, by package
+  # and then by ID
+  expect_named(reply$options, "blockr.test")
+  gap <- reply$options[["blockr.test"]][["grid_gap"]]
 
-  expect_named(gap, c("package", "module", "version"))
-  expect_identical(gap$package, "blockr.test")
+  expect_named(gap, c("module", "version"))
   expect_match(gap$module, url("grid-gap.js"))
 })
 
@@ -233,31 +239,26 @@ test_that("R gives what the app's frontend reads beside the app's plugins", {
 test_that("R gives the version of each board option of the app's packages", {
 
   expect_identical(
-    lst_xtr(declared_fields()$options, "version"),
+    lst_xtr(declared_fields()$options[["blockr.test"]], "version"),
     list(grid_gap = 2L)
   )
 
-  # Core's board options, which every app uses, at version 1, since core gives
-  # them no method of `board_option_version()`
+  # Core's board options, which every app uses, at version 1, since core's
+  # listing gives them none
   expect_identical(
-    lst_xtr(loaded_reply()$options, "version"),
+    lst_xtr(loaded_reply()$options[["blockr.core"]], "version"),
     list(n_rows = 1L, dark_mode = 1L)
   )
 
-  # A method that gives no version fails as R builds the reply
+  # A listing that gives no version fails as R reads it
   local_listing(
     "blockr.test",
-    list(options = list(bad_gap = list(module = "js/bad-gap.js")))
-  )
-  local_board_option_version("bad_gap", 0L)
-
-  plugins <- list(
-    list(package = "blockr.test", id = "grid_plugin", name = "Grid")
+    list(options = list(bad_gap = list(module = "js/bad-gap.js", version = 0L)))
   )
 
   expect_error(
-    loaded_reply(plugins = plugins),
-    class = "board_option_version_invalid"
+    loaded_reply(options = app_options()),
+    class = "package_options_invalid"
   )
 })
 
@@ -324,14 +325,14 @@ test_that("an entry names the board options that its class's UI module reads", {
 
   expect_identical(json(registry_entry_reply(head)$options), "[]")
 
-  # By ID, each once, as the class holds their constructors
+  # By package and ID, each once, as the class holds their constructors
   head$block_class$options <- list(
     new_dark_mode_option, new_n_rows_option, new_dark_mode_option
   )
 
   expect_identical(
     json(registry_entry_reply(head)$options),
-    "[\"dark_mode\",\"n_rows\"]"
+    paste0("[", option_json("dark_mode"), ",", option_json("n_rows"), "]")
   )
 })
 
@@ -342,7 +343,7 @@ test_that("an entry names the board options that its class's outputs read", {
 
   expect_identical(
     json(registry_entry_reply(head)$output_options),
-    "[\"n_rows\"]"
+    paste0("[", option_json("n_rows"), "]")
   )
   expect_identical(json(registry_entry_reply(upload)$output_options), "[]")
 
@@ -355,8 +356,11 @@ test_that("an entry names the board options that its class's outputs read", {
     families = table_output
   )
 
-  expect_identical(family_option_ids(head_output), c("dark_mode", "n_rows"))
-  expect_identical(family_option_ids(text_output), character())
+  expect_identical(
+    family_option_ids(head_output),
+    list(pkg_id("blockr.core", "dark_mode"), pkg_id("blockr.core", "n_rows"))
+  )
+  expect_identical(family_option_ids(text_output), list())
 })
 
 test_that("an entry of a class whose family is open names every listed one", {
@@ -381,7 +385,7 @@ test_that("an entry of a class whose family is open names every listed one", {
   )
   expect_identical(
     json(registry_entry_reply(head)$output_options),
-    "[\"n_rows\",\"dark_mode\"]"
+    paste0("[", option_json("n_rows"), ",", option_json("dark_mode"), "]")
   )
 
   # Or of those that the app read as it started

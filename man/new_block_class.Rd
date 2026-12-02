@@ -158,8 +158,8 @@ Core calls \code{render()} with the element to draw in,
 the block's host and a signal,
 once it has added to the board the board options that the class reads,
 those that it names in \code{options} and those that its requests read.
-The module reads their values through its host,
-as \verb{host.context().option("n_rows")},
+The module reads their values through its host, each by its package and
+its ID, as \verb{host.context().option(host.id("blockr.core", "n_rows"))},
 which throws for any other ID, naming the class and the ID.
 The types that a module is written against ship in the installed package,
 in the directory \code{system.file("types", package = "blockr.core")}.

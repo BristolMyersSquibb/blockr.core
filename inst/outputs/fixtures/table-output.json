@@ -4,7 +4,9 @@
     {
       "description": "The second page of the first seven rows of iris, at three rows to a page, as the board option n_rows gives.",
       "options": {
-        "n_rows": 3
+        "blockr.core": {
+          "n_rows": 3
+        }
       },
       "params": {
         "page": 2
@@ -68,7 +70,9 @@
     {
       "description": "The last page of airquality, sorted by Ozone from the largest, at fifty rows to a page, where the rows without Ozone come last and a missing value is null.",
       "options": {
-        "n_rows": 50
+        "blockr.core": {
+          "n_rows": 50
+        }
       },
       "params": {
         "page": 4,
@@ -143,7 +147,9 @@
     {
       "description": "Cells of many kinds: an infinite number and NaN as null, which JSON cannot hold, a factor as its labels, a date and a time as R prints them, a list-column as a summary of each cell that is not a single value, and names that R would change, such as 2019 and a name that repeats.",
       "options": {
-        "n_rows": 50
+        "blockr.core": {
+          "n_rows": 50
+        }
       },
       "params": {},
       "output": {
@@ -264,7 +270,9 @@
     {
       "description": "A table without rows, which has one page, holding no rows.",
       "options": {
-        "n_rows": 50
+        "blockr.core": {
+          "n_rows": 50
+        }
       },
       "params": {},
       "output": {
@@ -304,7 +312,9 @@
     {
       "description": "The first page of a table whose total row count is unknown, as for a lazy table, whose count would run its whole query, so that the renderer shows no page count.",
       "options": {
-        "n_rows": 3
+        "blockr.core": {
+          "n_rows": 3
+        }
       },
       "params": {},
       "output": {

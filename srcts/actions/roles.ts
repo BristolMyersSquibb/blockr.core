@@ -11,9 +11,9 @@
 // A package's tests show that its board action keeps the contract, as they
 // trigger the role through the CoreApi for tests and read the board after.
 //
-// A role's id is global, a string that names no package, as a board option's
-// is, and ends in `_role` by convention, as "append_block_role", so that it
-// reads as neither a board action's id nor a command's.
+// A role's id is global, a string that names no package, unlike a board
+// option's, and ends in `_role` by convention, as "append_block_role", so
+// that it reads as neither a board action's id nor a command's.
 // A caller names a board action by its id, an object of its package and its id
 // within the package, and a role by its id alone, a string, so that core tells
 // the two apart by what the caller gives. Core defines a role for each of

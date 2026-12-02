@@ -19,7 +19,7 @@ test_that("registry", {
     entry$requests,
     list(
       n_max = list(inputs = "data", state_args = character(),
-                   options = character(), volatile = FALSE, action = FALSE,
+                   options = list(), volatile = FALSE, action = FALSE,
                    file = NULL)
     )
   )
@@ -346,13 +346,19 @@ test_that("a registry entry's board options are those its requests read", {
 
   entry <- register_block(block_constructor(cls), "Opts", "With options")
 
-  expect_identical(entry$requests$page$options, c(rows = "n_rows"))
-  expect_identical(names(board_options(entry)), "n_rows")
+  expect_identical(
+    entry$requests$page$options,
+    list(rows = pkg_id("blockr.core", "n_rows"))
+  )
+  expect_identical(
+    lapply(board_options(entry), board_option_id),
+    core_option_ids("n_rows")
+  )
 
   expect_identical(
     run_block_request(pkg_id(NULL, "opts_block"), "page",
                       list(data = datasets::iris),
-                      options = list(n_rows = 2L)),
+                      options = core_options(n_rows = 2L)),
     utils::head(datasets::iris, 2L)
   )
 })

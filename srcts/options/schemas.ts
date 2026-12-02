@@ -1,11 +1,11 @@
 // The JSON Schemas of the values of core's board options, by the board option's
-// id, which say what values each takes, with a description for a model.
+// id within core, which say what values each takes, with a description for a
+// model.
 // The build writes each beside the board option's module, in a file named by
 // the module, as inst/js/n-rows-option.schema.json,
 // by which R writes the value of a board option that an app script gives,
 // so that the value reaches the client in the shape its schema has.
 
-import type { OptionId } from "../types/board.ts";
 import type { JsonSchema } from "../types/json.ts";
 
 export const optionSchemas = {
@@ -20,4 +20,4 @@ export const optionSchemas = {
     enum: ["light", "dark"],
     description: "Whether the board shows in its light or its dark theme",
   },
-} satisfies Record<OptionId, JsonSchema>;
+} satisfies Record<string, JsonSchema>;

@@ -238,6 +238,10 @@ function idNumber(x) {
   }
   return number;
 }
+function nestedValue(record, id) {
+  const byId = Object.hasOwn(record, id.package) ? record[id.package] : void 0;
+  return byId !== void 0 && Object.hasOwn(byId, id.id) ? byId[id.id] : void 0;
+}
 
 // srcts/util/shortcuts.ts
 function matchesShortcut(text, event) {
@@ -590,16 +594,17 @@ import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
 function OptionsDialog({ onClose }) {
   const { core } = useFrontEnd();
   const board = useBoard(core);
-  const registered = core.options.registered();
+  const held = [...core.options.registered()].filter(([id]) => nestedValue(board.options, id) !== void 0);
+  held.sort(
+    ([a, x], [b, y]) => x.category.localeCompare(y.category) || x.label.localeCompare(y.label) || a.package.localeCompare(b.package) || a.id.localeCompare(b.id)
+  );
   const categories = /* @__PURE__ */ new Map();
-  for (const id of Object.keys(board.options)) {
-    const def = Object.hasOwn(registered, id) ? registered[id] : void 0;
-    if (def === void 0) continue;
+  for (const [id, def] of held) {
     categories.set(def.category, [...categories.get(def.category) ?? [], id]);
   }
   return /* @__PURE__ */ jsx8(Dialog, { title: "Board options", onClose, children: categories.size === 0 ? /* @__PURE__ */ jsx8("p", { className: classes.hint, children: "The board holds no board options." }) : /* @__PURE__ */ jsx8("div", { className: "bc:grid bc:divide-y bc:divide-border", children: [...categories].map(([category, ids]) => /* @__PURE__ */ jsxs7("section", { "aria-label": category, className: "bc:grid bc:gap-2 bc:py-4 bc:first:pt-0 bc:last:pb-0", children: [
     /* @__PURE__ */ jsx8("h3", { className: "bc:m-0 bc:text-xs bc:font-semibold bc:uppercase bc:tracking-wide bc:text-muted-foreground", children: category }),
-    ids.map((id) => /* @__PURE__ */ jsx8(OptionUi, { id }, id))
+    ids.map((id) => /* @__PURE__ */ jsx8(OptionUi, { id }, idNumber(id)))
   ] }, category)) }) });
 }
 function OptionUi({ id }) {
@@ -742,7 +747,7 @@ function shownElsewhere(notification, sectioned) {
 }
 function concerned(about, core, board) {
   if (about === void 0) return "Board";
-  if ("option" in about) return `Board option "${own(core.options.registered(), about.option)?.label ?? about.option}"`;
+  if ("option" in about) return `Board option "${core.options.registered().get(about.option)?.label ?? idText(about.option)}"`;
   if ("plugin" in about) return `Plugin "${core.plugins.appPlugins().get(about.plugin)?.name ?? idText(about.plugin)}"`;
   if ("stack" in about) return `Stack "${own(board.stacks, about.stack)?.name ?? about.stack}"`;
   const block = (id) => `"${own(board.blocks, id)?.name ?? id}"`;

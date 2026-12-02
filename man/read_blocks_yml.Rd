@@ -43,8 +43,15 @@ which \code{read_blocks_yml()} reads them (see \code{\link[=block_registration_r
 the \code{id} of the class of the plugins that it makes, the class's \code{name},
 the human-readable form of its id, and the class's \code{module} (see
 \code{\link[=new_plugin]{new_plugin()}}).
-\item Its board options, in \code{options}: each board option by its ID, with its
-\code{module} (see \code{\link[=new_board_option]{new_board_option()}}).
+\item Its board options, in \code{options}: each board option by its ID within the
+package, with its \code{module} (see \code{\link[=new_board_option]{new_board_option()}}).
+An entry may give the version of the shape of the board option's value,
+in \code{version}, a whole number from 1, which is 1 where the entry gives
+none.
+The package raises it as it changes that shape, so that the client
+migrates the values that a JSON board holds of an older version.
+An entry may give the board option's own requests too, in \code{requests}, as a
+list of functions by name (see \link{request-types}).
 \item The modules that it offers other packages' UIs, in \code{modules}: each by a
 name, which identifies it within the package, as a block class's id does.
 The client reaches it by the package and that name, through
@@ -74,7 +81,8 @@ default export, and a board option's module the board option's \code{Option}
 without its ID, each beside the major of core's JS API that it was built
 against.
 The client registers a plugin class's module under the package and the id
-of the class, and a board option's under the board option's ID.
+of the class, and a board option's under the package and the board option's
+ID, so that two packages may each list a board option of one ID.
 The JSON Schema of the state of the plugins of a plugin class, or of the
 value of a board option, sits beside its module, as \code{dag.schema.json} beside
 \code{dag.js}, as a block class's UI module ships the schema of the block's state
