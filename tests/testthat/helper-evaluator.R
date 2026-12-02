@@ -18,6 +18,10 @@
 # served alone.
 # The evaluator knows its session by `session_id`, as by Shiny's token of the
 # session, and knows none unless given.
+# R makes it inside the Shiny session `shiny_session`, where given, as
+# `serve()`'s server function makes it inside the session, while the test
+# hands it messages and runs its queue outside the session, as R's event loop
+# does in an app.
 # It holds the output families that the available packages list, as `serve()`
 # reads them, unless `families` gives others.
 local_evaluator <- function(board = list(blocks = list()), data = list(),
@@ -25,6 +29,7 @@ local_evaluator <- function(board = list(blocks = list()), data = list(),
                             plugins = default_app_plugins(data),
                             frontend = default_frontend(plugins),
                             hello = TRUE, session_id = NULL,
+                            shiny_session = NULL,
                             families = app_families(),
                             frame = parent.frame()) {
 
@@ -52,14 +57,17 @@ local_evaluator <- function(board = list(blocks = list()), data = list(),
     .env = frame
   )
 
-  session$evaluator <- new_evaluator(
-    board = board,
-    data = data,
-    lock = lock,
-    plugins = plugins,
-    frontend = frontend,
-    families = families,
-    session_id = session_id
+  session$evaluator <- with_session(
+    shiny_session,
+    new_evaluator(
+      board = board,
+      data = data,
+      lock = lock,
+      plugins = plugins,
+      frontend = frontend,
+      families = families,
+      session_id = session_id
+    )
   )
 
   session$send <- function(message) {
