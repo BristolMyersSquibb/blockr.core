@@ -54,9 +54,16 @@ character vector:
   (see
   [`new_plugin()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_plugin.md)).
 
-- Its board options, in `options`: each board option by its ID, with its
-  `module` (see
+- Its board options, in `options`: each board option by its ID within
+  the package, with its `module` (see
   [`new_board_option()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md)).
+  An entry may give the version of the shape of the board option's
+  value, in `version`, a whole number from 1, which is 1 where the entry
+  gives none. The package raises it as it changes that shape, so that
+  the client migrates the values that a JSON board holds of an older
+  version. An entry may give the board option's own requests too, in
+  `requests`, as a list of functions by name (see
+  [request-types](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md)).
 
 - The modules that it offers other packages' UIs, in `modules`: each by
   a name, which identifies it within the package, as a block class's id
@@ -87,13 +94,14 @@ without its id as its default export, and a board option's module the
 board option's `Option` without its ID, each beside the major of core's
 JS API that it was built against. The client registers a plugin class's
 module under the package and the id of the class, and a board option's
-under the board option's ID. The JSON Schema of the state of the plugins
-of a plugin class, or of the value of a board option, sits beside its
-module, as `dag.schema.json` beside `dag.js`, as a block class's UI
-module ships the schema of the block's state beside it. R writes the
-state of the plugins and the values of the board options of the board
-that an app script builds by it, so that a value of length one stays an
-array where a schema has one (see
+under the package and the board option's ID, so that two packages may
+each list a board option of one ID. The JSON Schema of the state of the
+plugins of a plugin class, or of the value of a board option, sits
+beside its module, as `dag.schema.json` beside `dag.js`, as a block
+class's UI module ships the schema of the block's state beside it. R
+writes the state of the plugins and the values of the board options of
+the board that an app script builds by it, so that a value of length one
+stays an array where a schema has one (see
 [`blockr_ser()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/blockr_ser.md)).
 It reads nothing else out of them.
 

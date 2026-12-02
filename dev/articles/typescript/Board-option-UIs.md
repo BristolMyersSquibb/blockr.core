@@ -13,7 +13,7 @@ export is the board option without its id.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/n-rows-option/index.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/modules/n-rows-option/index.ts#L14)
+[srcts/modules/n-rows-option/index.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/modules/n-rows-option/index.ts#L14)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -27,7 +27,7 @@ checks as it loads the module.
 > `"id"`\>
 
 Defined in:
-[srcts/options/options.ts:45](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/options/options.ts#L45)
+[srcts/options/options.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/options/options.ts#L44)
 
 The rows of a table output’s page, which the coercion of table outputs
 reads, so that the table family holds its constructor in R.
@@ -43,7 +43,7 @@ export is the board option without its id.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/dark-mode-option/index.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/modules/dark-mode-option/index.ts#L14)
+[srcts/modules/dark-mode-option/index.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/modules/dark-mode-option/index.ts#L14)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -57,7 +57,7 @@ checks as it loads the module.
 > `"id"`\>
 
 Defined in:
-[srcts/options/options.ts:75](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/options/options.ts#L75)
+[srcts/options/options.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/options/options.ts#L74)
 
 Whether the board shows in its light or its dark theme. Today’s fallback
 is NULL, under which the page follows the theme that the user’s system

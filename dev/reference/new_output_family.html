@@ -85,7 +85,8 @@ output.</p>
 <dl><dt id="arg-fun">fun<a class="anchor" aria-label="anchor" href="#arg-fun"></a></dt>
 <dd><p>The function that makes an output from the result, with the
 board option values, the <code>info</code> and the parameters that the output was
-asked with, as <code>options</code>, <code>info</code> and <code>params</code></p></dd>
+asked with, as <code>options</code>, <code>info</code> and <code>params</code>, the board option values by
+package and then by ID</p></dd>
 
 
 <dt id="arg-class">class<a class="anchor" aria-label="anchor" href="#arg-class"></a></dt>
@@ -185,7 +186,7 @@ block's first output.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">Sepal.Length</span> <span class="op">~</span> <span class="va">Sepal.Width</span>, <span class="fu">datasets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/datasets/iris.html" class="external-link">iris</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">coef_output</span><span class="op">(</span><span class="va">fit</span>, options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_rows <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">total</span></span></span>
+<span class="r-in"><span><span class="fu">coef_output</span><span class="op">(</span><span class="va">fit</span>, options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>blockr.core <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_rows <span class="op">=</span> <span class="fl">5L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">total</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># An open family, which hands a data frame to table_output and any other</span></span></span>

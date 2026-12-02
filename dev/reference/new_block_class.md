@@ -187,9 +187,10 @@ it was built against, as `export const api = 1`, and a default with a
 the block's host and a signal, once it has added to the board the board
 options that the class reads, those that it names in `options` and those
 that its requests read. The module reads their values through its host,
-as `host.context().option("n_rows")`, which throws for any other ID,
-naming the class and the ID. The types that a module is written against
-ship in the installed package, in the directory
+each by its package and its ID, as
+`host.context().option(host.id("blockr.core", "n_rows"))`, which throws
+for any other ID, naming the class and the ID. The types that a module
+is written against ship in the installed package, in the directory
 `system.file("types", package = "blockr.core")`. A package's build
 resolves that directory as `@blockr/core`, once
 [`install_js_types()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/install_js_types.md)

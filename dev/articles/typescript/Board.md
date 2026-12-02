@@ -8,7 +8,7 @@ names its objects.
 ### Board
 
 Defined in:
-[srcts/types/board.ts:108](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L108)
+[srcts/types/board.ts:115](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L115)
 
 A board has no class of its own. What a package adds to a board, such as
 the dock’s views, is the state of one of its plugins, under the package
@@ -19,20 +19,20 @@ without reading it.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | `string` | The board’s id, with which the name of a file that the client saves it to starts. | [srcts/types/board.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L113) |
-|  `name` | `readonly` | `string` | The board’s name, as a frontend shows it. | [srcts/types/board.ts:115](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L115) |
-|  `blocks` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<[`BlockId`](#blockid), [`Block`](#block)\>\> | Its blocks, by their ids. | [srcts/types/board.ts:117](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L117) |
-|  `links` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<[`LinkId`](#linkid), [`Link`](#link)\>\> | Its links, by their ids. | [srcts/types/board.ts:119](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L119) |
-|  `stacks` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<[`StackId`](#stackid), [`Stack`](#stack)\>\> | Its stacks, by their ids. | [srcts/types/board.ts:121](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L121) |
-|  `options` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<[`OptionId`](#optionid), [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | Each board option’s value by the board option’s id, as { n_rows: 50 }. | [srcts/types/board.ts:123](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L123) |
-|  `plugins` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\>\> | The state of each plugin whose class has `state`, by the package of the plugin’s class and then by the class’s id within it, in the shape that the class’s schema gives, as { “blockr.dag”: { dag_plugin: { positions: {} } } }. The app says which plugins run, so the board holds nothing for a plugin whose class keeps no state. | [srcts/types/board.ts:131](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L131) |
+|  `id` | `readonly` | `string` | The board’s id, with which the name of a file that the client saves it to starts. | [srcts/types/board.ts:120](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L120) |
+|  `name` | `readonly` | `string` | The board’s name, as a frontend shows it. | [srcts/types/board.ts:122](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L122) |
+|  `blocks` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<[`BlockId`](#blockid), [`Block`](#block)\>\> | Its blocks, by their ids. | [srcts/types/board.ts:124](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L124) |
+|  `links` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<[`LinkId`](#linkid), [`Link`](#link)\>\> | Its links, by their ids. | [srcts/types/board.ts:126](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L126) |
+|  `stacks` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<[`StackId`](#stackid), [`Stack`](#stack)\>\> | Its stacks, by their ids. | [srcts/types/board.ts:128](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L128) |
+|  `options` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\>\> | Each board option’s value by the package that lists the board option and then by the board option’s id within it, as `{ "blockr.core": { n_rows: 50 } }`. | [srcts/types/board.ts:134](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L134) |
+|  `plugins` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\>\> | The state of each plugin whose class has `state`, by the package of the plugin’s class and then by the class’s id within it, in the shape that the class’s schema gives, as { “blockr.dag”: { dag_plugin: { positions: {} } } }. The app says which plugins run, so the board holds nothing for a plugin whose class keeps no state. | [srcts/types/board.ts:142](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L142) |
 
 ------------------------------------------------------------------------
 
 ### Block
 
 Defined in:
-[srcts/types/board.ts:135](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L135)
+[srcts/types/board.ts:146](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L146)
 
 A block, one instance of a block class, as the board holds it.
 
@@ -40,17 +40,17 @@ A block, one instance of a block class, as the board holds it.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `registry_id` | `readonly` | [`RegistryId`](#registryid) | Its class’s registry id. | [srcts/types/board.ts:137](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L137) |
-|  `state` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | Its block state: its values for the formals of its class’s `expr`, as `{ n: 6 }`. | [srcts/types/board.ts:142](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L142) |
-|  `name` | `readonly` | `string` | Its name, as the user sees it, as “Head”. | [srcts/types/board.ts:144](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L144) |
-|  `locked` | `readonly` | `boolean` \| `null` | Its lock, which fixes its state where the board lock is on: true locks the block, false leaves it open, and null follows the board lock, so that the board lock locks the block. The store’s locked() says which blocks a lock fixes, so that no frontend reads null as open. | [srcts/types/board.ts:151](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L151) |
+|  `registry_id` | `readonly` | [`RegistryId`](#registryid) | Its class’s registry id. | [srcts/types/board.ts:148](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L148) |
+|  `state` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | Its block state: its values for the formals of its class’s `expr`, as `{ n: 6 }`. | [srcts/types/board.ts:153](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L153) |
+|  `name` | `readonly` | `string` | Its name, as the user sees it, as “Head”. | [srcts/types/board.ts:155](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L155) |
+|  `locked` | `readonly` | `boolean` \| `null` | Its lock, which fixes its state where the board lock is on: true locks the block, false leaves it open, and null follows the board lock, so that the board lock locks the block. The store’s locked() says which blocks a lock fixes, so that no frontend reads null as open. | [srcts/types/board.ts:162](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L162) |
 
 ------------------------------------------------------------------------
 
 ### Link
 
 Defined in:
-[srcts/types/board.ts:155](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L155)
+[srcts/types/board.ts:166](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L166)
 
 A link, which feeds the result of one block into a data input of
 another.
@@ -59,16 +59,16 @@ another.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `from` | `readonly` | `string` | The block whose result it carries. | [srcts/types/board.ts:157](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L157) |
-|  `to` | `readonly` | `string` | The block whose data input it feeds. | [srcts/types/board.ts:159](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L159) |
-|  `input` | `readonly` | `string` | The input of the target it feeds, empty for a positional link into a variadic block. | [srcts/types/board.ts:164](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L164) |
+|  `from` | `readonly` | `string` | The block whose result it carries. | [srcts/types/board.ts:168](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L168) |
+|  `to` | `readonly` | `string` | The block whose data input it feeds. | [srcts/types/board.ts:170](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L170) |
+|  `input` | `readonly` | `string` | The input of the target it feeds, empty for a positional link into a variadic block. | [srcts/types/board.ts:175](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L175) |
 
 ------------------------------------------------------------------------
 
 ### Stack
 
 Defined in:
-[srcts/types/board.ts:168](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L168)
+[srcts/types/board.ts:179](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L179)
 
 A stack, which groups blocks of the board under a name.
 
@@ -76,16 +76,16 @@ A stack, which groups blocks of the board under a name.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `name` | `readonly` | `string` | Its name, as the user sees it. | [srcts/types/board.ts:170](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L170) |
-|  `blocks` | `readonly` | readonly `string`\[\] | Its blocks, in its order. | [srcts/types/board.ts:172](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L172) |
-|  `color` | `readonly` | `string` \| `null` | The colour that frontends draw the stack in, a hex colour of six digits such as “#66c2a5”, or null for none. A frontend draws a stack without a colour in a default of its own. | [srcts/types/board.ts:181](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L181) |
+|  `name` | `readonly` | `string` | Its name, as the user sees it. | [srcts/types/board.ts:181](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L181) |
+|  `blocks` | `readonly` | readonly `string`\[\] | Its blocks, in its order. | [srcts/types/board.ts:183](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L183) |
+|  `color` | `readonly` | `string` \| `null` | The colour that frontends draw the stack in, a hex colour of six digits such as “#66c2a5”, or null for none. A frontend draws a stack without a colour in a default of its own. | [srcts/types/board.ts:192](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L192) |
 
 ------------------------------------------------------------------------
 
 ### Lock
 
 Defined in:
-[srcts/protocol/messages.ts:160](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/protocol/messages.ts#L160)
+[srcts/protocol/messages.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/protocol/messages.ts#L158)
 
 The locks that the app sets, each true where the app sets it: the board
 lock, the blockr option `locked`, which fixes what a board holds but its
@@ -98,8 +98,8 @@ block open.
 
 | Property | Type | Description | Defined in |
 |----|----|----|----|
-|  `board` | `boolean` | Whether the board lock is on. | [srcts/protocol/messages.ts:162](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/protocol/messages.ts#L162) |
-|  `load` | `boolean` | Whether the load lock is on. | [srcts/protocol/messages.ts:164](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/protocol/messages.ts#L164) |
+|  `board` | `boolean` | Whether the board lock is on. | [srcts/protocol/messages.ts:160](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/protocol/messages.ts#L160) |
+|  `load` | `boolean` | Whether the load lock is on. | [srcts/protocol/messages.ts:162](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/protocol/messages.ts#L162) |
 
 ## Ids
 
@@ -111,7 +111,7 @@ block open.
 > [`PluginClassId`](#pluginclassid); }
 
 Defined in:
-[srcts/types/core-api.ts:493](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L493)
+[srcts/types/core-api.ts:496](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L496)
 
 A board object, by its id: a block, a link, a stack, a board option, or
 one of the app’s plugins, by the id of its class.
@@ -124,7 +124,7 @@ one of the app’s plugins, by the id of its class.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `block` | [`BlockId`](#blockid) | A block, by its id. | [srcts/types/core-api.ts:496](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L496) |
+| `block` | [`BlockId`](#blockid) | A block, by its id. | [srcts/types/core-api.ts:499](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L499) |
 
 ------------------------------------------------------------------------
 
@@ -134,7 +134,7 @@ one of the app’s plugins, by the id of its class.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `link` | [`LinkId`](#linkid) | A link, by its id. | [srcts/types/core-api.ts:500](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L500) |
+| `link` | [`LinkId`](#linkid) | A link, by its id. | [srcts/types/core-api.ts:503](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L503) |
 
 ------------------------------------------------------------------------
 
@@ -144,7 +144,7 @@ one of the app’s plugins, by the id of its class.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `stack` | [`StackId`](#stackid) | A stack, by its id. | [srcts/types/core-api.ts:504](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L504) |
+| `stack` | [`StackId`](#stackid) | A stack, by its id. | [srcts/types/core-api.ts:507](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L507) |
 
 ------------------------------------------------------------------------
 
@@ -154,7 +154,7 @@ one of the app’s plugins, by the id of its class.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `option` | [`OptionId`](#optionid) | A board option, by its id. | [srcts/types/core-api.ts:508](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L508) |
+| `option` | [`OptionId`](#optionid) | A board option, by its id. | [srcts/types/core-api.ts:511](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L511) |
 
 ------------------------------------------------------------------------
 
@@ -164,7 +164,7 @@ one of the app’s plugins, by the id of its class.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `plugin` | [`PluginClassId`](#pluginclassid) | One of the app’s plugins, by the id of its class. | [srcts/types/core-api.ts:512](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L512) |
+| `plugin` | [`PluginClassId`](#pluginclassid) | One of the app’s plugins, by the id of its class. | [srcts/types/core-api.ts:515](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L515) |
 
 ------------------------------------------------------------------------
 
@@ -173,7 +173,7 @@ one of the app’s plugins, by the id of its class.
 > **BlockId** = `string`
 
 Defined in:
-[srcts/types/board.ts:11](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L11)
+[srcts/types/board.ts:11](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L11)
 
 A block’s id, unique among the blocks of the board, as “calm_heron”.
 
@@ -184,7 +184,7 @@ A block’s id, unique among the blocks of the board, as “calm_heron”.
 > **LinkId** = `string`
 
 Defined in:
-[srcts/types/board.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L13)
+[srcts/types/board.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L13)
 
 A link’s id, unique among the links of the board.
 
@@ -195,7 +195,7 @@ A link’s id, unique among the links of the board.
 > **StackId** = `string`
 
 Defined in:
-[srcts/types/board.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L15)
+[srcts/types/board.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L15)
 
 A stack’s id, unique among the stacks of the board.
 
@@ -203,12 +203,16 @@ A stack’s id, unique among the stacks of the board.
 
 ### OptionId
 
-> **OptionId** = `string`
+> **OptionId** = [`Id`](#id)
 
 Defined in:
-[srcts/types/board.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L17)
+[srcts/types/board.ts:107](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L107)
 
-A board option’s id, as “n_rows”.
+A board option’s id: the package that lists the board option in R, with
+the module that defines it, and the board option’s id within the
+package, as `{ package: "blockr.core", id: "n_rows" }`. Two packages may
+each list a board option of one id, as two may each define a block class
+of one id.
 
 ------------------------------------------------------------------------
 
@@ -217,16 +221,17 @@ A board option’s id, as “n_rows”.
 > **Id**\<`P`\> = `object`
 
 Defined in:
-[srcts/types/board.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L50)
+[srcts/types/board.ts:48](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L48)
 
 What a package defines, such as a block class, a plugin class, a
-renderer, a module that it offers other packages, a command or a board
-action, named by the package and by the id within that package, as
-`{ package: "blockr.core", id: "head_block" }`. The package is null only
-for what an app script defines: a block class, or a renderer whose
-module the script serves. Core makes one object for each pair, so two
-that name the same are the same object, which ===, a Set and a Map
-compare as they compare strings. A package gets that object from
+renderer, a module that it offers other packages, a command, a board
+action or a board option, named by the package and by the id within that
+package, as `{ package: "blockr.core", id: "head_block" }`. The package
+is null only for what an app script defines: a block class, or a
+renderer whose module the script serves. Core makes one object for each
+pair, so two that name the same are the same object, which ===, a Set
+and a Map compare as they compare strings. A package gets that object
+from
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s
 id(). The brand, which only core gives, keeps a record written by hand,
 which would be another object, from passing for one. Every function of
@@ -253,8 +258,8 @@ of a command.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `package` | `readonly` | `P` | The package that defines it, or null for what an app script defines. | [srcts/types/board.ts:52](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L52) |
-|  `id` | `readonly` | `string` | Its id within the package, as “head_block”. | [srcts/types/board.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L54) |
+|  `package` | `readonly` | `P` | The package that defines it, or null for what an app script defines. | [srcts/types/board.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L50) |
+|  `id` | `readonly` | `string` | Its id within the package, as “head_block”. | [srcts/types/board.ts:52](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L52) |
 
 ------------------------------------------------------------------------
 
@@ -263,7 +268,7 @@ of a command.
 > **PluginClassId** = [`Id`](#id)
 
 Defined in:
-[srcts/types/board.ts:66](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L66)
+[srcts/types/board.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L64)
 
 A plugin class’s id: the package that lists the class in R, with the
 module whose default export the class is, and the class’s id within the
@@ -278,7 +283,7 @@ plugin.
 > **RegistryId** = [`Id`](#id)\<`string` \| `null`\>
 
 Defined in:
-[srcts/types/board.ts:73](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L73)
+[srcts/types/board.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L71)
 
 A block class’s id in the block registry: the package that defines the
 class, or null for one that an app script defines, and the id that
@@ -292,7 +297,7 @@ takes, as { package: “blockr.core”, id: “head_block” }.
 > **RendererId** = [`Id`](#id)\<`string` \| `null`\>
 
 Defined in:
-[srcts/types/board.ts:80](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L80)
+[srcts/types/board.ts:78](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L78)
 
 A renderer’s id: the package of its module, or null for one whose module
 an app script serves, and the name that
@@ -306,7 +311,7 @@ takes, as { package: “blockr.core”, id: “table_output” }.
 > **ModuleId** = [`Id`](#id)
 
 Defined in:
-[srcts/types/board.ts:87](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L87)
+[srcts/types/board.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L85)
 
 The id of a module that a package offers other packages’ UIs, as core’s
 controls: the package and the module’s id within it, as { package:
@@ -319,7 +324,7 @@ controls: the package and the module’s id within it, as { package:
 > **CommandId** = [`Id`](#id)
 
 Defined in:
-[srcts/types/board.ts:93](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L93)
+[srcts/types/board.ts:91](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L91)
 
 A command’s id: the package that registered it and its id within the
 package, as { package: “blockr.core”, id: “remove_block” }.
@@ -331,7 +336,7 @@ package, as { package: “blockr.core”, id: “remove_block” }.
 > **BoardActionId** = [`Id`](#id)
 
 Defined in:
-[srcts/types/board.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/board.ts#L100)
+[srcts/types/board.ts:98](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/board.ts#L98)
 
 A board action’s id: the package of the plugin class that lists it, or
 blockr.core for core’s own, and its id within the package, as { package:

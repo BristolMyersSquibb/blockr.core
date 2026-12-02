@@ -70,7 +70,8 @@ table_output(result, options = list(), info = list(), params = list(), ...)
 
 - options:
 
-  The values of the board options, by board option id
+  The values of the board options, by package and then by board option
+  ID, as `list(blockr.core = list(n_rows = 5L))`
 
 - info:
 
@@ -88,11 +89,12 @@ Both `new_table_output()` and `table_output()` return an object of class
 ## Details
 
 The family takes the result and what the renderer asks with: the board
-option values in `options`, what the client measured for the output's
-element in `info`, and the output's parameters in `params`. The method
-for data frames reads three parameters. It shows page `params$page`, the
-first by default. A page holds `params$page_size` rows, or else as many
-as the board option `n_rows` gives. The family holds the constructor of
+option values in `options`, by package and then by ID, what the client
+measured for the output's element in `info`, and the output's parameters
+in `params`. The method for data frames reads three parameters. It shows
+page `params$page`, the first by default. A page holds
+`params$page_size` rows, or else as many as core's board option `n_rows`
+gives, `options$blockr.core$n_rows`. The family holds the constructor of
 `n_rows` (see
 [`new_output_family()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_output_family.md)),
 so that the client puts it on the board before it asks for the first
@@ -136,7 +138,7 @@ new_table_output(
 
 out <- table_output(
   datasets::iris,
-  options = list(n_rows = 5L),
+  options = list(blockr.core = list(n_rows = 5L)),
   params = list(page = 2L, sort = list(column = "Sepal.Length"))
 )
 

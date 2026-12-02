@@ -18,7 +18,7 @@ on the page.
 > [`BlockControls`](#blockcontrols)\<`S`\>
 
 Defined in:
-[srcts/controls/controls.tsx:253](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L253)
+[srcts/controls/controls.tsx:255](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L255)
 
 The controls of a block’s UI, bound to the block’s state args, or of a
 board option’s UI, bound to the board option’s value under its id. The
@@ -43,12 +43,14 @@ module puts `el` in its element and returns `cleanup` from its render().
 
 #### Call Signature
 
-> **controls**\<`V`\>(`host`, `signal`): [`Controls`](#controls-3)
+> **controls**\<`V`\>(`host`, `signal`):
+> [`Controls`](#controls-3)\<[`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid)\>
 
 Defined in:
-[srcts/controls/controls.tsx:255](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L255)
+[srcts/controls/controls.tsx:260](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L260)
 
-A board option’s controls take its id as their key.
+A board option’s controls take its id as their key, as the host gives it
+in `option`.
 
 ##### Type Parameters
 
@@ -65,14 +67,14 @@ A board option’s controls take its id as their key.
 
 ##### Returns
 
-[`Controls`](#controls-3)
+[`Controls`](#controls-3)\<[`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid)\>
 
 ------------------------------------------------------------------------
 
 ### Controls
 
 Defined in:
-[srcts/controls/controls.tsx:142](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L142)
+[srcts/controls/controls.tsx:143](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L143)
 
 The controls of a module, by the keys of the values they bind: a block’s
 state args, or the board option’s id.
@@ -83,16 +85,16 @@ state args, or the board option’s id.
 
 #### Type Parameters
 
-| Type Parameter          | Default type |
-|-------------------------|--------------|
-|  `K` *extends* `string` | `string`     |
+| Type Parameter | Default type |
+|----|----|
+|  `K` *extends* `string` \| [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | `string` |
 
 #### Properties
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `el` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element that holds the controls in the order they were made, each of which says below itself why the host refused what it submitted, and below them the line that alert() fills. | [srcts/controls/controls.tsx:148](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L148) |
-|  `cleanup` | `readonly` | () =\> `void` | Submits all typing still pending, gives up the requests in flight, stops following the host and empties `el`. The module returns it from its render(), for core to call as it unmounts the module, and the controls call it themselves as core aborts the signal. | [srcts/controls/controls.tsx:208](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L208) |
+|  `el` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element that holds the controls in the order they were made, each of which says below itself why the host refused what it submitted, and below them the line that alert() fills. | [srcts/controls/controls.tsx:149](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L149) |
+|  `cleanup` | `readonly` | () =\> `void` | Submits all typing still pending, gives up the requests in flight, stops following the host and empties `el`. The module returns it from its render(), for core to call as it unmounts the module, and the controls call it themselves as core aborts the signal. | [srcts/controls/controls.tsx:209](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L209) |
 
 #### Methods
 
@@ -101,7 +103,7 @@ state args, or the board option’s id.
 > **add**(`node`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:150](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L150)
+[srcts/controls/controls.tsx:151](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L151)
 
 Puts an element that a module draws itself among the controls.
 
@@ -122,7 +124,7 @@ Puts an element that a module draws itself among the controls.
 > \| `undefined`
 
 Defined in:
-[srcts/controls/controls.tsx:152](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L152)
+[srcts/controls/controls.tsx:153](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L153)
 
 The value under the key as the host holds it now.
 
@@ -143,7 +145,7 @@ The value under the key as the host holds it now.
 > [`Binding`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.html#binding)
 
 Defined in:
-[srcts/controls/controls.tsx:160](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L160)
+[srcts/controls/controls.tsx:161](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L161)
 
 Binds a control of the module’s own to the value under the key, calling
 `show` with the value now and whenever it changes, but while the user is
@@ -166,7 +168,7 @@ the line below the controls.
 > **text**(`key`, `options`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:165](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L165)
+[srcts/controls/controls.tsx:166](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L166)
 
 A text field for a string, blockr.ui’s TextField, a text area where it
 spans lines, whose spelling the browser does not check, as of code.
@@ -187,7 +189,7 @@ spans lines, whose spelling the browser does not check, as of code.
 > **number**(`key`, `options`): [`NumberField`](#numberfield)
 
 Defined in:
-[srcts/controls/controls.tsx:172](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L172)
+[srcts/controls/controls.tsx:173](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L173)
 
 A number field for a number, blockr.ui’s [NumberField](#numberfield), no
 smaller than `minValue`, and no larger than `maxValue` or the number
@@ -210,7 +212,7 @@ for older data.
 > **comboBox**(`key`, `options`): [`ComboBox`](#combobox)
 
 Defined in:
-[srcts/controls/controls.tsx:187](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L187)
+[srcts/controls/controls.tsx:188](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L188)
 
 A select, blockr.ui’s [ComboBox](#combobox), of one string, or of an
 array of strings where its selectionMode is “multiple”, which shows
@@ -239,7 +241,7 @@ order of the items.
 > **checkbox**(`key`, `options`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:191](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L191)
+[srcts/controls/controls.tsx:192](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L192)
 
 A checkbox for a logical, blockr.ui’s Checkbox, with its label beside
 it.
@@ -262,7 +264,7 @@ it.
 > [`Followed`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.html#followed)
 
 Defined in:
-[srcts/controls/controls.tsx:196](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L196)
+[srcts/controls/controls.tsx:197](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L197)
 
 A request of the block’s class or of the board option, asked as the
 module mounts and again whenever what it reads changes.
@@ -283,7 +285,7 @@ module mounts and again whenever what it reads changes.
 > **alert**(`error`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:201](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L201)
+[srcts/controls/controls.tsx:202](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L202)
 
 Says why something the user did failed, such as an upload, or clears the
 line given null.
@@ -303,7 +305,7 @@ line given null.
 ### BlockControls
 
 Defined in:
-[srcts/controls/controls.tsx:219](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L219)
+[srcts/controls/controls.tsx:220](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L220)
 
 The controls of a block’s UI, each of which takes two functions in place
 of its key, as bind() does: the first reads the value that the control
@@ -327,8 +329,8 @@ one condition of a list.
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 |----|----|----|----|----|----|
-|  `el` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element that holds the controls in the order they were made, each of which says below itself why the host refused what it submitted, and below them the line that alert() fills. | [`Controls`](#controls-3).[`el`](#property-controlsel) | [srcts/controls/controls.tsx:148](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L148) |
-|  `cleanup` | `readonly` | () =\> `void` | Submits all typing still pending, gives up the requests in flight, stops following the host and empties `el`. The module returns it from its render(), for core to call as it unmounts the module, and the controls call it themselves as core aborts the signal. | [`Controls`](#controls-3).[`cleanup`](#property-controlscleanup) | [srcts/controls/controls.tsx:208](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L208) |
+|  `el` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element that holds the controls in the order they were made, each of which says below itself why the host refused what it submitted, and below them the line that alert() fills. | [`Controls`](#controls-3).[`el`](#property-controlsel) | [srcts/controls/controls.tsx:149](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L149) |
+|  `cleanup` | `readonly` | () =\> `void` | Submits all typing still pending, gives up the requests in flight, stops following the host and empties `el`. The module returns it from its render(), for core to call as it unmounts the module, and the controls call it themselves as core aborts the signal. | [`Controls`](#controls-3).[`cleanup`](#property-controlscleanup) | [srcts/controls/controls.tsx:209](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L209) |
 
 #### Methods
 
@@ -337,7 +339,7 @@ one condition of a list.
 > **add**(`node`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:150](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L150)
+[srcts/controls/controls.tsx:151](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L151)
 
 Puts an element that a module draws itself among the controls.
 
@@ -362,7 +364,7 @@ Puts an element that a module draws itself among the controls.
 > \| `undefined`
 
 Defined in:
-[srcts/controls/controls.tsx:152](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L152)
+[srcts/controls/controls.tsx:153](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L153)
 
 The value under the key as the host holds it now.
 
@@ -387,7 +389,7 @@ The value under the key as the host holds it now.
 > [`Followed`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.html#followed)
 
 Defined in:
-[srcts/controls/controls.tsx:196](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L196)
+[srcts/controls/controls.tsx:197](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L197)
 
 A request of the block’s class or of the board option, asked as the
 module mounts and again whenever what it reads changes.
@@ -412,7 +414,7 @@ module mounts and again whenever what it reads changes.
 > **alert**(`error`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:201](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L201)
+[srcts/controls/controls.tsx:202](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L202)
 
 Says why something the user did failed, such as an upload, or clears the
 line given null.
@@ -439,7 +441,7 @@ line given null.
 > [`Binding`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.html#binding)
 
 Defined in:
-[srcts/controls/controls.tsx:220](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L220)
+[srcts/controls/controls.tsx:221](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L221)
 
 Binds a control of the module’s own to the value under the key, calling
 `show` with the value now and whenever it changes, but while the user is
@@ -467,7 +469,7 @@ the line below the controls.
 > [`Binding`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.html#binding)
 
 Defined in:
-[srcts/controls/controls.tsx:221](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L221)
+[srcts/controls/controls.tsx:222](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L222)
 
 Binds a control of the module’s own to the value under the key, calling
 `show` with the value now and whenever it changes, but while the user is
@@ -497,7 +499,7 @@ the line below the controls.
 > **text**(`key`, `options`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:222](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L222)
+[srcts/controls/controls.tsx:223](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L223)
 
 A text field for a string, blockr.ui’s TextField, a text area where it
 spans lines, whose spelling the browser does not check, as of code.
@@ -522,7 +524,7 @@ spans lines, whose spelling the browser does not check, as of code.
 > **text**(`read`, `change`, `options`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:223](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L223)
+[srcts/controls/controls.tsx:224](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L224)
 
 A text field for a string, blockr.ui’s TextField, a text area where it
 spans lines, whose spelling the browser does not check, as of code.
@@ -550,7 +552,7 @@ spans lines, whose spelling the browser does not check, as of code.
 > **number**(`key`, `options`): [`NumberField`](#numberfield)
 
 Defined in:
-[srcts/controls/controls.tsx:224](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L224)
+[srcts/controls/controls.tsx:225](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L225)
 
 A number field for a number, blockr.ui’s [NumberField](#numberfield), no
 smaller than `minValue`, and no larger than `maxValue` or the number
@@ -577,7 +579,7 @@ for older data.
 > **number**(`read`, `change`, `options`): [`NumberField`](#numberfield)
 
 Defined in:
-[srcts/controls/controls.tsx:225](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L225)
+[srcts/controls/controls.tsx:226](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L226)
 
 A number field for a number, blockr.ui’s [NumberField](#numberfield), no
 smaller than `minValue`, and no larger than `maxValue` or the number
@@ -607,7 +609,7 @@ for older data.
 > **comboBox**(`key`, `options`): [`ComboBox`](#combobox)
 
 Defined in:
-[srcts/controls/controls.tsx:226](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L226)
+[srcts/controls/controls.tsx:227](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L227)
 
 A select, blockr.ui’s [ComboBox](#combobox), of one string, or of an
 array of strings where its selectionMode is “multiple”, which shows
@@ -640,7 +642,7 @@ order of the items.
 > **comboBox**(`read`, `change`, `options`): [`ComboBox`](#combobox)
 
 Defined in:
-[srcts/controls/controls.tsx:227](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L227)
+[srcts/controls/controls.tsx:228](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L228)
 
 A select, blockr.ui’s [ComboBox](#combobox), of one string, or of an
 array of strings where its selectionMode is “multiple”, which shows
@@ -676,7 +678,7 @@ order of the items.
 > **checkbox**(`key`, `options`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:228](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L228)
+[srcts/controls/controls.tsx:229](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L229)
 
 A checkbox for a logical, blockr.ui’s Checkbox, with its label beside
 it.
@@ -702,7 +704,7 @@ it.
 > **checkbox**(`read`, `change`, `options`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:229](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L229)
+[srcts/controls/controls.tsx:230](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L230)
 
 A checkbox for a logical, blockr.ui’s Checkbox, with its label beside
 it.
@@ -729,7 +731,7 @@ it.
 ### TextFieldOptions
 
 Defined in:
-[srcts/controls/controls.tsx:77](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L77)
+[srcts/controls/controls.tsx:78](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L78)
 
 What a text field of the controls takes besides its key, by the names of
 the props of blockr.ui’s TextField.
@@ -738,17 +740,17 @@ the props of blockr.ui’s TextField.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `label` | `readonly` | `string` | The field’s label. | [srcts/controls/controls.tsx:79](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L79) |
-|  `placeholder?` | `readonly` | `string` | What the field shows while it is empty. | [srcts/controls/controls.tsx:81](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L81) |
-|  `description?` | `readonly` | `string` | What the field says below itself about what it takes. | [srcts/controls/controls.tsx:83](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L83) |
-|  `lines?` | `readonly` | `number` | The rows of a text area, for text of several lines, where above 1. | [srcts/controls/controls.tsx:85](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L85) |
+|  `label` | `readonly` | `string` | The field’s label. | [srcts/controls/controls.tsx:80](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L80) |
+|  `placeholder?` | `readonly` | `string` | What the field shows while it is empty. | [srcts/controls/controls.tsx:82](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L82) |
+|  `description?` | `readonly` | `string` | What the field says below itself about what it takes. | [srcts/controls/controls.tsx:84](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L84) |
+|  `lines?` | `readonly` | `number` | The rows of a text area, for text of several lines, where above 1. | [srcts/controls/controls.tsx:86](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L86) |
 
 ------------------------------------------------------------------------
 
 ### NumberFieldOptions
 
 Defined in:
-[srcts/controls/controls.tsx:92](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L92)
+[srcts/controls/controls.tsx:93](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L93)
 
 What a number field of the controls takes besides its key, by the names
 of the props of blockr.ui’s [NumberField](#numberfield).
@@ -757,18 +759,18 @@ of the props of blockr.ui’s [NumberField](#numberfield).
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `label` | `readonly` | `string` | The field’s label. | [srcts/controls/controls.tsx:94](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L94) |
-|  `description?` | `readonly` | `string` | What the field says below itself about what it takes. | [srcts/controls/controls.tsx:96](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L96) |
-|  `minValue?` | `readonly` | `number` | The smallest number that the field takes. | [srcts/controls/controls.tsx:98](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L98) |
-|  `maxValue?` | `readonly` | `number` | The largest number that the field takes, until setMaxValue() gives another. | [srcts/controls/controls.tsx:102](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L102) |
-|  `step?` | `readonly` | `number` | The step of the number, which the field’s buttons and arrow keys move it by, and which the number must be on, counting from minValue: 1 for a whole number. | [srcts/controls/controls.tsx:108](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L108) |
+|  `label` | `readonly` | `string` | The field’s label. | [srcts/controls/controls.tsx:95](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L95) |
+|  `description?` | `readonly` | `string` | What the field says below itself about what it takes. | [srcts/controls/controls.tsx:97](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L97) |
+|  `minValue?` | `readonly` | `number` | The smallest number that the field takes. | [srcts/controls/controls.tsx:99](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L99) |
+|  `maxValue?` | `readonly` | `number` | The largest number that the field takes, until setMaxValue() gives another. | [srcts/controls/controls.tsx:103](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L103) |
+|  `step?` | `readonly` | `number` | The step of the number, which the field’s buttons and arrow keys move it by, and which the number must be on, counting from minValue: 1 for a whole number. | [srcts/controls/controls.tsx:109](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L109) |
 
 ------------------------------------------------------------------------
 
 ### NumberField
 
 Defined in:
-[srcts/controls/controls.tsx:34](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L34)
+[srcts/controls/controls.tsx:35](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L35)
 
 What a number field of the controls gives the module, which changes the
 field after it is made.
@@ -780,7 +782,7 @@ field after it is made.
 > **setMaxValue**(`maxValue`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:36](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L36)
+[srcts/controls/controls.tsx:37](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L37)
 
 Sets the largest number the field takes, or none.
 
@@ -799,7 +801,7 @@ Sets the largest number the field takes, or none.
 > **setOutdated**(`outdated`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:42](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L42)
+[srcts/controls/controls.tsx:43](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L43)
 
 Says whether the largest number may be for older data, as from the
 option `loading` of follow() until the request answers. Meanwhile the
@@ -820,7 +822,7 @@ field submits a number above it, and marks none.
 ### ComboBoxOptions
 
 Defined in:
-[srcts/controls/controls.tsx:115](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L115)
+[srcts/controls/controls.tsx:116](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L116)
 
 What a select of the controls takes besides its key, by the names of the
 props of blockr.ui’s [ComboBox](#combobox).
@@ -829,20 +831,20 @@ props of blockr.ui’s [ComboBox](#combobox).
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `label` | `readonly` | `string` | The select’s label. | [srcts/controls/controls.tsx:117](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L117) |
-|  `placeholder?` | `readonly` | `string` | What the field shows while nothing is picked. | [srcts/controls/controls.tsx:119](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L119) |
-|  `items?` | `readonly` | readonly [`Item`](#item)\[\] | The items, which the select filters by what the user types. | [srcts/controls/controls.tsx:121](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L121) |
-|  `selectionMode?` | `readonly` | `"single"` \| `"multiple"` | Whether it picks one string, or an array of strings. | [srcts/controls/controls.tsx:123](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L123) |
-|  `ordered?` | `readonly` | `boolean` | Where it picks several, whether it submits them in the order of the items, rather than in the order the user picked them. | [srcts/controls/controls.tsx:128](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L128) |
-|  `isRequired?` | `readonly` | `boolean` | Whether it always holds a pick, so that its field offers no button that clears it. | [srcts/controls/controls.tsx:133](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L133) |
-|  `renderEmptyState?` | `readonly` | () =\> `string` | What its list says once its items are known and there are none. | [srcts/controls/controls.tsx:135](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L135) |
+|  `label` | `readonly` | `string` | The select’s label. | [srcts/controls/controls.tsx:118](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L118) |
+|  `placeholder?` | `readonly` | `string` | What the field shows while nothing is picked. | [srcts/controls/controls.tsx:120](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L120) |
+|  `items?` | `readonly` | readonly [`Item`](#item)\[\] | The items, which the select filters by what the user types. | [srcts/controls/controls.tsx:122](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L122) |
+|  `selectionMode?` | `readonly` | `"single"` \| `"multiple"` | Whether it picks one string, or an array of strings. | [srcts/controls/controls.tsx:124](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L124) |
+|  `ordered?` | `readonly` | `boolean` | Where it picks several, whether it submits them in the order of the items, rather than in the order the user picked them. | [srcts/controls/controls.tsx:129](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L129) |
+|  `isRequired?` | `readonly` | `boolean` | Whether it always holds a pick, so that its field offers no button that clears it. | [srcts/controls/controls.tsx:134](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L134) |
+|  `renderEmptyState?` | `readonly` | () =\> `string` | What its list says once its items are known and there are none. | [srcts/controls/controls.tsx:136](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L136) |
 
 ------------------------------------------------------------------------
 
 ### ComboBox
 
 Defined in:
-[srcts/controls/controls.tsx:49](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L49)
+[srcts/controls/controls.tsx:50](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L50)
 
 What a select of the controls gives the module, which changes the select
 after it is made.
@@ -854,7 +856,7 @@ after it is made.
 > **setItems**(`items`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:51](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L51)
+[srcts/controls/controls.tsx:52](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L52)
 
 Gives the select its items, in place of those that it held.
 
@@ -873,7 +875,7 @@ Gives the select its items, in place of those that it held.
 > **setOutdated**(`outdated`): `void`
 
 Defined in:
-[srcts/controls/controls.tsx:58](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L58)
+[srcts/controls/controls.tsx:59](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L59)
 
 Says whether the items may be for older data, as from the option
 `loading` of follow() until the request answers. Meanwhile the select
@@ -894,7 +896,7 @@ keeps them, and shows a value that they lack as it is.
 ### Item
 
 Defined in:
-[srcts/controls/controls.tsx:66](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L66)
+[srcts/controls/controls.tsx:67](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L67)
 
 An item of a select of the controls: the value it sets by its id, and
 how it reads by its name, the id where it has none, as React Aria’s docs
@@ -904,8 +906,8 @@ write items.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | `string` | The value that the item sets. | [srcts/controls/controls.tsx:68](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L68) |
-|  `name?` | `readonly` | `string` | How the item reads, the id where it has none. | [srcts/controls/controls.tsx:70](https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/controls/controls.tsx#L70) |
+|  `id` | `readonly` | `string` | The value that the item sets. | [srcts/controls/controls.tsx:69](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L69) |
+|  `name?` | `readonly` | `string` | How the item reads, the id where it has none. | [srcts/controls/controls.tsx:71](https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/controls/controls.tsx#L71) |
 
 ## From the binding
 

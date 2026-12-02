@@ -287,14 +287,62 @@
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.2</span></span>
 <span><span class="fu"><a href="../reference/new_board.html">new_board</a></span><span class="op">(</span>options <span class="op">=</span> <span class="fu"><a href="../reference/new_board_options.html">new_n_rows_option</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;board&gt;</span></span>
-<span><span class="co">#&gt; ID: "decent_bat"</span></span>
-<span><span class="co">#&gt; Name: "Decent bat"</span></span>
+<span><span class="co">#&gt; ID: "free_ram"</span></span>
+<span><span class="co">#&gt; Name: "Free ram"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Options:</span></span>
 <span><span class="co">#&gt; &lt;board_options[1]&gt;</span></span>
-<span><span class="co">#&gt;   n_rows: 25</span></span></code></pre></div>
+<span><span class="co">#&gt;   n_rows of blockr.core: 25</span></span></code></pre></div>
 </div>
 <p>Several values go in a list, as <code>new_board(options = list(new_n_rows_option(25), blockr.dock::new_compact_option(TRUE)))</code> gives them. Each value takes the shape that the board option’s schema in the browser gives, since R converts nothing. The browser refuses a board that holds a value that its schema refuses, naming the board option.</p>
+<p>In version 0.2, a board option is named by the package that lists it and its ID within that package, such as <code>n_rows</code> of blockr.core. So two packages may each list a board option of one ID. A script makes a board option with the constructor of the package that lists it, such as <code><a href="../reference/new_board_options.html">new_n_rows_option()</a></code>. The function <code><a href="../reference/new_board_options.html">new_board_option()</a></code> takes that package from its argument <code>package</code>, which defaults to the package that the constructor calling it lives in. The functions that read board options give the package beside the ID:</p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Version 0.1</th>
+<th>Version 0.2</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>board_option_id(opt)</code> gives <code>"n_rows"</code>
+</td>
+<td>It gives <code>list(package = "blockr.core", id = "n_rows")</code>
+</td>
+</tr>
+<tr class="even">
+<td>
+<code>board_option_ids(board)</code> gives a character vector</td>
+<td>It gives a list of such IDs</td>
+</tr>
+<tr class="odd">
+<td>
+<code>board_option_values(board)</code> gives the values by ID, as <code>list(n_rows = 25)</code>
+</td>
+<td>It gives them by package and then by ID, as <code>list(blockr.core = list(n_rows = 25))</code>
+</td>
+</tr>
+<tr class="even">
+<td>
+<code>board_options(board)[["n_rows"]]</code> gives a board option by its ID</td>
+<td>A set of board options has no names, so a script reads a value through <code><a href="../reference/new_board_options.html">board_option_values()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># blockr.core 0.1</span></span>
+<span><span class="fu"><a href="../reference/new_board_options.html">board_option_values</a></span><span class="op">(</span><span class="va">board</span><span class="op">)</span><span class="op">[[</span><span class="st">"n_rows"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># blockr.core 0.2</span></span>
+<span><span class="fu"><a href="../reference/new_board_options.html">board_option_values</a></span><span class="op">(</span><span class="va">board</span><span class="op">)</span><span class="op">[[</span><span class="st">"blockr.core"</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"n_rows"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+</div>
 <p>The board option <code>dark_mode</code> keeps its value with the user, since the mode is a reader’s choice. The browser keeps the mode that the user picks, for every board that they open in that browser, and no saved board holds a value of <code>dark_mode</code>. So <code><a href="../reference/new_board_options.html">new_dark_mode_option()</a></code> takes no value, where version 0.1 took one. A script sets the default through the blockr option <code>dark_mode</code> instead, as <code>options(blockr.dark_mode = "dark")</code> does. A board saved with a value of <code>dark_mode</code> opens without it, and the browser says so.</p>
 <p>Six board options of version 0.1 are gone, with their constructors:</p>
 <table class="table caption-top">
@@ -381,7 +429,7 @@
 </h2>
 <p>The blockr option <code>locked</code> locks the board, as in version 0.1. In version 0.1, a reader of a locked board can still change the inputs of every block. In version 0.2, the board lock also fixes the state of each block, unless the block’s own lock says otherwise. So a script that leaves a block open to readers gives the block <code>locked = FALSE</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.2, with options(blockr.locked = TRUE)</span></span>
 <span><span class="fu"><a href="../reference/serve.html">serve</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/new_board.html">new_board</a></span><span class="op">(</span></span>
@@ -398,13 +446,13 @@
 </h2>
 <p>The static block holds an R expression in version 0.2, given as a string, where it held a data frame. R evaluates the expression for the block’s result. The code exported for the board holds the expression, so it reproduces the data:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.1</span></span>
 <span><span class="fu"><a href="../reference/new_static_block.html">new_static_block</a></span><span class="op">(</span><span class="va">iris</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/new_static_block.html">new_static_block</a></span><span class="op">(</span><span class="fu">safetyData</span><span class="fu">::</span><span class="va">adam_adsl</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.2</span></span>
 <span><span class="fu"><a href="../reference/new_static_block.html">new_static_block</a></span><span class="op">(</span><span class="st">"datasets::iris"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;static_block&lt;block&gt;&gt;</span></span>
@@ -426,7 +474,7 @@
 <p>A block class that a script defines with <code>new_block()</code>, or with one of its specializations such as <code>new_transform_block()</code>, is ported to <code><a href="../reference/new_block_class.html">new_block_class()</a></code>. The section <a href="create-block.html#porting-a-block-from-new_block">Porting a block from <code>new_block()</code></a> of the guide for block class authors gives each step.</p>
 <p>The class’s registry id holds the id that <code><a href="../reference/new_block_class.html">new_block_class()</a></code> takes, with a package of <code>NULL</code>, since a class that a script defines records no package. In version 0.1, a registry id was one string. In version 0.2, <code><a href="../reference/register_block.html">registry_id_from_block()</a></code> gives a list of the class’s <code>package</code> and its <code>id</code>, and <code><a href="../reference/register_block.html">list_blocks()</a></code> gives the classes that the block registry of the process holds as rows of <code>package</code> and <code>id</code>, as <code><a href="../reference/register_block.html">available_blocks()</a></code> does. The function <code><a href="../reference/register_block.html">unregister_blocks()</a></code> takes such rows, or one registry id, and <code><a href="../reference/register_block.html">create_block()</a></code> takes the class’s id with its package in <code>package</code>, as <code>create_block("head_block", package = "blockr.core")</code>, where the package is left out for a class that a script defines. The function <code><a href="../reference/register_block.html">register_block()</a></code> takes the constructor that <code><a href="../reference/new_block_class.html">block_constructor()</a></code> makes, and no longer the name of a constructor. It takes neither <code>uid</code> nor <code>package</code> nor <code>classes</code>. It takes no <code>details</code> either, since nothing shows them. Nor does it take <code>arguments</code> or <code>examples</code>, so a script drops its calls of <code>new_arg_spec()</code>, <code>new_arg_specs()</code> and the type constructors such as <code>arg_string()</code>. The schema of the block’s state, which the class’s module ships, gives each state arg’s type and description instead:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.1</span></span>
 <span><span class="fu"><a href="../reference/register_block.html">register_block</a></span><span class="op">(</span></span>
 <span>  ctor <span class="op">=</span> <span class="va">new_identity_block</span>,</span>
@@ -436,7 +484,7 @@
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.2</span></span>
 <span><span class="va">new_identity_block</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/new_block_class.html">block_constructor</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/new_block_class.html">new_block_class</a></span><span class="op">(</span></span>
@@ -458,7 +506,7 @@
 </h2>
 <p>Nothing changes a board in R in version 0.2, since the browser makes every change. So the setters and modifiers of board objects are gone: <code>board_blocks&lt;-</code>, <code>board_links&lt;-</code>, <code>board_stacks&lt;-</code>, <code>board_options&lt;-</code>, <code>block_name&lt;-</code>, <code>stack_blocks&lt;-</code> and <code>stack_name&lt;-</code>, and <code>rm_blocks()</code>, <code>modify_board_links()</code>, <code>modify_board_stacks()</code>, <code>update_link()</code>, <code>update_stack()</code>, <code>add_block_to_stack()</code>, <code>remove_block_from_stack()</code>, <code>clear_board()</code> and <code>set_board_option_value()</code>. A script that derives a board from another builds the new board from the other’s parts, which the accessors give. Both examples below start from this board:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">board</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/new_board.html">new_board</a></span><span class="op">(</span></span>
 <span>  blocks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    a <span class="op">=</span> <span class="fu"><a href="../reference/new_dataset_block.html">new_dataset_block</a></span><span class="op">(</span><span class="st">"BOD"</span><span class="op">)</span>,</span>
@@ -474,7 +522,7 @@
 </div>
 <p>Version 0.1 removes block <code>b</code> with <code>rm_blocks()</code>, once its links are gone:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.1</span></span>
 <span><span class="va">lnks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/board_blocks.html">board_links</a></span><span class="op">(</span><span class="va">board</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/board_blocks.html">board_links</a></span><span class="op">(</span><span class="va">board</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">lnks</span><span class="op">[</span><span class="va">lnks</span><span class="op">$</span><span class="va">from</span> <span class="op">!=</span> <span class="st">"b"</span> <span class="op">&amp;</span> <span class="va">lnks</span><span class="op">$</span><span class="va">to</span> <span class="op">!=</span> <span class="st">"b"</span><span class="op">]</span></span>
@@ -482,7 +530,7 @@
 </div>
 <p>Version 0.2 builds a board without it. The links and stacks of the new board leave out the block too:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.2</span></span>
 <span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="../reference/board_blocks.html">board_blocks</a></span><span class="op">(</span><span class="va">board</span><span class="op">)</span><span class="op">)</span>, <span class="st">"b"</span><span class="op">)</span></span>
 <span><span class="va">lnks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/board_blocks.html">board_links</a></span><span class="op">(</span><span class="va">board</span><span class="op">)</span></span>
@@ -512,7 +560,7 @@
 </h2>
 <p>A board that version 0.1 saved opens in version 0.2 once a conversion has turned the file into a JSON board. The package blockr.convert does that conversion, so that core holds no code that reads the files of version 0.1. Its function <code>convert_file()</code> reads such a file and writes the JSON board, which <code><a href="../reference/serve.html">serve()</a></code> serves by its path, as version 0.1 served the file:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.2</span></span>
 <span><span class="fu">blockr.convert</span><span class="fu">::</span><span class="fu">convert_file</span><span class="op">(</span><span class="st">"board-0.1.json"</span>, out <span class="op">=</span> <span class="st">"board.json"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/serve.html">serve</a></span><span class="op">(</span><span class="st">"board.json"</span><span class="op">)</span></span></code></pre></div>
@@ -522,13 +570,13 @@
 </h2>
 <p>The function <code><a href="../reference/serve.html">serve()</a></code> still serves a single block with fixed data, for the block’s developer. It no longer takes <code>id</code>. Each entry of <code>data</code> needs a name, that of the block’s input that it binds to, or any name for a block with a variadic input, such as the rbind block:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.1</span></span>
 <span><span class="fu"><a href="../reference/serve.html">serve</a></span><span class="op">(</span><span class="fu"><a href="../reference/new_head_block.html">new_head_block</a></span><span class="op">(</span><span class="op">)</span>, id <span class="op">=</span> <span class="st">"head"</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">iris</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/serve.html">serve</a></span><span class="op">(</span><span class="fu"><a href="../reference/new_rbind_block.html">new_rbind_block</a></span><span class="op">(</span><span class="op">)</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">iris</span>, <span class="va">iris</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.2</span></span>
 <span><span class="fu"><a href="../reference/serve.html">serve</a></span><span class="op">(</span><span class="fu"><a href="../reference/new_head_block.html">new_head_block</a></span><span class="op">(</span><span class="op">)</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">iris</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/serve.html">serve</a></span><span class="op">(</span><span class="fu"><a href="../reference/new_rbind_block.html">new_rbind_block</a></span><span class="op">(</span><span class="op">)</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">iris</span>, b <span class="op">=</span> <span class="va">iris</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>

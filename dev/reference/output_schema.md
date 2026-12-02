@@ -66,8 +66,8 @@ run_output_class_request(
 
 - options:
 
-  The board option values that the output was asked with, by board
-  option id
+  The board option values that the output was asked with, by package and
+  then by board option ID
 
 - params:
 
@@ -118,7 +118,8 @@ function takes it:
 
 - The result that the output was made from, in `result`.
 
-- The board option values that the output was asked with, in `options`.
+- The board option values that the output was asked with, in `options`,
+  by package and then by ID.
 
 - The parameters that the output was asked with, in `params`.
 

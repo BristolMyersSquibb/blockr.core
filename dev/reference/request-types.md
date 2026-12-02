@@ -10,11 +10,6 @@ Core's types are these:
 ## Usage
 
 ``` r
-board_option_requests(x, ...)
-
-# S3 method for class 'board_option'
-board_option_requests(x, ...)
-
 plugin_requests(x, ...)
 
 # S3 method for class 'plugin'
@@ -25,9 +20,7 @@ plugin_requests(x, ...)
 
 - x:
 
-  A board option, for `board_option_requests()`, and for
-  `plugin_requests()`, a plugin, which the constructor of the plugin's
-  class makes
+  A plugin, which the constructor of the plugin's class makes
 
 - ...:
 
@@ -35,9 +28,8 @@ plugin_requests(x, ...)
 
 ## Value
 
-The generics `board_option_requests()` and `plugin_requests()` return
-the requests of a board option and of a plugin class, each a list of
-functions by name.
+The generic `plugin_requests()` returns the requests of a plugin class,
+a list of functions by name.
 
 ## Details
 
@@ -63,10 +55,10 @@ functions by name.
 
 - The type `option`, a board option's request, which the board option's
   UI sends. R finds it among the requests of the board option that
-  `option` names, which
+  `option` names by its package and its ID, which
   [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md)
-  gets from the method of `board_option_requests()` for the board
-  option's class, `{id}_option`, as it builds the app.
+  reads from the board option's entry in that package's listing as it
+  builds the app.
 
 - The type `plugin`, a plugin's request, which a plugin sends through
   `CoreApi.request()` in the client. R finds it among the requests of
@@ -89,12 +81,14 @@ makes, and reports how far it has come with
 [`report_progress()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/report_progress.md).
 
 The package that ships a board option gives the board option's requests
-with a method of `board_option_requests()` for the board option's class.
+in the board option's entry of its `._BLOCKR_MODULES_`, in `requests`,
+beside its module (see
+[`read_blocks_yml()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/read_blocks_yml.md)).
 The package of a plugin class gives the class's requests with a method
-of `plugin_requests()` for the class. Each method returns the requests
-as a list of functions by name. R calls a board option's request, or a
-plugin's, with the arguments that the client passes, by name, and with
-the request's body in its argument `file`, where the function takes one.
+of `plugin_requests()` for the class. Each gives the requests as a list
+of functions by name. R calls a board option's request, or a plugin's,
+with the arguments that the client passes, by name, and with the
+request's body in its argument `file`, where the function takes one.
 That is a list of the path of the temporary file that R wrote the bytes
 to, in `datapath`, and the file's `name`, `type` and `size`. R passes a
 plugin's request the blocks that it reads as well, in its argument
@@ -107,12 +101,18 @@ locked board as on any other.
 ## Examples
 
 ``` r
-# A package that ships the board option data_dir gives its requests.
-board_option_requests.data_dir_option <- function(x, ...) {
-  list(list_dir = function(path = ".") list.files(path))
-}
+# A package that ships the board option data_dir lists its requests beside
+# its module, in the board option's entry of its `._BLOCKR_MODULES_`.
+listing <- list(
+  options = list(
+    data_dir = list(
+      module = "js/data-dir.js",
+      requests = list(list_dir = function(path = ".") list.files(path))
+    )
+  )
+)
 
-names(board_option_requests(new_board_option("data_dir")))
+names(listing$options$data_dir$requests)
 #> [1] "list_dir"
 
 # blockr.code, whose plugin class is code_plugin, gives the request

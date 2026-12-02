@@ -48,8 +48,9 @@ the client loads it before it asks for a block's first output, and in
 each output that it sends. A renderer names no board options of its own.
 It reads those that its family names for its outputs (see
 [`new_output_family()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_output_family.md)),
-through its host, as `host.option("n_rows")`, which throws for any other
-ID, naming the block class, the renderer and the ID. So the board
+through its host, each by its package and its ID, as
+`host.option(host.id("blockr.core", "n_rows"))`, which throws for any
+other ID, naming the block class, the renderer and the ID. So the board
 options of a family's outputs are the same, whichever renderer a
 deployment draws them with. It draws its family's outputs by their
 output class, whatever data model a method of the family made them from,

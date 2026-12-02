@@ -141,8 +141,6 @@ Utilities for creating an working with boards
   [`board_option_values()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md)
   [`combine_board_options()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md)
   : Board options
-- [`board_option_version()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/board_option_version.md)
-  : Board option versions
 - [`locked-board`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/locked-board.md)
   : Locked boards
 
@@ -174,8 +172,7 @@ What a package declares in R of its client
   : What a package lists for core
 - [`install_js_types()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/install_js_types.md)
   : Install the types that a package's client is written against
-- [`board_option_requests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md)
-  [`plugin_requests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md)
+- [`plugin_requests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md)
   : Request types
 - [`report_progress()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/report_progress.md)
   : Progress of a request

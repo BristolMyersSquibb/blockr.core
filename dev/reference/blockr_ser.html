@@ -149,8 +149,8 @@ package that the board's content comes from, by package.
 Those are the packages of the plugins' classes and of the blocks' classes,
 which each block and each plugin records apart from its class's id.
 A block class that an app script defines records no package.
-They are also the packages that list the board options that the board holds
-a value of, since a board option's ID names no package.
+They are also the packages of the board options that the board holds a
+value of.
 The board holds its <code>id</code> and <code>name</code>, its blocks, links and stacks, each by
 ID, in their order, and the state of its plugins, by the package of each
 plugin's class and then by the id of the class.
@@ -158,12 +158,12 @@ Each block holds the version of its class's state in <code>version</code> (see
 <code><a href="new_block_class.html">new_block_class()</a></code>), and so does each plugin, beside its state (see
 <code><a href="new_plugin.html">plugin_version()</a></code>), so that the client migrates by the versions of the
 shapes that a JSON board holds.
-It holds each board option that the script gives a value, by ID, as its
-<code>value</code> with the <code>version</code> of the value's shape (see
-<code><a href="board_option_version.html">board_option_version()</a></code>), and no other.
-Beside the value, it holds the <code>package</code> that lists the board option, or
-<code>null</code> where no available package lists it, since a board option's ID names
-no package.</p>
+It holds each board option that the script gives a value, by the package
+that lists the board option and then by its ID, as its <code>value</code> with the
+<code>version</code> of the value's shape, and no other.
+The board option's entry in its package's listing gives the version, which
+is 1 where no available package lists the board option (see
+<code><a href="read_blocks_yml.html">read_blocks_yml()</a></code>).</p>
 <p>A plugin is written under the package and the id of its class, as
 <code>plugins$blockr.dag$dag_plugin</code>, as its <code>state</code>, with the <code>version</code> of its
 class's state (see <code><a href="new_plugin.html">new_plugin()</a></code>).
@@ -258,10 +258,10 @@ a data frame, is an error. A named vector is written as an object.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..$ blocks: 'AsIs' chr "a"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..$ color : chr NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ options:List of 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   .. ..$ n_rows:List of 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..$ value  : int 25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..$ version: int 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..$ package: chr "blockr.core"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   .. ..$ blockr.core:List of 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..$ n_rows:List of 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. .. ..$ value  : int 25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. .. ..$ version: int 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ plugins: Named list()</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

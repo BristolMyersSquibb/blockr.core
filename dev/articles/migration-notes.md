@@ -330,12 +330,12 @@ new_board(options = new_n_rows_option(value = 25, label = "Rows"))
 # blockr.core 0.2
 new_board(options = new_n_rows_option(25))
 #> <board>
-#> ID: "decent_bat"
-#> Name: "Decent bat"
+#> ID: "free_ram"
+#> Name: "Free ram"
 #> 
 #> Options:
 #> <board_options[1]>
-#>   n_rows: 25
+#>   n_rows of blockr.core: 25
 ```
 
 Several values go in a list, as
@@ -343,6 +343,36 @@ Several values go in a list, as
 gives them. Each value takes the shape that the board option’s schema in
 the browser gives, since R converts nothing. The browser refuses a board
 that holds a value that its schema refuses, naming the board option.
+
+In version 0.2, a board option is named by the package that lists it and
+its ID within that package, such as `n_rows` of blockr.core. So two
+packages may each list a board option of one ID. A script makes a board
+option with the constructor of the package that lists it, such as
+[`new_n_rows_option()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md).
+The function
+[`new_board_option()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md)
+takes that package from its argument `package`, which defaults to the
+package that the constructor calling it lives in. The functions that
+read board options give the package beside the ID:
+
+| Version 0.1 | Version 0.2 |
+|----|----|
+| `board_option_id(opt)` gives `"n_rows"` | It gives `list(package = "blockr.core", id = "n_rows")` |
+| `board_option_ids(board)` gives a character vector | It gives a list of such IDs |
+| `board_option_values(board)` gives the values by ID, as `list(n_rows = 25)` | It gives them by package and then by ID, as `list(blockr.core = list(n_rows = 25))` |
+| `board_options(board)[["n_rows"]]` gives a board option by its ID | A set of board options has no names, so a script reads a value through [`board_option_values()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md) |
+
+``` r
+
+# blockr.core 0.1
+board_option_values(board)[["n_rows"]]
+```
+
+``` r
+
+# blockr.core 0.2
+board_option_values(board)[["blockr.core"]][["n_rows"]]
+```
 
 The board option `dark_mode` keeps its value with the user, since the
 mode is a reader’s choice. The browser keeps the mode that the user

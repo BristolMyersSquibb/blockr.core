@@ -54,7 +54,8 @@ capture_plot(expr, env)
 
 - options:
 
-  The values of the board options, by board option id
+  The values of the board options, by package and then by board option
+  ID, as `list(blockr.core = list(n_rows = 5L))`
 
 - info:
 

@@ -46,7 +46,8 @@ run_block_request(
   For `new_block_request()`, the constructor of the board option the
   request reads, or a list of constructors named by the arguments that
   take their values, and for `run_block_request()`, the values of the
-  board options it reads, by id
+  board options it reads, by package and then by ID, as
+  `list(blockr.core = list(n_rows = 5L))`
 
 - volatile, action:
 
@@ -91,9 +92,10 @@ the board option's value in its argument `options`, and given a named
 list of them, it takes each value in the argument of that name. A value
 comes whole, whatever its shape, a single value, several, `NULL` or a
 list. The client sends exactly the values of the board options a request
-reads, by id, and keeps its answers by them, so that a board option it
-does not read changes none of them, and an argument whose board option
-the client sends no value for is left missing.
+reads, by the package of each and then by its ID, as a board holds them,
+and keeps its answers by them, so that a board option it does not read
+changes none of them, and an argument whose board option the client
+sends no value for is left missing.
 
 A request's answer is kept by the client, but for a `volatile` request,
 which goes to R every time and suits a cheap lookup outside the board,
@@ -113,23 +115,22 @@ and sends no file with a request that names none.
 ## Examples
 
 ``` r
-new_dir_option <- function(value) {
-  new_board_option("dir", value)
-}
-
 dir_block <- new_block_class(
   "dir_block",
   expr = function(path = character()) bbquote(readLines(.(path))),
   ui = js_module("dir-block.js"),
   requests = list(
     files = new_block_request(
-      function(options, pattern = "") list.files(options, pattern),
-      options = new_dir_option,
+      function(dir = ".", pattern = "") list.files(dir, pattern),
       volatile = TRUE
     ),
     preview = new_block_request(
-      function(path, dir, n = 3L) readLines(file.path(dir, path), n),
-      options = list(dir = new_dir_option)
+      function(path, options) readLines(path, options),
+      options = new_n_rows_option
+    ),
+    head = new_block_request(
+      function(path, rows) readLines(path, rows),
+      options = list(rows = new_n_rows_option)
     ),
     count = new_block_request(
       function(upload) length(readLines(upload$datapath)),
@@ -138,22 +139,30 @@ dir_block <- new_block_class(
   )
 )
 
-dir_block$requests$preview
+dir_block$requests$head
 #> <block_request>
-#> Arguments: "path", "dir" (board option) and "n"
+#> Arguments: "path" and "rows" (board option)
 dir_block$requests$count
 #> <block_request>
 #> Arguments: "upload" (file)
 
 pkg <- system.file(package = "blockr.core")
+rows <- list(blockr.core = list(n_rows = 3L))
 
-run_block_request(dir_block, "files", options = list(dir = pkg))
+run_block_request(dir_block, "files", args = list(dir = pkg))
 #>  [1] "DESCRIPTION" "INDEX"       "Meta"        "NAMESPACE"   "NEWS.md"    
 #>  [6] "R"           "README.md"   "SHA256"      "WORDLIST"    "board"      
 #> [11] "help"        "html"        "ids"         "js"          "outputs"    
 #> [16] "protocol"    "registry"    "types"      
-run_block_request(dir_block, "preview", args = list(path = "DESCRIPTION"),
-                  options = list(dir = pkg))
+run_block_request(dir_block, "preview",
+                  args = list(path = file.path(pkg, "DESCRIPTION")),
+                  options = rows)
+#> [1] "Package: blockr.core"                                                  
+#> [2] "Title: Graphical Web-Framework for Data Manipulation and Visualization"
+#> [3] "Version: 0.2.0"                                                        
+run_block_request(dir_block, "head",
+                  args = list(path = file.path(pkg, "DESCRIPTION")),
+                  options = rows)
 #> [1] "Package: blockr.core"                                                  
 #> [2] "Title: Graphical Web-Framework for Data Manipulation and Visualization"
 #> [3] "Version: 0.2.0"                                                        

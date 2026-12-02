@@ -84,7 +84,7 @@ the board.</p>
 <div class="section level2">
 <h2 id="coreapi">CoreApi<a class="anchor" aria-label="anchor" href="#coreapi"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L28" class="external-link">srcts/types/core-api.ts:28</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L28" class="external-link">srcts/types/core-api.ts:28</a></p>
 <p>What core gives a frontend and a plugin, through which they work on
 the board, as Drawing the board has it (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#what-core-gives-plugins" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#what-core-gives-plugins</a>).
 Core makes one for each board that opens, and ends it as the next board
@@ -138,7 +138,7 @@ whose caller shows the notification itself, or hands it on, passes a
 notifier in its options, which takes the notification in place of core,
 as <a href="Notifications.html#notifier"><code>Notifier</code></a> has
 it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L49" class="external-link">srcts/types/core-api.ts:49</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L49" class="external-link">srcts/types/core-api.ts:49</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -151,7 +151,7 @@ refuses a command, or a batch, of whatever origin, core tells the user
 why through a notification of the code <code>board_edit_failed</code>,
 and run() still rejects with the reason, unless the call’s notifier
 takes the notification, as for the store.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L57" class="external-link">srcts/types/core-api.ts:57</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L57" class="external-link">srcts/types/core-api.ts:57</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -169,7 +169,7 @@ An input’s target names the block and the input, as { block: “b”, input:
 hands it only to a board action whose <code>on</code> names inputs. Core
 registers its own and those that the classes of the app’s plugins list
 in <code>boardActions</code>, for each board that opens.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L71" class="external-link">srcts/types/core-api.ts:71</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L71" class="external-link">srcts/types/core-api.ts:71</a></td>
 </tr>
 <tr class="even">
 <td><code>boardActions.on</code></td>
@@ -184,7 +184,7 @@ name a role, it gives only the one that plays the role in the app, in
 the place of the role’s default (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#roles" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#roles</a>).
 It throws for what is no target, and gives none while the store holds no
 board.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L83" class="external-link">srcts/types/core-api.ts:83</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L83" class="external-link">srcts/types/core-api.ts:83</a></td>
 </tr>
 <tr class="odd">
 <td><code>boardActions.menu</code></td>
@@ -219,7 +219,7 @@ serve() serves alone, which shows no menu, and it closes the menu that
 is open. The keyboard’s focus returns to <code>el</code> as the menu
 closes. It throws for what is no target, and for options without
 <code>el</code> and <code>anchor</code>.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L112" class="external-link">srcts/types/core-api.ts:112</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L112" class="external-link">srcts/types/core-api.ts:112</a></td>
 </tr>
 <tr class="even">
 <td><code>boardActions.trigger</code></td>
@@ -262,7 +262,7 @@ caller’s <code>extend</code> and notifier take part until then, on the
 target that the advanced action opened on, as menu() has it. It rejects
 for an id that no board action or role has, for what is no target, and
 for options without <code>el</code>.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L151" class="external-link">srcts/types/core-api.ts:151</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L151" class="external-link">srcts/types/core-api.ts:151</a></td>
 </tr>
 <tr class="odd">
 <td><code>boardActions.mountAdvanced</code></td>
@@ -284,7 +284,7 @@ board action that names a role that it does not play. It throws for an
 id that no board action or role has, for a board action without an
 advanced action, for what is no target or no element, and once the next
 board has opened.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L183" class="external-link">srcts/types/core-api.ts:183</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L183" class="external-link">srcts/types/core-api.ts:183</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -298,7 +298,7 @@ board has opened.</td>
 <code>"subscribe"</code>&gt;</td>
 <td>The scheduler’s methods for frontends and plugins. Core alone calls
 the others.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L189" class="external-link">srcts/types/core-api.ts:189</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L189" class="external-link">srcts/types/core-api.ts:189</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -311,8 +311,10 @@ the others.</td>
 </td>
 <td>The board options that packages define, by id, and the value of
 each, as the board holds it, which is undefined where the board holds
-none.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L199" class="external-link">srcts/types/core-api.ts:199</a></td>
+none. A board option’s id is its package and its id within the package,
+as <code>core.id("blockr.core", "n_rows")</code> gives it, so that two
+packages may each define a board option of one id.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L202" class="external-link">srcts/types/core-api.ts:202</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -324,7 +326,7 @@ none.</td>
 named by the id of its class, and the definitions of their classes (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#running-a-plugin" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#running-a-plugin</a>).
 Core registers the class of each of the app’s plugins itself, from the
 default export of the module that R names for it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L213" class="external-link">srcts/types/core-api.ts:213</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L216" class="external-link">srcts/types/core-api.ts:216</a></td>
 </tr>
 <tr class="odd">
 <td><code>plugins.appPlugins</code></td>
@@ -335,7 +337,7 @@ class’s name, as R’s reply to <code>hello</code> names them, in the
 order of the rows that <code><a href="../../reference/serve.html">serve()</a></code> takes. It returns the same
 map while the board is open, and an empty one while no board is
 open.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L220" class="external-link">srcts/types/core-api.ts:220</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L223" class="external-link">srcts/types/core-api.ts:223</a></td>
 </tr>
 <tr class="even">
 <td><code>plugins.pluginClass</code></td>
@@ -344,7 +346,7 @@ open.</td>
 </td>
 <td>The definition of the class of a plugin that runs. It throws for a
 plugin that the app does not run.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L225" class="external-link">srcts/types/core-api.ts:225</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L228" class="external-link">srcts/types/core-api.ts:228</a></td>
 </tr>
 <tr class="odd">
 <td><code>plugins.storage</code></td>
@@ -355,7 +357,7 @@ plugin that the app does not run.</td>
 <td>The storage of the app’s storage plugin, whose controls a frontend
 draws, or undefined where the app runs none, where a frontend draws no
 storage control.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L231" class="external-link">srcts/types/core-api.ts:231</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L234" class="external-link">srcts/types/core-api.ts:234</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -366,7 +368,7 @@ storage control.</td>
 <td>The locks that the app sets, from R’s reply to <code>hello</code>:
 whether the board lock and the load lock are on. The store’s locked()
 says which blocks the board lock leaves open.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L238" class="external-link">srcts/types/core-api.ts:238</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L241" class="external-link">srcts/types/core-api.ts:241</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -377,7 +379,7 @@ says which blocks the board lock leaves open.</td>
 <td><a href="Outputs.html#outputevents"><code>OutputEvents</code></a></td>
 <td>What renderers report that the user did, such as a selection, for
 plugins to act on.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L243" class="external-link">srcts/types/core-api.ts:243</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L246" class="external-link">srcts/types/core-api.ts:246</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -396,7 +398,7 @@ that core mounts through its host. Core holds them outside the board, in
 the order they came, so that one raised before the frontend draws still
 reaches it. It withdraws those that concern a block, a link or a stack
 as that leaves the board, and every one as the next board opens.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L257" class="external-link">srcts/types/core-api.ts:257</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L260" class="external-link">srcts/types/core-api.ts:260</a></td>
 </tr>
 <tr class="odd">
 <td><code>notifications.notify</code></td>
@@ -413,14 +415,14 @@ work that raises it can outlive what it concerns, which core logs at
 debug. Core logs at error one from a plugin that the app does not run or
 about a board object that the board has never held, since only a mistake
 in the plugin names one.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L268" class="external-link">srcts/types/core-api.ts:268</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L271" class="external-link">srcts/types/core-api.ts:271</a></td>
 </tr>
 <tr class="even">
 <td><code>notifications.get</code></td>
 <td><code>public</code></td>
 <td>() =&gt; readonly <a href="Notifications.html#notification"><code>Notification</code></a>[]</td>
 <td>Those that hold, the same array until one comes or goes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L270" class="external-link">srcts/types/core-api.ts:270</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L273" class="external-link">srcts/types/core-api.ts:273</a></td>
 </tr>
 <tr class="odd">
 <td><code>notifications.subscribe</code></td>
@@ -429,7 +431,7 @@ in the plugin names one.</td>
 </td>
 <td>Calls <code>fn</code> with those that hold whenever one comes or
 goes, as React’s useSyncExternalStore follows a store with get().</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L275" class="external-link">srcts/types/core-api.ts:275</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L278" class="external-link">srcts/types/core-api.ts:278</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -442,7 +444,7 @@ into a block, and which a plugin such as the assistant reads to tell
 which block the user is looking at. Core holds it for the page, outside
 the board, so that nothing saves or undoes it, and no block has focus as
 a board opens.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L291" class="external-link">srcts/types/core-api.ts:291</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L294" class="external-link">srcts/types/core-api.ts:294</a></td>
 </tr>
 <tr class="odd">
 <td><code>focus.get</code></td>
@@ -450,7 +452,7 @@ a board opens.</td>
 <td>() =&gt; <code>string</code> | <code>null</code>
 </td>
 <td>The block that has focus, or null for none.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L293" class="external-link">srcts/types/core-api.ts:293</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L296" class="external-link">srcts/types/core-api.ts:296</a></td>
 </tr>
 <tr class="even">
 <td><code>focus.set</code></td>
@@ -459,7 +461,7 @@ a board opens.</td>
 </td>
 <td>Gives the block focus, or with null takes focus from every block. It
 throws for a block that the board does not hold.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L298" class="external-link">srcts/types/core-api.ts:298</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L301" class="external-link">srcts/types/core-api.ts:301</a></td>
 </tr>
 <tr class="odd">
 <td><code>focus.subscribe</code></td>
@@ -469,7 +471,7 @@ throws for a block that the board does not hold.</td>
 <td>Calls <code>fn</code> with the block that has focus whenever that
 changes, as where the block with focus leaves the board, which leaves no
 block with focus.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L303" class="external-link">srcts/types/core-api.ts:303</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L306" class="external-link">srcts/types/core-api.ts:306</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -485,7 +487,7 @@ sidebar does (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite
 Core’s basic frontend selects nothing. Core holds the selection for the
 page, outside the board, as it holds focus, so that nothing saves or
 undoes it, and nothing is selected as a board opens.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L315" class="external-link">srcts/types/core-api.ts:315</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L318" class="external-link">srcts/types/core-api.ts:318</a></td>
 </tr>
 <tr class="odd">
 <td><code>selection.get</code></td>
@@ -493,7 +495,7 @@ undoes it, and nothing is selected as a board opens.</td>
 <td>() =&gt; readonly <a href="Board.html#boardobject"><code>BoardObject</code></a>[]</td>
 <td>The board objects that the user selected, the same array until they
 change, which is empty where nothing is selected.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L320" class="external-link">srcts/types/core-api.ts:320</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L323" class="external-link">srcts/types/core-api.ts:323</a></td>
 </tr>
 <tr class="even">
 <td><code>selection.set</code></td>
@@ -508,7 +510,7 @@ board objects, and for a board object that the board does not hold: a
 block, a link or a stack that the board lacks, a board option whose
 value the board lacks, or a plugin that the app does not run. The
 selection then stays as it was.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L331" class="external-link">srcts/types/core-api.ts:331</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L334" class="external-link">srcts/types/core-api.ts:334</a></td>
 </tr>
 <tr class="odd">
 <td><code>selection.subscribe</code></td>
@@ -518,7 +520,7 @@ selection then stays as it was.</td>
 <td>Calls <code>fn</code> with the board objects selected whenever they
 change, as where a selected board object leaves the board, which leaves
 the selection with it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L337" class="external-link">srcts/types/core-api.ts:337</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L340" class="external-link">srcts/types/core-api.ts:340</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -536,7 +538,7 @@ Core holds it for the page, outside the board, as it holds focus. Core
 asks R for a block’s output only while it holds the block or the plugin
 whose UI holds the output, as <a href="#coreapimountoutput"><code>CoreApi.mountOutput()</code></a> has
 it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L350" class="external-link">srcts/types/core-api.ts:350</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L353" class="external-link">srcts/types/core-api.ts:353</a></td>
 </tr>
 </tbody>
 </table>
@@ -550,7 +552,7 @@ it.</td>
 <blockquote>
 <p><strong>blockRegistry</strong>(): <a href="Blocks.html#blockregistry"><code>BlockRegistry</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L194" class="external-link">srcts/types/core-api.ts:194</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L194" class="external-link">srcts/types/core-api.ts:194</a></p>
 <p>The block registry’s entries by registry id, for pickers, as R’s
 reply to <code>hello</code> gives them for the board, in R’s order.</p>
 <div class="section level5">
@@ -565,7 +567,7 @@ reply to <code>hello</code> gives them for the board, in R’s order.</p>
 <blockquote>
 <p><strong>log</strong>(<code>pkg</code>): <a href="Log.html#log"><code>Log</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L284" class="external-link">srcts/types/core-api.ts:284</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L287" class="external-link">srcts/types/core-api.ts:287</a></p>
 <p>A log whose lines name the package, as
 <code>core.log("blockr.dock").warn(...)</code> writes a warning of
 blockr.dock, which the page’s logger writes out, to the browser’s
@@ -597,7 +599,7 @@ It throws for a package that is no non-empty string.</p>
 <blockquote>
 <p><strong>show</strong>(<code>object</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>void</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L364" class="external-link">srcts/types/core-api.ts:364</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L367" class="external-link">srcts/types/core-api.ts:367</a></p>
 <p>Has the frontend show a block or a plugin in its own way, as the DAG
 shows a block as the user selects its node (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#showing-a-block-or-a-plugin" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#showing-a-block-or-a-plugin</a>).
 It throws for a block that the board does not hold, and for a plugin
@@ -641,7 +643,7 @@ opened, it shows nothing.</p>
 <code>name</code>, <code>args?</code>, <code>opts?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="https://developer.mozilla.org/docs/Web/API/Blob" class="external-link"><code>Blob</code></a>
 | <code>T</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L373" class="external-link">srcts/types/core-api.ts:373</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L376" class="external-link">srcts/types/core-api.ts:376</a></p>
 <p>A request of a plugin that runs, by the id of the plugin’s class,
 which the method of R’s plugin_requests() for the class answers. Its
 args go to the request’s function by name. Core has the blocks that it
@@ -716,7 +718,7 @@ about the plugin, unless the request’s notifier takes them.</p>
 <p><strong>id</strong>&lt;<code>P</code>&gt;(<code>pkg</code>,
 <code>id</code>): <a href="Board.html#id"><code>Id</code></a>&lt;<code>P</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L386" class="external-link">srcts/types/core-api.ts:386</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L389" class="external-link">srcts/types/core-api.ts:389</a></p>
 <p>The id of what a package defines, by the package and the id within
 it, as id(“blockr.dock”, “dock_plugin”). Core makes one object for each
 pair, and every id that core gives for the pair is that object. So ===
@@ -775,7 +777,7 @@ objects of its own, which are never === to core’s.</p>
 <blockquote>
 <p><strong>module</strong>&lt;<code>T</code>&gt;(<code>id</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>T</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L391" class="external-link">srcts/types/core-api.ts:391</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L394" class="external-link">srcts/types/core-api.ts:394</a></p>
 <p>A module another package offers, by its id, as id(“blockr.core”,
 “controls”) gives it.</p>
 <div class="section level5">
@@ -821,7 +823,7 @@ objects of its own, which are never === to core’s.</p>
 <p><strong>blockrOption</strong>(<code>name</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="JSON.html#json"><code>Json</code></a> |
 <code>undefined</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L399" class="external-link">srcts/types/core-api.ts:399</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L402" class="external-link">srcts/types/core-api.ts:402</a></p>
 <p>A blockr option as R sent it, asked of R once per page, or undefined
 where nothing sets it. The caller converts and checks the value, as one
 that an environment variable sets arrives as a string, and takes a
@@ -855,7 +857,7 @@ variable disagree.</p>
 <blockquote>
 <p><strong>mintId</strong>(<code>taken</code>): <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L408" class="external-link">srcts/types/core-api.ts:408</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L411" class="external-link">srcts/types/core-api.ts:411</a></p>
 <p>A new id, such as “calm_heron”, that <code>taken</code> does not
 hold, in the shape that the blockr option rand_id names, as core’s
 commands mint ids. It serves a caller that names an object before a
@@ -890,7 +892,7 @@ first, as the block picker does.</p>
 <p><strong>mountBlock</strong>(<code>el</code>, <code>block</code>): ()
 =&gt; <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L413" class="external-link">srcts/types/core-api.ts:413</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L416" class="external-link">srcts/types/core-api.ts:416</a></p>
 <p>The UI module of the block’s class, mounted in the element until the
 cleanup that the call returns runs.</p>
 <div class="section level5">
@@ -930,7 +932,7 @@ cleanup that the call returns runs.</p>
 <p><strong>mountOutput</strong>(<code>el</code>, <code>block</code>): ()
 =&gt; <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L440" class="external-link">srcts/types/core-api.ts:440</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L443" class="external-link">srcts/types/core-api.ts:443</a></p>
 <p>The block’s output, drawn by the renderer that R picked for it,
 mounted in the element until the cleanup that the call returns runs.
 Core asks R for the output only while the block reads ready and the
@@ -990,7 +992,7 @@ off screen.</p>
 <p><strong>mountOption</strong>(<code>el</code>, <code>option</code>):
 () =&gt; <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L446" class="external-link">srcts/types/core-api.ts:446</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L449" class="external-link">srcts/types/core-api.ts:449</a></p>
 <p>The board option’s UI module, or the renderer that R picked to draw
 its value, mounted in the element until the cleanup that the call
 returns runs.</p>
@@ -1013,7 +1015,7 @@ returns runs.</p>
 </tr>
 <tr class="even">
 <td><code>option</code></td>
-<td><code>string</code></td>
+<td><a href="Board.html#optionid"><code>OptionId</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -1031,7 +1033,7 @@ returns runs.</p>
 <p><strong>mountPlugin</strong>(<code>el</code>, <code>plugin</code>):
 () =&gt; <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L453" class="external-link">srcts/types/core-api.ts:453</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L456" class="external-link">srcts/types/core-api.ts:456</a></p>
 <p>The <code>ui</code> module of the class of a plugin that runs, by the
 id of the class, mounted in the element that a frontend places the
 plugin in, until the cleanup that the call returns runs. It throws for a
@@ -1073,7 +1075,7 @@ plugin that the app does not run, or whose class has no
 <div class="section level2">
 <h2 id="onscreen">OnScreen<a class="anchor" aria-label="anchor" href="#onscreen"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L815" class="external-link">srcts/types/core-api.ts:815</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L818" class="external-link">srcts/types/core-api.ts:818</a></p>
 <p>Which blocks and plugins are on screen, which the frontend sets as
 what it shows changes. It is null until the frontend sets it, so that a
 plugin tells a frontend that says nothing from one that shows nothing,
@@ -1089,7 +1091,7 @@ and it goes back to null as the next board opens.</p>
 <code>string</code>[]; <code>plugins</code>: readonly <a href="Board.html#pluginclassid"><code>PluginClassId</code></a>[]; } |
 <code>null</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L820" class="external-link">srcts/types/core-api.ts:820</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L823" class="external-link">srcts/types/core-api.ts:823</a></p>
 <p>The blocks and plugins that the user sees, the same object until they
 change, or null where the frontend has said nothing.</p>
 <div class="section level5">
@@ -1118,13 +1120,13 @@ change, or null where the frontend has said nothing.</p>
 <td><code>blocks</code></td>
 <td>readonly <code>string</code>[]</td>
 <td>The blocks on screen, by their ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L822" class="external-link">srcts/types/core-api.ts:822</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L825" class="external-link">srcts/types/core-api.ts:825</a></td>
 </tr>
 <tr class="even">
 <td><code>plugins</code></td>
 <td>readonly <a href="Board.html#pluginclassid"><code>PluginClassId</code></a>[]</td>
 <td>The plugins on screen, by the ids of their classes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L824" class="external-link">srcts/types/core-api.ts:824</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L827" class="external-link">srcts/types/core-api.ts:827</a></td>
 </tr>
 </tbody>
 </table>
@@ -1139,7 +1141,7 @@ change, or null where the frontend has said nothing.</p>
 <blockquote>
 <p><strong>set</strong>(<code>shown</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L832" class="external-link">srcts/types/core-api.ts:832</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L835" class="external-link">srcts/types/core-api.ts:835</a></p>
 <p>The frontend’s: the blocks and plugins that it now has on screen, by
 their ids and the ids of the plugins’ classes, which it sets again as
 what it shows changes, as when a block leaves the board. It throws for
@@ -1186,7 +1188,7 @@ what is no such pair of arrays of ids.</p>
 <p><strong>subscribe</strong>(<code>fn</code>): () =&gt;
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/types/core-api.ts#L834" class="external-link">srcts/types/core-api.ts:834</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/types/core-api.ts#L837" class="external-link">srcts/types/core-api.ts:837</a></p>
 <p>Calls <code>fn</code> with them whenever they change.</p>
 <div class="section level5">
 <h5 id="parameters-12">Parameters<a class="anchor" aria-label="anchor" href="#parameters-12"></a>
@@ -1215,7 +1217,7 @@ what is no such pair of arrays of ids.</p>
 <div class="section level2">
 <h2 id="moduleerror">ModuleError<a class="anchor" aria-label="anchor" href="#moduleerror"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/mount/load.ts#L57" class="external-link">srcts/mount/load.ts:57</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/mount/load.ts#L57" class="external-link">srcts/mount/load.ts:57</a></p>
 <p>Why a module could not be used: it failed to load, declares another
 major of core’s JS API, or failed as core called it. It names the
 module, by its URL without the query that R adds, and its package.</p>
@@ -1252,7 +1254,7 @@ module, by its URL without the query that R adds, and its package.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The module’s URL, without the query that R adds.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/mount/load.ts#L59" class="external-link">srcts/mount/load.ts:59</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/mount/load.ts#L59" class="external-link">srcts/mount/load.ts:59</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1264,7 +1266,7 @@ module, by its URL without the query that R adds, and its package.</p>
 </td>
 <td>The module’s package, or null for a module that an app script
 serves.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d67d36413d697cfa774f6560022e98aa69e68a8/srcts/mount/load.ts#L61" class="external-link">srcts/mount/load.ts:61</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/346bc810e7ceb3dda1d80692fc8e4a5ec76d9c30/srcts/mount/load.ts#L61" class="external-link">srcts/mount/load.ts:61</a></td>
 </tr>
 </tbody>
 </table>

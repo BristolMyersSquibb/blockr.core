@@ -279,9 +279,7 @@
   the app starts reaches none of them. The app holds the requests of
   each board option and of each of its plugins as well, which
   [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md)
-  gets from the methods of
-  [`board_option_requests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md)
-  and
+  gets from the methods of `board_option_requests()` and
   [`plugin_requests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md).
   R answers such a request with the function that the app holds, so that
   it loads no package and reads no package’s listing for it, and refuses
@@ -304,17 +302,16 @@
   gives, each block the version of its class’s state, which
   [`new_block_class()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_class.md)
   takes as `version`, and each board option’s value the version of its
-  shape, which a method of the generic
-  [`board_option_version()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/board_option_version.md)
-  gives, so that the client migrates what a JSON board holds by the
-  versions of its shapes rather than of packages. Beside each board
-  option’s value, it records the package that lists the board option,
-  since a board option’s ID names no package, unlike the IDs of block
-  classes and plugin classes. It writes each value by a JSON Schema, so
-  that no shape depends on R’s JSON writer: core’s objects by the schema
-  of a JSON board that the build generates from its TypeScript types
-  into `inst/board`, a block’s state by the schema its class’s UI ships,
-  and a plugin’s state or a board option’s value by the schema that its
+  shape, which a method of the generic `board_option_version()` gives,
+  so that the client migrates what a JSON board holds by the versions of
+  its shapes rather than of packages. Beside each board option’s value,
+  it records the package that lists the board option, since a board
+  option’s ID names no package, unlike the IDs of block classes and
+  plugin classes. It writes each value by a JSON Schema, so that no
+  shape depends on R’s JSON writer: core’s objects by the schema of a
+  JSON board that the build generates from its TypeScript types into
+  `inst/board`, a block’s state by the schema its class’s UI ships, and
+  a plugin’s state or a board option’s value by the schema that its
   package ships beside the module that it lists for the plugin’s class
   or the board option, as core ships those of its board options beside
   their modules
@@ -475,10 +472,9 @@
   classes, output classes, renderers, board options and plugins. No
   package adds a type of its own, and R replies `error` to a request of
   any other type. The package that ships a board option gives the board
-  option’s requests with a method of
-  [`board_option_requests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md)
-  for the board option’s class, and the package of a plugin class gives
-  the class’s requests with a method of
+  option’s requests with a method of `board_option_requests()` for the
+  board option’s class, and the package of a plugin class gives the
+  class’s requests with a method of
   [`plugin_requests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md)
   for the class. R calls a plugin’s request with its args by name, the
   blocks that it reads in `reads`, each with its result and its block
@@ -2817,6 +2813,48 @@
   system prefers, so that core’s loading note draws in the page’s mode
   too
   ([\#867](https://github.com/BristolMyersSquibb/blockr.core/issues/867)).
+
+- A board option is named by the package that lists it and its ID within
+  that package, as `{ package, id }`, as block classes, plugin classes,
+  renderers, modules, commands and board actions are
+  ([\#883](https://github.com/BristolMyersSquibb/blockr.core/issues/883)).
+  So two packages may each list a board option of one ID, where R
+  stopped every app served from a library that held two such packages. A
+  board and a JSON board hold the values of board options by package and
+  then by ID, as `{ "blockr.core": { "n_rows": 50 } }`, and a JSON board
+  no longer records a package beside each value. R’s reply to `hello`
+  lists the board options the same way, and names the board options that
+  a block class, its requests, its output families and a plugin read by
+  their IDs, as `{ "package": "blockr.core", "id": "n_rows" }`. A
+  request and an output carry the values of the board options that they
+  read by package and then by ID, and an output family gets them so in
+  `options`, as `options$blockr.core$n_rows`. A board option’s request
+  names the board option by its ID. In the client, a board option’s ID
+  is an `Id`. A delta names a board option by its ID where it sets a
+  value, as `set: [{ id, value }]`, and where it removes one, as
+  `unset: [id]`. The args of `set_option`, `core.options.value()`,
+  `core.mountOption()`, a host’s `option()`, a notification’s
+  `{ option }` and what the store drops name a board option by its ID as
+  well, while `core.options.registered()` is a map by ID. An output host
+  gives `id()`, as a block’s host does, so that a renderer names the
+  board options that it reads. The test helper `stubCore()` takes a
+  board option’s module in `offered`, by package and then by ID. In R,
+  [`new_board_option()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md)
+  takes the package that lists the board option in its new argument
+  `package`, which defaults to the package that the constructor calling
+  it lives in, so a package’s constructors need no change. The function
+  [`board_option_id()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md)
+  gives `list(package = , id = )`,
+  [`board_option_ids()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/board_blocks.md)
+  a list of them and
+  [`board_option_values()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md)
+  the values by package and then by ID, and a set of board options has
+  no names. A board option’s class is `board_option` alone, and the
+  generics `board_option_version()` and `board_option_requests()` are
+  gone. A package gives a board option’s version and its requests in the
+  board option’s entry of its `._BLOCKR_MODULES_`, as `version` and
+  `requests` beside its `module`
+  ([\#914](https://github.com/BristolMyersSquibb/blockr.core/issues/914)).
 
 ## blockr.core 0.1.4
 

@@ -420,10 +420,12 @@ The module then submits that path into the block’s state, as
 A request reads a **board option**, an option that a user changes while
 the app runs, only where
 [`new_block_request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_request.md)
-names it by its constructor, in `options`. The client then sends the
-board option’s value with each request, and keeps the answers by it. A
-class names the board options that its UI module reads itself in the
-`options` of
+names it by its constructor, in `options`. A board option is named by
+the package that lists it and its ID within that package, as `n_rows` of
+blockr.core. So two packages may each list a board option of one ID. The
+client then sends the board option’s value with each request, and keeps
+the answers by it. A class names the board options that its UI module
+reads itself in the `options` of
 [`new_block_class()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_class.md),
 by their constructors as well.
 
@@ -448,8 +450,10 @@ output families:
   shows it. R shows the results of a class that leaves `output` out
   through this family.
 
-A family is a generic that dispatches on the class of the result. So a
-package that knows another class of table adds a
+A family gets the values of the board options in `options`, by package
+and then by ID, as `options$blockr.core$n_rows`. A family is a generic
+that dispatches on the class of the result. So a package that knows
+another class of table adds a
 [`table_output()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_table_output.md)
 method that returns a table output, rather than a block class. Every
 block whose class names `table_output` then shows such a result as a
@@ -461,13 +465,14 @@ this shape, with illustrative helpers:
 table_output.tbl_lazy <- function(result, options = list(), info = list(),
                                   params = list(), ...) {
   number <- if (is.null(params$page)) 1L else params$page
-  page <- fetch_page(result, number, options$n_rows)
+  size <- options$blockr.core$n_rows
+  page <- fetch_page(result, number, size)
   new_table_output(
     columns = data.frame(name = colnames(page), class = column_classes(page)),
     rows = page,
     total = NA,
     page = number,
-    page_size = options$n_rows
+    page_size = size
   )
 }
 ```
@@ -524,7 +529,9 @@ table_output <- new_output_family(
 3.  The client asks R for the block’s first output, with the values of
     those board options.
 4.  The renderer reads the values that the output was asked with through
-    its host, as `host.option("n_rows")`, which throws for any other ID.
+    its host, each by its package and its ID, as
+    `host.option(host.id("blockr.core", "n_rows"))`, which throws for
+    any other ID.
 
 A family that hands its results to other families names them in
 `families`, and then reads their board options too, and each of its
@@ -768,11 +775,12 @@ A module meets the contract of a block’s UI by these rules:
 
 Core’s React SDK and its controls keep these rules for every input that
 they bind. A module reads the value of a board option through
-`host.context().option(id)`, as `option("n_rows")`. It reads only those
-that its class names in `options` and those that its requests read,
-since core puts only those on the board before it calls `render()`. For
-any other ID, `option()` throws an error that names the class and the
-ID, a misspelled one included.
+`host.context().option(id)`, by the board option’s package and its ID,
+as `option(host.id("blockr.core", "n_rows"))`. It reads only those that
+its class names in `options` and those that its requests read, since
+core puts only those on the board before it calls `render()`. For any
+other ID, `option()` throws an error that names the class and the ID, a
+misspelled one included.
 
 ### Written in React
 

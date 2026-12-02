@@ -76,22 +76,21 @@ package that the board's content comes from, by package. Those are the
 packages of the plugins' classes and of the blocks' classes, which each
 block and each plugin records apart from its class's id. A block class
 that an app script defines records no package. They are also the
-packages that list the board options that the board holds a value of,
-since a board option's ID names no package. The board holds its `id` and
-`name`, its blocks, links and stacks, each by ID, in their order, and
-the state of its plugins, by the package of each plugin's class and then
-by the id of the class. Each block holds the version of its class's
-state in `version` (see
+packages of the board options that the board holds a value of. The board
+holds its `id` and `name`, its blocks, links and stacks, each by ID, in
+their order, and the state of its plugins, by the package of each
+plugin's class and then by the id of the class. Each block holds the
+version of its class's state in `version` (see
 [`new_block_class()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_class.md)),
 and so does each plugin, beside its state (see
 [`plugin_version()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_plugin.md)),
 so that the client migrates by the versions of the shapes that a JSON
 board holds. It holds each board option that the script gives a value,
-by ID, as its `value` with the `version` of the value's shape (see
-[`board_option_version()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/board_option_version.md)),
-and no other. Beside the value, it holds the `package` that lists the
-board option, or `null` where no available package lists it, since a
-board option's ID names no package.
+by the package that lists the board option and then by its ID, as its
+`value` with the `version` of the value's shape, and no other. The board
+option's entry in its package's listing gives the version, which is 1
+where no available package lists the board option (see
+[`read_blocks_yml()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/read_blocks_yml.md)).
 
 A plugin is written under the package and the id of its class, as
 `plugins$blockr.dag$dag_plugin`, as its `state`, with the `version` of
@@ -195,9 +194,9 @@ str(blockr_ser(board))
 #>   .. .. ..$ blocks: 'AsIs' chr "a"
 #>   .. .. ..$ color : chr NA
 #>   ..$ options:List of 1
-#>   .. ..$ n_rows:List of 3
-#>   .. .. ..$ value  : int 25
-#>   .. .. ..$ version: int 1
-#>   .. .. ..$ package: chr "blockr.core"
+#>   .. ..$ blockr.core:List of 1
+#>   .. .. ..$ n_rows:List of 2
+#>   .. .. .. ..$ value  : int 25
+#>   .. .. .. ..$ version: int 1
 #>   ..$ plugins: Named list()
 ```

@@ -235,8 +235,8 @@ Core calls <code>render()</code> with the element to draw in,
 the block's host and a signal,
 once it has added to the board the board options that the class reads,
 those that it names in <code>options</code> and those that its requests read.
-The module reads their values through its host,
-as <code>host.context().option("n_rows")</code>,
+The module reads their values through its host, each by its package and
+its ID, as <code>host.context().option(host.id("blockr.core", "n_rows"))</code>,
 which throws for any other ID, naming the class and the ID.
 The types that a module is written against ship in the installed package,
 in the directory <code>system.file("types", package = "blockr.core")</code>.

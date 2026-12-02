@@ -114,7 +114,8 @@ block registry, so that the client loads it before it asks for a block's
 first output, and in each output that it sends.
 A renderer names no board options of its own.
 It reads those that its family names for its outputs (see
-<code><a href="new_output_family.html">new_output_family()</a></code>), through its host, as <code>host.option("n_rows")</code>,
+<code><a href="new_output_family.html">new_output_family()</a></code>), through its host, each by its package and its ID,
+as <code>host.option(host.id("blockr.core", "n_rows"))</code>,
 which throws for any other ID, naming the block class, the renderer and the
 ID.
 So the board options of a family's outputs are the same, whichever renderer

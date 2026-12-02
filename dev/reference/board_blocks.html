@@ -108,10 +108,12 @@ are documented in <code><a href="new_board_options.html">new_board_options()</a>
 the corresponding classes <code>blocks</code>, <code>links</code>, <code>stacks</code> and <code>board_options</code>,
 and <code>board_plugins()</code> a list by package of lists of plugins by the ids of
 their classes,
-while ID getters (<code>board_block_ids()</code>, <code>board_link_ids()</code>,
-<code>board_stack_ids()</code> and <code>board_option_ids()</code>) return character vectors, as
+while ID getters (<code>board_block_ids()</code>, <code>board_link_ids()</code> and
+<code>board_stack_ids()</code>) return character vectors, as
 does <code>available_stack_blocks()</code>, and <code>board_id()</code> and <code>board_name()</code> return
-a string.</p>
+a string.
+The getter <code>board_option_ids()</code> returns a list of the IDs of the board
+options, each a list of a <code>package</code> and an <code>id</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="blocks">Blocks<a class="anchor" aria-label="anchor" href="#blocks"></a></h2>
@@ -143,9 +145,11 @@ with a stack (i.e. "free" blocks) are of interest, this is available as
     <h2 id="options">Options<a class="anchor" aria-label="anchor" href="#options"></a></h2>
 
 
-<p>Board options can be retrieved using <code>board_options()</code>. If only the option
-IDs are of interest, this is available as <code>board_option_ids()</code>, which calls
-<code><a href="new_board_options.html">board_option_id()</a></code> on each board option.</p>
+<p>Board options can be retrieved using <code>board_options()</code>.
+If only the option IDs are of interest, this is available as
+<code>board_option_ids()</code>, which calls <code><a href="new_board_options.html">board_option_id()</a></code> on each board option,
+so that each ID names the package that lists the board option and its ID
+within it.</p>
     </div>
     <div class="section level2">
     <h2 id="plugins">Plugins<a class="anchor" aria-label="anchor" href="#plugins"></a></h2>

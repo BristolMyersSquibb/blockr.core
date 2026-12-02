@@ -54,9 +54,10 @@ Functions for retrieving components (`board_blocks()`, `board_links()`,
 corresponding classes `blocks`, `links`, `stacks` and `board_options`,
 and `board_plugins()` a list by package of lists of plugins by the ids
 of their classes, while ID getters (`board_block_ids()`,
-`board_link_ids()`, `board_stack_ids()` and `board_option_ids()`) return
-character vectors, as does `available_stack_blocks()`, and `board_id()`
-and `board_name()` return a string.
+`board_link_ids()` and `board_stack_ids()`) return character vectors, as
+does `available_stack_blocks()`, and `board_id()` and `board_name()`
+return a string. The getter `board_option_ids()` returns a list of the
+IDs of the board options, each a list of a `package` and an `id`.
 
 ## Blocks
 
@@ -84,7 +85,8 @@ Board options can be retrieved using `board_options()`. If only the
 option IDs are of interest, this is available as `board_option_ids()`,
 which calls
 [`board_option_id()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_board_options.md)
-on each board option.
+on each board option, so that each ID names the package that lists the
+board option and its ID within it.
 
 ## Plugins
 

@@ -22,7 +22,8 @@ new_output_family(fun, class, options = NULL, renderer = NULL, families = NULL)
 
   The function that makes an output from the result, with the board
   option values, the `info` and the parameters that the output was asked
-  with, as `options`, `info` and `params`
+  with, as `options`, `info` and `params`, the board option values by
+  package and then by ID
 
 - class:
 
@@ -124,7 +125,7 @@ coef_output <- new_output_family(
 )
 
 fit <- stats::lm(Sepal.Length ~ Sepal.Width, datasets::iris)
-coef_output(fit, options = list(n_rows = 5L))$total
+coef_output(fit, options = list(blockr.core = list(n_rows = 5L)))$total
 #> [1] 2
 
 # An open family, which hands a data frame to table_output and any other
