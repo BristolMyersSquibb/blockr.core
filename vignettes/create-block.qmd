@@ -1018,7 +1018,7 @@ export default defineConfig({
 
 A test names an error that it sets off on purpose with `expectedErrors()` of `@blockr/ui/stubs`, and a warning with `expectedWarnings()`.
 Each takes the messages that match its patterns off the console for the rest of the test.
-The section [Failing a test on what it prints](https://bristolmyerssquibb.github.io/blockr.ui/articles/design-system.html#failing-a-test-on-what-it-prints) of blockr.ui's design system describes the setup and both helpers.
+The section [Failing a test on what it prints](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/design-system.html#failing-a-test-on-what-it-prints) of blockr.ui's design system describes the setup and both helpers.
 
 The stub of a block's host, `stubBlockHost()` of `@blockr/core/stubs`, takes the fixture file and a state.
 It answers the module's requests from the file, and it refuses a submit of a state that the file does not list.
