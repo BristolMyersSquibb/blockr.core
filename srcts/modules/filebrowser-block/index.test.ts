@@ -5,9 +5,8 @@
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ArrowUp, File, Folder } from "@blockr/ui/icons";
-import { find, listed, picked, pressAndRelease, rows, selectButton, selectShows, step, texts } from "@blockr/ui/stubs";
+import { find, listed, picked, pressAndRelease, rows, selectButton, selectShows, shownIcon, step, texts } from "@blockr/ui/stubs";
 import { stubBlockHost } from "../../stubs/index.ts";
-import { shownIcon } from "../../testing/icons.ts";
 import { blockFixture, mountOnPage, settle } from "../../testing/modules.ts";
 import { holdRequests } from "../../testing/requests.ts";
 import * as browser from "./index.tsx";
