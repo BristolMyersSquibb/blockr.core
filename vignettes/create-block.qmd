@@ -595,7 +595,7 @@ The SDK holds these:
 
 - The function `reactModule()` makes a module from a component.
 - The hook `useValue()` binds a state arg to an input, by the contract's rules, or a value that two functions read from the state and change, as below.
-  It gives the input a `Bound`, the interface through which an input of blockr.ui takes the value that it shows and submits.
+  It gives the input a `Bound`, which [blockr.ui's reference](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Bound.html#bound) describes.
 - The hook `useRequest()` follows a request, which it asks again whenever its args or the revisions of the block's inputs change. Its `loading` says whether it is asking, while `answer` keeps the last answer and `error` says why the latest ask failed.
 - For the renderers of output classes, the function `outputRenderer()` and the hook `useOutput()`.
 - The hooks `useBoard()`, `useStatus()` and `useNotified()`, which follow the board, a block's status and the notifications about a board object through `CoreApi`.
@@ -609,80 +609,15 @@ The SDK holds what draws nothing, so that a page whose UIs use its hooks, but dr
 What core draws for a UI comes from `@blockr/core/components`, as `NotificationList`, which shows the notifications that `useNotified()` gives.
 A plugin that draws a block draws its block icon with `BlockIcon` and its status dot with `StatusDot`, and places both itself.
 
-The components of blockr.ui are React Aria's, after React Aria's Tailwind starter kit, and draw with blockr.ui's theme variables.
-Those that an input binds take a `bound` from `useValue()`, and keep the contract's rules through it:
+The components of blockr.ui, the props that each takes, and how an input among them takes the `bound` that `useValue()` gives, are in the section [The components](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/design-system.html#the-components) of blockr.ui's design system and in [its TypeScript reference](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/index.html).
 
-- The text field `TextField` and the number field `NumberField`, which are [React Aria's `TextField`](https://react-aria.adobe.com/TextField) and [`NumberField`](https://react-aria.adobe.com/NumberField).
-  Each takes the props of its part of React Aria, and the `label`, `description`, `errorMessage` and `placeholder` of React Aria's Tailwind starter kit.
-  The text field holds a text area where its `lines` is above 1.
-  Given `bound`, the text field hands what the user types to its state arg, which it submits once the user pauses, and at once on Enter or as the user leaves the field.
-  A bound number field submits a number as the user presses Enter, leaves the field or steps the number, by its buttons or an arrow key, and nothing as the user pauses.
-  It submits only a number in its range, from `minValue` to `maxValue`, and on its `step`, which is 1 for a whole number.
-  It marks a number outside them, with the message of the browser's own number input.
-- The search field `SearchField`, [React Aria's `SearchField`](https://react-aria.adobe.com/SearchField), which submits as the text field does, and at once as the user clears it, by its button or by Escape.
-- The select `ComboBox`, which is [React Aria's `ComboBox`](https://react-aria.adobe.com/ComboBox), with the items `ComboBoxItem` and `ComboBoxSection`, and React Aria's `Text`, which holds an item's description.
-  It takes the props of React Aria's `ComboBox`, and picks one string, or an array of strings where its `selectionMode` is `"multiple"`, by the ids of its items, out of a list that the user filters by typing.
-  The field of several shows each pick as a chip, which the user removes by its button, and a button at the field's right clears the pick, or every pick, unless the select `isRequired`.
-  A bound select of one leaves its state arg unset so.
-  Given `value` and `onChange` in place of `bound`, it picks for its caller instead, as in the UI of a plugin.
-- The select `Select`, [React Aria's `Select`](https://react-aria.adobe.com/Select), for a pick of a few values, whose list opens whole from a button, with no field to type into.
-  Its items are `SelectItem` and `SelectSection`.
-  It picks as the `ComboBox` does, and submits one pick at once, and several once, as its list closes.
-- The checkbox `Checkbox`, the switch `Switch` and the toggle button `ToggleButton`, each of a boolean, and the groups of several: `CheckboxGroup`, of an array of strings, `RadioGroup` with its radios `Radio`, of a string, and `ToggleButtonGroup`, of a string, or of an array of strings where its `selectionMode` is `"multiple"`.
-  They are React Aria's, and each submits a pick at once.
-  A checkbox, a switch, a radio and a toggle button take their label as their children.
-  A group holds its items, each with the value that it picks: a checkbox or a radio as its `value`, a toggle button as its `id`.
-  A toggle button group of one leaves its state arg unset as the user unpicks its pick, unless it sets `disallowEmptySelection`, as the head block's does above.
-- The slider `Slider`, [React Aria's `Slider`](https://react-aria.adobe.com/Slider), of a number, or of an array of numbers where it has several thumbs.
-  It submits as the user lets go of a thumb, and never a number that it pulled into its range or onto its step.
-- The parts that take no `bound`: the tags `TagGroup` and `Tag`, the list box `ListBox` with `ListBoxItem`, the field of tokens `TokenField` with `Token`, the form `Form`, and the drop zone `DropZone`, which are React Aria's.
-  React Aria's `FileTrigger`, which picks a file from the button it holds, and its `Autocomplete` and `useFilter()`, with which a `SearchField` narrows a `ListBox` or a `Menu`, draw nothing of their own, and a module composes them with the others.
-  A file reaches R through a request of the block class that receives it, as the upload block's does.
-- The layout of a UI: `FormLayout`, which puts the inputs one below the other, `Field`, a label that holds an input of the module's own, and React Aria's:
-  - The disclosure, whose header shows and hides its panel: `Disclosure`, `DisclosureGroup`, `DisclosureHeader` and `DisclosurePanel`.
-  - The tabs: `Tabs`, `TabList`, `Tab` and `TabPanel`.
-  - The toolbar, `Toolbar`, with `Separator` between its groups.
-  - The breadcrumbs, `Breadcrumbs` and `Breadcrumb`, and the link, `Link`.
-  - The meter, `Meter`, and the progress bar, `ProgressBar`.
-- The buttons: `Button`, in the look that its `variant` names, `"primary"`, `"secondary"`, `"destructive"` or `"quiet"`, and `FieldButton`, a button inside a field.
-  The `Button` takes `aria-keyshortcuts` too, which names its shortcut to assistive technology.
-- The overlays, which are React Aria's:
-  - The modal and its dialogs: `Modal`, `Dialog`, `DialogTrigger` and `Heading`, the dialog that asks, `AlertDialog`, and the sheet, `Sheet`.
-  - The menu: `MenuTrigger`, `Menu`, `MenuItem`, `MenuSection` and `SubmenuTrigger`, with `Keyboard` for an item's shortcut.
-  - The popover, `Popover`, and `CommandPalette`, a menu that a search field narrows, in a modal.
-  - The tooltip: `Tooltip` and `TooltipTrigger`, with `Focusable`, which makes an element of the module's own the trigger.
-  - The toasts: `ToastQueue`, `ToastRegion`, `Toast` and `ToastContent`.
+A module hands an input what a request answers, such as the items of a `ComboBox`, which stay `undefined` until the request answers, or the `maxValue` of a `NumberField`.
+While `useRequest()` asks again, and after an ask failed, its last answer is for older data, so the module sets the input's `outdated`, as the head block above does.
 
-  React Aria draws each overlay in a portal at the end of the page's body, and opens a menu or a dialog of a trigger from its `Button`.
-  The overlays stack at the `z-index` that the theme variable `--bk-z-index-overlay` gives them, and the toasts one above them, so a module gives no element of its own a higher one.
-  The trigger of a tooltip takes the focus, so that the keyboard reaches the tooltip too.
-  React Aria shows no tooltip for a disabled control, so a module says why a control is disabled in another way, such as in a line of text beside it.
-- The dates and times: the date field `DateField`, the time field `TimeField`, the pickers `DatePicker` and `DateRangePicker`, and the calendars `Calendar` and `RangeCalendar`, which are React Aria's.
-  Each takes the props of its part of React Aria, and the fields and the pickers take the `label`, `description` and `errorMessage` of React Aria's Tailwind starter kit.
-  A bound date is a string, as `"2026-11-19"`, which R reads with `as.Date()`.
-  Where an input's `granularity` takes a time, the date has one, as `"2026-11-19 14:30:00"`, which R reads with `as.POSIXct()`.
-  These are R's own forms, so a block writes them into its code as they are, as `as.Date(.(from))`.
-  The string holds the time as the user picked it, and no time zone, so the block's code names the zone, such as that of its data, as `as.POSIXct(.(at), tz = "Europe/Zurich")`.
-  A bound time is `"14:30:00"`, and a bound range is `{ "start": …, "end": … }` of two such dates, which R reads as a named list.
-  A field submits what the user types as the user leaves it or presses Enter, and a step of a segment by a key, such as the arrow up, at once, as a pick.
-  A picker or a calendar submits a pick at once.
-  An input submits only a value in its range, from `minValue` to `maxValue`.
-  Where the state holds a value that does not read so, as `"2026-11-19T14:30:00"`, the input marks itself invalid, and says below itself that the value is not available.
-- The table `Table`, with `TableHeader`, `Column`, `TableBody`, `Row` and `Cell`, the tree `Tree`, with `TreeItem`, the tree of links `NavigationTree`, with its parts, and the grid list `GridList`, with `GridListItem`, `GridListSection` and `GridListHeader`, which are React Aria's.
-  None of them binds a value.
-  A UI hands each its rows, and acts on what the user does to them through the props of React Aria, such as `onAction` and `onSelectionChange`.
-  The hook `useDragAndDrop` lets the user drag their rows, and `DropIndicator` shows where a dragged row would land.
-
-A `ComboBox` whose items a request gives takes them as `undefined` until the request answers, since an empty array says that there are none.
-Once they are known, the select shows a value that they lack, such as a column that the data no longer has, as it is, marks itself invalid, and says below itself which values are not available, as "Not available: wt".
-It submits nothing of its own, so that the state stays as the user left it.
-The last answer is for older data while the request asks again, as after the block's inputs changed, and after an ask failed.
-The module then sets `outdated` on the select, which keeps the items on screen but marks no value that they lack.
-A `NumberField` whose `maxValue` a request gives takes `outdated` too, as in the head block above, and then marks no number above it.
-The `Select` and the groups show a value that their items lack in the same way, but draw no item for it.
-So in a `Select` or a group of several, the line below holds a button, Remove, which drops the values that the items lack, while the user drops such a value from one of one by picking an item.
-A `Slider` shows a number outside its range, or off its step, as it is beside its label, with the thumb at the nearest end, and says below itself that the number is not available.
-Each takes `outdated` too.
+A date or a time that a bound input submits is a string in a form that R reads, as the [reference of the dates and times](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Dates-and-times.html) shows, so a block writes it into its code as it is, as `as.Date(.(from))`.
+The string holds the time as the user picked it, and no time zone, so the block's code names the zone, such as that of its data, as `as.POSIXct(.(at), tz = "Europe/Zurich")`.
+R reads a range of two dates as a named list.
+A file reaches R through a request of the block class that receives it, as the upload block's does.
 
 An input that sets several state args, or edits part of one, binds through two functions in place of the state arg's name.
 The first reads the input's value from the state.
@@ -737,10 +672,7 @@ The preset leaves the module's imports of React, of blockr.ui's components, `@bl
 The page that R serves resolves them through an import map, to the one copy of each that blockr.ui or blockr.core ships, so the module's bundle holds none of them.
 The module then runs the components of the blockr.ui and the SDK of the blockr.core that it runs on, and its inputs take the classes of blockr.ui's stylesheet.
 A module imports React Aria's packages only for what no component of blockr.ui does.
-The preset fails a build that imports a part inside them, such as `react-aria-components/Button` or `@react-aria/button`, and names the package to import instead.
-Such a part would bundle a second copy of React Aria, whose React contexts the components of blockr.ui do not read.
-A library that the React Compiler built, such as React Flow 13, imports the compiler's runtime.
-The preset resolves that import to the runtime of the one copy of React, so the module's bundle holds no copy of the runtime.
+The section [How a package builds with the preset](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/client.html#how-a-package-builds-with-the-preset) of blockr.ui's client guide says which imports the preset fails, and how it resolves the runtime of the React Compiler.
 A script `build.ts` builds the module, and Node runs it as it is from version 22.18:
 
 ```ts
@@ -760,11 +692,7 @@ const result = await esbuild.build({
 await writeFile("inst/js/preload.json", JSON.stringify(staticImports([result.metafile])));
 ```
 
-The build takes the vendor check, which blockr.ui ships beside its preset.
-A package's own files hold its own code alone, not minified, so that a diff of `inst/` shows what an edit changed.
-The libraries that a package bundles from npm go, minified, into a file of their own, its vendor file, such as `vendor-3f2a9c1d.js`, from which its modules import them.
-The vendor check fails a build that puts code from `node_modules` into one of the package's own files, and names the npm package and the file.
-The build of the vendor file leaves the check out, since that file holds such code alone.
+The build takes the [vendor check](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Build-preset.html#vendorcheck) that blockr.ui ships beside its preset.
 
 The build also writes what each of its files imports up front into `inst/js/preload.json`, with `staticImports()` of blockr.ui, from the `metafile` that esbuild gives.
 R reads that list as it makes the page, and names those files in the page's head, beside the modules of the app.
@@ -1012,8 +940,8 @@ Registration and block construction use those same objects, so a coverage run co
 ### The module tests
 
 The module tests run in Vitest with `happy-dom`, through a `vitest.config.ts`.
-Loading `@blockr/core/stubs` makes `happy-dom` measure elements and check numbers as blockr.ui's components need it to, through the stubs of blockr.ui, `@blockr/ui/stubs`, which it loads.
-Those stubs also hold the helpers that act on blockr.ui's components as a user does, which the section [Testing what a package draws](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/design-system.html#testing-what-a-package-draws) of blockr.ui's design system describes.
+Loading `@blockr/core/stubs` loads the stubs of blockr.ui, `@blockr/ui/stubs`, as well.
+What they do to `happy-dom`, and their helpers that act on blockr.ui's components as a user does, are in the section [Testing what a package draws](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/design-system.html#testing-what-a-package-draws) of blockr.ui's design system.
 
 The config lists the setup of blockr.ui, `@blockr/ui/stubs/setup`, in `setupFiles`:
 
