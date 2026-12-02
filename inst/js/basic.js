@@ -461,7 +461,7 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
         /* @__PURE__ */ jsxs5("header", { className: "bc:flex bc:flex-wrap bc:items-center bc:gap-2", children: [
           /* @__PURE__ */ jsxs5("span", { className: "bc:relative bc:inline-flex bc:shrink-0", children: [
             /* @__PURE__ */ jsx6(BlockIcon, { core, registryId: block.registry_id, size: 32 }),
-            /* @__PURE__ */ jsx6(StatusDot, { core, block: id, className: "bc:absolute bc:-top-[2px] bc:-right-[2px]" })
+            /* @__PURE__ */ jsx6(StatusDot, { core, block: id, className: "bc:absolute bc:-bottom-[2px] bc:-right-[2px]" })
           ] }),
           /* @__PURE__ */ jsx6("h3", { className: classes.heading, children: block.name }),
           /* @__PURE__ */ jsx6("span", { className: "bc:text-xs bc:text-muted-foreground", children: entry?.name ?? idText(block.registry_id) }),

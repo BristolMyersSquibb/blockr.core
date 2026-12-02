@@ -1084,7 +1084,7 @@
   Core loads its dialog, the forms of its board actions and the UIs of `n_rows` and `dark_mode` from one file as it first draws one of them, and the card of a single block that `serve()` serves from another as it draws the card.
   So a page loads blockr.ui's components and React Aria only once something draws with them (#869).
 * Core's components, `@blockr/core/components`, offer the block icon of a block class, `BlockIcon`, and the status dot of a block, `StatusDot`, so that every plugin that draws a block draws them alike.
-  Each plugin places them itself, as core's basic frontend puts the dot on the block icon's upper right corner in its cards, in place of the status badge that they showed.
+  Each plugin places them itself, as core's basic frontend puts the dot on the block icon's lower right corner in its cards, in place of the status badge that they showed.
   The block icon is a square in the color of the class's category, tinted behind the class's icon, at 32, 24, 20 or 16 pixels, and names the class in a tooltip where the plugin asks for one.
   The dot shows the block's status, filled or as a ring, in the theme variable that core maps the status onto, with a tooltip that says what the status means.
   It reads `failed` while an error about the block's output concerns the block, unless the block is `stale`.
