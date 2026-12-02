@@ -2,18 +2,23 @@
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#cores-board-actions),
 // in its order: Add block, Append block, Prepend block and Insert block,
 // Create link, Create stack, Rename, Edit link, Edit inputs, Edit stack, Add
-// to stack, Copy block ID, Remove block, Remove link, Remove stack, and Remove
-// on a selection. Their package is blockr.core and their ids keep the names of
-// the dock's actions, as remove_block_action, but for Rename, Copy
-// block ID and Add to stack, which are new.
+// to stack, Move to different stack, Remove from stack, Copy block ID, Remove
+// block, Remove link, Remove stack, and Remove on a selection.
+// Their package is blockr.core.
+// Their ids keep the names of the dock's actions, as remove_block_action, but
+// for Rename, Copy block ID, Add to stack, Move to different stack and Remove
+// from stack, which are new.
 // - Add block, Append block, Prepend block and Insert block add a block
 //   through a pick in their quick actions, or through the block picker, their
 //   advanced action (./add.ts).
 // - Create link and Edit link add and change a link, and Create stack and Edit
 //   stack a stack, through their quick actions and their advanced actions,
-//   the forms of a link and of a stack. Add to stack puts blocks into a stack
-//   that the board holds, through its quick action alone (./links.ts,
-//   ./stacks.ts).
+//   the forms of a link and of a stack (./links.ts, ./stacks.ts).
+// - Add to stack puts blocks in no stack into a stack that the board holds,
+//   and Move to different stack moves blocks into another stack, each through
+//   its quick action alone.
+//   Remove from stack takes blocks out of their stacks at once, through its
+//   run() (./stacks.ts).
 // - Rename, on a block or a stack, asks for the name in its quick action, a
 //   text row that holds the name, which refuses an empty name. It runs core's
 //   command that changes the block or the stack, change_block or
@@ -39,9 +44,10 @@
 // (../build/build.ts). So the forms load the components of blockr.ui that
 // they draw with only as a place first shows one of them (../util/modules.ts).
 // Copy block ID and those that remove act at once, through their run(). Those
-// that add carry the icon of what they add, a block, a link or a stack, and
-// Add to stack carries the icon of a stack as well. Those that remove carry a
-// bin. Each is an icon of Lucide's (./icons.ts).
+// that add carry the icon of what they add, a block, a link or a stack.
+// Add to stack and Move to different stack carry the icon of a stack as well.
+// Those that remove carry a bin.
+// Each is an icon of Lucide's (./icons.ts).
 // Under the board lock, every one but Copy block ID fails its offers(), since
 // the store refuses what they run
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.11#three-locks).
@@ -61,7 +67,7 @@ import { copyText } from "./clipboard.ts";
 import { TRASH } from "./icons.ts";
 import { createLinkAction, editLinkAction } from "./links.ts";
 import { nameRow } from "./quick.ts";
-import { addToStackAction, createStackAction, editStackAction } from "./stacks.ts";
+import { addToStackAction, createStackAction, editStackAction, moveToStackAction, removeFromStackAction } from "./stacks.ts";
 import { blockOf, held, heldBlock } from "./targets.ts";
 
 // What core's board actions read beyond what their functions get: what raises
@@ -112,6 +118,8 @@ export function coreBoardActions(parts: CoreParts): Omit<BoardAction, "package">
     },
     editStackAction(),
     addToStackAction(),
+    moveToStackAction(),
+    removeFromStackAction(),
     {
       id: "copy_block_id_action",
       label: "Copy block ID",

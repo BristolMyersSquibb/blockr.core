@@ -8631,31 +8631,31 @@ function createLinkAction(parts) {
     category: "add",
     offers(board, target2, lock) {
       if (lock.board) return false;
-      const joining = joiningOn(board, parts);
-      if ("board" in target2) return [...joining.takers].some((to) => fedBy(joining, to, true).length > 0);
+      const joining2 = joiningOn(board, parts);
+      if ("board" in target2) return [...joining2.takers].some((to) => fedBy(joining2, to, true).length > 0);
       const block = heldBlock(board, target2);
       if (block === void 0) return false;
       const input2 = inputOf(target2);
-      if (input2 !== void 0) return fedBy(joining, block, true, input2).length > 0;
-      return feeds(joining, block, true).length > 0 || fedBy(joining, block, true).length > 0;
+      if (input2 !== void 0) return fedBy(joining2, block, true, input2).length > 0;
+      return feeds(joining2, block, true).length > 0 || fedBy(joining2, block, true).length > 0;
     },
     quick(board, target2, core) {
       const block = heldBlock(board, target2);
       if (block === void 0) return void 0;
-      const joining = joiningOn(board, parts);
+      const joining2 = joiningOn(board, parts);
       const input2 = inputOf(target2);
       if (input2 !== void 0) {
-        const rows2 = fedBy(joining, block, false, input2).map(
-          (from) => ({ ...quickBlock(board, joining.registry, from), heading: "Take from", pick: () => newLink(core, parts, from, block, input2) })
+        const rows2 = fedBy(joining2, block, false, input2).map(
+          (from) => ({ ...quickBlock(board, joining2.registry, from), heading: "Take from", pick: () => newLink(core, parts, from, block, input2) })
         );
         return rows2.length === 0 ? void 0 : { filter: true, rows: rows2 };
       }
       const rows = [
-        ...feeds(joining, block).map(
-          (to) => ({ ...quickBlock(board, joining.registry, to), heading: "Send to", pick: () => newLink(core, parts, block, to) })
+        ...feeds(joining2, block).map(
+          (to) => ({ ...quickBlock(board, joining2.registry, to), heading: "Send to", pick: () => newLink(core, parts, block, to) })
         ),
-        ...fedBy(joining, block).map(
-          (from) => ({ ...quickBlock(board, joining.registry, from), heading: "Take from", pick: () => newLink(core, parts, from, block) })
+        ...fedBy(joining2, block).map(
+          (from) => ({ ...quickBlock(board, joining2.registry, from), heading: "Take from", pick: () => newLink(core, parts, from, block) })
         )
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
@@ -8721,21 +8721,21 @@ function joiningOn(board, parts) {
     preflight: parts.preflight
   };
 }
-function feeds(joining, block, first = false) {
-  const upstream = joining.graph.withUpstream([block]);
+function feeds(joining2, block, first = false) {
+  const upstream = joining2.graph.withUpstream([block]);
   return passing(
-    [...joining.takers].filter((to) => !upstream.has(to)),
-    (to) => joining.preflight(ADD_LINK, { from: block, to }),
+    [...joining2.takers].filter((to) => !upstream.has(to)),
+    (to) => joining2.preflight(ADD_LINK, { from: block, to }),
     first
   );
 }
-function fedBy(joining, block, first = false, input2) {
-  const takes = input2 === void 0 ? joining.takers.has(block) : freeInputs(joining.board, joining.registry, block)?.includes(input2) === true;
+function fedBy(joining2, block, first = false, input2) {
+  const takes = input2 === void 0 ? joining2.takers.has(block) : freeInputs(joining2.board, joining2.registry, block)?.includes(input2) === true;
   if (!takes) return [];
-  const downstream = joining.graph.withDownstream([block]);
+  const downstream = joining2.graph.withDownstream([block]);
   return passing(
-    Object.keys(joining.board.blocks).filter((from) => !downstream.has(from)),
-    (from) => joining.preflight(ADD_LINK, { from, to: block, ...input2 === void 0 ? {} : { input: input2 } }),
+    Object.keys(joining2.board.blocks).filter((from) => !downstream.has(from)),
+    (from) => joining2.preflight(ADD_LINK, { from, to: block, ...input2 === void 0 ? {} : { input: input2 } }),
     first
   );
 }
@@ -8795,6 +8795,8 @@ function suggestedColor(stacks) {
 var CREATE_STACK = "add_stack_action";
 var EDIT_STACK = "edit_stack_action";
 var ADD_TO_STACK = "add_to_stack_action";
+var MOVE_TO_STACK = "move_to_stack_action";
+var REMOVE_FROM_STACK = "remove_from_stack_action";
 var ADD_STACK = interned(CORE2, "add_stack");
 var CHANGE_STACK = interned(CORE2, "change_stack");
 function createStackAction() {
@@ -8844,25 +8846,32 @@ function addToStackAction() {
     icon: STACK,
     on: ["block", "selection"],
     category: "edit",
-    offers: (board, target2, lock) => !lock.board && joinable(board, heldBlocks(board, target2)).length > 0,
-    quick(board, target2) {
-      const blocks = heldBlocks(board, target2);
-      const stacks = joinable(board, blocks);
-      if (stacks.length === 0) return void 0;
-      return {
-        title: `Add ${blocksLabel(board, blocks)} to`,
-        rows: stacks.map(
-          ([id2, stack]) => ({
-            kind: "item",
-            label: stack.name,
-            icon: swatch(stack.color),
-            detail: count(stack.blocks.length),
-            pick: () => [{ id: CHANGE_STACK, args: { id: id2, blocks: [...stack.blocks, ...blocks.filter((block) => !stack.blocks.includes(block))] } }]
-          })
-        )
-      };
-    },
+    offers: (board, target2, lock) => !lock.board && joining(board, target2, false) !== void 0,
+    quick: (board, target2) => joinLevel(board, target2, false),
     role: "add_to_stack_role"
+  };
+}
+function moveToStackAction() {
+  return {
+    id: MOVE_TO_STACK,
+    label: "Move to different stack",
+    icon: STACK,
+    on: ["block", "selection"],
+    category: "edit",
+    offers: (board, target2, lock) => !lock.board && joining(board, target2, true) !== void 0,
+    quick: (board, target2) => joinLevel(board, target2, true),
+    role: "move_to_stack_role"
+  };
+}
+function removeFromStackAction() {
+  return {
+    id: REMOVE_FROM_STACK,
+    label: "Remove from stack",
+    on: ["block", "selection"],
+    category: "edit",
+    offers: (board, target2, lock) => !lock.board && leaving(board, heldBlocks(board, target2)).length > 0,
+    run: (board, target2) => leaving(board, heldBlocks(board, target2)),
+    role: "remove_from_stack_role"
   };
 }
 function newStack(core, blocks, name3) {
@@ -8878,8 +8887,33 @@ function newStack(core, blocks, name3) {
     }
   ];
 }
-function joinable(board, blocks) {
-  return Object.entries(board.stacks).filter(([, stack]) => blocks.some((block) => !stack.blocks.includes(block)));
+function joining(board, target2, stacked) {
+  const blocks = heldBlocks(board, target2);
+  const holds = (stack) => blocks.some((block) => stack.blocks.includes(block));
+  const all = Object.entries(board.stacks);
+  if (blocks.length === 0 || all.some(([, stack]) => holds(stack)) !== stacked) return void 0;
+  const stacks = all.filter(([, stack]) => !holds(stack));
+  return stacks.length === 0 ? void 0 : { blocks, stacks };
+}
+function joinLevel(board, target2, stacked) {
+  const joined = joining(board, target2, stacked);
+  if (joined === void 0) return void 0;
+  const { blocks, stacks } = joined;
+  return {
+    title: `${stacked ? "Move" : "Add"} ${blocksLabel(board, blocks)} to`,
+    rows: stacks.map(
+      ([id2, stack]) => ({
+        kind: "item",
+        label: stack.name,
+        icon: swatch(stack.color),
+        detail: count(stack.blocks.length),
+        pick: () => [{ id: CHANGE_STACK, args: { id: id2, blocks: [...stack.blocks, ...blocks] } }]
+      })
+    )
+  };
+}
+function leaving(board, blocks) {
+  return Object.entries(board.stacks).filter(([, stack]) => stack.blocks.some((block) => blocks.includes(block))).map(([id2, stack]) => ({ id: CHANGE_STACK, args: { id: id2, blocks: stack.blocks.filter((block) => !blocks.includes(block)) } }));
 }
 function colourRows(board, id2, stack) {
   const used = new Set(
@@ -8962,6 +8996,8 @@ function coreBoardActions(parts) {
     },
     editStackAction(),
     addToStackAction(),
+    moveToStackAction(),
+    removeFromStackAction(),
     {
       id: "copy_block_id_action",
       label: "Copy block ID",
@@ -9076,8 +9112,14 @@ var CORE_ROLES = [
   { id: "edit_inputs_role", on: ["block"], default: "edit_inputs_action" },
   // Changes the stack, its name, its colour or its blocks.
   { id: "edit_stack_role", on: ["stack"], default: "edit_stack_action" },
-  // Puts the blocks that the target holds into a stack that the board holds.
+  // Puts the blocks that the target holds into a stack that the board holds,
+  // where no stack holds one of them.
   { id: "add_to_stack_role", on: ["block", "selection"], default: "add_to_stack_action" },
+  // Moves the blocks that the target holds into a stack that holds none of
+  // them, where a stack holds one of them.
+  { id: "move_to_stack_role", on: ["block", "selection"], default: "move_to_stack_action" },
+  // Takes the blocks that the target holds out of the stacks that hold them.
+  { id: "remove_from_stack_role", on: ["block", "selection"], default: "remove_from_stack_action" },
   // Removes the block, the link or the stack.
   { id: "remove_block_role", on: ["block"], default: "remove_block_action" },
   { id: "remove_link_role", on: ["link"], default: "remove_link_action" },

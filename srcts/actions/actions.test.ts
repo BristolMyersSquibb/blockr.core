@@ -27,6 +27,7 @@ const ON_BLOCK = ofCore(
   "add_stack_action",
   "rename_action",
   "edit_inputs_action",
+  "remove_from_stack_action",
   "copy_block_id_action",
   "remove_block_action",
 );
@@ -250,7 +251,8 @@ describe("on()", () => {
     const s = await stubbed([listing("test", [picky, open])]);
 
     expect(ids(s.core.boardActions.on({ block: "b" }))).toEqual([...ON_BLOCK, ofTest(picky)]);
-    // No stack holds the block c, so that Add to stack applies to it as well.
+    // No stack holds the block c, so that Add to stack applies to it in place
+    // of Remove from stack.
     expect(ids(s.core.boardActions.on({ block: "c" }))).toEqual(
       ofCore(
         "append_block_action",
@@ -268,7 +270,7 @@ describe("on()", () => {
       ofTest(open),
     ]);
     expect(ids(s.core.boardActions.on({ selection: [{ block: "b" }] }))).toEqual([
-      ...ofCore("add_stack_action", "remove_selected_action"),
+      ...ofCore("add_stack_action", "remove_from_stack_action", "remove_selected_action"),
       ofTest(picky),
     ]);
     expect(ids(s.core.boardActions.on({ board: true }))).toEqual(ON_BOARD);
@@ -435,6 +437,7 @@ describe("menu()", () => {
         { kind: "item", label: "Create stack", icon: expect.stringContaining("<svg") as string, category: "add" },
         { kind: "item", label: "Rename", category: "edit" },
         { kind: "item", label: "Edit inputs", category: "edit" },
+        { kind: "item", label: "Remove from stack", category: "edit" },
         { kind: "item", label: "Copy block ID", detail: "b", category: "clipboard" },
         { kind: "item", label: "Add to document", detail: "Notes", category: "document" },
         { kind: "item", label: "Remove block", icon: expect.stringContaining("<svg") as string, category: "remove" },
@@ -442,7 +445,7 @@ describe("menu()", () => {
     });
     expect(s.menu()).toBe(menu);
     expect(() => menu.pick("Nowhere")).toThrow(
-      'The menu shows no item or text row "Nowhere". It shows "Append block", "Create link", "Create stack", "Rename", "Edit inputs", "Copy block ID", "Add to document" and "Remove block".',
+      'The menu shows no item or text row "Nowhere". It shows "Append block", "Create link", "Create stack", "Rename", "Edit inputs", "Remove from stack", "Copy block ID", "Add to document" and "Remove block".',
     );
     menu.escape();
     expect(menu.closed()).toBe(true);

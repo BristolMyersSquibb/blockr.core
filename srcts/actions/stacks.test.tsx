@@ -1,8 +1,9 @@
-// Core's board actions Create stack, Edit stack and Add to stack, on the board
-// of the fixture hello through the CoreApi for tests: the targets that they
-// apply to, their quick actions, which a test drives by the labels of their
-// rows, and the advanced actions of the first two, the forms of a stack, which
-// the CoreApi for tests shows in core's dialog.
+// Core's board actions Create stack, Edit stack, Add to stack, Move to
+// different stack and Remove from stack, on the board of the fixture hello
+// through the CoreApi for tests: the targets that they apply to, their quick
+// actions, which a test drives by the labels of their rows, and the advanced
+// actions of the first two, the forms of a stack, which the CoreApi for tests
+// shows in core's dialog.
 // The fixture's board holds the blocks a, Iris; b, Head; c, Merge; d, Wide
 // sepals; e, Bind; and f, Scatter, and the stack s1, Input, which holds a and
 // b and has no colour.
@@ -23,6 +24,8 @@ import { interned } from "../util/index.ts";
 const CREATE_STACK = interned("blockr.core", "add_stack_action");
 const EDIT_STACK = { package: "blockr.core", id: "edit_stack_action" } as const;
 const ADD_TO_STACK = { package: "blockr.core", id: "add_to_stack_action" } as const;
+const MOVE_TO_STACK = { package: "blockr.core", id: "move_to_stack_action" } as const;
+const REMOVE_FROM_STACK = interned("blockr.core", "remove_from_stack_action");
 const ADD_STACK = interned("blockr.core", "add_stack");
 const REMOVE_STACK = interned("blockr.core", "remove_stack");
 
@@ -342,15 +345,15 @@ describe("Edit stack", () => {
 });
 
 describe("Add to stack", () => {
-  test("applies to a block or a selection that holds a block, where the board holds a stack that lacks one of the blocks", async () => {
+  test("applies to a block or a selection that holds a block, where no stack holds one of the blocks and the board holds a stack", async () => {
     const s = await stubbed();
     const on = (target: Target) => ids(s.core.boardActions.on(target));
 
     expect(on({ block: "c" })).toContainEqual(ADD_TO_STACK);
-    expect(on({ selection: [{ link: "ab" }, { block: "a" }, { block: "c" }] })).toContainEqual(ADD_TO_STACK);
-    // Input, the board's only stack, holds a and b already.
+    expect(on({ selection: [{ link: "ab" }, { block: "c" }, { block: "f" }] })).toContainEqual(ADD_TO_STACK);
+    // Input holds a, so that a selection of a and c counts as one in a stack.
     expect(on({ block: "a" })).not.toContainEqual(ADD_TO_STACK);
-    expect(on({ selection: [{ block: "a" }, { block: "b" }] })).not.toContainEqual(ADD_TO_STACK);
+    expect(on({ selection: [{ block: "a" }, { block: "c" }] })).not.toContainEqual(ADD_TO_STACK);
     expect(on({ selection: [{ link: "ab" }, { stack: "s1" }] })).not.toContainEqual(ADD_TO_STACK);
     expect(on({ stack: "s1" })).not.toContainEqual(ADD_TO_STACK);
     expect(on({ board: true })).not.toContainEqual(ADD_TO_STACK);
@@ -381,31 +384,17 @@ describe("Add to stack", () => {
     expect(s.core.store.board().stacks.plots?.blocks).toEqual(["f"]);
   });
 
-  test("on a selection, leaves out a stack that holds every one of its blocks, and takes the blocks out of the stack that held them", async () => {
+  test("on a selection, puts its blocks at the end of the stack picked, in their order, in one step", async () => {
     const s = await stubbed();
-    await act(() => s.core.commands.run(ADD_STACK, { id: "plots", name: "Plots", blocks: ["f"], color: "#66c2a5" }));
 
-    // Input holds a, but lacks c.
-    const menu = s.menu({ selection: [{ block: "a" }, { link: "ab" }, { block: "c" }] });
+    const menu = s.menu({ selection: [{ block: "c" }, { link: "ab" }, { block: "f" }] });
     await menu.pick("Add to stack");
     expect(menu.level()).toMatchObject({ title: "Add 2 blocks to" });
-    expect(shown(menu.level())).toEqual([
-      ["Input", "2 blocks"],
-      ["Plots", "1 block"],
-    ]);
+    expect(shown(menu.level())).toEqual([["Input", "2 blocks"]]);
     await menu.pick("Input");
-    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a", "b", "c"]);
-
-    // Input now holds both, so that only Plots is left.
-    const again = s.menu({ selection: [{ block: "a" }, { block: "c" }] });
-    await again.pick("Add to stack");
-    expect(shown(again.level())).toEqual([["Plots", "1 block"]]);
-    await again.pick("Plots");
-    expect(s.core.store.board().stacks.plots?.blocks).toEqual(["f", "a", "c"]);
-    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["b"]);
+    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a", "b", "c", "f"]);
     s.core.store.undo();
-    expect(s.core.store.board().stacks.plots?.blocks).toEqual(["f"]);
-    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a", "b", "c"]);
+    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a", "b"]);
   });
 
   test("plays add_to_stack_role, which trigger() takes in place of its id", async () => {
@@ -415,5 +404,122 @@ describe("Add to stack", () => {
     await s.menu()?.pick("Input");
     await triggered;
     expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("Move to different stack", () => {
+  test("applies to a block or a selection that holds a block in a stack, where the board holds a stack that holds none of the blocks", async () => {
+    const s = await stubbed();
+    const on = (target: Target) => ids(s.core.boardActions.on(target));
+
+    // Input, the board's only stack, holds a.
+    expect(on({ block: "a" })).not.toContainEqual(MOVE_TO_STACK);
+
+    await act(() => s.core.commands.run(ADD_STACK, { id: "plots", name: "Plots", blocks: ["f"] }));
+    expect(on({ block: "a" })).toContainEqual(MOVE_TO_STACK);
+    expect(on({ block: "f" })).toContainEqual(MOVE_TO_STACK);
+    // A selection that holds a block in a stack offers it in place of Add to
+    // stack, though c is in no stack.
+    expect(on({ selection: [{ block: "a" }, { link: "ab" }, { block: "c" }] })).toContainEqual(MOVE_TO_STACK);
+    expect(on({ selection: [{ block: "a" }, { block: "c" }] })).not.toContainEqual(ADD_TO_STACK);
+    expect(on({ block: "c" })).not.toContainEqual(MOVE_TO_STACK);
+    // Input holds a and Plots holds f, so that no stack is left for both.
+    expect(on({ selection: [{ block: "a" }, { block: "f" }] })).not.toContainEqual(MOVE_TO_STACK);
+    expect(on({ stack: "s1" })).not.toContainEqual(MOVE_TO_STACK);
+    expect(on({ board: true })).not.toContainEqual(MOVE_TO_STACK);
+  });
+
+  test("lists the stacks that hold none of the blocks, and moves the block to the end of the stack picked, out of the stack that held it, in one step", async () => {
+    const s = await stubbed();
+    await act(() => s.core.commands.run(ADD_STACK, { id: "plots", name: "Plots", blocks: ["f"], color: "#66c2a5" }));
+
+    const menu = s.menu({ block: "b" });
+    await menu.pick("Move to different stack");
+    // It has no advanced action, so that its level shows no open icon.
+    expect(menu.level()).toMatchObject({ title: "Move Head to", advanced: false });
+    expect(shown(menu.level())).toEqual([["Plots", "1 block"]]);
+    expect(menu.level()?.rows.map((row) => ("icon" in row ? row.icon : undefined))).toEqual([swatch("#66c2a5")]);
+
+    await menu.pick("Plots");
+    expect(menu.closed()).toBe(true);
+    expect(s.core.store.board().stacks.plots?.blocks).toEqual(["f", "b"]);
+    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a"]);
+    s.core.store.undo();
+    expect(s.core.store.board().stacks.plots?.blocks).toEqual(["f"]);
+    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a", "b"]);
+  });
+
+  test("on a selection, moves its blocks in a stack and in none to the stack picked, in one step", async () => {
+    const s = await stubbed();
+    await act(() => s.core.commands.run(ADD_STACK, { id: "plots", name: "Plots", blocks: ["f"] }));
+    await act(() => s.core.commands.run(ADD_STACK, { id: "spare", name: "Spare", blocks: [] }));
+    const before = s.core.store.board();
+
+    const menu = s.menu({ selection: [{ block: "a" }, { block: "c" }, { block: "f" }] });
+    await menu.pick("Move to different stack");
+    expect(menu.level()).toMatchObject({ title: "Move 3 blocks to" });
+    expect(shown(menu.level())).toEqual([["Spare", "0 blocks"]]);
+    await menu.pick("Spare");
+
+    const { stacks } = s.core.store.board();
+    expect([stacks.s1?.blocks, stacks.plots?.blocks, stacks.spare?.blocks]).toEqual([["b"], [], ["a", "c", "f"]]);
+    s.core.store.undo();
+    expect(s.core.store.board()).toEqual(before);
+  });
+
+  test("plays move_to_stack_role, which trigger() takes in place of its id", async () => {
+    const s = await stubbed();
+    await act(() => s.core.commands.run(ADD_STACK, { id: "plots", name: "Plots", blocks: ["f"] }));
+    const triggered = s.core.boardActions.trigger("move_to_stack_role", { block: "a" }, { el: document.body });
+    expect(s.menu()?.level()).toMatchObject({ title: "Move Iris to", advanced: false });
+    await s.menu()?.pick("Plots");
+    await triggered;
+    expect(s.core.store.board().stacks.plots?.blocks).toEqual(["f", "a"]);
+    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["b"]);
+  });
+});
+
+describe("Remove from stack", () => {
+  test("applies to a block or a selection that holds a block in a stack", async () => {
+    const s = await stubbed();
+    const on = (target: Target) => ids(s.core.boardActions.on(target));
+
+    expect(on({ block: "a" })).toContainEqual(REMOVE_FROM_STACK);
+    expect(on({ selection: [{ block: "c" }, { link: "ab" }, { block: "b" }] })).toContainEqual(REMOVE_FROM_STACK);
+    expect(on({ block: "c" })).not.toContainEqual(REMOVE_FROM_STACK);
+    expect(on({ selection: [{ block: "c" }, { link: "ab" }] })).not.toContainEqual(REMOVE_FROM_STACK);
+    expect(on({ stack: "s1" })).not.toContainEqual(REMOVE_FROM_STACK);
+    expect(on({ board: true })).not.toContainEqual(REMOVE_FROM_STACK);
+  });
+
+  test("takes the block out of its stack at once, in one step, and keeps the stack", async () => {
+    const s = await stubbed();
+
+    const menu = s.menu({ block: "a" });
+    await menu.pick("Remove from stack");
+    expect(menu.closed()).toBe(true);
+    expect(s.core.store.board().stacks.s1).toEqual({ name: "Input", blocks: ["b"], color: null });
+    s.core.store.undo();
+    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a", "b"]);
+    expect(s.core.store.canUndo()).toBe(false);
+  });
+
+  test("on a selection, takes its blocks out of every stack that holds one of them, in one step, and leaves its blocks in no stack as they are", async () => {
+    const s = await stubbed();
+    await act(() => s.core.commands.run(ADD_STACK, { id: "plots", name: "Plots", blocks: ["f", "d"] }));
+    const before = s.core.store.board();
+
+    await act(() => s.core.boardActions.trigger(REMOVE_FROM_STACK, { selection: [{ block: "a" }, { block: "c" }, { block: "f" }] }, { el: document.body }));
+
+    const { stacks } = s.core.store.board();
+    expect([stacks.s1?.blocks, stacks.plots?.blocks]).toEqual([["b"], ["d"]]);
+    s.core.store.undo();
+    expect(s.core.store.board()).toEqual(before);
+  });
+
+  test("plays remove_from_stack_role, which trigger() takes in place of its id", async () => {
+    const s = await stubbed();
+    await act(() => s.core.boardActions.trigger("remove_from_stack_role", { block: "b" }, { el: document.body }));
+    expect(s.core.store.board().stacks.s1?.blocks).toEqual(["a"]);
   });
 });

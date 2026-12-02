@@ -540,6 +540,7 @@ describe("the blocks", () => {
       "Create stack",
       "Rename",
       "Edit inputs",
+      "Remove from stack",
       "Copy block ID",
       "Add to document",
       "Remove block",
@@ -1442,6 +1443,8 @@ describe("the sentence that names a refused edit", () => {
     expect(editTitle(board, core("rename"), { stack: "s1" })).toBe('Could not rename the stack "Input".');
     expect(editTitle(board, core("add_stack"), { selection: [{ block: "c" }] })).toBe("Could not put the selection in a new stack.");
     expect(editTitle(board, core("add_to_stack"), { block: "c" })).toBe('Could not add the block "Merge" to a stack.');
+    expect(editTitle(board, core("move_to_stack"), { block: "b" })).toBe('Could not move the block "Head" to a different stack.');
+    expect(editTitle(board, core("remove_from_stack"), { block: "b" })).toBe('Could not remove the block "Head" from its stack.');
     expect(editTitle(board, core("append_block"), { block: "f" })).toBe('Could not append a block to the block "Scatter".');
     expect(editTitle(board, core("insert_block"), { link: "ab" })).toBe('Could not insert a block into the link from "Iris" to "Head".');
     expect(editTitle(board, core("prepend_block"), { block: "b" })).toBe('Could not prepend a block to the block "Head".');
