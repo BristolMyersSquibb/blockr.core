@@ -66,6 +66,7 @@ R checks the results that a request reads,
 and replies \code{missing} where it lacks one.
 R calls the request's function, and replies with its answer,
 or with an \code{error} that names the phase \code{request} where the function fails.
+Either reply carries the messages and warnings that the function raised.
 A function may answer with a file that \code{\link[=new_reply_body]{new_reply_body()}} makes,
 and reports how far it has come with \code{\link[=report_progress]{report_progress()}}.
 
@@ -88,9 +89,6 @@ R runs a plugin's request inside the Shiny session that the request comes
 from, so that its function finds the session with \code{\link[=get_session]{get_session()}}.
 There it reads what the server attached to the session, such as the headers
 of the HTTP request that opened it, in \code{session$request}.
-It reads the session and does nothing else with it: it reports progress
-with \code{\link[=report_progress]{report_progress()}}, and its conditions reach the user through core,
-never through Shiny's own UI.
 Outside a Shiny session, the function finds none.
 A board option's request and a plugin's may write,
 so the client keeps none of their answers.
