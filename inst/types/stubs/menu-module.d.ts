@@ -8,7 +8,8 @@ export interface MenuModuleTest {
 /**
  * The tests of the module, given as what it exports, as a package's test
  * imports it.
- * Each rejects where the module does not declare core's JS API major, or has no
- * default export with a render() function, as core refuses such a module.
+ * Where the module does not declare core's JS API major or has no default
+ * export with a render() function, each rejects as core refuses such a module,
+ * with the same ModuleError.
  */
 export declare function menuModuleTests(exports: unknown): readonly MenuModuleTest[];

@@ -46,12 +46,12 @@
 import { drawWith, openMenu } from "../actions/index.ts";
 import type { AdvancedModule, BoardAction, CommandCall, DrivenMenu, MenuModule, MenuStart, QuickLevel, QuickRow } from "../actions/index.ts";
 import { log, replaceLogger } from "../log/index.ts";
+import { mountableModule } from "../mount/index.ts";
 import type { Board } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import { interned, jsonEqual } from "../util/index.ts";
-import { renderable } from "./mount.ts";
 import { acting } from "./util.ts";
 
 /** One test of a module that draws the menus of board actions. */
@@ -65,8 +65,9 @@ export interface MenuModuleTest {
 /**
  * The tests of the module, given as what it exports, as a package's test
  * imports it.
- * Each rejects where the module does not declare core's JS API major, or has no
- * default export with a render() function, as core refuses such a module.
+ * Where the module does not declare core's JS API major or has no default
+ * export with a render() function, each rejects as core refuses such a module,
+ * with the same ModuleError.
  */
 export function menuModuleTests(exports: unknown): readonly MenuModuleTest[] {
   return TESTS.map(({ name, check }) => ({ name, run: () => running(exports, check) }));
@@ -132,7 +133,7 @@ async function running(exports: unknown, check: Test["check"]): Promise<void> {
   if (typeof document === "undefined") {
     throw new Error("The tests of a module that draws the menus of board actions run on a DOM, such as happy-dom's.");
   }
-  const module = renderable(exports) as unknown as MenuModule;
+  const module = mountableModule<Parameters<MenuModule["render"]>[0]>(exports, "under test", null) as unknown as MenuModule;
   const lines: LogLine[] = [];
   const restore = replaceLogger((line) => {
     lines.push(line);
