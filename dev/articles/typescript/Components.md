@@ -19,7 +19,7 @@ whose UIs use its hooks alone loads nothing that core draws
 > \| `null`
 
 Defined in:
-[srcts/components/notifications.tsx:37](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/notifications.tsx#L37)
+[srcts/components/notifications.tsx:37](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/notifications.tsx#L37)
 
 The list of notifications that core offers a UI, in the message style of
 blockr.ui’s design system
@@ -57,7 +57,7 @@ the list draws nothing.
 ## NotificationListProps
 
 Defined in:
-[srcts/components/notifications.tsx:7](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/notifications.tsx#L7)
+[srcts/components/notifications.tsx:7](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/notifications.tsx#L7)
 
 What [NotificationList](#notificationlist) takes.
 
@@ -65,8 +65,8 @@ What [NotificationList](#notificationlist) takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `notifications` | `readonly` | readonly [`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\[\] | The notifications, in the order to show them in. | [srcts/components/notifications.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/notifications.tsx#L9) |
-|  `aria-label?` | `readonly` | `string` | The name by which a screen reader reads the list. | [srcts/components/notifications.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/notifications.tsx#L11) |
+|  `notifications` | `readonly` | readonly [`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\[\] | The notifications, in the order to show them in. | [srcts/components/notifications.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/notifications.tsx#L9) |
+|  `aria-label?` | `readonly` | `string` | The name by which a screen reader reads the list. | [srcts/components/notifications.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/notifications.tsx#L11) |
 
 ------------------------------------------------------------------------
 
@@ -76,7 +76,7 @@ What [NotificationList](#notificationlist) takes.
 > [`ReactElement`](https://react.dev/learn/typescript)
 
 Defined in:
-[srcts/components/block-icon.tsx:61](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/block-icon.tsx#L61)
+[srcts/components/block-icon.tsx:61](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/block-icon.tsx#L61)
 
 The block icon, which core offers every plugin that draws a block or a
 list of block classes, so that each draws a class’s block icon alike, as
@@ -123,7 +123,7 @@ a screen reader, as where the class’s name shows beside it.
 ## BlockIconProps
 
 Defined in:
-[srcts/components/block-icon.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/block-icon.tsx#L9)
+[srcts/components/block-icon.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/block-icon.tsx#L9)
 
 What [BlockIcon](#blockicon) takes.
 
@@ -131,11 +131,11 @@ What [BlockIcon](#blockicon) takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `core` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi), `"blockRegistry"`\> | What the block icon reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the block registry, which holds the class. | [srcts/components/block-icon.tsx:14](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/block-icon.tsx#L14) |
-|  `registryId` | `readonly` | [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid) | The registry id of the class, as a block’s registry_id gives it. | [srcts/components/block-icon.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/block-icon.tsx#L16) |
-|  `size` | `readonly` | `16` \| `20` \| `24` \| `32` | The side of the block icon, in pixels. | [srcts/components/block-icon.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/block-icon.tsx#L18) |
-|  `tooltip?` | `readonly` | `boolean` | Whether the block icon names the class in a tooltip. | [srcts/components/block-icon.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/block-icon.tsx#L20) |
-|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the block icon. | [srcts/components/block-icon.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/block-icon.tsx#L22) |
+|  `core` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi), `"blockRegistry"`\> | What the block icon reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the block registry, which holds the class. | [srcts/components/block-icon.tsx:14](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/block-icon.tsx#L14) |
+|  `registryId` | `readonly` | [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid) | The registry id of the class, as a block’s registry_id gives it. | [srcts/components/block-icon.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/block-icon.tsx#L16) |
+|  `size` | `readonly` | `16` \| `20` \| `24` \| `32` | The side of the block icon, in pixels. | [srcts/components/block-icon.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/block-icon.tsx#L18) |
+|  `tooltip?` | `readonly` | `boolean` | Whether the block icon names the class in a tooltip. | [srcts/components/block-icon.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/block-icon.tsx#L20) |
+|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the block icon. | [srcts/components/block-icon.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/block-icon.tsx#L22) |
 
 ------------------------------------------------------------------------
 
@@ -148,7 +148,7 @@ What [BlockIcon](#blockicon) takes.
 > \| `null`
 
 Defined in:
-[srcts/components/status-dot.tsx:57](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/status-dot.tsx#L57)
+[srcts/components/status-dot.tsx:57](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/status-dot.tsx#L57)
 
 The status dot of a block, which core offers every plugin that draws a
 block, so that each draws a block’s status alike, as core’s basic
@@ -192,7 +192,7 @@ scheduler holds no status of the block, the dot draws nothing.
 ## StatusDotProps
 
 Defined in:
-[srcts/components/status-dot.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/status-dot.tsx#L11)
+[srcts/components/status-dot.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/status-dot.tsx#L11)
 
 What [StatusDot](#statusdot) takes.
 
@@ -200,8 +200,8 @@ What [StatusDot](#statusdot) takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `core` | `readonly` | `object` | What the dot reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the status of the block, and the notifications about it. | [srcts/components/status-dot.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/status-dot.tsx#L16) |
-| `core.scheduler` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`Scheduler`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#scheduler), `"status"` \| `"subscribe"`\> | The scheduler, which holds the block’s status. | [srcts/components/status-dot.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/status-dot.tsx#L18) |
-| `core.notifications` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"notifications"\`\$\$, `"get"` \| `"subscribe"`\> | The notifications, of which the dot reads those about the block. | [srcts/components/status-dot.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/status-dot.tsx#L20) |
-|  `block` | `readonly` | `string` | The block whose status the dot shows. | [srcts/components/status-dot.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/status-dot.tsx#L23) |
-|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the dot. | [srcts/components/status-dot.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/348d8ddfe6bfe94fbc413f4040c1be0c03e58d69/srcts/components/status-dot.tsx#L25) |
+|  `core` | `readonly` | `object` | What the dot reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the status of the block, and the notifications about it. | [srcts/components/status-dot.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/status-dot.tsx#L16) |
+| `core.scheduler` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`Scheduler`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#scheduler), `"status"` \| `"subscribe"`\> | The scheduler, which holds the block’s status. | [srcts/components/status-dot.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/status-dot.tsx#L18) |
+| `core.notifications` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"notifications"\`\$\$, `"get"` \| `"subscribe"`\> | The notifications, of which the dot reads those about the block. | [srcts/components/status-dot.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/status-dot.tsx#L20) |
+|  `block` | `readonly` | `string` | The block whose status the dot shows. | [srcts/components/status-dot.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/status-dot.tsx#L23) |
+|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the dot. | [srcts/components/status-dot.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/b20d7fba6495aee4f69f6349c798f251ba19294a/srcts/components/status-dot.tsx#L25) |
