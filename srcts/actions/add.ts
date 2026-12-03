@@ -71,7 +71,7 @@ import type { AddMode } from "../picker/index.ts";
 import type { BlockId, Board, RegistryId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { blockClasses, interned, own } from "../util/index.ts";
+import { blockClasses, interned, own } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import type { AdvancedModule } from "./advanced.ts";
 import { BLOCK } from "./icons.ts";

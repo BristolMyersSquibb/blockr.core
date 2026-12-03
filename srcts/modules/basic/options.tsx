@@ -17,7 +17,7 @@ import { Mounted } from "../../card/index.ts";
 import { useBoard } from "../../react/index.ts";
 import type { OptionId } from "../../types/board.ts";
 import { classes } from "../../ui/index.ts";
-import { idNumber, nestedValue } from "../../util/index.ts";
+import { idNumber, nestedValue } from "../../internal/index.ts";
 import { useFrontEnd } from "./context.ts";
 import { Dialog } from "./ui.tsx";
 

@@ -4,7 +4,7 @@
 // side minted it.
 
 import type { Json } from "../types/json.ts";
-import { quoted } from "../util/index.ts";
+import { quoted } from "../internal/index.ts";
 import { adjectives, animals } from "./words.ts";
 
 // The shapes that the blockr option rand_id names, which R's rand_id_shapes()

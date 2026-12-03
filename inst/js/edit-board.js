@@ -82,13 +82,13 @@ import { useBoard as useBoard4 } from "@blockr/core/react";
 // srcts/ui/blocks.tsx
 import { ComboBoxItem, Text } from "@blockr/ui";
 
-// srcts/util/index.ts
+// srcts/internal/index.ts
 import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own as own2 } from "@blockr/core/util";
 
-// srcts/util/ids.ts
+// srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 
-// srcts/util/blocks.ts
+// srcts/internal/blocks.ts
 import { own } from "@blockr/core/util";
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;

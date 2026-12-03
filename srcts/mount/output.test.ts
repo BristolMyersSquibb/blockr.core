@@ -22,8 +22,8 @@ import type { OutputHost, OutputModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputRenderer } from "../types/outputs.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { idText, interned, nestedValue } from "../util/index.ts";
-import type { Notify, Raise, Replied } from "../util/index.ts";
+import { idText, interned, nestedValue } from "../internal/index.ts";
+import type { Notify, Raise, Replied } from "../internal/index.ts";
 import { createLoader, createMounts, ModuleError, RequestError } from "./index.ts";
 import type { Measure, Mounts, OnScreenOf, OutputEvent } from "./index.ts";
 

@@ -28,7 +28,7 @@ import type { BlockId, Board } from "../types/board.ts";
 import type { BoardObject, CoreApi, CoreFailure, Notification } from "../types/core-api.ts";
 import type { BlockHost, OptionHost, OutputHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage, jsonEqual, own } from "../util/index.ts";
+import { errorMessage, jsonEqual, own } from "../internal/index.ts";
 
 /**
  * What an output host holds at one moment. A renderer reads the board options

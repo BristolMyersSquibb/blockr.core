@@ -17,9 +17,9 @@ import { coreOptions, hello, noCore, withOptions } from "../testing/store.ts";
 import type { Notification, Raised, SourceModule } from "../types/core-api.ts";
 import type { OptionHost, OptionModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { interned, nestedValue } from "../util/index.ts";
+import { interned, nestedValue } from "../internal/index.ts";
 import type { LogLine } from "../types/log.ts";
-import type { Replied } from "../util/index.ts";
+import type { Replied } from "../internal/index.ts";
 import { createLoader, createMounts, createUserPicks, memoryStorage, pickKey, RequestError } from "./index.ts";
 import type { LocalStorage, Mounts, UserPicks } from "./index.ts";
 

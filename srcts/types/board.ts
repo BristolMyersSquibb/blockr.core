@@ -40,7 +40,7 @@ declare const interned: unique symbol;
  * `{ "package": "blockr.core", "id": "head_block" }`, and an Id is a Json,
  * which code may put where JSON goes, as in the args of a command.
  */
-// Core makes the objects with interned() (../util/ids.ts).
+// Core makes the objects with interned() (../internal/ids.ts).
 // An Id is a `type` rather than an `interface`, so that it is a Json as well.
 // The tag `@hidden` of its brand keeps the brand out of the JSON Schema that a
 // build makes from a type, so that no schema asks JSON for the brand, and out

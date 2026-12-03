@@ -209,16 +209,16 @@ import { useBoard as useBoard2 } from "@blockr/core/react";
 // srcts/ui/blocks.tsx
 import { ComboBoxItem, Text } from "@blockr/ui";
 
-// srcts/util/index.ts
+// srcts/internal/index.ts
 import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing as listing2, own } from "@blockr/core/util";
 
-// srcts/util/data.ts
+// srcts/internal/data.ts
 import { listing } from "@blockr/core/util";
 function quoted(items) {
   return listing(items.map((item) => `"${item}"`));
 }
 
-// srcts/util/ids.ts
+// srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 var numbers = /* @__PURE__ */ new Map();
 function idNumber(x) {
@@ -234,7 +234,7 @@ function nestedValue(record, id) {
   return byId !== void 0 && Object.hasOwn(byId, id.id) ? byId[id.id] : void 0;
 }
 
-// srcts/util/shortcuts.ts
+// srcts/internal/shortcuts.ts
 function matchesShortcut(text, event) {
   const shortcut = readShortcut(text);
   const key = event.key;

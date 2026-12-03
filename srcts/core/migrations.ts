@@ -20,7 +20,7 @@ import type { Migration } from "../store/index.ts";
 import type { RegistryId } from "../types/board.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { log } from "../log/index.ts";
-import { asError, internedRecord, isIdRecord, isObject } from "../util/index.ts";
+import { asError, internedRecord, isIdRecord, isObject } from "../internal/index.ts";
 
 export interface Migrations {
   // The migration of the class with the registry id, which the store reads as

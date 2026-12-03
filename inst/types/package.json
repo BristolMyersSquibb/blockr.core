@@ -36,8 +36,8 @@
       "default": "./ids/index.js"
     },
     "./util": {
-      "types": "./util/util.d.ts",
-      "default": "./util/util.js"
+      "types": "./util/index.d.ts",
+      "default": "./util/index.js"
     }
   },
   "dependencies": {

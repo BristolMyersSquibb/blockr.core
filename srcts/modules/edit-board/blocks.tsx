@@ -29,7 +29,7 @@ import { useBoard } from "../../react/index.ts";
 import type { BlockId, Board } from "../../types/board.ts";
 import type { BlockRegistry, CoreApi } from "../../types/core-api.ts";
 import { classes, Pager, Refusal, TableSearch, useTableView } from "../../ui/index.ts";
-import { idText } from "../../util/index.ts";
+import { idText } from "../../internal/index.ts";
 import { Advanced, BOARD, ObjectsTable, offers, Part, Section, WRAP } from "./board.tsx";
 import { useMenus } from "./menus.tsx";
 

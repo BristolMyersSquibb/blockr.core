@@ -41,7 +41,7 @@ import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { errorMessage, idText } from "../util/index.ts";
+import { errorMessage, idText } from "../internal/index.ts";
 import type { FrontEnds } from "./start.ts";
 
 interface Drawn {

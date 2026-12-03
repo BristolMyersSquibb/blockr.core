@@ -16,7 +16,7 @@
 import type { Storage, StorageControl } from "../store/index.ts";
 import type { Board, PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { asError, errorMessage } from "../util/index.ts";
+import { asError, errorMessage } from "../internal/index.ts";
 
 // The storage of core's own storage plugin. Its buttons reach for the document
 // given, or else for the page's, only as they run.

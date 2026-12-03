@@ -5,10 +5,10 @@ import { createRoot } from "react-dom/client";
 import * as inputs from "@blockr/ui";
 import { bind as bindValue, follow as followRequest } from "@blockr/core/binding";
 
-// srcts/util/index.ts
+// srcts/internal/index.ts
 import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
 
-// srcts/util/ids.ts
+// srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 
 // srcts/controls/controls.tsx

@@ -4,7 +4,7 @@ import type { BlockId, Board, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, Notification, Notifier } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { Lock } from "../protocol/index.ts";
-import type { Refused } from "../util/index.ts";
+import type { Refused } from "../internal/index.ts";
 import type { AdvancedModule, Place, ShowDialog } from "./advanced.ts";
 import type { CoreParts } from "./core.ts";
 import type { DrivenMenu, QuickLevel } from "./quick.ts";

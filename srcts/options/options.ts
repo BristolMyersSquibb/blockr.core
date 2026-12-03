@@ -31,7 +31,7 @@
 import type { Option } from "../store/index.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
-import { asLogical, asNumber, loadedModule } from "../util/index.ts";
+import { asLogical, asNumber, loadedModule } from "../internal/index.ts";
 import { optionSchemas } from "./schemas.ts";
 
 // What a board option's default reads of CoreApi.

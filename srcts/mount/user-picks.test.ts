@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { logged } from "../testing/logged.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { createUserPicks, memoryStorage, pageLocalStorage, pickKey } from "./index.ts";
 import type { LocalStorage } from "./index.ts";
 

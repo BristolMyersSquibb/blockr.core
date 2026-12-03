@@ -9,7 +9,7 @@
 // They draw their text fields with blockr.ui's TextField, and the search of a
 // table with its SearchField.
 // The bundles of the basic frontend and of the Edit board plugin each hold a
-// copy of it, as each holds one of srcts/util and srcts/card, and so does the
+// copy of it, as each holds one of srcts/internal and srcts/card, and so does the
 // board file, which core's runtime loads as it first renders one of core's
 // forms (../build/build.ts).
 // They follow the board itself through useBoard() of core's React SDK, and

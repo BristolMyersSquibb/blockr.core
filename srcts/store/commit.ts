@@ -21,7 +21,7 @@ import type {
   StackId,
 } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
-import { idText, interned, internedRecord, isIdRecord, isObject, isPackageName, jsonEqual, own, without } from "../util/index.ts";
+import { idText, interned, internedRecord, isIdRecord, isObject, isPackageName, jsonEqual, own, without } from "../internal/index.ts";
 import type { BlockMod, Delta, Patch, Values } from "./delta.ts";
 import { applyPatch, malformed, segmentsFromPath } from "./patch.ts";
 

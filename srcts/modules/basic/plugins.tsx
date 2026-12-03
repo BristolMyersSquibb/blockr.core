@@ -38,7 +38,7 @@ import { useNotified } from "../../react/index.ts";
 import type { PluginClassId } from "../../types/board.ts";
 import type { CoreApi, Plugin } from "../../types/core-api.ts";
 import { classes } from "../../ui/index.ts";
-import { idNumber } from "../../util/index.ts";
+import { idNumber } from "../../internal/index.ts";
 import { useFrontEnd } from "./context.ts";
 
 // Which plugins' sections the user collapsed, or which stacks' groups, for

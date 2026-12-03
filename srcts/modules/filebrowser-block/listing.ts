@@ -3,7 +3,7 @@
 // The module's tests check these helpers apart from the list that draws them.
 
 import type { Json } from "../../types/json.ts";
-import { isObject } from "../../util/index.ts";
+import { isObject } from "../../internal/index.ts";
 
 // What list_dir answers: the directories and the files in the directory it
 // lists, each by its name, with the time it changed last, in UTC, and a file

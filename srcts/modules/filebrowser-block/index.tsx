@@ -33,7 +33,7 @@ import { reactModule, useRequest, useValue } from "../../react/index.ts";
 import type { ModuleProps } from "../../react/index.ts";
 import type { BlockHost } from "../../types/hosts.ts";
 import type { Json } from "../../types/json.ts";
-import { jsonEqual, own } from "../../util/index.ts";
+import { jsonEqual, own } from "../../internal/index.ts";
 import { asListing, asVolumes, modifiedText, sizeText } from "./listing.ts";
 import type { State } from "./state.ts";
 

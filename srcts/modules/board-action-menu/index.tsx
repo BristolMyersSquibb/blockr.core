@@ -84,7 +84,7 @@ import { Autocomplete, Icon, Menu, MenuItem, MenuSection, Popover, Text, TextFie
 import { Input, Separator, TextField as AriaTextField } from "react-aria-components";
 import type { MenuModule, OpenMenu, ShownLevel, ShownRow } from "../../actions/index.ts";
 import { SquareArrowUpRightExit } from "../../icons/index.ts";
-import { ariaShortcuts, matchesShortcut, onMac, shortcutLabel } from "../../util/index.ts";
+import { ariaShortcuts, matchesShortcut, onMac, shortcutLabel } from "../../internal/index.ts";
 
 /**
  * The major of core's JS API that the module was built against, which core

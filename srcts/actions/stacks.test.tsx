@@ -17,7 +17,7 @@ import { waitForLoaded } from "../testing/loading.ts";
 import type { BoardAction, Target } from "./actions.ts";
 import { swatch } from "./icons.ts";
 import type { ShownLevel } from "./quick.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 
 // Core's board actions of stacks, each by its package and its id, as a caller
 // names one.

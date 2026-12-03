@@ -50,7 +50,7 @@ import type { Json } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { log } from "../log/index.ts";
 import { activeSpanContext, keepContext } from "../trace/index.ts";
-import { asError, asLogical, asNumber, errorMessage, idAttributes, own } from "../util/index.ts";
+import { asError, asLogical, asNumber, errorMessage, idAttributes, own } from "../internal/index.ts";
 import * as evaluations from "./evaluations.ts";
 import type { OneTime, Settled } from "./evaluations.ts";
 import { neededBlocks } from "./needs.ts";

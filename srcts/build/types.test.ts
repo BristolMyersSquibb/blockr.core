@@ -155,20 +155,10 @@ test("refuses types that do not check", async () => {
   await expect(types(root)).rejects.toThrow("Type 'string' is not assignable to type 'number'.");
 }, 60_000);
 
-// The code of the bundle that core ships under the name given, from the file
-// that the package.json names for it, such as util/util.js for
-// `@blockr/core/util`.
-async function shippedCode(name: string): Promise<string> {
-  const exports: Readonly<Record<string, { readonly types: string; readonly default?: string }>> = TYPES_PACKAGE.exports;
-  const file = exports[`./${name}`]?.default;
-  if (file === undefined) throw new Error(`The package.json names no bundle for ./${name}.`);
-  return await readFile(join(repo, "inst", "types", file), "utf8");
-}
-
 // The packages that the bundle that core ships under the name given imports,
 // each by its scope and name, as npm installs it.
 async function importedPackages(name: string): Promise<string[]> {
-  const text = await shippedCode(name);
+  const text = await readFile(join(repo, "inst", "types", name, "index.js"), "utf8");
   const specifiers = ts.preProcessFile(text, true, true).importedFiles.map((file) => file.fileName);
   const bare = specifiers.filter((specifier) => !specifier.startsWith(".") && !specifier.startsWith("node:"));
   return [...new Set(bare.map((specifier) => specifier.split("/").slice(0, specifier.startsWith("@") ? 2 : 1).join("/")))];
@@ -201,7 +191,7 @@ test("what a package's tests and build load imports no package but those that `@
   // Beside the packages that the package.json names, the bundles import
   // blockr.ui, which a package installs beside `@blockr/core`.
   const named = { ...manifest.peerDependencies, ...manifest.dependencies, "@blockr/ui": "" };
-  for (const name of ["stubs", "react", "binding", "controls", "components", "ids", "util", "build"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "util", "build"]) {
     expect((await importedPackages(name)).filter((pkg) => !Object.hasOwn(named, pkg))).toEqual([]);
   }
 });
@@ -209,7 +199,7 @@ test("what a package's tests and build load imports no package but those that `@
 // The files whose code esbuild put into the bundle that core ships under the
 // name given, by the path that it notes above the code of each.
 async function bundledFiles(name: string): Promise<string[]> {
-  const text = await shippedCode(name);
+  const text = await readFile(join(repo, "inst", "types", name, "index.js"), "utf8");
   return [...text.matchAll(/^\/\/ (\S+)$/gm)].map((match) => match[1] ?? "");
 }
 
@@ -218,7 +208,7 @@ async function bundledFiles(name: string): Promise<string[]> {
 // So its files hold core's own code alone, as the Conventions of State in JS
 // ask (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1#conventions).
 test("what core ships for a package's tests and build holds core's own code alone", async () => {
-  for (const name of ["stubs", "react", "binding", "controls", "components", "ids", "util", "build"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "util", "build"]) {
     const files = await bundledFiles(name);
     // The bundle notes the path of each file above its code, such as
     // srcts/stubs/core.ts.

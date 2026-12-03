@@ -117,10 +117,10 @@ function findPath(from, to, downstream) {
 // srcts/protocol/client.ts
 import { context as context3, SpanKind, SpanStatusCode as SpanStatusCode2 } from "@opentelemetry/api";
 
-// srcts/util/index.ts
+// srcts/internal/index.ts
 import { asError, asLogical, asNumber, errorMessage as errorMessage2, isObject as isObject2, jsonEqual, listing as listing2, own as own2 } from "@blockr/core/util";
 
-// srcts/util/data.ts
+// srcts/internal/data.ts
 import { listing } from "@blockr/core/util";
 function without(record, keys) {
   if (!keys.some((key2) => Object.hasOwn(record, key2))) return record;
@@ -145,10 +145,10 @@ function isPackageName(name3) {
   return typeof name3 === "string" && name3 !== "";
 }
 
-// srcts/util/ids.ts
+// srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 
-// srcts/util/interned.ts
+// srcts/internal/interned.ts
 var made = /* @__PURE__ */ new Map();
 function interned(pkg, id2) {
   if (pkg !== null && !isPackageName(pkg)) {
@@ -170,7 +170,7 @@ function interned(pkg, id2) {
   return found;
 }
 
-// srcts/util/ids.ts
+// srcts/internal/ids.ts
 function internedRecord(record) {
   return interned(record.package, record.id);
 }
@@ -228,7 +228,7 @@ function givenModuleId(given) {
   return interned(given.package, given.id);
 }
 
-// srcts/util/notification.ts
+// srcts/internal/notification.ts
 import { isObject } from "@blockr/core/util";
 var raiseNothing = () => () => void 0;
 var repliedNothing = () => void 0;
@@ -312,7 +312,7 @@ function checkRaised(notification) {
   return notification;
 }
 
-// srcts/util/blocks.ts
+// srcts/internal/blocks.ts
 import { own } from "@blockr/core/util";
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;
@@ -354,7 +354,7 @@ function byGroupAndName(a, b) {
   return last(a) - last(b) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
 }
 
-// srcts/util/modules.ts
+// srcts/internal/modules.ts
 function loadedModule(load) {
   return {
     async render(args) {
@@ -365,7 +365,7 @@ function loadedModule(load) {
   };
 }
 
-// srcts/util/validate.ts
+// srcts/internal/validate.ts
 import { Validator } from "./vendor-7a7e87af.js";
 import { errorMessage } from "@blockr/core/util";
 function compile(what, schema, fails = "fails its schema") {
@@ -8458,7 +8458,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-7898f06a.js").then(
+  import("./board-fab8ad82.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8651,7 +8651,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-7898f06a.js");
+      const { drawPicker } = await import("./board-fab8ad82.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8741,7 +8741,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-7898f06a.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8771,7 +8771,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-7898f06a.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8894,7 +8894,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-7898f06a.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8916,7 +8916,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-7898f06a.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9072,7 +9072,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-7898f06a.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -11507,7 +11507,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./block-65227f58.js").then(
+  await import("./block-a6d3d094.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();

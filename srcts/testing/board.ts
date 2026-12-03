@@ -3,7 +3,7 @@
 // between them.
 
 import type { Board } from "../types/board.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 
 // A board of the blocks given, each by id with its class's name, and of the
 // links given, each by id as [from, to, input].

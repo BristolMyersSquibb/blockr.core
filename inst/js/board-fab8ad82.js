@@ -112,16 +112,16 @@ import { useState as useState7 } from "react";
 import { flushSync as flushSync4 } from "react-dom";
 import { Button as Button5, ComboBox as ComboBox2, Form as Form2, GridList, GridListItem, Icon as Icon3, TextField as TextField2, useDragAndDrop } from "@blockr/ui";
 
-// srcts/util/index.ts
+// srcts/internal/index.ts
 import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing as listing2, own as own2 } from "@blockr/core/util";
 
-// srcts/util/data.ts
+// srcts/internal/data.ts
 import { listing } from "@blockr/core/util";
 function quoted(items) {
   return listing(items.map((item) => `"${item}"`));
 }
 
-// srcts/util/ids.ts
+// srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 var numbers = /* @__PURE__ */ new Map();
 function idNumber(x) {
@@ -133,7 +133,7 @@ function idNumber(x) {
   return number;
 }
 
-// srcts/util/blocks.ts
+// srcts/internal/blocks.ts
 import { own } from "@blockr/core/util";
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;

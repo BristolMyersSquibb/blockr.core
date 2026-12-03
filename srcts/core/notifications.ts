@@ -53,8 +53,8 @@ import type { Store } from "../store/index.ts";
 import type { BlockId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, EvaluatePhase, Notification, NotificationSource, Notifier, RRequest, SourceModule } from "../types/core-api.ts";
 import { log } from "../log/index.ts";
-import { asError, checkRaised, givenPluginClassId, idText, internedRecord, jsonEqual, nestedValue, sourceModule } from "../util/index.ts";
-import type { Notify, Raise, Replied } from "../util/index.ts";
+import { asError, checkRaised, givenPluginClassId, idText, internedRecord, jsonEqual, nestedValue, sourceModule } from "../internal/index.ts";
+import type { Notify, Raise, Replied } from "../internal/index.ts";
 
 export interface Holder {
   // CoreApi's `notifications`.

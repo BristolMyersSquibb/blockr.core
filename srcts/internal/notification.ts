@@ -9,7 +9,7 @@ import type { Condition } from "../protocol/index.ts";
 import type { Board, PluginClassId, RendererId } from "../types/board.ts";
 import type { BoardObject, CoreCode, Notification, Notifier, Raised, RRequest, SourceModule } from "../types/core-api.ts";
 import { internedRecord, isIdRecord, nestedValue } from "./ids.ts";
-import { isObject } from "./util.ts";
+import { isObject } from "../util/index.ts";
 
 // Raises a notification of the open board, and returns what withdraws it.
 export type Raise = (notification: Omit<Notification, "id">) => () => void;

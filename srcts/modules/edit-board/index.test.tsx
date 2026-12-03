@@ -40,7 +40,7 @@ import { withPlugins } from "../../testing/store.ts";
 import type { Board } from "../../types/board.ts";
 import type { CoreApi, Notification } from "../../types/core-api.ts";
 import type { Json } from "../../types/json.ts";
-import { interned } from "../../util/index.ts";
+import { interned } from "../../internal/index.ts";
 import { editTitle } from "./menus.tsx";
 import * as editBoard from "./index.tsx";
 

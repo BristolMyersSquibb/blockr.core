@@ -2,7 +2,7 @@
 // of CoreApi would check it: a target, and the element that the user triggered
 // from or in which core renders an advanced action.
 
-import { internedObject, isBoardObject, isObject } from "../util/index.ts";
+import { internedObject, isBoardObject, isObject } from "../internal/index.ts";
 import type { Target } from "./actions.ts";
 
 // The target that a caller gives, copied, so that no board action changes what

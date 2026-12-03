@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import * as inputs from "@blockr/ui";
 
-// srcts/util/util.ts
+// srcts/util/index.ts
 function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
 }
@@ -29,7 +29,7 @@ function jsonEqual(a, b) {
   return false;
 }
 
-// srcts/util/data.ts
+// srcts/internal/data.ts
 function isPackageName(name) {
   return typeof name === "string" && name !== "";
 }

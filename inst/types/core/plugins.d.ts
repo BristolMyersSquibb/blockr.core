@@ -3,7 +3,7 @@ import type { PluginEntry } from "../protocol/index.ts";
 import type { PluginClass, Storage, Store } from "../store/index.ts";
 import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Plugin, PluginModule } from "../types/core-api.ts";
-import type { Raise } from "../util/index.ts";
+import type { Raise } from "../internal/index.ts";
 export type PluginArgs = Parameters<PluginModule["render"]>[0];
 export interface Frontend {
     readonly frontend: FrontendModule;

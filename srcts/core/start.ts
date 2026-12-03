@@ -166,8 +166,8 @@ import { fallBack, log, logSettings, serviceName, setUpLogging } from "../log/in
 import type { OtelModule } from "../log/index.ts";
 import { setUpTracing, steps, tracesUrl } from "../trace/index.ts";
 import type { Steps } from "../trace/index.ts";
-import { asError, coreNotification, errorMessage, givenNotifier, idText, isObject, listing, nestedEntries, quoted, sourceModule } from "../util/index.ts";
-import type { Raise } from "../util/index.ts";
+import { asError, coreNotification, errorMessage, givenNotifier, idText, isObject, listing, nestedEntries, quoted, sourceModule } from "../internal/index.ts";
+import type { Raise } from "../internal/index.ts";
 import { createBlockrOptions } from "./blockr-options.ts";
 import { createCore } from "./core.ts";
 import { createMigrations } from "./migrations.ts";

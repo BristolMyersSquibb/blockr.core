@@ -13,7 +13,7 @@
 // member before that one.
 
 import type { PluginClassId } from "../types/board.ts";
-import { interned, isObject, isPackageName, jsonEqual, own, without } from "../util/index.ts";
+import { interned, isObject, isPackageName, jsonEqual, own, without } from "../internal/index.ts";
 import type { Patch } from "./delta.ts";
 
 // The segments of a JSON Pointer, its reference tokens in RFC 6901, reading

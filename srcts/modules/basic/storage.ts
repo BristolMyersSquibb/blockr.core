@@ -19,7 +19,7 @@
 
 import type { StorageControl } from "../../store/index.ts";
 import type { CoreApi } from "../../types/core-api.ts";
-import { asError, errorMessage, quoted } from "../../util/index.ts";
+import { asError, errorMessage, quoted } from "../../internal/index.ts";
 
 export type Button = Extract<StorageControl, { kind: "button" }>;
 

@@ -1,10 +1,10 @@
 // The helpers for plain data that core keeps to itself, beside those that it
-// ships to packages in ./util.ts: a record without some of its keys, a copy of
-// JSON that nothing can change, a list of quoted items in prose, and whether a
-// name is one that core takes for a package's.
+// ships to packages in ../util/index.ts: a record without some of its keys, a
+// copy of JSON that nothing can change, a list of quoted items in prose, and
+// whether a name is one that core takes for a package's.
 
 import type { Json } from "../types/json.ts";
-import { listing } from "./util.ts";
+import { listing } from "../util/index.ts";
 
 export function without<T>(
   record: Readonly<Record<string, T>>,

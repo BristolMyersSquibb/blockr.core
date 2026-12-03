@@ -4,7 +4,7 @@ import type { OptionEntry } from "../protocol/index.ts";
 import type { Store } from "../store/index.ts";
 import type { BlockId, OptionId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import type { Notify, Raise, Refused, Replied } from "../util/index.ts";
+import type { Notify, Raise, Refused, Replied } from "../internal/index.ts";
 import type { Loader } from "./load.ts";
 import type { Measure } from "./measure.ts";
 import type { OnScreenOf, OutputEvent } from "./output.ts";

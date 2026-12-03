@@ -1,4 +1,4 @@
-// srcts/util/util.ts
+// srcts/util/index.ts
 function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
 }
@@ -23,7 +23,7 @@ function jsonEqual(a, b) {
   return false;
 }
 
-// srcts/util/data.ts
+// srcts/internal/data.ts
 function isPackageName(name) {
   return typeof name === "string" && name !== "";
 }

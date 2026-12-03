@@ -6,7 +6,7 @@
 import type { Option, PluginClass } from "../store/index.ts";
 import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { nestedRecord } from "../util/index.ts";
+import { nestedRecord } from "../internal/index.ts";
 import { pluginUrl } from "./store.ts";
 
 // The module of a plugin class, whose default export is the class given

@@ -3,7 +3,7 @@
 // and records what a request hands on of each of R's replies.
 
 import type { CoreApi, Notification } from "../types/core-api.ts";
-import type { Replied } from "../util/index.ts";
+import type { Replied } from "../internal/index.ts";
 
 // What a notification is of: the first class of R's condition, or the code of
 // core's or of a package's.

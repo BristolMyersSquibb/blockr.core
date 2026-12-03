@@ -6,7 +6,7 @@ import { Autocomplete, Icon, Menu, MenuItem, MenuSection, Popover, Text, TextFie
 import { Input, Separator, TextField as AriaTextField } from "react-aria-components";
 import { SquareArrowUpRightExit } from "./vendor-7a7e87af.js";
 
-// srcts/util/shortcuts.ts
+// srcts/internal/shortcuts.ts
 function matchesShortcut(text, event) {
   const shortcut = readShortcut(text);
   const key = event.key;

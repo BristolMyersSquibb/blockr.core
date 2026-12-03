@@ -24,7 +24,7 @@ import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { BlockHost, OptionHost, OutputHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { idText, interned } from "../util/index.ts";
+import { idText, interned } from "../internal/index.ts";
 import { HELLO, INFO, stubCore } from "./index.ts";
 
 const TABLE = "blockr.core/basic-table.js?v=b7e2a915";

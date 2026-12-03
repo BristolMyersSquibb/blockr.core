@@ -4,7 +4,7 @@ import type { Block, Board, OptionId, PluginClassId, RegistryId } from "../types
 import type { CoreApi, FrontendModule, PluginModule, Raised } from "../types/core-api.ts";
 import type { OptionModule } from "../types/hosts.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
-import type { Validate } from "../util/index.ts";
+import type { Validate } from "../internal/index.ts";
 import type { Delta, Patch } from "./delta.ts";
 /**
  * A plugin class, which the package that ships it defines in JS, in a module

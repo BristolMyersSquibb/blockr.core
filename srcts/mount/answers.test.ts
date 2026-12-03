@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 import type { Reply } from "../protocol/index.ts";
 import type { BlockStatus } from "../scheduler/index.ts";
 import type { BlockId } from "../types/board.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { createAnswers } from "./answers.ts";
 import type { ClassRequest } from "./answers.ts";
 

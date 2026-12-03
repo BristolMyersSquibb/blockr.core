@@ -14,7 +14,7 @@ import { recordSpans } from "../testing/spans.ts";
 import { openedStore, withPlugins } from "../testing/store.ts";
 import type { Board, CommandId } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { CommandError, createCommands, isLogged } from "./index.ts";
 import type { Command, CommandCall, Commands } from "./index.ts";
 

@@ -57,8 +57,8 @@ import type { Board, CommandId } from "../types/board.ts";
 import type { Notification } from "../types/core-api.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
 import { failSpan, keepContext, tracer } from "../trace/index.ts";
-import { compile, errorMessage, idAttributes, idText, interned, isIdRecord, isObject, isPackageName } from "../util/index.ts";
-import type { Validate } from "../util/index.ts";
+import { compile, errorMessage, idAttributes, idText, interned, isIdRecord, isObject, isPackageName } from "../internal/index.ts";
+import type { Validate } from "../internal/index.ts";
 import { CORE, coreCommands } from "./core.ts";
 
 /**

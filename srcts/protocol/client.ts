@@ -34,7 +34,7 @@ import type { Attributes, Context, Link, Span } from "@opentelemetry/api";
 import type { BlockId } from "../types/board.ts";
 import { log } from "../log/index.ts";
 import { failSpan, traceparent, tracer } from "../trace/index.ts";
-import { asError, idAttributes } from "../util/index.ts";
+import { asError, idAttributes } from "../internal/index.ts";
 import type {
   Capability,
   CancelRequest,
@@ -507,7 +507,7 @@ function spanName(request: Pick<Asked, "kind"> & { readonly name?: string }): st
 // its revision and its class's registry id where the request names them, and
 // a request's type, its name and what it belongs to.
 // An id of a package's class gives two attributes, the id within the package
-// and the package, as R names them (idAttributes(), ../util/ids.ts).
+// and the package, as R names them (idAttributes(), ../internal/ids.ts).
 function requestAttributes(request: Asked): Attributes {
   switch (request.kind) {
     case "evaluate":

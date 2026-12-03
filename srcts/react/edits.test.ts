@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { stubCore } from "../stubs/index.ts";
 import { held, notificationCode } from "../testing/notifications.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { runCommand } from "./index.ts";
 
 // Core's command that removes a block, by its package and its id.

@@ -65,7 +65,7 @@ import { runCommand, useHistory } from "../../react/index.ts";
 import type { StorageControl } from "../../store/index.ts";
 import type { Board } from "../../types/board.ts";
 import type { CoreApi } from "../../types/core-api.ts";
-import { ariaShortcuts, asError, onMac, shortcutLabel } from "../../util/index.ts";
+import { ariaShortcuts, asError, onMac, shortcutLabel } from "../../internal/index.ts";
 import { useFrontEnd } from "./context.ts";
 import { drawnControls, runButton } from "./storage.ts";
 import type { Button } from "./storage.ts";

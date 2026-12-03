@@ -65,7 +65,7 @@ import type { Board } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { errorMessage, idText, isIdRecord, isObject } from "../util/index.ts";
+import { errorMessage, idText, isIdRecord, isObject } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 
 /** A level of a quick action: its rows, under a title. */

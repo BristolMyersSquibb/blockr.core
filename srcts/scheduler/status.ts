@@ -9,7 +9,7 @@ import type {
   Reply,
 } from "../protocol/index.ts";
 import type { BlockId } from "../types/board.ts";
-import { jsonEqual, quoted } from "../util/index.ts";
+import { jsonEqual, quoted } from "../internal/index.ts";
 import type { Inputs } from "./recipes.ts";
 
 /**

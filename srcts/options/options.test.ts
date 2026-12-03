@@ -17,7 +17,7 @@ import { stubOptionHost } from "../stubs/index.ts";
 import { mountReact } from "../testing/react.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
-import { idText, interned } from "../util/index.ts";
+import { idText, interned } from "../internal/index.ts";
 import { coreOptions, darkMode, nRows, optionSchemas, setTheme } from "./index.ts";
 
 // CoreApi with its blockrOption(), with the values that R holds, which records

@@ -16,7 +16,7 @@ import { stubBlockHost, stubOptionHost } from "../stubs/index.ts";
 import type { BlockFixture } from "../stubs/index.ts";
 import { holdRequests } from "../testing/requests.ts";
 import type { Json } from "../types/json.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { controls, PAUSE, strings } from "./index.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;

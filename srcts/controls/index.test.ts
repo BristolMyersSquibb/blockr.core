@@ -8,7 +8,7 @@ import { stubBlockHost } from "../stubs/index.ts";
 import { mountOnPage, unmount } from "../testing/modules.ts";
 import type { BlockModule } from "../types/hosts.ts";
 import * as offered from "./index.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 
 test("gives the controls to a module that builds nothing, through host.module()", async () => {
   const host = stubBlockHost(

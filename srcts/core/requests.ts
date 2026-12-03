@@ -37,8 +37,8 @@ import type { BlockId, PluginClassId } from "../types/board.ts";
 import type { RequestOpts } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { keepContext } from "../trace/index.ts";
-import { givenNotifier, givenPluginClassId, idText, isObject, own, quoted, sourceModule } from "../util/index.ts";
-import type { Replied } from "../util/index.ts";
+import { givenNotifier, givenPluginClassId, idText, isObject, own, quoted, sourceModule } from "../internal/index.ts";
+import type { Replied } from "../internal/index.ts";
 import { RequestError } from "../mount/index.ts";
 
 // How many times a request asks R before it gives up on results that R keeps

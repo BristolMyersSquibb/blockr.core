@@ -101,9 +101,9 @@ test("bundles the packages that core's code imports into the vendor file, minifi
       "};",
       "",
     ].join("\n"),
-    "srcts/util/count.ts": 'import { signal } from "@preact/signals-core";\nexport const counter = () => signal(0);\nexport const label = "plain";\n',
-    "srcts/modules/head-block/index.ts": 'import { counter } from "../../util/count.ts";\nexport const read = () => counter().value;\n',
-    "srcts/modules/plain/index.ts": 'import { label } from "../../util/count.ts";\nexport const ui = label;\n',
+    "srcts/internal/count.ts": 'import { signal } from "@preact/signals-core";\nexport const counter = () => signal(0);\nexport const label = "plain";\n',
+    "srcts/modules/head-block/index.ts": 'import { counter } from "../../internal/count.ts";\nexport const read = () => counter().value;\n',
+    "srcts/modules/plain/index.ts": 'import { label } from "../../internal/count.ts";\nexport const ui = label;\n',
   });
 
   const written = await build(root);
@@ -195,10 +195,10 @@ test("fails where one of core's files would bundle a package from node_modules t
   );
 });
 
-// A table of ids as core's, srcts/util/interned.ts, with a helper beside it
+// A table of ids as core's, srcts/internal/interned.ts, with a helper beside it
 // that holds none, both under the barrel that core's sources import.
 const TABLE = {
-  "srcts/util/interned.ts": [
+  "srcts/internal/interned.ts": [
     "const made = /* @__PURE__ */ new Map();",
     "export function interned(pkg, id) {",
     "  const key = `${pkg}/${id}`;",
@@ -207,41 +207,41 @@ const TABLE = {
     "}",
     "",
   ].join("\n"),
-  "srcts/util/index.ts": [
+  "srcts/internal/index.ts": [
     'export { interned } from "./interned.ts";',
     "export const idText = (x) => `${x.id} of ${x.package}`;",
     "",
   ].join("\n"),
-  "srcts/runtime/index.ts": 'import { interned } from "../util/index.ts";\nexport const head = interned("blockr.core", "head_block");\n',
+  "srcts/runtime/index.ts": 'import { interned } from "../internal/index.ts";\nexport const head = interned("blockr.core", "head_block");\n',
 };
 
 test("fails where a file other than core's runtime would bundle core's table of ids, which would make ids of its own", async () => {
   await write({
     ...TABLE,
-    "srcts/modules/copy/index.ts": 'import { interned } from "../../util/index.ts";\nexport const head = interned("blockr.core", "head_block");\n',
+    "srcts/modules/copy/index.ts": 'import { interned } from "../../internal/index.ts";\nexport const head = interned("blockr.core", "head_block");\n',
   });
 
   await expect(build(root)).rejects.toThrow(
-    "The build put core's table of ids, srcts/util/interned.ts, into inst/js/copy.js. A copy of the table makes ids of its own, which are never === to core's, so take the ids there from CoreApi's id() or from a host's id().",
+    "The build put core's table of ids, srcts/internal/interned.ts, into inst/js/copy.js. A copy of the table makes ids of its own, which are never === to core's, so take the ids there from CoreApi's id() or from a host's id().",
   );
 });
 
 test("fails where a file of the UIs that core loads as it first draws them would bundle core's table of ids", async () => {
   await write({
     ...TABLE,
-    "srcts/actions/dialog.tsx": 'import { interned } from "../util/index.ts";\nexport const add = interned("blockr.core", "add_block");\n',
+    "srcts/actions/dialog.tsx": 'import { interned } from "../internal/index.ts";\nexport const add = interned("blockr.core", "add_block");\n',
     "srcts/runtime/index.ts": 'export const dialog = () => import("../actions/dialog.tsx");\n',
   });
 
   await expect(build(root)).rejects.toThrow(
-    /^The build put core's table of ids, srcts\/util\/interned\.ts, into inst\/js\/board-[0-9a-f]{8}\.js\. /,
+    /^The build put core's table of ids, srcts\/internal\/interned\.ts, into inst\/js\/board-[0-9a-f]{8}\.js\. /,
   );
 });
 
 test("bundles a module that takes from core's helpers of ids only what holds no table", async () => {
   await write({
     ...TABLE,
-    "srcts/modules/text/index.ts": 'import { idText } from "../../util/index.ts";\nexport const text = idText({ package: "blockr.core", id: "head_block" });\n',
+    "srcts/modules/text/index.ts": 'import { idText } from "../../internal/index.ts";\nexport const text = idText({ package: "blockr.core", id: "head_block" });\n',
   });
 
   await build(root);
@@ -252,8 +252,8 @@ test("bundles a module that takes from core's helpers of ids only what holds no 
 
 test("builds the SDK, the components, the binding, the controls, the helpers for ids, the plain-data helpers and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
   // The runtime and the module take the plain-data helpers from
-  // srcts/util/index.ts, as core's code does, which takes them from
-  // srcts/util/util.ts.
+  // srcts/internal/index.ts, as core's code does, which takes them from
+  // srcts/util/index.ts.
   const imports = (up: string) =>
     [
       `import { sdk } from "${up}/react/index.ts";`,
@@ -261,7 +261,7 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
       `import { controls } from "${up}/controls/index.ts";`,
       `import { components } from "${up}/components/index.ts";`,
       `import { ids } from "${up}/ids/index.ts";`,
-      `import { util } from "${up}/util/index.ts";`,
+      `import { util } from "${up}/internal/index.ts";`,
       "export const all = [sdk, binding, controls, components, ids, util];",
       "",
     ].join("\n");
@@ -271,8 +271,8 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
     "srcts/controls/index.ts": 'import { sdk } from "../react/index.ts";\nexport const controls = "the controls " + sdk;\n',
     "srcts/components/index.ts": 'import { sdk } from "../react/index.ts";\nexport const components = "the components " + sdk;\n',
     "srcts/ids/index.ts": "export const ids = 'the ids';\n",
-    "srcts/util/util.ts": "export const util = 'the util';\n",
-    "srcts/util/index.ts": 'export { util } from "./util.ts";\n',
+    "srcts/util/index.ts": "export const util = 'the util';\n",
+    "srcts/internal/index.ts": 'export { util } from "../util/index.ts";\n',
     "srcts/otel/index.ts": "export const otel = 'the otel module';\n",
     "srcts/runtime/index.ts": `${imports("..")}import { trace } from "@opentelemetry/api";\nimport { version } from "react";\nexport const tracer = trace.getTracer("blockr.core", version);\nexport const otel = () => import("../otel/index.ts");\n`,
     "srcts/modules/head-block/index.ts": imports("../.."),
@@ -348,13 +348,13 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
 });
 
 test("leaves no import of a library in a file that uses none of its names", async () => {
-  // The module takes a helper of srcts/util/index.ts that the plain-data
-  // helpers do not hold, while the file takes them from srcts/util/util.ts.
+  // The module takes a helper of srcts/internal/index.ts that the plain-data
+  // helpers do not hold, while the file takes them from srcts/util/index.ts.
   await write({
-    "srcts/util/util.ts": "export const util = 'the util';\n",
-    "srcts/util/index.ts": 'export { util } from "./util.ts";\nexport const other = "the other helper";\n',
-    "srcts/runtime/index.ts": 'import { util } from "../util/index.ts";\nexport const all = [util];\n',
-    "srcts/modules/head-block/index.ts": 'import { other } from "../../util/index.ts";\nexport const all = [other];\n',
+    "srcts/util/index.ts": "export const util = 'the util';\n",
+    "srcts/internal/index.ts": 'export { util } from "../util/index.ts";\nexport const other = "the other helper";\n',
+    "srcts/runtime/index.ts": 'import { util } from "../internal/index.ts";\nexport const all = [util];\n',
+    "srcts/modules/head-block/index.ts": 'import { other } from "../../internal/index.ts";\nexport const all = [other];\n',
   });
 
   await build(root);

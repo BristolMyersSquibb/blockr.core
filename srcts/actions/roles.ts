@@ -36,7 +36,7 @@
 // package.
 
 import type { PluginClassId } from "../types/board.ts";
-import { idText, isObject, quoted } from "../util/index.ts";
+import { idText, isObject, quoted } from "../internal/index.ts";
 import type { BoardAction } from "./actions.ts";
 import { kindsFailure } from "./targets.ts";
 

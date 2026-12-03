@@ -15,7 +15,7 @@ import { listedModules, noBoard, refusedClass } from "../testing/plugins.ts";
 import { withPlugins } from "../testing/store.ts";
 import type { Board, BoardActionId } from "../types/board.ts";
 import type { CoreApi, Notification } from "../types/core-api.ts";
-import { interned, nestedRecord } from "../util/index.ts";
+import { interned, nestedRecord } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import type { QuickLevel } from "./quick.ts";
 

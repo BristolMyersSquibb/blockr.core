@@ -11,7 +11,7 @@ import { holding } from "../testing/notifications.ts";
 import { openedStore } from "../testing/store.ts";
 import type { Board } from "../types/board.ts";
 import type { BoardObject, CoreApi, Notification } from "../types/core-api.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { useBoard, useHistory, useNotified } from "./index.ts";
 
 // The class of core's Edit board plugin, which names the plugin.

@@ -13,7 +13,7 @@ import type { CoreFailure } from "../types/core-api.ts";
 import type { OutputHost, OutputModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { BlockOutput } from "../types/outputs.ts";
-import { asError, errorMessage } from "../util/index.ts";
+import { asError, errorMessage } from "../internal/index.ts";
 import { useOutput } from "./hooks.ts";
 
 /**

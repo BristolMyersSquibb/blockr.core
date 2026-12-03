@@ -15,7 +15,7 @@
 // or a redo, or a plugin itself (thrown(), ./error.ts).
 
 import type { Board, OptionId, PluginClassId, Stack, StackId } from "../types/board.ts";
-import { idAttributes, idText, internedRecord, isIdRecord, isObject, jsonEqual, nestedEntries, own, quoted } from "../util/index.ts";
+import { idAttributes, idText, internedRecord, isIdRecord, isObject, jsonEqual, nestedEntries, own, quoted } from "../internal/index.ts";
 import type { Delta, OptionValue, Patch } from "./delta.ts";
 import { thrown } from "./error.ts";
 import { malformed, overlap, segmentsFromPath } from "./patch.ts";

@@ -17,7 +17,7 @@ import { logged } from "../../testing/logged.ts";
 import type { Board } from "../../types/board.ts";
 import type { CoreApi } from "../../types/core-api.ts";
 import type { Json } from "../../types/json.ts";
-import { idText, interned } from "../../util/index.ts";
+import { idText, interned } from "../../internal/index.ts";
 import coreMenu from "./index.tsx";
 
 // A board action of blockr.test on blocks, labelled by its name,

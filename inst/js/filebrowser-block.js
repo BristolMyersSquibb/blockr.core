@@ -4,7 +4,7 @@ import { Breadcrumb, Breadcrumbs, Button, Cell, Column, FormLayout, Icon, Row, S
 import { ArrowUp, File, Folder } from "./vendor-7a7e87af.js";
 import { reactModule, useRequest, useValue } from "@blockr/core/react";
 
-// srcts/util/index.ts
+// srcts/internal/index.ts
 import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
 
 // srcts/modules/filebrowser-block/listing.ts

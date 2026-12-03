@@ -15,7 +15,7 @@ import { READY } from "../stubs/index.ts";
 import type { Block, Board } from "../types/board.ts";
 import type { Notification } from "../types/core-api.ts";
 import { logged } from "../testing/logged.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { OWNER, showCard } from "./alone.ts";
 import type { CardCore } from "./card.tsx";
 

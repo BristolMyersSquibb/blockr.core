@@ -30,7 +30,7 @@ import type { CommandCall } from "../actions/index.ts";
 import type { CommandId } from "../types/board.ts";
 import type { CoreApi, Notification } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage } from "../util/index.ts";
+import { errorMessage } from "../internal/index.ts";
 
 // What runs the batch of an edit in place of the command registry, as the
 // done() of an advanced action does: as one step of the user, rejecting with

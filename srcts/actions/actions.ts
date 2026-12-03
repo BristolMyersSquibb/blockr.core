@@ -85,8 +85,8 @@ import type { BoardObject, CoreApi, Notification, Notifier } from "../types/core
 import type { Json } from "../types/json.ts";
 import type { Lock } from "../protocol/index.ts";
 import { log } from "../log/index.ts";
-import { asError, coreNotification, errorMessage, idText, isIdRecord, isObject, sourceModule } from "../util/index.ts";
-import type { Refused } from "../util/index.ts";
+import { asError, coreNotification, errorMessage, idText, isIdRecord, isObject, sourceModule } from "../internal/index.ts";
+import type { Refused } from "../internal/index.ts";
 import { createAdvanced } from "./advanced.ts";
 import type { AdvancedModule, Batching, Opening, Place, ShowDialog } from "./advanced.ts";
 import { coreBoardActions } from "./core.ts";

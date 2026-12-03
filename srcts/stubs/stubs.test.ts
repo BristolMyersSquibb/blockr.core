@@ -10,7 +10,7 @@ import type { BlockHost, BlockModule, OptionHost } from "../types/hosts.ts";
 import type { OutputFixtures } from "../types/outputs.ts";
 import { id, mount, READY, stubBlockHost, stubCore, stubOptionHost, stubOutputHost } from "./index.ts";
 import type { BlockFixture } from "./index.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 

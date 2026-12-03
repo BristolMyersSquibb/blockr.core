@@ -11,7 +11,7 @@ import type { BlockId, Board, RegistryId } from "../types/board.ts";
 import type { BlockRegistry } from "../types/core-api.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { idNumber } from "./ids.ts";
-import { own } from "./util.ts";
+import { own } from "../util/index.ts";
 
 // A block's name, or its ID where the board lacks it.
 export function blockName(board: Pick<Board, "blocks">, block: BlockId): string {

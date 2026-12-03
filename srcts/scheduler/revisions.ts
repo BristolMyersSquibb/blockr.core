@@ -5,7 +5,7 @@
 
 import type { Graph } from "../graph/index.ts";
 import type { BlockId, Board } from "../types/board.ts";
-import { jsonEqual, own } from "../util/index.ts";
+import { jsonEqual, own } from "../internal/index.ts";
 import { sameInputs } from "./recipes.ts";
 import type { Inputs } from "./recipes.ts";
 

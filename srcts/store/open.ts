@@ -50,7 +50,7 @@ import {
   nestedValue,
   own,
   without,
-} from "../util/index.ts";
+} from "../internal/index.ts";
 import { check } from "./check.ts";
 import { commit } from "./commit.ts";
 import { StoreError, thrown } from "./error.ts";

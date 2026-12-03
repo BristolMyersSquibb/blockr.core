@@ -4,7 +4,7 @@
 // errors and for the text of messages, for code that gets no `core`.
 
 import { describe, expect, test } from "vitest";
-import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "./util.ts";
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "./index.ts";
 
 describe("own()", () => {
   test("gives the value that the record holds under the key itself, and never one off the prototype", () => {

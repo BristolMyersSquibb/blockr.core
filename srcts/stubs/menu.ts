@@ -7,7 +7,7 @@
 // labels.
 
 import type { DrivenMenu, ShowMenu, ShownLevel } from "../actions/index.ts";
-import { quoted } from "../util/index.ts";
+import { quoted } from "../internal/index.ts";
 
 /**
  * A menu of board actions, which a test drives as a user would. Each member

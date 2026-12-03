@@ -24,7 +24,7 @@ import { hello, withOptions, withPlugins } from "../testing/store.ts";
 import type { OptionId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, Notification } from "../types/core-api.ts";
 import type { BlockHost, OptionHost, OutputHost } from "../types/hosts.ts";
-import { coreNotification, interned, nestedRecord } from "../util/index.ts";
+import { coreNotification, interned, nestedRecord } from "../internal/index.ts";
 import { createNotifications } from "./notifications.ts";
 
 const FILE: PluginClassId = interned("blockr.core", "file_storage_plugin");

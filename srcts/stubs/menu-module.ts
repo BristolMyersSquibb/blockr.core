@@ -51,7 +51,7 @@ import type { Board } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
-import { interned, jsonEqual } from "../util/index.ts";
+import { interned, jsonEqual } from "../internal/index.ts";
 import { acting } from "./util.ts";
 
 /** One test of a module that draws the menus of board actions. */

@@ -13,7 +13,7 @@
 
 import { log } from "../log/index.ts";
 import type { ModuleId } from "../types/board.ts";
-import { errorMessage, nestedValue } from "../util/index.ts";
+import { errorMessage, nestedValue } from "../internal/index.ts";
 
 // The major of core's JS API. A module that core mounts declares the major it
 // was built against, as `export const api = 1`, and core refuses one that

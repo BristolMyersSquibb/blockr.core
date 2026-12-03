@@ -24,7 +24,7 @@ import { withOptions, withoutPlugins, withPlugins } from "../testing/store.ts";
 import type { GivenPlugin } from "../testing/store.ts";
 import type { OptionId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, Notification, Raised } from "../types/core-api.ts";
-import { idText, interned, nestedEntries, nestedRecord, nestedValue } from "../util/index.ts";
+import { idText, interned, nestedEntries, nestedRecord, nestedValue } from "../internal/index.ts";
 
 // The classes of core's own plugins, which the app of the fixture hello runs.
 const BASIC: PluginClassId = interned("blockr.core", "basic_frontend_plugin");

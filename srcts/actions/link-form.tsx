@@ -64,7 +64,7 @@ import type { BlockRegistry, CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { blockItem, blockRow, blockTexts, classes, drawForm, identifier, Refusal, useEdits, useSearch } from "../ui/index.ts";
 import type { BlockItem, Done } from "../ui/index.ts";
-import { blockName, classInputs, inputNameError, isObject, isVariadicBlock, namesInto, own } from "../util/index.ts";
+import { blockName, classInputs, inputNameError, isObject, isVariadicBlock, namesInto, own } from "../internal/index.ts";
 import type { AdvancedModule } from "./advanced.ts";
 import type { CommandCall } from "./actions.ts";
 

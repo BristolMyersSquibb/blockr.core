@@ -31,7 +31,7 @@ import type {
 import type { Scheduler } from "../scheduler/index.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { asError, isObject } from "../util/index.ts";
+import { asError, isObject } from "../internal/index.ts";
 
 // A request of a block class, as it goes to R but for its id, which the
 // protocol's client gives it.

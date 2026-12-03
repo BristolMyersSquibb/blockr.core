@@ -4,7 +4,7 @@
 // whether a value holds one as JSON holds one, for code that gets no `core`.
 
 import { describe, expect, test } from "vitest";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { idText, isIdRecord } from "./index.ts";
 
 describe("idText()", () => {

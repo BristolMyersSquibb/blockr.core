@@ -46,8 +46,8 @@ import type { PluginClass, Storage, Store } from "../store/index.ts";
 import type { OptionId, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Plugin, PluginModule } from "../types/core-api.ts";
 import { log } from "../log/index.ts";
-import { asError, coreNotification, errorMessage, givenPluginClassId, idText, internedRecord, nestedValue, sourceModule } from "../util/index.ts";
-import type { Raise } from "../util/index.ts";
+import { asError, coreNotification, errorMessage, givenPluginClassId, idText, internedRecord, nestedValue, sourceModule } from "../internal/index.ts";
+import type { Raise } from "../internal/index.ts";
 
 // What the render() of the `ui` of a plugin's class gets.
 export type PluginArgs = Parameters<PluginModule["render"]>[0];

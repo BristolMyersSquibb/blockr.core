@@ -1,4 +1,4 @@
-// srcts/util/data.ts
+// srcts/internal/data.ts
 function isPackageName(name) {
   return typeof name === "string" && name !== "";
 }

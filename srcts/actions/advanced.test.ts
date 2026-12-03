@@ -15,7 +15,7 @@ import { held, notificationCode } from "../testing/notifications.ts";
 import { classModule, listedModules } from "../testing/plugins.ts";
 import { withPlugins } from "../testing/store.ts";
 import type { Notification } from "../types/core-api.ts";
-import { interned, nestedRecord } from "../util/index.ts";
+import { interned, nestedRecord } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import type { AdvancedModule, PlaceArgs } from "./advanced.ts";
 import type { BoardActionId } from "../types/board.ts";

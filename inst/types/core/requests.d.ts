@@ -3,7 +3,7 @@ import type { Store } from "../store/index.ts";
 import type { PluginClassId } from "../types/board.ts";
 import type { RequestOpts } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
-import type { Replied } from "../util/index.ts";
+import type { Replied } from "../internal/index.ts";
 export interface PluginRequestDeps {
     readonly plugins: ReadonlyMap<PluginClassId, unknown>;
     readonly store: Pick<Store, "hasBoard">;

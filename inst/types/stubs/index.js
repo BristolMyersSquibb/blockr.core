@@ -13,7 +13,7 @@ var __export = (target2, all) => {
     __defProp(target2, name2, { get: all[name2], enumerable: true });
 };
 
-// srcts/util/util.ts
+// srcts/util/index.ts
 function own(record, key2) {
   return Object.hasOwn(record, key2) ? record[key2] : void 0;
 }
@@ -52,11 +52,11 @@ function asLogical(text) {
   return void 0;
 }
 var init_util = __esm({
-  "srcts/util/util.ts"() {
+  "srcts/util/index.ts"() {
   }
 });
 
-// srcts/util/data.ts
+// srcts/internal/data.ts
 function without(record, keys) {
   if (!keys.some((key2) => Object.hasOwn(record, key2))) return record;
   return Object.fromEntries(
@@ -80,7 +80,7 @@ function isPackageName(name2) {
   return typeof name2 === "string" && name2 !== "";
 }
 var init_data = __esm({
-  "srcts/util/data.ts"() {
+  "srcts/internal/data.ts"() {
     init_util();
   }
 });
@@ -98,11 +98,11 @@ function isIdRecord(x, nullable = false) {
 }
 var init_ids = __esm({
   "srcts/ids/index.ts"() {
-    init_util2();
+    init_internal();
   }
 });
 
-// srcts/util/interned.ts
+// srcts/internal/interned.ts
 function interned(pkg, id2) {
   if (pkg !== null && !isPackageName(pkg)) {
     throw new TypeError(`The package ${JSON.stringify(pkg)} is no non-empty string.`);
@@ -124,13 +124,13 @@ function interned(pkg, id2) {
 }
 var made;
 var init_interned = __esm({
-  "srcts/util/interned.ts"() {
+  "srcts/internal/interned.ts"() {
     init_data();
     made = /* @__PURE__ */ new Map();
   }
 });
 
-// srcts/util/ids.ts
+// srcts/internal/ids.ts
 function internedRecord(record) {
   return interned(record.package, record.id);
 }
@@ -188,14 +188,14 @@ function givenModuleId(given) {
 }
 var numbers;
 var init_ids2 = __esm({
-  "srcts/util/ids.ts"() {
+  "srcts/internal/ids.ts"() {
     init_ids();
     init_interned();
     numbers = /* @__PURE__ */ new Map();
   }
 });
 
-// srcts/util/notification.ts
+// srcts/internal/notification.ts
 function givenNotifier(opts, call2) {
   if (opts?.notifier === void 0) return void 0;
   if (typeof opts.notifier !== "function") throw new TypeError(`The \`notifier\` of ${call2} is a function.`);
@@ -273,7 +273,7 @@ function checkRaised(notification) {
 }
 var raiseNothing, repliedNothing, notifyNothing, refusedNothing, SEVERITIES, KINDS;
 var init_notification = __esm({
-  "srcts/util/notification.ts"() {
+  "srcts/internal/notification.ts"() {
     init_ids2();
     init_util();
     raiseNothing = () => () => void 0;
@@ -285,7 +285,7 @@ var init_notification = __esm({
   }
 });
 
-// srcts/util/shortcuts.ts
+// srcts/internal/shortcuts.ts
 function matchesShortcut(text, event) {
   const shortcut = readShortcut(text);
   const key2 = event.key;
@@ -341,12 +341,12 @@ function readShortcut(text) {
 }
 var MODIFIERS;
 var init_shortcuts = __esm({
-  "srcts/util/shortcuts.ts"() {
+  "srcts/internal/shortcuts.ts"() {
     MODIFIERS = ["mod", "ctrl", "alt", "shift", "meta"];
   }
 });
 
-// srcts/util/blocks.ts
+// srcts/internal/blocks.ts
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;
 }
@@ -387,14 +387,14 @@ function byGroupAndName(a, b) {
 }
 var UNCATEGORIZED;
 var init_blocks = __esm({
-  "srcts/util/blocks.ts"() {
+  "srcts/internal/blocks.ts"() {
     init_ids2();
     init_util();
     UNCATEGORIZED = "uncategorized";
   }
 });
 
-// srcts/util/modules.ts
+// srcts/internal/modules.ts
 function loadedModule(load) {
   return {
     async render(args) {
@@ -405,11 +405,11 @@ function loadedModule(load) {
   };
 }
 var init_modules = __esm({
-  "srcts/util/modules.ts"() {
+  "srcts/internal/modules.ts"() {
   }
 });
 
-// srcts/util/validate.ts
+// srcts/internal/validate.ts
 import { Validator } from "@cfworker/json-schema";
 function compile(what, schema, fails = "fails its schema") {
   let validator;
@@ -440,7 +440,7 @@ function describe(errors, fails) {
 }
 var wrappers;
 var init_validate = __esm({
-  "srcts/util/validate.ts"() {
+  "srcts/internal/validate.ts"() {
     init_util();
     wrappers = /* @__PURE__ */ new Set([
       "properties",
@@ -456,9 +456,9 @@ var init_validate = __esm({
   }
 });
 
-// srcts/util/index.ts
-var init_util2 = __esm({
-  "srcts/util/index.ts"() {
+// srcts/internal/index.ts
+var init_internal = __esm({
+  "srcts/internal/index.ts"() {
     init_util();
     init_data();
     init_ids2();
@@ -504,7 +504,7 @@ function writingLog(pkg, write2) {
 }
 var init_line = __esm({
   "srcts/log/line.ts"() {
-    init_util2();
+    init_internal();
   }
 });
 
@@ -666,7 +666,7 @@ function setUpLogging(settings, serviceName2, sessionId, load) {
 var LOGGERS;
 var init_settings = __esm({
   "srcts/log/settings.ts"() {
-    init_util2();
+    init_internal();
     init_log();
     LOGGERS = ["console", "otel", "condition"];
   }
@@ -833,7 +833,7 @@ function failSpan(span, error) {
 var SCOPE;
 var init_trace = __esm({
   "srcts/trace/trace.ts"() {
-    init_util2();
+    init_internal();
     SCOPE = "blockr.core";
   }
 });
@@ -903,7 +903,7 @@ async function setUpTracing(url, serviceName2, sessionId, load) {
 var init_settings2 = __esm({
   "srcts/trace/settings.ts"() {
     init_log2();
-    init_util2();
+    init_internal();
   }
 });
 
@@ -1249,7 +1249,7 @@ var init_client = __esm({
   "srcts/protocol/client.ts"() {
     init_log2();
     init_trace2();
-    init_util2();
+    init_internal();
     SessionEndedError = class extends Error {
       constructor(id2) {
         super(`The session ended before R replied to request ${id2}.`);
@@ -1281,7 +1281,7 @@ function appPlugins(reply) {
 var registries, plugins;
 var init_reply = __esm({
   "srcts/protocol/reply.ts"() {
-    init_util2();
+    init_internal();
     registries = /* @__PURE__ */ new WeakMap();
     plugins = /* @__PURE__ */ new WeakMap();
   }
@@ -2312,7 +2312,7 @@ function randomUuid() {
 var RAND_IDS, draws;
 var init_ids3 = __esm({
   "srcts/store/ids.ts"() {
-    init_util2();
+    init_internal();
     init_words();
     RAND_IDS = [
       "adjective_animal",
@@ -2552,7 +2552,7 @@ var HEX_COLOR, hexColor, validators;
 var init_check = __esm({
   "srcts/store/check.ts"() {
     init_graph2();
-    init_util2();
+    init_internal();
     init_ids3();
     HEX_COLOR = "^#[0-9a-fA-F]{6}$";
     hexColor = new RegExp(HEX_COLOR);
@@ -2704,7 +2704,7 @@ function arrayIndex(segment) {
 }
 var init_patch = __esm({
   "srcts/store/patch.ts"() {
-    init_util2();
+    init_internal();
   }
 });
 
@@ -3052,7 +3052,7 @@ function modifyFields(old, mod) {
 var ID_EXAMPLE, SET_EXAMPLE;
 var init_commit = __esm({
   "srcts/store/commit.ts"() {
-    init_util2();
+    init_internal();
     init_patch();
     ID_EXAMPLE = '{ package: "blockr.core", id: "n_rows" }';
     SET_EXAMPLE = `{ id: ${ID_EXAMPLE}, value: 50 }`;
@@ -3071,7 +3071,7 @@ function isDeltas(delta) {
 }
 var init_delta = __esm({
   "srcts/store/delta.ts"() {
-    init_util2();
+    init_internal();
   }
 });
 
@@ -3085,7 +3085,7 @@ var StoreError;
 var init_error = __esm({
   "srcts/store/error.ts"() {
     init_log2();
-    init_util2();
+    init_internal();
     StoreError = class extends Error {
       /** Each failure, in a sentence. */
       failures;
@@ -3249,7 +3249,7 @@ function same(a, b) {
 var ROUNDS;
 var init_expand = __esm({
   "srcts/store/expand.ts"() {
-    init_util2();
+    init_internal();
     init_error();
     init_patch();
     ROUNDS = 10;
@@ -3302,7 +3302,7 @@ function lockFailures(before, inverse) {
 }
 var init_lock = __esm({
   "srcts/store/lock.ts"() {
-    init_util2();
+    init_internal();
   }
 });
 
@@ -3380,7 +3380,7 @@ function isEmpty(delta) {
 }
 var init_undo = __esm({
   "srcts/store/undo.ts"() {
-    init_util2();
+    init_internal();
     init_patch();
   }
 });
@@ -3411,7 +3411,7 @@ function pluginsWithDefaults(kept, app, registeredClass) {
 }
 var init_plugins = __esm({
   "srcts/store/plugins.ts"() {
-    init_util2();
+    init_internal();
   }
 });
 
@@ -3665,7 +3665,7 @@ var FORMAT, COLLECTIONS, PROPERTIES, refused;
 var init_open = __esm({
   "srcts/store/open.ts"() {
     init_protocol();
-    init_util2();
+    init_internal();
     init_check();
     init_commit();
     init_error();
@@ -3825,7 +3825,7 @@ function isPluginClassId(id2) {
 var STATE_FUNCTIONS;
 var init_registrations = __esm({
   "srcts/store/registrations.ts"() {
-    init_util2();
+    init_internal();
     STATE_FUNCTIONS = [["update", "an"], ["afterStep", "an"], ["migrate", "a"]];
   }
 });
@@ -4200,7 +4200,7 @@ var init_store = __esm({
   "srcts/store/store.ts"() {
     init_protocol();
     init_log2();
-    init_util2();
+    init_internal();
     init_check();
     init_commit();
     init_delta();
@@ -4726,7 +4726,7 @@ var init_core = __esm({
   "srcts/commands/core.ts"() {
     init_graph2();
     init_store2();
-    init_util2();
+    init_internal();
     init_commands();
     init_schemas();
     CORE2 = "blockr.core";
@@ -5051,7 +5051,7 @@ var init_commands = __esm({
     init_log2();
     init_store2();
     init_trace2();
-    init_util2();
+    init_internal();
     init_core();
     CommandError = class extends Error {
       /**
@@ -5432,7 +5432,7 @@ function heldBlocks(board, target2) {
 var KINDS2;
 var init_targets = __esm({
   "srcts/actions/targets.ts"() {
-    init_util2();
+    init_internal();
     KINDS2 = {
       board: true,
       block: true,
@@ -5597,7 +5597,7 @@ function holds(state2, change) {
 var PAUSE;
 var init_binding = __esm({
   "srcts/binding/binding.ts"() {
-    init_util2();
+    init_internal();
     PAUSE = 500;
   }
 });
@@ -5741,7 +5741,7 @@ function useNotified(core, about) {
 var init_hooks = __esm({
   "srcts/react/hooks.ts"() {
     init_binding2();
-    init_util2();
+    init_internal();
   }
 });
 
@@ -5781,7 +5781,7 @@ function reactModule(Draw) {
 }
 var init_module = __esm({
   "srcts/react/module.tsx"() {
-    init_util2();
+    init_internal();
     init_hooks();
   }
 });
@@ -5814,7 +5814,7 @@ function blockRow(item2) {
 }
 var init_blocks2 = __esm({
   "srcts/ui/blocks.tsx"() {
-    init_util2();
+    init_internal();
   }
 });
 
@@ -5863,7 +5863,7 @@ function isCommandName(target2) {
 }
 var init_edits2 = __esm({
   "srcts/ui/edits.ts"() {
-    init_util2();
+    init_internal();
   }
 });
 
@@ -6325,7 +6325,7 @@ var init_picker = __esm({
     init_commands2();
     init_react();
     init_ui2();
-    init_util2();
+    init_internal();
     BADGE = "bc:ml-auto bc:shrink-0 bc:rounded-sm bc:border bc:border-border bc:px-1 bc:text-xs bc:text-muted-foreground";
   }
 });
@@ -6608,7 +6608,7 @@ var init_link_form = __esm({
     init_picker2();
     init_react();
     init_ui2();
-    init_util2();
+    init_internal();
     createLinkForm = {
       render({ el, core, target: target2, picked, done }) {
         const given = picked === void 0 ? {} : startOf(picked);
@@ -6839,7 +6839,7 @@ var init_stack_form = __esm({
     init_commands2();
     init_react();
     init_ui2();
-    init_util2();
+    init_internal();
     init_palette();
     init_targets();
     createStackForm = {
@@ -7240,7 +7240,7 @@ var init_inputs = __esm({
     init_picker2();
     init_react();
     init_ui2();
-    init_util2();
+    init_internal();
     editInputs = {
       render({ el, core, target: target2, done }) {
         if (!("block" in target2)) return void 0;
@@ -7323,11 +7323,11 @@ if (typeof navigator !== "undefined" && navigator.userAgent.includes("HappyDOM")
 }
 
 // srcts/stubs/block.ts
-init_util2();
+init_internal();
 
 // srcts/stubs/util.ts
 init_log2();
-init_util2();
+init_internal();
 import { act } from "react";
 var READY = Object.freeze({
   status: "ready",
@@ -7525,7 +7525,7 @@ function defined(x) {
 }
 
 // srcts/stubs/option.ts
-init_util2();
+init_internal();
 function stubOptionHost(options) {
   let value2 = options.value;
   const submitted = [];
@@ -7570,7 +7570,7 @@ function answer(answers, name2, args, of) {
 }
 
 // srcts/stubs/output.ts
-init_util2();
+init_internal();
 function stubOutputHost(options = {}) {
   const first = options.fixtures?.outputs[0];
   let output = options.output ?? first?.output ?? null;
@@ -7655,15 +7655,15 @@ init_graph2();
 init_protocol();
 init_log2();
 init_trace2();
-init_util2();
+init_internal();
 import { ROOT_CONTEXT } from "@opentelemetry/api";
 import { action, batch, computed, effect, signal, untracked } from "@preact/signals-core";
 
 // srcts/scheduler/evaluations.ts
-init_util2();
+init_internal();
 
 // srcts/scheduler/status.ts
-init_util2();
+init_internal();
 var NO_CONDITIONS = Object.freeze([]);
 function replyOutcome(reply, revision) {
   if (reply.status === "cancelled" || reply.status === "missing") return void 0;
@@ -8096,7 +8096,7 @@ function evaluationPlan(input2) {
 }
 
 // srcts/scheduler/recipes.ts
-init_util2();
+init_internal();
 function inputsByBlock(board, graph, registry, bound) {
   const inputs = /* @__PURE__ */ new Map();
   for (const [id2, block] of Object.entries(board.blocks)) {
@@ -8137,7 +8137,7 @@ function sameInputs(a, b) {
 }
 
 // srcts/scheduler/revisions.ts
-init_util2();
+init_internal();
 function counter(last = 0) {
   return () => {
     if (last >= Number.MAX_SAFE_INTEGER) {
@@ -8693,11 +8693,11 @@ function priorityError(priority) {
 // srcts/mount/block.ts
 init_store2();
 init_log2();
-init_util2();
+init_internal();
 
 // srcts/mount/answers.ts
 init_log2();
-init_util2();
+init_internal();
 function createAnswers(scheduler, signal5) {
   const kept = /* @__PURE__ */ new Map();
   const flights = /* @__PURE__ */ new Map();
@@ -8840,7 +8840,7 @@ function sorted(x) {
 
 // srcts/mount/load.ts
 init_log2();
-init_util2();
+init_internal();
 var API = 1;
 var ModuleError = class extends Error {
   /** The module's URL, without the query that R adds. */
@@ -9055,11 +9055,11 @@ function drawn(colour) {
 
 // srcts/mount/option.ts
 init_log2();
-init_util2();
+init_internal();
 
 // srcts/mount/requests.ts
 init_trace2();
-init_util2();
+init_internal();
 var ATTEMPTS = 3;
 var RequestError = class extends Error {
   /** The status of R's reply, or null where the request did not go to R. */
@@ -9203,7 +9203,7 @@ async function evaluateReads(deps, block, entry, name2, names, signal5) {
 
 // srcts/mount/shared.ts
 init_log2();
-init_util2();
+init_internal();
 function moduleExports(exports, module, pkg) {
   if (!isObject(exports) || typeof exports.api !== "number") {
     throw new ModuleError(module, pkg, "declares no major of core's JS API, as `export const api = 1`.");
@@ -9412,7 +9412,7 @@ async function optionRequest(deps, module, option, name2, args, opts) {
 }
 
 // srcts/mount/output.ts
-init_util2();
+init_internal();
 init_log2();
 init_trace2();
 var SETTLE_MS = 150;
@@ -10003,7 +10003,7 @@ function rendererIdOf(renderer) {
 // srcts/mount/user-picks.ts
 init_log2();
 init_store2();
-init_util2();
+init_internal();
 function pickKey(id2) {
   return `blockr/board_option/${id2.package}/${id2.id}`;
 }
@@ -10519,7 +10519,7 @@ async function mount(exports, host, el = document.createElement("div")) {
 
 // srcts/core/blockr-options.ts
 init_protocol();
-init_util2();
+init_internal();
 function createBlockrOptions(client) {
   const found = /* @__PURE__ */ new Map();
   let batch2;
@@ -10587,14 +10587,14 @@ async function requestBlockrOptions(client, names) {
 // srcts/actions/actions.ts
 init_commands2();
 init_log2();
-init_util2();
+init_internal();
 
 // srcts/actions/advanced.ts
 init_log2();
-init_util2();
+init_internal();
 
 // srcts/actions/given.ts
-init_util2();
+init_internal();
 function targetGiven(given) {
   if (isObject(given) && Object.keys(given).length === 1) {
     if (given.board === true) return Object.freeze({ board: true });
@@ -10618,7 +10618,7 @@ function isElement(value2) {
 
 // srcts/actions/quick.ts
 init_log2();
-init_util2();
+init_internal();
 var SUBJECTS = {
   quick: "The quick action of the board action",
   pick: "A row of the quick action of the board action",
@@ -11357,11 +11357,11 @@ function isThenable2(value2) {
 
 // srcts/actions/core.ts
 init_commands2();
-init_util2();
+init_internal();
 
 // srcts/actions/add.ts
 init_commands2();
-init_util2();
+init_internal();
 
 // srcts/actions/icons.ts
 init_icons();
@@ -11542,7 +11542,7 @@ function copyCommand(doc, text) {
 // srcts/actions/links.ts
 init_commands2();
 init_graph2();
-init_util2();
+init_internal();
 init_targets();
 var CREATE_LINK = "add_link_action";
 var EDIT_LINK = "edit_link_action";
@@ -11712,7 +11712,7 @@ function heldLink(board, target2) {
 
 // srcts/actions/stacks.ts
 init_commands2();
-init_util2();
+init_internal();
 init_palette();
 init_targets();
 var CREATE_STACK = "add_stack_action";
@@ -12005,7 +12005,7 @@ function removals(board, target2) {
 }
 
 // srcts/actions/roles.ts
-init_util2();
+init_internal();
 init_targets();
 var CORE_ROLES = [
   // Adds a block on its own.
@@ -12515,7 +12515,7 @@ function kindOf(target2) {
 
 // srcts/actions/module.ts
 init_log2();
-init_util2();
+init_internal();
 var MENU_OPTION = "board_action_menu";
 var CORE_MENU = interned("blockr.core", "board_action_menu");
 var NO_MENUS = (menu) => {
@@ -12618,12 +12618,12 @@ function rowGiven(row, member) {
 init_commands2();
 init_store2();
 init_log2();
-init_util2();
+init_internal();
 
 // srcts/core/plugins.ts
 init_store2();
 init_log2();
-init_util2();
+init_internal();
 var NONE = /* @__PURE__ */ new Map();
 var NOTHING_FAILED = Promise.resolve([]);
 function runPlugins(deps) {
@@ -12780,7 +12780,7 @@ function runPlugins(deps) {
 
 // srcts/core/requests.ts
 init_trace2();
-init_util2();
+init_internal();
 var ATTEMPTS3 = 3;
 async function pluginRequest(deps, named5, name2, args, opts) {
   const plugin = givenPluginClassId(named5, "A plugin's request");
@@ -13291,7 +13291,7 @@ function unheld(object2) {
 
 // srcts/core/frontends.ts
 init_log2();
-init_util2();
+init_internal();
 function loadingNote() {
   const box = document.createElement("div");
   box.setAttribute("role", "status");
@@ -13402,11 +13402,11 @@ init_protocol();
 init_store2();
 init_log2();
 init_trace2();
-init_util2();
+init_internal();
 
 // srcts/core/migrations.ts
 init_log2();
-init_util2();
+init_internal();
 function createMigrations(loader) {
   const known = /* @__PURE__ */ new Map();
   async function load(registryId2, module) {
@@ -13463,7 +13463,7 @@ function migrationFromExports(exports, module, pkg) {
 
 // srcts/core/notifications.ts
 init_log2();
-init_util2();
+init_internal();
 var EVALUATE_PHASES = {
   expr: true,
   inputs: true,
@@ -14533,7 +14533,7 @@ function NameField({ label, name: name2, className, onSubmit, onDone }) {
 // srcts/modules/basic/card.tsx
 init_react();
 init_ui2();
-init_util2();
+init_internal();
 
 // srcts/modules/basic/context.ts
 import { createContext, useContext } from "react";
@@ -14678,7 +14678,7 @@ function stackBlocks(board, stack) {
 init_card();
 init_react();
 init_ui2();
-init_util2();
+init_internal();
 import { useCallback as useCallback4 } from "react";
 
 // srcts/modules/basic/ui.tsx
@@ -14736,7 +14736,7 @@ function OptionUi({ id: id2 }) {
 init_card();
 init_react();
 init_ui2();
-init_util2();
+init_internal();
 import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect4, useRef as useRef5, useSyncExternalStore as useSyncExternalStore3 } from "react";
 import { Disclosure as Disclosure2, DisclosureHeader as DisclosureHeader2, DisclosurePanel as DisclosurePanel2 } from "@blockr/ui";
 import { jsx as jsx19, jsxs as jsxs15 } from "react/jsx-runtime";
@@ -14821,7 +14821,7 @@ function PluginSection({ id: id2, plugin }) {
 }
 
 // srcts/modules/basic/toasts.ts
-init_util2();
+init_internal();
 import { ToastQueue } from "@blockr/ui";
 var SHOWN_FOR = 5e3;
 function createToasts(notifications, sectioned) {
@@ -14904,10 +14904,10 @@ import {
 } from "@blockr/ui";
 init_icons();
 init_react();
-init_util2();
+init_internal();
 
 // srcts/modules/basic/storage.ts
-init_util2();
+init_internal();
 var KINDS3 = /* @__PURE__ */ new Set(["button", "menu", "status"]);
 function drawnControls(core) {
   const storage = core.plugins.storage();
@@ -15305,7 +15305,7 @@ function inView(el, view) {
 }
 
 // srcts/modules/basic/shortcuts.ts
-init_util2();
+init_internal();
 function bindShortcuts(doc, core) {
   function onKey(event) {
     if (event.defaultPrevented || editable(event.target)) return;
@@ -15410,12 +15410,12 @@ import { Button as Button11, Cell, Column, Disclosure as Disclosure3, Disclosure
 // srcts/modules/edit-board/blocks.tsx
 init_react();
 init_ui2();
-init_util2();
+init_internal();
 
 // srcts/modules/edit-board/menus.tsx
 init_card();
 init_ui2();
-init_util2();
+init_internal();
 import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect2, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef7, useState as useState14 } from "react";
 import { Button as Button10 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
@@ -15651,7 +15651,7 @@ function blockRows(board, registry) {
 init_graph2();
 init_react();
 init_ui2();
-init_util2();
+init_internal();
 import { Fragment as Fragment4, jsx as jsx25, jsxs as jsxs20 } from "react/jsx-runtime";
 var ROLE2 = "add_link_role";
 var COLUMNS2 = [
@@ -15765,7 +15765,7 @@ function idOf2(object2, kind) {
 // srcts/modules/edit-board/stacks.tsx
 init_react();
 init_ui2();
-init_util2();
+init_internal();
 import { ColorSwatch } from "@blockr/ui";
 import { Fragment as Fragment5, jsx as jsx26, jsxs as jsxs21 } from "react/jsx-runtime";
 var ROLE3 = "add_stack_role";
@@ -15983,7 +15983,7 @@ var edit_board_default = {
 };
 
 // srcts/storage/storage.ts
-init_util2();
+init_internal();
 function coreStorage(doc) {
   return {
     controls({ core, plugin }) {
@@ -16076,7 +16076,7 @@ var file_storage_default = {
 };
 
 // srcts/options/options.ts
-init_util2();
+init_internal();
 
 // srcts/options/schemas.ts
 var optionSchemas = {
@@ -16154,7 +16154,7 @@ function takesTheme(value2) {
 
 // srcts/stubs/core.ts
 init_protocol();
-init_util2();
+init_internal();
 
 // srcts/stubs/advanced.ts
 function stubDialogs() {
@@ -16188,7 +16188,7 @@ function stubDialogs() {
 }
 
 // srcts/stubs/menu.ts
-init_util2();
+init_internal();
 function stubMenus() {
   let open;
   const driven = /* @__PURE__ */ new WeakMap();
@@ -17398,7 +17398,7 @@ function failed2(id2, phase, message, before = []) {
 
 // srcts/stubs/menu-module.ts
 init_log2();
-init_util2();
+init_internal();
 function menuModuleTests(exports) {
   return TESTS.map(({ name: name2, check: check2 }) => ({ name: name2, run: () => running2(exports, check2) }));
 }
@@ -17889,7 +17889,7 @@ var TESTS = [
 ];
 
 // srcts/stubs/index.ts
-init_util2();
+init_internal();
 export {
   HELLO,
   INFO,

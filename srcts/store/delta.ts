@@ -14,7 +14,7 @@ import type {
   StackId,
 } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
-import { internedRecord, isIdRecord } from "../util/index.ts";
+import { internedRecord, isIdRecord } from "../internal/index.ts";
 
 /**
  * Who made a change: "user" unless its maker names another. A plugin names its

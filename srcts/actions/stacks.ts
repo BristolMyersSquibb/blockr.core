@@ -60,7 +60,7 @@
 import { CORE, suggestedName } from "../commands/index.ts";
 import type { BlockId, Board, Stack, StackId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { blockName, interned, loadedModule, own } from "../util/index.ts";
+import { blockName, interned, loadedModule, own } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import { STACK, swatch } from "./icons.ts";
 import { PALETTE, suggestedColor } from "./palette.ts";

@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import type { Stack } from "../../types/board.ts";
 import type { CoreApi } from "../../types/core-api.ts";
-import { interned, onMac, shortcutLabel } from "../../util/index.ts";
+import { interned, onMac, shortcutLabel } from "../../internal/index.ts";
 import { demandShown, IN_VIEW, OWNER, SHOWN } from "./demand.ts";
 import type { View } from "./demand.ts";
 import { layoutItems } from "./layout.ts";

@@ -39,7 +39,7 @@ import { log } from "../log/index.ts";
 import { isVersion } from "../store/index.ts";
 import type { OptionId } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage, idText, isObject } from "../util/index.ts";
+import { errorMessage, idText, isObject } from "../internal/index.ts";
 
 // What core reads and writes of the browser's local storage.
 export type LocalStorage = Pick<WindowLocalStorage["localStorage"], "getItem" | "setItem" | "removeItem">;

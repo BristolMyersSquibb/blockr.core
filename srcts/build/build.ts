@@ -7,12 +7,10 @@
 // - Core's React SDK, srcts/react, the components that core draws,
 //   srcts/components, its binding, srcts/binding, its controls,
 //   srcts/controls, its helpers for ids, srcts/ids, and its plain-data
-//   helpers, srcts/util/util.ts, are bundled into files of their own,
+//   helpers, srcts/util, are bundled into files of their own,
 //   blockr-core-react.js, blockr-core-components.js, blockr-core-binding.js,
 //   blockr-core-controls.js, blockr-core-ids.js and blockr-core-util.js, and
 //   so is its OpenTelemetry module, srcts/otel, into blockr-core-otel.js.
-//   Each of them is a folder of srcts but the plain-data helpers, which are
-//   one file of srcts/util, since that folder holds core's other helpers too.
 // - The parts of OpenTelemetry's SDK that the OpenTelemetry module uses, which
 //   srcts/otel/sdk.ts names, are bundled, minified, into a file of their own,
 //   opentelemetry-<hash>.js, which the module imports by that name, so that
@@ -117,9 +115,7 @@
 //   as `@blockr/core/controls`, for a package that writes its modules without
 //   React.
 //   So do the helpers for ids, srcts/ids/index.ts, as `@blockr/core/ids`,
-//   and the plain-data helpers, srcts/util/util.ts, as `@blockr/core/util`,
-//   which go there beside the declarations of srcts/util/util.ts, as
-//   util/util.js.
+//   and the plain-data helpers, srcts/util/index.ts, as `@blockr/core/util`.
 // - The licenses of what the files in inst/js, inst/types and inst/ids hold
 //   from other projects go into LICENSES in each of these directories.
 //   The build writes each with licenses() of @blockr/ui/build, from the npm
@@ -349,34 +345,32 @@ function vendorImports(src: string, file: string): esbuild.Plugin {
 }
 
 // Core's libraries for modules, each by its name in the import map and the
-// file of its source in srcts, and its OpenTelemetry module, which the
+// directory of its source in srcts, and its OpenTelemetry module, which the
 // runtime imports by its name too.
 const LIBRARIES = [
-  ["@blockr/core/react", "react/index.ts"],
-  ["@blockr/core/binding", "binding/index.ts"],
-  ["@blockr/core/controls", "controls/index.ts"],
-  ["@blockr/core/components", "components/index.ts"],
-  ["@blockr/core/ids", "ids/index.ts"],
-  ["@blockr/core/util", "util/util.ts"],
-  ["@blockr/core/otel", "otel/index.ts"],
+  ["@blockr/core/react", "react"],
+  ["@blockr/core/binding", "binding"],
+  ["@blockr/core/controls", "controls"],
+  ["@blockr/core/components", "components"],
+  ["@blockr/core/ids", "ids"],
+  ["@blockr/core/util", "util"],
+  ["@blockr/core/otel", "otel"],
 ] as const;
 
 // Maps the imports in core's sources of core's React SDK, its components, its
 // binding, its controls, its helpers for ids and its plain-data helpers, from
 // their sources in srcts, to their names in the import map, which the preset
 // leaves imports.
-// Core's code imports the plain-data helpers through srcts/util/index.ts,
-// which takes them from srcts/util/util.ts, so that import is the one mapped.
 // The build of a library bundles the library's own sources, which `own` names.
 // No library does anything as it loads.
 // So a file that uses none of a library's names keeps no import of it.
-// That matters for srcts/util/index.ts: a file may take a helper for ids from
-// it, and use none of the plain-data helpers that it takes from
-// srcts/util/util.ts.
+// That matters for srcts/internal/index.ts, which takes the plain-data helpers
+// from srcts/util/index.ts: a file may take another of core's helpers from it,
+// and use none of the plain-data helpers.
 function sourceImports(src: string, own?: Import): esbuild.Plugin {
   const libraries: readonly (readonly [Import, string])[] = LIBRARIES;
   const names = new Map(
-    libraries.filter(([name]) => name !== own).map(([name, file]) => [join(src, file), name] as const),
+    libraries.filter(([name]) => name !== own).map(([name, dir]) => [join(src, dir, "index.ts"), name] as const),
   );
   return {
     name: "blockr.core-source-imports",
@@ -567,13 +561,13 @@ async function otelApi(out: string): Promise<{ file: string; packages: BundledPa
 }
 
 // Fails where a file other than core's runtime holds core's table of ids,
-// srcts/util/interned.ts, as a module or a library of core's would where it
+// srcts/internal/interned.ts, as a module or a library of core's would where it
 // made an id itself, and so would a file of the UIs that core loads as it
 // first draws them (apart(), above). A copy of the table makes ids of its own,
 // which are never === to core's, so each file but the runtime takes its ids
 // from CoreApi's id() or from a host's id().
 function tableCheck(root: string, src: string, out: string, runtime: Entry, metafiles: readonly esbuild.Metafile[]): void {
-  const table = relative(root, join(src, "util", "interned.ts"));
+  const table = relative(root, join(src, "internal", "interned.ts"));
   const own = relative(root, join(out, `${runtime.name}.js`));
   for (const metafile of metafiles) {
     for (const [file, output] of Object.entries(metafile.outputs)) {
@@ -624,7 +618,7 @@ export async function build(root: string): Promise<string[]> {
     vendorCheck,
   ];
   const apartFiles = apart(root, options, (chain) => plugins(undefined, chain));
-  const libraries = LIBRARIES.filter(([, file]) => existsSync(join(src, file)));
+  const libraries = LIBRARIES.filter(([, dir]) => existsSync(join(src, dir, "index.ts")));
   const otel = await otelSdk(src, out);
   const sdk = otel?.file;
 
@@ -644,11 +638,11 @@ export async function build(root: string): Promise<string[]> {
           }),
         ]),
     ...(await Promise.all(
-      libraries.map(([name, file]) =>
+      libraries.map(([name, dir]) =>
         esbuild.build({
           ...options,
           plugins: [...(name === "@blockr/core/otel" && sdk !== undefined ? [vendoredSdk(src, sdk)] : []), ...plugins(name)],
-          entryPoints: [{ in: join(src, file), out: importFile(name).replace(/\.js$/, "") }],
+          entryPoints: [{ in: join(src, dir, "index.ts"), out: importFile(name).replace(/\.js$/, "") }],
         }),
       ),
     )),
@@ -1011,7 +1005,7 @@ export const TYPES_PACKAGE = {
     "./stubs": { types: "./stubs/index.d.ts", default: "./stubs/index.js" },
     "./controls": { types: "./controls/index.d.ts", default: "./controls/index.js" },
     "./ids": { types: "./ids/index.d.ts", default: "./ids/index.js" },
-    "./util": { types: "./util/util.d.ts", default: "./util/util.js" },
+    "./util": { types: "./util/index.d.ts", default: "./util/index.js" },
   },
   dependencies: {
     "@preact/signals-core": packageVersion("@preact/signals-core"),
@@ -1026,20 +1020,9 @@ export const TYPES_PACKAGE = {
   },
 };
 
-// The modules of srcts that the types package bundles, each by the file of its
-// source in srcts, for the export that TYPES_PACKAGE names for it.
-// Each bundle goes beside the declarations of its source, as stubs/index.js
-// beside stubs/index.d.ts and util/util.js beside util/util.d.ts.
-const BUNDLED = [
-  "stubs/index.ts",
-  "binding/index.ts",
-  "react/index.ts",
-  "components/index.ts",
-  "build/index.ts",
-  "controls/index.ts",
-  "ids/index.ts",
-  "util/util.ts",
-];
+// The modules of srcts that the types package bundles,
+// each as the export of its name.
+const BUNDLED = ["stubs", "binding", "react", "components", "build", "controls", "ids", "util"];
 
 // Leaves each import of a package that `names` holds an import.
 // The packages have no side effects, as their package.json files say.
@@ -1064,7 +1047,7 @@ function dependencyImports(names: readonly string[]): esbuild.Plugin {
 export async function types(root: string): Promise<string[]> {
   const src = join(root, "srcts");
   const entry = join(src, "index.ts");
-  const bundled = BUNDLED.map((path) => ({ file: join(src, path), out: path.replace(/\.ts$/, "") })).filter(({ file }) =>
+  const bundled = BUNDLED.map((name) => ({ name, file: join(src, name, "index.ts") })).filter(({ file }) =>
     existsSync(file),
   );
   if (!existsSync(entry)) return [];
@@ -1105,7 +1088,7 @@ export async function types(root: string): Promise<string[]> {
   if (bundled.length > 0) {
     const { metafile, warnings } = await esbuild.build({
       absWorkingDir: root,
-      entryPoints: bundled.map(({ file, out }) => ({ in: file, out })),
+      entryPoints: bundled.map(({ name, file }) => ({ in: file, out: `${name}/index` })),
       outdir: dir,
       bundle: true,
       format: "esm",

@@ -26,7 +26,7 @@ import type { BindOptions, Binding, Change, Followed, FollowOptions, Read, Show 
 import type { OptionId } from "../types/board.ts";
 import type { BlockHost, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage, idText, isIdRecord, own } from "../util/index.ts";
+import { errorMessage, idText, isIdRecord, own } from "../internal/index.ts";
 
 /**
  * What a number field of the controls gives the module, which changes the field
@@ -365,7 +365,7 @@ export function controls(host: BlockHost | OptionHost, signal: AbortSignal): Blo
       }
       return own(host.state(), key);
     }
-    // The controls hold no table of ids (../util/interned.ts), so they compare
+    // The controls hold no table of ids (../internal/interned.ts), so they compare
     // the package and the id.
     if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
       throw new Error(`The host of the board option "${idText(host.option)}" holds no value ${JSON.stringify(key)}.`);

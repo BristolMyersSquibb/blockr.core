@@ -21,8 +21,8 @@ import type {
 import type { CoreApi, FrontendModule, PluginModule, Raised } from "../types/core-api.ts";
 import type { OptionModule } from "../types/hosts.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
-import { compile, idText, interned, isIdRecord, isObject } from "../util/index.ts";
-import type { Validate } from "../util/index.ts";
+import { compile, idText, interned, isIdRecord, isObject } from "../internal/index.ts";
+import type { Validate } from "../internal/index.ts";
 import type { Delta, Patch } from "./delta.ts";
 
 /**

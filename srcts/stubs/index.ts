@@ -40,4 +40,4 @@ export type { StubAdvanced } from "./advanced.ts";
 // that builds the data that a module reads, such as a board, without a stub of
 // core. It is the function behind the id() of every stub here, so that the
 // ids that a test makes are those that the stubs give, which === compares.
-export { interned as id } from "../util/index.ts";
+export { interned as id } from "../internal/index.ts";

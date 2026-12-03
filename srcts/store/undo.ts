@@ -4,7 +4,7 @@
 // since, and nothing happens where it is gone.
 
 import type { Board } from "../types/board.ts";
-import { isObject } from "../util/index.ts";
+import { isObject } from "../internal/index.ts";
 import type { Delta, Patch } from "./delta.ts";
 import { applyPatch, segmentsFromPath } from "./patch.ts";
 

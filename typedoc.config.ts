@@ -37,7 +37,7 @@ const entries: Readonly<Record<string, string>> = {
   "@blockr/core/binding": "srcts/binding/index.ts",
   "@blockr/core/controls": "srcts/controls/index.ts",
   "@blockr/core/ids": "srcts/ids/index.ts",
-  "@blockr/core/util": "srcts/util/util.ts",
+  "@blockr/core/util": "srcts/util/index.ts",
   "@blockr/core/stubs": "srcts/stubs/index.ts",
   "@blockr/core/build": "srcts/build/index.ts",
 };
@@ -410,14 +410,14 @@ const reference: Record<string, Section> = {
 // The name of the entry point that a module of TypeDoc's stands for: its name
 // in `entries`, or the name of its folder for one of core's modules.
 // TypeDoc names each module by the path of its file from displayBasePath, the
-// repo's root, without its extension and without index.ts: `srcts` for
-// srcts/index.ts, `srcts/react` for srcts/react/index.ts, `srcts/util/util`
-// for srcts/util/util.ts and `srcts/modules/head-block` for
+// repo's root, without index.ts: `srcts` for srcts/index.ts, `srcts/react`
+// for srcts/react/index.ts and `srcts/modules/head-block` for
 // srcts/modules/head-block/index.tsx.
-const entryNames = new Map(Object.entries(entries).map(([name, file]) => [file.replace(/(\/index)?\.tsx?$/, ""), name]));
-
 function entryName(module: DeclarationReflection): string {
-  return entryNames.get(module.name) ?? module.name.replace(/^srcts\/modules\//, "");
+  const path = module.name.replace(/^srcts\/?/, "");
+  if (path === "") return "@blockr/core";
+  if (path.startsWith("modules/")) return path.slice("modules/".length);
+  return `@blockr/core/${path}`;
 }
 
 // The entry point that each declaration of the reference comes from, which a

@@ -5,7 +5,7 @@ import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { HostRequestOpts, OptionHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
-import { asError, idText, isObject, jsonEqual } from "../util/index.ts";
+import { asError, idText, isObject, jsonEqual } from "../internal/index.ts";
 import { announcer, lineHolder, raisedHolder, withCore } from "./util.ts";
 
 /** What a request answers, given its name and the args it is called with. */

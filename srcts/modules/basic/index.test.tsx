@@ -39,7 +39,7 @@ import type { GivenPlugin } from "../../testing/store.ts";
 import type { Board, JsonBoard, PluginClassId } from "../../types/board.ts";
 import type { CoreApi, Notification } from "../../types/core-api.ts";
 import type { LogLine } from "../../types/log.ts";
-import { idText, interned, nestedRecord } from "../../util/index.ts";
+import { idText, interned, nestedRecord } from "../../internal/index.ts";
 import * as basic from "./index.tsx";
 
 // A module that writes what it draws and for which block, as a block's UI or

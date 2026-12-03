@@ -30,7 +30,7 @@
 import { ToastQueue } from "@blockr/ui";
 import type { Board, PluginClassId } from "../../types/board.ts";
 import type { BoardObject, CoreApi, Notification } from "../../types/core-api.ts";
-import { idText, own } from "../../util/index.ts";
+import { idText, own } from "../../internal/index.ts";
 
 // How long a message's toast shows before it goes, in milliseconds, its fade
 // included.

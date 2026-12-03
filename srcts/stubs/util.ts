@@ -8,7 +8,7 @@ import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockContext } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { Log, LogLine } from "../types/log.ts";
-import { checkRaised, idText, isIdRecord, jsonEqual, nestedValue, own } from "../util/index.ts";
+import { checkRaised, idText, isIdRecord, jsonEqual, nestedValue, own } from "../internal/index.ts";
 
 /**
  * The status of a block that R evaluated at its first revision, with no
