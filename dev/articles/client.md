@@ -32,6 +32,15 @@ some of the modules:
   follows the third flow, from a frontend’s demand until core mounts the
   block’s output. It covers the scheduler, the protocol’s client and the
   Shiny transport.
+- [Core API and the
+  hosts](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.md)
+  covers what core gives frontends and plugins, `CoreApi`, and what it
+  gives the modules that it mounts for a block or a board option, the
+  hosts.
+- [Mounting
+  modules](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.md)
+  covers how core loads and mounts the modules of block classes, board
+  options, plugin classes and renderers, and how long each mount lasts.
 - [The React SDK, the binding and the
   controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.md)
   covers what core gives the UIs of modules to draw with and to bind

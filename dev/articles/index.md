@@ -21,6 +21,10 @@
   page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md):
 - [Evaluating a
   block](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.md):
+- [Core API and the
+  hosts](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.md):
+- [Mounting
+  modules](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.md):
 - [The React SDK, the binding and the
   controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.md):
 - [The build and the

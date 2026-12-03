@@ -17,6 +17,7 @@ articles:
   articles/typescript/Commands: typescript/Commands.html
   articles/typescript/Components: typescript/Components.html
   articles/typescript/Controls: typescript/Controls.html
+  articles/core-api: core-api.html
   articles/typescript/Core-API: typescript/Core-API.html
   create-block: create-block.html
   articles/evaluating-a-block: evaluating-a-block.html
@@ -27,6 +28,7 @@ articles:
   articles/typescript/JSON: typescript/JSON.html
   articles/typescript/Log: typescript/Log.html
   migration-notes: migration-notes.html
+  articles/mounting-modules: mounting-modules.html
   articles/typescript/Notifications: typescript/Notifications.html
   opentelemetry: opentelemetry.html
   articles/typescript/Outputs: typescript/Outputs.html
@@ -41,7 +43,7 @@ articles:
   articles/typescript/Stubs: typescript/Stubs.html
   articles/typescript/Test-mode: typescript/Test-mode.html
   articles/typescript/Util: typescript/Util.html
-last_built: 2026-12-03T20:43Z
+last_built: 2026-12-03T21:21Z
 urls:
   reference: https://bristolmyerssquibb.github.io/blockr.core/reference
   article: https://bristolmyerssquibb.github.io/blockr.core/articles
