@@ -809,7 +809,7 @@ describe("starting the page", () => {
     expect(core.store.board().name).toBe("Iris review");
   });
 
-  test("sends the storage plugin's own requests while its load() runs, though no board is open yet", async () => {
+  test("sends the requests of the storage plugin's load() to R, though no board is open yet", async () => {
     // The plugin asks R which backend to use, then reads through R the board
     // that the page's URL names, and names that board.
     const heard: unknown[] = [];
@@ -855,13 +855,20 @@ describe("starting the page", () => {
     await expect(backend).resolves.toEqual({ backend: "folder" });
   });
 
-  test("refuses, while the storage plugin's load() runs, a request of another plugin and one of the storage plugin that reads blocks", async () => {
-    const refused: string[] = [];
+  test("sends another plugin's request while the storage plugin's load() runs, but refuses one that reads blocks", async () => {
+    // What each request resolved with, or why it was refused, in the order
+    // sent.
+    const settled: unknown[] = [];
     const storage = session(async ({ core, plugin }) => {
       for (const sent of [core.request(BASIC_FRONTEND, "theme"), core.request(plugin, "read", {}, { reads: ["b"] })]) {
-        await sent.catch((error: unknown) => {
-          refused.push(errorMessage(error));
-        });
+        await sent.then(
+          (value) => {
+            settled.push(value);
+          },
+          (error: unknown) => {
+            settled.push(errorMessage(error));
+          },
+        );
       }
       return undefined;
     });
@@ -869,13 +876,17 @@ describe("starting the page", () => {
     s.r.session(withSession());
     await tick();
     s.r.options();
+    await tick();
+
+    expect(s.r.pluginRequests()).toEqual([expect.objectContaining({ plugin: BASIC_FRONTEND, name: "theme", reads: [] })]);
+    s.r.reply(answered(s.r.pluginRequests()[0], "dark"));
     await s.started.ready;
 
-    expect(refused).toEqual([
-      'The app runs no plugin "basic_frontend_plugin of blockr.core" on the open board, so its request did not go to R.',
+    expect(settled).toEqual([
+      "dark",
       'The request "read" of the plugin "session_plugin of blockr.session" reads the block "b" before a board is open, so it did not go to R.',
     ]);
-    expect(s.r.pluginRequests()).toEqual([]);
+    expect(s.r.pluginRequests()).toHaveLength(1);
   });
 
   test("opens no board where a module fails to load or core refuses what it defines, and shows why in its place, naming each module with its package", async () => {

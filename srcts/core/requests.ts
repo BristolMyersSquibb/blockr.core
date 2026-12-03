@@ -1,6 +1,6 @@
 // A plugin's request, which code in the client sends through
-// `CoreApi.request()` for one of the app's plugins that runs, by the id of its
-// class, and the method of R's plugin_requests() for the class answers
+// `CoreApi.request()` for one of the app's plugins, by the id of its class,
+// and the method of R's plugin_requests() for the class answers
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#a-plugins-requests):
 // 1. Core has the blocks that the request reads evaluated first, even where
 //    nothing demands them, and sends the request only once each reads ready.
@@ -21,17 +21,18 @@
 // `CoreApi.request()`, though core sends the request only once the blocks it
 // reads are evaluated (../trace/index.ts).
 //
-// Core sends the requests of the app's plugins once the board is open. Before
-// that, it sends the requests of the app's storage plugin alone, from the call
-// of the plugin's storage.load() on, as the page starts (./start.ts).
-// The storage plugin may need R to name the board to open: the storage plugin
-// of blockr.storage asks R which backend to use
+// Core sends a request of any of the app's plugins, whether or not a board is
+// open, since R answers it either way. So the storage.load() of the app's
+// storage plugin can ask R as the page starts, before core opens the board
+// (./start.ts). The storage plugin of blockr.storage asks R there which
+// backend to use
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#starting-the-page).
-// Before the board opens, core refuses a request that reads blocks, since no
-// board holds them yet.
+// While no board is open, core refuses a request that reads blocks, since no
+// board holds them.
 
 import type { BlockRevision, Condition } from "../protocol/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
+import type { Store } from "../store/index.ts";
 import type { BlockId, PluginClassId } from "../types/board.ts";
 import type { RequestOpts } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
@@ -39,7 +40,6 @@ import { keepContext } from "../trace/index.ts";
 import { givenNotifier, givenPluginClassId, idText, isObject, own, quoted, sourceModule } from "../util/index.ts";
 import type { Replied } from "../util/index.ts";
 import { RequestError } from "../mount/index.ts";
-import type { RunningPlugins } from "./plugins.ts";
 
 // How many times a request asks R before it gives up on results that R keeps
 // lacking, which only a fault in R causes once the scheduler has had the
@@ -47,21 +47,20 @@ import type { RunningPlugins } from "./plugins.ts";
 const ATTEMPTS = 3;
 
 export interface PluginRequestDeps {
-  readonly plugins: Pick<RunningPlugins, "appPlugins">;
+  // The app's plugins, by the ids of their classes, from R's reply to `hello`,
+  // whether or not a board is open.
+  readonly plugins: ReadonlyMap<PluginClassId, unknown>;
+  readonly store: Pick<Store, "hasBoard">;
   readonly scheduler: Pick<Scheduler, "evaluate" | "request" | "status">;
   // Holds a notification for each condition of R's latest reply to each of
   // the plugin's requests, which concern the plugin (./notifications.ts), or
   // hands them to the request's notifier.
   readonly replied: Replied;
-  // The app's storage plugin, by the id of its class, where core calls its
-  // storage.load() as the page starts (./start.ts). Core sends the plugin's
-  // requests before the board opens as well.
-  readonly loading?: PluginClassId;
 }
 
-// Sends the request `name` of the plugin whose class has the id `plugin`, one
-// that runs or the storage plugin of `loading`, and resolves with its answer as
-// R writes it, or with the File of a download.
+// Sends the request `name` of the app's plugin whose class has the id
+// `plugin`, and resolves with its answer as R writes it, or with the File of a
+// download.
 export async function pluginRequest(
   deps: PluginRequestDeps,
   named: PluginClassId,
@@ -70,12 +69,8 @@ export async function pluginRequest(
   opts: RequestOpts,
 ): Promise<Json | Blob> {
   const plugin = givenPluginClassId(named, "A plugin's request");
-  const runs = deps.plugins.appPlugins().has(plugin);
-  // Whether the plugin is the storage plugin whose storage.load() core called,
-  // and no board is open yet.
-  const early = !runs && plugin === deps.loading;
-  if (!runs && !early) {
-    throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board, so its request did not go to R.`);
+  if (!deps.plugins.has(plugin)) {
+    throw new Error(`The app runs no plugin "${idText(plugin)}", so its request did not go to R.`);
   }
   if (typeof name !== "string" || name === "") {
     throw new TypeError(`A request of the plugin "${idText(plugin)}" is named by a non-empty string.`);
@@ -89,7 +84,7 @@ export async function pluginRequest(
   }
   const notifier = givenNotifier(opts, `the request "${name}" of the plugin "${idText(plugin)}"`);
   const what = `The request "${name}" of the plugin "${idText(plugin)}"`;
-  if (early && reads.length > 0) {
+  if (reads.length > 0 && !deps.store.hasBoard()) {
     const blocks = [...new Set(reads)];
     throw new Error(`${what} reads ${blocks.length === 1 ? "the block" : "the blocks"} ${quoted(blocks)} before a board is open, so it did not go to R.`);
   }

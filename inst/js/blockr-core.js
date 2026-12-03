@@ -9955,10 +9955,8 @@ function runPlugins(deps) {
 var ATTEMPTS3 = 3;
 async function pluginRequest(deps, named4, name3, args, opts) {
   const plugin = givenPluginClassId(named4, "A plugin's request");
-  const runs = deps.plugins.appPlugins().has(plugin);
-  const early = !runs && plugin === deps.loading;
-  if (!runs && !early) {
-    throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board, so its request did not go to R.`);
+  if (!deps.plugins.has(plugin)) {
+    throw new Error(`The app runs no plugin "${idText(plugin)}", so its request did not go to R.`);
   }
   if (typeof name3 !== "string" || name3 === "") {
     throw new TypeError(`A request of the plugin "${idText(plugin)}" is named by a non-empty string.`);
@@ -9972,7 +9970,7 @@ async function pluginRequest(deps, named4, name3, args, opts) {
   }
   const notifier = givenNotifier(opts, `the request "${name3}" of the plugin "${idText(plugin)}"`);
   const what = `The request "${name3}" of the plugin "${idText(plugin)}"`;
-  if (early && reads.length > 0) {
+  if (reads.length > 0 && !deps.store.hasBoard()) {
     const blocks = [...new Set(reads)];
     throw new Error(`${what} reads ${blocks.length === 1 ? "the block" : "the blocks"} ${quoted(blocks)} before a board is open, so it did not go to R.`);
   }
@@ -10174,13 +10172,7 @@ function createCore(parts) {
       }
       return parts.show(shown2);
     },
-    request: (plugin, name3, args = {}, opts = {}) => pluginRequest(
-      { plugins: plugins2, scheduler, replied: notifications.replied, ...parts.loading === void 0 ? {} : { loading: parts.loading } },
-      plugin,
-      name3,
-      args,
-      opts
-    ),
+    request: (plugin, name3, args = {}, opts = {}) => pluginRequest({ plugins: parts.plugins, store, scheduler, replied: notifications.replied }, plugin, name3, args, opts),
     id: interned,
     module: (id2) => loader.module(givenModuleId(id2)),
     blockrOption: (name3) => blockrOptions.read(name3),
@@ -11156,7 +11148,6 @@ function start(options) {
       return drawing;
     });
     boardActions.choosePlayers(alone ? void 0 : picks);
-    const loading = later === void 0 && !alone ? storageLoading(reply, store) : void 0;
     const bound = later?.text === void 0 ? reply.bound : void 0;
     const scheduler = createScheduler({
       store,
@@ -11186,7 +11177,6 @@ function start(options) {
       randId,
       lock: (first ?? reply).lock,
       plugins: appPlugins(reply),
-      ...loading === void 0 ? {} : { loading: loading.plugin },
       options: reply.options,
       notifications,
       signal: signal5,
@@ -11199,7 +11189,7 @@ function start(options) {
     let dropped = [];
     let failure;
     if (later === void 0) {
-      const instead = loading === void 0 ? void 0 : await named4(loading, core, signal5, raise, opening2);
+      const instead = alone ? void 0 : await named4(reply, store, core, signal5, raise, opening2);
       await migrations.prepare(instead?.text ?? reply.board, blockRegistry(reply));
       if (instead === void 0) {
         dropped = await opening2.step("store.open", () => store.open());
@@ -11317,15 +11307,12 @@ function start(options) {
       return { id: id2, source, pkg, failure: asError(error) };
     }
   }
-  function storageLoading(reply, store) {
+  async function named4(reply, store, core, signal5, raise, opening2) {
     if (reply.lock.load) return void 0;
     const classes = store.plugins.registered();
     const plugin = [...appPlugins(reply).keys()].find((id2) => classes.get(id2)?.storage !== void 0);
     const storage = plugin === void 0 ? void 0 : classes.get(plugin)?.storage;
     if (plugin === void 0 || storage?.load === void 0) return void 0;
-    return { plugin, storage };
-  }
-  async function named4({ plugin, storage }, core, signal5, raise, opening2) {
     const refuse2 = (error) => {
       log.error(error);
       raise(coreNotification("board_open_failed", "error", error.message, { module: sourceModule({ plugin }, plugin.package) }));

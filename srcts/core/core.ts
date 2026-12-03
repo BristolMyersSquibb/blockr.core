@@ -124,10 +124,6 @@ export interface CoreParts {
   // core starts with for it, by the ids of their classes, in the order of the
   // rows that `serve()` takes.
   readonly plugins: ReadonlyMap<PluginClassId, PluginEntry>;
-  // The app's storage plugin, by the id of its class, where core calls its
-  // storage.load() as the page starts (./start.ts). CoreApi's request() sends
-  // that plugin's requests before the board opens as well (./requests.ts).
-  readonly loading?: PluginClassId;
   // The board options that the loaded packages list, from the same reply, by
   // package and then by id, each with the version of the shape of its value.
   readonly options: HelloReply["options"];
@@ -338,13 +334,7 @@ export function createCore(parts: CoreParts): Core {
       return parts.show(shown);
     },
     request: <T = Json>(plugin: PluginClassId, name: string, args: Readonly<Record<string, Json>> = {}, opts = {}) =>
-      pluginRequest(
-        { plugins, scheduler, replied: notifications.replied, ...(parts.loading === undefined ? {} : { loading: parts.loading }) },
-        plugin,
-        name,
-        args,
-        opts,
-      ) as Promise<T | Blob>,
+      pluginRequest({ plugins: parts.plugins, store, scheduler, replied: notifications.replied }, plugin, name, args, opts) as Promise<T | Blob>,
     id: interned,
     module: <T = unknown>(id: ModuleId) => loader.module(givenModuleId(id)) as Promise<T>,
     blockrOption: (name) => blockrOptions.read(name),

@@ -1129,11 +1129,11 @@
   Move to stack shows the layers of a stack, as Add to stack does.
   Remove from stack asks nothing, and takes the blocks out of their stacks in one step.
   Each plays a role of its own, `move_to_stack_role` and `remove_from_stack_role`, and both fail their `offers` under the board lock (#921).
-* As the page starts, `core.request()` sends the requests of the app's storage plugin from the call of its `load()` on, though no board is open yet.
-  A storage plugin may need R there to name the board to open, as blockr.storage asks R which backend to use.
-  A request that the plugin sent there still resolves once the board has opened.
-  Until the board opens, core refuses a request of the storage plugin that reads blocks, since no board holds them yet.
-  It still refuses the requests of every other plugin until then (#923).
+* Core sends a request of any of the app's plugins through `core.request()`, whether or not a board is open, since R answers it either way.
+  So the `load()` of the app's storage plugin can ask R as the page starts, before core opens the board.
+  The storage plugin of blockr.storage asks R there which backend to use.
+  A request sent before the board opens still resolves once the board has opened.
+  While no board is open, core refuses a request that reads blocks, since no board holds them (#923).
 
 # blockr.core 0.1.4
 
