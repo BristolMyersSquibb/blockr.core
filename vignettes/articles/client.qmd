@@ -19,6 +19,8 @@ They take the code and the tests as their source for what the client does.
 Beside this overview, each of core's guides follows a flow or covers some of the modules:
 
 - [Starting the page](starting-the-page.html) follows the first flow, from `startPage()` until the plugins have started.
+- [The React SDK, the binding and the controls](react-sdk.html) covers what core gives the UIs of modules to draw with and to bind their inputs with, and the helpers for ids and for plain data.
+- [The build and the tests](build-and-tests.html) covers how the build writes `inst/js` and `inst/types`, the build preset, the stubs, and how core's tests run.
 
 ## The source
 
@@ -80,6 +82,7 @@ The comment at the head of each `index.ts` says what the module holds.
 | [`binding/`][binding] | The binding of a control to one value, `@blockr/core/binding`. |
 | [`controls/`][controls] | The inputs for modules written without React, `@blockr/core/controls`. |
 | [`ids/`][ids] | The helpers for the ids of what packages define, `@blockr/core/ids`: how a message names an id, and whether a value holds one. |
+| [`util/`][util] | The plain-data helpers, `@blockr/core/util`, which core's own code uses too. |
 | [`stubs/`][stubs] | A stub of each host and a `CoreApi` for tests, `@blockr/core/stubs`. |
 | [`import-map/`][import-map] | The imports that the page resolves through its import map. |
 | [`build/`][build] | The build of core's client, and what core ships to the builds of packages, `@blockr/core/build`: the build preset and `typeSchemas()`. |
@@ -94,7 +97,7 @@ It exports types alone: those of `types/`, and those of other modules that packa
 | [`log/`][log] | The page's log lines: the log that core and the modules of packages write through, the logger that writes the lines out, and how core sets it up as the page starts. |
 | [`trace/`][trace] | Core's spans, the `traceparent` that a request carries, and how core sets the page's tracing up as the page starts. |
 | [`otel/`][otel] | Core's OpenTelemetry module, which core imports only where the page sends its log records or its spans to a collector. |
-| [`util/`][util] | What the client's modules share: helpers for plain data, for the text of messages and for errors, what raises the notifications of the board, the keyboard's shortcuts and the validator of a JSON Schema. |
+| [`internal/`][internal] | What the client's modules share and core keeps to itself: helpers for plain data, for the text of messages and for errors, what raises the notifications of the board, the keyboard's shortcuts and the validator of a JSON Schema. It passes on the helpers of `ids/` and `util/` as well, so that core's code imports every helper from one place. |
 | [`testing/`][testing] | The setup and the helpers of core's own tests. |
 
 ## What the build writes
@@ -111,7 +114,7 @@ The directory `inst/js` holds what the page loads, and what R reads about it:
 | `blockr-core.css` | `srcts/runtime/index.css`, through Tailwind CSS | The page |
 | `<name>.js`, `<name>.css` | `srcts/modules/<name>/`, through the build preset, with its stylesheet where it has one | Core's runtime, which imports each module at the URL that R gives for it |
 | `<name>.schema.json` | The type `State` in the `state.ts` of a block's UI module, or the schema of one of core's board options in `srcts/options/schemas.ts` | R, which writes the state of a block, or the value of a board option, by it |
-| `blockr-core-react.js`, `blockr-core-components.js`, `blockr-core-binding.js`, `blockr-core-controls.js`, `blockr-core-ids.js` | `srcts/react`, `srcts/components`, `srcts/binding`, `srcts/controls` and `srcts/ids` | The page, as `@blockr/core/react` and the others |
+| `blockr-core-react.js`, `blockr-core-components.js`, `blockr-core-binding.js`, `blockr-core-controls.js`, `blockr-core-ids.js`, `blockr-core-util.js` | `srcts/react`, `srcts/components`, `srcts/binding`, `srcts/controls`, `srcts/ids` and `srcts/util` | The page, as `@blockr/core/react` and the others |
 | `blockr-core-otel.js` | `srcts/otel` | Core's runtime, only where the page sends its log records or its spans to a collector |
 | `opentelemetry-api.js`, `opentelemetry-<hash>.js` | OpenTelemetry's API, and the parts of its SDK that `srcts/otel/sdk.ts` names, minified | The page, as `@opentelemetry/api`, and `blockr-core-otel.js` |
 | `vendor-<hash>.js` | The packages that core's code imports, @preact/signals-core and @cfworker/json-schema, with the icons that `srcts/icons` names, minified | Core's files |
@@ -126,7 +129,7 @@ A package installs it into its `node_modules` with [`install_js_types()`](../ref
 | Entry | What the build writes it from |
 |---|---|
 | `@blockr/core` | `srcts/index.ts`: its declarations alone |
-| `@blockr/core/react`, `@blockr/core/components`, `@blockr/core/binding`, `@blockr/core/controls`, `@blockr/core/ids` | The `index.ts` of the directory of each name: its declarations, and a bundle for the tests of packages |
+| `@blockr/core/react`, `@blockr/core/components`, `@blockr/core/binding`, `@blockr/core/controls`, `@blockr/core/ids`, `@blockr/core/util` | The `index.ts` of the directory of each name: its declarations, and a bundle for the tests of packages |
 | `@blockr/core/stubs` | `srcts/stubs/index.ts`: its declarations, and a bundle for a test runner |
 | `@blockr/core/build` | `srcts/build/index.ts`: its declarations, and a bundle for the builds of packages |
 
@@ -218,4 +221,5 @@ The third flow runs from a frontend's demand until core mounts the block's outpu
 [trace]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/trace
 [otel]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/otel
 [util]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/util
+[internal]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/internal
 [testing]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/testing

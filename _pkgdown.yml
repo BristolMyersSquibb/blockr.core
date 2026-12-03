@@ -31,6 +31,10 @@ navbar:
         href: articles/client.html
       - text: Starting the page
         href: articles/starting-the-page.html
+      - text: The React SDK, the binding and the controls
+        href: articles/react-sdk.html
+      - text: The build and the tests
+        href: articles/build-and-tests.html
     articles:
       text: Articles
       menu:
@@ -60,6 +64,8 @@ articles:
   contents:
   - articles/client
   - articles/starting-the-page
+  - articles/react-sdk
+  - articles/build-and-tests
 - title: internal
   contents:
   - starts_with("articles/typescript/")
