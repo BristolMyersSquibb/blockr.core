@@ -564,9 +564,10 @@
   With `"condition"`, R signals an error or a warning as a warning and every other line as a message, as `cnd_logger()` did.
   With `"otel"`, R writes each line through `otel::log()` as an OpenTelemetry record.
   The record's severity is the line's level, and its attributes are the package, as `blockr.package.name`, and the `attributes` that `write_log()` takes.
+  R drops an element of `attributes` that is named `blockr.package.name` or `session.id`, so that a record names no package but `pkg`, and no session but the one whose message R handles.
   Any other value is an error, and `cat_logger()` and `cnd_logger()` are no longer exported.
   Where `logger` is not set, R writes through OpenTelemetry where it has set up an exporter of logs, as the environment variable `OTEL_LOGS_EXPORTER` does, and to the console otherwise.
-  Where it is `"otel"` and no exporter is set up, writing a line fails, and so does `serve()` (#550, #551).
+  Where it is `"otel"` and no exporter is set up, writing a line fails, and so does `serve()` (#550, #551, #952).
 * Only the blockr option `log_level` drops a line: OpenTelemetry's own level, `OTEL_LOG_LEVEL`, drops none of core's records.
   Core works out the logger, the level and the blockr options `log_time` and `log_mem` each when it first needs them, and keeps them for the process, so that writing a line reads no option.
   As it starts an app, `serve()` drops what core keeps and works out the logger afresh.

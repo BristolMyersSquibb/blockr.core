@@ -345,6 +345,41 @@ test_that("a record that R writes as it handles a message names its session", {
   expect_null(unclass(logs[[2L]][["attributes"]])[["session.id"]])
 })
 
+test_that("a record names only the package and the session that R knows", {
+
+  withr::local_envvar(BLOCKR_LOG_LEVEL = "", BLOCKR_LOGGER = "")
+  withr::local_options(blockr.log_level = "info", blockr.logger = NULL)
+  local_reset_logging()
+
+  skip_if_not_installed("otelsdk")
+
+  own <- list(blockr.package.name = "blockr.other", session.id = "token-2")
+
+  rec <- otelsdk::with_otel_record(
+    {
+      reset_logging()
+      with_log_session(
+        "token-1",
+        write_log("known", pkg = "blockr.dock", attributes = c(own, n = 1))
+      )
+      # A line of no package, written outside a session, names neither.
+      write_log("unknown", pkg = NULL, attributes = c(own, n = 2))
+    },
+    what = "logs"
+  )
+
+  reset_logging()
+
+  logs <- rec[["logs"]]
+
+  expect_identical(chr_xtr(logs, "body"), c("known", "unknown"))
+  expect_mapequal(
+    unclass(logs[[1L]][["attributes"]]),
+    list(blockr.package.name = "blockr.dock", session.id = "token-1", n = 1)
+  )
+  expect_mapequal(unclass(logs[[2L]][["attributes"]]), list(n = 2))
+})
+
 test_that("the logger \"otel\" fails where no exporter is set up", {
 
   withr::local_envvar(BLOCKR_LOG_LEVEL = "", BLOCKR_LOGGER = "")
