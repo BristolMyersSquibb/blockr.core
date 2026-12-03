@@ -6,7 +6,7 @@ A block's UI, a board action, a plugin and the assistant's tools all edit the bo
 A command reads the board and returns deltas.
 The command registry applies them through the store as one step of an origin, so that each edit passes the store's checks.
 This guide explains how a package defines a command, how the registry runs a command alone or in a batch, and what core's own commands do.
-The guide [An edit](an-edit.html) follows an edit through the registry.
+The guide [Editing the board](editing-the-board.html) follows an edit through the registry.
 The guide [The store, deltas and steps](store.html) explains how the store applies what the registry hands it.
 
 The design page [Board updates](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.2#commands) gives how commands behave.
@@ -150,7 +150,7 @@ It logs no refusal, since the call hands the refusal to its caller ([Logging](ht
 Plugins get the command registry through [`CoreApi.commands`](typescript/Core-API.html#property-coreapicommands).
 Where it refuses a command or a batch, of whatever origin, core tells the user why through a notification of the code `board_edit_failed`, and `run()` still rejects.
 A caller that shows the reason itself passes a notifier in the options of `run()`, which takes the notification in place of core.
-A host's `submit()` runs its command through the registry itself, and raises the notification about the host's block or board option ([Where an edit stops](an-edit.html#where-an-edit-stops)).
+A host's `submit()` runs its command through the registry itself, and raises the notification about the host's block or board option ([Where an edit stops](editing-the-board.html#where-an-edit-stops)).
 
 ## Spans
 

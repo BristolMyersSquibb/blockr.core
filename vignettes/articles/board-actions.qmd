@@ -5,7 +5,7 @@ title: "Board actions"
 A board action is what a user triggers from a menu, a button or a gesture.
 It may ask the user something, and then runs a batch of commands of any package, as one step of the user.
 This guide explains how core registers board actions, how a menu offers them, how core runs a quick action and an advanced action, and how a role lets an app swap one board action for another.
-The guide [An edit](an-edit.html) follows the batch of a board action through the command registry and the store.
+The guide [Editing the board](editing-the-board.html) follows the batch of a board action through the command registry and the store.
 
 The design page [Board actions](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16) gives how board actions behave.
 Their source is in [`srcts/actions/`][actions], and the comment at the head of each file says what the file does.

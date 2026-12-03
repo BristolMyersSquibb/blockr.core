@@ -31,8 +31,8 @@ navbar:
         href: articles/client.html
       - text: Starting the page
         href: articles/starting-the-page.html
-      - text: An edit
-        href: articles/an-edit.html
+      - text: Editing the board
+        href: articles/editing-the-board.html
       - text: Evaluating a block
         href: articles/evaluating-a-block.html
       - text: The store, deltas and steps
@@ -74,7 +74,7 @@ articles:
   contents:
   - articles/client
   - articles/starting-the-page
-  - articles/an-edit
+  - articles/editing-the-board
   - articles/evaluating-a-block
   - articles/store
   - articles/command-registry

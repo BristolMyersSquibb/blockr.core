@@ -5,7 +5,7 @@ title: "The store, deltas and steps"
 The store holds the board in the browser.
 Every change to the board passes through it as a delta, whoever makes it.
 This guide explains what a delta holds, how the store applies the deltas of a step, how it undoes a step, and how it opens and saves a board.
-The guide [An edit](an-edit.html) follows an edit from a block's UI or a board action to the store, and on to the scheduler.
+The guide [Editing the board](editing-the-board.html) follows an edit from a block's UI or a board action to the store, and on to the scheduler.
 
 The design page [Board updates](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.2) gives how the store behaves.
 The design page [Board objects](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.1) gives the board objects whose invariants it checks.

@@ -1,5 +1,5 @@
 ---
-title: "An edit"
+title: "Editing the board"
 ---
 
 This guide follows the second of the three flows that [the overview of core's client](client.html) names: an edit.
