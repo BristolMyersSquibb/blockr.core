@@ -14,7 +14,7 @@ the class in the blockr option `renderers`
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/basic-table/index.tsx:44](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/modules/basic-table/index.tsx#L44)
+[srcts/modules/basic-table/index.tsx:44](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/modules/basic-table/index.tsx#L44)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -27,7 +27,7 @@ checks as it loads the module.
 > [`OutputModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputmodule)
 
 Defined in:
-[srcts/modules/basic-table/index.tsx:47](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/modules/basic-table/index.tsx#L47)
+[srcts/modules/basic-table/index.tsx:47](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/modules/basic-table/index.tsx#L47)
 
 The renderer, which core mounts for each table output that it draws.
 
@@ -43,7 +43,7 @@ class in the blockr option `renderers`
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/basic-text/index.tsx:21](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/modules/basic-text/index.tsx#L21)
+[srcts/modules/basic-text/index.tsx:21](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/modules/basic-text/index.tsx#L21)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -56,7 +56,7 @@ checks as it loads the module.
 > [`OutputModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputmodule)
 
 Defined in:
-[srcts/modules/basic-text/index.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/modules/basic-text/index.tsx#L25)
+[srcts/modules/basic-text/index.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/modules/basic-text/index.tsx#L25)
 
 The renderer, which core mounts for each text output that it draws.
 
@@ -72,7 +72,7 @@ class in the blockr option `renderers`
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/basic-plot/index.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/modules/basic-plot/index.tsx#L23)
+[srcts/modules/basic-plot/index.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/modules/basic-plot/index.tsx#L23)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -85,6 +85,6 @@ checks as it loads the module.
 > [`OutputModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputmodule)
 
 Defined in:
-[srcts/modules/basic-plot/index.tsx:26](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/modules/basic-plot/index.tsx#L26)
+[srcts/modules/basic-plot/index.tsx:26](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/modules/basic-plot/index.tsx#L26)
 
 The renderer, which core mounts for each plot output that it draws.

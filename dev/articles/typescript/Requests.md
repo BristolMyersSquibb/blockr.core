@@ -6,7 +6,7 @@ and why a request rejects.
 ## RequestOpts
 
 Defined in:
-[srcts/types/core-api.ts:889](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L889)
+[srcts/types/core-api.ts:889](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L889)
 
 The options of a request that a plugin makes of R, through
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s
@@ -16,11 +16,11 @@ request().
 
 | Property | Type | Description | Defined in |
 |----|----|----|----|
-|  `reads?` | `string`\[\] | The blocks it reads, which core has evaluated first. | [srcts/types/core-api.ts:891](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L891) |
-|  `signal?` | [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) | Gives it up, as a cancel does on the wire. | [srcts/types/core-api.ts:893](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L893) |
-|  `file?` | [`File`](https://developer.mozilla.org/docs/Web/API/File) | A file it sends, which R hands the request’s function in its argument `file`, and a block class’s request in the argument that its [`new_block_request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_request.md) names. | [srcts/types/core-api.ts:899](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L899) |
-|  `progress?` | (`note`) =\> `void` | Hears each progress note that R sends for it. | [srcts/types/core-api.ts:901](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L901) |
-|  `notifier?` | [`Notifier`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notifier) | Takes the notifications of each of R’s replies to it, ok or error, one for each condition of the reply, and none for a reply without conditions, as [`Notifier`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notifier) has it. A reply of error still rejects with its conditions. A plugin passes it only for a request of its own, since core cannot tell which plugin calls. | [srcts/types/core-api.ts:910](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L910) |
+|  `reads?` | `string`\[\] | The blocks it reads, which core has evaluated first. | [srcts/types/core-api.ts:891](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L891) |
+|  `signal?` | [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) | Gives it up, as a cancel does on the wire. | [srcts/types/core-api.ts:893](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L893) |
+|  `file?` | [`File`](https://developer.mozilla.org/docs/Web/API/File) | A file it sends, which R hands the request’s function in its argument `file`, and a block class’s request in the argument that its [`new_block_request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_request.md) names. | [srcts/types/core-api.ts:899](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L899) |
+|  `progress?` | (`note`) =\> `void` | Hears each progress note that R sends for it. | [srcts/types/core-api.ts:901](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L901) |
+|  `notifier?` | [`Notifier`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notifier) | Takes the notifications of each of R’s replies to it, ok or error, one for each condition of the reply, and none for a reply without conditions, as [`Notifier`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notifier) has it. A reply of error still rejects with its conditions. A plugin passes it only for a request of its own, since core cannot tell which plugin calls. | [srcts/types/core-api.ts:910](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L910) |
 
 ------------------------------------------------------------------------
 
@@ -31,7 +31,7 @@ request().
 > `"reads"`\>
 
 Defined in:
-[srcts/types/hosts.ts:203](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/hosts.ts#L203)
+[srcts/types/hosts.ts:203](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/hosts.ts#L203)
 
 The options of a host’s request, such as the file of an upload or the
 bitmap of a chart. The host fills in the blocks it reads, from the
@@ -45,7 +45,7 @@ through the request’s notifier, as a module that shows them itself does.
 ## OutputRequestOpts
 
 Defined in:
-[srcts/types/hosts.ts:208](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/hosts.ts#L208)
+[srcts/types/hosts.ts:208](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/hosts.ts#L208)
 
 The options of an output’s request: as a host’s, with the request’s
 scope.
@@ -58,18 +58,18 @@ scope.
 
 | Property | Type | Description | Inherited from | Defined in |
 |----|----|----|----|----|
-|  `signal?` | [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) | Gives it up, as a cancel does on the wire. | [`RequestOpts`](#requestopts).[`signal`](#property-requestoptssignal) | [srcts/types/core-api.ts:893](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L893) |
-|  `file?` | [`File`](https://developer.mozilla.org/docs/Web/API/File) | A file it sends, which R hands the request’s function in its argument `file`, and a block class’s request in the argument that its [`new_block_request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_request.md) names. | [`RequestOpts`](#requestopts).[`file`](#property-requestoptsfile) | [srcts/types/core-api.ts:899](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L899) |
-|  `progress?` | (`note`) =\> `void` | Hears each progress note that R sends for it. | [`RequestOpts`](#requestopts).[`progress`](#property-requestoptsprogress) | [srcts/types/core-api.ts:901](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L901) |
-|  `notifier?` | [`Notifier`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notifier) | Takes the notifications of each of R’s replies to it, ok or error, one for each condition of the reply, and none for a reply without conditions, as [`Notifier`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notifier) has it. A reply of error still rejects with its conditions. A plugin passes it only for a request of its own, since core cannot tell which plugin calls. | [`RequestOpts`](#requestopts).[`notifier`](#property-requestoptsnotifier) | [srcts/types/core-api.ts:910](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/core-api.ts#L910) |
-|  `scope?` | `"renderer"` \| `"class"` | The scope of the request: “class” for one of the output class, as unless given, or “renderer” for one of the renderer’s own, which the host sends naming the renderer. | \- | [srcts/types/hosts.ts:214](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/hosts.ts#L214) |
+|  `signal?` | [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) | Gives it up, as a cancel does on the wire. | [`RequestOpts`](#requestopts).[`signal`](#property-requestoptssignal) | [srcts/types/core-api.ts:893](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L893) |
+|  `file?` | [`File`](https://developer.mozilla.org/docs/Web/API/File) | A file it sends, which R hands the request’s function in its argument `file`, and a block class’s request in the argument that its [`new_block_request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_request.md) names. | [`RequestOpts`](#requestopts).[`file`](#property-requestoptsfile) | [srcts/types/core-api.ts:899](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L899) |
+|  `progress?` | (`note`) =\> `void` | Hears each progress note that R sends for it. | [`RequestOpts`](#requestopts).[`progress`](#property-requestoptsprogress) | [srcts/types/core-api.ts:901](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L901) |
+|  `notifier?` | [`Notifier`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notifier) | Takes the notifications of each of R’s replies to it, ok or error, one for each condition of the reply, and none for a reply without conditions, as [`Notifier`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notifier) has it. A reply of error still rejects with its conditions. A plugin passes it only for a request of its own, since core cannot tell which plugin calls. | [`RequestOpts`](#requestopts).[`notifier`](#property-requestoptsnotifier) | [srcts/types/core-api.ts:910](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/core-api.ts#L910) |
+|  `scope?` | `"renderer"` \| `"class"` | The scope of the request: “class” for one of the output class, as unless given, or “renderer” for one of the renderer’s own, which the host sends naming the renderer. | \- | [srcts/types/hosts.ts:214](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/types/hosts.ts#L214) |
 
 ------------------------------------------------------------------------
 
 ## RequestError
 
 Defined in:
-[srcts/mount/requests.ts:45](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/mount/requests.ts#L45)
+[srcts/mount/requests.ts:45](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/mount/requests.ts#L45)
 
 Why a request rejects. Where R replied, the error holds the status and
 the conditions of R’s reply. Where the request did not go to R, it holds
@@ -83,7 +83,7 @@ what kept the request from R, in `notReady` and `unlinked`.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `status` | `readonly` | `"error"` \| `"waiting"` \| `"invalid"` \| `"cancelled"` \| `"missing"` \| `null` | The status of R’s reply, or null where the request did not go to R. | [srcts/mount/requests.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/mount/requests.ts#L47) |
-|  `conditions` | `readonly` | readonly [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition)\[\] | The conditions of R’s reply, none where the request did not go to R. | [srcts/mount/requests.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/mount/requests.ts#L49) |
-|  `notReady` | `readonly` | readonly `object`\[\] | Each block that the request reads and that is not ready, with its status, whatever the type of the request. The request of an output reads the block of the output, which is not ready where no result of it is in sight. | [srcts/mount/requests.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/mount/requests.ts#L56) |
-|  `unlinked` | `readonly` | readonly `string`\[\] | Each input that the request reads and that no link feeds. Only a block class’s request reads inputs, so only it fills `unlinked`. | [srcts/mount/requests.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/mount/requests.ts#L71) |
+|  `status` | `readonly` | `"error"` \| `"waiting"` \| `"invalid"` \| `"cancelled"` \| `"missing"` \| `null` | The status of R’s reply, or null where the request did not go to R. | [srcts/mount/requests.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/mount/requests.ts#L47) |
+|  `conditions` | `readonly` | readonly [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition)\[\] | The conditions of R’s reply, none where the request did not go to R. | [srcts/mount/requests.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/mount/requests.ts#L49) |
+|  `notReady` | `readonly` | readonly `object`\[\] | Each block that the request reads and that is not ready, with its status, whatever the type of the request. The request of an output reads the block of the output, which is not ready where no result of it is in sight. | [srcts/mount/requests.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/mount/requests.ts#L56) |
+|  `unlinked` | `readonly` | readonly `string`\[\] | Each input that the request reads and that no link feeds. Only a block class’s request reads inputs, so only it fills `unlinked`. | [srcts/mount/requests.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/mount/requests.ts#L71) |

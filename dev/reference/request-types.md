@@ -74,8 +74,9 @@ No package adds a type of its own, and R replies `error` to a request of
 a type that is not core's. R checks the results that a request reads,
 and replies `missing` where it lacks one. R calls the request's
 function, and replies with its answer, or with an `error` that names the
-phase `request` where the function fails. A function may answer with a
-file that
+phase `request` where the function fails. Either reply carries the
+messages and warnings that the function raised. A function may answer
+with a file that
 [`new_reply_body()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_output.md)
 makes, and reports how far it has come with
 [`report_progress()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/report_progress.md).
@@ -98,15 +99,10 @@ built for it. R runs a plugin's request inside the Shiny session that
 the request comes from, so that its function finds the session with
 [`get_session()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/get_session.md).
 There it reads what the server attached to the session, such as the
-headers of the HTTP request that opened it, in `session$request`. It
-reads the session and does nothing else with it: it reports progress
-with
-[`report_progress()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/report_progress.md),
-and its conditions reach the user through core, never through Shiny's
-own UI. Outside a Shiny session, the function finds none. A board
-option's request and a plugin's may write, so the client keeps none of
-their answers. R runs a plugin's request on a locked board as on any
-other.
+headers of the HTTP request that opened it, in `session$request`.
+Outside a Shiny session, the function finds none. A board option's
+request and a plugin's may write, so the client keeps none of their
+answers. R runs a plugin's request on a locked board as on any other.
 
 ## Examples
 
