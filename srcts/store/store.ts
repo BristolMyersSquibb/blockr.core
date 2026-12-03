@@ -16,7 +16,7 @@ import type { BlockId, Board, JsonBoard, PluginClassId, RegistryId } from "../ty
 import type { Notification } from "../types/core-api.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { log } from "../log/index.ts";
-import { asError, idText, nestedEntries, nestedRecord, nestedValue, own } from "../util/index.ts";
+import { asError, idText, nestedEntries, nestedRecord, nestedValue, own } from "../internal/index.ts";
 import { check } from "./check.ts";
 import { commit, target } from "./commit.ts";
 import type { Changed, Inverse, Target, TargetKey } from "./commit.ts";

@@ -18,7 +18,7 @@
 import { SessionEndedError } from "../protocol/index.ts";
 import type { Client } from "../protocol/index.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage, quoted } from "../util/index.ts";
+import { errorMessage, quoted } from "../internal/index.ts";
 
 export interface BlockrOptions {
   // The blockr option's value as R sent it, asked of R once per page, or

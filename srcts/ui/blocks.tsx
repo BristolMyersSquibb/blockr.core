@@ -7,7 +7,7 @@ import type { ReactElement } from "react";
 import { ComboBoxItem, Text } from "@blockr/ui";
 import type { BlockId, Board } from "../types/board.ts";
 import type { BlockRegistry } from "../types/core-api.ts";
-import { idText, own } from "../util/index.ts";
+import { idText, own } from "../internal/index.ts";
 
 // A block as a select offers it: by its name, with its ID and its class
 // after it, by which the select finds it too.

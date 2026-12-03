@@ -91,10 +91,10 @@ import {
   nestedRecord,
   nestedValue,
   sourceModule,
-} from "../util/index.ts";
+} from "../internal/index.ts";
 import { createLog, log } from "../log/index.ts";
 import { keepContext } from "../trace/index.ts";
-import type { Notify, Raise, Replied } from "../util/index.ts";
+import type { Notify, Raise, Replied } from "../internal/index.ts";
 import type { Answers, OutputAsk } from "./answers.ts";
 import { ModuleError } from "./load.ts";
 import type { Loader } from "./load.ts";

@@ -7,7 +7,7 @@ import type { Board, OptionId } from "../types/board.ts";
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { asError, givenOptionId, idText, isObject, nestedValue, quoted } from "../util/index.ts";
+import { asError, givenOptionId, idText, isObject, nestedValue, quoted } from "../internal/index.ts";
 import { API, ModuleError } from "./load.ts";
 
 // What a module that core mounts exports as its default: its render().

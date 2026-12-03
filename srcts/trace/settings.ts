@@ -12,7 +12,7 @@
 import { collectorUrl, log } from "../log/index.ts";
 import type { OtelModule } from "../log/index.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage } from "../util/index.ts";
+import { errorMessage } from "../internal/index.ts";
 
 // The URL that the page sends its spans to, where the blockr option
 // otel_client_endpoint names a collector, with a relative URL read against

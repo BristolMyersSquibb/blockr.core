@@ -5,7 +5,7 @@ import type {
   Reply,
   TransportListener,
 } from "../protocol/index.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { shinyTransport } from "./shiny.ts";
 import type { ShinyApi } from "./shiny.ts";
 

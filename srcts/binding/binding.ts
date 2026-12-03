@@ -5,7 +5,7 @@ import type { OptionId } from "../types/board.ts";
 import type { Notifier } from "../types/core-api.ts";
 import type { BlockHost, HostRequestOpts, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { asError, errorMessage, idText, isIdRecord, jsonEqual, own } from "../util/index.ts";
+import { asError, errorMessage, idText, isIdRecord, jsonEqual, own } from "../internal/index.ts";
 
 /**
  * How long a binding waits after the last keystroke before it submits,
@@ -435,7 +435,7 @@ function createSource(host: BlockHost | OptionHost): Source {
         if (typeof key === "function") {
           throw new TypeError(`The value of the board option "${named}" is bound by its id, not through functions.`);
         }
-        // The binding holds no table of ids (../util/interned.ts), so it
+        // The binding holds no table of ids (../internal/interned.ts), so it
         // compares the package and the id.
         if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
           throw new Error(`The host of the board option "${named}" holds no value ${JSON.stringify(key)}.`);

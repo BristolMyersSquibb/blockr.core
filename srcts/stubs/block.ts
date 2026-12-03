@@ -6,7 +6,7 @@ import type { CoreApi, Raised } from "../types/core-api.ts";
 import type { BlockHost, HostRequestOpts, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
-import { asError, interned, isObject, jsonEqual, nestedValue, own, without } from "../util/index.ts";
+import { asError, interned, isObject, jsonEqual, nestedValue, own, without } from "../internal/index.ts";
 import { announcer, holdsValues, lineHolder, raisedHolder, stubBlockContext, withCore } from "./util.ts";
 import type { StubContext } from "./util.ts";
 

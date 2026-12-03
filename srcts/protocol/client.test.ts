@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { context, ROOT_CONTEXT, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 import { describe, expect, test, vi } from "vitest";
 import { recordSpans } from "../testing/spans.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import type {
   ClientMessage,
   Fixture,

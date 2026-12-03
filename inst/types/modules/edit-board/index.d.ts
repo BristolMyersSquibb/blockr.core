@@ -8,7 +8,6 @@
  * mountPlugin().
  * @module
  */
-import type { CoreApi } from "../../types/core-api.ts";
 /**
  * The major of core's JS API that the module was built against, which core
  * checks as it loads the module.
@@ -21,11 +20,10 @@ declare const _default: {
      * class has a `ui`.
      */
     ui: {
-        /** Draws the plugin in `el`, and returns the cleanup that unmounts it. */
-        render({ el, core }: {
-            el: HTMLElement;
-            core: CoreApi;
-            signal: AbortSignal;
+        render(args: {
+            core: import("../../index.ts").CoreApi;
+        } & {
+            readonly el: HTMLElement;
         }): () => void;
     };
 };

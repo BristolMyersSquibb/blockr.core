@@ -14,11 +14,11 @@
 // typing there.
 //
 // A shortcut is written as core writes one, such as "Mod+S"
-// (../../util/shortcuts.ts). The frontend binds no shortcut that it cannot
+// (../../internal/shortcuts.ts). The frontend binds no shortcut that it cannot
 // read.
 
 import type { CoreApi } from "../../types/core-api.ts";
-import { matchesShortcut } from "../../util/index.ts";
+import { matchesShortcut } from "../../internal/index.ts";
 import { buttonsFromControls, drawnControls, runButton } from "./storage.ts";
 
 // Listens for the shortcuts on the document, until the returned cleanup runs.

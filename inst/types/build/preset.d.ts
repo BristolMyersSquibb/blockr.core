@@ -7,8 +7,9 @@ import type { Plugin } from "esbuild";
  * It extends the preset of blockr.ui, `@blockr/ui/build`, with core's own
  * entry points.
  * It leaves the imports of core's React SDK, its components, its binding,
- * its controls, its helpers for ids and its OpenTelemetry module, and of
- * OpenTelemetry's API, imports, as blockr.ui's preset leaves its own.
+ * its controls, its helpers for ids, its plain-data helpers and its
+ * OpenTelemetry module, and of OpenTelemetry's API, imports, as blockr.ui's
+ * preset leaves its own.
  * The page that R serves resolves all of them through its one import map.
  * So a module's bundle holds none of them.
  * A package's build adds its entry points and where they go, as in

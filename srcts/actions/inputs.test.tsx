@@ -20,7 +20,7 @@ import type { Board, LinkId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { CommandCall } from "./actions.ts";
 import { editInputs } from "./inputs.tsx";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 
 // Edit inputs, by its package and its id, as a caller names it.
 const EDIT_INPUTS = interned("blockr.core", "edit_inputs_action");

@@ -47,7 +47,7 @@ import type {
 } from "../types/board.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { idText, interned, internedRecord, nestedValue, own, quoted, without } from "../util/index.ts";
+import { idText, interned, internedRecord, nestedValue, own, quoted, without } from "../internal/index.ts";
 import { refusal } from "./commands.ts";
 import type { Command, CommandContext, CommandError } from "./commands.ts";
 import * as schemas from "./schemas.ts";

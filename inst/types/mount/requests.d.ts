@@ -5,7 +5,7 @@ import type { BlockId } from "../types/board.ts";
 import type { HostRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import type { Replied } from "../util/index.ts";
+import type { Replied } from "../internal/index.ts";
 import type { Answers } from "./answers.ts";
 /**
  * Why a request rejects. Where R replied, the error holds the status and the

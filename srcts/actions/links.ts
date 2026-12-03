@@ -40,7 +40,7 @@ import { createGraph } from "../graph/index.ts";
 import type { Graph } from "../graph/index.ts";
 import type { BlockId, Board, Link, LinkId } from "../types/board.ts";
 import type { BlockRegistry, CoreApi } from "../types/core-api.ts";
-import { blockName, classInputs, inputNameError, interned, isVariadicBlock, loadedModule, namesInto, own } from "../util/index.ts";
+import { blockName, classInputs, inputNameError, interned, isVariadicBlock, loadedModule, namesInto, own } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import type { CoreParts } from "./core.ts";
 import { LINK } from "./icons.ts";

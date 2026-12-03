@@ -7,7 +7,7 @@
 
 import type { PluginClassId, RegistryId } from "../types/board.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import type { HelloReply, PluginEntry } from "./messages.ts";
 
 const registries = new WeakMap<readonly RegistryEntry[], ReadonlyMap<RegistryId, RegistryEntry>>();

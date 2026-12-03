@@ -10,7 +10,7 @@
  * @module
  */
 
-import { isPackageName } from "../util/index.ts";
+import { isPackageName } from "../internal/index.ts";
 
 /**
  * How a message names an id, as "head_block of blockr.core", or by the id

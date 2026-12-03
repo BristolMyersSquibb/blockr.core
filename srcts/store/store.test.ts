@@ -11,7 +11,7 @@ import type { GivenPlugin } from "../testing/store.ts";
 import type { Block, Board, JsonBlock, JsonBoard, OptionId, PluginClassId, RegistryId } from "../types/board.ts";
 import type { PluginModule } from "../types/core-api.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { ROUNDS } from "./expand.ts";
 import { createStore, StoreError } from "./index.ts";
 import { createRegistrations } from "./registrations.ts";

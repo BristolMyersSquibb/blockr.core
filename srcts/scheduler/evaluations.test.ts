@@ -9,7 +9,7 @@ import type { CancelledReply, EvaluateReply, MissingReply, Recipe } from "../pro
 import { createBoard, sample } from "../testing/board.ts";
 import { hello } from "../testing/store.ts";
 import type { BlockId } from "../types/board.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { answered, createOneTime, left, neededBy, pendingEvaluations, sent, settle } from "./evaluations.ts";
 import type { OneTime, Plain, WithParams } from "./evaluations.ts";
 import { inputsByBlock } from "./recipes.ts";

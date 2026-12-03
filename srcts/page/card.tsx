@@ -46,7 +46,7 @@ import { Banners, Footer, Mounted, Pills, useFooter, useSized } from "../card/in
 import { useNotified, useStatus } from "../react/index.ts";
 import type { BlockId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { own } from "../util/index.ts";
+import { own } from "../internal/index.ts";
 
 // What the card reads of CoreApi.
 export type CardCore = Pick<CoreApi, "mountBlock" | "mountOutput"> & {

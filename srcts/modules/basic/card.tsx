@@ -64,7 +64,7 @@ import { BlockIcon, StatusDot } from "../../components/index.ts";
 import { useNotified, useStatus } from "../../react/index.ts";
 import type { Block, BlockId, Stack, StackId } from "../../types/board.ts";
 import { ActionsButton, classes } from "../../ui/index.ts";
-import { idText } from "../../util/index.ts";
+import { idText } from "../../internal/index.ts";
 import { useFrontEnd } from "./context.ts";
 
 export interface CardProps {

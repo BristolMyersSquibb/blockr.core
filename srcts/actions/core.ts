@@ -43,7 +43,7 @@
 // Core's runtime loads the form of each advanced action as it first renders
 // it, from the board file, which core's build bundles apart
 // (../build/build.ts). So the forms load the components of blockr.ui that
-// they draw with only as a place first shows one of them (../util/modules.ts).
+// they draw with only as a place first shows one of them (../internal/modules.ts).
 // Copy block ID and those that remove act at once, through their run(). Those
 // that add carry the icon of what they add, a block, a link or a stack.
 // Add to stack and Move to stack carry the icon of a stack as well.
@@ -60,8 +60,8 @@ import { CORE } from "../commands/index.ts";
 import type { Commands } from "../commands/index.ts";
 import type { Board, CommandId } from "../types/board.ts";
 import type { BlockRegistry } from "../types/core-api.ts";
-import { classInputs, coreNotification, interned, loadedModule, own } from "../util/index.ts";
-import type { Raise } from "../util/index.ts";
+import { classInputs, coreNotification, interned, loadedModule, own } from "../internal/index.ts";
+import type { Raise } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import { addingBoardActions } from "./add.ts";
 import { copyText } from "./clipboard.ts";

@@ -4,6 +4,9 @@
 // plugin, such as Save and Open of core's own, which save a download and open
 // an upload. Adding a block and editing links and stacks are the Edit board
 // plugin's, which the frontend shows beside the board.
+// Rename turns the name into core's NameField, and hides itself while the
+// field shows. Where the keyboard ended the rename, the button takes the focus
+// back once it shows again.
 // Under the board lock, it draws no control for what the lock fixes, so that
 // the board options, undo, redo and the storage controls stay. The storage
 // controls leave out what a lock fixes themselves, as core's own leave out
@@ -39,7 +42,7 @@
 // calls back, and as the board changes. Where a button's run() rejects, the
 // frontend logs it, since the storage plugin or core tells the user why.
 
-import { useEffect, useId, useReducer, useState } from "react";
+import { useEffect, useId, useReducer, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import {
   Button as SdkButton,
@@ -56,12 +59,13 @@ import {
   Tooltip,
   TooltipTrigger,
 } from "@blockr/ui";
+import { NameField } from "../../components/index.ts";
 import { ChevronDown } from "../../icons/index.ts";
+import { runCommand, useHistory } from "../../react/index.ts";
 import type { StorageControl } from "../../store/index.ts";
 import type { Board } from "../../types/board.ts";
 import type { CoreApi } from "../../types/core-api.ts";
-import { NameField, runCommand, useHistory } from "../../ui/index.ts";
-import { ariaShortcuts, asError, onMac, shortcutLabel } from "../../util/index.ts";
+import { ariaShortcuts, asError, onMac, shortcutLabel } from "../../internal/index.ts";
 import { useFrontEnd } from "./context.ts";
 import { drawnControls, runButton } from "./storage.ts";
 import type { Button } from "./storage.ts";
@@ -76,7 +80,16 @@ export function Toolbar({ board, showOptions }: ToolbarProps): ReactElement {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
   const [renaming, setRenaming] = useState(false);
+  const renameButton = useRef<HTMLButtonElement>(null);
+  // Whether Rename takes the focus back as it shows again.
+  const refocus = useRef(false);
   const locked = core.lock.board;
+
+  useEffect(() => {
+    if (renaming || !refocus.current) return;
+    refocus.current = false;
+    renameButton.current?.focus({ preventScroll: true });
+  }, [renaming]);
 
   function step(back: boolean): void {
     try {
@@ -96,7 +109,8 @@ export function Toolbar({ board, showOptions }: ToolbarProps): ReactElement {
           onSubmit={(name) => {
             void runCommand(core, core.id("blockr.core", "change_board"), { name });
           }}
-          onDone={() => {
+          onDone={(keyboard) => {
+            refocus.current = keyboard;
             setRenaming(false);
           }}
         />
@@ -105,6 +119,7 @@ export function Toolbar({ board, showOptions }: ToolbarProps): ReactElement {
       )}
       {locked || renaming ? null : (
         <SdkButton
+          ref={renameButton}
           variant="quiet"
           aria-label="Rename board"
           onPress={() => {

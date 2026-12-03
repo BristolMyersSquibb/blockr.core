@@ -13,8 +13,8 @@
 import { createGraph } from "../graph/index.ts";
 import type { Board, RegistryId } from "../types/board.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { compile, idText, interned, internedRecord, isIdRecord, isObject, isPackageName, own, quoted } from "../util/index.ts";
-import type { Validate } from "../util/index.ts";
+import { compile, idText, interned, internedRecord, isIdRecord, isObject, isPackageName, own, quoted } from "../internal/index.ts";
+import type { Validate } from "../internal/index.ts";
 import type { Changed } from "./commit.ts";
 import { isId } from "./ids.ts";
 import type { Registrations } from "./registrations.ts";

@@ -13,7 +13,7 @@ import type { Json } from "../types/json.ts";
 import type { BoardAction, CommandCall } from "./actions.ts";
 import { inMenuOrder, openMenu } from "./quick.ts";
 import type { MenuParts, MenuStart, QuickLevel, QuickRow } from "./quick.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 
 const BOARD = { name: "Board" } as unknown as Board;
 const CORE = {} as CoreApi;

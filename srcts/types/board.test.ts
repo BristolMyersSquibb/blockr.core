@@ -18,7 +18,7 @@ import type { HelloReply } from "../protocol/index.ts";
 import type { PluginClass, Store } from "../store/index.ts";
 import { coreOptions, hello } from "../testing/store.ts";
 import { declaration, typecheck } from "../testing/typecheck.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import type { JsonBoard } from "./board.ts";
 import type { JsonSchema } from "./json.ts";
 import type { RegistryEntry } from "./registry.ts";

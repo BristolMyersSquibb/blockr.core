@@ -6,7 +6,7 @@ import { draw, tipOnFocus } from "@blockr/ui/stubs";
 import type { RegistryId } from "../types/board.ts";
 import type { BlockRegistry } from "../types/core-api.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { BlockIcon } from "./index.ts";
 import type { BlockIconProps } from "./index.ts";
 import { categoryVariable } from "./block-icon.tsx";

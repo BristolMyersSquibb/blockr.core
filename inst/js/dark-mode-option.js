@@ -1,19 +1,7 @@
-// srcts/util/util.ts
-function asNumber(text) {
-  const number = text.trim() === "" ? NaN : Number(text);
-  return Number.isFinite(number) ? number : NaN;
-}
-function asLogical(text) {
-  const trimmed = text.trim();
-  if (["TRUE", "true", "True", "T"].includes(trimmed)) return true;
-  if (["FALSE", "false", "False", "F"].includes(trimmed)) return false;
-  return void 0;
-}
+// srcts/internal/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
 
-// srcts/util/ids.ts
-import { idText, isIdRecord } from "@blockr/core/ids";
-
-// srcts/util/modules.ts
+// srcts/internal/modules.ts
 function loadedModule(load) {
   return {
     async render(args) {
@@ -50,7 +38,7 @@ var nRows = {
     if (value === void 0) return 10;
     return checked("n_rows", takesRows, value, typeof value === "string" ? asNumber(value) : value);
   },
-  ui: loadedModule(async () => (await import("./board-c2f16d37.js")).numberUi("Preview rows", optionSchemas.n_rows.minimum))
+  ui: loadedModule(async () => (await import("./board-fab8ad82.js")).numberUi("Preview rows", optionSchemas.n_rows.minimum))
 };
 var darkMode = {
   label: "Light/dark mode",
@@ -65,7 +53,7 @@ var darkMode = {
     return checked("dark_mode", takesTheme, value);
   },
   ui: loadedModule(
-    async () => (await import("./board-c2f16d37.js")).toggleButtonGroupUi("Light/dark mode", [
+    async () => (await import("./board-fab8ad82.js")).toggleButtonGroupUi("Light/dark mode", [
       { id: "light", name: "Light" },
       { id: "dark", name: "Dark" }
     ])

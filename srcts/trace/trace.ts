@@ -14,7 +14,7 @@
 
 import { context, isSpanContextValid, SpanStatusCode, trace } from "@opentelemetry/api";
 import type { Span, SpanContext, Tracer } from "@opentelemetry/api";
-import { asError } from "../util/index.ts";
+import { asError } from "../internal/index.ts";
 
 // The name of core's tracer, as of its logger in the OpenTelemetry module.
 const SCOPE = "blockr.core";

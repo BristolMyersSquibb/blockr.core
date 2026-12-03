@@ -1,13 +1,5 @@
-// srcts/util/util.ts
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error);
-}
-function asError(error) {
-  return error instanceof Error ? error : new Error(String(error));
-}
-
-// srcts/util/ids.ts
-import { idText, isIdRecord } from "@blockr/core/ids";
+// srcts/internal/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
 
 // srcts/storage/storage.ts
 function coreStorage(doc) {

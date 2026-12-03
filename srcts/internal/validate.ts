@@ -5,7 +5,7 @@
 import { Validator } from "@cfworker/json-schema";
 import type { OutputUnit, SchemaDraft } from "@cfworker/json-schema";
 import type { JsonSchema } from "../types/json.ts";
-import { errorMessage } from "./util.ts";
+import { errorMessage } from "../util/index.ts";
 
 // A validator of a schema, which gives each way a value fails it in a clause
 // that follows what the value is, such as `fails its schema at /x: Instance

@@ -3,7 +3,7 @@ import { flushSync as flushSync2 } from "react-dom";
 import { createRoot as createRoot2 } from "react-dom/client";
 
 // srcts/modules/basic/board.tsx
-import { useCallback as useCallback6, useMemo as useMemo2, useState as useState8 } from "react";
+import { useCallback as useCallback5, useMemo as useMemo2, useState as useState7 } from "react";
 import { Button as Button4, Icon as Icon4, Text as Text3, Toast, ToastContent, ToastRegion } from "@blockr/ui";
 
 // srcts/card/footer.tsx
@@ -209,25 +209,16 @@ import { useBoard as useBoard2 } from "@blockr/core/react";
 // srcts/ui/blocks.tsx
 import { ComboBoxItem, Text } from "@blockr/ui";
 
-// srcts/util/util.ts
-function own(record, key) {
-  return Object.hasOwn(record, key) ? record[key] : void 0;
-}
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error);
-}
-function asError(error) {
-  return error instanceof Error ? error : new Error(String(error));
-}
-function listing(items) {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
-}
+// srcts/internal/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing as listing2, own } from "@blockr/core/util";
+
+// srcts/internal/data.ts
+import { listing } from "@blockr/core/util";
 function quoted(items) {
   return listing(items.map((item) => `"${item}"`));
 }
 
-// srcts/util/ids.ts
+// srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 var numbers = /* @__PURE__ */ new Map();
 function idNumber(x) {
@@ -243,7 +234,7 @@ function nestedValue(record, id) {
   return byId !== void 0 && Object.hasOwn(byId, id.id) ? byId[id.id] : void 0;
 }
 
-// srcts/util/shortcuts.ts
+// srcts/internal/shortcuts.ts
 function matchesShortcut(text, event) {
   const shortcut = readShortcut(text);
   const key = event.key;
@@ -304,30 +295,6 @@ import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
 
 // srcts/ui/edits.ts
 import { useMemo, useState as useState3 } from "react";
-function runCommand(core, target, args) {
-  const running = isCommandName(target) ? core.commands.run(target, args) : core.commands.run(target);
-  return running.then(
-    () => true,
-    () => false
-  );
-}
-function isCommandName(target) {
-  return !Array.isArray(target);
-}
-
-// srcts/ui/hooks.ts
-import { useCallback as useCallback2, useSyncExternalStore } from "react";
-function useHistory(core) {
-  const subscribe = useCallback2(
-    (notify) => core.store.subscribe(() => {
-      notify();
-    }),
-    [core]
-  );
-  const canUndo = useSyncExternalStore(subscribe, () => core.store.canUndo());
-  const canRedo = useSyncExternalStore(subscribe, () => core.store.canRedo());
-  return { canUndo, canRedo };
-}
 
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
@@ -339,10 +306,9 @@ import { Button, SearchField } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 
 // srcts/ui/ui.tsx
-import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Button as Button2, Icon as Icon2, TextField } from "@blockr/ui";
+import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
 import { Ellipsis } from "./vendor-7a7e87af.js";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 var classes = {
@@ -368,44 +334,6 @@ var classes = {
   fieldset: "bc:m-0 bc:grid bc:min-w-0 bc:gap-1 bc:border-0 bc:p-0 bc:font-sans",
   legend: "bc:mb-1 bc:p-0 bc:text-sm bc:font-medium"
 };
-function NameField({
-  label,
-  name,
-  onSubmit,
-  onDone
-}) {
-  const [text, setText] = useState6(name);
-  const done = useRef2(false);
-  function finish(submit) {
-    if (done.current) return;
-    done.current = true;
-    const trimmed = text.trim();
-    if (submit && trimmed !== "" && trimmed !== name) onSubmit(trimmed);
-    onDone();
-  }
-  return /* @__PURE__ */ jsx5(
-    TextField,
-    {
-      "aria-label": label,
-      value: text,
-      autoFocus: true,
-      spellCheck: "false",
-      className: "bc:min-w-40",
-      onChange: setText,
-      onFocus: (event) => {
-        event.target.select();
-      },
-      onKeyDown: (event) => {
-        if (event.key === "Enter" && !event.nativeEvent.isComposing) finish(true);
-        else if (event.key === "Escape") finish(false);
-        else event.continuePropagation();
-      },
-      onBlur: () => {
-        finish(true);
-      }
-    }
-  );
-}
 function ActionsButton({
   ref,
   label,
@@ -415,7 +343,7 @@ function ActionsButton({
 }
 
 // srcts/modules/basic/card.tsx
-import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect2, useRef as useRef3, useSyncExternalStore as useSyncExternalStore2 } from "react";
+import { memo, useCallback as useCallback2, useLayoutEffect as useLayoutEffect2, useRef as useRef2, useSyncExternalStore } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 import { BlockIcon, StatusDot } from "@blockr/core/components";
 import { useNotified, useStatus } from "@blockr/core/react";
@@ -438,15 +366,15 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
   const notified = useNotified(core, { block: id });
   const footer = useFooter(status, notified);
   const sized = useSized(status);
-  const ref = useRef3(null);
-  const actions = useRef3(null);
+  const ref = useRef2(null);
+  const actions = useRef2(null);
   useLayoutEffect2(() => {
     const el = ref.current;
     return el === null ? void 0 : inView2.watch({ block: id }, el);
   }, [inView2, id]);
-  const mountUi = useCallback3((el) => core.mountBlock(el, id), [core, id]);
-  const mountOutput = useCallback3((el) => core.mountOutput(el, id), [core, id]);
-  const focus = useCallback3(() => {
+  const mountUi = useCallback2((el) => core.mountBlock(el, id), [core, id]);
+  const mountOutput = useCallback2((el) => core.mountOutput(el, id), [core, id]);
+  const focus = useCallback2(() => {
     if (core.focus.get() !== id) core.focus.set(id);
   }, [core, id]);
   const inputs = !core.store.locked(id);
@@ -508,7 +436,7 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
 });
 function StackGroup({ id, stack, children }) {
   const { groups } = useFrontEnd();
-  const collapsed = useSyncExternalStore2(groups.subscribe, () => groups.collapsed(id));
+  const collapsed = useSyncExternalStore(groups.subscribe, () => groups.collapsed(id));
   const color = stack.color ?? void 0;
   return /* @__PURE__ */ jsx6(
     "section",
@@ -560,7 +488,7 @@ function stackBlocks(board, stack) {
 }
 
 // srcts/modules/basic/options.tsx
-import { useCallback as useCallback4 } from "react";
+import { useCallback as useCallback3 } from "react";
 import { useBoard } from "@blockr/core/react";
 
 // srcts/modules/basic/ui.tsx
@@ -609,12 +537,12 @@ function OptionsDialog({ onClose }) {
 }
 function OptionUi({ id }) {
   const { core } = useFrontEnd();
-  const mount = useCallback4((el) => core.mountOption(el, id), [core, id]);
+  const mount = useCallback3((el) => core.mountOption(el, id), [core, id]);
   return /* @__PURE__ */ jsx8(Mounted, { mount });
 }
 
 // srcts/modules/basic/plugins.tsx
-import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect3, useRef as useRef4, useSyncExternalStore as useSyncExternalStore3 } from "react";
+import { useCallback as useCallback4, useLayoutEffect as useLayoutEffect3, useRef as useRef3, useSyncExternalStore as useSyncExternalStore2 } from "react";
 import { Disclosure as Disclosure2, DisclosureHeader as DisclosureHeader2, DisclosurePanel as DisclosurePanel2 } from "@blockr/ui";
 import { useNotified as useNotified2 } from "@blockr/core/react";
 import { jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
@@ -663,13 +591,13 @@ function PluginSection({ id, plugin }) {
   const { core, inView: inView2, sections } = useFrontEnd();
   const notified = useNotified2(core, { plugin: id });
   const pills = usePills(notified);
-  const collapsed = useSyncExternalStore3(sections.subscribe, () => sections.collapsed(id));
-  const ref = useRef4(null);
+  const collapsed = useSyncExternalStore2(sections.subscribe, () => sections.collapsed(id));
+  const ref = useRef3(null);
   useLayoutEffect3(() => {
     const el = ref.current;
     return el === null ? void 0 : inView2.watch({ plugin: id }, el);
   }, [inView2, id]);
-  const mount = useCallback5((el) => core.mountPlugin(el, id), [core, id]);
+  const mount = useCallback4((el) => core.mountPlugin(el, id), [core, id]);
   return /* @__PURE__ */ jsx9(
     "section",
     {
@@ -763,7 +691,7 @@ function isReload(notification) {
 }
 
 // srcts/modules/basic/toolbar.tsx
-import { useEffect, useId as useId2, useReducer, useState as useState7 } from "react";
+import { useEffect, useId as useId2, useReducer, useRef as useRef4, useState as useState6 } from "react";
 import {
   Button as SdkButton,
   Focusable,
@@ -779,7 +707,9 @@ import {
   Tooltip,
   TooltipTrigger
 } from "@blockr/ui";
+import { NameField } from "@blockr/core/components";
 import { ChevronDown } from "./vendor-7a7e87af.js";
+import { runCommand, useHistory } from "@blockr/core/react";
 
 // srcts/modules/basic/storage.ts
 var KINDS = /* @__PURE__ */ new Set(["button", "menu", "status"]);
@@ -833,8 +763,15 @@ import { Fragment, jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
-  const [renaming, setRenaming] = useState7(false);
+  const [renaming, setRenaming] = useState6(false);
+  const renameButton = useRef4(null);
+  const refocus = useRef4(false);
   const locked = core.lock.board;
+  useEffect(() => {
+    if (renaming || !refocus.current) return;
+    refocus.current = false;
+    renameButton.current?.focus({ preventScroll: true });
+  }, [renaming]);
   function step(back) {
     try {
       if (back) core.store.undo();
@@ -851,7 +788,8 @@ function Toolbar({ board, showOptions }) {
         onSubmit: (name) => {
           void runCommand(core, core.id("blockr.core", "change_board"), { name });
         },
-        onDone: () => {
+        onDone: (keyboard) => {
+          refocus.current = keyboard;
           setRenaming(false);
         }
       }
@@ -859,6 +797,7 @@ function Toolbar({ board, showOptions }) {
     locked || renaming ? null : /* @__PURE__ */ jsx10(
       SdkButton,
       {
+        ref: renameButton,
         variant: "quiet",
         "aria-label": "Rename board",
         onPress: () => {
@@ -1027,8 +966,8 @@ function Page() {
   const { core } = useFrontEnd();
   const board = useBoard2(core);
   const items = useMemo2(() => layoutItems(board), [board]);
-  const [options, setOptions] = useState8(false);
-  const close = useCallback6(() => {
+  const [options, setOptions] = useState7(false);
+  const close = useCallback5(() => {
     setOptions(false);
   }, []);
   const card = (id) => {

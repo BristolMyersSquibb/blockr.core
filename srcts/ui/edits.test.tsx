@@ -15,7 +15,7 @@ import { held } from "../testing/notifications.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import { notifiedReasons, Refusal, useEdits } from "./index.ts";
 import type { Done } from "./index.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 
 const stops: (() => void)[] = [];
 

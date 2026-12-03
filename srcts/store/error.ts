@@ -4,7 +4,7 @@
 
 import { log } from "../log/index.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage } from "../util/index.ts";
+import { errorMessage } from "../internal/index.ts";
 
 /**
  * What the store throws where it refuses a delta, an undo or redo, or a board

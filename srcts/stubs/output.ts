@@ -7,7 +7,7 @@ import type { OutputHost, OutputRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputFixtures } from "../types/outputs.ts";
 import type { LogLine } from "../types/log.ts";
-import { asError, interned, jsonEqual } from "../util/index.ts";
+import { asError, interned, jsonEqual } from "../internal/index.ts";
 import { answer } from "./option.ts";
 import type { Answered } from "./option.ts";
 import { announcer, holdsValues, lineHolder, optionValue, raisedHolder, withCore } from "./util.ts";

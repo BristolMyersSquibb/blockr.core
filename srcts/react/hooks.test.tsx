@@ -11,8 +11,8 @@ import { holding } from "../testing/notifications.ts";
 import { openedStore } from "../testing/store.ts";
 import type { Board } from "../types/board.ts";
 import type { BoardObject, CoreApi, Notification } from "../types/core-api.ts";
-import { interned } from "../util/index.ts";
-import { useBoard, useNotified } from "./index.ts";
+import { interned } from "../internal/index.ts";
+import { useBoard, useHistory, useNotified } from "./index.ts";
 
 // The class of core's Edit board plugin, which names the plugin.
 const EDIT = interned("blockr.core", "edit_board_plugin");
@@ -85,6 +85,38 @@ describe("useNotified()", () => {
       root.unmount();
     });
     expect(given.listening()).toBe(0);
+  });
+});
+
+describe("useHistory()", () => {
+  test("says whether the store's history holds a step to undo and a step to redo, whoever took them, and draws again as either changes", async () => {
+    const core = { store: await openedStore() };
+    function History(): ReactElement {
+      const { canUndo, canRedo } = useHistory(core);
+      return <p>{`undo ${String(canUndo)}, redo ${String(canRedo)}`}</p>;
+    }
+    const el = document.createElement("div");
+    const root = createRoot(el);
+
+    await step(() => {
+      root.render(<History />);
+    });
+    expect(el.textContent).toBe("undo false, redo false");
+
+    // A plugin's step is in the history as the user's are.
+    await step(() => {
+      core.store.apply({ blocks: { mod: { b: { name: "First rows" } } } }, EDIT);
+    });
+    expect(el.textContent).toBe("undo true, redo false");
+
+    await step(() => {
+      core.store.undo();
+    });
+    expect(el.textContent).toBe("undo false, redo true");
+
+    act(() => {
+      root.unmount();
+    });
   });
 });
 

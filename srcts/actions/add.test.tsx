@@ -30,7 +30,7 @@ import { held } from "../testing/notifications.ts";
 import type { Board, Link } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { idText, interned } from "../util/index.ts";
+import { idText, interned } from "../internal/index.ts";
 import type { Target } from "./actions.ts";
 
 // Core's board actions that add a block, each by its package and its id, as a

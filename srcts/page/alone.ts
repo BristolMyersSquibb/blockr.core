@@ -12,7 +12,7 @@
 import { loadingNote } from "../core/index.ts";
 import { log } from "../log/index.ts";
 import { showError } from "../mount/index.ts";
-import { errorMessage } from "../util/index.ts";
+import { errorMessage } from "../internal/index.ts";
 import type { CardCore } from "./card.tsx";
 
 // The owner of the card's demand.

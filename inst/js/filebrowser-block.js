@@ -4,27 +4,8 @@ import { Breadcrumb, Breadcrumbs, Button, Cell, Column, FormLayout, Icon, Row, S
 import { ArrowUp, File, Folder } from "./vendor-7a7e87af.js";
 import { reactModule, useRequest, useValue } from "@blockr/core/react";
 
-// srcts/util/util.ts
-function own(record, key) {
-  return Object.hasOwn(record, key) ? record[key] : void 0;
-}
-function isObject(x) {
-  return typeof x === "object" && x !== null && !Array.isArray(x);
-}
-function jsonEqual(a, b) {
-  if (a === b) return true;
-  if (Array.isArray(a)) {
-    return Array.isArray(b) && a.length === b.length && a.every((x, i) => jsonEqual(x, b[i]));
-  }
-  if (isObject(a) && isObject(b)) {
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && jsonEqual(a[key], b[key]));
-  }
-  return false;
-}
-
-// srcts/util/ids.ts
-import { idText, isIdRecord } from "@blockr/core/ids";
+// srcts/internal/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
 
 // srcts/modules/filebrowser-block/listing.ts
 function sizeText(bytes) {

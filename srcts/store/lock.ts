@@ -9,7 +9,7 @@
 // names are their classes'.
 
 import type { BlockId, Board } from "../types/board.ts";
-import { own, quoted } from "../util/index.ts";
+import { own, quoted } from "../internal/index.ts";
 import type { Delta } from "./delta.ts";
 
 // Whether a lock fixes a block's state: the board lock is on, and the block's

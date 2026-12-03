@@ -7,7 +7,7 @@
 
 import type { PluginClassId } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
-import { frozenCopy, nestedEntries, nestedRecord, nestedValue } from "../util/index.ts";
+import { frozenCopy, nestedEntries, nestedRecord, nestedValue } from "../internal/index.ts";
 import type { PluginClass } from "./registrations.ts";
 
 // The state of a board's plugins, by package and then by the id of each

@@ -4,7 +4,7 @@ import type { OutputInfo, OutputReply, Reply } from "../protocol/index.ts";
 import type { BlockId, Board, OptionId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
-import type { Notify, Raise, Replied } from "../util/index.ts";
+import type { Notify, Raise, Replied } from "../internal/index.ts";
 import type { Answers } from "./answers.ts";
 import type { Loader } from "./load.ts";
 import type { Measure } from "./measure.ts";

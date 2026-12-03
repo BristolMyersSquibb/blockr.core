@@ -31,7 +31,7 @@ import type { Board, JsonBoard, OptionId, PluginClassId } from "../types/board.t
 import type { CoreApi, FrontendModule, Notification, PluginModule } from "../types/core-api.ts";
 import type { Json, JsonSchema } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
-import { errorMessage, idText, interned, nestedValue, own } from "../util/index.ts";
+import { errorMessage, idText, interned, nestedValue, own } from "../internal/index.ts";
 import { loadingNote, pageFrontEnds, start } from "./index.ts";
 import type { StartOptions } from "./index.ts";
 

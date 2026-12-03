@@ -72,8 +72,8 @@ import type { Json } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { classes, drawForm, identifier, Refusal, useEdits, useSearch } from "../ui/index.ts";
 import type { Done } from "../ui/index.ts";
-import { blockClasses, inputNameError, namesInto, own } from "../util/index.ts";
-import type { ClassItem } from "../util/index.ts";
+import { blockClasses, inputNameError, namesInto, own } from "../internal/index.ts";
+import type { ClassItem } from "../internal/index.ts";
 
 // Where the new block goes: on its own, after a block, before a block, or on
 // a link. Before a block, it may feed the input given, or "" for the next

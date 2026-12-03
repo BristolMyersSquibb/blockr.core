@@ -7,7 +7,7 @@ import { READY, stubBlockHost, stubOptionHost } from "../stubs/index.ts";
 import type { BlockFixture } from "../stubs/index.ts";
 import { holdRequests } from "../testing/requests.ts";
 import type { Json } from "../types/json.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { bind, follow, PAUSE } from "./index.ts";
 
 // Core's board options n_rows and dark_mode, by their ids.

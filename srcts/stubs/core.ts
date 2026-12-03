@@ -35,7 +35,7 @@ import type { CoreApi, MenuOpts } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import type { LogLine } from "../types/log.ts";
 import type { BlockOutput, OutputFixtures } from "../types/outputs.ts";
-import { errorMessage, interned, isObject, nestedEntries, nestedValue } from "../util/index.ts";
+import { errorMessage, interned, isObject, nestedEntries, nestedValue } from "../internal/index.ts";
 import { stubDialogs } from "./advanced.ts";
 import type { StubAdvanced } from "./advanced.ts";
 import { stubMenus } from "./menu.ts";

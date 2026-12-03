@@ -40,7 +40,7 @@ import { withPlugins } from "../../testing/store.ts";
 import type { Board } from "../../types/board.ts";
 import type { CoreApi, Notification } from "../../types/core-api.ts";
 import type { Json } from "../../types/json.ts";
-import { interned } from "../../util/index.ts";
+import { interned } from "../../internal/index.ts";
 import { editTitle } from "./menus.tsx";
 import * as editBoard from "./index.tsx";
 
@@ -193,7 +193,7 @@ async function refusing(): Promise<Omit<Mounted, "notes" | "menu">> {
   const core: CoreApi = { ...stubbed.core, lock: { ...stubbed.core.lock, board: false } };
   let end = (): void => undefined;
   await act(async () => {
-    end = editBoard.default.ui.render({ el, core, signal: new AbortController().signal });
+    end = editBoard.default.ui.render({ el, core });
     await stubbed.settled();
   });
   await drawnParts(el);

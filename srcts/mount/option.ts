@@ -51,8 +51,8 @@ import {
   isObject,
   nestedValue,
   sourceModule,
-} from "../util/index.ts";
-import type { Notify, Raise, Refused, Replied } from "../util/index.ts";
+} from "../internal/index.ts";
+import type { Notify, Raise, Refused, Replied } from "../internal/index.ts";
 import { RequestError } from "./requests.ts";
 import { announceTo, attempt, onAbort, REPLACED } from "./shared.ts";
 

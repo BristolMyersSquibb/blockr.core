@@ -5,7 +5,8 @@
 // so that it meets the contract of a block's UI as every bound control does,
 // and follows the requests it shows the answers of.
 // A component that holds CoreApi follows the board, or the part of it that the
-// component shows, a block's status and the notifications in the same way.
+// component shows, the store's undo history, a block's status and the
+// notifications in the same way.
 // The UI of a plugin holds CoreApi, and every other module that core mounts
 // reaches it through its host's `core`. So a block's UI follows the status of
 // another block with useStatus(host.core, id).
@@ -27,7 +28,7 @@ import type { BlockId, Board } from "../types/board.ts";
 import type { BoardObject, CoreApi, CoreFailure, Notification } from "../types/core-api.ts";
 import type { BlockHost, OptionHost, OutputHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage, jsonEqual, own } from "../util/index.ts";
+import { errorMessage, jsonEqual, own } from "../internal/index.ts";
 
 /**
  * What an output host holds at one moment. A renderer reads the board options
@@ -318,6 +319,28 @@ export function useBoard<T>(core: Pick<CoreApi, "store">, select?: (board: Board
     };
   }, [core, select]);
   return useSyncExternalStore(subscribe, read);
+}
+
+/**
+ * Whether the store's history holds a step to undo and a step to redo,
+ * whoever took them, as a frontend's Undo and Redo buttons show it.
+ */
+export function useHistory(core: Pick<CoreApi, "store">): {
+  /** Whether the history holds a step to undo. */
+  readonly canUndo: boolean;
+  /** Whether the history holds a step to redo. */
+  readonly canRedo: boolean;
+} {
+  const subscribe = useCallback(
+    (notify: () => void) =>
+      core.store.subscribe(() => {
+        notify();
+      }),
+    [core],
+  );
+  const canUndo = useSyncExternalStore(subscribe, () => core.store.canUndo());
+  const canRedo = useSyncExternalStore(subscribe, () => core.store.canRedo());
+  return { canUndo, canRedo };
 }
 
 /**

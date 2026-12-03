@@ -2,7 +2,7 @@ import type { Scheduler } from "../scheduler/index.ts";
 import type { Store } from "../store/index.ts";
 import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi, Notification, Notifier } from "../types/core-api.ts";
-import type { Notify, Raise, Replied } from "../util/index.ts";
+import type { Notify, Raise, Replied } from "../internal/index.ts";
 export interface Holder {
     readonly api: CoreApi["notifications"];
     readonly raise: Raise;

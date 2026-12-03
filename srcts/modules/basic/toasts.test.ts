@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import type { Board, PluginClassId } from "../../types/board.ts";
 import type { CoreApi, Notification } from "../../types/core-api.ts";
 import { holding } from "../../testing/notifications.ts";
-import { interned } from "../../util/index.ts";
+import { interned } from "../../internal/index.ts";
 import { concerned, createToasts, isReload, SHOWN_FOR, sourcePackage } from "./toasts.ts";
 import type { Toasts } from "./toasts.ts";
 

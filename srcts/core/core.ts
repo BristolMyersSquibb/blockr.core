@@ -82,8 +82,8 @@ import {
   nestedEntries,
   nestedValue,
   sourceModule,
-} from "../util/index.ts";
-import type { Refused } from "../util/index.ts";
+} from "../internal/index.ts";
+import type { Refused } from "../internal/index.ts";
 import type { BlockrOptions } from "./blockr-options.ts";
 import type { Holder } from "./notifications.ts";
 import { runPlugins } from "./plugins.ts";

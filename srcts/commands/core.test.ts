@@ -14,7 +14,7 @@ import { hello, openedStore, withPlugins } from "../testing/store.ts";
 import type { GivenPlugin } from "../testing/store.ts";
 import type { Board } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { CommandError, createCommands, freeInputs, linkFeeding, schemas } from "./index.ts";
 import type { CommandContext, Commands } from "./index.ts";
 

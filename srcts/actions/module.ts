@@ -41,7 +41,7 @@ import { mountableModule } from "../mount/index.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
 import type { ModuleId } from "../types/board.ts";
-import { errorMessage, idText, interned, isIdRecord, isObject } from "../util/index.ts";
+import { errorMessage, idText, interned, isIdRecord, isObject } from "../internal/index.ts";
 import type { MenuPlace, ShowMenu } from "./actions.ts";
 import type { DrivenMenu, OpenMenu } from "./quick.ts";
 

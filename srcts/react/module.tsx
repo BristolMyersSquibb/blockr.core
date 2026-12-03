@@ -1,8 +1,8 @@
 // Modules drawn by a React component, which core mounts as it mounts any
 // module (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract):
-// reactModule() makes a module of any kind, and outputRenderer() a renderer of
-// an output class. A package may use them, or write a module's render()
-// itself.
+// reactModule() makes a module of any kind, the `ui` of a plugin class among
+// them, and outputRenderer() a renderer of an output class. A package may use
+// them, or write a module's render() itself.
 
 import { Component } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
@@ -13,11 +13,12 @@ import type { CoreFailure } from "../types/core-api.ts";
 import type { OutputHost, OutputModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { BlockOutput } from "../types/outputs.ts";
-import { asError, errorMessage } from "../util/index.ts";
+import { asError, errorMessage } from "../internal/index.ts";
 import { useOutput } from "./hooks.ts";
 
 /**
- * What a module that reactModule() makes hands its component: the host that
+ * What a module that reactModule() makes hands its component, where the module
+ * is the UI of a block class or of a board option, or a renderer: the host that
  * core mounts the module with, and the signal that core aborts as it unmounts
  * the module.
  */
@@ -29,22 +30,32 @@ export interface ModuleProps<H> {
 }
 
 /**
- * A module drawn by a React component. Core's render() call mounts the
- * component in the element, drawing it before it returns, and the cleanup
- * unmounts it, which empties the element.
+ * A module drawn by a React component, of any kind: the UI of a block class or
+ * of a board option, a renderer, or the `ui` of a plugin class.
+ * Core's render() call mounts the component in the element, drawing it before
+ * it returns, and the cleanup unmounts it, which empties the element.
+ * The component gets every argument of render() but the element: `host` and
+ * `signal` for the UI of a block class or of a board option and for a
+ * renderer, as ModuleProps has them, and `core`, `plugin` and `signal` for the
+ * `ui` of a plugin class, as in `ui: reactModule(Panel)`, where Panel takes
+ * `{ core }`.
+ * The module's render() takes what the component takes, and `el`.
+ * A test that calls it with every argument that core gives calls it through
+ * the type of the module's kind, as
+ * `const ui: PluginModule = reactModule(Panel)`.
  */
-export function reactModule<H>(Draw: ComponentType<ModuleProps<H>>): {
+export function reactModule<P extends object>(Draw: ComponentType<P>): {
   /**
    * Mounts the component in `el`, drawing it before it returns, and returns
    * the cleanup, which unmounts it.
    */
-  render(args: { el: HTMLElement; host: H; signal: AbortSignal }): () => void;
+  render(args: P & { readonly el: HTMLElement }): () => void;
 } {
   return {
-    render({ el, host, signal }) {
+    render({ el, ...props }) {
       const root = createRoot(el);
       flushSync(() => {
-        root.render(<Draw host={host} signal={signal} />);
+        root.render(<Draw {...(props as P)} />);
       });
       return () => {
         root.unmount();

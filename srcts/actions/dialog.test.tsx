@@ -7,7 +7,7 @@
 // Core loads the dialog's code as it first shows the dialog, so each test
 // waits for the dialog to show.
 
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { act } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";

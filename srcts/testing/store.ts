@@ -12,7 +12,7 @@ import type { JsonPlugin, OptionId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { OptionModule } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { interned, nestedValue } from "../util/index.ts";
+import { interned, nestedValue } from "../internal/index.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 

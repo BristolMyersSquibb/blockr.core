@@ -75,7 +75,7 @@ import type { BoardObject, CoreApi, FrontendModule, Notification, Notifier } fro
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, interned, sourceModule } from "../util/index.ts";
+import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, interned, sourceModule } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import { isElement, targetGiven } from "./given.ts";
 import { isBatch } from "./quick.ts";

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { picking } from "@blockr/ui/stubs";
 import type { StorageControl } from "../store/index.ts";
 import { HELLO, stubCore } from "../stubs/index.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { coreStorage, fileName } from "./index.ts";
 
 afterEach(() => {

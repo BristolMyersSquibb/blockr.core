@@ -3,7 +3,7 @@ import type { Scheduler } from "../scheduler/index.ts";
 import type { Store } from "../store/index.ts";
 import type { OptionId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import type { Notify, Raise, Refused, Replied } from "../util/index.ts";
+import type { Notify, Raise, Refused, Replied } from "../internal/index.ts";
 export interface OptionDeps {
     readonly store: Pick<Store, "board" | "options" | "subscribe">;
     readonly commands: Pick<Commands, "run">;

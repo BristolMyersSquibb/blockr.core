@@ -31,7 +31,7 @@
 // load, core writes to the console instead, and logs why there.
 
 import type { Json } from "../types/json.ts";
-import { errorMessage } from "../util/index.ts";
+import { errorMessage } from "../internal/index.ts";
 import { awaitLogger, consoleLogger, log, setLogging, THRESHOLDS } from "./log.ts";
 import type { Logger, Threshold } from "./log.ts";
 

@@ -19,7 +19,7 @@ import { logged } from "../testing/logged.ts";
 import { listedModules, noBoard, refusedClass } from "../testing/plugins.ts";
 import { withPlugins } from "../testing/store.ts";
 import type { Json } from "../types/json.ts";
-import { interned, nestedRecord } from "../util/index.ts";
+import { interned, nestedRecord } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import { createBoardActions } from "./actions.ts";
 import { checkedPlayer, CORE_ROLES } from "./roles.ts";

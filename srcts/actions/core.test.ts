@@ -12,7 +12,7 @@ import { Box, Layers, Link, Trash } from "@blockr/ui/icons";
 import { HELLO, stubCore } from "../stubs/index.ts";
 import { held, notificationCode } from "../testing/notifications.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import type { BoardAction, Target } from "./actions.ts";
 
 // Core's board actions, each by its id, as a caller names one.

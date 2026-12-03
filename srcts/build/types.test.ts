@@ -191,7 +191,7 @@ test("what a package's tests and build load imports no package but those that `@
   // Beside the packages that the package.json names, the bundles import
   // blockr.ui, which a package installs beside `@blockr/core`.
   const named = { ...manifest.peerDependencies, ...manifest.dependencies, "@blockr/ui": "" };
-  for (const name of ["stubs", "react", "binding", "controls", "ids", "build"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "util", "build"]) {
     expect((await importedPackages(name)).filter((pkg) => !Object.hasOwn(named, pkg))).toEqual([]);
   }
 });
@@ -208,7 +208,7 @@ async function bundledFiles(name: string): Promise<string[]> {
 // So its files hold core's own code alone, as the Conventions of State in JS
 // ask (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1#conventions).
 test("what core ships for a package's tests and build holds core's own code alone", async () => {
-  for (const name of ["stubs", "react", "binding", "controls", "ids", "build"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "util", "build"]) {
     const files = await bundledFiles(name);
     // The bundle notes the path of each file above its code, such as
     // srcts/stubs/core.ts.
@@ -564,6 +564,51 @@ export function BlockErrors({ core, block }: { core: CoreApi; block: BlockId }):
   return <NotificationList notifications={errors} aria-label="Errors" />;
 }
 `,
+  "src/board-panel.tsx": `import type { CoreApi, Json, PluginClass } from "@blockr/core";
+import { NameField } from "@blockr/core/components";
+import { reactModule, runCommand, useBoard, useHistory } from "@blockr/core/react";
+import { isObject, own } from "@blockr/core/util";
+import { useState } from "react";
+import type { ReactElement } from "react";
+
+// The number of views that the state of a plugin holds. The helper isObject()
+// narrows a Json to an object of Json, so that own() gives a Json.
+export function viewCount(state: Json): number {
+  const views = isObject(state) ? own(state, "views") : undefined;
+  return isObject(views) ? Object.keys(views).length : 0;
+}
+
+function Panel({ core }: { core: CoreApi }): ReactElement {
+  const name = useBoard(core, (board) => board.name);
+  const { canUndo } = useHistory(core);
+  const [renaming, setRenaming] = useState(false);
+  const [byKeyboard, setByKeyboard] = useState(false);
+  if (renaming) {
+    return (
+      <NameField
+        label="Board name"
+        name={name}
+        onSubmit={(given) => {
+          void runCommand(core, core.id("blockr.core", "change_board"), { name: given });
+        }}
+        onDone={(keyboard) => {
+          setRenaming(false);
+          setByKeyboard(keyboard);
+        }}
+      />
+    );
+  }
+  return (
+    <button type="button" disabled={!canUndo} data-keyboard={byKeyboard} onClick={() => setRenaming(true)}>
+      {name}
+    </button>
+  );
+}
+
+export const api = 1;
+
+export default { ui: reactModule(Panel) } satisfies Omit<PluginClass, "id">;
+`,
   "src/head-plain.ts": `import type { BlockModule } from "@blockr/core";
 import { bind } from "@blockr/core/binding";
 
@@ -613,7 +658,7 @@ await esbuild.build({ ...preset, entryPoints: ["src/text-renderer.tsx", "src/hea
 };
 
 test.each(["bundler", "nodenext"] as const)(
-  "a package's modules on the React SDK and the binding, and its build on the build preset, type-check against what core ships, as %s resolution finds them",
+  "a package's modules on the React SDK, the components, the binding and the plain-data helpers, and its build on the build preset, type-check against what core ships, as %s resolution finds them",
   async (resolution) => {
     await installTypes();
     // The React that npm installs with `@blockr/core`, and what a package

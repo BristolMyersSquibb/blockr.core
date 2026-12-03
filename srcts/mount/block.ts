@@ -81,8 +81,8 @@ import {
   refusedNothing,
   repliedNothing,
   sourceModule,
-} from "../util/index.ts";
-import type { Notify, Raise, Refused, Replied } from "../util/index.ts";
+} from "../internal/index.ts";
+import type { Notify, Raise, Refused, Replied } from "../internal/index.ts";
 import { createAnswers } from "./answers.ts";
 import type { Answers } from "./answers.ts";
 import { ModuleError } from "./load.ts";

@@ -22,7 +22,7 @@ import { recordSpans } from "../testing/spans.ts";
 import type { PlayedR } from "../testing/r.ts";
 import { coreOptions, reply as fixtureReply, hello, withPlugins } from "../testing/store.ts";
 import type { BlockId } from "../types/board.ts";
-import { interned } from "../util/index.ts";
+import { interned } from "../internal/index.ts";
 import { createScheduler } from "./index.ts";
 import type { BlockStatus, Scheduler, SchedulerOptions } from "./index.ts";
 import { counter } from "./revisions.ts";

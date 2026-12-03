@@ -6,7 +6,7 @@
 // and Create stack takes its blocks.
 
 import type { BlockId, Board } from "../types/board.ts";
-import { quoted } from "../util/index.ts";
+import { quoted } from "../internal/index.ts";
 import type { BoardAction, Target } from "./actions.ts";
 
 // The kinds of target, each of which names the menus that offer a board

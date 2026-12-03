@@ -2,33 +2,8 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { bind, follow } from "@blockr/core/binding";
 
-// srcts/util/util.ts
-function own(record, key) {
-  return Object.hasOwn(record, key) ? record[key] : void 0;
-}
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error);
-}
-function asError(error) {
-  return error instanceof Error ? error : new Error(String(error));
-}
-function isObject(x) {
-  return typeof x === "object" && x !== null && !Array.isArray(x);
-}
-function jsonEqual(a, b) {
-  if (a === b) return true;
-  if (Array.isArray(a)) {
-    return Array.isArray(b) && a.length === b.length && a.every((x, i) => jsonEqual(x, b[i]));
-  }
-  if (isObject(a) && isObject(b)) {
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && jsonEqual(a[key], b[key]));
-  }
-  return false;
-}
-
-// srcts/util/ids.ts
-import { idText, isIdRecord } from "@blockr/core/ids";
+// srcts/internal/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
 
 // srcts/react/hooks.ts
 var snapshots = /* @__PURE__ */ new WeakMap();
@@ -167,6 +142,17 @@ function useBoard(core, select) {
   }, [core, select]);
   return useSyncExternalStore(subscribe, read);
 }
+function useHistory(core) {
+  const subscribe = useCallback(
+    (notify) => core.store.subscribe(() => {
+      notify();
+    }),
+    [core]
+  );
+  const canUndo = useSyncExternalStore(subscribe, () => core.store.canUndo());
+  const canRedo = useSyncExternalStore(subscribe, () => core.store.canRedo());
+  return { canUndo, canRedo };
+}
 function useStatus(core, block) {
   const subscribe = useCallback(
     (notify) => core.scheduler.subscribe((changed) => {
@@ -193,6 +179,18 @@ function useNotified(core, about) {
   );
 }
 
+// srcts/react/edits.ts
+function runCommand(core, target, args) {
+  const running = isBatch(target) ? core.commands.run(target) : core.commands.run(target, args);
+  return running.then(
+    () => true,
+    () => false
+  );
+}
+function isBatch(target) {
+  return Array.isArray(target);
+}
+
 // srcts/react/module.tsx
 import { Component } from "react";
 import { flushSync } from "react-dom";
@@ -200,10 +198,10 @@ import { createRoot } from "react-dom/client";
 import { jsx } from "react/jsx-runtime";
 function reactModule(Draw) {
   return {
-    render({ el, host, signal }) {
+    render({ el, ...props }) {
       const root = createRoot(el);
       flushSync(() => {
-        root.render(/* @__PURE__ */ jsx(Draw, { host, signal }));
+        root.render(/* @__PURE__ */ jsx(Draw, { ...props }));
       });
       return () => {
         root.unmount();
@@ -269,7 +267,9 @@ var Boundary = class extends Component {
 export {
   outputRenderer,
   reactModule,
+  runCommand,
   useBoard,
+  useHistory,
   useNotified,
   useOutput,
   useRequest,

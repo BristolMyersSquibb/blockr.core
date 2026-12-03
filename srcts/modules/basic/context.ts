@@ -1,6 +1,6 @@
 // What every component of the basic frontend reads: CoreApi, the toasts, what
 // is in view, which plugins' sections are collapsed and which stacks' groups.
-// The frontend runs its edits with runCommand() of ../../ui.
+// The frontend runs its edits with runCommand() of core's React SDK.
 
 import { createContext, useContext } from "react";
 import type { PluginClassId } from "../../types/board.ts";

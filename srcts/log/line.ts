@@ -5,7 +5,7 @@
 
 import type { Json } from "../types/json.ts";
 import type { Log, LogLevel, LogLine } from "../types/log.ts";
-import { isObject } from "../util/index.ts";
+import { isObject } from "../internal/index.ts";
 
 // A Log whose lines name the package, or no package for a module of a block
 // class defined outside a package, and go to `write`. A module in plain JS may

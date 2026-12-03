@@ -593,21 +593,29 @@ export default reactModule(HeadBlock);
 
 The SDK holds these:
 
-- The function `reactModule()` makes a module from a component.
+- The function `reactModule()` makes a module from a component: the UI of a block class or of a board option, a renderer, or the `ui` of a plugin class.
+  It hands the component every argument of `render()` but the element, so a plugin's UI gets `core`, `plugin` and `signal`, and its class gives `ui: reactModule(Panel)`.
 - The hook `useValue()` binds a state arg to an input, by the contract's rules, or a value that two functions read from the state and change, as below.
   It gives the input a `Bound`, which [blockr.ui's reference](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Bound.html#bound) describes.
 - The hook `useRequest()` follows a request, which it asks again whenever its args or the revisions of the block's inputs change. Its `loading` says whether it is asking, while `answer` keeps the last answer and `error` says why the latest ask failed.
 - For the renderers of output classes, the function `outputRenderer()` and the hook `useOutput()`.
-- The hooks `useBoard()`, `useStatus()` and `useNotified()`, which follow the board, a block's status and the notifications about a board object through `CoreApi`.
+- The hooks `useBoard()`, `useHistory()`, `useStatus()` and `useNotified()`, which follow the board, whether the store's history holds a step to undo and a step to redo, a block's status and the notifications about a board object through `CoreApi`.
   A plugin's UI gets `CoreApi` as `core`.
   A block's UI reaches it through its host, as `useStatus(host.core, id)` follows the status of another block.
   A plugin's UI reads the notifications about the plugin itself with `useNotified(core, { plugin })`, given the id of its class.
   Given a function that takes plain data from the board, such as each block's name, as in `useBoard(core, (board) => Object.values(board.blocks).map((block) => block.name))`, `useBoard()` gives that data instead.
   The component then draws again only where that data changes, and not for a change of another part of the board, such as a block's state.
+- The function `runCommand()`, which runs a command or a batch as an edit of the user and resolves whether it ran.
+  Where the board refuses the edit, core tells the user why.
 
 The SDK holds what draws nothing, so that a page whose UIs use its hooks, but draw with no component of blockr.ui, loads no React Aria.
 What core draws for a UI comes from `@blockr/core/components`, as `NotificationList`, which shows the notifications that `useNotified()` gives.
 A plugin that draws a block draws its block icon with `BlockIcon` and its status dot with `StatusDot`, and places both itself.
+A frontend or a plugin that renames something in place, such as the board or a view, draws `NameField`.
+Its `onDone()` says whether the keyboard ended the edit, so that the caller gives the focus back to the control that opened the field.
+
+Code that needs no `core`, such as the code of a plugin's class that reads the plugin's state, takes core's plain-data helpers from `@blockr/core/util`.
+Among them, `isObject()` narrows a `Json` to an object of `Json`, and `own()` reads a key that a record holds itself, never one off the prototype.
 
 The components of blockr.ui, the props that each takes, and how an input among them takes the `bound` that `useValue()` gives, are in the section [The components](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/design-system.html#the-components) of blockr.ui's design system and in [its TypeScript reference](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/index.html).
 

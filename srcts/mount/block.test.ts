@@ -23,8 +23,8 @@ import type { BlockId, OptionId } from "../types/board.ts";
 import type { Notification, Raised, SourceModule } from "../types/core-api.ts";
 import type { BlockContext, BlockHost, BlockModule } from "../types/hosts.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { interned, nestedValue } from "../util/index.ts";
-import type { Replied } from "../util/index.ts";
+import { interned, nestedValue } from "../internal/index.ts";
+import type { Replied } from "../internal/index.ts";
 import { createLoader, createMounts, ModuleError, RequestError } from "./index.ts";
 import type { Mounts, Source } from "./index.ts";
 
