@@ -136,7 +136,7 @@ Core then takes these steps, in `pluginRequest()` of [`requests.ts`][requests-ts
 Each condition of R's reply raises a notification about the plugin, which holds until R next replies to a request of the same name.
 A request whose [options](typescript/Requests.html#requestopts) pass a notifier hands the notifications to it instead.
 Core keeps no answer of a plugin's request, since a request may write.
-Core sends a plugin's request whether or not a board is open, so that the storage plugin's `load()` can ask R as the page starts.
+Core sends a plugin's request whether or not a board is open, so that the storage plugin's [`load()`](typescript/Saving-and-opening.html#storageload) can ask R as the page starts.
 While no board is open, it refuses a request that reads blocks.
 The request's span goes under the span that was active as the caller called `CoreApi.request()` ([Logging and tracing](logging-and-tracing.html)).
 
@@ -415,7 +415,7 @@ Where the store or the command registry refuses an edit, the plugin says why clo
 - A table, or the bar of the selection, says why below itself, for a board action that one of its menus ran.
   The banner holds until the user opens one of those menus again.
 
-The plugin takes these notifications through the notifier of the advanced action's `done()`, or of `menu()`, so that core raises none.
+The plugin takes these notifications through the notifier of the advanced action's `done()`, or of [`menu()`](typescript/Core-API.html#property-coreapiboardactions), so that core raises none.
 Each banner starts with a sentence that names the edit, such as `Could not remove the stack "Input".`
 
 Each part of the plugin takes from the board only what it shows, such as each block's ID, name and class.
@@ -441,7 +441,7 @@ It then lists only the board's links and stacks, since the frontend draws the bl
 
 ### Running the plugins
 
-- **Entry point:** `runPlugins()` of [`plugins.ts`][plugins-ts], which `createCore()` of [`core.ts`][core-ts] calls as each board opens, and `pageFrontEnds()` of [`frontends.ts`][frontends-ts], which `startPage()` hands to `start()`.
+- **Entry point:** `runPlugins()` of [`plugins.ts`][plugins-ts], which `createCore()` of [`core.ts`][core-ts] calls as each board opens, and `pageFrontEnds()` of [`frontends.ts`][frontends-ts], which `startPage()` hands to [`start()`][start-ts].
   A plugin's request goes through `pluginRequest()` of [`requests.ts`][requests-ts].
   All of them are in [`srcts/core`][core].
 - **Data:** the app's plugins, from R's reply to `hello`, and the board options that their classes name, which core keeps on the board while it is open.
@@ -483,6 +483,7 @@ It then lists only the board's links and stacks, since the frontend draws the bl
 [requests-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts
 [requests-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.test.ts
 [core-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/core.ts
+[start-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts
 [start-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts
 [registrations-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/registrations.ts
 [store-plugins-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/plugins.ts

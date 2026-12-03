@@ -17,11 +17,11 @@ The source is in [`srcts/log`][log], [`srcts/trace`][trace] and [`srcts/otel`][o
 ## Writing a log line
 
 Code on the page writes each log line through a [`Log`](typescript/Log.html#log).
-A `Log` has a method for each level: `error()`, `warn()`, `info()`, `debug()` and `trace()`.
+A `Log` has a method for each level: [`error()`](typescript/Log.html#logerror), [`warn()`](typescript/Log.html#logwarn), [`info()`](typescript/Log.html#loginfo), [`debug()`](typescript/Log.html#logdebug) and [`trace()`](typescript/Log.html#logtrace).
 The levels are R's, but for fatal, which stops R and has nothing to stop in the client.
 Each method takes a message and attributes, such as the id of a block as `blockr.block.id`.
 A log record that goes to a collector holds the attributes beside the message.
-The method `error()` also takes an `Error` in place of a message, and the line keeps the `Error` with its stack.
+The method [`error()`](typescript/Log.html#logerror) also takes an `Error` in place of a message, and the line keeps the `Error` with its stack.
 
 Each log names the package whose lines it writes:
 
@@ -127,13 +127,13 @@ It hands the console the text through `"%s"`, so that the console reads no direc
 Where the lines go to a collector, `setUpLogging()` takes these steps:
 
 1. It tells the page's logging that a logger is coming, so that the lines wait for it.
-2. It imports core's OpenTelemetry module, through the function that `start()` was given.
+2. It imports core's OpenTelemetry module, through the function that [`start()`][start-ts] was given.
    On the page, `startPage()` of [`srcts/page/page.ts`][page-ts] gives one that imports `@blockr/core/otel`.
 3. It calls the module's `otelLogger()` with the URL, the name of the page's service and a function that gives the id of the session.
 4. It makes what `otelLogger()` returns the page's logger, which then writes the lines that the page's logging held.
 
 Where the module fails to load, core writes to the console instead, and logs why there, at error.
-Core does the same where `start()` was given no import of the module, as in a test.
+Core does the same where [`start()`][start-ts] was given no import of the module, as in a test.
 
 ### Where core fails before it has a logger
 

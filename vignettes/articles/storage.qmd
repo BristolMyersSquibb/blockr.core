@@ -44,7 +44,7 @@ The controls save and open boards themselves:
 - A control that saves takes the text that the store's [`save()`](typescript/Store.html#storesave) writes, and puts it where the plugin keeps boards.
 - A control that opens a board passes the board's text to the store's [`open()`](typescript/Store.html#storeopen).
   Through `CoreApi`, that call starts core again for the board.
-- A control such as New calls `open()` with no text, which opens the board that R sent.
+- A control such as New calls [`open()`](typescript/Store.html#storeopen) with no text, which opens the board that R sent.
 
 The controls leave out what a lock fixes, since `controls()` reads [`CoreApi.lock`](typescript/Core-API.html#property-coreapilock).
 So core's storage plugin leaves Open out under the load lock (below).
@@ -137,14 +137,14 @@ sequenceDiagram
    It adds a hidden file input that takes JSON files to the page, and clicks it, so that the browser shows its file picker.
 3. Where the user picks no file, the plugin removes the input, and opens nothing.
 4. Where the user picks a file, the plugin removes the input, and reads the file's text.
-5. The plugin passes the text to the store's `open()`, which `CoreApi` gives.
+5. The plugin passes the text to the store's [`open()`](typescript/Store.html#storeopen), which `CoreApi` gives.
 6. Core imports the UI modules of the block classes whose older states the board holds, for their migrations.
    Then the store on the page checks the board, with [`check()`](typescript/Store.html#storecheck).
 7. Core keeps the board on the page as text, so that it can open that board again if the new one fails.
    It ends everything that it runs for the board on the page, the frontend and the plugins among them, and sends R another `hello`.
 8. Once R has replied, core opens the board in a new store, and calls the frontend's `render()` with the `CoreApi` of the new board.
    The frontend draws the storage controls again.
-9. Once the plugins have started, `open()` resolves with what the store dropped as the board opened.
+9. Once the plugins have started, [`open()`](typescript/Store.html#storeopen) resolves with what the store dropped as the board opened.
    The plugin leaves that unread, since core has raised a notification that names it, which the basic frontend shows as a toast.
 
 Steps 6 to 8 are how core starts again for any board that opens later, in `reopen()` of [`srcts/core/start.ts`][start-ts].
@@ -155,32 +155,32 @@ Where something fails, the board on the page stays open:
 - Where the plugin cannot read the file, it raises an error of the code `board_open_failed` about itself, through `core.notifications.notify()`.
   The basic frontend shows it as a toast, and `run()` resolves.
 - Where the store on the page refuses the board, core raises an error of the code `board_open_failed` about the board.
-  Then `open()` rejects with the reason, and so does `run()`.
+  Then [`open()`](typescript/Store.html#storeopen) rejects with the reason, and so does `run()`.
   The basic frontend logs the rejection, and raises nothing more.
 - Where the board fails to open in the new store after all, core opens again the board that it kept as text in step 7.
-  It raises an error of the code `board_open_failed`, and `open()` rejects, and so does `run()`.
+  It raises an error of the code `board_open_failed`, and [`open()`](typescript/Store.html#storeopen) rejects, and so does `run()`.
 
-Under the load lock, the store refuses each call of `open()` with a board's text ([The load lock](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.11#the-load-lock), [locked boards](../reference/locked-board.html)).
+Under the load lock, the store refuses each call of [`open()`](typescript/Store.html#storeopen) with a board's text ([The load lock](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.11#the-load-lock), [locked boards](../reference/locked-board.html)).
 So core's storage plugin leaves Open out there, and gives Save alone.
 Under the board lock alone, it gives both, since that lock fixes only what the board holds.
 
 ## Naming a board as the page starts
 
-A storage plugin may name the board that the page opens first, in its `load()`.
+A storage plugin may name the board that the page opens first, in its [`load()`](typescript/Saving-and-opening.html#storageload).
 The storage plugin of blockr.storage names the record that the page's URL names ([Record storage as a plugin](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.6)).
 Core calls [`load()`](typescript/Saving-and-opening.html#storageload) once, in step 10 of [Starting the page](starting-the-page.html#the-steps):
 
 - Core calls it before the store holds a board, with `CoreApi`, the id of the plugin's class and a signal.
   The plugin's requests reach R through [`CoreApi.request()`](typescript/Core-API.html#coreapirequest), though no board is open yet, as long as they read no blocks.
 - It resolves with the text of a JSON board, which core opens in place of the board that R sent, or with undefined for R's board.
-- Core calls no `load()` under the load lock, for a block that `serve()` serves alone, or as a later board opens.
-  So a control such as New gets the board that R sent, and no `load()` names another.
+- Core calls no [`load()`](typescript/Saving-and-opening.html#storageload) under the load lock, for a block that `serve()` serves alone, or as a later board opens.
+  So a control such as New gets the board that R sent, and no [`load()`](typescript/Saving-and-opening.html#storageload) names another.
 
-Where `load()` rejects, resolves with something other than a text, or with a text that holds no JSON, core opens the board that R sent.
-Core does the same where the store refuses the board that `load()` named.
+Where [`load()`](typescript/Saving-and-opening.html#storageload) rejects, resolves with something other than a text, or with a text that holds no JSON, core opens the board that R sent.
+Core does the same where the store refuses the board that [`load()`](typescript/Saving-and-opening.html#storageload) named.
 In each case, core raises an error of the code `board_open_failed` about the storage plugin, and logs why.
 
-Core's own storage plugin has no `load()`.
+Core's own storage plugin has no [`load()`](typescript/Saving-and-opening.html#storageload).
 So an app that runs it opens the board that R sent as its page starts.
 
 ## How the basic frontend draws the controls
@@ -237,7 +237,7 @@ The dock draws the same controls in its navbar, with its own components ([The do
 - **Entry point:** the function `coreStorage()` of [`srcts/storage/storage.ts`][storage-ts], which [`srcts/storage`][storage] offers, and which gives the plugin class its `storage`.
 - **Data:** none.
   The plugin keeps no state, and its buttons reach for the page's document only as they run.
-- **Calls:** the store's `save()` and `open()` and `core.notifications.notify()`, through `CoreApi`.
+- **Calls:** the store's [`save()`](typescript/Store.html#storesave) and [`open()`](typescript/Store.html#storeopen) and `core.notifications.notify()`, through `CoreApi`.
   Within the module, `download()` and `pickFile()` reach the browser's download and its file picker, and `fileName()` names the file.
 - **Tests:** [`storage.test.ts`][storage-test] runs the plugin on the `CoreApi` for tests, [`stubCore()`](typescript/Stubs.html#stubcore), and plays the browser's download and file picker.
   Its tests sit under `the board's file` and `core's own storage plugin`.
@@ -250,7 +250,7 @@ The dock draws the same controls in its navbar, with its own components ([The do
   Its default export is the class without its id, with the `storage` that `coreStorage()` gives.
   The build writes it into `inst/js/file-storage.js`, which core lists in R as the module of the class, with the class's name, File storage ([`R/zzz-onload.R`][zzz-onload]).
 - **Data:** none.
-  The class has no `state`, no `ui`, no `start` and no `load()`, so the board holds nothing for it.
+  The class has no `state`, no `ui`, no `start` and no [`load()`](typescript/Saving-and-opening.html#storageload), so the board holds nothing for it.
 - **Calls:** core's storage plugin, in [`srcts/storage`][storage].
 - **Tests:** the `CoreApi` for tests, `stubCore()`, serves this module wherever R's reply names the class, as the fixture's reply does.
   So the tests under `the plugins that run` in [`plugins.test.ts`][plugins-test] and under `the toolbar` in [`index.test.tsx`][basic-test] run it.
@@ -263,10 +263,10 @@ The dock draws the same controls in its navbar, with its own components ([The do
   It reads the plugin classes that the store holds registered, and the app's plugins from R's reply to `hello`.
 - **Calls:** the function `inRole()` of [`srcts/store/plugins.ts`][store-plugins-ts], which finds the app's plugins whose class has `storage`.
   As core registers a class, `createRegistrations()` of [`srcts/store/registrations.ts`][registrations-ts] checks its `storage`.
-  As the page starts, `named()` of [`srcts/core/start.ts`][start-ts] calls `load()`.
+  As the page starts, `named()` of [`srcts/core/start.ts`][start-ts] calls [`load()`](typescript/Saving-and-opening.html#storageload).
 - **Tests:** the tests under `the plugins that run` in [`plugins.test.ts`][plugins-test] give a frontend core's storage plugin, another in its place, or none.
   The tests under `registering` in [`store.test.ts`][store-test] refuse a `storage` of the wrong kind.
-  The tests under `starting the page` and `a board opened later` in [`start.test.ts`][start-test] call `load()`, and open the board that it names or keep R's.
+  The tests under `starting the page` and `a board opened later` in [`start.test.ts`][start-test] call [`load()`](typescript/Saving-and-opening.html#storageload), and open the board that it names or keep R's.
 - **Reference:** [Saving and opening](typescript/Saving-and-opening.html#storage), with `Storage` and `StorageControl`, and [Core API](typescript/Core-API.html#coreapi).
 
 ### The storage controls of the basic frontend
