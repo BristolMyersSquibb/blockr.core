@@ -31,6 +31,8 @@ navbar:
         href: articles/client.html
       - text: Starting the page
         href: articles/starting-the-page.html
+      - text: Evaluating a block
+        href: articles/evaluating-a-block.html
       - text: Core API and the hosts
         href: articles/core-api.html
       - text: Mounting modules
@@ -64,6 +66,7 @@ articles:
   contents:
   - articles/client
   - articles/starting-the-page
+  - articles/evaluating-a-block
   - articles/core-api
   - articles/mounting-modules
 - title: internal

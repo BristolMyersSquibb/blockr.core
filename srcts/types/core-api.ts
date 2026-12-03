@@ -448,6 +448,9 @@ export interface CoreApi {
    * block's revision, wherever the element measures more than 0 by 0,
    * whatever onScreen holds, as a request that reads blocks has them
    * evaluated even off screen.
+   * The guide Evaluating a block follows a block from a frontend's demand
+   * until core mounts its output
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html).
    * The guide Mounting modules follows the steps of the mount, and says when
    * core asks R for the output and how long the mount lasts
    * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
