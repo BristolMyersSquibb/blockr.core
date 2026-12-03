@@ -24,7 +24,7 @@ declare const _default: {
             core: import("../../index.ts").CoreApi;
         } & {
             readonly el: HTMLElement;
-        } & Readonly<Record<string, unknown>>): () => void;
+        }): () => void;
     };
 };
 export default _default;

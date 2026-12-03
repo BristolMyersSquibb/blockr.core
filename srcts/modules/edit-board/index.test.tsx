@@ -193,7 +193,7 @@ async function refusing(): Promise<Omit<Mounted, "notes" | "menu">> {
   const core: CoreApi = { ...stubbed.core, lock: { ...stubbed.core.lock, board: false } };
   let end = (): void => undefined;
   await act(async () => {
-    end = editBoard.default.ui.render({ el, core, signal: new AbortController().signal });
+    end = editBoard.default.ui.render({ el, core });
     await stubbed.settled();
   });
   await drawnParts(el);

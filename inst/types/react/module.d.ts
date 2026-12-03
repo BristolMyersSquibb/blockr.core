@@ -26,9 +26,10 @@ export interface ModuleProps<H> {
  * renderer, as ModuleProps has them, and `core`, `plugin` and `signal` for the
  * `ui` of a plugin class, as in `ui: reactModule(Panel)`, where Panel takes
  * `{ core }`.
- * So render() takes whatever arguments core gives the module, as long as they
- * hold what the component takes.
- * A test may call it with the arguments that core gives, too.
+ * The module's render() takes what the component takes, and `el`.
+ * A test that calls it with every argument that core gives calls it through
+ * the type of the module's kind, as
+ * `const ui: PluginModule = reactModule(Panel)`.
  */
 export declare function reactModule<P extends object>(Draw: ComponentType<P>): {
     /**
@@ -37,7 +38,7 @@ export declare function reactModule<P extends object>(Draw: ComponentType<P>): {
      */
     render(args: P & {
         readonly el: HTMLElement;
-    } & Readonly<Record<string, unknown>>): () => void;
+    }): () => void;
 };
 /**
  * What outputRenderer() hands a renderer's component: what its output host
