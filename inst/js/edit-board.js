@@ -1,9 +1,8 @@
 // srcts/modules/edit-board/index.tsx
-import { flushSync as flushSync2 } from "react-dom";
-import { createRoot as createRoot2 } from "react-dom/client";
+import { reactModule } from "@blockr/core/react";
 
 // srcts/modules/edit-board/board.tsx
-import { useCallback as useCallback5, useMemo as useMemo3 } from "react";
+import { useCallback as useCallback4, useMemo as useMemo3 } from "react";
 import { Button as Button4, Cell, Column, Disclosure, DisclosureHeader, DisclosurePanel, Row, Table, TableBody, TableHeader } from "@blockr/ui";
 
 // srcts/card/footer.tsx
@@ -83,15 +82,14 @@ import { useBoard as useBoard4 } from "@blockr/core/react";
 // srcts/ui/blocks.tsx
 import { ComboBoxItem, Text } from "@blockr/ui";
 
-// srcts/util/util.ts
-function own(record, key) {
-  return Object.hasOwn(record, key) ? record[key] : void 0;
-}
+// srcts/util/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own as own2 } from "@blockr/core/util";
 
 // srcts/util/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
 
 // srcts/util/blocks.ts
+import { own } from "@blockr/core/util";
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;
 }
@@ -115,9 +113,6 @@ function notifiedReasons(notifications) {
     return failures.length > 0 && failures.length === lines.length ? failures.map((line) => line.slice(2)) : [message];
   });
 }
-
-// srcts/ui/hooks.ts
-import { useCallback as useCallback2, useSyncExternalStore } from "react";
 
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
@@ -193,10 +188,9 @@ function Pager({ label, view }) {
 }
 
 // srcts/ui/ui.tsx
-import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Button as Button2, Icon as Icon2, TextField } from "@blockr/ui";
+import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
 import { Ellipsis } from "./vendor-7a7e87af.js";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 var classes = {
@@ -253,16 +247,16 @@ function Refusal({ refusal }) {
 import { useBoard } from "@blockr/core/react";
 
 // srcts/modules/edit-board/menus.tsx
-import { useCallback as useCallback3, useContext, useEffect, useLayoutEffect as useLayoutEffect2, useMemo as useMemo2, useRef as useRef3, useState as useState7 } from "react";
+import { useCallback as useCallback2, useContext, useEffect, useLayoutEffect as useLayoutEffect2, useMemo as useMemo2, useRef as useRef2, useState as useState6 } from "react";
 import { Button as Button3 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
 import { jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
 function useMenus(core) {
-  const [refusal, setRefusal] = useState7(null);
-  const [shown, setShown] = useState7(() => /* @__PURE__ */ new Map());
-  const [back, setBack] = useState7(null);
-  const places = useRef3(/* @__PURE__ */ new Map());
-  const latest = useRef3(shown);
+  const [refusal, setRefusal] = useState6(null);
+  const [shown, setShown] = useState6(() => /* @__PURE__ */ new Map());
+  const [back, setBack] = useState6(null);
+  const places = useRef2(/* @__PURE__ */ new Map());
+  const latest = useRef2(shown);
   useEffect(() => {
     latest.current = shown;
   }, [shown]);
@@ -284,11 +278,11 @@ function useMenus(core) {
       clearTimeout(timer);
     };
   }, [back]);
-  const ended = useCallback3((key, args) => {
+  const ended = useCallback2((key, args) => {
     setShown((before) => before.get(key) === args ? without2(before, key) : before);
     setBack(key);
   }, []);
-  const placeOf = useCallback3(
+  const placeOf = useCallback2(
     (key) => {
       const known = places.current.get(key);
       if (known !== void 0) return known;
@@ -303,7 +297,7 @@ function useMenus(core) {
     },
     [ended]
   );
-  const open = useCallback3(
+  const open = useCallback2(
     (target, key, button) => {
       setRefusal(null);
       core.boardActions.menu(target, {
@@ -317,7 +311,7 @@ function useMenus(core) {
     },
     [core, placeOf]
   );
-  const close = useCallback3(
+  const close = useCallback2(
     (key, args) => {
       args.close();
       ended(key, args);
@@ -327,7 +321,7 @@ function useMenus(core) {
   return useMemo2(() => ({ refusal, shown, open, close, back }), [refusal, shown, open, close, back]);
 }
 function MenuButton({ menus, target, place, label }) {
-  const ref = useRef3(null);
+  const ref = useRef2(null);
   const back = menus.back === place;
   useLayoutEffect2(() => {
     if (back) ref.current?.focus();
@@ -345,8 +339,8 @@ function MenuButton({ menus, target, place, label }) {
   );
 }
 function PlaceForm({ args, onClose }) {
-  const box = useRef3(null);
-  const mount = useCallback3((el) => args.mount(el), [args]);
+  const box = useRef2(null);
+  const mount = useCallback2((el) => args.mount(el), [args]);
   useEffect(() => {
     const el = box.current;
     if (el === null) return void 0;
@@ -395,7 +389,7 @@ function TakesKeys() {
 }
 function editTitle(board, action, target) {
   const object = named(board, target);
-  const edit = action.package === "blockr.core" ? own(CORE_EDITS, action.id) : void 0;
+  const edit = action.package === "blockr.core" ? own2(CORE_EDITS, action.id) : void 0;
   return edit === void 0 ? `${action.label} failed for ${object}.` : `Could not ${edit(object)}.`;
 }
 var CORE_EDITS = {
@@ -420,10 +414,10 @@ function named(board, target) {
   if ("board" in target) return "the board";
   if ("block" in target) return `the block "${blockName(board, target.block)}"`;
   if ("link" in target) {
-    const link = own(board.links, target.link);
+    const link = own2(board.links, target.link);
     return link === void 0 ? `the link "${target.link}"` : `the link from "${blockName(board, link.from)}" to "${blockName(board, link.to)}"`;
   }
-  if ("stack" in target) return `the stack "${own(board.stacks, target.stack)?.name ?? target.stack}"`;
+  if ("stack" in target) return `the stack "${own2(board.stacks, target.stack)?.name ?? target.stack}"`;
   if ("option" in target) return `the board option "${idText(target.option)}"`;
   return `the plugin "${idText(target.plugin)}"`;
 }
@@ -672,15 +666,15 @@ function VariadicInput({ input, place }) {
 }
 
 // srcts/modules/edit-board/selection.ts
-import { useCallback as useCallback4, useSyncExternalStore as useSyncExternalStore2 } from "react";
+import { useCallback as useCallback3, useSyncExternalStore } from "react";
 function useSelected(core) {
-  const subscribe = useCallback4(
+  const subscribe = useCallback3(
     (notify) => core.selection.subscribe(() => {
       notify();
     }),
     [core]
   );
-  return useSyncExternalStore2(subscribe, () => core.selection.get());
+  return useSyncExternalStore(subscribe, () => core.selection.get());
 }
 function selectedIds(selected, kind) {
   return new Set(selected.flatMap((object) => idOf(object, kind) ?? []));
@@ -913,30 +907,18 @@ function offers(core, role, target) {
 }
 function Advanced({ core, role, target }) {
   const key = JSON.stringify(target);
-  const mount = useCallback5((el) => core.boardActions.mountAdvanced(el, role, JSON.parse(key)), [core, role, key]);
+  const mount = useCallback4((el) => core.boardActions.mountAdvanced(el, role, JSON.parse(key)), [core, role, key]);
   return /* @__PURE__ */ jsx10(Mounted, { mount, deferred: true, className: "bc:min-w-0" });
 }
 
 // srcts/modules/edit-board/index.tsx
-import { jsx as jsx11 } from "react/jsx-runtime";
 var api = 1;
 var edit_board_default = {
   /**
    * The plugin's UI, which every frontend places as it places any plugin whose
    * class has a `ui`.
    */
-  ui: {
-    /** Draws the plugin in `el`, and returns the cleanup that unmounts it. */
-    render({ el, core }) {
-      const root = createRoot2(el);
-      flushSync2(() => {
-        root.render(/* @__PURE__ */ jsx11(EditBoard, { core }));
-      });
-      return () => {
-        root.unmount();
-      };
-    }
-  }
+  ui: reactModule(EditBoard)
 };
 export {
   api,

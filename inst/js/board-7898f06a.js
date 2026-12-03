@@ -108,24 +108,15 @@ function CoreDialog({ args, onClose }) {
 var WIDTH = "bc:min-w-[min(420px,100%)]";
 
 // srcts/actions/inputs.tsx
-import { useState as useState8 } from "react";
+import { useState as useState7 } from "react";
 import { flushSync as flushSync4 } from "react-dom";
-import { Button as Button5, ComboBox as ComboBox2, Form as Form2, GridList, GridListItem, Icon as Icon3, TextField as TextField3, useDragAndDrop } from "@blockr/ui";
+import { Button as Button5, ComboBox as ComboBox2, Form as Form2, GridList, GridListItem, Icon as Icon3, TextField as TextField2, useDragAndDrop } from "@blockr/ui";
 
-// srcts/util/util.ts
-function own(record, key) {
-  return Object.hasOwn(record, key) ? record[key] : void 0;
-}
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error);
-}
-function isObject(x) {
-  return typeof x === "object" && x !== null && !Array.isArray(x);
-}
-function listing(items) {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
-}
+// srcts/util/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing as listing2, own as own2 } from "@blockr/core/util";
+
+// srcts/util/data.ts
+import { listing } from "@blockr/core/util";
 function quoted(items) {
   return listing(items.map((item) => `"${item}"`));
 }
@@ -143,6 +134,7 @@ function idNumber(x) {
 }
 
 // srcts/util/blocks.ts
+import { own } from "@blockr/core/util";
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;
 }
@@ -382,7 +374,7 @@ var newBlock = {
   }
 };
 function freeInputs(board, registry, to, except) {
-  const block = own(board.blocks, to);
+  const block = own2(board.blocks, to);
   if (block === void 0) return void 0;
   const inputs = registry.get(block.registry_id)?.inputs;
   if (inputs === void 0) return void 0;
@@ -396,7 +388,7 @@ function takesLink(board, registry, to) {
   return (freeInputs(board, registry, to)?.length ?? 0) > 0;
 }
 function linkFeeding(board, registry, to, input2, except) {
-  const block = own(board.blocks, to);
+  const block = own2(board.blocks, to);
   const inputs = block === void 0 ? void 0 : registry.get(block.registry_id)?.inputs;
   if (inputs === void 0 || inputs.includes("...")) return void 0;
   return Object.entries(board.links).find(([id2, link]) => id2 !== except && link.to === to && link.input === input2)?.[0];
@@ -412,16 +404,16 @@ function suggestedName(stacks) {
 import { X } from "./vendor-7a7e87af.js";
 
 // srcts/picker/picker.tsx
-import { useMemo as useMemo2, useState as useState7 } from "react";
+import { useMemo as useMemo2, useState as useState6 } from "react";
 import { flushSync as flushSync3 } from "react-dom";
-import { Button as Button4, ComboBox, ComboBoxItem as ComboBoxItem2, ComboBoxSection, Form, Select, SelectItem, Text as Text2, TextField as TextField2 } from "@blockr/ui";
+import { Button as Button4, ComboBox, ComboBoxItem as ComboBoxItem2, ComboBoxSection, Form, Select, SelectItem, Text as Text2, TextField } from "@blockr/ui";
 import { useBoard } from "@blockr/core/react";
 
 // srcts/ui/blocks.tsx
 import { ComboBoxItem, Text } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 function blockItem(board, registry, id2) {
-  const block = own(board.blocks, id2);
+  const block = own2(board.blocks, id2);
   const cls = block === void 0 ? void 0 : registry.get(block.registry_id)?.name ?? idText(block.registry_id);
   return { id: id2, name: block?.name ?? id2, detail: cls === void 0 ? id2 : `${id2} \xB7 ${cls}` };
 }
@@ -472,9 +464,6 @@ function isCommandName(target2) {
   return !Array.isArray(target2);
 }
 
-// srcts/ui/hooks.ts
-import { useCallback as useCallback2, useSyncExternalStore } from "react";
-
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
 import { useFilter } from "@blockr/ui";
@@ -501,10 +490,9 @@ import { Button as Button2, SearchField } from "@blockr/ui";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 
 // srcts/ui/ui.tsx
-import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync as flushSync2 } from "react-dom";
 import { createRoot as createRoot2 } from "react-dom/client";
-import { Button as Button3, Icon as Icon2, TextField } from "@blockr/ui";
+import { Button as Button3, Icon as Icon2 } from "@blockr/ui";
 import { jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
 var classes = {
   // The board's page, in the page's colour and the colour of its text,
@@ -567,14 +555,14 @@ function drawPicker(el, props) {
 function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const registry = core.blockRegistry();
   const edits = useEdits(core);
-  const [picked, setPicked] = useState7(void 0);
-  const [input2, setInput] = useState7(void 0);
-  const [inputName, setInputName] = useState7("");
-  const [place, setPlace] = useState7(void 0);
-  const [id2, setId] = useState7("");
-  const [name2, setName] = useState7("");
-  const [errors, setErrors] = useState7({});
-  const [busy, setBusy] = useState7(false);
+  const [picked, setPicked] = useState6(void 0);
+  const [input2, setInput] = useState6(void 0);
+  const [inputName, setInputName] = useState6("");
+  const [place, setPlace] = useState6(void 0);
+  const [id2, setId] = useState6("");
+  const [name2, setName] = useState6("");
+  const [errors, setErrors] = useState6({});
+  const [busy, setBusy] = useState6(false);
   const takes = mode.kind === "after" || mode.kind === "on";
   const options = useMemo2(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
   const search = useSearch(
@@ -589,7 +577,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const chosen = link.kind === "pick" ? input2 !== void 0 && link.inputs.includes(input2) ? input2 : link.inputs[0] : void 0;
   const places = link.kind === "name" ? link.places : void 0;
   const position = places === void 0 ? void 0 : place !== void 0 && place <= places.length ? place : places.length + 1;
-  const on = useBoard(core, (board) => mode.kind === "on" ? own(board.links, mode.link) : void 0);
+  const on = useBoard(core, (board) => mode.kind === "on" ? own2(board.links, mode.link) : void 0);
   if (mode.kind === "on" && on === void 0) return null;
   function check2() {
     return {
@@ -674,7 +662,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
         ) : null,
         link.kind === "name" ? /* @__PURE__ */ jsxs6("div", { className: places === void 0 ? "bc:grid" : "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
           /* @__PURE__ */ jsx7(
-            TextField2,
+            TextField,
             {
               label: link.label,
               value: inputName,
@@ -710,7 +698,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
         link.kind === "no_free_inputs" ? /* @__PURE__ */ jsx7("p", { className: classes.alert, children: link.why }) : null,
         /* @__PURE__ */ jsxs6("div", { className: "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
           /* @__PURE__ */ jsx7(
-            TextField2,
+            TextField,
             {
               label: "ID",
               value: id2,
@@ -729,7 +717,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
             }
           ),
           /* @__PURE__ */ jsx7(
-            TextField2,
+            TextField,
             {
               label: "Name",
               value: name2,
@@ -748,7 +736,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
 }
 function linkChoice(mode, board, registry, entry) {
   if (mode.kind === "before") {
-    const target2 = own(board.blocks, mode.to);
+    const target2 = own2(board.blocks, mode.to);
     const free = freeInputs(board, registry, mode.to) ?? [];
     const name2 = target2?.name ?? mode.to;
     const of = `of "${name2}"`;
@@ -790,7 +778,7 @@ function pickedBatch(core, mode, on, args, into, before) {
   }
 }
 function linksInto(board, to) {
-  return Object.keys(board.links).filter((id2) => own(board.links, id2)?.to === to);
+  return Object.keys(board.links).filter((id2) => own2(board.links, id2)?.to === to);
 }
 function isVariadic(free) {
   return free.length === 1 && free[0] === "";
@@ -816,7 +804,7 @@ function focusFirstInvalid(form) {
   form.querySelector('[aria-invalid="true"]')?.focus();
 }
 function blockIdError(value2, board) {
-  return idError(value2, "block", (id2) => own(board.blocks, id2) !== void 0);
+  return idError(value2, "block", (id2) => own2(board.blocks, id2) !== void 0);
 }
 function idError(value2, what, taken) {
   const id2 = value2.trim();
@@ -840,7 +828,7 @@ var editInputs = {
 };
 function EditInputs({ core, block, done }) {
   const board = useBoard2(core);
-  if (own(board.blocks, block) === void 0) return null;
+  if (own2(board.blocks, block) === void 0) return null;
   const registry = core.blockRegistry();
   const parts = { core, done, board, registry, block, sources: sourcesOf(board, registry, block) };
   return isVariadicBlock(board, registry, block) ? /* @__PURE__ */ jsx8(VariadicInputs, { ...parts }) : /* @__PURE__ */ jsx8(FixedInputs, { ...parts });
@@ -859,7 +847,7 @@ function InputsForm({
   children
 }) {
   const edits = useEdits(core);
-  const [busy, setBusy] = useState8(false);
+  const [busy, setBusy] = useState7(false);
   const name2 = blockName(board, block);
   async function submit(event) {
     event.preventDefault();
@@ -895,7 +883,7 @@ function InputsForm({
 }
 function FixedInputs(parts) {
   const { core, board, registry, block, sources } = parts;
-  const [given, setGiven] = useState8({});
+  const [given, setGiven] = useState7({});
   const inputs = classInputs(board, registry, block);
   return /* @__PURE__ */ jsx8(InputsForm, { ...parts, variadic: false, prepare: () => fixedBatch(core, board, registry, block, given), children: /* @__PURE__ */ jsx8("div", { className: "bc:grid bc:gap-2", children: inputs.map((input2) => /* @__PURE__ */ jsx8(
     FixedInput,
@@ -911,10 +899,10 @@ function FixedInputs(parts) {
   )) }) });
 }
 function shownSource(board, registry, block, input2, given) {
-  const source = own(given, input2);
+  const source = own2(given, input2);
   if (source === null || source !== void 0 && Object.hasOwn(board.blocks, source)) return source;
   const id2 = linkFeeding(board, registry, block, input2);
-  return (id2 === void 0 ? void 0 : own(board.links, id2)?.from) ?? null;
+  return (id2 === void 0 ? void 0 : own2(board.links, id2)?.from) ?? null;
 }
 function fixedBatch(core, board, registry, block, given) {
   const removes = [];
@@ -924,7 +912,7 @@ function fixedBatch(core, board, registry, block, given) {
   for (const input2 of classInputs(board, registry, block)) {
     const source = shownSource(board, registry, block, input2, given);
     const id2 = linkFeeding(board, registry, block, input2);
-    const from = id2 === void 0 ? void 0 : own(board.links, id2)?.from;
+    const from = id2 === void 0 ? void 0 : own2(board.links, id2)?.from;
     if (id2 === void 0) {
       if (source !== null) adds.push({ id: core.id(CORE, "add_link"), args: { id: mint(core, minted), from: source, to: block, input: input2 } });
     } else if (source === null) {
@@ -977,8 +965,8 @@ function FixedInput({
 var UNCHANGED = { links: {}, removed: [], added: [], next: 1 };
 function VariadicInputs(parts) {
   const { core, board, block, sources } = parts;
-  const [changes, setChanges] = useState8(UNCHANGED);
-  const [checked, setChecked] = useState8(/* @__PURE__ */ new Set());
+  const [changes, setChanges] = useState7(UNCHANGED);
+  const [checked, setChecked] = useState7(/* @__PURE__ */ new Set());
   const shown = shownInputs(board, block, changes);
   const { dragAndDropHooks } = useDragAndDrop({
     getItems: (keys) => [...keys].map((key) => ({ "text/plain": String(key) })),
@@ -1049,9 +1037,9 @@ function shownInputs(board, block, changes) {
   const removed = new Set(changes.removed);
   const held2 = (from) => from !== void 0 && Object.hasOwn(board.blocks, from);
   const links = createGraph(board).linksInto(block).flatMap((id2) => {
-    const link = own(board.links, id2);
+    const link = own2(board.links, id2);
     if (link === void 0 || removed.has(id2)) return [];
-    const change = own(changes.links, id2);
+    const change = own2(changes.links, id2);
     const from = change?.from;
     return [{ key: id2, from: held2(from) ? from : link.from, input: change?.input ?? link.input }];
   });
@@ -1068,7 +1056,7 @@ function withChange(changes, key, change) {
   if (changes.added.some((input2) => input2.key === key)) {
     return { ...changes, added: changes.added.map((input2) => input2.key === key ? { ...input2, ...change } : input2) };
   }
-  return { ...changes, links: { ...changes.links, [key]: { ...own(changes.links, key), ...change } } };
+  return { ...changes, links: { ...changes.links, [key]: { ...own2(changes.links, key), ...change } } };
 }
 function withRemoved(changes, key) {
   if (changes.added.some((input2) => input2.key === key)) {
@@ -1086,7 +1074,7 @@ function reordered(keys, moved, target2, position) {
 }
 function nameError(board, shown, key) {
   const input2 = shown.find((other) => other.key === key);
-  if (input2 === void 0 || input2.input.trim() === own(board.links, key)?.input) return void 0;
+  if (input2 === void 0 || input2.input.trim() === own2(board.links, key)?.input) return void 0;
   const taken = shown.flatMap((other) => other.key === key ? [] : [other.input.trim()]);
   return inputNameError(input2.input, taken);
 }
@@ -1098,7 +1086,7 @@ function variadicBatch(core, board, block, shown) {
   const adds = [];
   for (const { key, from, input: input2 } of shown) {
     const name2 = input2.trim();
-    const link = own(board.links, key);
+    const link = own2(board.links, key);
     if (link === void 0) {
       const id2 = mint(core, minted);
       order.push(id2);
@@ -1154,7 +1142,7 @@ function VariadicInput({
       }
     ),
     /* @__PURE__ */ jsx8(
-      TextField3,
+      TextField2,
       {
         "aria-label": `Name of ${what}`,
         value: input2.input,
@@ -1208,9 +1196,9 @@ function RemoveButton({ label, onPress }) {
 var ROW = "bc:rounded-md bc:border bc:border-border bc:bg-muted bc:py-1 bc:data-dragging:opacity-60";
 
 // srcts/actions/link-form.tsx
-import { useState as useState9 } from "react";
+import { useState as useState8 } from "react";
 import { flushSync as flushSync5 } from "react-dom";
-import { Button as Button6, ComboBox as ComboBox3, Form as Form3, Select as Select2, SelectItem as SelectItem2, TextField as TextField4 } from "@blockr/ui";
+import { Button as Button6, ComboBox as ComboBox3, Form as Form3, Select as Select2, SelectItem as SelectItem2, TextField as TextField3 } from "@blockr/ui";
 import { useBoard as useBoard3 } from "@blockr/core/react";
 import { jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
 var createLinkForm = {
@@ -1249,7 +1237,7 @@ function fixedEnd(board, end, block, input2) {
   return input2 === void 0 ? `A link into "${name2}".` : `A link into the input "${input2}" of "${name2}".`;
 }
 function EditLink({ core, id: id2, done }) {
-  const link = useBoard3(core, (board) => own(board.links, id2));
+  const link = useBoard3(core, (board) => own2(board.links, id2));
   return link === void 0 ? null : /* @__PURE__ */ jsx9(LinkForm, { core, editing: { id: id2, link }, done });
 }
 function LinkForm({
@@ -1261,22 +1249,22 @@ function LinkForm({
   done
 }) {
   const except = editing?.id;
-  const [from, setFrom] = useState9(editing?.link.from ?? start.from);
-  const [to, setTo] = useState9(editing?.link.to ?? start.to);
-  const [input2, setInput] = useState9(editing?.link.input ?? start.input);
-  const [name2, setName] = useState9(
+  const [from, setFrom] = useState8(editing?.link.from ?? start.from);
+  const [to, setTo] = useState8(editing?.link.to ?? start.to);
+  const [input2, setInput] = useState8(editing?.link.input ?? start.input);
+  const [name2, setName] = useState8(
     () => editing !== void 0 && isVariadicBlock(core.store.board(), core.blockRegistry(), editing.link.to) ? editing.link.input : ""
   );
-  const [place, setPlace] = useState9(void 0);
-  const [errors, setErrors] = useState9({});
-  const [busy, setBusy] = useState9(false);
+  const [place, setPlace] = useState8(void 0);
+  const [errors, setErrors] = useState8({});
+  const [busy, setBusy] = useState8(false);
   const edits = useEdits(core);
   const { source, target: target2, fromOptions, toOptions, variadic, offered, chosen, hint, taken, among, fixedLine, targetName, few } = useBoard3(
     core,
     (board) => {
       const registry = core.blockRegistry();
       const others = withoutLink(board, except);
-      const held2 = (block) => block !== void 0 && own(board.blocks, block) !== void 0;
+      const held2 = (block) => block !== void 0 && own2(board.blocks, block) !== void 0;
       const source2 = held2(from) ? from : void 0;
       const target3 = held2(to) ? to : void 0;
       const free = target3 === void 0 ? [] : freeInputs(others, registry, target3) ?? [];
@@ -1395,7 +1383,7 @@ function LinkForm({
         ] }),
         target2 === void 0 || fixedInput2 !== void 0 ? null : variadic ? /* @__PURE__ */ jsxs8("div", { className: among === void 0 ? "bc:grid" : "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
           /* @__PURE__ */ jsx9(
-            TextField4,
+            TextField3,
             {
               label: "Input name",
               value: name2,
@@ -1461,12 +1449,12 @@ function ends(board, registry, source, target2) {
 }
 function swapHint(board, registry, editing, input2) {
   const other = linkFeeding(board, registry, editing.link.to, input2, editing.id);
-  const from = other === void 0 ? void 0 : own(board.links, other)?.from;
+  const from = other === void 0 ? void 0 : own2(board.links, other)?.from;
   if (from === void 0) return void 0;
   return `The link from "${blockName(board, from)}" feeds "${input2}". Applying gives that link "${editing.link.input}", so the two links swap their inputs.`;
 }
 function placeAmong(board, to, id2) {
-  const ids = Object.keys(board.links).filter((other) => other === id2 || own(board.links, other)?.to === to);
+  const ids = Object.keys(board.links).filter((other) => other === id2 || own2(board.links, other)?.to === to);
   const others = ids.filter((other) => other !== id2);
   return { others, place: id2 === void 0 ? others.length + 1 : ids.indexOf(id2) + 1 };
 }
@@ -1480,7 +1468,7 @@ function optional2(key, error) {
 }
 
 // srcts/actions/stack-form.tsx
-import { useState as useState10 } from "react";
+import { useState as useState9 } from "react";
 import {
   Button as Button7,
   Checkbox,
@@ -1493,7 +1481,7 @@ import {
   ComboBox as ComboBox4,
   ComboBoxSection as ComboBoxSection2,
   Form as Form4,
-  TextField as TextField5
+  TextField as TextField4
 } from "@blockr/ui";
 import { useBoard as useBoard4 } from "@blockr/core/react";
 
@@ -1537,7 +1525,7 @@ var editStackForm = {
   }
 };
 function EditStack({ core, id: id2, done }) {
-  const stack = useBoard4(core, (board) => own(board.stacks, id2));
+  const stack = useBoard4(core, (board) => own2(board.stacks, id2));
   return stack === void 0 ? null : /* @__PURE__ */ jsx10(StackForm, { core, editing: { id: id2, stack }, done });
 }
 function stackColor(color2) {
@@ -1552,13 +1540,13 @@ function StackForm({
   editing,
   done
 }) {
-  const [name2, setName] = useState10(editing?.stack.name ?? "");
-  const [color2, setColor] = useState10(
+  const [name2, setName] = useState9(editing?.stack.name ?? "");
+  const [color2, setColor] = useState9(
     () => editing === void 0 ? suggestedColor(Object.values(core.store.board().stacks)) : editing.stack.color
   );
-  const [blocks, setBlocks] = useState10(editing?.stack.blocks ?? given);
+  const [blocks, setBlocks] = useState9(editing?.stack.blocks ?? given);
   const fixed = editing === void 0 && given.length > 0;
-  const [busy, setBusy] = useState10(false);
+  const [busy, setBusy] = useState9(false);
   const edits = useEdits(core);
   const { options, kept, fallbackName, line } = useBoard4(core, (board) => {
     const registry = core.blockRegistry();
@@ -1624,7 +1612,7 @@ function StackForm({
         line === void 0 ? null : /* @__PURE__ */ jsx10("p", { className: classes.hint, children: line }),
         /* @__PURE__ */ jsxs9("div", { className: "bc:grid bc:grid-cols-2 bc:items-start bc:gap-2", children: [
           /* @__PURE__ */ jsx10(
-            TextField5,
+            TextField4,
             {
               label: "Name",
               value: name2,
@@ -1659,7 +1647,7 @@ function StackForm({
   );
 }
 function StackColor({ color: color2, onChange }) {
-  const [last, setLast] = useState10(color2 ?? PALETTE[0]);
+  const [last, setLast] = useState9(color2 ?? PALETTE[0]);
   const shown = color2 ?? last;
   return /* @__PURE__ */ jsxs9("fieldset", { className: classes.fieldset, children: [
     /* @__PURE__ */ jsx10("legend", { className: classes.legend, children: "Colour" }),

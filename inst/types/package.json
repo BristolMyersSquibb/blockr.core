@@ -1,7 +1,7 @@
 {
   "name": "@blockr/core",
   "private": true,
-  "description": "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK and its binding, the build preset that they may be built with and the helper that makes the JSON Schemas of their states, the components and the controls they may draw with, and the helpers for ids, as the R package blockr.core ships them.",
+  "description": "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK and its binding, the build preset that they may be built with and the helper that makes the JSON Schemas of their states, the components and the controls they may draw with, the helpers for ids and the plain-data helpers, as the R package blockr.core ships them.",
   "type": "module",
   "exports": {
     ".": {
@@ -34,6 +34,10 @@
     "./ids": {
       "types": "./ids/index.d.ts",
       "default": "./ids/index.js"
+    },
+    "./util": {
+      "types": "./util/util.d.ts",
+      "default": "./util/util.js"
     }
   },
   "dependencies": {

@@ -5,13 +5,8 @@ import { createRoot } from "react-dom/client";
 import * as inputs from "@blockr/ui";
 import { bind as bindValue, follow as followRequest } from "@blockr/core/binding";
 
-// srcts/util/util.ts
-function own(record, key) {
-  return Object.hasOwn(record, key) ? record[key] : void 0;
-}
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error);
-}
+// srcts/util/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
 
 // srcts/util/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";

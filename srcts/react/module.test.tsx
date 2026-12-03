@@ -1,11 +1,14 @@
 // The helpers that make a module or a renderer from a React component, mounted
 // as core mounts a module, with the stubs of the hosts.
 
+import { act } from "react";
 import { describe, expect, test } from "vitest";
 import { expectedErrors, step } from "@blockr/ui/stubs";
-import { id, stubOptionHost, stubOutputHost } from "../stubs/index.ts";
+import { id, stubCore, stubOptionHost, stubOutputHost } from "../stubs/index.ts";
 import { mountReact } from "../testing/react.ts";
-import type { OptionHost } from "../types/hosts.ts";
+import type { PluginClassId } from "../types/board.ts";
+import type { CoreApi, PluginModule } from "../types/core-api.ts";
+import type { OptionHost, Rendered } from "../types/hosts.ts";
 import type { TextOutput } from "../types/outputs.ts";
 import { outputRenderer, reactModule } from "./index.ts";
 import type { ModuleProps, OutputProps } from "./index.ts";
@@ -37,6 +40,34 @@ describe("reactModule()", () => {
     expect(mounted.el.childNodes).toHaveLength(0);
   });
 
+  test("draws the ui of a plugin class with every argument that core gives its render() but the element", async () => {
+    const seen: Record<string, unknown>[] = [];
+    function Panel(props: { core: CoreApi; plugin: PluginClassId; signal: AbortSignal }) {
+      seen.push({ ...props });
+      return <p>{props.core.store.board().name}</p>;
+    }
+    const ui: PluginModule = reactModule(Panel);
+    const { core, stop } = await act(() => stubCore());
+    const el = document.createElement("div");
+    const plugin = id("blockr.test", "panel_plugin");
+    const { signal } = new AbortController();
+
+    let rendered: Rendered;
+    await step(() => {
+      rendered = ui.render({ el, core, plugin, signal });
+    });
+    const cleanup = await rendered;
+
+    expect(el.textContent).toBe(core.store.board().name);
+    expect(Object.keys(seen[0] ?? {}).sort()).toEqual(["core", "plugin", "signal"]);
+    expect(seen[0]).toEqual({ core, plugin, signal });
+
+    await step(() => {
+      cleanup?.();
+    });
+    expect(el.childNodes).toHaveLength(0);
+    stop();
+  });
 });
 
 describe("outputRenderer()", () => {

@@ -28,6 +28,8 @@ function jsonEqual(a, b) {
   }
   return false;
 }
+
+// srcts/util/data.ts
 function isPackageName(name) {
   return typeof name === "string" && name !== "";
 }

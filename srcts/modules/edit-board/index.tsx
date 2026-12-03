@@ -28,12 +28,11 @@
 // through the notifier of done() or of menu(), so that core raises none.
 // It keeps no state, so the board holds nothing for it.
 // It works on the board through CoreApi alone, and is written in React, on the
-// one copy of React that core puts on the page, in a root of its own.
+// one copy of React that core puts on the page, in a root of its own, which
+// reactModule() of core's React SDK mounts, as it mounts a package's plugin.
 
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { reactModule } from "../../react/index.ts";
 import type { PluginClass } from "../../store/index.ts";
-import type { CoreApi } from "../../types/core-api.ts";
 import { EditBoard } from "./board.tsx";
 
 /**
@@ -48,16 +47,5 @@ export default {
    * The plugin's UI, which every frontend places as it places any plugin whose
    * class has a `ui`.
    */
-  ui: {
-    /** Draws the plugin in `el`, and returns the cleanup that unmounts it. */
-    render({ el, core }: { el: HTMLElement; core: CoreApi; signal: AbortSignal }): () => void {
-      const root = createRoot(el);
-      flushSync(() => {
-        root.render(<EditBoard core={core} />);
-      });
-      return () => {
-        root.unmount();
-      };
-    },
-  },
+  ui: reactModule(EditBoard),
 } satisfies Omit<PluginClass, "id">;

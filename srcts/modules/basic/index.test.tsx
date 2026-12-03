@@ -775,6 +775,41 @@ describe("the toolbar", () => {
     expect(find(el, "h1").textContent).toBe("Sepals");
   });
 
+  test("gives the focus back to Rename where the keyboard ended the rename, by Enter or by Escape", async () => {
+    const { el, board } = await drawn();
+    const field = () => find(el, 'input[aria-label="Board name"]', HTMLInputElement);
+
+    await click(find(el, 'button[aria-label="Rename board"]'));
+    expect(document.activeElement).toBe(field());
+    await step(() => {
+      type(field(), "Sepals");
+      press(field(), "Enter");
+    });
+    expect(board().name).toBe("Sepals");
+    expect(document.activeElement).toBe(find(el, 'button[aria-label="Rename board"]'));
+
+    await click(find(el, 'button[aria-label="Rename board"]'));
+    await step(() => {
+      type(field(), "Petals");
+      press(field(), "Escape");
+    });
+    expect(board().name).toBe("Sepals");
+    expect(document.activeElement).toBe(find(el, 'button[aria-label="Rename board"]'));
+  });
+
+  test("leaves the focus where the user moved it, as the field that renames the board loses it", async () => {
+    const { el, board } = await drawn();
+
+    await click(find(el, 'button[aria-label="Rename board"]'));
+    const options = button(el, "Options");
+    await step(() => {
+      type(find(el, 'input[aria-label="Board name"]', HTMLInputElement), "Sepals");
+      options.focus();
+    });
+    expect(board().name).toBe("Sepals");
+    expect(document.activeElement).toBe(options);
+  });
+
   test("saves the board through core's own storage plugin, as a download of the store's text named by the board's id and the time", async () => {
     const { el, core } = await drawn();
     const blobs: Blob[] = [];

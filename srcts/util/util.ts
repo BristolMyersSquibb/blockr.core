@@ -1,10 +1,26 @@
-// What the client's modules share: reading and writing plain data without
-// changing it in place, the text of messages, and errors.
+/**
+ * What core ships to packages as `@blockr/core/util`: its helpers for plain
+ * data, for errors and for the text of messages, which core's own code uses
+ * too.
+ *
+ * The page's import map serves them, so that every module imports the one
+ * copy, core's runtime too.
+ * None of them needs `core`, so code that gets no `core` uses them as well,
+ * such as a package's build script, or the code of a plugin's class that reads
+ * the plugin's state.
+ * @module
+ */
+
+// Core keeps its other helpers for plain data, which it ships to no package,
+// in ./data.ts.
 
 import type { Json } from "../types/json.ts";
 
-// An object's own value under a key, which an id such as "constructor" never
-// reads off the prototype.
+/**
+ * The value that `record` holds under `key` itself, or undefined, so that a
+ * key such as "constructor", as an id may be, is never read off the
+ * prototype.
+ */
 export function own<T>(
   record: Readonly<Record<string, T>>,
   key: string,
@@ -12,21 +28,38 @@ export function own<T>(
   return Object.hasOwn(record, key) ? record[key] : undefined;
 }
 
-// What an error says, without the name of its class.
+/**
+ * What an error says, without the name of its class: the message of an
+ * Error, or a thrown value that is no Error as a string.
+ */
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// What was thrown, as an Error. A value that is no Error, such as a string,
-// becomes an Error that says it.
+/**
+ * What was thrown, as an Error. A value that is no Error, such as a string,
+ * becomes an Error that says it.
+ */
 export function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
 }
 
-export function isObject(x: unknown): x is Readonly<Record<string, unknown>> {
+/**
+ * Whether a JSON value is an object, which an array is not, so that its values
+ * are JSON values too.
+ */
+export function isObject(x: Json | undefined): x is Readonly<Record<string, Json>>;
+/** Whether `x` is an object, which neither an array nor null is. */
+export function isObject(x: unknown): x is Readonly<Record<string, unknown>>;
+export function isObject(x: unknown): boolean {
   return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
+/**
+ * Whether two values are equal as JSON values are: the same scalar, arrays of
+ * equal values in the same order, or objects of equal values under the same
+ * keys, in any order.
+ */
 export function jsonEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (Array.isArray(a)) {
@@ -46,100 +79,27 @@ export function jsonEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
-// What a path leads to in nested objects, if anything.
-export function getAt(root: unknown, path: readonly string[]): unknown {
-  let at = root;
-  for (const key of path) {
-    if (!isObject(at) || !Object.hasOwn(at, key)) return undefined;
-    at = at[key];
-  }
-  return at;
-}
-
-// The nested objects with the value at the path, copying only the objects
-// along the path, or, where the value is undefined, without it and without the
-// objects that removing it leaves empty, so that setting a value and removing
-// it again leaves the objects as they were.
-export function setAt(
-  root: Readonly<Record<string, unknown>>,
-  path: readonly string[],
-  value: unknown,
-): Readonly<Record<string, unknown>> {
-  const [key, ...rest] = path;
-  if (key === undefined) return root;
-  if (rest.length === 0) {
-    if (value === undefined) return without(root, [key]);
-    return { ...root, [key]: value };
-  }
-  const below = own(root, key);
-  if (value === undefined) {
-    if (!isObject(below)) return root;
-    const next = setAt(below, rest, undefined);
-    if (next === below) return root;
-    return Object.keys(next).length === 0 ? without(root, [key]) : { ...root, [key]: next };
-  }
-  return {
-    ...root,
-    [key]: setAt(isObject(below) ? below : {}, rest, value),
-  };
-}
-
-export function without<T>(
-  record: Readonly<Record<string, T>>,
-  keys: readonly string[],
-): Readonly<Record<string, T>> {
-  if (!keys.some((key) => Object.hasOwn(record, key))) return record;
-  return Object.fromEntries(
-    Object.entries(record).filter(([key]) => !keys.includes(key)),
-  );
-}
-
-// A copy that nothing can change, for code that the store hands plain data and
-// that could change it in place, such as a migration.
-export function frozenCopy<T extends Json>(x: T): T {
-  return freeze(structuredClone(x));
-}
-
-function freeze<T extends Json>(x: T): T {
-  if (typeof x === "object" && x !== null) {
-    for (const value of Object.values(x)) freeze(value);
-    Object.freeze(x);
-  }
-  return x;
-}
-
-// A list in prose: "a", "a and b", "a, b and c".
+/** A list in prose: "a", "a and b", "a, b and c". */
 export function listing(items: readonly string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
 }
 
-export function quoted(items: readonly string[]): string {
-  return listing(items.map((item) => `"${item}"`));
-}
-
-export function pathText(path: readonly string[]): string {
-  return path.join("/");
-}
-
-// Whether a name is one that core takes for a package's: any string that is
-// not empty. Core checks no more of it, as it checks no more of an id.
-// R keys what it holds by package, such as the block registry and a board's
-// plugins, and takes no empty name as a key.
-export function isPackageName(name: unknown): name is string {
-  return typeof name === "string" && name !== "";
-}
-
-// The number that text holds, such as an environment variable's value, or NaN
-// where it holds no finite number, as "", "a" and "Inf" do, while Number()
-// reads "" as 0.
+/**
+ * The number that text holds, such as an environment variable's value, or NaN
+ * where it holds no finite number, as "", "a" and "Inf" do, while Number()
+ * reads "" as 0.
+ */
 export function asNumber(text: string): number {
   const number = text.trim() === "" ? NaN : Number(text);
   return Number.isFinite(number) ? number : NaN;
 }
 
-// A logical as R's as.logical() reads one from text, such as an environment
-// variable's value, or undefined.
+/**
+ * A logical from text, such as an environment variable's value, as R's
+ * as.logical() reads the text without the spaces around it, or undefined where
+ * R reads NA.
+ */
 export function asLogical(text: string): boolean | undefined {
   const trimmed = text.trim();
   if (["TRUE", "true", "True", "T"].includes(trimmed)) return true;

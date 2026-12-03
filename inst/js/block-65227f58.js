@@ -197,13 +197,8 @@ function useSized(status) {
 // srcts/page/card.tsx
 import { useNotified, useStatus } from "@blockr/core/react";
 
-// srcts/util/util.ts
-function own(record, key) {
-  return Object.hasOwn(record, key) ? record[key] : void 0;
-}
-
-// srcts/util/ids.ts
-import { idText, isIdRecord } from "@blockr/core/ids";
+// srcts/util/index.ts
+import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
 
 // srcts/page/card.tsx
 import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";

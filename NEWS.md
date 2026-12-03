@@ -1129,6 +1129,18 @@
   Move to stack shows the layers of a stack, as Add to stack does.
   Remove from stack asks nothing, and takes the blocks out of their stacks in one step.
   Each plays a role of its own, `move_to_stack_role` and `remove_from_stack_role`, and both fail their `offers` under the board lock (#921).
+* Core ships to packages the helpers that the dock and the assistant copied, so that each package uses core's in place of a copy of its own (#722).
+  The new entry `@blockr/core/util` holds core's plain-data helpers: `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`, `listing()`, `asNumber()` and `asLogical()`.
+  The page's import map serves it, so that every module imports the one copy, core's runtime too.
+  Given a `Json`, `isObject()` narrows it to an object of `Json`.
+  Core's React SDK exports `useHistory()`, which follows whether the store's history holds a step to undo and one to redo, and `runCommand()`, which runs a command or a batch as an edit of the user and resolves whether it ran.
+  Core's components export `NameField`, the field that renames in place, with which core's basic frontend renames the board.
+  It refuses an empty name on Enter, saying why below itself, and ends no edit on an Enter or an Escape that ends the composition of an input method.
+  Neither Enter nor Escape goes on to a menu or a dialog that holds the field.
+  Its `onDone()` says whether the keyboard ended the edit, so that the caller gives the focus back to the control that opened the field.
+  Core's toolbar does so for Rename, where the focus fell to the page's body until now.
+* The function `reactModule()` makes the `ui` of a plugin class as well, since it hands its component every argument of `render()` but the element: `host` and `signal` for the UIs of block classes and board options and for renderers, and `core`, `plugin` and `signal` for a plugin's `ui`.
+  So a plugin's `ui` is `reactModule(Panel)`, as core's Edit board plugin's is, where it wrote the React root by hand (#722).
 
 # blockr.core 0.1.4
 

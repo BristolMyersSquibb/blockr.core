@@ -4,8 +4,9 @@
  *
  * It holds what draws nothing: the hooks through which a component follows
  * its host or CoreApi, among them useValue(), which binds a value for an input
- * of blockr.ui, and the helpers that make a module or a renderer from a
- * component.
+ * of blockr.ui, and useHistory(), which follows the store's undo history,
+ * runCommand(), through which a UI runs an edit, and the helpers that make a
+ * module or a renderer from a component.
  * It imports React and nothing of blockr.ui, so that a page whose UIs bind
  * their values with the hooks, but draw neither with blockr.ui's components
  * nor with React Aria's, loads no React Aria
@@ -17,7 +18,8 @@
  * @module
  */
 
-export { useBoard, useNotified, useOutput, useRequest, useStatus, useValue } from "./hooks.ts";
+export { useBoard, useHistory, useNotified, useOutput, useRequest, useStatus, useValue } from "./hooks.ts";
 export type { Answered, OutputSnapshot, RequestOptions } from "./hooks.ts";
+export { runCommand } from "./edits.ts";
 export { outputRenderer, reactModule } from "./module.tsx";
 export type { ModuleProps, OutputProps } from "./module.tsx";

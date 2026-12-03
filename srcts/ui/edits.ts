@@ -4,10 +4,11 @@
 // edit, so that undo takes back each one.
 // Where the store or the command registry refuses an edit, they tell the user
 // why in different places:
-// - The basic frontend runs its own edits through runCommand(), which leaves
-//   the refusal to core. Core raises it as a notification, an error of the
-//   code `board_edit_failed`, which concerns the board (../core/core.ts), and
-//   the frontend draws it as it draws every notification.
+// - The basic frontend runs its own edits through runCommand() of core's React
+//   SDK (../react/edits.ts), which leaves the refusal to core. Core raises it
+//   as a notification, an error of the code `board_edit_failed`, which
+//   concerns the board (../core/core.ts), and the frontend draws it as it
+//   draws every notification.
 // - The advanced actions run their edits through useEdits(), which takes the
 //   notification of a refusal through the edit's notifier, so that core raises
 //   none. Each shows why close to the control that made the edit, until the
@@ -35,18 +36,6 @@ import { errorMessage } from "../util/index.ts";
 // done() of an advanced action does: as one step of the user, rejecting with
 // the refusal, whose notifications the notifier takes.
 export type Done = (batch: readonly CommandCall[], opts: { notifier(): void }) => Promise<void>;
-
-// Runs the command with the args, or the commands of the batch in order, as
-// an edit of the user, through CoreApi, and resolves whether it ran.
-export function runCommand(core: Pick<CoreApi, "commands">, id: CommandId, args?: Json): Promise<boolean>;
-export function runCommand(core: Pick<CoreApi, "commands">, batch: readonly CommandCall[]): Promise<boolean>;
-export function runCommand(core: Pick<CoreApi, "commands">, target: CommandId | readonly CommandCall[], args?: Json): Promise<boolean> {
-  const running = isCommandName(target) ? core.commands.run(target, args) : core.commands.run(target);
-  return running.then(
-    () => true,
-    () => false,
-  );
-}
 
 // The edits of one control, such as a form, and why the store or the command
 // registry refused the last of them, which the control shows close to itself.
@@ -140,8 +129,7 @@ function isSentences(x: unknown): x is readonly string[] {
   return Array.isArray(x) && x.length > 0 && x.every((item) => typeof item === "string");
 }
 
-// A command alone, by its id, as runCommand() and an edit's run() take it
-// beside a batch.
+// A command alone, by its id, as an edit's run() takes it beside a batch.
 function isCommandName(target: CommandId | readonly CommandCall[]): target is CommandId {
   return !Array.isArray(target);
 }

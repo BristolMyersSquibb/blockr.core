@@ -1,4 +1,5 @@
-export { asError, asLogical, asNumber, errorMessage, frozenCopy, getAt, isObject, jsonEqual, listing, own, isPackageName, pathText, quoted, setAt, without, } from "./util.ts";
+export { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "./util.ts";
+export { frozenCopy, isPackageName, quoted, without } from "./data.ts";
 export { givenModuleId, givenOptionId, givenPluginClassId, idAttributes, idNumber, idText, internedRecord, isIdRecord, nestedEntries, nestedRecord, nestedValue, } from "./ids.ts";
 export { interned } from "./interned.ts";
 export { checkRaised, coreNotification, givenNotifier, holdsObject, internedObject, isBoardObject, notifyNothing, raiseNothing, refusedNothing, repliedNothing, sourceModule, } from "./notification.ts";

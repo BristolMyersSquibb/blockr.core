@@ -37,6 +37,7 @@ const entries: Readonly<Record<string, string>> = {
   "@blockr/core/binding": "srcts/binding/index.ts",
   "@blockr/core/controls": "srcts/controls/index.ts",
   "@blockr/core/ids": "srcts/ids/index.ts",
+  "@blockr/core/util": "srcts/util/util.ts",
   "@blockr/core/stubs": "srcts/stubs/index.ts",
   "@blockr/core/build": "srcts/build/index.ts",
 };
@@ -256,14 +257,25 @@ const reference: Record<string, Section> = {
             "useOutput",
             "OutputSnapshot",
             "useBoard",
+            "useHistory",
             "useNotified",
           ],
+          Edits: ["runCommand"],
         },
       },
       {
         title: "Components",
         entry: "@blockr/core/components",
-        members: ["NotificationList", "NotificationListProps", "BlockIcon", "BlockIconProps", "StatusDot", "StatusDotProps"],
+        members: [
+          "NotificationList",
+          "NotificationListProps",
+          "BlockIcon",
+          "BlockIconProps",
+          "StatusDot",
+          "StatusDotProps",
+          "NameField",
+          "NameFieldProps",
+        ],
       },
       {
         title: "Controls",
@@ -304,6 +316,11 @@ const reference: Record<string, Section> = {
         title: "Ids",
         entry: "@blockr/core/ids",
         members: ["idText", "isIdRecord"],
+      },
+      {
+        title: "Util",
+        entry: "@blockr/core/util",
+        members: ["own", "isObject", "jsonEqual", "errorMessage", "asError", "listing", "asNumber", "asLogical"],
       },
     ],
   },
@@ -393,14 +410,14 @@ const reference: Record<string, Section> = {
 // The name of the entry point that a module of TypeDoc's stands for: its name
 // in `entries`, or the name of its folder for one of core's modules.
 // TypeDoc names each module by the path of its file from displayBasePath, the
-// repo's root, without index.ts: `srcts` for srcts/index.ts, `srcts/react`
-// for srcts/react/index.ts and `srcts/modules/head-block` for
+// repo's root, without its extension and without index.ts: `srcts` for
+// srcts/index.ts, `srcts/react` for srcts/react/index.ts, `srcts/util/util`
+// for srcts/util/util.ts and `srcts/modules/head-block` for
 // srcts/modules/head-block/index.tsx.
+const entryNames = new Map(Object.entries(entries).map(([name, file]) => [file.replace(/(\/index)?\.tsx?$/, ""), name]));
+
 function entryName(module: DeclarationReflection): string {
-  const path = module.name.replace(/^srcts\/?/, "");
-  if (path === "") return "@blockr/core";
-  if (path.startsWith("modules/")) return path.slice("modules/".length);
-  return `@blockr/core/${path}`;
+  return entryNames.get(module.name) ?? module.name.replace(/^srcts\/modules\//, "");
 }
 
 // The entry point that each declaration of the reference comes from, which a

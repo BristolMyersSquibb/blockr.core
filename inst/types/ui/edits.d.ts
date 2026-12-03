@@ -5,8 +5,6 @@ import type { Json } from "../types/json.ts";
 export type Done = (batch: readonly CommandCall[], opts: {
     notifier(): void;
 }) => Promise<void>;
-export declare function runCommand(core: Pick<CoreApi, "commands">, id: CommandId, args?: Json): Promise<boolean>;
-export declare function runCommand(core: Pick<CoreApi, "commands">, batch: readonly CommandCall[]): Promise<boolean>;
 export interface Edits {
     readonly refusal: Refused | null;
     run(title: string, id: CommandId, args?: Json): Promise<boolean>;

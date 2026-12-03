@@ -103,6 +103,16 @@ export declare function useRequest<V extends Json>(host: OptionHost<V>, name: st
 export declare function useBoard(core: Pick<CoreApi, "store">): Board;
 export declare function useBoard<T>(core: Pick<CoreApi, "store">, select: (board: Board) => T): T;
 /**
+ * Whether the store's history holds a step to undo and a step to redo,
+ * whoever took them, as a frontend's Undo and Redo buttons show it.
+ */
+export declare function useHistory(core: Pick<CoreApi, "store">): {
+    /** Whether the history holds a step to undo. */
+    readonly canUndo: boolean;
+    /** Whether the history holds a step to redo. */
+    readonly canRedo: boolean;
+};
+/**
  * The block's status, which the scheduler keeps the same object until it
  * announces that it changed.
  */

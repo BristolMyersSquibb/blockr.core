@@ -108,8 +108,59 @@ function isOutputError({ severity, source }) {
 var DOT = "bc:inline-block bc:size-[8px] bc:shrink-0 bc:rounded-full bc:ring-2 bc:ring-card bc:outline-none bc:focus-visible:outline-2 bc:focus-visible:outline-offset-2 bc:focus-visible:outline-ring";
 var FILLED = "bc:bg-current";
 var RING = "bc:bg-card bc:inset-ring-[1.5px] bc:inset-ring-current";
+
+// srcts/components/name-field.tsx
+import { useRef, useState } from "react";
+import { TextField } from "@blockr/ui";
+import { jsx as jsx4 } from "react/jsx-runtime";
+function NameField({ label, name, className, onSubmit, onDone }) {
+  const [text, setText] = useState(name);
+  const [refused, setRefused] = useState(false);
+  const done = useRef(false);
+  function finish(submit, keyboard) {
+    if (done.current) return;
+    done.current = true;
+    const trimmed = text.trim();
+    if (submit && trimmed !== "" && trimmed !== name) onSubmit(trimmed);
+    onDone(keyboard);
+  }
+  return /* @__PURE__ */ jsx4(
+    TextField,
+    {
+      "aria-label": label,
+      value: text,
+      autoFocus: true,
+      spellCheck: "false",
+      className: className ?? "bc:min-w-40",
+      isInvalid: refused,
+      errorMessage: "A name cannot be empty.",
+      onChange: (value) => {
+        setText(value);
+        if (value.trim() !== "") setRefused(false);
+      },
+      onFocus: (event) => {
+        event.target.select();
+      },
+      onKeyDown: (event) => {
+        if (event.key !== "Enter" && event.key !== "Escape") {
+          event.continuePropagation();
+          return;
+        }
+        if (event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        if (event.key === "Escape") finish(false, true);
+        else if (text.trim() === "") setRefused(true);
+        else finish(true, true);
+      },
+      onBlur: () => {
+        finish(true, false);
+      }
+    }
+  );
+}
 export {
   BlockIcon,
+  NameField,
   NotificationList,
   StatusDot
 };

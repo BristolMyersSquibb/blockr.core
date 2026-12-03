@@ -20,7 +20,7 @@
 // (../build/build.ts).
 
 import type { Id } from "../types/board.ts";
-import { isPackageName } from "./util.ts";
+import { isPackageName } from "./data.ts";
 
 // Pure, so that a file that bundles none of the functions below holds no
 // table.

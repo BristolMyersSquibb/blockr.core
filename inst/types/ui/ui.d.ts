@@ -11,12 +11,6 @@ export declare const classes: {
     readonly fieldset: "bc:m-0 bc:grid bc:min-w-0 bc:gap-1 bc:border-0 bc:p-0 bc:font-sans";
     readonly legend: "bc:mb-1 bc:p-0 bc:text-sm bc:font-medium";
 };
-export declare function NameField({ label, name, onSubmit, onDone, }: {
-    label: string;
-    name: string;
-    onSubmit: (name: string) => void;
-    onDone: () => void;
-}): ReactElement;
 export declare function ActionsButton({ ref, label, onPress, }: {
     ref: RefObject<HTMLButtonElement | null>;
     label: string;

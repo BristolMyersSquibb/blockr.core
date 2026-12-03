@@ -3,24 +3,12 @@
 // keyboard's shortcuts, the validator of a JSON Schema, the board's blocks and
 // the block classes as core's board actions and their forms name, list and
 // check them, and a module whose code loads as it first renders.
+// The helpers of ./util.ts are those that core ships to packages as
+// `@blockr/core/util`, and the build has core's code import them from there
+// by that name.
 
-export {
-  asError,
-  asLogical,
-  asNumber,
-  errorMessage,
-  frozenCopy,
-  getAt,
-  isObject,
-  jsonEqual,
-  listing,
-  own,
-  isPackageName,
-  pathText,
-  quoted,
-  setAt,
-  without,
-} from "./util.ts";
+export { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "./util.ts";
+export { frozenCopy, isPackageName, quoted, without } from "./data.ts";
 export {
   givenModuleId,
   givenOptionId,

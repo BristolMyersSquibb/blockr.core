@@ -250,7 +250,10 @@ test("bundles a module that takes from core's helpers of ids only what holds no 
   expect(await readFile(join(root, "inst/js/blockr-core.js"), "utf8")).toContain("made");
 });
 
-test("builds the SDK, the components, the binding, the controls, the helpers for ids and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
+test("builds the SDK, the components, the binding, the controls, the helpers for ids, the plain-data helpers and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
+  // The runtime and the module take the plain-data helpers from
+  // srcts/util/index.ts, as core's code does, which takes them from
+  // srcts/util/util.ts.
   const imports = (up: string) =>
     [
       `import { sdk } from "${up}/react/index.ts";`,
@@ -258,7 +261,8 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
       `import { controls } from "${up}/controls/index.ts";`,
       `import { components } from "${up}/components/index.ts";`,
       `import { ids } from "${up}/ids/index.ts";`,
-      "export const all = [sdk, binding, controls, components, ids];",
+      `import { util } from "${up}/util/index.ts";`,
+      "export const all = [sdk, binding, controls, components, ids, util];",
       "",
     ].join("\n");
   await write({
@@ -267,6 +271,8 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
     "srcts/controls/index.ts": 'import { sdk } from "../react/index.ts";\nexport const controls = "the controls " + sdk;\n',
     "srcts/components/index.ts": 'import { sdk } from "../react/index.ts";\nexport const components = "the components " + sdk;\n',
     "srcts/ids/index.ts": "export const ids = 'the ids';\n",
+    "srcts/util/util.ts": "export const util = 'the util';\n",
+    "srcts/util/index.ts": 'export { util } from "./util.ts";\n',
     "srcts/otel/index.ts": "export const otel = 'the otel module';\n",
     "srcts/runtime/index.ts": `${imports("..")}import { trace } from "@opentelemetry/api";\nimport { version } from "react";\nexport const tracer = trace.getTracer("blockr.core", version);\nexport const otel = () => import("../otel/index.ts");\n`,
     "srcts/modules/head-block/index.ts": imports("../.."),
@@ -277,10 +283,17 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
   const read = (file: string) => readFile(join(root, "inst/js", file), "utf8");
   for (const file of ["blockr-core.js", "head-block.js"]) {
     const code = await read(file);
-    for (const text of ["the sdk", "the binding", "the controls", "the components", "the ids"]) {
+    for (const text of ["the sdk", "the binding", "the controls", "the components", "the ids", "the util"]) {
       expect(code).not.toContain(text);
     }
-    for (const name of ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/components", "@blockr/core/ids"]) {
+    for (const name of [
+      "@blockr/core/react",
+      "@blockr/core/binding",
+      "@blockr/core/controls",
+      "@blockr/core/components",
+      "@blockr/core/ids",
+      "@blockr/core/util",
+    ]) {
       expect(code).toContain(`from "${name}"`);
     }
   }
@@ -295,6 +308,7 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
   }
   expect(await read("blockr-core-components.js")).toContain("the components");
   expect(await read("blockr-core-ids.js")).toContain("the ids");
+  expect(await read("blockr-core-util.js")).toContain("the util");
   // The runtime imports the OpenTelemetry module by its name, as it loads it,
   // which the build bundles on its own.
   expect(await read("blockr-core.js")).toContain('import("@blockr/core/otel")');
@@ -318,10 +332,39 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
   // module is left out, which the runtime imports only as it loads it.
   const preload = JSON.parse(await read("preload.json")) as Record<string, string[]>;
   expect([...(preload["blockr-core.js"] ?? [])].sort()).toEqual(
-    ["@blockr/core/react", "@blockr/core/binding", "@blockr/core/controls", "@blockr/core/components", "@blockr/core/ids", OTEL_API, "react"].sort(),
+    [
+      "@blockr/core/react",
+      "@blockr/core/binding",
+      "@blockr/core/controls",
+      "@blockr/core/components",
+      "@blockr/core/ids",
+      "@blockr/core/util",
+      OTEL_API,
+      "react",
+    ].sort(),
   );
   expect(preload["blockr-core-react.js"]).toEqual(["@blockr/core/binding"]);
   expect(Object.keys(preload)).toEqual(Object.keys(preload).sort());
+});
+
+test("leaves no import of a library in a file that uses none of its names", async () => {
+  // The module takes a helper of srcts/util/index.ts that the plain-data
+  // helpers do not hold, while the file takes them from srcts/util/util.ts.
+  await write({
+    "srcts/util/util.ts": "export const util = 'the util';\n",
+    "srcts/util/index.ts": 'export { util } from "./util.ts";\nexport const other = "the other helper";\n',
+    "srcts/runtime/index.ts": 'import { util } from "../util/index.ts";\nexport const all = [util];\n',
+    "srcts/modules/head-block/index.ts": 'import { other } from "../../util/index.ts";\nexport const all = [other];\n',
+  });
+
+  await build(root);
+
+  const read = (file: string) => readFile(join(root, "inst/js", file), "utf8");
+  expect(await read("head-block.js")).toContain("the other helper");
+  expect(await read("head-block.js")).not.toContain("@blockr/core/util");
+  expect(await read("blockr-core.js")).toContain('from "@blockr/core/util"');
+  const preload = JSON.parse(await read("preload.json")) as Record<string, string[]>;
+  expect(preload["head-block.js"] ?? []).not.toContain("@blockr/core/util");
 });
 
 test("bundles the sources that core's code imports with import() into the files that hold them, named with a hash of their content, which the importing files import by those names as they load them", async () => {
