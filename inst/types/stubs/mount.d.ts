@@ -9,11 +9,9 @@ export interface Mounted {
 }
 /**
  * Mounts the module, given as what it exports, in a new element unless one is
- * given, and resolves once its render() has. It rejects where the module does
- * not declare core's JS API major, has no render() or its render() throws, as
- * core refuses such a module and shows the error in its element.
+ * given, and resolves once its render() has.
+ * Where the module does not declare core's JS API major or has no render(),
+ * it rejects as core's mounts refuse such a module, with the same ModuleError.
+ * It rejects too where the module's render() throws.
  */
 export declare function mount(exports: unknown, host: unknown, el?: HTMLElement): Promise<Mounted>;
-export declare function renderable(exports: unknown): Readonly<Record<string, unknown>> & {
-    readonly render: (...args: never[]) => unknown;
-};

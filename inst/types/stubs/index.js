@@ -10531,12 +10531,10 @@ function sameContext(a, b) {
 }
 
 // srcts/stubs/mount.ts
-init_util2();
 async function mount(exports, host, el = document.createElement("div")) {
-  const mod = renderable(exports);
-  const render2 = mod.render;
+  const mod = mountableModule(exports, "under test", null);
   const controller = new AbortController();
-  const cleanup = await render2.call(mod, { el, host, signal: controller.signal });
+  const cleanup = await mod.render({ el, host, signal: controller.signal });
   return {
     el,
     signal: controller.signal,
@@ -10546,18 +10544,6 @@ async function mount(exports, host, el = document.createElement("div")) {
       if (typeof cleanup === "function") cleanup();
     }
   };
-}
-function renderable(exports) {
-  if (!isObject(exports) || exports.api !== API) {
-    throw new Error(
-      `The module declares ${isObject(exports) && typeof exports.api === "number" ? `major ${String(exports.api)}` : "no major"} of core's JS API, where core's is ${String(API)}, as \`export const api = ${String(API)}\`.`
-    );
-  }
-  const mod = exports.default;
-  if (!isObject(mod) || typeof mod.render !== "function") {
-    throw new Error("The module has no default export with a render() function.");
-  }
-  return mod;
 }
 
 // srcts/core/blockr-options.ts
@@ -17399,7 +17385,7 @@ async function running2(exports, check2) {
   if (typeof document === "undefined") {
     throw new Error("The tests of a module that draws the menus of board actions run on a DOM, such as happy-dom's.");
   }
-  const module = renderable(exports);
+  const module = mountableModule(exports, "under test", null);
   const lines = [];
   const restore = replaceLogger((line) => {
     lines.push(line);
