@@ -6,7 +6,7 @@ This guide follows the second of the three flows that [the overview of core's cl
 An edit starts in one of two places.
 A block's UI submits a change of the block's state through its host, or the user triggers a board action, such as from a menu.
 The edit ends once the store has applied the step and the scheduler has raised the revision of each block whose recipe changed.
-What follows, as R evaluates the blocks that are demanded, is the third flow.
+What follows, as R evaluates the blocks that are demanded, is the third flow, which the guide [Evaluating a block](evaluating-a-block.html) follows.
 
 Three guides explain the modules that an edit passes through:
 
@@ -99,12 +99,12 @@ sequenceDiagram
 14. The store's `apply()` returns whether the step took an undo step, and the registry's `run()` resolves with that.
 
 The scheduler does not send R anything yet.
-It works out what to send in a pass of its own, which it runs once the current task has ended ([`srcts/scheduler/scheduler.ts`][scheduler-ts]).
+It works out what to send in a pass of its own, which it runs once the current task has ended ([A pass](evaluating-a-block.html#a-pass)).
 By then every subscriber of the store has heard of the step.
 So a frontend that changes its demand as it hears the step is heard first.
-That pass starts the third flow.
+That pass starts the third flow ([Evaluating a block](evaluating-a-block.html)).
 
-A change of a block's name, of a stack, of a plugin's state or of a board option's value changes no recipe, so it raises no revision ([`revise()` in `revisions.ts`][revisions-ts]).
+A change of a block's name, of a stack, of a plugin's state or of a board option's value changes no recipe, so it raises no revision ([Revisions](evaluating-a-block.html#revisions), [`revisions.ts`][revisions-ts]).
 
 ### When the call resolves
 
@@ -170,7 +170,6 @@ The guide [The store, deltas and steps](store.html#undo-and-redo) explains how t
 [block-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.ts
 [block-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.test.ts
 [option-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/option.ts
-[scheduler-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/scheduler/scheduler.ts
 [revisions-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/scheduler/revisions.ts
 [notifications-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.ts
 [core-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/core.ts
