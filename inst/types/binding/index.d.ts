@@ -5,6 +5,10 @@
  * A binding ties a control to a block's state arg, a board option's value or
  * a value that a function reads from a block's state, needing neither the DOM
  * nor React.
+ *
+ * The guide to the React SDK, the binding and the controls follows a binding
+ * from what the user types to the submit
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html).
  * @module
  */
 export { bind, follow, PAUSE, strings } from "./binding.ts";

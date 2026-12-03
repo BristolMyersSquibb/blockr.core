@@ -139,6 +139,9 @@
 // The build owns inst/js and inst/types and empties them first, so that
 // nothing is left of a module that is gone. In inst/outputs and inst/board, it
 // owns the schemas only, and in inst/ids the files of words and LICENSES.
+//
+// The guide to the build and the tests follows these steps
+// (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html).
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";

@@ -7,6 +7,10 @@
  * A package imports the vendor check and staticImports() from
  * `@blockr/ui/build`, whichever preset it spreads
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset).
+ *
+ * The guide to the build and the tests explains how core's build writes its
+ * files with the preset, and how typeSchemas() writes the schemas
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html).
  * @module
  */
 export { preset } from "./preset.ts";

@@ -37,6 +37,10 @@ navbar:
         href: articles/core-api.html
       - text: Mounting modules
         href: articles/mounting-modules.html
+      - text: The React SDK, the binding and the controls
+        href: articles/react-sdk.html
+      - text: The build and the tests
+        href: articles/build-and-tests.html
     articles:
       text: Articles
       menu:
@@ -69,6 +73,8 @@ articles:
   - articles/evaluating-a-block
   - articles/core-api
   - articles/mounting-modules
+  - articles/react-sdk
+  - articles/build-and-tests
 - title: internal
   contents:
   - starts_with("articles/typescript/")
