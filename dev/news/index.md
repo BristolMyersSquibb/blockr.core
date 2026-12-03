@@ -2882,6 +2882,16 @@
   lock
   ([\#921](https://github.com/BristolMyersSquibb/blockr.core/issues/921)).
 
+- Core sends a request of any of the app’s plugins through
+  `core.request()`, whether or not a board is open, since R answers it
+  either way. So the [`load()`](https://rdrr.io/r/base/load.html) of the
+  app’s storage plugin can ask R as the page starts, before core opens
+  the board. The storage plugin of blockr.storage asks R there which
+  backend to use. A request sent before the board opens still resolves
+  once the board has opened. While no board is open, core refuses a
+  request that reads blocks, since no board holds them
+  ([\#923](https://github.com/BristolMyersSquibb/blockr.core/issues/923)).
+
 ## blockr.core 0.1.4
 
 - Restoring a board no longer requires each object to come back with
