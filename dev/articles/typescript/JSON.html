@@ -33,6 +33,13 @@
 <li class="nav-item"><a class="nav-link" href="../../reference/index.html">R reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../../articles/typescript/index.html">TypeScript reference</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-client-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Client guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
+<li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
+    <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../../articles/get-started.html">Get started</a></li>
@@ -88,7 +95,7 @@ that describe some of them.</p>
 <p><strong>Json</strong> = <code>null</code> | <code>boolean</code> |
 <code>number</code> | <code>string</code> | readonly <a href="#json"><code>Json</code></a>[] | {<span class="math display">$$`key`: `string`$$</span>: <a href="#json"><code>Json</code></a>; }</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/types/json.ts#L10" class="external-link">srcts/types/json.ts:10</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/json.ts#L10" class="external-link">srcts/types/json.ts:10</a></p>
 <p>A plain JSON value that the client and R exchange, read-only, so that
 nothing changes a value that the board holds in place.</p>
 <hr>
@@ -100,7 +107,7 @@ nothing changes a value that the board holds in place.</p>
 <p><strong>JsonSchema</strong> = <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="#json"><code>Json</code></a>&gt;&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/types/json.ts#L22" class="external-link">srcts/types/json.ts:22</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/types/json.ts#L22" class="external-link">srcts/types/json.ts:22</a></p>
 <p>A JSON Schema, which describes some of the values that the client and
 R exchange, such as the schema of a block’s state that its UI module
 ships.</p>

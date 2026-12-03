@@ -16,7 +16,7 @@ A package imports the vendor check and staticImports() from
 > `const` **preset**: `object`
 
 Defined in:
-[srcts/build/preset.ts:46](https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/preset.ts#L46)
+[srcts/build/preset.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/preset.ts#L47)
 
 The build preset, with which core’s build bundles core’s modules, and
 which core ships to packages as `@blockr/core/build`, so that a package
@@ -24,11 +24,11 @@ that builds on core bundles its modules alike
 (<https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset>).
 It extends the preset of blockr.ui, `@blockr/ui/build`, with core’s own
 entry points. It leaves the imports of core’s React SDK, its components,
-its binding, its controls, its helpers for ids and its OpenTelemetry
-module, and of OpenTelemetry’s API, imports, as blockr.ui’s preset
-leaves its own. The page that R serves resolves all of them through its
-one import map. So a module’s bundle holds none of them. A package’s
-build adds its entry points and where they go, as in
+its binding, its controls, its helpers for ids, its plain-data helpers
+and its OpenTelemetry module, and of OpenTelemetry’s API, imports, as
+blockr.ui’s preset leaves its own. The page that R serves resolves all
+of them through its one import map. So a module’s bundle holds none of
+them. A package’s build adds its entry points and where they go, as in
 `esbuild.build({ ...preset, entryPoints: ["srcts/head-block.tsx"], outdir: "inst/js" })`.
 To the builds of its own files, it adds the vendor check of
 `@blockr/ui/build` as well, which the preset’s plugins leave out.
@@ -37,7 +37,7 @@ To the builds of its own files, it adds the vendor check of
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-|  `plugins` | [`Plugin`](https://esbuild.github.io/plugins/)\[\] | The plugins of blockr.ui’s preset, after one that leaves each import that core’s import map names an import. | [srcts/build/preset.ts:52](https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/preset.ts#L52) |
+|  `plugins` | [`Plugin`](https://esbuild.github.io/plugins/)\[\] | The plugins of blockr.ui’s preset, after one that leaves each import that core’s import map names an import. | [srcts/build/preset.ts:53](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/preset.ts#L53) |
 
 ## Schemas
 
@@ -47,7 +47,7 @@ To the builds of its own files, it adds the vendor check of
 > [`JSONSchema7`](https://json-schema.org/draft-07)
 
 Defined in:
-[srcts/build/schema.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/schema.ts#L50)
+[srcts/build/schema.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/schema.ts#L50)
 
 Reads the file at `path`, and gives the function that returns the JSON
 Schema of a type that the file exports, by the type’s name. So a
@@ -83,7 +83,7 @@ schemas of other packages as they are.
 ### TypeSchemaOptions
 
 Defined in:
-[srcts/build/schema.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/schema.ts#L13)
+[srcts/build/schema.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/schema.ts#L13)
 
 The options of typeSchemas().
 
@@ -91,5 +91,5 @@ The options of typeSchemas().
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `tsconfig?` | `readonly` | `string` | The tsconfig.json with whose compiler options TypeScript reads the file, such as the package’s `tsconfig.client.json`. Without one, TypeScript reads it with the options that ts-json-schema-generator sets. | [srcts/build/schema.ts:20](https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/schema.ts#L20) |
-|  `additionalProperties?` | `readonly` | `boolean` | Whether the schema of an object allows the properties that the object’s type does not declare, where the type gives no index signature. False by default, as in the schema of a block’s state, which allows no property but the state args of the block’s class. | [srcts/build/schema.ts:27](https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/schema.ts#L27) |
+|  `tsconfig?` | `readonly` | `string` | The tsconfig.json with whose compiler options TypeScript reads the file, such as the package’s `tsconfig.client.json`. Without one, TypeScript reads it with the options that ts-json-schema-generator sets. | [srcts/build/schema.ts:20](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/schema.ts#L20) |
+|  `additionalProperties?` | `readonly` | `boolean` | Whether the schema of an object allows the properties that the object’s type does not declare, where the type gives no index signature. False by default, as in the schema of a block’s state, which allows no property but the state args of the block’s class. | [srcts/build/schema.ts:27](https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/schema.ts#L27) |

@@ -33,6 +33,13 @@
 <li class="nav-item"><a class="nav-link" href="../../reference/index.html">R reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../../articles/typescript/index.html">TypeScript reference</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-client-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Client guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
+<li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
+    <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../../articles/get-started.html">Get started</a></li>
@@ -91,7 +98,9 @@ the state of its plugins itself, with <code>type</code> rather than
 since only such a type is assignable to the <a href="JSON.html#json"><code>Json</code></a> that core holds a plugin’s
 state as. Nothing here runs: a module reaches core’s runtime through its
 host, so that one copy of it runs on the page, and the stubs of the
-hosts, which tests run, come from <code>@blockr/core/stubs</code>.</p>
+hosts, which tests run, come from <code>@blockr/core/stubs</code>.
+Core’s client guides explain how its runtime works inside, and the
+overview of core’s client lists them (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html</a>).</p>
 <div class="section level2">
 <h2 id="the-board">The board<a class="anchor" aria-label="anchor" href="#the-board"></a>
 </h2>
@@ -258,6 +267,12 @@ they read.</td>
 <td>What core ships for the ids of what packages define, beside <a href="Core-API.html#coreapi">CoreApi</a>’s id(), which makes one, as
 <code>@blockr/core/ids</code>: how a message names an id, and whether a
 value holds one as JSON holds one.</td>
+</tr>
+<tr class="even">
+<td><a href="Util.html">Util</a></td>
+<td>What core ships to packages as <code>@blockr/core/util</code>: its
+helpers for plain data, for errors and for the text of messages, which
+core’s own code uses too.</td>
 </tr>
 </tbody>
 </table>

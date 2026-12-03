@@ -414,3 +414,10 @@ Various tools and utilities.
   scripts](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/migration-notes.md):
 - [5. Send log records and spans to an OpenTelemetry
   collector](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/opentelemetry.md):
+
+### Client guides
+
+- [The client of
+  blockr.core](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.md):
+- [Starting the
+  page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md):

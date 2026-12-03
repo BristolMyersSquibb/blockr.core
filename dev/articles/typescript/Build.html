@@ -33,6 +33,13 @@
 <li class="nav-item"><a class="nav-link" href="../../reference/index.html">R reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../../articles/typescript/index.html">TypeScript reference</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-client-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Client guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
+<li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
+    <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../../articles/get-started.html">Get started</a></li>
@@ -95,17 +102,18 @@ module’s state.</p>
 <blockquote>
 <p><code>const</code> <strong>preset</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/preset.ts#L46" class="external-link">srcts/build/preset.ts:46</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/preset.ts#L47" class="external-link">srcts/build/preset.ts:47</a></p>
 <p>The build preset, with which core’s build bundles core’s modules, and
 which core ships to packages as <code>@blockr/core/build</code>, so that
 a package that builds on core bundles its modules alike (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset</a>).
 It extends the preset of blockr.ui, <code>@blockr/ui/build</code>, with
 core’s own entry points. It leaves the imports of core’s React SDK, its
-components, its binding, its controls, its helpers for ids and its
-OpenTelemetry module, and of OpenTelemetry’s API, imports, as
-blockr.ui’s preset leaves its own. The page that R serves resolves all
-of them through its one import map. So a module’s bundle holds none of
-them. A package’s build adds its entry points and where they go, as in
+components, its binding, its controls, its helpers for ids, its
+plain-data helpers and its OpenTelemetry module, and of OpenTelemetry’s
+API, imports, as blockr.ui’s preset leaves its own. The page that R
+serves resolves all of them through its one import map. So a module’s
+bundle holds none of them. A package’s build adds its entry points and
+where they go, as in
 <code>esbuild.build({ ...preset, entryPoints: ["srcts/head-block.tsx"], outdir: "inst/js" })</code>.
 To the builds of its own files, it adds the vendor check of
 <code>@blockr/ui/build</code> as well, which the preset’s plugins leave
@@ -134,7 +142,7 @@ out.</p>
 <a href="https://esbuild.github.io/plugins/" class="external-link"><code>Plugin</code></a>[]</td>
 <td>The plugins of blockr.ui’s preset, after one that leaves each import
 that core’s import map names an import.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/preset.ts#L52" class="external-link">srcts/build/preset.ts:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/preset.ts#L53" class="external-link">srcts/build/preset.ts:53</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -150,7 +158,7 @@ that core’s import map names an import.</td>
 <p><strong>typeSchemas</strong>(<code>path</code>,
 <code>options?</code>): (<code>type</code>) =&gt; <a href="https://json-schema.org/draft-07" class="external-link"><code>JSONSchema7</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/schema.ts#L50" class="external-link">srcts/build/schema.ts:50</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/schema.ts#L50" class="external-link">srcts/build/schema.ts:50</a></p>
 <p>Reads the file at <code>path</code>, and gives the function that
 returns the JSON Schema of a type that the file exports, by the type’s
 name. So a package’s build writes the schema of a module’s state, which
@@ -198,7 +206,7 @@ are.</p>
 <div class="section level3">
 <h3 id="typeschemaoptions">TypeSchemaOptions<a class="anchor" aria-label="anchor" href="#typeschemaoptions"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/schema.ts#L13" class="external-link">srcts/build/schema.ts:13</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/schema.ts#L13" class="external-link">srcts/build/schema.ts:13</a></p>
 <p>The options of typeSchemas().</p>
 <div class="section level4">
 <h4 id="properties">Properties<a class="anchor" aria-label="anchor" href="#properties"></a>
@@ -230,7 +238,7 @@ are.</p>
 file, such as the package’s <code>tsconfig.client.json</code>. Without
 one, TypeScript reads it with the options that ts-json-schema-generator
 sets.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/schema.ts#L20" class="external-link">srcts/build/schema.ts:20</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/schema.ts#L20" class="external-link">srcts/build/schema.ts:20</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -243,7 +251,7 @@ sets.</td>
 object’s type does not declare, where the type gives no index signature.
 False by default, as in the schema of a block’s state, which allows no
 property but the state args of the block’s class.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/build/schema.ts#L27" class="external-link">srcts/build/schema.ts:27</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/build/schema.ts#L27" class="external-link">srcts/build/schema.ts:27</a></td>
 </tr>
 </tbody>
 </table>

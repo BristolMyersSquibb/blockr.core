@@ -33,6 +33,13 @@
 <li class="nav-item"><a class="nav-link" href="../../reference/index.html">R reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../../articles/typescript/index.html">TypeScript reference</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-client-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Client guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
+<li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
+    <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../../articles/get-started.html">Get started</a></li>
@@ -84,11 +91,13 @@
 React, which core’s own UIs draw with.</p>
 <p>It holds what draws nothing: the hooks through which a component
 follows its host or <a href="Core-API.html#coreapi">CoreApi</a>, among
-them useValue(), which binds a value for an input of blockr.ui, and the
-helpers that make a module or a renderer from a component. It imports
-React and nothing of blockr.ui, so that a page whose UIs bind their
-values with the hooks, but draw neither with blockr.ui’s components nor
-with React Aria’s, loads no React Aria (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle</a>).
+them useValue(), which binds a value for an input of blockr.ui, and
+useHistory(), which follows the store’s undo history, runCommand(),
+through which a UI runs an edit, and the helpers that make a module or a
+renderer from a component. It imports React and nothing of blockr.ui, so
+that a page whose UIs bind their values with the hooks, but draw neither
+with blockr.ui’s components nor with React Aria’s, loads no React Aria
+(<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle</a>).
 What core draws, such as the list in which a UI shows notifications, is
 in <code>@blockr/core/components</code>. The components themselves are
 blockr.ui’s, which a module imports as <code>@blockr/ui</code> (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3</a>).</p>
@@ -99,13 +108,23 @@ blockr.ui’s, which a module imports as <code>@blockr/ui</code> (<a href="https
 <h3 id="reactmodule">reactModule()<a class="anchor" aria-label="anchor" href="#reactmodule"></a>
 </h3>
 <blockquote>
-<p><strong>reactModule</strong>&lt;<code>H</code>&gt;(<code>Draw</code>):
+<p><strong>reactModule</strong>&lt;<code>P</code>&gt;(<code>Draw</code>):
 <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L36" class="external-link">srcts/react/module.tsx:36</a></p>
-<p>A module drawn by a React component. Core’s render() call mounts the
-component in the element, drawing it before it returns, and the cleanup
-unmounts it, which empties the element.</p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L47" class="external-link">srcts/react/module.tsx:47</a></p>
+<p>A module drawn by a React component, of any kind: the UI of a block
+class or of a board option, a renderer, or the <code>ui</code> of a
+plugin class. Core’s render() call mounts the component in the element,
+drawing it before it returns, and the cleanup unmounts it, which empties
+the element. The component gets every argument of render() but the
+element: <code>host</code> and <code>signal</code> for the UI of a block
+class or of a board option and for a renderer, as <a href="#moduleprops">ModuleProps</a> has them, and <code>core</code>,
+<code>plugin</code> and <code>signal</code> for the <code>ui</code> of a
+plugin class, as in <code>ui: reactModule(Panel)</code>, where Panel
+takes <code>{ core }</code>. The module’s render() takes what the
+component takes, and <code>el</code>. A test that calls it with every
+argument that core gives calls it through the type of the module’s kind,
+as <code>const ui: PluginModule = reactModule(Panel)</code>.</p>
 <div class="section level4">
 <h4 id="type-parameters">Type Parameters<a class="anchor" aria-label="anchor" href="#type-parameters"></a>
 </h4>
@@ -115,7 +134,8 @@ unmounts it, which empties the element.</p>
 </tr></thead>
 <tbody><tr class="odd">
 <td>
-<a id="type-parameter-reactmoduleh"></a> <code>H</code>
+<a id="type-parameter-reactmodulep"></a> <code>P</code>
+<em>extends</em> <code>object</code>
 </td>
 </tr></tbody>
 </table>
@@ -135,7 +155,7 @@ unmounts it, which empties the element.</p>
 <tbody><tr class="odd">
 <td><code>Draw</code></td>
 <td>
-<a href="https://react.dev/learn/typescript" class="external-link"><code>ComponentType</code></a>&lt;<a href="#moduleprops"><code>ModuleProps</code></a>&lt;<code>H</code>&gt;&gt;</td>
+<a href="https://react.dev/learn/typescript" class="external-link"><code>ComponentType</code></a>&lt;<code>P</code>&gt;</td>
 </tr></tbody>
 </table>
 </div>
@@ -161,7 +181,7 @@ unmounts it, which empties the element.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L41" class="external-link">srcts/react/module.tsx:41</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 <hr>
@@ -170,10 +190,11 @@ returns, and returns the cleanup, which unmounts it.</td>
 <div class="section level3">
 <h3 id="moduleprops">ModuleProps<a class="anchor" aria-label="anchor" href="#moduleprops"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L24" class="external-link">srcts/react/module.tsx:24</a></p>
-<p>What a module that reactModule() makes hands its component: the host
-that core mounts the module with, and the signal that core aborts as it
-unmounts the module.</p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L25" class="external-link">srcts/react/module.tsx:25</a></p>
+<p>What a module that reactModule() makes hands its component, where the
+module is the UI of a block class or of a board option, or a renderer:
+the host that core mounts the module with, and the signal that core
+aborts as it unmounts the module.</p>
 <div class="section level4">
 <h4 id="type-parameters-1">Type Parameters<a class="anchor" aria-label="anchor" href="#type-parameters-1"></a>
 </h4>
@@ -214,7 +235,7 @@ unmounts the module.</p>
 <td><code>readonly</code></td>
 <td><code>H</code></td>
 <td>The host that core mounts the module with.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L26" class="external-link">srcts/react/module.tsx:26</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L27" class="external-link">srcts/react/module.tsx:27</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -223,7 +244,7 @@ unmounts the module.</p>
 <td><code>readonly</code></td>
 <td><a href="https://developer.mozilla.org/docs/Web/API/AbortSignal" class="external-link"><code>AbortSignal</code></a></td>
 <td>The signal that core aborts as it unmounts the module.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L28" class="external-link">srcts/react/module.tsx:28</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L29" class="external-link">srcts/react/module.tsx:29</a></td>
 </tr>
 </tbody>
 </table>
@@ -237,7 +258,7 @@ unmounts the module.</p>
 <p><strong>outputRenderer</strong>&lt;<code>O</code>,
 <code>P</code>&gt;(<code>Draw</code>): <a href="Outputs.html#outputmodule"><code>OutputModule</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L97" class="external-link">srcts/react/module.tsx:97</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L108" class="external-link">srcts/react/module.tsx:108</a></p>
 <p>A renderer of an output class, drawn by a React component, which gets
 the output as its class’s contract types it, since R writes every output
 by its class’s schema. Around the component, the renderer does two
@@ -308,7 +329,7 @@ a notification about the block, which the frontend places.</p>
 <div class="section level3">
 <h3 id="outputprops">OutputProps<a class="anchor" aria-label="anchor" href="#outputprops"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L61" class="external-link">srcts/react/module.tsx:61</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L72" class="external-link">srcts/react/module.tsx:72</a></p>
 <p>What outputRenderer() hands a renderer’s component: what its output
 host holds, with the output and its parameters typed by the output
 class’s contract, and the host itself.</p>
@@ -368,7 +389,7 @@ class’s contract, and the host itself.</p>
 <td><code>O</code></td>
 <td>The output that the host holds, typed by the output class’s
 contract.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L63" class="external-link">srcts/react/module.tsx:63</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L74" class="external-link">srcts/react/module.tsx:74</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -380,7 +401,7 @@ contract.</td>
 | <code>null</code>
 </td>
 <td>The output’s binary body, such as a plot’s PNG.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L65" class="external-link">srcts/react/module.tsx:65</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L76" class="external-link">srcts/react/module.tsx:76</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -389,7 +410,7 @@ contract.</td>
 <td><code>readonly</code></td>
 <td><code>P</code></td>
 <td>The parameters that the output was asked with.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L67" class="external-link">srcts/react/module.tsx:67</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L78" class="external-link">srcts/react/module.tsx:78</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -398,7 +419,7 @@ contract.</td>
 <td><code>readonly</code></td>
 <td><code>boolean</code></td>
 <td>Whether core is asking R for a newer output.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L69" class="external-link">srcts/react/module.tsx:69</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L80" class="external-link">srcts/react/module.tsx:80</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -411,7 +432,7 @@ contract.</td>
 </td>
 <td>Why the latest ask failed, which core raises as a notification about
 the block too.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L74" class="external-link">srcts/react/module.tsx:74</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L85" class="external-link">srcts/react/module.tsx:85</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -422,7 +443,7 @@ the block too.</td>
 <td>The host itself, through which the renderer reads the board options
 of its output family, asks for other parameters, calls requests and
 reports what the user did.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/module.tsx#L80" class="external-link">srcts/react/module.tsx:80</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/module.tsx#L91" class="external-link">srcts/react/module.tsx:91</a></td>
 </tr>
 </tbody>
 </table>
@@ -442,7 +463,7 @@ reports what the user did.</td>
 <p><strong>useValue</strong>&lt;<code>S</code>&gt;(<code>host</code>,
 <code>key</code>): <code>Bound</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L97" class="external-link">srcts/react/hooks.ts:97</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L98" class="external-link">srcts/react/hooks.ts:98</a></p>
 <p>Binds a block’s state arg by its name, or a board option’s value, for
 as long as the component is mounted. It gives the input that shows the
 value a Bound, the interface that blockr.ui defines. Given two functions
@@ -508,7 +529,7 @@ refuses, so that core raises none, since the component shows why as
 <p><strong>useValue</strong>&lt;<code>S</code>&gt;(<code>host</code>,
 <code>read</code>, <code>change</code>): <code>Bound</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L98" class="external-link">srcts/react/hooks.ts:98</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L99" class="external-link">srcts/react/hooks.ts:99</a></p>
 <p>Binds a block’s state arg by its name, or a board option’s value, for
 as long as the component is mounted. It gives the input that shows the
 value a Bound, the interface that blockr.ui defines. Given two functions
@@ -574,7 +595,7 @@ refuses, so that core raises none, since the component shows why as
 <p><strong>useValue</strong>&lt;<code>V</code>&gt;(<code>host</code>):
 <code>Bound</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L99" class="external-link">srcts/react/hooks.ts:99</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L100" class="external-link">srcts/react/hooks.ts:100</a></p>
 <p>Binds a block’s state arg by its name, or a board option’s value, for
 as long as the component is mounted. It gives the input that shows the
 value a Bound, the interface that blockr.ui defines. Given two functions
@@ -633,7 +654,7 @@ refuses, so that core raises none, since the component shows why as
 <p><strong>useRequest</strong>&lt;<code>S</code>&gt;(<code>host</code>,
 <code>name</code>, <code>options?</code>): <a href="#answered"><code>Answered</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L193" class="external-link">srcts/react/hooks.ts:193</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L194" class="external-link">srcts/react/hooks.ts:194</a></p>
 <p>Follows a request of the block’s class or of the board option, asked
 again whenever its parameters, what it reads or the revisions of the
 block’s linked data inputs change.</p>
@@ -691,7 +712,7 @@ block’s linked data inputs change.</p>
 <p><strong>useRequest</strong>&lt;<code>V</code>&gt;(<code>host</code>,
 <code>name</code>, <code>options?</code>): <a href="#answered"><code>Answered</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L194" class="external-link">srcts/react/hooks.ts:194</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L195" class="external-link">srcts/react/hooks.ts:195</a></p>
 <p>Follows a request of the block’s class or of the board option, asked
 again whenever its parameters, what it reads or the revisions of the
 block’s linked data inputs change.</p>
@@ -747,7 +768,7 @@ block’s linked data inputs change.</p>
 <div class="section level3">
 <h3 id="requestoptions">RequestOptions<a class="anchor" aria-label="anchor" href="#requestoptions"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L178" class="external-link">srcts/react/hooks.ts:178</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L179" class="external-link">srcts/react/hooks.ts:179</a></p>
 <p>What useRequest() takes beside the host and the request’s name.</p>
 <div class="section level4">
 <h4 id="properties-2">Properties<a class="anchor" aria-label="anchor" href="#properties-2"></a>
@@ -777,7 +798,7 @@ block’s linked data inputs change.</p>
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="JSON.html#json"><code>Json</code></a>&gt;&gt;</td>
 <td>The args that the request passes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L180" class="external-link">srcts/react/hooks.ts:180</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L181" class="external-link">srcts/react/hooks.ts:181</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -787,7 +808,7 @@ block’s linked data inputs change.</p>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>What else the request reads, such as a state arg that its function
 names, so that the request is asked again as it changes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L185" class="external-link">srcts/react/hooks.ts:185</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L186" class="external-link">srcts/react/hooks.ts:186</a></td>
 </tr>
 </tbody>
 </table>
@@ -797,7 +818,7 @@ names, so that the request is asked again as it changes.</td>
 <div class="section level3">
 <h3 id="answered">Answered<a class="anchor" aria-label="anchor" href="#answered"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L165" class="external-link">srcts/react/hooks.ts:165</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L166" class="external-link">srcts/react/hooks.ts:166</a></p>
 <p>The last answer of a request, which stays while the request is asked
 again, why the latest request failed, if it did, and whether the request
 is being asked. The answer is for older data while the request is being
@@ -832,7 +853,7 @@ their revisions changed.</p>
 | <code>undefined</code>
 </td>
 <td>The last answer, or undefined before the first.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L167" class="external-link">srcts/react/hooks.ts:167</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L168" class="external-link">srcts/react/hooks.ts:168</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -843,7 +864,7 @@ their revisions changed.</p>
 <code>string</code> | <code>null</code>
 </td>
 <td>Why the latest ask failed, or null where it did not.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L169" class="external-link">srcts/react/hooks.ts:169</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L170" class="external-link">srcts/react/hooks.ts:170</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -853,7 +874,7 @@ their revisions changed.</p>
 <td><code>boolean</code></td>
 <td>True from each ask until its answer or its failure, as an output
 host’s loading() is while core asks R for a newer output.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L174" class="external-link">srcts/react/hooks.ts:174</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L175" class="external-link">srcts/react/hooks.ts:175</a></td>
 </tr>
 </tbody>
 </table>
@@ -867,7 +888,7 @@ host’s loading() is while core asks R for a newer output.</td>
 <p><strong>useStatus</strong>(<code>core</code>, <code>block</code>): <a href="Evaluation.html#blockstatus"><code>BlockStatus</code></a> |
 <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L327" class="external-link">srcts/react/hooks.ts:327</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L350" class="external-link">srcts/react/hooks.ts:350</a></p>
 <p>The block’s status, which the scheduler keeps the same object until
 it announces that it changed.</p>
 <div class="section level4">
@@ -915,7 +936,7 @@ it announces that it changed.</p>
 <blockquote>
 <p><strong>useOutput</strong>(<code>host</code>): <a href="#outputsnapshot"><code>OutputSnapshot</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L63" class="external-link">srcts/react/hooks.ts:63</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L64" class="external-link">srcts/react/hooks.ts:64</a></p>
 <p>What the output host holds, for a renderer written in React, which
 draws again as the host announces “output”.</p>
 <div class="section level4">
@@ -942,7 +963,7 @@ draws again as the host announces “output”.</p>
 <div class="section level3">
 <h3 id="outputsnapshot">OutputSnapshot<a class="anchor" aria-label="anchor" href="#outputsnapshot"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L37" class="external-link">srcts/react/hooks.ts:37</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L38" class="external-link">srcts/react/hooks.ts:38</a></p>
 <p>What an output host holds at one moment. A renderer reads the board
 options of its output family through the host’s option(), whose values
 change only with the output.</p>
@@ -972,7 +993,7 @@ change only with the output.</p>
 <td><code>readonly</code></td>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>The output that the host holds, as its output() gives it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L39" class="external-link">srcts/react/hooks.ts:39</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L40" class="external-link">srcts/react/hooks.ts:40</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -984,7 +1005,7 @@ change only with the output.</p>
 | <code>null</code>
 </td>
 <td>The output’s binary body, as the host’s body() gives it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L41" class="external-link">srcts/react/hooks.ts:41</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L42" class="external-link">srcts/react/hooks.ts:42</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -994,7 +1015,7 @@ change only with the output.</p>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>The parameters that the output was asked with, as the host’s
 params() gives them.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L46" class="external-link">srcts/react/hooks.ts:46</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L47" class="external-link">srcts/react/hooks.ts:47</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1005,7 +1026,7 @@ params() gives them.</td>
 <td><code>boolean</code></td>
 <td>Whether core is asking R for a newer output, as the host’s loading()
 says.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L50" class="external-link">srcts/react/hooks.ts:50</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L51" class="external-link">srcts/react/hooks.ts:51</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1017,7 +1038,7 @@ says.</td>
 <code>null</code>
 </td>
 <td>Why the latest ask failed, as the host’s error() gives it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L52" class="external-link">srcts/react/hooks.ts:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L53" class="external-link">srcts/react/hooks.ts:53</a></td>
 </tr>
 </tbody>
 </table>
@@ -1033,7 +1054,7 @@ says.</td>
 <blockquote>
 <p><strong>useBoard</strong>(<code>core</code>): <a href="Board.html#board"><code>Board</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L296" class="external-link">srcts/react/hooks.ts:296</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L297" class="external-link">srcts/react/hooks.ts:297</a></p>
 <p>The board, which the store keeps the same object until it announces a
 change. Given <code>select</code>, the hook gives what
 <code>select</code> takes from the board instead, such as each block’s
@@ -1080,7 +1101,7 @@ each time.</p>
 <p><strong>useBoard</strong>&lt;<code>T</code>&gt;(<code>core</code>,
 <code>select</code>): <code>T</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L297" class="external-link">srcts/react/hooks.ts:297</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L298" class="external-link">srcts/react/hooks.ts:298</a></p>
 <p>The board, which the store keeps the same object until it announces a
 change. Given <code>select</code>, the hook gives what
 <code>select</code> takes from the board instead, such as each block’s
@@ -1144,13 +1165,77 @@ each time.</p>
 </div>
 </div>
 <div class="section level3">
+<h3 id="usehistory">useHistory()<a class="anchor" aria-label="anchor" href="#usehistory"></a>
+</h3>
+<blockquote>
+<p><strong>useHistory</strong>(<code>core</code>):
+<code>object</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L328" class="external-link">srcts/react/hooks.ts:328</a></p>
+<p>Whether the store’s history holds a step to undo and a step to redo,
+whoever took them, as a frontend’s Undo and Redo buttons show it.</p>
+<div class="section level4">
+<h4 id="parameters-11">Parameters<a class="anchor" aria-label="anchor" href="#parameters-11"></a>
+</h4>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><code>core</code></td>
+<td>
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a>,
+<code>"store"</code>&gt;</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level4">
+<h4 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a>
+</h4>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+<th>Defined in</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>canUndo</code></td>
+<td><code>boolean</code></td>
+<td>Whether the history holds a step to undo.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L330" class="external-link">srcts/react/hooks.ts:330</a></td>
+</tr>
+<tr class="even">
+<td><code>canRedo</code></td>
+<td><code>boolean</code></td>
+<td>Whether the history holds a step to redo.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L332" class="external-link">srcts/react/hooks.ts:332</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="section level3">
 <h3 id="usenotified">useNotified()<a class="anchor" aria-label="anchor" href="#usenotified"></a>
 </h3>
 <blockquote>
 <p><strong>useNotified</strong>(<code>core</code>, <code>about</code>):
 readonly <a href="Notifications.html#notification"><code>Notification</code></a>[]</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/react/hooks.ts#L351" class="external-link">srcts/react/hooks.ts:351</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/hooks.ts#L374" class="external-link">srcts/react/hooks.ts:374</a></p>
 <p>The notifications about the board object given, or every notification
 of the board given null, in the order they came: those about a block for
 its card, or those about a plugin for the plugin’s UI and for the
@@ -1159,7 +1244,7 @@ until one comes or goes, so the component draws them again only then.
 The board object goes by its kind and its id, so that a component may
 give a new object on each render, as <code>{ plugin: id }</code>.</p>
 <div class="section level4">
-<h4 id="parameters-11">Parameters<a class="anchor" aria-label="anchor" href="#parameters-11"></a>
+<h4 id="parameters-12">Parameters<a class="anchor" aria-label="anchor" href="#parameters-12"></a>
 </h4>
 <table class="table">
 <colgroup>
@@ -1193,9 +1278,106 @@ give a new object on each render, as <code>{ plugin: id }</code>.</p>
 </table>
 </div>
 <div class="section level4">
-<h4 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a>
+<h4 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a>
 </h4>
 <p>readonly <a href="Notifications.html#notification"><code>Notification</code></a>[]</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="edits">Edits<a class="anchor" aria-label="anchor" href="#edits"></a>
+</h2>
+<div class="section level3">
+<h3 id="runcommand">runCommand()<a class="anchor" aria-label="anchor" href="#runcommand"></a>
+</h3>
+<div class="section level4">
+<h4 id="call-signature-7">Call Signature<a class="anchor" aria-label="anchor" href="#call-signature-7"></a>
+</h4>
+<blockquote>
+<p><strong>runCommand</strong>(<code>core</code>, <code>id</code>,
+<code>args?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/edits.ts#L19" class="external-link">srcts/react/edits.ts:19</a></p>
+<p>Runs the command with the args as an edit of the user, through <a href="Core-API.html#coreapi">CoreApi</a>, and resolves whether it ran.
+Where the store or the command registry refuses it, core tells the user
+why.</p>
+<div class="section level5">
+<h5 id="parameters-13">Parameters<a class="anchor" aria-label="anchor" href="#parameters-13"></a>
+</h5>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>core</code></td>
+<td>
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a>,
+<code>"commands"</code>&gt;</td>
+</tr>
+<tr class="even">
+<td><code>id</code></td>
+<td><a href="Board.html#commandid"><code>CommandId</code></a></td>
+</tr>
+<tr class="odd">
+<td><code>args?</code></td>
+<td><a href="JSON.html#json"><code>Json</code></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level5">
+<h5 id="returns-13">Returns<a class="anchor" aria-label="anchor" href="#returns-13"></a>
+</h5>
+<p><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
+</div>
+</div>
+<div class="section level4">
+<h4 id="call-signature-8">Call Signature<a class="anchor" aria-label="anchor" href="#call-signature-8"></a>
+</h4>
+<blockquote>
+<p><strong>runCommand</strong>(<code>core</code>, <code>batch</code>):
+<a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/react/edits.ts#L24" class="external-link">srcts/react/edits.ts:24</a></p>
+<p>Runs the commands of the batch in order, as one edit of the user, and
+resolves whether they ran.</p>
+<div class="section level5">
+<h5 id="parameters-14">Parameters<a class="anchor" aria-label="anchor" href="#parameters-14"></a>
+</h5>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>core</code></td>
+<td>
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a>,
+<code>"commands"</code>&gt;</td>
+</tr>
+<tr class="even">
+<td><code>batch</code></td>
+<td>readonly <a href="Board-actions.html#commandcall"><code>CommandCall</code></a>[]</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level5">
+<h5 id="returns-14">Returns<a class="anchor" aria-label="anchor" href="#returns-14"></a>
+</h5>
+<p><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
+</div>
 </div>
 </div>
 </div>

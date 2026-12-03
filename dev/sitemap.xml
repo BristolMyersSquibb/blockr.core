@@ -1,11 +1,13 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/LICENSE.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/block-expressions.html</loc></url>
+<url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/create-block.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/get-started.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/index.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/migration-notes.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/opentelemetry.html</loc></url>
+<url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Basic-frontend-and-plugins.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Block-UIs.html</loc></url>
@@ -33,6 +35,7 @@
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Test-mode.html</loc></url>
+<url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Util.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/index.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/authors.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/index.html</loc></url>

@@ -92,26 +92,26 @@ new_filebrowser_block(volumes = vols)
 run_block_request(filebrowser_block, "list_dir", args = list(volumes = vols))
 #> $dirs
 #>        name             modified
-#> 1      Meta 2026-12-03T14:35:32Z
-#> 2         R 2026-12-03T14:35:31Z
-#> 3     board 2026-12-03T14:35:29Z
-#> 4      help 2026-12-03T14:35:32Z
-#> 5      html 2026-12-03T14:35:32Z
-#> 6       ids 2026-12-03T14:35:29Z
-#> 7        js 2026-12-03T14:35:29Z
-#> 8   outputs 2026-12-03T14:35:29Z
-#> 9  protocol 2026-12-03T14:35:29Z
-#> 10 registry 2026-12-03T14:35:29Z
-#> 11    types 2026-12-03T14:35:29Z
+#> 1      Meta 2026-12-03T14:54:03Z
+#> 2         R 2026-12-03T14:54:02Z
+#> 3     board 2026-12-03T14:53:59Z
+#> 4      help 2026-12-03T14:54:03Z
+#> 5      html 2026-12-03T14:54:03Z
+#> 6       ids 2026-12-03T14:53:59Z
+#> 7        js 2026-12-03T14:53:59Z
+#> 8   outputs 2026-12-03T14:53:59Z
+#> 9  protocol 2026-12-03T14:53:59Z
+#> 10 registry 2026-12-03T14:53:59Z
+#> 11    types 2026-12-03T14:53:59Z
 #> 
 #> $files
 #>          name   size             modified
-#> 1 DESCRIPTION   3585 2026-12-03T14:35:33Z
-#> 2       INDEX   2063 2026-12-03T14:35:32Z
-#> 3   NAMESPACE  10868 2026-12-03T14:35:29Z
-#> 4     NEWS.md 189762 2026-12-03T14:35:29Z
-#> 5   README.md   3849 2026-12-03T14:35:29Z
-#> 6      SHA256  28093 2026-12-03T14:35:32Z
-#> 7    WORDLIST    954 2026-12-03T14:35:29Z
+#> 1 DESCRIPTION   3585 2026-12-03T14:54:04Z
+#> 2       INDEX   2063 2026-12-03T14:54:03Z
+#> 3   NAMESPACE  10868 2026-12-03T14:53:59Z
+#> 4     NEWS.md 191478 2026-12-03T14:53:59Z
+#> 5   README.md   3849 2026-12-03T14:53:59Z
+#> 6      SHA256  28509 2026-12-03T14:54:03Z
+#> 7    WORDLIST    954 2026-12-03T14:53:59Z
 #> 
 ```

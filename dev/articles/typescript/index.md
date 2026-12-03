@@ -19,7 +19,9 @@ type is assignable to the
 that core holds a plugin’s state as. Nothing here runs: a module reaches
 core’s runtime through its host, so that one copy of it runs on the
 page, and the stubs of the hosts, which tests run, come from
-`@blockr/core/stubs`.
+`@blockr/core/stubs`. Core’s client guides explain how its runtime works
+inside, and the overview of core’s client lists them
+(<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html>).
 
 ## The board
 
@@ -64,6 +66,7 @@ copy.
 | [Controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Controls.md) | Inputs for packages that write their modules without React, which core ships to packages as `@blockr/core/controls`. |
 | [Binding](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.md) | The binding of a control to one value, which core ships to packages as `@blockr/core/binding`, and the requests that follow what they read. |
 | [Ids](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Ids.md) | What core ships for the ids of what packages define, beside [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s id(), which makes one, as `@blockr/core/ids`: how a message names an id, and whether a value holds one as JSON holds one. |
+| [Util](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Util.md) | What core ships to packages as `@blockr/core/util`: its helpers for plain data, for errors and for the text of messages, which core’s own code uses too. |
 
 ## Testing and building
 

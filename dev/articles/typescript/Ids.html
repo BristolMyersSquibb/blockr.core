@@ -33,6 +33,13 @@
 <li class="nav-item"><a class="nav-link" href="../../reference/index.html">R reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../../articles/typescript/index.html">TypeScript reference</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-client-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Client guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
+<li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
+    <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../../articles/get-started.html">Get started</a></li>
@@ -92,7 +99,7 @@ plugin’s class that reads the plugin’s state.</p>
 <blockquote>
 <p><strong>idText</strong>(<code>x</code>): <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/ids/index.ts#L19" class="external-link">srcts/ids/index.ts:19</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/ids/index.ts#L19" class="external-link">srcts/ids/index.ts:19</a></p>
 <p>How a message names an id, as “head_block of blockr.core”, or by the
 id alone for what an app script defines.</p>
 <div class="section level3">
@@ -139,7 +146,7 @@ id alone for what an app script defines.</p>
 <p><strong>isIdRecord</strong>(<code>x</code>, <code>nullable?</code>):
 <code>x is { package: string; id: string }</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/ids/index.ts#L29" class="external-link">srcts/ids/index.ts:29</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/ids/index.ts#L29" class="external-link">srcts/ids/index.ts:29</a></p>
 <p>Whether <code>x</code> holds a package and an id as an id does, as
 JSON gives one: an object of exactly <code>package</code>, a non-empty
 string, or null where <code>nullable</code> is true, and <a href="Stubs.html#id"><code>id</code></a>, a non-empty string. These are
@@ -178,7 +185,7 @@ takes.</p>
 <p><strong>isIdRecord</strong>(<code>x</code>, <code>nullable</code>): x
 is { package: string | null; id: string }</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/44cc1309a8bc3ca8e69ad73708dcee1426d866ab/srcts/ids/index.ts#L42" class="external-link">srcts/ids/index.ts:42</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/bf3423008fe263f258fddbe2eaa48c111dc2cdac/srcts/ids/index.ts#L42" class="external-link">srcts/ids/index.ts:42</a></p>
 <p>Whether <code>x</code> holds a package and an id, or null and an id,
 where <code>nullable</code> is true.</p>
 <div class="section level4">
