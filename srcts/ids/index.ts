@@ -7,6 +7,10 @@
  * copy, core's runtime too.
  * Neither keeps a table of ids, so code that gets no `core` uses them as well,
  * such as the code of a plugin's class that reads the plugin's state.
+ *
+ * The guide to the React SDK, the binding and the controls covers these
+ * helpers beside the other entries that a module imports
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html).
  * @module
  */
 

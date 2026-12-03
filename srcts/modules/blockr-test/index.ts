@@ -14,6 +14,10 @@
  * each part of what a frontend offers other plugins.
  * A page outside test mode loads none of this module.
  * R exports each block's latest result itself, through `exportTestValues()`.
+ *
+ * The guide to the build and the tests explains how R's end-to-end tests use
+ * this module
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html).
  * @module
  */
 

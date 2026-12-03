@@ -1,3 +1,6 @@
+// Core's tests run by this file, as the guide to the build and the tests
+// explains (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html).
+
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
