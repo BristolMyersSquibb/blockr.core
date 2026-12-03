@@ -122,6 +122,8 @@
 //   util/util.js.
 // - The licenses of what the files in inst/js, inst/types and inst/ids hold
 //   from other projects go into LICENSES in each of these directories.
+//   The build writes each with licenses() of @blockr/ui/build, from the npm
+//   packages that bundledPackages() of @blockr/ui/build gives for each file.
 //   Each has a line for each package from node_modules, with its version, its
 //   author where its package.json names one, and the files that hold its code.
 //   Each project whose work one of core's own sources holds gets a line too,
@@ -151,7 +153,8 @@ import tailwindcss from "@tailwindcss/postcss";
 import * as esbuild from "esbuild";
 import postcss from "postcss";
 import ts from "typescript";
-import { staticImports, themeCheck, vendorCheck } from "@blockr/ui/build";
+import { bundledPackages, licenses, staticImports, themeCheck, vendorCheck } from "@blockr/ui/build";
+import type { BundledPackage, CopiedSource } from "@blockr/ui/build";
 import { IMPORTS, importFile, OTEL_API } from "../import-map/index.ts";
 import type { Import } from "../import-map/index.ts";
 import { listing } from "../util/index.ts";
@@ -215,8 +218,8 @@ export async function stylesheet(file: string): Promise<{ css: string; scanned: 
 // license comments, into one file in `out`, which it resolves from core's
 // repo, and returns the file's name and the imports that the file leaves to
 // the page's import map, those that `input` names external.
-// It returns what the file holds from other projects too, as
-// licensedSources() gives it.
+// It returns the npm packages whose code the file holds too, as
+// bundledPackages() gives them.
 // The name holds a hash of the content, as vendor-3f2a9c1d.js, so that no
 // browser runs an old copy from its cache, since what imports the file imports
 // it by that name.
@@ -227,7 +230,7 @@ async function vendored(
   name: string,
   input: Pick<esbuild.BuildOptions, "stdin" | "entryPoints" | "nodePaths" | "external">,
   hashed = true,
-): Promise<{ file: string; imports: string[]; sources: string[] }> {
+): Promise<{ file: string; imports: string[]; packages: BundledPackage[] }> {
   const result = await esbuild.build({
     absWorkingDir: repo,
     ...input,
@@ -252,7 +255,7 @@ async function vendored(
   return {
     file,
     imports: externalImports(result.metafile),
-    sources: [...licensedSources(result.metafile, repo).values()].flat(),
+    packages: [...bundledPackages(result.metafile, repo).values()].flat(),
   };
 }
 
@@ -269,29 +272,24 @@ function externalImports(metafile: esbuild.Metafile): string[] {
   );
 }
 
-// What each file of a build holds from other projects, by the file's path:
-// the directory of each package from node_modules whose code it bundles, and
-// each of core's sources that COPIED names. The metafile gives each path from
-// `dir`, the working directory of the build, whose srcts holds core's sources.
-// An input that puts no code into the file counts for none, as a module that
-// only passes on another's exports, such as `@blockr/ui/icons`, which passes
-// on Lucide's icons.
-function licensedSources(metafile: esbuild.Metafile, dir: string): Map<string, string[]> {
+// Each of core's sources that COPIED names, as licenses() takes it, with the
+// files of the builds of `metafiles` that hold its work, by their paths.
+// The metafiles give each path from `dir`, the working directory of the
+// builds, whose srcts holds core's sources.
+// A file holds a source only where some of the source's code reached it, as
+// bundledPackages() counts a package for a file.
+function copiedSources(metafiles: readonly esbuild.Metafile[], dir: string): CopiedSource[] {
   const src = join(dir, "srcts");
-  const bundled = new Map<string, string[]>();
-  for (const [output, { inputs }] of Object.entries(metafile.outputs)) {
-    const sources = new Set(
-      Object.entries(inputs).flatMap(([input, { bytesInOutput }]) => {
-        if (bytesInOutput === 0) return [];
-        const found = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)?.[1];
-        if (found !== undefined) return [resolve(dir, found)];
-        const file = resolve(dir, input);
-        return COPIED.has(relative(src, file)) ? [file] : [];
-      }),
-    );
-    if (sources.size > 0) bundled.set(resolve(dir, output), [...sources]);
-  }
-  return bundled;
+  const outputs = metafiles.flatMap((metafile) => Object.entries(metafile.outputs));
+  return [...COPIED].map(([source, work]) => ({
+    ...work,
+    files: outputs.flatMap(([output, { inputs }]) => {
+      const holds = Object.entries(inputs).some(
+        ([input, { bytesInOutput }]) => bytesInOutput > 0 && relative(src, resolve(dir, input)) === source,
+      );
+      return holds ? [resolve(dir, output)] : [];
+    }),
+  }));
 }
 
 // The packages that core's code imports, which the build bundles into
@@ -312,11 +310,11 @@ function iconsEntry(src: string): string {
 
 // Bundles the packages that VENDOR_IMPORTS names, and the icons that
 // srcts/icons/index.ts exports, where srcts holds that file, into one minified
-// file in `out`, as vendor-3f2a9c1d.js, and returns its name and what it holds
-// from other projects.
+// file in `out`, as vendor-3f2a9c1d.js, and returns its name and the npm
+// packages whose code it holds.
 // The file exports the names of the packages and of the icons as they are,
 // which core's code imports.
-async function vendorBundle(src: string, out: string): Promise<{ file: string; sources: string[] }> {
+async function vendorBundle(src: string, out: string): Promise<{ file: string; packages: BundledPackage[] }> {
   const icons = iconsEntry(src);
   return vendored(out, "vendor", {
     stdin: {
@@ -535,16 +533,16 @@ function apart(
 
 // Bundles the parts of OpenTelemetry's SDK that srcts/otel/sdk.ts names into
 // one file in `out`, as opentelemetry-3f2a9c1d.js, as it bundles React, and
-// returns its name with the imports that it leaves to the import map and what
-// it holds from other projects, or writes nothing where srcts holds no such
-// file.
+// returns its name with the imports that it leaves to the import map and the
+// npm packages whose code it holds, or writes nothing where srcts holds no
+// such file.
 // The bundle leaves its imports of OpenTelemetry's API imports, so that the
 // SDK records through the API that core's runtime and the modules of packages
 // use.
 async function otelSdk(
   src: string,
   out: string,
-): Promise<{ file: string; imports: string[]; sources: string[] } | undefined> {
+): Promise<{ file: string; imports: string[]; packages: BundledPackage[] } | undefined> {
   const entry = join(src, "otel", "sdk.ts");
   if (!existsSync(entry)) return undefined;
   return vendored(out, "opentelemetry", { entryPoints: [entry], nodePaths: [join(repo, "node_modules")], external: [OTEL_API] });
@@ -552,8 +550,8 @@ async function otelSdk(
 
 // Bundles OpenTelemetry's API into the file in `out` that the import map names
 // for it, opentelemetry-api.js, with its default export too, and returns the
-// file's name and what it holds from other projects.
-async function otelApi(out: string): Promise<{ file: string; sources: string[] }> {
+// file's name and the npm packages whose code it holds.
+async function otelApi(out: string): Promise<{ file: string; packages: BundledPackage[] }> {
   return vendored(
     out,
     importFile(OTEL_API).replace(/\.js$/, ""),
@@ -665,20 +663,20 @@ export async function build(root: string): Promise<string[]> {
   const metafiles = [...results.map((result) => result.metafile), ...apartFiles.metafiles()];
   tableCheck(root, src, out, runtime, metafiles);
   const written = metafiles.flatMap((metafile) => Object.keys(metafile.outputs));
-  // What each file holds from other projects, by the file's path.
-  const bundled = new Map(metafiles.flatMap((metafile) => [...licensedSources(metafile, root)]));
+  // The npm packages whose code each file holds, by the file's path.
+  const bundled = new Map(metafiles.flatMap((metafile) => [...bundledPackages(metafile, root)]));
   written.push(relative(root, join(out, vendor.file)));
-  bundled.set(join(out, vendor.file), vendor.sources);
+  bundled.set(join(out, vendor.file), vendor.packages);
   if (otel !== undefined) {
     written.push(relative(root, join(out, otel.file)));
-    bundled.set(join(out, otel.file), otel.sources);
+    bundled.set(join(out, otel.file), otel.packages);
   }
   // OpenTelemetry's API, where core's runtime, a module, a library or the
   // bundle of the SDK imports it.
   if ([...metafiles.flatMap(externalImports), ...(otel?.imports ?? [])].includes(OTEL_API)) {
     const api = await otelApi(out);
     written.push(relative(root, join(out, api.file)));
-    bundled.set(join(out, api.file), api.sources);
+    bundled.set(join(out, api.file), api.packages);
   }
 
   // The entries of core's files in the import map that the page R serves
@@ -717,119 +715,37 @@ export async function build(root: string): Promise<string[]> {
     sheets.push(file);
     for (const path of built.scanned) scanned.add(path);
     written.push(relative(root, file));
-    bundled.set(file, [join(repo, "node_modules", "tailwindcss")]);
+    bundled.set(file, [{ name: "tailwindcss", dir: join(repo, "node_modules", "tailwindcss") }]);
   }
   await themeCheck({ stylesheets: sheets, code: [...scanned].sort() });
 
-  written.push(...(await licenses(root, out, bundled)));
+  const listed = await licenses(out, bundled, { kept: KEPT, copied: copiedSources(metafiles, root) });
+  if (listed !== undefined) written.push(relative(root, listed));
   return written.sort();
 }
 
-// The parts of a package's package.json that LICENSES names.
-interface Manifest {
-  name: string;
-  version: string;
-  author?: string | { name?: string };
-}
+// The directory of kept license files, for the packages that npm installs
+// without one, each in a directory of the package's name, as
+// srcts/build/licenses/@cfworker/json-schema/LICENSE.md.
+// It is the one in core's repo, whatever root the build runs on, since the
+// packages come from core's node_modules.
+const KEPT = join(repo, "srcts", "build", "licenses");
+
+// The words that ids are made of are picked from the word lists of two
+// projects, which share one license.
+// These are the lines that LICENSES names the projects by, and the file that
+// holds their license.
+const WORD_LISTS = {
+  projects: [
+    "The word lists of adjective-adjective-animal, by Grant Forrest",
+    "The word lists of the R package ids, by Rich FitzJohn",
+  ],
+  license: join(KEPT, "word-lists", "LICENSE"),
+};
 
 // The sources of core that hold work from other projects, by their paths in
-// srcts. For each, the lines that LICENSES names the projects by, and the
-// directory in srcts/build/licenses that holds their license.
-// The words that ids are made of are picked from the word lists of two
-// projects, which share one license text.
-const COPIED = new Map([
-  [
-    "store/words.ts",
-    {
-      projects: [
-        "The word lists of adjective-adjective-animal, by Grant Forrest",
-        "The word lists of the R package ids, by Rich FitzJohn",
-      ],
-      license: "word-lists",
-    },
-  ],
-]);
-
-// The text of each license file in a package's directory, such as LICENSE or
-// LICENSE.md, or none where the directory holds none or does not exist.
-async function licenseTexts(dir: string): Promise<string[]> {
-  if (!existsSync(dir)) return [];
-  const files = (await readdir(dir)).filter((file) => /^(licen[cs]e|copying)/i.test(file)).sort();
-  return Promise.all(files.map(async (file) => (await readFile(join(dir, file), "utf8")).replace(/\r\n/g, "\n").trimEnd()));
-}
-
-// The author that a package's package.json names, without an email or a URL.
-function authorName(manifest: Manifest): string | undefined {
-  const name = typeof manifest.author === "string" ? manifest.author.replace(/\s*[<(].*$/, "") : manifest.author?.name;
-  return name === undefined || name === "" ? undefined : name;
-}
-
-// Writes the licenses of what the files in `dir` hold from other projects
-// into `dir`, as LICENSES, and returns its path from `root`.
-// For each file, `bundled` gives what it holds, by the file's path: the
-// directories of packages from node_modules and the sources that COPIED names.
-// A package whose directory holds no license file takes the one that
-// srcts/build/licenses in core's repo holds under its name, as the packages
-// come from core's node_modules, and the build fails for a package with
-// neither.
-// Where the files hold nothing from other projects, it writes nothing.
-export async function licenses(
-  root: string,
-  dir: string,
-  bundled: ReadonlyMap<string, readonly string[]>,
-): Promise<string[]> {
-  const holders = new Map<string, string[]>();
-  for (const [file, sources] of bundled) {
-    for (const source of sources) holders.set(source, [...(holders.get(source) ?? []), relative(dir, file)]);
-  }
-  if (holders.size === 0) return [];
-
-  const src = join(root, "srcts");
-  const kept = join(repo, "srcts", "build", "licenses");
-  const entries = await Promise.all(
-    [...holders].map(async ([source, files]) => {
-      const held = listing(files.sort());
-      const copied = COPIED.get(relative(src, source));
-      if (copied !== undefined) {
-        const texts = await licenseTexts(join(kept, copied.license));
-        if (texts.length === 0) {
-          throw new Error(
-            `${relative(root, source)} holds the work of other projects, but srcts/build/licenses/${copied.license} holds no license file.`,
-          );
-        }
-        return copied.projects.map((project) => ({ line: `${project}, in ${held}`, text: texts.join("\n\n") }));
-      }
-      const manifest = JSON.parse(await readFile(join(source, "package.json"), "utf8")) as Manifest;
-      const own = await licenseTexts(source);
-      const texts = own.length > 0 ? own : await licenseTexts(join(kept, manifest.name));
-      if (texts.length === 0) {
-        throw new Error(
-          `The code of ${manifest.name} in ${held} comes with no license: neither its directory in node_modules nor srcts/build/licenses/${manifest.name} holds a license file.`,
-        );
-      }
-      const author = authorName(manifest);
-      return [
-        {
-          line: `${manifest.name} ${manifest.version}${author === undefined ? "" : `, by ${author}`}, in ${held}`,
-          text: texts.join("\n\n"),
-        },
-      ];
-    }),
-  );
-
-  // Each license once, after the lines of the packages that share it, in the
-  // order of the packages' names.
-  const byLicense = new Map<string, string[]>();
-  for (const { line, text } of entries.flat().sort((a, b) => (a.line < b.line ? -1 : 1))) {
-    byLicense.set(text, [...(byLicense.get(text) ?? []), line]);
-  }
-  const file = join(dir, "LICENSES");
-  await writeFile(
-    file,
-    [...byLicense].map(([text, lines]) => `${lines.join("\n")}\n\n${text}\n`).join(`\n${"-".repeat(78)}\n\n`),
-  );
-  return [relative(root, file)];
-}
+// srcts, each with the projects whose work it holds and their license.
+const COPIED = new Map([["store/words.ts", WORD_LISTS]]);
 
 // The output types: every exported interface of the file named <Name>Output,
 // but BlockOutput, which they all extend.
@@ -1012,7 +928,9 @@ export async function idWords(root: string): Promise<string[]> {
     await writeFile(file, `${words[kind].join("\n")}\n`);
     written.push(relative(root, file));
   }
-  written.push(...(await licenses(root, out, new Map(written.map((file) => [join(root, file), [source]])))));
+  const files = written.map((file) => join(root, file));
+  const listed = await licenses(out, new Map(), { copied: [{ ...WORD_LISTS, files }] });
+  if (listed !== undefined) written.push(relative(root, listed));
 
   return written;
 }
@@ -1210,7 +1128,8 @@ export async function types(root: string): Promise<string[]> {
       throw new Error("esbuild warned, as printed above");
     }
     written.push(...Object.keys(metafile.outputs));
-    written.push(...(await licenses(root, dir, licensedSources(metafile, root))));
+    const listed = await licenses(dir, bundledPackages(metafile, root), { kept: KEPT, copied: copiedSources([metafile], root) });
+    if (listed !== undefined) written.push(relative(root, listed));
   }
 
   const manifest = join(dir, "package.json");

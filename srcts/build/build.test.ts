@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { Pin, TriangleAlert } from "@blockr/ui/icons";
 import { IMPORTS, OTEL_API, importFile } from "../import-map/index.ts";
-import { build, idWords, licenses, outputTypes, schemaFile, schemas, stylesheet } from "./build.ts";
+import { build, idWords, outputTypes, schemaFile, schemas, stylesheet } from "./build.ts";
 
 // The fixtures import and reference core's stylesheet, so that they test core's
 // setup of Tailwind CSS.
@@ -543,61 +543,6 @@ test("names the word lists that the words of ids are picked from beside each fil
       "",
     ].join("\n"),
   );
-});
-
-test("takes the license of a package that npm installs without one from srcts/build/licenses, and fails for a package with neither", async () => {
-  // A package that npm installs without a license file, as
-  // @cfworker/json-schema, takes the one that core's repo keeps for it.
-  await write({
-    "node_modules/@scope/own/package.json": JSON.stringify({
-      name: "@scope/own",
-      version: "1.0.0",
-      author: "Jane Doe <jane@example.com> (https://example.com)",
-    }),
-    "node_modules/@scope/own/LICENSE": "The license of own\n",
-    "node_modules/@cfworker/json-schema/package.json": JSON.stringify({
-      name: "@cfworker/json-schema",
-      version: "2.0.0",
-      author: { name: "Kim Lee" },
-    }),
-    "node_modules/none/package.json": JSON.stringify({ name: "none", version: "3.0.0" }),
-  });
-  const out = join(root, "inst/js");
-  await mkdir(out, { recursive: true });
-  const at = (name: string) => join(root, "node_modules", name);
-  const kept = await readFile(join(repo, "srcts/build/licenses/@cfworker/json-schema/LICENSE.md"), "utf8");
-
-  const written = await licenses(
-    root,
-    out,
-    new Map([
-      [join(out, "b.js"), [at("@cfworker/json-schema")]],
-      [join(out, "a.js"), [at("@scope/own"), at("@cfworker/json-schema")]],
-    ]),
-  );
-
-  expect(written).toEqual(["inst/js/LICENSES"]);
-  expect(await readFile(join(out, "LICENSES"), "utf8")).toBe(
-    [
-      "@cfworker/json-schema 2.0.0, by Kim Lee, in a.js and b.js",
-      "",
-      kept.trimEnd(),
-      "",
-      "-".repeat(78),
-      "",
-      "@scope/own 1.0.0, by Jane Doe, in a.js",
-      "",
-      "The license of own",
-      "",
-    ].join("\n"),
-  );
-
-  await expect(licenses(root, out, new Map([[join(out, "a.js"), [at("none")]]]))).rejects.toThrow(
-    "The code of none in a.js comes with no license",
-  );
-  // Where its files hold no code from other projects, a directory gets no
-  // LICENSES.
-  expect(await licenses(root, join(root, "inst/types"), new Map())).toEqual([]);
 });
 
 test("keeps core's utilities under its prefix and outside layers, without Preflight", async () => {

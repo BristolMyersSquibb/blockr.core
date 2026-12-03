@@ -1129,6 +1129,11 @@
   Move to stack shows the layers of a stack, as Add to stack does.
   Remove from stack asks nothing, and takes the blocks out of their stacks in one step.
   Each plays a role of its own, `move_to_stack_role` and `remove_from_stack_role`, and both fail their `offers` under the board lock (#921).
+* Core sends a request of any of the app's plugins through `core.request()`, whether or not a board is open, since R answers it either way.
+  So the `load()` of the app's storage plugin can ask R as the page starts, before core opens the board.
+  The storage plugin of blockr.storage asks R there which backend to use.
+  A request sent before the board opens still resolves once the board has opened.
+  While no board is open, core refuses a request that reads blocks, since no board holds them (#923).
 * Core ships to packages the helpers that the dock and the assistant copied, so that each package uses core's in place of a copy of its own (#722).
   The new entry `@blockr/core/util` holds core's plain-data helpers: `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`, `listing()`, `asNumber()` and `asLogical()`.
   The page's import map serves it, so that every module imports the one copy, core's runtime too.

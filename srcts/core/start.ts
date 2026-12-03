@@ -36,7 +36,8 @@
 //    a board to open in place of the one that R sent, such as the board that
 //    the page's URL names. Where it rejects, or resolves with no JSON board,
 //    or that board fails to open, core raises a notification of why and opens
-//    R's.
+//    R's. Through CoreApi, load() can send requests to R, though no board is
+//    open yet (./requests.ts).
 // 7. It imports the UI module of each block class of which that board holds a
 //    block below the class's version, for the class's migration
 //    (./migrations.ts).

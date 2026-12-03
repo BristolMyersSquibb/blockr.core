@@ -174,9 +174,9 @@ describe("a module that draws without React, to the contract alone", () => {
 describe("the tests of a module that draws the menus of board actions", () => {
   test("refuse what declares no major of core's JS API or has no render(), as core does", async () => {
     const [first] = menuModuleTests({ default: {} });
-    await expect(first?.run()).rejects.toThrow("The module declares no major of core's JS API, where core's is 1, as `export const api = 1`.");
+    await expect(first?.run()).rejects.toThrow("The module under test from no package declares no major of core's JS API, as `export const api = 1`.");
     const [again] = menuModuleTests({ api: 1, default: {} });
-    await expect(again?.run()).rejects.toThrow("The module has no default export with a render() function.");
+    await expect(again?.run()).rejects.toThrow("The module under test from no package has no default export with a render() function.");
   });
 
   test.each<[Break, readonly string[], string]>([

@@ -10502,12 +10502,10 @@ function sameContext(a, b) {
 }
 
 // srcts/stubs/mount.ts
-init_util2();
 async function mount(exports, host, el = document.createElement("div")) {
-  const mod = renderable(exports);
-  const render2 = mod.render;
+  const mod = mountableModule(exports, "under test", null);
   const controller = new AbortController();
-  const cleanup = await render2.call(mod, { el, host, signal: controller.signal });
+  const cleanup = await mod.render({ el, host, signal: controller.signal });
   return {
     el,
     signal: controller.signal,
@@ -10517,18 +10515,6 @@ async function mount(exports, host, el = document.createElement("div")) {
       if (typeof cleanup === "function") cleanup();
     }
   };
-}
-function renderable(exports) {
-  if (!isObject(exports) || exports.api !== API) {
-    throw new Error(
-      `The module declares ${isObject(exports) && typeof exports.api === "number" ? `major ${String(exports.api)}` : "no major"} of core's JS API, where core's is ${String(API)}, as \`export const api = ${String(API)}\`.`
-    );
-  }
-  const mod = exports.default;
-  if (!isObject(mod) || typeof mod.render !== "function") {
-    throw new Error("The module has no default export with a render() function.");
-  }
-  return mod;
 }
 
 // srcts/core/blockr-options.ts
@@ -12798,8 +12784,8 @@ init_util2();
 var ATTEMPTS3 = 3;
 async function pluginRequest(deps, named5, name2, args, opts) {
   const plugin = givenPluginClassId(named5, "A plugin's request");
-  if (!deps.plugins.appPlugins().has(plugin)) {
-    throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board, so its request did not go to R.`);
+  if (!deps.plugins.has(plugin)) {
+    throw new Error(`The app runs no plugin "${idText(plugin)}", so its request did not go to R.`);
   }
   if (typeof name2 !== "string" || name2 === "") {
     throw new TypeError(`A request of the plugin "${idText(plugin)}" is named by a non-empty string.`);
@@ -12813,6 +12799,10 @@ async function pluginRequest(deps, named5, name2, args, opts) {
   }
   const notifier = givenNotifier(opts, `the request "${name2}" of the plugin "${idText(plugin)}"`);
   const what = `The request "${name2}" of the plugin "${idText(plugin)}"`;
+  if (reads.length > 0 && !deps.store.hasBoard()) {
+    const blocks = [...new Set(reads)];
+    throw new Error(`${what} reads ${blocks.length === 1 ? "the block" : "the blocks"} ${quoted(blocks)} before a board is open, so it did not go to R.`);
+  }
   const module = sourceModule({ plugin }, plugin.package);
   const inCaller = keepContext();
   const handOn = (conditions) => {
@@ -13011,7 +13001,7 @@ function createCore(parts) {
       }
       return parts.show(shown2);
     },
-    request: (plugin, name2, args = {}, opts = {}) => pluginRequest({ plugins: plugins2, scheduler, replied: notifications.replied }, plugin, name2, args, opts),
+    request: (plugin, name2, args = {}, opts = {}) => pluginRequest({ plugins: parts.plugins, store, scheduler, replied: notifications.replied }, plugin, name2, args, opts),
     id: interned,
     module: (id2) => loader.module(givenModuleId(id2)),
     blockrOption: (name2) => blockrOptions.read(name2),
@@ -17416,7 +17406,7 @@ async function running2(exports, check2) {
   if (typeof document === "undefined") {
     throw new Error("The tests of a module that draws the menus of board actions run on a DOM, such as happy-dom's.");
   }
-  const module = renderable(exports);
+  const module = mountableModule(exports, "under test", null);
   const lines = [];
   const restore = replaceLogger((line) => {
     lines.push(line);

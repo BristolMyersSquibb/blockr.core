@@ -184,6 +184,9 @@ export interface Storage {
    * R's. Core calls it once, as the page starts, with CoreApi, the id of the
    * plugin's class and a signal that aborts as the page stops, and not under
    * the load lock, which fixes the app to the board that R sent.
+   * No board is open yet, but `CoreApi.request()` sends the plugin's requests
+   * to R, as the storage plugin of blockr.storage asks R which backend to use.
+   * It refuses a request that reads blocks until the board opens.
    */
   load?(args: { readonly core: CoreApi; readonly plugin: PluginClassId; readonly signal: AbortSignal }): Promise<string | undefined>;
 }

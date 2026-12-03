@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { ModuleError } from "../mount/index.ts";
 import type { BlockHost, BlockModule, OptionHost } from "../types/hosts.ts";
 import type { OutputFixtures } from "../types/outputs.ts";
 import { id, mount, READY, stubBlockHost, stubCore, stubOptionHost, stubOutputHost } from "./index.ts";
@@ -209,15 +210,19 @@ describe("mount()", () => {
     expect(cleaned).toBe(1);
   });
 
-  test("refuses a module that declares another major of core's JS API, or has no render()", async () => {
+  test("refuses a module that declares another major of core's JS API, or has no render(), with the ModuleError of core's mounts", async () => {
     const host = stubBlockHost(datasets);
     await expect(mount({ default: { render: () => undefined } }, host)).rejects.toThrow(
-      "The module declares no major of core's JS API, where core's is 1, as `export const api = 1`.",
+      "The module under test from no package declares no major of core's JS API, as `export const api = 1`.",
     );
-    await expect(mount({ api: 2, default: { render: () => undefined } }, host)).rejects.toThrow(
-      "The module declares major 2 of core's JS API",
+    const other = mount({ api: 2, default: { render: () => undefined } }, host);
+    await expect(other).rejects.toBeInstanceOf(ModuleError);
+    await expect(other).rejects.toThrow(
+      "The module under test from no package was built against major 2 of core's JS API, where core's is 1.",
     );
-    await expect(mount({ api: 1 }, host)).rejects.toThrow("The module has no default export with a render() function.");
+    await expect(mount({ api: 1 }, host)).rejects.toThrow(
+      "The module under test from no package has no default export with a render() function.",
+    );
   });
 });
 
