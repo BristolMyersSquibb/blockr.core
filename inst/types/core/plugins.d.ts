@@ -28,3 +28,4 @@ export interface RunningDeps {
     readonly signal?: AbortSignal;
 }
 export declare function runPlugins(deps: RunningDeps): RunningPlugins;
+export declare function disagreements(cls: PluginClass, entry: Pick<PluginEntry, "frontend" | "storage">): string[];

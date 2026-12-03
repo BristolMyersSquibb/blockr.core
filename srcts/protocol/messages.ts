@@ -128,12 +128,19 @@ export interface HelloReply {
 // its plugin reads, each by its package and its id, which the class's method
 // of R's `plugin_options()` names, and where R serves the module of its class,
 // whose default export is the class's PluginClass without its id.
+// R tells a frontend and a storage plugin by the plugin's class in R, which
+// extends `frontend_plugin` or `storage_plugin`. The entry says so in
+// `frontend` and `storage`, only where R runs the plugin as the app's frontend
+// or as its storage plugin. Core refuses a class whose `frontend` or `storage`
+// disagrees (../core/plugins.ts).
 export interface PluginEntry {
   package: string;
   id: string;
   name: string;
   version: number;
   options?: { package: string; id: string }[];
+  frontend?: true;
+  storage?: true;
   module: string;
   css?: string;
 }

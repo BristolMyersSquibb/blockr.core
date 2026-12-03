@@ -9920,6 +9920,20 @@ function runPlugins(deps) {
   }
   return { appPlugins: appPlugins2, pluginClass, storage, mountPlugin, frontend, start: start2 };
 }
+var RUN_AS = [
+  { member: "frontend", extended: "frontend_plugin", as: "the app's frontend" },
+  { member: "storage", extended: "storage_plugin", as: "the app's storage plugin" }
+];
+function disagreements(cls, entry) {
+  const named4 = `The plugin class "${idText(cls.id)}"`;
+  return RUN_AS.flatMap(({ member, extended, as }) => {
+    const has = cls[member] !== void 0;
+    if (has === (entry[member] === true)) return [];
+    return [
+      has ? `${named4} has a ${member}, but does not extend ${extended} in R, so R does not run its plugin as ${as}.` : `${named4} has no ${member}, but extends ${extended} in R, so R runs its plugin as ${as}.`
+    ];
+  });
+}
 
 // srcts/core/requests.ts
 var ATTEMPTS3 = 3;
@@ -11257,14 +11271,17 @@ function start(options) {
         refuse2(module, "a plugin class", errorMessage2(error));
         continue;
       }
-      const refused2 = (cls.commands ?? []).flatMap((command2) => {
-        try {
-          commands.register(id2.package, command2);
-          return [];
-        } catch (error) {
-          return [errorMessage2(error)];
-        }
-      });
+      const refused2 = [
+        ...disagreements(cls, module.source),
+        ...(cls.commands ?? []).flatMap((command2) => {
+          try {
+            commands.register(id2.package, command2);
+            return [];
+          } catch (error) {
+            return [errorMessage2(error)];
+          }
+        })
+      ];
       if (refused2.length > 0) refuse2(module, "a plugin class", refused2.join(" "));
     }
     if (failures.length > 0) throw new Error([...failures.map(({ message }) => message), noBoard(failures.length)].join("\n"));

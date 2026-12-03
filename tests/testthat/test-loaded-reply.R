@@ -171,12 +171,13 @@ test_that("R says where it serves what packages list", {
   expect_match(picker$module, url("picker.js"))
 
   # The module of the class of each of the app's plugins, with the stylesheet
-  # beside it
+  # beside it, here of blockr.test's frontend, which R runs as the app's
   grid <- app_plugin(reply$plugins, "blockr.test", "grid_plugin")
 
   expect_named(
     grid,
-    c("package", "id", "name", "version", "options", "module", "css")
+    c("package", "id", "name", "version", "options", "frontend", "module",
+      "css")
   )
   expect_match(grid$module, url("grid.js"))
   expect_match(grid$css, url("grid.css"))
@@ -196,7 +197,8 @@ test_that("R gives the app's plugins with their classes' names and versions", {
     json(declared_fields()$plugins),
     paste0(
       "^\\[\\{\"package\":\"blockr.test\",\"id\":\"grid_plugin\",",
-      "\"name\":\"Grid\",\"version\":2,\"options\":\\[\\],\"module\":"
+      "\"name\":\"Grid\",\"version\":2,\"options\":\\[\\],",
+      "\"frontend\":true,\"module\":"
     )
   )
   expect_identical(json(loaded_reply()$plugins), "[]")
@@ -224,6 +226,27 @@ test_that("R gives the app's plugins with their classes' names and versions", {
 
   expect_identical(reply$packages$blockr.one, "1.2.0")
   expect_false("plugin_versions" %in% names(reply))
+})
+
+test_that("R says which plugins it runs as frontend and storage plugin", {
+
+  plugins <- loaded_reply(plugins = app_plugins(available_plugins()))$plugins
+
+  # Core's basic frontend, its storage plugin and its Edit board plugin, each
+  # entry saying what R runs the plugin as only where R runs it so
+  said <- lapply(
+    plugins,
+    function(x) x[intersect(c("frontend", "storage"), names(x))]
+  )
+
+  expect_identical(
+    said,
+    list(list(frontend = TRUE), list(storage = TRUE), obj())
+  )
+  expect_identical(
+    json(plugins[[1L]]["frontend"]),
+    "{\"frontend\":true}"
+  )
 })
 
 test_that("R gives what the app's frontend reads beside the app's plugins", {

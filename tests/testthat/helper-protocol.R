@@ -576,8 +576,9 @@ proto_served <- function() {
 # The app's plugins of a core app whose script names none, as the reply to
 # `hello` gives them: core's basic frontend, its storage plugin and its Edit
 # board plugin, in that order, each with the package and the id of its class,
-# its class's name and version, the board options that it reads and where R
-# serves the module of its class.
+# its class's name and version, the board options that it reads, whether R
+# runs it as the frontend or the storage plugin, and where R serves the module
+# of its class.
 proto_core_plugins <- function() {
   list(
     obj(
@@ -586,6 +587,7 @@ proto_core_plugins <- function() {
       name = "Basic frontend",
       version = 1L,
       options = I(list(pkg_id("blockr.core", "dark_mode"))),
+      frontend = TRUE,
       module = proto_js("basic.js", "0f3d8e21"),
       css = proto_js("basic.css", "6a9b2c4e")
     ),
@@ -595,6 +597,7 @@ proto_core_plugins <- function() {
       name = "File storage",
       version = 1L,
       options = I(list()),
+      storage = TRUE,
       module = proto_js("file-storage.js", "8e1f0b2d")
     ),
     obj(

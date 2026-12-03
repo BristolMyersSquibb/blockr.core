@@ -53,6 +53,8 @@ export interface PluginEntry {
         package: string;
         id: string;
     }[];
+    frontend?: true;
+    storage?: true;
     module: string;
     css?: string;
 }

@@ -265,7 +265,7 @@ function answered(request: PluginRequest | undefined, value: Json): Reply {
 // R's reply to hello, that of the fixture hello unless given, whose app saves
 // through blockr.session's storage plugin in place of core's.
 function withSession(replied: HelloReply = hello): HelloReply {
-  return withPlugins({ "blockr.session": { session_plugin: { name: "Session" } } }, withoutPlugins(replied, FILE_STORAGE));
+  return withPlugins({ "blockr.session": { session_plugin: { name: "Session", storage: true } } }, withoutPlugins(replied, FILE_STORAGE));
 }
 
 // The board of the fixture hello with values of the wrong shape, as an app
@@ -939,6 +939,78 @@ describe("starting the page", () => {
     expect(started.core()).toBeUndefined();
     expect(basic.renders).toHaveLength(0);
     expect(r.evaluations()).toEqual([]);
+  });
+
+  test("opens no board where a plugin class disagrees with R about whether its plugin is the app's frontend or its storage plugin, naming each module with its package", async () => {
+    const GRID = { package: "blockr.test", id: "grid_plugin" };
+    const DRIVE = { package: "blockr.test", id: "drive_plugin" };
+    // The line of each module that core refuses, by the id of its class.
+    const line = ({ id }: { readonly id: string }, why: string): string =>
+      `The module blockr.test/${id}.js of blockr.test defines a plugin class that core refuses: The plugin class "${id} of blockr.test" ${why}`;
+    const cases = [
+      // The classes of the package draw the page and save the board, while
+      // the package's plugins extend neither frontend_plugin nor
+      // storage_plugin in R. So R runs core's basic frontend and its storage
+      // plugin beside them, and says so of core's alone.
+      {
+        reply: withPlugins({ "blockr.test": { grid_plugin: { name: "Grid" }, drive_plugin: { name: "Drive" } } }),
+        served: {
+          [pluginUrl(GRID)]: classModule({ frontend: { render: () => undefined } }),
+          [pluginUrl(DRIVE)]: classModule({ storage: { controls: () => [] } }),
+        },
+        why: [
+          line(GRID, "has a frontend, but does not extend frontend_plugin in R, so R does not run its plugin as the app's frontend."),
+          line(DRIVE, "has a storage, but does not extend storage_plugin in R, so R does not run its plugin as the app's storage plugin."),
+        ],
+      },
+      // The package's plugins extend both in R, so R runs them in place of
+      // core's, while their classes neither draw the page nor save the board.
+      {
+        reply: withPlugins(
+          { "blockr.test": { grid_plugin: { name: "Grid", frontend: true }, drive_plugin: { name: "Drive", storage: true } } },
+          withoutPlugins(hello, BASIC_FRONTEND, FILE_STORAGE),
+        ),
+        served: { [pluginUrl(GRID)]: classModule(), [pluginUrl(DRIVE)]: classModule() },
+        why: [
+          line(GRID, "has no frontend, but extends frontend_plugin in R, so R runs its plugin as the app's frontend."),
+          line(DRIVE, "has no storage, but extends storage_plugin in R, so R runs its plugin as the app's storage plugin."),
+        ],
+      },
+    ];
+
+    for (const { reply, served, why } of cases) {
+      const r = playedR();
+      const el = document.createElement("div");
+      const basic = frontEnd();
+      const modules: Readonly<Record<string, unknown>> = { ...CORE, [BASIC]: basic.exports, ...served };
+      const reported = logged();
+      const started = startPage({
+        el,
+        transport: r.transport,
+        loader: {
+          importer: (url) =>
+            Object.hasOwn(modules, url)
+              ? Promise.resolve(modules[url])
+              : Promise.reject(new TypeError(`Failed to fetch dynamically imported module: ${url}`)),
+          stylesheet: () => Promise.resolve(),
+        },
+        measure: { info: () => null, watch: () => () => undefined },
+      });
+      r.session(reply);
+      await tick();
+      r.options();
+
+      const message = [...why, "Core opens no board without these modules, since saving the board would lose what it holds for their plugins and board options."].join("\n");
+      await expect(started.ready).rejects.toThrow(message);
+      reported.restore();
+
+      expect(el.firstElementChild?.getAttribute("role")).toBe("alert");
+      expect(el.textContent).toBe(message);
+      expect(reported.errors().map((logLine) => logLine.message)).toEqual([message]);
+      expect(started.core()).toBeUndefined();
+      expect(basic.renders).toHaveLength(0);
+      expect(r.evaluations()).toEqual([]);
+    }
   });
 
   test("raises the notification that names what the store dropped before the frontend draws, which reads it as it draws", async () => {
@@ -2032,7 +2104,7 @@ describe("the frontend and the plugins", () => {
     const basic = frontEnd();
     const frontend: PluginClass = { id: GRID, frontend: front.frontend };
     // An app whose frontend takes the place of core's basic frontend.
-    const reply = replied({ "blockr.test": { grid_plugin: { name: "Grid", options: [ZOOM] } } }, {}, [BASIC_FRONTEND]);
+    const reply = replied({ "blockr.test": { grid_plugin: { name: "Grid", options: [ZOOM], frontend: true } } }, {}, [BASIC_FRONTEND]);
     const s = await started({ ...listed([frontend]), [BASIC]: basic.exports }, reply);
 
     expect(front.seen).toEqual([[GRID, 1]]);
@@ -2097,7 +2169,7 @@ describe("the frontend and the plugins", () => {
     const front = keeping();
     const frontend: PluginClass = { id: GRID, frontend: front.frontend };
     const reply: HelloReply = {
-      ...replied({ "blockr.test": { grid_plugin: { name: "Grid" } } }, undefined, [BASIC_FRONTEND]),
+      ...replied({ "blockr.test": { grid_plugin: { name: "Grid", frontend: true } } }, undefined, [BASIC_FRONTEND]),
       frontend: { title: "Trials" },
     };
     const s = await started(listed([frontend]), reply);
@@ -2132,7 +2204,7 @@ describe("the frontend and the plugins", () => {
     const reported = logged();
     const s = await started(
       listed([frontend]),
-      replied({ "blockr.test": { grid_plugin: { name: "Grid", options: [ZOOM, NOWHERE] } } }, {}, [BASIC_FRONTEND]),
+      replied({ "blockr.test": { grid_plugin: { name: "Grid", options: [ZOOM, NOWHERE], frontend: true } } }, {}, [BASIC_FRONTEND]),
     );
     reported.restore();
 
@@ -2262,7 +2334,7 @@ describe("the frontend and the plugins", () => {
     };
     const s = await started(
       { ...listed([storing]), [BASIC]: frontEnd().exports },
-      replied({ "blockr.test": plugin("store", [ZOOM]) }, undefined, [FILE_STORAGE]),
+      replied({ "blockr.test": { store_plugin: { name: "store", options: [ZOOM], storage: true } } }, undefined, [FILE_STORAGE]),
     );
     expect(nestedValue(s.core.store.board().options, ZOOM)).toBe(1);
 

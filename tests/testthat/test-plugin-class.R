@@ -510,6 +510,36 @@ test_that("core's basic frontend and storage plugin give way to others", {
   )
 })
 
+test_that("each plugin says whether R runs it as frontend or storage plugin", {
+
+  # Core's basic frontend, its storage plugin and its Edit board plugin
+  plugins <- app_plugins(available_plugins())
+
+  expect_identical(lgl_xtr(plugins, "frontend"), c(TRUE, FALSE, FALSE))
+  expect_identical(lgl_xtr(plugins, "storage"), c(FALSE, TRUE, FALSE))
+
+  # Another frontend and another storage plugin run in place of core's
+  local_plugin_classes(
+    Dock = plugin_ctor(function() NULL, c("dock_plugin", "frontend_plugin")),
+    Session = plugin_ctor(
+      function() NULL,
+      c("session_plugin", "storage_plugin")
+    )
+  )
+
+  plugins <- app_plugins(available_plugins())
+
+  expect_identical(
+    plugin_class_rows(plugins),
+    data.frame(
+      package = c("blockr.core", "blockr.test", "blockr.test"),
+      id = c("edit_board_plugin", "dock_plugin", "session_plugin")
+    )
+  )
+  expect_identical(lgl_xtr(plugins, "frontend"), c(FALSE, TRUE, FALSE))
+  expect_identical(lgl_xtr(plugins, "storage"), c(FALSE, FALSE, TRUE))
+})
+
 test_that("the app's rows name classes that available packages list", {
 
   expect_error(
