@@ -6,7 +6,7 @@ module of a board option exports and gets.
 ## Option
 
 Defined in:
-[srcts/store/registrations.ts:268](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L268)
+[srcts/store/registrations.ts:268](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L268)
 
 A board option, whose value the board holds under its package and its
 id, while the package that ships it defines the rest. Where something
@@ -20,13 +20,13 @@ user’s pick.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | Its id, as `{ package: "blockr.core", id: "n_rows" }`, under whose package and id the board holds its value. | [srcts/store/registrations.ts:273](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L273) |
-|  `label` | `readonly` | `string` | What its UI’s label says, as “Preview rows”. | [srcts/store/registrations.ts:275](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L275) |
-|  `category` | `readonly` | `string` | The category under which a frontend lists it, as “Table options”. | [srcts/store/registrations.ts:277](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L277) |
-|  `schema` | `readonly` | [`JsonSchema`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#jsonschema) | The JSON Schema of its value, which core checks a value against. | [srcts/store/registrations.ts:279](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L279) |
-|  `default` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) \| ((`core`) =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>) | A value, or a function that core calls with [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) where something needs the board option and the board lacks its value, such as one that reads a blockr option. | [srcts/store/registrations.ts:285](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L285) |
-|  `ui` | `readonly` | [`OptionModule`](#optionmodule) | Its UI module, which core mounts with an [OptionHost](#optionhost). | [srcts/store/registrations.ts:287](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L287) |
-|  `scope?` | `readonly` | `"board"` \| `"user"` | Where its value lasts: with the board, which saves it, as “board” or where it is left out, or with the user, as “user”, as Board options that stay with the user has it (<https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#board-options-that-stay-with-the-user>). The board holds the value of such a board option while the page runs, as it holds any other, and every reader reads it there, but no file saves it. Core keeps the user’s pick in the browser’s local storage instead, as anything but core’s own default sets the value, with the version of the value’s shape, and puts it on each board that opens in that browser, in place of the default. | [srcts/store/registrations.ts:300](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L300) |
+|  `id` | `readonly` | [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | Its id, as `{ package: "blockr.core", id: "n_rows" }`, under whose package and id the board holds its value. | [srcts/store/registrations.ts:273](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L273) |
+|  `label` | `readonly` | `string` | What its UI’s label says, as “Preview rows”. | [srcts/store/registrations.ts:275](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L275) |
+|  `category` | `readonly` | `string` | The category under which a frontend lists it, as “Table options”. | [srcts/store/registrations.ts:277](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L277) |
+|  `schema` | `readonly` | [`JsonSchema`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#jsonschema) | The JSON Schema of its value, which core checks a value against. | [srcts/store/registrations.ts:279](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L279) |
+|  `default` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) \| ((`core`) =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>) | A value, or a function that core calls with [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) where something needs the board option and the board lacks its value, such as one that reads a blockr option. | [srcts/store/registrations.ts:285](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L285) |
+|  `ui` | `readonly` | [`OptionModule`](#optionmodule) | Its UI module, which core mounts with an [OptionHost](#optionhost). | [srcts/store/registrations.ts:287](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L287) |
+|  `scope?` | `readonly` | `"board"` \| `"user"` | Where its value lasts: with the board, which saves it, as “board” or where it is left out, or with the user, as “user”, as Board options that stay with the user has it (<https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#board-options-that-stay-with-the-user>). The board holds the value of such a board option while the page runs, as it holds any other, and every reader reads it there, but no file saves it. Core keeps the user’s pick in the browser’s local storage instead, as anything but core’s own default sets the value, with the version of the value’s shape, and puts it on each board that opens in that browser, in place of the default. | [srcts/store/registrations.ts:300](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L300) |
 
 ### Methods
 
@@ -35,7 +35,7 @@ user’s pick.
 > `optional` **onChange**(`value`, `core`, `notify`): `void`
 
 Defined in:
-[srcts/store/registrations.ts:311](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L311)
+[srcts/store/registrations.ts:311](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L311)
 
 What a new value does on the page, such as switching the theme. Core
 calls it as each board opens, with the board’s value, and again as a
@@ -64,7 +64,7 @@ it returns runs or the next call returns.
 > [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)
 
 Defined in:
-[srcts/store/registrations.ts:321](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L321)
+[srcts/store/registrations.ts:321](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L321)
 
 Converts the value, as a JSON board holds it, from the version of its
 shape that the board records to the one that the board option’s entry in
@@ -89,7 +89,7 @@ pick of a board option that keeps its value with the user.
 ## Options
 
 Defined in:
-[srcts/store/registrations.ts:325](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L325)
+[srcts/store/registrations.ts:325](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L325)
 
 The board options packages define, by id, in the order registered.
 
@@ -100,7 +100,7 @@ The board options packages define, by id, in the order registered.
 > **register**(`option`): () =\> `void`
 
 Defined in:
-[srcts/store/registrations.ts:332](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L332)
+[srcts/store/registrations.ts:332](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L332)
 
 Registers a board option, until the function that it returns runs. It
 throws for a board option whose id is registered already, for one whose
@@ -124,7 +124,7 @@ wrong kind, as a module written without types may give them.
 > [`Option`](#option)\>
 
 Defined in:
-[srcts/store/registrations.ts:334](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/store/registrations.ts#L334)
+[srcts/store/registrations.ts:334](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/store/registrations.ts#L334)
 
 The board options registered now, by their ids, in the order registered.
 
@@ -138,7 +138,7 @@ The board options registered now, by their ids, in the order registered.
 ## OptionModule
 
 Defined in:
-[srcts/types/hosts.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L56)
+[srcts/types/hosts.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L56)
 
 What the UI module of a board option exports as its default, as
 [`BlockModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockmodule)
@@ -159,7 +159,7 @@ own board option’s value alone, so it names no board options.
 > [`Rendered`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#rendered)
 
 Defined in:
-[srcts/types/hosts.ts:61](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L61)
+[srcts/types/hosts.ts:61](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L61)
 
 Draws the board option’s UI in `el`, and returns its cleanup, at once or
 once it resolves.
@@ -182,7 +182,7 @@ once it resolves.
 ## OptionHost
 
 Defined in:
-[srcts/types/hosts.ts:222](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L222)
+[srcts/types/hosts.ts:222](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L222)
 
 What core gives the UI module of a board option: what concerns the board
 option that it draws, and the
@@ -205,9 +205,9 @@ has it for a block.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `option` | `readonly` | [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | The board option’s id. | [srcts/types/hosts.ts:224](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L224) |
-|  `log` | `readonly` | [`Log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#log) | A log whose lines name the package that defines the board option. | [srcts/types/hosts.ts:255](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L255) |
-|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that the host was made on, as frontends and plugins get it, for what the module reads or does beyond its own board option. | [srcts/types/hosts.ts:261](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L261) |
+|  `option` | `readonly` | [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | The board option’s id. | [srcts/types/hosts.ts:224](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L224) |
+|  `log` | `readonly` | [`Log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#log) | A log whose lines name the package that defines the board option. | [srcts/types/hosts.ts:255](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L255) |
+|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that the host was made on, as frontends and plugins get it, for what the module reads or does beyond its own board option. | [srcts/types/hosts.ts:261](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L261) |
 
 ### Methods
 
@@ -216,7 +216,7 @@ has it for a block.
 > **value**(): `V`
 
 Defined in:
-[srcts/types/hosts.ts:230](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L230)
+[srcts/types/hosts.ts:230](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L230)
 
 The board option’s value in the board, which core adds to the board with
 the board option’s default before it calls render(), where the board
@@ -231,7 +231,7 @@ lacks it. The host announces each change of it through “value”.
 > **on**(`event`, `fn`): () =\> `void`
 
 Defined in:
-[srcts/types/hosts.ts:235](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L235)
+[srcts/types/hosts.ts:235](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L235)
 
 Calls `fn` whenever the board option’s value changes, as “value”
 announces, until the function that it returns runs.
@@ -253,7 +253,7 @@ announces, until the function that it returns runs.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/types/hosts.ts:241](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L241)
+[srcts/types/hosts.ts:241](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L241)
 
 Runs core’s command that sets a board option. It rejects with what
 refused it, which core also raises, about the board option, unless the
@@ -278,7 +278,7 @@ notifier in `opts` takes it, as for a block’s submit().
 > \| `T`\>
 
 Defined in:
-[srcts/types/hosts.ts:243](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L243)
+[srcts/types/hosts.ts:243](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L243)
 
 A request of the board option, never kept.
 
@@ -306,7 +306,7 @@ A request of the board option, never kept.
 > **notify**(`notification`): () =\> `void`
 
 Defined in:
-[srcts/types/hosts.ts:253](https://github.com/BristolMyersSquibb/blockr.core/blob/b218d015c88ba81c490fccdf455b14037f8e8533/srcts/types/hosts.ts#L253)
+[srcts/types/hosts.ts:253](https://github.com/BristolMyersSquibb/blockr.core/blob/c5e04228722f4c7d4933d46894d16e453791ec1d/srcts/types/hosts.ts#L253)
 
 Raises a notification of the module’s, which concerns the board option
 unless it names another board object, and holds until the function that
