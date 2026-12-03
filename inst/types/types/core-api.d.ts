@@ -710,6 +710,10 @@ export interface FrontendModule {
      * `hello` carries in `frontend`.
      * So no board sets them, and every board that the app opens gets the same.
      * They are empty for core's basic frontend, which takes none.
+     * The guide Starting the page shows the steps that core takes before and
+     * after the call, as the page starts and as each later board opens, and what
+     * the page shows where the call fails
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html).
      */
     render(args: {
         el: HTMLElement;

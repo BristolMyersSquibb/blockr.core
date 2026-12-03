@@ -126,6 +126,10 @@ export interface PluginClass {
      * aborts, which it does as the next board opens. Core calls it once the
      * frontend has drawn the board, with the id of the class, which names the
      * plugin. It may return a cleanup, which core runs as the signal aborts.
+     * The guide Starting the page shows the steps that core takes before and
+     * after the call, as the page starts and as each later board opens, and what
+     * core does where the call throws
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html).
      */
     start?(args: {
         readonly core: CoreApi;
@@ -174,6 +178,9 @@ export interface Storage {
      * No board is open yet, but `CoreApi.request()` sends the plugin's requests
      * to R, as the storage plugin of blockr.storage asks R which backend to use.
      * It refuses a request that reads blocks until the board opens.
+     * The guide Starting the page shows the steps that core takes before and
+     * after the call, and what core does where the call fails
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html).
      */
     load?(args: {
         readonly core: CoreApi;
