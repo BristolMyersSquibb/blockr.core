@@ -16,7 +16,7 @@ A package imports the vendor check and staticImports() from
 > `const` **preset**: `object`
 
 Defined in:
-[srcts/build/preset.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/build/preset.ts#L47)
+[srcts/build/preset.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/build/preset.ts#L47)
 
 The build preset, with which core’s build bundles core’s modules, and
 which core ships to packages as `@blockr/core/build`, so that a package
@@ -37,7 +37,7 @@ To the builds of its own files, it adds the vendor check of
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-|  `plugins` | [`Plugin`](https://esbuild.github.io/plugins/)\[\] | The plugins of blockr.ui’s preset, after one that leaves each import that core’s import map names an import. | [srcts/build/preset.ts:53](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/build/preset.ts#L53) |
+|  `plugins` | [`Plugin`](https://esbuild.github.io/plugins/)\[\] | The plugins of blockr.ui’s preset, after one that leaves each import that core’s import map names an import. | [srcts/build/preset.ts:53](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/build/preset.ts#L53) |
 
 ## Schemas
 
@@ -47,7 +47,7 @@ To the builds of its own files, it adds the vendor check of
 > [`JSONSchema7`](https://json-schema.org/draft-07)
 
 Defined in:
-[srcts/build/schema.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/build/schema.ts#L50)
+[srcts/build/schema.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/build/schema.ts#L50)
 
 Reads the file at `path`, and gives the function that returns the JSON
 Schema of a type that the file exports, by the type’s name. So a
@@ -83,7 +83,7 @@ schemas of other packages as they are.
 ### TypeSchemaOptions
 
 Defined in:
-[srcts/build/schema.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/build/schema.ts#L13)
+[srcts/build/schema.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/build/schema.ts#L13)
 
 The options of typeSchemas().
 
@@ -91,5 +91,5 @@ The options of typeSchemas().
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `tsconfig?` | `readonly` | `string` | The tsconfig.json with whose compiler options TypeScript reads the file, such as the package’s `tsconfig.client.json`. Without one, TypeScript reads it with the options that ts-json-schema-generator sets. | [srcts/build/schema.ts:20](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/build/schema.ts#L20) |
-|  `additionalProperties?` | `readonly` | `boolean` | Whether the schema of an object allows the properties that the object’s type does not declare, where the type gives no index signature. False by default, as in the schema of a block’s state, which allows no property but the state args of the block’s class. | [srcts/build/schema.ts:27](https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/build/schema.ts#L27) |
+|  `tsconfig?` | `readonly` | `string` | The tsconfig.json with whose compiler options TypeScript reads the file, such as the package’s `tsconfig.client.json`. Without one, TypeScript reads it with the options that ts-json-schema-generator sets. | [srcts/build/schema.ts:20](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/build/schema.ts#L20) |
+|  `additionalProperties?` | `readonly` | `boolean` | Whether the schema of an object allows the properties that the object’s type does not declare, where the type gives no index signature. False by default, as in the schema of a block’s state, which allows no property but the state args of the block’s class. | [srcts/build/schema.ts:27](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/build/schema.ts#L27) |

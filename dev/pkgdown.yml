@@ -18,6 +18,7 @@ articles:
   articles/typescript/Controls: typescript/Controls.html
   articles/typescript/Core-API: typescript/Core-API.html
   create-block: create-block.html
+  articles/evaluating-a-block: evaluating-a-block.html
   articles/typescript/Evaluation: typescript/Evaluation.html
   get-started: get-started.html
   articles/typescript/Ids: typescript/Ids.html
@@ -38,7 +39,7 @@ articles:
   articles/typescript/Stubs: typescript/Stubs.html
   articles/typescript/Test-mode: typescript/Test-mode.html
   articles/typescript/Util: typescript/Util.html
-last_built: 2026-12-03T19:59Z
+last_built: 2026-12-03T20:20Z
 urls:
   reference: https://bristolmyerssquibb.github.io/blockr.core/reference
   article: https://bristolmyerssquibb.github.io/blockr.core/articles

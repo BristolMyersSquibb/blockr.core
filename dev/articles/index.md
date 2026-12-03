@@ -19,3 +19,5 @@
   blockr.core](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.md):
 - [Starting the
   page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md):
+- [Evaluating a
+  block](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.md):

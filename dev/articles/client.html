@@ -39,6 +39,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
 <li><a class="dropdown-item" href="../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../articles/starting-the-page.html">Starting the page</a></li>
+    <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -97,6 +98,8 @@
 <ul>
 <li>
 <a href="starting-the-page.html">Starting the page</a> follows the first flow, from <code>startPage()</code> until the plugins have started.</li>
+<li>
+<a href="evaluating-a-block.html">Evaluating a block</a> follows the third flow, from a frontend’s demand until core mounts the block’s output. It covers the scheduler, the protocol’s client and the Shiny transport.</li>
 </ul></section><section class="level2"><h2 id="the-source">The source<a class="anchor" aria-label="anchor" href="#the-source"></a>
 </h2>
 <p>Each directory of <code>srcts/</code> is a module. A lint rule in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/eslint.config.ts" class="external-link"><code>eslint.config.ts</code></a> has every file outside a module import it through its <code>index.ts</code>, so the <code>index.ts</code> of a module names what it offers. The directories <code>types/</code> and <code>testing/</code> are the exceptions, since they hold only declarations and the helpers of core’s own tests. The comment at the head of each <code>index.ts</code> says what the module holds.</p>
@@ -479,7 +482,9 @@
 <li>R builds the block’s expression from the recipe, and evaluates it. It keeps the result, and replies with the block’s status.</li>
 <li>The frontend has had core mount the block’s output where it shows the block, with <code>mountOutput()</code>. Once the block reads <code>ready</code> and the output is on screen, core asks R for the output.</li>
 <li>Core mounts the renderer that the output names, which draws the output.</li>
-</ol></section></section><script id="quarto-html-after-body" type="application/javascript">
+</ol>
+<p>The guide <a href="evaluating-a-block.html">Evaluating a block</a> follows it.</p>
+</section></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);

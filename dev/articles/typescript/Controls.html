@@ -37,6 +37,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
 <li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+    <li><a class="dropdown-item" href="../../articles/evaluating-a-block.html">Evaluating a block</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -105,7 +106,7 @@ on the page.</p>
 <p><strong>controls</strong>&lt;<code>S</code>&gt;(<code>host</code>,
 <code>signal</code>): <a href="#blockcontrols"><code>BlockControls</code></a>&lt;<code>S</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L255" class="external-link">srcts/controls/controls.tsx:255</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L255" class="external-link">srcts/controls/controls.tsx:255</a></p>
 <p>The controls of a block’s UI, bound to the block’s state args, or of
 a board option’s UI, bound to the board option’s value under its id. The
 module puts <code>el</code> in its element and returns
@@ -164,7 +165,7 @@ module puts <code>el</code> in its element and returns
 <p><strong>controls</strong>&lt;<code>V</code>&gt;(<code>host</code>,
 <code>signal</code>): <a href="#controls-3"><code>Controls</code></a>&lt;<a href="Board.html#optionid"><code>OptionId</code></a>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L260" class="external-link">srcts/controls/controls.tsx:260</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L260" class="external-link">srcts/controls/controls.tsx:260</a></p>
 <p>A board option’s controls take its id as their key, as the host gives
 it in <code>option</code>.</p>
 <div class="section level5">
@@ -219,7 +220,7 @@ it in <code>option</code>.</p>
 <div class="section level3">
 <h3 id="controls-3">Controls<a class="anchor" aria-label="anchor" href="#controls-3"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L143" class="external-link">srcts/controls/controls.tsx:143</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L143" class="external-link">srcts/controls/controls.tsx:143</a></p>
 <p>The controls of a module, by the keys of the values they bind: a
 block’s state args, or the board option’s id.</p>
 <div class="section level4">
@@ -278,7 +279,7 @@ block’s state args, or the board option’s id.</p>
 <td>The element that holds the controls in the order they were made,
 each of which says below itself why the host refused what it submitted,
 and below them the line that alert() fills.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L149" class="external-link">srcts/controls/controls.tsx:149</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L149" class="external-link">srcts/controls/controls.tsx:149</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -291,7 +292,7 @@ and below them the line that alert() fills.</td>
 stops following the host and empties <code>el</code>. The module returns
 it from its render(), for core to call as it unmounts the module, and
 the controls call it themselves as core aborts the signal.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L209" class="external-link">srcts/controls/controls.tsx:209</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L209" class="external-link">srcts/controls/controls.tsx:209</a></td>
 </tr>
 </tbody>
 </table>
@@ -305,7 +306,7 @@ the controls call it themselves as core aborts the signal.</td>
 <blockquote>
 <p><strong>add</strong>(<code>node</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L151" class="external-link">srcts/controls/controls.tsx:151</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L151" class="external-link">srcts/controls/controls.tsx:151</a></p>
 <p>Puts an element that a module draws itself among the controls.</p>
 <div class="section level6">
 <h6 id="parameters-2">Parameters<a class="anchor" aria-label="anchor" href="#parameters-2"></a>
@@ -333,7 +334,7 @@ the controls call it themselves as core aborts the signal.</td>
 <blockquote>
 <p><strong>get</strong>(<code>key</code>): <a href="JSON.html#json"><code>Json</code></a> | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L153" class="external-link">srcts/controls/controls.tsx:153</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L153" class="external-link">srcts/controls/controls.tsx:153</a></p>
 <p>The value under the key as the host holds it now.</p>
 <div class="section level6">
 <h6 id="parameters-3">Parameters<a class="anchor" aria-label="anchor" href="#parameters-3"></a>
@@ -362,7 +363,7 @@ the controls call it themselves as core aborts the signal.</td>
 <blockquote>
 <p><strong>bind</strong>(<code>key</code>, <code>show</code>): <a href="Binding.html#binding"><code>Binding</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L161" class="external-link">srcts/controls/controls.tsx:161</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L161" class="external-link">srcts/controls/controls.tsx:161</a></p>
 <p>Binds a control of the module’s own to the value under the key,
 calling <code>show</code> with the value now and whenever it changes,
 but while the user is typing in the control. Why the host refused what
@@ -401,7 +402,7 @@ it submitted shows in the line below the controls.</p>
 <p><strong>text</strong>(<code>key</code>, <code>options</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L166" class="external-link">srcts/controls/controls.tsx:166</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L166" class="external-link">srcts/controls/controls.tsx:166</a></p>
 <p>A text field for a string, blockr.ui’s TextField, a text area where
 it spans lines, whose spelling the browser does not check, as of
 code.</p>
@@ -437,7 +438,7 @@ code.</p>
 <blockquote>
 <p><strong>number</strong>(<code>key</code>, <code>options</code>): <a href="#numberfield"><code>NumberField</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L173" class="external-link">srcts/controls/controls.tsx:173</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L173" class="external-link">srcts/controls/controls.tsx:173</a></p>
 <p>A number field for a number, blockr.ui’s <a href="#numberfield">NumberField</a>, no smaller than
 <code>minValue</code>, and no larger than <code>maxValue</code> or the
 number that setMaxValue() gives, but while setOutdated() says that it
@@ -474,7 +475,7 @@ may be for older data.</p>
 <blockquote>
 <p><strong>comboBox</strong>(<code>key</code>, <code>options</code>): <a href="#combobox"><code>ComboBox</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L188" class="external-link">srcts/controls/controls.tsx:188</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L188" class="external-link">srcts/controls/controls.tsx:188</a></p>
 <p>A select, blockr.ui’s <a href="#combobox">ComboBox</a>, of one
 string, or of an array of strings where its selectionMode is “multiple”,
 which shows <code>placeholder</code> while nothing is picked. It takes
@@ -518,7 +519,7 @@ where <code>ordered</code>, in the order of the items.</p>
 <p><strong>checkbox</strong>(<code>key</code>, <code>options</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L192" class="external-link">srcts/controls/controls.tsx:192</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L192" class="external-link">srcts/controls/controls.tsx:192</a></p>
 <p>A checkbox for a logical, blockr.ui’s Checkbox, with its label beside
 it.</p>
 <div class="section level6">
@@ -557,7 +558,7 @@ it.</p>
 <blockquote>
 <p><strong>follow</strong>(<code>name</code>, <code>options</code>): <a href="Binding.html#followed"><code>Followed</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L197" class="external-link">srcts/controls/controls.tsx:197</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L197" class="external-link">srcts/controls/controls.tsx:197</a></p>
 <p>A request of the block’s class or of the board option, asked as the
 module mounts and again whenever what it reads changes.</p>
 <div class="section level6">
@@ -592,7 +593,7 @@ module mounts and again whenever what it reads changes.</p>
 <blockquote>
 <p><strong>alert</strong>(<code>error</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L202" class="external-link">srcts/controls/controls.tsx:202</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L202" class="external-link">srcts/controls/controls.tsx:202</a></p>
 <p>Says why something the user did failed, such as an upload, or clears
 the line given null.</p>
 <div class="section level6">
@@ -621,7 +622,7 @@ the line given null.</p>
 <div class="section level3">
 <h3 id="blockcontrols">BlockControls<a class="anchor" aria-label="anchor" href="#blockcontrols"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L220" class="external-link">srcts/controls/controls.tsx:220</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L220" class="external-link">srcts/controls/controls.tsx:220</a></p>
 <p>The controls of a block’s UI, each of which takes two functions in
 place of its key, as bind() does: the first reads the value that the
 control shows from the block’s state, and the second builds the change
@@ -691,7 +692,7 @@ and below them the line that alert() fills.</td>
 <td>
 <a href="#controls-3"><code>Controls</code></a>.<a href="#property-controlsel"><code>el</code></a>
 </td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L149" class="external-link">srcts/controls/controls.tsx:149</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L149" class="external-link">srcts/controls/controls.tsx:149</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -707,7 +708,7 @@ the controls call it themselves as core aborts the signal.</td>
 <td>
 <a href="#controls-3"><code>Controls</code></a>.<a href="#property-controlscleanup"><code>cleanup</code></a>
 </td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L209" class="external-link">srcts/controls/controls.tsx:209</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L209" class="external-link">srcts/controls/controls.tsx:209</a></td>
 </tr>
 </tbody>
 </table>
@@ -721,7 +722,7 @@ the controls call it themselves as core aborts the signal.</td>
 <blockquote>
 <p><strong>add</strong>(<code>node</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L151" class="external-link">srcts/controls/controls.tsx:151</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L151" class="external-link">srcts/controls/controls.tsx:151</a></p>
 <p>Puts an element that a module draws itself among the controls.</p>
 <div class="section level6">
 <h6 id="parameters-11">Parameters<a class="anchor" aria-label="anchor" href="#parameters-11"></a>
@@ -754,7 +755,7 @@ the controls call it themselves as core aborts the signal.</td>
 <blockquote>
 <p><strong>get</strong>(<code>key</code>): <a href="JSON.html#json"><code>Json</code></a> | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L153" class="external-link">srcts/controls/controls.tsx:153</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L153" class="external-link">srcts/controls/controls.tsx:153</a></p>
 <p>The value under the key as the host holds it now.</p>
 <div class="section level6">
 <h6 id="parameters-12">Parameters<a class="anchor" aria-label="anchor" href="#parameters-12"></a>
@@ -792,7 +793,7 @@ the controls call it themselves as core aborts the signal.</td>
 <blockquote>
 <p><strong>follow</strong>(<code>name</code>, <code>options</code>): <a href="Binding.html#followed"><code>Followed</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L197" class="external-link">srcts/controls/controls.tsx:197</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L197" class="external-link">srcts/controls/controls.tsx:197</a></p>
 <p>A request of the block’s class or of the board option, asked as the
 module mounts and again whenever what it reads changes.</p>
 <div class="section level6">
@@ -832,7 +833,7 @@ module mounts and again whenever what it reads changes.</p>
 <blockquote>
 <p><strong>alert</strong>(<code>error</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L202" class="external-link">srcts/controls/controls.tsx:202</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L202" class="external-link">srcts/controls/controls.tsx:202</a></p>
 <p>Says why something the user did failed, such as an upload, or clears
 the line given null.</p>
 <div class="section level6">
@@ -869,7 +870,7 @@ the line given null.</p>
 <blockquote>
 <p><strong>bind</strong>(<code>key</code>, <code>show</code>): <a href="Binding.html#binding"><code>Binding</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L221" class="external-link">srcts/controls/controls.tsx:221</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L221" class="external-link">srcts/controls/controls.tsx:221</a></p>
 <p>Binds a control of the module’s own to the value under the key,
 calling <code>show</code> with the value now and whenever it changes,
 but while the user is typing in the control. Why the host refused what
@@ -918,7 +919,7 @@ it submitted shows in the line below the controls.</p>
 <p><strong>bind</strong>(<code>read</code>, <code>change</code>,
 <code>show</code>): <a href="Binding.html#binding"><code>Binding</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L222" class="external-link">srcts/controls/controls.tsx:222</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L222" class="external-link">srcts/controls/controls.tsx:222</a></p>
 <p>Binds a control of the module’s own to the value under the key,
 calling <code>show</code> with the value now and whenever it changes,
 but while the user is typing in the control. Why the host refused what
@@ -971,7 +972,7 @@ it submitted shows in the line below the controls.</p>
 <p><strong>text</strong>(<code>key</code>, <code>options</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L223" class="external-link">srcts/controls/controls.tsx:223</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L223" class="external-link">srcts/controls/controls.tsx:223</a></p>
 <p>A text field for a string, blockr.ui’s TextField, a text area where
 it spans lines, whose spelling the browser does not check, as of
 code.</p>
@@ -1019,7 +1020,7 @@ code.</p>
 <p><strong>text</strong>(<code>read</code>, <code>change</code>,
 <code>options</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L224" class="external-link">srcts/controls/controls.tsx:224</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L224" class="external-link">srcts/controls/controls.tsx:224</a></p>
 <p>A text field for a string, blockr.ui’s TextField, a text area where
 it spans lines, whose spelling the browser does not check, as of
 code.</p>
@@ -1070,7 +1071,7 @@ code.</p>
 <blockquote>
 <p><strong>number</strong>(<code>key</code>, <code>options</code>): <a href="#numberfield"><code>NumberField</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L225" class="external-link">srcts/controls/controls.tsx:225</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L225" class="external-link">srcts/controls/controls.tsx:225</a></p>
 <p>A number field for a number, blockr.ui’s <a href="#numberfield">NumberField</a>, no smaller than
 <code>minValue</code>, and no larger than <code>maxValue</code> or the
 number that setMaxValue() gives, but while setOutdated() says that it
@@ -1119,7 +1120,7 @@ may be for older data.</p>
 <p><strong>number</strong>(<code>read</code>, <code>change</code>,
 <code>options</code>): <a href="#numberfield"><code>NumberField</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L226" class="external-link">srcts/controls/controls.tsx:226</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L226" class="external-link">srcts/controls/controls.tsx:226</a></p>
 <p>A number field for a number, blockr.ui’s <a href="#numberfield">NumberField</a>, no smaller than
 <code>minValue</code>, and no larger than <code>maxValue</code> or the
 number that setMaxValue() gives, but while setOutdated() says that it
@@ -1171,7 +1172,7 @@ may be for older data.</p>
 <blockquote>
 <p><strong>comboBox</strong>(<code>key</code>, <code>options</code>): <a href="#combobox"><code>ComboBox</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L227" class="external-link">srcts/controls/controls.tsx:227</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L227" class="external-link">srcts/controls/controls.tsx:227</a></p>
 <p>A select, blockr.ui’s <a href="#combobox">ComboBox</a>, of one
 string, or of an array of strings where its selectionMode is “multiple”,
 which shows <code>placeholder</code> while nothing is picked. It takes
@@ -1226,7 +1227,7 @@ where <code>ordered</code>, in the order of the items.</p>
 <p><strong>comboBox</strong>(<code>read</code>, <code>change</code>,
 <code>options</code>): <a href="#combobox"><code>ComboBox</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L228" class="external-link">srcts/controls/controls.tsx:228</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L228" class="external-link">srcts/controls/controls.tsx:228</a></p>
 <p>A select, blockr.ui’s <a href="#combobox">ComboBox</a>, of one
 string, or of an array of strings where its selectionMode is “multiple”,
 which shows <code>placeholder</code> while nothing is picked. It takes
@@ -1285,7 +1286,7 @@ where <code>ordered</code>, in the order of the items.</p>
 <p><strong>checkbox</strong>(<code>key</code>, <code>options</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L229" class="external-link">srcts/controls/controls.tsx:229</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L229" class="external-link">srcts/controls/controls.tsx:229</a></p>
 <p>A checkbox for a logical, blockr.ui’s Checkbox, with its label beside
 it.</p>
 </div>
@@ -1336,7 +1337,7 @@ it.</p>
 <p><strong>checkbox</strong>(<code>read</code>, <code>change</code>,
 <code>options</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L230" class="external-link">srcts/controls/controls.tsx:230</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L230" class="external-link">srcts/controls/controls.tsx:230</a></p>
 <p>A checkbox for a logical, blockr.ui’s Checkbox, with its label beside
 it.</p>
 </div>
@@ -1387,7 +1388,7 @@ it.</p>
 <div class="section level3">
 <h3 id="textfieldoptions">TextFieldOptions<a class="anchor" aria-label="anchor" href="#textfieldoptions"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L78" class="external-link">srcts/controls/controls.tsx:78</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L78" class="external-link">srcts/controls/controls.tsx:78</a></p>
 <p>What a text field of the controls takes besides its key, by the names
 of the props of blockr.ui’s TextField.</p>
 <div class="section level4">
@@ -1416,7 +1417,7 @@ of the props of blockr.ui’s TextField.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The field’s label.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L80" class="external-link">srcts/controls/controls.tsx:80</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L80" class="external-link">srcts/controls/controls.tsx:80</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1426,7 +1427,7 @@ of the props of blockr.ui’s TextField.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>What the field shows while it is empty.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L82" class="external-link">srcts/controls/controls.tsx:82</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L82" class="external-link">srcts/controls/controls.tsx:82</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1436,7 +1437,7 @@ of the props of blockr.ui’s TextField.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>What the field says below itself about what it takes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L84" class="external-link">srcts/controls/controls.tsx:84</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L84" class="external-link">srcts/controls/controls.tsx:84</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1446,7 +1447,7 @@ of the props of blockr.ui’s TextField.</p>
 <td><code>number</code></td>
 <td>The rows of a text area, for text of several lines, where above
 1.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L86" class="external-link">srcts/controls/controls.tsx:86</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L86" class="external-link">srcts/controls/controls.tsx:86</a></td>
 </tr>
 </tbody>
 </table>
@@ -1456,7 +1457,7 @@ of the props of blockr.ui’s TextField.</p>
 <div class="section level3">
 <h3 id="numberfieldoptions">NumberFieldOptions<a class="anchor" aria-label="anchor" href="#numberfieldoptions"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L93" class="external-link">srcts/controls/controls.tsx:93</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L93" class="external-link">srcts/controls/controls.tsx:93</a></p>
 <p>What a number field of the controls takes besides its key, by the
 names of the props of blockr.ui’s <a href="#numberfield">NumberField</a>.</p>
 <div class="section level4">
@@ -1486,7 +1487,7 @@ names of the props of blockr.ui’s <a href="#numberfield">NumberField</a>.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The field’s label.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L95" class="external-link">srcts/controls/controls.tsx:95</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L95" class="external-link">srcts/controls/controls.tsx:95</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1496,7 +1497,7 @@ names of the props of blockr.ui’s <a href="#numberfield">NumberField</a>.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>What the field says below itself about what it takes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L97" class="external-link">srcts/controls/controls.tsx:97</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L97" class="external-link">srcts/controls/controls.tsx:97</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1506,7 +1507,7 @@ names of the props of blockr.ui’s <a href="#numberfield">NumberField</a>.</p>
 <td><code>readonly</code></td>
 <td><code>number</code></td>
 <td>The smallest number that the field takes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L99" class="external-link">srcts/controls/controls.tsx:99</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L99" class="external-link">srcts/controls/controls.tsx:99</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1517,7 +1518,7 @@ names of the props of blockr.ui’s <a href="#numberfield">NumberField</a>.</p>
 <td><code>number</code></td>
 <td>The largest number that the field takes, until setMaxValue() gives
 another.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L103" class="external-link">srcts/controls/controls.tsx:103</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L103" class="external-link">srcts/controls/controls.tsx:103</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1528,7 +1529,7 @@ another.</td>
 <td>The step of the number, which the field’s buttons and arrow keys
 move it by, and which the number must be on, counting from minValue: 1
 for a whole number.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L109" class="external-link">srcts/controls/controls.tsx:109</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L109" class="external-link">srcts/controls/controls.tsx:109</a></td>
 </tr>
 </tbody>
 </table>
@@ -1538,7 +1539,7 @@ for a whole number.</td>
 <div class="section level3">
 <h3 id="numberfield">NumberField<a class="anchor" aria-label="anchor" href="#numberfield"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L35" class="external-link">srcts/controls/controls.tsx:35</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L35" class="external-link">srcts/controls/controls.tsx:35</a></p>
 <p>What a number field of the controls gives the module, which changes
 the field after it is made.</p>
 <div class="section level4">
@@ -1551,7 +1552,7 @@ the field after it is made.</p>
 <p><strong>setMaxValue</strong>(<code>maxValue</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L37" class="external-link">srcts/controls/controls.tsx:37</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L37" class="external-link">srcts/controls/controls.tsx:37</a></p>
 <p>Sets the largest number the field takes, or none.</p>
 <div class="section level6">
 <h6 id="parameters-25">Parameters<a class="anchor" aria-label="anchor" href="#parameters-25"></a>
@@ -1582,7 +1583,7 @@ the field after it is made.</p>
 <p><strong>setOutdated</strong>(<code>outdated</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L43" class="external-link">srcts/controls/controls.tsx:43</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L43" class="external-link">srcts/controls/controls.tsx:43</a></p>
 <p>Says whether the largest number may be for older data, as from the
 option <code>loading</code> of follow() until the request answers.
 Meanwhile the field submits a number above it, and marks none.</p>
@@ -1612,7 +1613,7 @@ Meanwhile the field submits a number above it, and marks none.</p>
 <div class="section level3">
 <h3 id="comboboxoptions">ComboBoxOptions<a class="anchor" aria-label="anchor" href="#comboboxoptions"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L116" class="external-link">srcts/controls/controls.tsx:116</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L116" class="external-link">srcts/controls/controls.tsx:116</a></p>
 <p>What a select of the controls takes besides its key, by the names of
 the props of blockr.ui’s <a href="#combobox">ComboBox</a>.</p>
 <div class="section level4">
@@ -1641,7 +1642,7 @@ the props of blockr.ui’s <a href="#combobox">ComboBox</a>.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The select’s label.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L118" class="external-link">srcts/controls/controls.tsx:118</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L118" class="external-link">srcts/controls/controls.tsx:118</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1651,7 +1652,7 @@ the props of blockr.ui’s <a href="#combobox">ComboBox</a>.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>What the field shows while nothing is picked.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L120" class="external-link">srcts/controls/controls.tsx:120</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L120" class="external-link">srcts/controls/controls.tsx:120</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1660,7 +1661,7 @@ the props of blockr.ui’s <a href="#combobox">ComboBox</a>.</p>
 <td><code>readonly</code></td>
 <td>readonly <a href="#item"><code>Item</code></a>[]</td>
 <td>The items, which the select filters by what the user types.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L122" class="external-link">srcts/controls/controls.tsx:122</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L122" class="external-link">srcts/controls/controls.tsx:122</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1672,7 +1673,7 @@ the props of blockr.ui’s <a href="#combobox">ComboBox</a>.</p>
 <code>"single"</code> | <code>"multiple"</code>
 </td>
 <td>Whether it picks one string, or an array of strings.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L124" class="external-link">srcts/controls/controls.tsx:124</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L124" class="external-link">srcts/controls/controls.tsx:124</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1683,7 +1684,7 @@ the props of blockr.ui’s <a href="#combobox">ComboBox</a>.</p>
 <td><code>boolean</code></td>
 <td>Where it picks several, whether it submits them in the order of the
 items, rather than in the order the user picked them.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L129" class="external-link">srcts/controls/controls.tsx:129</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L129" class="external-link">srcts/controls/controls.tsx:129</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1694,7 +1695,7 @@ items, rather than in the order the user picked them.</td>
 <td><code>boolean</code></td>
 <td>Whether it always holds a pick, so that its field offers no button
 that clears it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L134" class="external-link">srcts/controls/controls.tsx:134</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L134" class="external-link">srcts/controls/controls.tsx:134</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1705,7 +1706,7 @@ that clears it.</td>
 <td>() =&gt; <code>string</code>
 </td>
 <td>What its list says once its items are known and there are none.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L136" class="external-link">srcts/controls/controls.tsx:136</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L136" class="external-link">srcts/controls/controls.tsx:136</a></td>
 </tr>
 </tbody>
 </table>
@@ -1715,7 +1716,7 @@ that clears it.</td>
 <div class="section level3">
 <h3 id="combobox">ComboBox<a class="anchor" aria-label="anchor" href="#combobox"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L50" class="external-link">srcts/controls/controls.tsx:50</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L50" class="external-link">srcts/controls/controls.tsx:50</a></p>
 <p>What a select of the controls gives the module, which changes the
 select after it is made.</p>
 <div class="section level4">
@@ -1727,7 +1728,7 @@ select after it is made.</p>
 <blockquote>
 <p><strong>setItems</strong>(<code>items</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L52" class="external-link">srcts/controls/controls.tsx:52</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L52" class="external-link">srcts/controls/controls.tsx:52</a></p>
 <p>Gives the select its items, in place of those that it held.</p>
 <div class="section level6">
 <h6 id="parameters-27">Parameters<a class="anchor" aria-label="anchor" href="#parameters-27"></a>
@@ -1756,7 +1757,7 @@ select after it is made.</p>
 <p><strong>setOutdated</strong>(<code>outdated</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L59" class="external-link">srcts/controls/controls.tsx:59</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L59" class="external-link">srcts/controls/controls.tsx:59</a></p>
 <p>Says whether the items may be for older data, as from the option
 <code>loading</code> of follow() until the request answers. Meanwhile
 the select keeps them, and shows a value that they lack as it is.</p>
@@ -1786,7 +1787,7 @@ the select keeps them, and shows a value that they lack as it is.</p>
 <div class="section level3">
 <h3 id="item">Item<a class="anchor" aria-label="anchor" href="#item"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L67" class="external-link">srcts/controls/controls.tsx:67</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L67" class="external-link">srcts/controls/controls.tsx:67</a></p>
 <p>An item of a select of the controls: the value it sets by its id, and
 how it reads by its name, the id where it has none, as React Aria’s docs
 write items.</p>
@@ -1816,7 +1817,7 @@ write items.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The value that the item sets.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L69" class="external-link">srcts/controls/controls.tsx:69</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L69" class="external-link">srcts/controls/controls.tsx:69</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1825,7 +1826,7 @@ write items.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>How the item reads, the id where it has none.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/6d9be8a2712fcb7a6a090837c62561f7b16d5991/srcts/controls/controls.tsx#L71" class="external-link">srcts/controls/controls.tsx:71</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/controls/controls.tsx#L71" class="external-link">srcts/controls/controls.tsx:71</a></td>
 </tr>
 </tbody>
 </table>

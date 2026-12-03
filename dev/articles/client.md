@@ -27,6 +27,11 @@ some of the modules:
   page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md)
   follows the first flow, from `startPage()` until the plugins have
   started.
+- [Evaluating a
+  block](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.md)
+  follows the third flow, from a frontend’s demand until core mounts the
+  block’s output. It covers the scheduler, the protocol’s client and the
+  Shiny transport.
 
 ## The source
 
@@ -222,3 +227,7 @@ block’s output:
     the output is on screen, core asks R for the output.
 5.  Core mounts the renderer that the output names, which draws the
     output.
+
+The guide [Evaluating a
+block](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.md)
+follows it.
