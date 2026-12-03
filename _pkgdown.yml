@@ -31,6 +31,10 @@ navbar:
         href: articles/client.html
       - text: Starting the page
         href: articles/starting-the-page.html
+      - text: Core API and the hosts
+        href: articles/core-api.html
+      - text: Mounting modules
+        href: articles/mounting-modules.html
     articles:
       text: Articles
       menu:
@@ -60,6 +64,8 @@ articles:
   contents:
   - articles/client
   - articles/starting-the-page
+  - articles/core-api
+  - articles/mounting-modules
 - title: internal
   contents:
   - starts_with("articles/typescript/")

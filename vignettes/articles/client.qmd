@@ -19,6 +19,8 @@ They take the code and the tests as their source for what the client does.
 Beside this overview, each of core's guides follows a flow or covers some of the modules:
 
 - [Starting the page](starting-the-page.html) follows the first flow, from `startPage()` until the plugins have started.
+- [Core API and the hosts](core-api.html) covers what core gives frontends and plugins, `CoreApi`, and what it gives the modules that it mounts for a block or a board option, the hosts.
+- [Mounting modules](mounting-modules.html) covers how core loads and mounts the modules of block classes, board options, plugin classes and renderers, and how long each mount lasts.
 
 ## The source
 
