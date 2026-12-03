@@ -9,6 +9,10 @@
  * Core's React SDK, `@blockr/core/react`, holds what draws nothing, so that a
  * page whose UIs use its hooks alone loads nothing that core draws
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle).
+ *
+ * The guide to the React SDK, the binding and the controls says what each
+ * component draws and what it reads
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html).
  * @module
  */
 export { NotificationList } from "./notifications.tsx";

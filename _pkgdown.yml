@@ -41,6 +41,10 @@ navbar:
         href: articles/command-registry.html
       - text: Board actions
         href: articles/board-actions.html
+      - text: The React SDK, the binding and the controls
+        href: articles/react-sdk.html
+      - text: The build and the tests
+        href: articles/build-and-tests.html
     articles:
       text: Articles
       menu:
@@ -75,6 +79,8 @@ articles:
   - articles/store
   - articles/command-registry
   - articles/board-actions
+  - articles/react-sdk
+  - articles/build-and-tests
 - title: internal
   contents:
   - starts_with("articles/typescript/")

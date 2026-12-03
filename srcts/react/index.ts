@@ -15,6 +15,10 @@
  * `@blockr/core/components`.
  * The components themselves are blockr.ui's, which a module imports as
  * `@blockr/ui` (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3).
+ *
+ * The guide to the React SDK, the binding and the controls explains how the
+ * hooks and the helpers work inside
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html).
  * @module
  */
 
