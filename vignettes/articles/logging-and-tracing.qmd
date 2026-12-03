@@ -1,0 +1,383 @@
+---
+title: "Logging and tracing"
+---
+
+This guide covers how core's client logs and traces.
+[The overview of core's client](client.html) maps the rest of the client and lists core's other guides.
+Code on the page writes log lines, and a logger writes them out: to the browser's console, or as log records to an OpenTelemetry collector.
+Core also records spans, which time what the client does, and sends them to the collector.
+R logs and traces on its own side, through [`write_log()`](../reference/write_log.html) and spans of its own.
+This guide leaves R out.
+The article [Send log records and spans to an OpenTelemetry collector](opentelemetry.html) shows how a deployment sends the records of both sides to one collector.
+This guide shows how the client does its part.
+
+The design page [Notifications, logging and tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14) gives the behavior in its sections [Logging](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#logging), [Tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing) and [Where the records go](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#where-the-records-go).
+The source is in [`srcts/log`][log], [`srcts/trace`][trace] and [`srcts/otel`][otel], and the tests sit beside it.
+
+## Writing a log line
+
+Code on the page writes each log line through a [`Log`](typescript/Log.html#log).
+A `Log` has a method for each level: `error()`, `warn()`, `info()`, `debug()` and `trace()`.
+The levels are R's, but for fatal, which stops R and has nothing to stop in the client.
+Each method takes a message and attributes, such as the id of a block as `blockr.block.id`.
+A log record that goes to a collector holds the attributes beside the message.
+The method `error()` also takes an `Error` in place of a message, and the line keeps the `Error` with its stack.
+
+Each log names the package whose lines it writes:
+
+- Core writes through its own log, `log` of [`log.ts`][log-ts], which names blockr.core.
+- A plugin writes through the log that [`CoreApi.log()`](typescript/Core-API.html#coreapilog) gives for the package that it names, as `core.log("blockr.dock")`.
+  The call throws for a package that is no string, or an empty one.
+- A module that core mounts writes through the `log` of its host, which names the module's package already.
+  That is the package of the block's class in [`BlockHost`](typescript/Blocks.html#property-blockhostlog), of the board option in [`OptionHost`](typescript/Board-options.html#property-optionhostlog), and of the renderer in [`OutputHost`](typescript/Outputs.html#property-outputhostlog).
+  The log of a block class that an app script defines outside a package names no package.
+
+The function `writingLog()` of [`line.ts`][line-ts] makes each of these logs.
+It turns each call into a [`LogLine`](typescript/Log.html#logline): the level, the message, the package, the `Error` of an error, a copy of the attributes, and the time when the code logged the line.
+A module in plain JS may pass a message that is no string, which the line holds as text.
+It may also pass attributes that are no object, which the line drops.
+
+Each log hands its lines to the page's logging in [`log.ts`][log-ts].
+The page runs one copy of that file, in core's runtime, `blockr-core.js`.
+Some of core's code goes into files of its own, such as core's React SDK and its binding.
+That code never imports `log.ts`.
+It logs through the log of its host instead, so that its lines reach the one copy too.
+A test in [`log.test.ts`][log-test] checks that no other file in `inst/js` holds `log.ts`.
+
+Core logs every failure that it catches at error, with the failure's stack.
+It does so whether or not it also tells the user through a notification.
+It logs at debug why the store or the command registry refused an edit, since the call that made the edit hands the refusal to its caller.
+
+## The page's logger
+
+A logger writes log lines out: to the browser's console, to an OpenTelemetry collector, or, in a test, to the test's own list.
+Core holds one logger for the page, with the lowest level that the page writes.
+It sets both up once, in step 4 of [the steps of the page's start](starting-the-page.html#the-steps), as the first board opens:
+
+1. Until then, the page's logging holds every line logged, in the order the lines came.
+2. Core reads the blockr options `log_level`, `logger`, `otel_client_endpoint` and `otel_client_service_name` with the other blockr options that it reads as it starts, in one request ([The blockr options that core reads as it starts](starting-the-page.html#the-blockr-options-that-core-reads-as-it-starts)).
+3. The function `logSettings()` of [`srcts/log/settings.ts`][log-settings-ts] works out from those values the lowest level and where the lines go.
+4. The function `setUpLogging()` sets the logger up: the console's at once, or OpenTelemetry's once core's OpenTelemetry module has loaded.
+5. The logger writes the lines that the page's logging held and that reach the level, each with the time when the code logged it.
+
+So what fails as the page starts reaches the logger too.
+A board that opens later keeps the page's logger, and core asks R for none of those blockr options again.
+
+```{mermaid}
+sequenceDiagram
+    participant W as Code on the page
+    participant L as The page's logging
+    participant C as Core
+    participant R
+    participant O as OpenTelemetry module
+    participant Col as Collector
+    W->>L: A line, through a log
+    L->>L: Holds the line
+    C->>R: blockr_options
+    R->>C: The blockr options' values
+    C->>L: setUpLogging()
+    L->>O: Imports the module, and calls otelLogger()
+    O->>L: The logger
+    L->>O: The held lines that reach the level
+    W->>L: A later line
+    L->>O: The line, where it reaches the level
+    O->>Col: Log records, in batches, to v1/logs
+```
+
+### What the blockr options pick
+
+R reads the blockr options `log_level` and `logger` too, and takes the same values ([`write_log()`](../reference/write_log.html)).
+The blockr option `log_level` names the lowest level that the page writes, and is info where nothing sets it.
+A line reaches that level where its level is at least as severe.
+The client takes a level by its name or by the start of its name, as R's `as_log_level()` does, so `"w"` names warn.
+
+The blockr option `logger` names the logger, and the blockr option `otel_client_endpoint` gives the URL of a collector:
+
+| The blockr option `logger` | Where `otel_client_endpoint` names a collector | Where it names none |
+|---|---|---|
+| Not set | Log records to the collector | The console |
+| The string `"console"` or `"condition"` | The console | The console |
+| The string `"otel"` | Log records to the collector | None, since the page does not start |
+
+With `"condition"`, R signals each line as a condition.
+The browser has no conditions, so the client writes to the console.
+Core sends the records to the path `v1/logs` below the collector's URL.
+Core reads a relative URL against the page's URL.
+Every user's browser must reach the collector.
+The blockr option `otel_client_service_name` names the page's service in the records and the spans, and is `blockr` where nothing sets it.
+
+A value that none of these blockr options takes stops the page, as a bad value of the scheduler's blockr options does ([What the page shows where core cannot start](starting-the-page.html#what-the-page-shows-where-core-cannot-start)):
+
+- A `log_level` that names no level.
+- A `logger` that names none of the three loggers, or `"otel"` where `otel_client_endpoint` names no collector.
+- An `otel_client_endpoint` that is no URL over HTTP or HTTPS.
+- An `otel_client_service_name` that is no string, or an empty one.
+
+### The console's logger
+
+The console's logger, `consoleLogger` of [`log.ts`][log-ts], writes each line with the console's function of its level.
+That is `console.error()`, `console.warn()`, `console.info()` or `console.debug()`, which writes a line at trace too.
+It puts the name of the line's package in front of the message, as `[blockr.dock]`.
+It hands the console the `Error` of an error, whose stack the console shows.
+It leaves the attributes out, as R's console logger does.
+It hands the console the text through `"%s"`, so that the console reads no directive, such as `%o`, in a message.
+
+### OpenTelemetry's logger
+
+Where the lines go to a collector, `setUpLogging()` takes these steps:
+
+1. It tells the page's logging that a logger is coming, so that the lines wait for it.
+2. It imports core's OpenTelemetry module, through the function that `start()` was given.
+   On the page, `startPage()` of [`srcts/page/page.ts`][page-ts] gives one that imports `@blockr/core/otel`.
+3. It calls the module's `otelLogger()` with the URL, the name of the page's service and a function that gives the id of the session.
+4. It makes what `otelLogger()` returns the page's logger, which then writes the lines that the page's logging held.
+
+Where the module fails to load, core writes to the console instead, and logs why there, at error.
+Core does the same where `start()` was given no import of the module, as in a test.
+
+### Where core fails before it has a logger
+
+Core may fail before it has set the logger up, as where R cannot give a blockr option that core reads as it starts.
+Core then has the console write each line that reaches info, those that it holds and every later one, with `fallBack()` of [`log.ts`][log-ts].
+It does not do so while core's OpenTelemetry module loads.
+The lines then wait for the module's logger, though the page has failed.
+
+## Tracing
+
+### How core records spans
+
+Core records spans through OpenTelemetry's API, `@opentelemetry/api`.
+The page's import map resolves the API to one file of core's, `opentelemetry-api.js` ([`srcts/import-map`][import-map]).
+So core and the modules of packages record spans through one copy of the API.
+A package's module may record spans of its own through it.
+Those spans go into the same traces as core's.
+
+Until core's OpenTelemetry module has set the page's tracing up, the API records nothing.
+A span that starts before then records nothing either, and its request carries no `traceparent`.
+
+Core sets the page's tracing up together with the logger, with `setUpTracing()` of [`srcts/trace/settings.ts`][trace-settings-ts].
+It does so wherever the blockr option `otel_client_endpoint` names a collector, whatever the blockr option `logger` says.
+It imports core's OpenTelemetry module, and calls the module's `otelTracing()` with the URL of the collector's path `v1/traces`, the name of the page's service and the function that gives the id of the session.
+From then on, every span that starts records, and goes to the collector once it ends.
+Where the module fails to load, core logs why, and the page records no spans.
+Where `otel_client_endpoint` names no collector, the page loads none of the module and records no spans.
+
+### The spans that core records
+
+Each span that core records holds ids and revisions, never a block's state or data.
+Core records these spans:
+
+- **A command.**
+  The command registry, in [`srcts/commands/commands.ts`][commands-ts], records a span of each command that it runs.
+  It names the span by the command's id, as `command change_block` for the command that a block's `submit()` runs.
+  The span runs from the call of `run()` until the store has committed and announced the command's deltas.
+  It names the command's id and package, and the origin of the step, as `blockr.command.id`, `blockr.command.package` and `blockr.delta.origin`.
+  A command that is refused or fails marks its span failed.
+- **A batch.**
+  The command registry records a batch as one span, `command batch`, since the store applies the batch's deltas as one step.
+  The span names the packages and the ids of the batch's commands in order.
+- **An evaluation, an output or a request.**
+  The protocol's client, in [`srcts/protocol/client.ts`][client-ts], records a span of each `evaluate`, `output` and `request` message that it sends.
+  The span runs from the call of the client's `request()` until the request settles.
+  Its name is `evaluate`, `output`, or `request` with the request's name, as `request columns`, which is how R names its own span of the message.
+  It holds the ids that the message concerns, such as the block's id, its revision and its class's registry id, and a request's type and name.
+  Once R replies, it holds R's status of the reply as `blockr.reply.status`.
+  Where R replies error, or no reply comes, the span is marked failed.
+  The client records no span of `hello` or of any other kind of message.
+  R records no span of those either.
+- **The page's start and each opening.**
+  Core records the span `start` of the page's start and the span `open` of each board that opens later, with a span inside each for each step.
+  The guide to starting the page lists them ([Spans](starting-the-page.html#spans)).
+  Core notes when each step starts and ends with `steps()` of [`steps.ts`][steps-ts].
+  It records the spans only once the opening is done and the tracing is set up, since core sets the tracing up only after R has answered the first `hello`.
+
+### Where a span goes in a trace
+
+A command's span and a request's span go under the span that is active as `run()` or `request()` is called.
+So a plugin that runs a command or sends a request inside a span of its own holds them in its trace, as the assistant's tools do.
+
+The page's tracing keeps a span active through synchronous calls alone, with OpenTelemetry's `StackContextManager`.
+After an `await`, the span that was active before is no longer active.
+So code that goes on after an `await` keeps the context that was active before it, with `keepContext()` of [`trace.ts`][trace-ts], and goes on in that context.
+These do so:
+
+- The request of `CoreApi`, in [`srcts/core/requests.ts`][core-requests-ts], which may first wait until the blocks that it reads are evaluated.
+- The request of a host, in [`srcts/mount/requests.ts`][mount-requests-ts], which may first wait until the block's inputs are evaluated.
+- The request of a renderer, in [`srcts/mount/output.ts`][mount-output-ts], which goes only once the block's output is there.
+- The scheduler's `request()`, in [`srcts/scheduler/scheduler.ts`][scheduler-ts], which may send a request again in a new session.
+- The command registry, which has the store apply a command's deltas in the command's span, after the command has prepared them.
+
+### From an edit to its evaluations
+
+The span of an evaluation does not go under the span that is active as the scheduler sends the evaluation.
+It starts a trace of its own, and links to the span of the edit that caused it ([Tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing)):
+
+1. A command runs, and its span is active while the store applies and announces the command's deltas.
+2. The scheduler hears each delta.
+   It gives a new revision to each block whose recipe the delta changed, and to each block downstream of it.
+3. The scheduler keeps, for each of those blocks, the context of the span that was active as the block got its revision, with `activeSpanContext()` of [`trace.ts`][trace-ts].
+   That is the command's span.
+4. Later, in its next pass, the scheduler has the protocol's client send R the block's evaluation, with a link to that span.
+5. The protocol's client starts the span `evaluate` as the root of a new trace, with that link.
+
+So a trace leads from an edit to every evaluation that it caused.
+Where no span was active as a block got its revision, the span of its evaluation links to none.
+
+```{mermaid}
+sequenceDiagram
+    participant P as Plugin
+    participant Cmd as Command registry
+    participant S as Store
+    participant Sch as Scheduler
+    participant PC as Protocol's client
+    participant R
+    P->>Cmd: run(), inside a span of its own
+    Cmd->>Cmd: Starts the command's span, under the plugin's
+    Cmd->>S: The command's deltas
+    S->>Sch: Announces each delta
+    Sch->>Sch: New revisions, each with the command's span
+    Cmd->>P: Ends the command's span, and resolves
+    Sch->>PC: The evaluation, with a link to the command's span
+    PC->>PC: Starts the span evaluate, in a new trace
+    PC->>R: evaluate, with the span's context in traceparent
+    R->>PC: The reply
+    PC->>PC: Ends the span, with R's status
+```
+
+### The `traceparent` of a request
+
+While a request's span records, the protocol's client sends the span's context with the request, in its `traceparent` ([Messages][messages]).
+The function `traceparent()` of [`trace.ts`][trace-ts] writes the context as W3C's [Trace Context](https://www.w3.org/TR/trace-context/) writes its header of that name, as `00-<trace id>-<span id>-01`.
+R then records its own span of the request as a child of the client's span.
+So one trace runs from the client's span, through R's spans, to the reply.
+The client sends no `traceparent` while the page records no spans.
+R ignores it while R records no spans.
+
+## Core's OpenTelemetry module
+
+Core's OpenTelemetry module, [`srcts/otel/index.ts`][otel-index-ts], sends the page's log records and spans to the collector.
+The build bundles it on its own, into `blockr-core-otel.js`, which the page's import map names `@blockr/core/otel`.
+The build bundles the parts of OpenTelemetry's SDK that [`sdk.ts`][otel-sdk-ts] names into a file of their own, `opentelemetry-<hash>.js`, minified.
+Core imports the module only where the page sends its log records or its spans to a collector.
+So a page that sends none loads none of it.
+
+The module exports two functions, `otelLogger()` and `otelTracing()`, which core calls as it sets the page's logger and its tracing up.
+Each gets the URL of its path on the collector, the name of the page's service, and a function that gives the id of the session that runs.
+
+The function `otelLogger()` returns a logger that sends each line as a log record, over OTLP's HTTP protocol in its JSON encoding, in batches.
+A record holds:
+
+- The line's level as its severity, and its message as its body.
+- The time when the code logged the line, rather than when the logger got it, since core may hand a held line over later.
+- The line's attributes, with the package as `blockr.package.name` and the session as `session.id`, as R's records name them.
+  These two win over the line's own attributes of the same names, so that a line names no other package or session.
+- For an `Error`, the attributes `exception.type`, `exception.message` and `exception.stacktrace`, as OpenTelemetry's conventions for exceptions name them.
+  The stack trace also holds the stacks of the errors that caused the `Error`, each after `Caused by: `, for up to eight errors in all.
+  Core wraps most errors that it catches, and the stack of such a wrapper points at core's own catch.
+  The stacks of the causes show where the failure began.
+
+The function `otelTracing()` sets the page's tracing up.
+It registers a tracer provider and the `StackContextManager` as the globals of OpenTelemetry's API, so that every span that starts from then on records.
+It sends each span once the span ends, in batches, over the same protocol.
+Each span names the session in which it started by `session.id`.
+
+The records and the spans name the page's service by `service.name`, beside what the SDK names of itself.
+The SDK's batch processors also send what they hold as the page is hidden, as when the user switches to another tab or closes the page.
+The id of the session is Shiny's token of the session, which the Shiny transport of [`srcts/transport/shiny.ts`][shiny-ts] gives core.
+R's records and Shiny's own name the session by the same token, so a collector joins the records of one session from both sides.
+
+## In tests
+
+The tests of core and of packages check what code logs, rather than read the console:
+
+- Each of core's tests logs into a logger of its own, which [`srcts/testing/setup.ts`][setup-ts] puts in place of the page's with `replaceLogger()` of [`log.ts`][log-ts].
+  That logger takes every line, whatever its level.
+  It fails a test that logged an error and did not capture it with `logged()` of [`logged.ts`][logged-ts].
+  So no failure that core catches goes unseen, and nothing reaches the console.
+- After each test, the setup has core forget the page's logging, so that the next test starts as a page does.
+  The API then records no spans, whatever the test set up.
+- A test records spans in memory with `recordSpans()` of [`spans.ts`][spans-ts].
+  It sets a tracer provider and the `StackContextManager` up, as core's OpenTelemetry module does on the page.
+- The stubs of `@blockr/core/stubs` hold what a package's module logs, so that the package's tests can check it.
+  Each stub of a host holds the lines that its module logged in `logged`, as [`stubBlockHost()`](typescript/Stubs.html#property-stubblockhostlogged) does.
+  The stub of `CoreApi`, [`stubCore()`](typescript/Stubs.html#property-stubcorelogged), holds each line that core and the modules logged while it ran.
+  It passes each line on to the logger that the page would write it with.
+
+## The modules
+
+### The log
+
+- **Entry point:** [`srcts/log/index.ts`][log], which core's code imports.
+  A module of a package never imports it, and logs through the log that `CoreApi` or its host gives it.
+- **Data:** the page's logging, in variables of [`log.ts`][log-ts]: its logger and the lowest level that it writes, the lines that it holds until core sets those, whether core awaits a logger, and the loggers of tests.
+- **Calls:** core's OpenTelemetry module, only through the function that core's start hands `setUpLogging()`, so that the log never imports the module.
+  Its types come from [`srcts/types/log.ts`][types-log-ts].
+  Core's start, in [`srcts/core/start.ts`][start-ts], calls it to set the logger up, and `CoreApi` and the hosts make their logs with its `createLog()`.
+- **Tests:** the tests in [`log.test.ts`][log-test] sit under `a log`, `the page's logger`, `the console's logger`, `a test's logger` and `the page's logging`.
+  Those in [`settings.test.ts`][log-settings-test] sit under `the settings of the page's logger`, `the name of the page's service` and `setting the page's logger up`.
+  The tests under `starting the page` in [`start.test.ts`][start-test] show core setting the logger up as the page starts, and refusing to start on a bad value of one of its blockr options.
+- **Reference:** [Log](typescript/Log.html), with `Log`, `LogLine` and `LogLevel`, and [`CoreApi.log()`](typescript/Core-API.html#coreapilog).
+  The pages of the hosts give the `log` of each host, and [Stubs](typescript/Stubs.html) gives the `logged` of each stub.
+
+### The tracing
+
+- **Entry point:** [`srcts/trace/index.ts`][trace], which core's code imports.
+- **Data:** none of its own for the page.
+  OpenTelemetry's API holds the tracer provider and the context manager as its globals.
+  The steps of an opening, which `steps()` makes, hold when each step started and ended until core records them.
+- **Calls:** OpenTelemetry's API, and `collectorUrl()` and core's own log from [`srcts/log`][log].
+  It reaches core's OpenTelemetry module only through the function that core's start hands `setUpTracing()`.
+  The protocol's client, the command registry, the scheduler, the requests of `CoreApi`, of hosts and of renderers, and core's start call it.
+- **Tests:** the tests in [`trace.test.ts`][trace-test] sit under `where the page sends its spans`, `setting the page's tracing up`, `a span's traceparent`, `a kept context` and `the spans of an opening`.
+  The spans that core records are tested where core records them.
+  Their tests sit under `spans` in [`commands.test.ts`][commands-test], [`client.test.ts`][client-test] and [`scheduler.test.ts`][scheduler-test], and under `a plugin's request's span` in [`requests.test.ts`][core-requests-test].
+  Those of the page's start sit under `the spans of the page's start and of each opening` in [`start.test.ts`][start-test].
+- **Reference:** none.
+  No entry point of the reference exports core's tracing.
+  A module of a package records spans through `@opentelemetry/api`, which the page's import map resolves.
+
+### Core's OpenTelemetry module
+
+- **Entry point:** [`srcts/otel/index.ts`][otel-index-ts], which the build writes into `blockr-core-otel.js`, and which `startPage()` hands core as an import.
+- **Data:** the logger provider and the tracer provider that it makes, each with its batch processor and its exporter.
+- **Calls:** OpenTelemetry's API, and the parts of OpenTelemetry's SDK that [`sdk.ts`][otel-sdk-ts] names: the exporters over OTLP's HTTP protocol, the batch processors, the providers and the `StackContextManager`.
+- **Tests:** the tests in [`index.test.ts`][otel-test] sit under `the OpenTelemetry logger` and `the OpenTelemetry tracing`.
+  They hand the module exporters that hold the records and the spans, in place of sending them.
+- **Reference:** none.
+  Only core's runtime imports the module.
+
+[log]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/log
+[trace]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/trace
+[otel]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/otel
+[log-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/log/log.ts
+[line-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/log/line.ts
+[log-settings-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/log/settings.ts
+[log-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/log/log.test.ts
+[log-settings-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/log/settings.test.ts
+[types-log-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/types/log.ts
+[trace-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/trace/trace.ts
+[trace-settings-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/trace/settings.ts
+[steps-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/trace/steps.ts
+[trace-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/trace/trace.test.ts
+[otel-index-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/otel/index.ts
+[otel-sdk-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/otel/sdk.ts
+[otel-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/otel/index.test.ts
+[page-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/page.ts
+[start-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts
+[start-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts
+[commands-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/commands/commands.ts
+[commands-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/commands/commands.test.ts
+[client-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/protocol/client.ts
+[client-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/protocol/client.test.ts
+[scheduler-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/scheduler/scheduler.ts
+[scheduler-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/scheduler/scheduler.test.ts
+[core-requests-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts
+[core-requests-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.test.ts
+[mount-requests-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/requests.ts
+[mount-output-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.ts
+[import-map]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/import-map/index.ts
+[shiny-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/transport/shiny.ts
+[setup-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/testing/setup.ts
+[logged-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/testing/logged.ts
+[spans-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/testing/spans.ts
+[messages]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md#messages

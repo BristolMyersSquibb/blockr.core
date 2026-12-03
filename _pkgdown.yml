@@ -31,6 +31,14 @@ navbar:
         href: articles/client.html
       - text: Starting the page
         href: articles/starting-the-page.html
+      - text: Plugins and the basic frontend
+        href: articles/plugins.html
+      - text: The UI modules of block classes and board options
+        href: articles/ui-modules.html
+      - text: Storage
+        href: articles/storage.html
+      - text: Logging and tracing
+        href: articles/logging-and-tracing.html
     articles:
       text: Articles
       menu:
@@ -60,6 +68,10 @@ articles:
   contents:
   - articles/client
   - articles/starting-the-page
+  - articles/plugins
+  - articles/ui-modules
+  - articles/storage
+  - articles/logging-and-tracing
 - title: internal
   contents:
   - starts_with("articles/typescript/")

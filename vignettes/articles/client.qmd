@@ -19,6 +19,11 @@ They take the code and the tests as their source for what the client does.
 Beside this overview, each of core's guides follows a flow or covers some of the modules:
 
 - [Starting the page](starting-the-page.html) follows the first flow, from `startPage()` until the plugins have started.
+- [Plugins and the basic frontend](plugins.html) covers what a plugin class defines and how core runs the app's plugins.
+  It then follows how core's basic frontend draws the page, and how core's Edit board plugin edits the board.
+- [The UI modules of block classes and board options](ui-modules.html) covers the UI modules of core's block classes and of its board options, and the board options themselves.
+- [Storage](storage.html) covers what a storage plugin gives a frontend, and core's storage plugin, whose controls Save and Open save a board as a file and open one.
+- [Logging and tracing](logging-and-tracing.html) covers the page's log, the logger that writes its lines out, and the spans that core records, with core's OpenTelemetry module.
 
 ## The source
 
