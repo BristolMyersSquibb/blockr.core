@@ -7,15 +7,15 @@
     "node": "^22.18.0 || >=24"
   },
   "scripts": {
-    "pretypecheck": "node srcts/build/ui-types.ts",
+    "pretypecheck": "Rscript -e 'blockr.core::install_js_types()'",
     "typecheck": "tsc -b",
-    "prelint": "node srcts/build/ui-types.ts",
+    "prelint": "Rscript -e 'blockr.core::install_js_types()'",
     "lint": "eslint .",
-    "pretest": "node srcts/build/ui-types.ts",
+    "pretest": "Rscript -e 'blockr.core::install_js_types()'",
     "test": "vitest run",
-    "prebuild": "node srcts/build/ui-types.ts",
+    "prebuild": "Rscript -e 'blockr.core::install_js_types()'",
     "build": "node srcts/build/build.ts",
-    "predocs": "node srcts/build/ui-types.ts",
+    "predocs": "Rscript -e 'blockr.core::install_js_types()'",
     "docs": "typedoc --options typedoc.config.ts",
     "linkcheck": "linkinator \"**/articles/**/*.html\" --server-root docs --check-fragments --skip \"^https?://(?!127\\.0\\.0\\.1:|localhost:)\""
   },
