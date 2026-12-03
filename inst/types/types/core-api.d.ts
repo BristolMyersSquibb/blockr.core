@@ -19,6 +19,9 @@ import type { RegistryEntry } from "./registry.ts";
  * The other modules that core mounts inside a frontend's layout, a block's UI,
  * a board option's UI and a renderer, get a host, a `BlockHost`, an
  * `OptionHost` or an `OutputHost`, which carries CoreApi as `core`.
+ * The guide Core API and the hosts says who gets CoreApi, what each member
+ * gives and how long CoreApi lasts
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html).
  */
 export interface CoreApi {
     /**
@@ -410,6 +413,9 @@ export interface CoreApi {
     /**
      * The UI module of the block's class, mounted in the element until the
      * cleanup that the call returns runs.
+     * The guide Mounting modules follows the steps of the mount, and says how
+     * long it lasts and what core does where the module cannot draw
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
      */
     mountBlock(el: HTMLElement, block: BlockId): () => void;
     /**
@@ -437,11 +443,17 @@ export interface CoreApi {
      * block's revision, wherever the element measures more than 0 by 0,
      * whatever onScreen holds, as a request that reads blocks has them
      * evaluated even off screen.
+     * The guide Mounting modules follows the steps of the mount, and says when
+     * core asks R for the output and how long the mount lasts
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
      */
     mountOutput(el: HTMLElement, block: BlockId): () => void;
     /**
      * The board option's UI, the `ui` of its definition, mounted in the element
      * until the cleanup that the call returns runs.
+     * The guide Mounting modules follows the steps of the mount, and says how
+     * long it lasts
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
      */
     mountOption(el: HTMLElement, option: OptionId): () => void;
     /**
@@ -449,6 +461,9 @@ export interface CoreApi {
      * class, mounted in the element that a frontend places the plugin in, until
      * the cleanup that the call returns runs. It throws for a plugin that the
      * app does not run, or whose class has no `ui`.
+     * The guide Mounting modules follows the steps of the mount, and says how
+     * long it lasts
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
      */
     mountPlugin(el: HTMLElement, plugin: PluginClassId): () => void;
 }
@@ -678,6 +693,9 @@ export interface Raised {
  * So one module draws the plugin of its class, from the state that the board
  * holds under that id, and never names its own id. The render() function may
  * be async and may return its cleanup.
+ * The guide Mounting modules follows how core mounts the `ui` of a plugin
+ * class, and how long the mount lasts
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
  */
 export interface PluginModule {
     /**
