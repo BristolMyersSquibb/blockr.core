@@ -11,6 +11,7 @@ articles:
   articles/typescript/Board-option-UIs: typescript/Board-option-UIs.html
   articles/typescript/Board-options: typescript/Board-options.html
   articles/typescript/Board: typescript/Board.html
+  articles/build-and-tests: build-and-tests.html
   articles/typescript/Build: typescript/Build.html
   articles/client: client.html
   articles/typescript/Commands: typescript/Commands.html
@@ -30,6 +31,7 @@ articles:
   opentelemetry: opentelemetry.html
   articles/typescript/Outputs: typescript/Outputs.html
   articles/typescript/Plugins: typescript/Plugins.html
+  articles/react-sdk: react-sdk.html
   articles/typescript/React-SDK: typescript/React-SDK.html
   articles/typescript/Renderers: typescript/Renderers.html
   articles/typescript/Requests: typescript/Requests.html
@@ -39,7 +41,7 @@ articles:
   articles/typescript/Stubs: typescript/Stubs.html
   articles/typescript/Test-mode: typescript/Test-mode.html
   articles/typescript/Util: typescript/Util.html
-last_built: 2026-12-03T20:20Z
+last_built: 2026-12-03T20:43Z
 urls:
   reference: https://bristolmyerssquibb.github.io/blockr.core/reference
   article: https://bristolmyerssquibb.github.io/blockr.core/articles

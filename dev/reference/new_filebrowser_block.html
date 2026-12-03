@@ -30,6 +30,8 @@ new_block_class())."><meta name="robots" content="noindex"><script src="https://
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides"><li><a class="dropdown-item" href="../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../articles/starting-the-page.html">Starting the page</a></li>
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
+    <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
+    <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
@@ -159,27 +161,27 @@ results show as text, through <code><a href="new_text_output.html">text_output()
 <span class="r-in"><span><span class="fu"><a href="new_block_request.html">run_block_request</a></span><span class="op">(</span><span class="va">filebrowser_block</span>, <span class="st">"list_dir"</span>, args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>volumes <span class="op">=</span> <span class="va">vols</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dirs</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        name             modified</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      Meta 2026-12-03T20:19:25Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         R 2026-12-03T20:19:24Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     board 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      help 2026-12-03T20:19:24Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      html 2026-12-03T20:19:24Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       ids 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7        js 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   outputs 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  protocol 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 registry 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11    types 2026-12-03T20:19:22Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      Meta 2026-12-03T20:42:49Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         R 2026-12-03T20:42:48Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     board 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      help 2026-12-03T20:42:49Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      html 2026-12-03T20:42:49Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       ids 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7        js 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   outputs 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  protocol 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 registry 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11    types 2026-12-03T20:42:46Z</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $files</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          name   size             modified</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 DESCRIPTION   3585 2026-12-03T20:19:25Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       INDEX   2063 2026-12-03T20:19:25Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   NAMESPACE  10868 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     NEWS.md 191478 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   README.md   3849 2026-12-03T20:19:22Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      SHA256  28509 2026-12-03T20:19:25Z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7    WORDLIST    954 2026-12-03T20:19:22Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 DESCRIPTION   3585 2026-12-03T20:42:49Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       INDEX   2063 2026-12-03T20:42:49Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   NAMESPACE  10868 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     NEWS.md 191478 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   README.md   3849 2026-12-03T20:42:46Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      SHA256  28509 2026-12-03T20:42:49Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7    WORDLIST    954 2026-12-03T20:42:46Z</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

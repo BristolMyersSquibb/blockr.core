@@ -38,6 +38,8 @@
 <li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
     <li><a class="dropdown-item" href="../../articles/evaluating-a-block.html">Evaluating a block</a></li>
+    <li><a class="dropdown-item" href="../../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
+    <li><a class="dropdown-item" href="../../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -95,7 +97,7 @@ it, and the block registry, which describes each block class.</p>
 <div class="section level3">
 <h3 id="blockmodule">BlockModule<a class="anchor" aria-label="anchor" href="#blockmodule"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L42" class="external-link">srcts/types/hosts.ts:42</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L42" class="external-link">srcts/types/hosts.ts:42</a></p>
 <p>What a module that core mounts exports as its default, beside the JS
 API major it was built against, as <code>export const api = 1</code>: a
 block class’s UI module, a board option’s UI, or an output’s renderer.
@@ -139,7 +141,7 @@ their values through option(), which throws for any other id.</p>
 <blockquote>
 <p><strong>render</strong>(<code>args</code>): <a href="#rendered"><code>Rendered</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L47" class="external-link">srcts/types/hosts.ts:47</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L47" class="external-link">srcts/types/hosts.ts:47</a></p>
 <p>Draws the block’s UI in <code>el</code>, and returns its cleanup, at
 once or once it resolves.</p>
 <div class="section level6">
@@ -195,7 +197,7 @@ once or once it resolves.</p>
 <code>undefined</code> | <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;(()
 =&gt; <code>void</code>) | <code>undefined</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L79" class="external-link">srcts/types/hosts.ts:79</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L79" class="external-link">srcts/types/hosts.ts:79</a></p>
 <p>What render() returns: its cleanup, or nothing, at once or once it
 resolves.</p>
 <hr>
@@ -203,7 +205,7 @@ resolves.</p>
 <div class="section level3">
 <h3 id="blockhost">BlockHost<a class="anchor" aria-label="anchor" href="#blockhost"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L94" class="external-link">srcts/types/hosts.ts:94</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L94" class="external-link">srcts/types/hosts.ts:94</a></p>
 <p>What core gives the UI module of a block class: what concerns the
 block that it draws, its state and context, its requests, its
 notifications and its log, and the <a href="Core-API.html#coreapi">CoreApi</a> of its board as
@@ -269,7 +271,7 @@ identity.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The block’s id.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L96" class="external-link">srcts/types/hosts.ts:96</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L96" class="external-link">srcts/types/hosts.ts:96</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -278,7 +280,7 @@ identity.</p>
 <td><code>readonly</code></td>
 <td><a href="Board.html#registryid"><code>RegistryId</code></a></td>
 <td>Its block class, since one module may serve several.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L98" class="external-link">srcts/types/hosts.ts:98</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L98" class="external-link">srcts/types/hosts.ts:98</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -288,7 +290,7 @@ identity.</p>
 <td><a href="Log.html#log"><code>Log</code></a></td>
 <td>A log whose lines name the package of the block’s class, or none for
 a class that is defined outside a package, as <a href="Core-API.html#coreapi">CoreApi</a>’s log() gives a plugin’s.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L156" class="external-link">srcts/types/hosts.ts:156</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L156" class="external-link">srcts/types/hosts.ts:156</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -299,7 +301,7 @@ a class that is defined outside a package, as <a href="Core-API.html#coreapi">Co
 <td>The <a href="Core-API.html#coreapi">CoreApi</a> of the board that the
 host was made on, as frontends and plugins get it, for what the module
 reads or does beyond its own block.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L161" class="external-link">srcts/types/hosts.ts:161</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L161" class="external-link">srcts/types/hosts.ts:161</a></td>
 </tr>
 </tbody>
 </table>
@@ -313,7 +315,7 @@ reads or does beyond its own block.</td>
 <blockquote>
 <p><strong>state</strong>(): <code>S</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L100" class="external-link">srcts/types/hosts.ts:100</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L100" class="external-link">srcts/types/hosts.ts:100</a></p>
 <p>The block’s current state.</p>
 <div class="section level6">
 <h6 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a>
@@ -327,7 +329,7 @@ reads or does beyond its own block.</td>
 <blockquote>
 <p><strong>context</strong>(): <a href="#blockcontext"><code>BlockContext</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L102" class="external-link">srcts/types/hosts.ts:102</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L102" class="external-link">srcts/types/hosts.ts:102</a></p>
 <p>What the client knows of the block besides its state.</p>
 <div class="section level6">
 <h6 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a>
@@ -342,7 +344,7 @@ reads or does beyond its own block.</td>
 <p><strong>on</strong>(<code>event</code>, <code>fn</code>): () =&gt;
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L107" class="external-link">srcts/types/hosts.ts:107</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L107" class="external-link">srcts/types/hosts.ts:107</a></p>
 <p>Calls <code>fn</code> whenever the block’s state or its context
 changes, as “state” and “context” announce, until the function that it
 returns runs.</p>
@@ -381,7 +383,7 @@ returns runs.</p>
 <blockquote>
 <p><strong>submit</strong>(<code>change</code>, <code>opts?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>void</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L118" class="external-link">srcts/types/hosts.ts:118</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L118" class="external-link">srcts/types/hosts.ts:118</a></p>
 <p>One edit, on a user’s action only, through core’s command that sets
 the block’s state. It rejects with what refused it. Core also tells the
 user why, through a notification of the code
@@ -435,7 +437,7 @@ which then stays out of the block’s state until something sets it.</p>
 <code>args?</code>, <code>opts?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="https://developer.mozilla.org/docs/Web/API/Blob" class="external-link"><code>Blob</code></a>
 | <code>T</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L124" class="external-link">srcts/types/hosts.ts:124</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L124" class="external-link">srcts/types/hosts.ts:124</a></p>
 <p>A request of the block class, with state args and parameters. It
 resolves with the answer as R writes it, every vector as an array, or
 with a File for a download.</p>
@@ -503,7 +505,7 @@ with a File for a download.</p>
 <blockquote>
 <p><strong>evaluate</strong>(<code>params</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="Evaluation.html#blockstatus"><code>BlockStatus</code></a>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L133" class="external-link">srcts/types/hosts.ts:133</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L133" class="external-link">srcts/types/hosts.ts:133</a></p>
 <p>A one-time evaluation of the block with parameters, which its
 block_eval() method reads, such as a save button’s
 <code>{ save: true }</code>.</p>
@@ -540,7 +542,7 @@ block_eval() method reads, such as a save button’s
 <p><strong>id</strong>&lt;<code>P</code>&gt;(<code>pkg</code>,
 <code>id</code>): <a href="Board.html#id"><code>Id</code></a>&lt;<code>P</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L139" class="external-link">srcts/types/hosts.ts:139</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L139" class="external-link">srcts/types/hosts.ts:139</a></p>
 <p>The id of what a package defines, as <a href="Core-API.html#coreapi">CoreApi</a>’s id() gives it, for the module’s
 calls that take one, as module(host.id(“blockr.dplyr”, “filter”)).</p>
 <div class="section level6">
@@ -591,7 +593,7 @@ calls that take one, as module(host.id(“blockr.dplyr”, “filter”)).</p>
 <blockquote>
 <p><strong>module</strong>&lt;<code>T</code>&gt;(<code>id</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>T</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L144" class="external-link">srcts/types/hosts.ts:144</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L144" class="external-link">srcts/types/hosts.ts:144</a></p>
 <p>A module another package offers, by its id, as id(“blockr.dplyr”,
 “filter”) gives it.</p>
 <div class="section level6">
@@ -637,7 +639,7 @@ calls that take one, as module(host.id(“blockr.dplyr”, “filter”)).</p>
 <p><strong>notify</strong>(<code>notification</code>): () =&gt;
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L150" class="external-link">srcts/types/hosts.ts:150</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L150" class="external-link">srcts/types/hosts.ts:150</a></p>
 <p>Raises a notification of the module’s, which concerns the block
 unless it names another board object, and holds until the function that
 it returns runs or the mount ends, as <a href="Core-API.html#coreapi">CoreApi</a>’s notify() raises a plugin’s.</p>
@@ -671,7 +673,7 @@ it returns runs or the mount ends, as <a href="Core-API.html#coreapi">CoreApi</a
 <p><strong>State</strong> = <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="JSON.html#json"><code>Json</code></a>&gt;&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L25" class="external-link">srcts/types/hosts.ts:25</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L25" class="external-link">srcts/types/hosts.ts:25</a></p>
 <p>A block’s state: its values for the formals of its class’s
 <code>expr</code>.</p>
 <hr>
@@ -679,7 +681,7 @@ it returns runs or the mount ends, as <a href="Core-API.html#coreapi">CoreApi</a
 <div class="section level3">
 <h3 id="blockcontext">BlockContext<a class="anchor" aria-label="anchor" href="#blockcontext"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L168" class="external-link">srcts/types/hosts.ts:168</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L168" class="external-link">srcts/types/hosts.ts:168</a></p>
 <p>What the client knows of a block besides its state, as <a href="#blockhostcontext"><code>BlockHost.context()</code></a> gives
 it.</p>
 <div class="section level4">
@@ -708,7 +710,7 @@ it.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>Its name, as “Head”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L170" class="external-link">srcts/types/hosts.ts:170</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L170" class="external-link">srcts/types/hosts.ts:170</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -718,7 +720,7 @@ it.</p>
 <td><a href="Evaluation.html#blockstatus"><code>BlockStatus</code></a></td>
 <td>Its status, revision, conditions and summary, as the scheduler has
 them.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L174" class="external-link">srcts/types/hosts.ts:174</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L174" class="external-link">srcts/types/hosts.ts:174</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -728,7 +730,7 @@ them.</td>
 <td>readonly <code>object</code>[]</td>
 <td>Its linked inputs, in the order of its class’s inputs, whose
 revisions say when the data changed.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L179" class="external-link">srcts/types/hosts.ts:179</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L179" class="external-link">srcts/types/hosts.ts:179</a></td>
 </tr>
 </tbody>
 </table>
@@ -742,7 +744,7 @@ revisions say when the data changed.</td>
 <blockquote>
 <p><strong>option</strong>(<code>id</code>): <a href="JSON.html#json"><code>Json</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/hosts.ts#L191" class="external-link">srcts/types/hosts.ts:191</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/hosts.ts#L191" class="external-link">srcts/types/hosts.ts:191</a></p>
 <p>The value of a board option that its class reads, as the board holds
 it: one that the class names in <code>options</code> in R, or that a
 request of the class reads. It throws for any other id, a misspelled one
@@ -779,14 +781,14 @@ included, naming the class and the id.</p>
 <blockquote>
 <p><strong>BlockRegistry</strong> = <code>ReadonlyMap</code>&lt;<a href="Board.html#registryid"><code>RegistryId</code></a>, <a href="#registryentry"><code>RegistryEntry</code></a>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/core-api.ts#L854" class="external-link">srcts/types/core-api.ts:854</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/core-api.ts#L854" class="external-link">srcts/types/core-api.ts:854</a></p>
 <p>The block registry’s entries by registry id, as <a href="Core-API.html#coreapi">CoreApi</a>’s blockRegistry() gives them.</p>
 <hr>
 </div>
 <div class="section level3">
 <h3 id="registryentry">RegistryEntry<a class="anchor" aria-label="anchor" href="#registryentry"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L17" class="external-link">srcts/types/registry.ts:17</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L17" class="external-link">srcts/types/registry.ts:17</a></p>
 <p>A block class as the block registry describes it, which R sends with
 its reply to <code>hello</code>, with what the client cannot read off a
 class that stays in R. The package and the id together are the class’s
@@ -822,7 +824,7 @@ gives in R.</p>
 </td>
 <td>The package that defines the class, or null for a class that an app
 script defines.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L22" class="external-link">srcts/types/registry.ts:22</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L22" class="external-link">srcts/types/registry.ts:22</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -831,7 +833,7 @@ script defines.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The class’s id within its package, as “head_block”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L24" class="external-link">srcts/types/registry.ts:24</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L24" class="external-link">srcts/types/registry.ts:24</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -840,7 +842,7 @@ script defines.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The class’s name, as pickers show it, as “Head”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L26" class="external-link">srcts/types/registry.ts:26</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L26" class="external-link">srcts/types/registry.ts:26</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -850,7 +852,7 @@ script defines.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>What a block of the class does, in a sentence.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L28" class="external-link">srcts/types/registry.ts:28</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L28" class="external-link">srcts/types/registry.ts:28</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -860,7 +862,7 @@ script defines.</td>
 <td><code>string</code></td>
 <td>The link that <code><a href="../../reference/register_block.html">register_block()</a></code> takes, to the class’s
 documentation.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L30" class="external-link">srcts/types/registry.ts:30</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L30" class="external-link">srcts/types/registry.ts:30</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -871,7 +873,7 @@ documentation.</td>
 <td><code>string</code></td>
 <td>Guidance for a model on how to build blocks of the class, such as
 what to do and what to avoid.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L35" class="external-link">srcts/types/registry.ts:35</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L35" class="external-link">srcts/types/registry.ts:35</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -881,7 +883,7 @@ what to do and what to avoid.</td>
 <td><code>readonly</code></td>
 <td>readonly <code>string</code>[]</td>
 <td>Words by which a picker finds the class beside its name.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L37" class="external-link">srcts/types/registry.ts:37</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L37" class="external-link">srcts/types/registry.ts:37</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -892,7 +894,7 @@ what to do and what to avoid.</td>
 <td><code>string</code></td>
 <td>The class’s category, under which pickers list it, as
 “transform”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L39" class="external-link">srcts/types/registry.ts:39</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L39" class="external-link">srcts/types/registry.ts:39</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -901,7 +903,7 @@ what to do and what to avoid.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The class’s icon, as SVG markup.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L41" class="external-link">srcts/types/registry.ts:41</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L41" class="external-link">srcts/types/registry.ts:41</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -911,7 +913,7 @@ what to do and what to avoid.</td>
 <td>readonly <code>string</code>[]</td>
 <td>Its data inputs, as [“data”], [“x”, “y”], or [“…”] for a variadic
 block.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L45" class="external-link">srcts/types/registry.ts:45</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L45" class="external-link">srcts/types/registry.ts:45</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -920,7 +922,7 @@ block.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The URL that R serves the class’s UI module at.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L47" class="external-link">srcts/types/registry.ts:47</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L47" class="external-link">srcts/types/registry.ts:47</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -930,7 +932,7 @@ block.</td>
 <td><code>string</code></td>
 <td>The URL of the stylesheet beside the UI module, where it has
 one.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L49" class="external-link">srcts/types/registry.ts:49</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L49" class="external-link">srcts/types/registry.ts:49</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -941,7 +943,7 @@ one.</td>
 <td>The version of the shape of the block’s state, which a package
 raises as it changes that shape, and which a JSON board records with
 each block.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L54" class="external-link">srcts/types/registry.ts:54</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L54" class="external-link">srcts/types/registry.ts:54</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -952,7 +954,7 @@ each block.</td>
 <td>The schema of the block’s state, as its module ships it, which gives
 each state arg’s type, and may give its description, for forms and
 models alike.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L60" class="external-link">srcts/types/registry.ts:60</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L60" class="external-link">srcts/types/registry.ts:60</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -963,7 +965,7 @@ models alike.</td>
 <td><code>string</code></td>
 <td>The name R gives a new block whose constructor gets no
 block_name.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L62" class="external-link">srcts/types/registry.ts:62</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L62" class="external-link">srcts/types/registry.ts:62</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -975,7 +977,7 @@ block_name.</td>
 <a href="JSON.html#json"><code>Json</code></a>&gt;&gt;</td>
 <td>What a new block starts with, from <code>expr</code> called without
 args.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L64" class="external-link">srcts/types/registry.ts:64</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L64" class="external-link">srcts/types/registry.ts:64</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -991,7 +993,7 @@ constructors the class names in <code>options</code>, which R names in
 every entry. Core puts them on the board, with those that the class’s
 requests read, before it calls the module’s render(), and the module
 reads all of them through its host’s context.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L73" class="external-link">srcts/types/registry.ts:73</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L73" class="external-link">srcts/types/registry.ts:73</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1008,7 +1010,7 @@ reads all of them through its host’s context.</td>
 <code>true</code>; <code>file?</code>: <code>true</code>; }&gt;&gt;</td>
 <td>The class’s requests, by name, with what each reads and how the
 client treats it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L83" class="external-link">srcts/types/registry.ts:83</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L83" class="external-link">srcts/types/registry.ts:83</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1025,7 +1027,7 @@ renderers of their outputs read, since no renderer names any of its own.
 Core puts them on the board before it asks for a block’s first output,
 sends their values with every output request, and gives them to the
 renderer through its host’s option().</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L124" class="external-link">srcts/types/registry.ts:124</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L124" class="external-link">srcts/types/registry.ts:124</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1040,7 +1042,7 @@ the one that the deployment names for the family in the blockr option
 <code>renderers</code>, or else the family’s own. Core loads them all
 before it asks for a block’s first output. Each output names the one
 that draws it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/types/registry.ts#L137" class="external-link">srcts/types/registry.ts:137</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/types/registry.ts#L137" class="external-link">srcts/types/registry.ts:137</a></td>
 </tr>
 </tbody>
 </table>

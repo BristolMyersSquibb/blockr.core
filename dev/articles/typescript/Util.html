@@ -38,6 +38,8 @@
 <li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
     <li><a class="dropdown-item" href="../../articles/evaluating-a-block.html">Evaluating a block</a></li>
+    <li><a class="dropdown-item" href="../../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
+    <li><a class="dropdown-item" href="../../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -95,6 +97,8 @@ one copy, core’s runtime too. None of them needs <code>core</code>, so
 code that gets no <code>core</code> uses them as well, such as a
 package’s build script, or the code of a plugin’s class that reads the
 plugin’s state.</p>
+<p>The guide to the React SDK, the binding and the controls covers these
+helpers beside the other entries that a module imports (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
 <div class="section level2">
 <h2 id="own">own()<a class="anchor" aria-label="anchor" href="#own"></a>
 </h2>
@@ -102,7 +106,7 @@ plugin’s state.</p>
 <p><strong>own</strong>&lt;<code>T</code>&gt;(<code>record</code>,
 <code>key</code>): <code>T</code> | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L24" class="external-link">srcts/util/index.ts:24</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L28" class="external-link">srcts/util/index.ts:28</a></p>
 <p>The value that <code>record</code> holds under <code>key</code>
 itself, or undefined, so that a key such as “constructor”, as an id may
 be, is never read off the prototype.</p>
@@ -163,7 +167,7 @@ be, is never read off the prototype.</p>
 <p><strong>isObject</strong>(<code>x</code>):
 <code>x is Readonly&lt;Record&lt;string, Json&gt;&gt;</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L51" class="external-link">srcts/util/index.ts:51</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L55" class="external-link">srcts/util/index.ts:55</a></p>
 <p>Whether a JSON value is an object, which an array is not, so that its
 values are JSON values too.</p>
 <div class="section level4">
@@ -196,7 +200,7 @@ values are JSON values too.</p>
 <p><strong>isObject</strong>(<code>x</code>):
 <code>x is Readonly&lt;Record&lt;string, unknown&gt;&gt;</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L53" class="external-link">srcts/util/index.ts:53</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L57" class="external-link">srcts/util/index.ts:57</a></p>
 <p>Whether <code>x</code> is an object, which neither an array nor null
 is.</p>
 <div class="section level4">
@@ -228,7 +232,7 @@ is.</p>
 <p><strong>jsonEqual</strong>(<code>a</code>, <code>b</code>):
 <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L63" class="external-link">srcts/util/index.ts:63</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L67" class="external-link">srcts/util/index.ts:67</a></p>
 <p>Whether two values are equal as JSON values are: the same scalar,
 arrays of equal values in the same order, or objects of equal values
 under the same keys, in any order.</p>
@@ -266,7 +270,7 @@ under the same keys, in any order.</p>
 <p><strong>errorMessage</strong>(<code>error</code>):
 <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L35" class="external-link">srcts/util/index.ts:35</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L39" class="external-link">srcts/util/index.ts:39</a></p>
 <p>What an error says, without the name of its class: the message of an
 Error, or a thrown value that is no Error as a string.</p>
 <div class="section level3">
@@ -296,7 +300,7 @@ Error, or a thrown value that is no Error as a string.</p>
 <blockquote>
 <p><strong>asError</strong>(<code>error</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error" class="external-link"><code>Error</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L43" class="external-link">srcts/util/index.ts:43</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L47" class="external-link">srcts/util/index.ts:47</a></p>
 <p>What was thrown, as an Error. A value that is no Error, such as a
 string, becomes an Error that says it.</p>
 <div class="section level3">
@@ -326,7 +330,7 @@ string, becomes an Error that says it.</p>
 <blockquote>
 <p><strong>listing</strong>(<code>items</code>): <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L83" class="external-link">srcts/util/index.ts:83</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L87" class="external-link">srcts/util/index.ts:87</a></p>
 <p>A list in prose: “a”, “a and b”, “a, b and c”.</p>
 <div class="section level3">
 <h3 id="parameters-6">Parameters<a class="anchor" aria-label="anchor" href="#parameters-6"></a>
@@ -355,7 +359,7 @@ string, becomes an Error that says it.</p>
 <blockquote>
 <p><strong>asNumber</strong>(<code>text</code>): <code>number</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L93" class="external-link">srcts/util/index.ts:93</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L97" class="external-link">srcts/util/index.ts:97</a></p>
 <p>The number that text holds, such as an environment variable’s value,
 or NaN where it holds no finite number, as ““,”a” and “Inf” do, while
 Number() reads “” as 0.</p>
@@ -387,7 +391,7 @@ Number() reads “” as 0.</p>
 <p><strong>asLogical</strong>(<code>text</code>): <code>boolean</code> |
 <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/util/index.ts#L103" class="external-link">srcts/util/index.ts:103</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/util/index.ts#L107" class="external-link">srcts/util/index.ts:107</a></p>
 <p>A logical from text, such as an environment variable’s value, as R’s
 as.logical() reads the text without the spaces around it, or undefined
 where R reads NA.</p>

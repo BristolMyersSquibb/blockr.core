@@ -32,6 +32,14 @@ some of the modules:
   follows the third flow, from a frontend’s demand until core mounts the
   block’s output. It covers the scheduler, the protocol’s client and the
   Shiny transport.
+- [The React SDK, the binding and the
+  controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.md)
+  covers what core gives the UIs of modules to draw with and to bind
+  their inputs with, and the helpers for ids and for plain data.
+- [The build and the
+  tests](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.md)
+  covers how the build writes `inst/js` and `inst/types`, the build
+  preset, the stubs, and how core’s tests run.
 
 ## The source
 
@@ -96,6 +104,7 @@ the helpers of core’s own tests. The comment at the head of each
 | [`binding/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/binding) | The binding of a control to one value, `@blockr/core/binding`. |
 | [`controls/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/controls) | The inputs for modules written without React, `@blockr/core/controls`. |
 | [`ids/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/ids) | The helpers for the ids of what packages define, `@blockr/core/ids`: how a message names an id, and whether a value holds one. |
+| [`util/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/util) | The plain-data helpers, `@blockr/core/util`, which core’s own code uses too. |
 | [`stubs/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/stubs) | A stub of each host and a `CoreApi` for tests, `@blockr/core/stubs`. |
 | [`import-map/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/import-map) | The imports that the page resolves through its import map. |
 | [`build/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/build) | The build of core’s client, and what core ships to the builds of packages, `@blockr/core/build`: the build preset and `typeSchemas()`. |
@@ -113,7 +122,7 @@ store’s.
 | [`log/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/log) | The page’s log lines: the log that core and the modules of packages write through, the logger that writes the lines out, and how core sets it up as the page starts. |
 | [`trace/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/trace) | Core’s spans, the `traceparent` that a request carries, and how core sets the page’s tracing up as the page starts. |
 | [`otel/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/otel) | Core’s OpenTelemetry module, which core imports only where the page sends its log records or its spans to a collector. |
-| [`util/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/util) | What the client’s modules share: helpers for plain data, for the text of messages and for errors, what raises the notifications of the board, the keyboard’s shortcuts and the validator of a JSON Schema. |
+| [`internal/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/internal) | What the client’s modules share and core keeps to itself: helpers for plain data, for the text of messages and for errors, what raises the notifications of the board, the keyboard’s shortcuts and the validator of a JSON Schema. It passes on the helpers of `ids/` and `util/` as well, so that core’s code imports every helper from one place. |
 | [`testing/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/testing) | The setup and the helpers of core’s own tests. |
 
 ## What the build writes
@@ -132,7 +141,7 @@ about it:
 | `blockr-core.css` | `srcts/runtime/index.css`, through Tailwind CSS | The page |
 | `<name>.js`, `<name>.css` | `srcts/modules/<name>/`, through the build preset, with its stylesheet where it has one | Core’s runtime, which imports each module at the URL that R gives for it |
 | `<name>.schema.json` | The type `State` in the `state.ts` of a block’s UI module, or the schema of one of core’s board options in `srcts/options/schemas.ts` | R, which writes the state of a block, or the value of a board option, by it |
-| `blockr-core-react.js`, `blockr-core-components.js`, `blockr-core-binding.js`, `blockr-core-controls.js`, `blockr-core-ids.js` | `srcts/react`, `srcts/components`, `srcts/binding`, `srcts/controls` and `srcts/ids` | The page, as `@blockr/core/react` and the others |
+| `blockr-core-react.js`, `blockr-core-components.js`, `blockr-core-binding.js`, `blockr-core-controls.js`, `blockr-core-ids.js`, `blockr-core-util.js` | `srcts/react`, `srcts/components`, `srcts/binding`, `srcts/controls`, `srcts/ids` and `srcts/util` | The page, as `@blockr/core/react` and the others |
 | `blockr-core-otel.js` | `srcts/otel` | Core’s runtime, only where the page sends its log records or its spans to a collector |
 | `opentelemetry-api.js`, `opentelemetry-<hash>.js` | OpenTelemetry’s API, and the parts of its SDK that `srcts/otel/sdk.ts` names, minified | The page, as `@opentelemetry/api`, and `blockr-core-otel.js` |
 | `vendor-<hash>.js` | The packages that core’s code imports, @preact/signals-core and @cfworker/json-schema, with the icons that `srcts/icons` names, minified | Core’s files |
@@ -149,7 +158,7 @@ beside `@blockr/ui`.
 | Entry | What the build writes it from |
 |----|----|
 | `@blockr/core` | `srcts/index.ts`: its declarations alone |
-| `@blockr/core/react`, `@blockr/core/components`, `@blockr/core/binding`, `@blockr/core/controls`, `@blockr/core/ids` | The `index.ts` of the directory of each name: its declarations, and a bundle for the tests of packages |
+| `@blockr/core/react`, `@blockr/core/components`, `@blockr/core/binding`, `@blockr/core/controls`, `@blockr/core/ids`, `@blockr/core/util` | The `index.ts` of the directory of each name: its declarations, and a bundle for the tests of packages |
 | `@blockr/core/stubs` | `srcts/stubs/index.ts`: its declarations, and a bundle for a test runner |
 | `@blockr/core/build` | `srcts/build/index.ts`: its declarations, and a bundle for the builds of packages |
 

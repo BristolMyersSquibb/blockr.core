@@ -40,6 +40,8 @@
 <li><a class="dropdown-item" href="../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../articles/starting-the-page.html">Starting the page</a></li>
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
+    <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
+    <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -100,6 +102,10 @@
 <a href="starting-the-page.html">Starting the page</a> follows the first flow, from <code>startPage()</code> until the plugins have started.</li>
 <li>
 <a href="evaluating-a-block.html">Evaluating a block</a> follows the third flow, from a frontend’s demand until core mounts the block’s output. It covers the scheduler, the protocol’s client and the Shiny transport.</li>
+<li>
+<a href="react-sdk.html">The React SDK, the binding and the controls</a> covers what core gives the UIs of modules to draw with and to bind their inputs with, and the helpers for ids and for plain data.</li>
+<li>
+<a href="build-and-tests.html">The build and the tests</a> covers how the build writes <code>inst/js</code> and <code>inst/types</code>, the build preset, the stubs, and how core’s tests run.</li>
 </ul></section><section class="level2"><h2 id="the-source">The source<a class="anchor" aria-label="anchor" href="#the-source"></a>
 </h2>
 <p>Each directory of <code>srcts/</code> is a module. A lint rule in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/eslint.config.ts" class="external-link"><code>eslint.config.ts</code></a> has every file outside a module import it through its <code>index.ts</code>, so the <code>index.ts</code> of a module names what it offers. The directories <code>types/</code> and <code>testing/</code> are the exceptions, since they hold only declarations and the helpers of core’s own tests. The comment at the head of each <code>index.ts</code> says what the module holds.</p>
@@ -253,14 +259,18 @@
 <td>The helpers for the ids of what packages define, <code>@blockr/core/ids</code>: how a message names an id, and whether a value holds one.</td>
 </tr>
 <tr class="odd">
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/util" class="external-link"><code>util/</code></a></td>
+<td>The plain-data helpers, <code>@blockr/core/util</code>, which core’s own code uses too.</td>
+</tr>
+<tr class="even">
 <td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/stubs" class="external-link"><code>stubs/</code></a></td>
 <td>A stub of each host and a <code>CoreApi</code> for tests, <code>@blockr/core/stubs</code>.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/import-map" class="external-link"><code>import-map/</code></a></td>
 <td>The imports that the page resolves through its import map.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/build" class="external-link"><code>build/</code></a></td>
 <td>The build of core’s client, and what core ships to the builds of packages, <code>@blockr/core/build</code>: the build preset and <code>typeSchemas()</code>.</td>
 </tr>
@@ -288,8 +298,8 @@
 <td>Core’s OpenTelemetry module, which core imports only where the page sends its log records or its spans to a collector.</td>
 </tr>
 <tr class="even">
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/util" class="external-link"><code>util/</code></a></td>
-<td>What the client’s modules share: helpers for plain data, for the text of messages and for errors, what raises the notifications of the board, the keyboard’s shortcuts and the validator of a JSON Schema.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/internal" class="external-link"><code>internal/</code></a></td>
+<td>What the client’s modules share and core keeps to itself: helpers for plain data, for the text of messages and for errors, what raises the notifications of the board, the keyboard’s shortcuts and the validator of a JSON Schema. It passes on the helpers of <code>ids/</code> and <code>util/</code> as well, so that core’s code imports every helper from one place.</td>
 </tr>
 <tr class="odd">
 <td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/testing" class="external-link"><code>testing/</code></a></td>
@@ -340,10 +350,10 @@
 </tr>
 <tr class="odd">
 <td>
-<code>blockr-core-react.js</code>, <code>blockr-core-components.js</code>, <code>blockr-core-binding.js</code>, <code>blockr-core-controls.js</code>, <code>blockr-core-ids.js</code>
+<code>blockr-core-react.js</code>, <code>blockr-core-components.js</code>, <code>blockr-core-binding.js</code>, <code>blockr-core-controls.js</code>, <code>blockr-core-ids.js</code>, <code>blockr-core-util.js</code>
 </td>
 <td>
-<code>srcts/react</code>, <code>srcts/components</code>, <code>srcts/binding</code>, <code>srcts/controls</code> and <code>srcts/ids</code>
+<code>srcts/react</code>, <code>srcts/components</code>, <code>srcts/binding</code>, <code>srcts/controls</code>, <code>srcts/ids</code> and <code>srcts/util</code>
 </td>
 <td>The page, as <code>@blockr/core/react</code> and the others</td>
 </tr>
@@ -407,7 +417,7 @@
 </tr>
 <tr class="even">
 <td>
-<code>@blockr/core/react</code>, <code>@blockr/core/components</code>, <code>@blockr/core/binding</code>, <code>@blockr/core/controls</code>, <code>@blockr/core/ids</code>
+<code>@blockr/core/react</code>, <code>@blockr/core/components</code>, <code>@blockr/core/binding</code>, <code>@blockr/core/controls</code>, <code>@blockr/core/ids</code>, <code>@blockr/core/util</code>
 </td>
 <td>The <code>index.ts</code> of the directory of each name: its declarations, and a bundle for the tests of packages</td>
 </tr>

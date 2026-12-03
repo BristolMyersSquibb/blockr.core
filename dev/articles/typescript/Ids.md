@@ -10,12 +10,16 @@ copy, core’s runtime too. Neither keeps a table of ids, so code that
 gets no `core` uses them as well, such as the code of a plugin’s class
 that reads the plugin’s state.
 
+The guide to the React SDK, the binding and the controls covers these
+helpers beside the other entries that a module imports
+(<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html>).
+
 ## idText()
 
 > **idText**(`x`): `string`
 
 Defined in:
-[srcts/ids/index.ts:19](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/ids/index.ts#L19)
+[srcts/ids/index.ts:23](https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/ids/index.ts#L23)
 
 How a message names an id, as “head_block of blockr.core”, or by the id
 alone for what an app script defines.
@@ -42,7 +46,7 @@ alone for what an app script defines.
 > `x is { package: string; id: string }`
 
 Defined in:
-[srcts/ids/index.ts:29](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/ids/index.ts#L29)
+[srcts/ids/index.ts:33](https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/ids/index.ts#L33)
 
 Whether `x` holds a package and an id as an id does, as JSON gives one:
 an object of exactly `package`, a non-empty string, or null where
@@ -69,7 +73,7 @@ id() takes.
 > string }
 
 Defined in:
-[srcts/ids/index.ts:42](https://github.com/BristolMyersSquibb/blockr.core/blob/7822110dd24b51e78d527c909736c58bd9425a14/srcts/ids/index.ts#L42)
+[srcts/ids/index.ts:46](https://github.com/BristolMyersSquibb/blockr.core/blob/d11e6bc89fa43b197fd7e3007fdb75e769229512/srcts/ids/index.ts#L46)
 
 Whether `x` holds a package and an id, or null and an id, where
 `nullable` is true.
