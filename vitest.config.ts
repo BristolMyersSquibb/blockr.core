@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
 // its binding, its controls and its OpenTelemetry module to their sources,
 // where the page resolves them through its import map, and its imports of
 // React, of React Aria and of blockr.ui's components to those in node_modules,
-// where srcts/build/ui-types.ts installs `@blockr/ui`.
+// where blockr.core::install_js_types() installs `@blockr/ui`.
 const source = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
