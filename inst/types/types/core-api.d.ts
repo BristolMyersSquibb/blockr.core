@@ -361,12 +361,15 @@ export interface CoreApi {
         readonly plugin: PluginClassId;
     }): Promise<void>;
     /**
-     * A request of a plugin that runs, by the id of the plugin's class, which
-     * the method of R's plugin_requests() for the class answers. Its args go to
-     * the request's function by name. Core has the blocks that it reads
+     * A request of one of the app's plugins, by the id of the plugin's class,
+     * which the method of R's plugin_requests() for the class answers. Its args
+     * go to the request's function by name. Core has the blocks that it reads
      * evaluated first, and keeps none of its answers, since it may write. Each
      * condition of R's reply, ok or error, raises a notification about the
      * plugin, unless the request's notifier takes them.
+     * Core sends it whether or not a board is open, so that the storage
+     * plugin's `Storage.load()` can ask R as the page starts. While no board is
+     * open, it refuses a request that reads blocks, since no board holds them.
      */
     request<T = Json>(plugin: PluginClassId, name: string, args?: Readonly<Record<string, Json>>, opts?: RequestOpts): Promise<T | Blob>;
     /**

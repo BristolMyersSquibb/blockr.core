@@ -334,7 +334,7 @@ export function createCore(parts: CoreParts): Core {
       return parts.show(shown);
     },
     request: <T = Json>(plugin: PluginClassId, name: string, args: Readonly<Record<string, Json>> = {}, opts = {}) =>
-      pluginRequest({ plugins, scheduler, replied: notifications.replied }, plugin, name, args, opts) as Promise<T | Blob>,
+      pluginRequest({ plugins: parts.plugins, store, scheduler, replied: notifications.replied }, plugin, name, args, opts) as Promise<T | Blob>,
     id: interned,
     module: <T = unknown>(id: ModuleId) => loader.module(givenModuleId(id)) as Promise<T>,
     blockrOption: (name) => blockrOptions.read(name),

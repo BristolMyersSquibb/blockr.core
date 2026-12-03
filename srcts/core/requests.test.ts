@@ -1,6 +1,7 @@
 // A plugin's request, as CoreApi.request() sends it for one of the app's
-// plugins that run, which the test gives, by the id of the plugin's class, with
-// a scheduler whose evaluations and replies the test gives.
+// plugins, which the test gives, by the id of the plugin's class, with a
+// scheduler whose evaluations and replies the test gives, whether or not a
+// board is open.
 
 import { context, trace } from "@opentelemetry/api";
 import { describe, expect, test } from "vitest";
@@ -29,9 +30,9 @@ const APP_PLUGINS: ReadonlyMap<PluginClassId, Plugin> = new Map<PluginClassId, P
   [DOCUMENT, { name: "Document" }],
 ]);
 
-// The plugins above, which run, and a scheduler that holds the blocks a and b
-// at the statuses given, has them evaluated as the test says, and replies to
-// each request in turn with the replies given.
+// The plugins above, an open board, and a scheduler that holds the blocks a
+// and b at the statuses given, has them evaluated as the test says, and
+// replies to each request in turn with the replies given.
 function setup(replies: Reply[], statuses: Record<BlockId, BlockStatus> = { a: READY, b: { ...READY, revision: 3, evaluated: 3 } }) {
   const sent: Sent[] = [];
   const options: Options[] = [];
@@ -54,13 +55,13 @@ function setup(replies: Reply[], statuses: Record<BlockId, BlockStatus> = { a: R
       return Promise.resolve({ reply, body: null });
     },
   };
-  const plugins = { appPlugins: () => APP_PLUGINS };
+  const store = { hasBoard: () => true };
   // What the request handed on of each of R's replies.
   const handed: Parameters<Replied>[] = [];
   const replied: Replied = (...args) => {
     handed.push(handedOn(...args));
   };
-  return { deps: { plugins, scheduler, replied }, sent, options, evaluated, handed, active };
+  return { deps: { plugins: APP_PLUGINS, store, scheduler, replied }, sent, options, evaluated, handed, active };
 }
 
 const ok = (value: unknown, conditions: Condition[] = []): Reply => ({ id: "1", status: "ok", value: value as never, conditions });
@@ -176,7 +177,7 @@ describe("a plugin's request", () => {
       "script",
       {},
       {},
-      'The app runs no plugin "dag_plugin of blockr.dag" on the open board, so its request did not go to R.',
+      'The app runs no plugin "dag_plugin of blockr.dag", so its request did not go to R.',
     ],
     [
       "a name in place of the id of the plugin's class",
@@ -193,6 +194,54 @@ describe("a plugin's request", () => {
   ])("refuses %s", async (_, plugin, name, args, opts, message) => {
     const s = setup([]);
     await expect(pluginRequest(s.deps, plugin as PluginClassId, name, args as never, opts)).rejects.toThrow(message);
+    expect(s.sent).toEqual([]);
+  });
+});
+
+// The storage plugin of blockr.storage, whose storage.load() core calls as the
+// page starts, before a board is open.
+const STORAGE = interned("blockr.storage", "record_storage_plugin");
+
+describe("a plugin's request before a board is open", () => {
+  // The app runs blockr.storage's plugin beside those above, and no board is
+  // open yet, as while core waits on the plugin's storage.load().
+  function early(replies: Reply[]) {
+    const s = setup(replies);
+    const plugins = new Map<PluginClassId, Plugin>([...APP_PLUGINS, [STORAGE, { name: "Record storage" }]]);
+    return { ...s, deps: { ...s.deps, plugins, store: { hasBoard: () => false } } };
+  }
+
+  test("goes to R for any of the app's plugins, and resolves with R's answer", async () => {
+    const s = early([ok({ backend: "folder" }), ok("done")]);
+    await expect(pluginRequest(s.deps, STORAGE, "backend", {}, {})).resolves.toEqual({ backend: "folder" });
+    await expect(pluginRequest(s.deps, CODE, "script", {}, {})).resolves.toBe("done");
+
+    expect(s.sent).toEqual([
+      { kind: "request", type: "plugin", plugin: { package: "blockr.storage", id: "record_storage_plugin" }, name: "backend", args: {}, reads: [] },
+      { kind: "request", type: "plugin", plugin: { package: "blockr.code", id: "code_plugin" }, name: "script", args: {}, reads: [] },
+    ]);
+    expect(s.handed.map(([...args]) => args.slice(0, 3))).toEqual([
+      [{ object: { plugin: STORAGE }, package: "blockr.storage" }, { type: "plugin", name: "backend" }, []],
+      [{ object: { plugin: CODE }, package: "blockr.code" }, { type: "plugin", name: "script" }, []],
+    ]);
+  });
+
+  test("is refused where it reads blocks, since no board holds them yet", async () => {
+    const s = early([ok(null)]);
+    await expect(pluginRequest(s.deps, STORAGE, "read", {}, { reads: ["a", "b", "a"] })).rejects.toThrow(
+      'The request "read" of the plugin "record_storage_plugin of blockr.storage" reads the blocks "a" and "b" before a board is open, so it did not go to R.',
+    );
+    await expect(pluginRequest(s.deps, CODE, "script", {}, { reads: ["a"] })).rejects.toThrow('reads the block "a" before a board is open');
+
+    expect(s.evaluated).toEqual([]);
+    expect(s.sent).toEqual([]);
+  });
+
+  test("is refused for a plugin that the app does not run, as once a board is open", async () => {
+    const s = early([ok(null)]);
+    await expect(pluginRequest(s.deps, interned("blockr.dag", "dag_plugin"), "script", {}, {})).rejects.toThrow(
+      'The app runs no plugin "dag_plugin of blockr.dag", so its request did not go to R.',
+    );
     expect(s.sent).toEqual([]);
   });
 });

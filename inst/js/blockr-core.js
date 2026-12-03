@@ -9955,8 +9955,8 @@ function runPlugins(deps) {
 var ATTEMPTS3 = 3;
 async function pluginRequest(deps, named4, name3, args, opts) {
   const plugin = givenPluginClassId(named4, "A plugin's request");
-  if (!deps.plugins.appPlugins().has(plugin)) {
-    throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board, so its request did not go to R.`);
+  if (!deps.plugins.has(plugin)) {
+    throw new Error(`The app runs no plugin "${idText(plugin)}", so its request did not go to R.`);
   }
   if (typeof name3 !== "string" || name3 === "") {
     throw new TypeError(`A request of the plugin "${idText(plugin)}" is named by a non-empty string.`);
@@ -9970,6 +9970,10 @@ async function pluginRequest(deps, named4, name3, args, opts) {
   }
   const notifier = givenNotifier(opts, `the request "${name3}" of the plugin "${idText(plugin)}"`);
   const what = `The request "${name3}" of the plugin "${idText(plugin)}"`;
+  if (reads.length > 0 && !deps.store.hasBoard()) {
+    const blocks = [...new Set(reads)];
+    throw new Error(`${what} reads ${blocks.length === 1 ? "the block" : "the blocks"} ${quoted(blocks)} before a board is open, so it did not go to R.`);
+  }
   const module = sourceModule({ plugin }, plugin.package);
   const inCaller = keepContext();
   const handOn = (conditions) => {
@@ -10168,7 +10172,7 @@ function createCore(parts) {
       }
       return parts.show(shown2);
     },
-    request: (plugin, name3, args = {}, opts = {}) => pluginRequest({ plugins: plugins2, scheduler, replied: notifications.replied }, plugin, name3, args, opts),
+    request: (plugin, name3, args = {}, opts = {}) => pluginRequest({ plugins: parts.plugins, store, scheduler, replied: notifications.replied }, plugin, name3, args, opts),
     id: interned,
     module: (id2) => loader.module(givenModuleId(id2)),
     blockrOption: (name3) => blockrOptions.read(name3),
