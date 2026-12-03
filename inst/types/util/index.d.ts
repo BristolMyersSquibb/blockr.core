@@ -8,6 +8,10 @@
  * None of them needs `core`, so code that gets no `core` uses them as well,
  * such as a package's build script, or the code of a plugin's class that reads
  * the plugin's state.
+ *
+ * The guide to the React SDK, the binding and the controls covers these
+ * helpers beside the other entries that a module imports
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html).
  * @module
  */
 import type { Json } from "../types/json.ts";

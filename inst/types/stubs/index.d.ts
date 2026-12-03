@@ -13,6 +13,10 @@
  * browser does where core's UIs need it: where blockr.ui's components, which
  * core's UIs draw with, need it, through the stubs of blockr.ui, and where
  * core's basic frontend needs it.
+ *
+ * The guide to the build and the tests explains how the stubs answer and
+ * what they record, and how core's own tests run
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html).
  * @module
  */
 import "@blockr/ui/stubs";
