@@ -67,6 +67,9 @@ export interface CoreApi {
    * inputs.
    * Core registers its own and those that the classes of the app's plugins
    * list in `boardActions`, for each board that opens.
+   * The guide to board actions follows how core offers them in menus and runs
+   * them
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html).
    */
   readonly boardActions: {
     /**

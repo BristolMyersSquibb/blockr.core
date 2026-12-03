@@ -31,6 +31,14 @@ navbar:
         href: articles/client.html
       - text: Starting the page
         href: articles/starting-the-page.html
+      - text: An edit
+        href: articles/an-edit.html
+      - text: The store, deltas and steps
+        href: articles/store.html
+      - text: The command registry
+        href: articles/command-registry.html
+      - text: Board actions
+        href: articles/board-actions.html
     articles:
       text: Articles
       menu:
@@ -60,6 +68,10 @@ articles:
   contents:
   - articles/client
   - articles/starting-the-page
+  - articles/an-edit
+  - articles/store
+  - articles/command-registry
+  - articles/board-actions
 - title: internal
   contents:
   - starts_with("articles/typescript/")

@@ -56,6 +56,9 @@ export function originOf<T extends Origin | undefined>(given: T): T {
  * `add`, so that the inverse of a delta, which applies in the same order,
  * puts every link back in its place.
  * The patches apply in their order, after core's parts.
+ * The guide to the store, deltas and steps explains the parts of a delta, and
+ * how the store expands, commits and checks it
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#deltas).
  */
 export interface Delta {
   /** What it changes of the board's blocks. */

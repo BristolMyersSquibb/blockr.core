@@ -99,6 +99,9 @@ export interface CommandContext {
  * A command: an edit that a package registers, which reads the board and
  * returns deltas, and which menus, shortcuts, plugins and the assistant's
  * tools run alike, through the command registry.
+ * The guide to the command registry follows how the registry runs a command
+ * alone or in a batch
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html).
  */
 export interface Command<A extends Json = Json, P = A> {
   /**
@@ -161,6 +164,9 @@ export interface Command<A extends Json = Json, P = A> {
  * Core creates a command registry for each store, and hands it to plugins, a
  * frontend among them, through `CoreApi`.
  * It ends with the store, as another board opens.
+ * The guide to the command registry follows how the registry runs a command
+ * alone or in a batch, and what stops it
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html).
  */
 export interface Commands {
   /**

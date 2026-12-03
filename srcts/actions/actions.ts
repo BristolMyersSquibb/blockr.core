@@ -140,6 +140,9 @@ export type { CommandCall };
  * which may gather input and then runs commands of any package, as one undo
  * step of the user
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#a-board-action).
+ * The guide to board actions follows how core offers a board action in a
+ * menu and runs it
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html).
  */
 export interface BoardAction {
   /**

@@ -6,6 +6,9 @@
 // core's dialog, which shows an advanced action where neither the caller nor
 // the frontend shows it, and the roles, each an edit that callers rely on,
 // which one board action plays in each app.
+// The guide to board actions follows how core registers board actions, offers
+// them in menus and runs them
+// (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html).
 
 export { boardActionsApi, createBoardActions } from "./actions.ts";
 export type { BoardAction, BoardActions, BoardActionsParts, CommandCall, MenuPlace, ShowMenu, Target } from "./actions.ts";

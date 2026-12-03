@@ -114,6 +114,9 @@ export interface BlockHost<S extends State = State> {
    * A state arg that the change gives as undefined, it unsets, as where the
    * user clears an arg without a default, which then stays out of the block's
    * state until something sets it.
+   * The guide to an edit follows a submit through the command registry and the
+   * store, until the scheduler has raised the revisions
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/an-edit.html).
    */
   submit(change: Partial<S>, opts?: { notifier?(notifications: readonly Notification[]): void }): Promise<void>;
   /**
@@ -237,6 +240,9 @@ export interface OptionHost<V extends Json = Json> {
    * Runs core's command that sets a board option. It rejects with what
    * refused it, which core also raises, about the board option, unless the
    * notifier in `opts` takes it, as for a block's submit().
+   * The guide to an edit follows a submit through the command registry and the
+   * store
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/an-edit.html).
    */
   submit(value: V, opts?: { notifier?(notifications: readonly Notification[]): void }): Promise<void>;
   /** A request of the board option, never kept. */

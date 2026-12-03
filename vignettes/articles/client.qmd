@@ -19,6 +19,10 @@ They take the code and the tests as their source for what the client does.
 Beside this overview, each of core's guides follows a flow or covers some of the modules:
 
 - [Starting the page](starting-the-page.html) follows the first flow, from `startPage()` until the plugins have started.
+- [An edit](an-edit.html) follows the second flow, from a control's `submit()` or a board action until the scheduler has raised the revision of each block whose recipe changed.
+- [The store, deltas and steps](store.html) covers the store, how it applies, checks and undoes a step, how it opens and saves a board, and the graph of a board's links.
+- [The command registry](command-registry.html) covers commands, how the registry runs a command alone or in a batch, and core's commands.
+- [Board actions](board-actions.html) covers board actions, their menus, quick actions and advanced actions, the roles, and core's board actions.
 
 ## The source
 
@@ -170,6 +174,8 @@ The second flow runs from a control's `submit()` or a board action until the sto
 3. The store applies the deltas as one step of the origin that made them, and announces each delta.
 4. The scheduler hears each delta.
    It raises the revision of each block whose recipe the delta changed, and of every block downstream of it.
+
+The guide [An edit](an-edit.html) follows it.
 
 ### An evaluation
 
