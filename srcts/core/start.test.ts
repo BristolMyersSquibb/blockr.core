@@ -857,19 +857,13 @@ describe("starting the page", () => {
 
   test("sends another plugin's request while the storage plugin's load() runs, but refuses one that reads blocks", async () => {
     // What each request resolved with, or why it was refused, in the order
-    // sent.
+    // sent. Each request has its handler as it is sent, since the one that
+    // reads blocks is refused at once, while the other waits on R.
     const settled: unknown[] = [];
+    const outcome = (sent: Promise<unknown>): Promise<unknown> => sent.catch((error: unknown) => errorMessage(error));
     const storage = session(async ({ core, plugin }) => {
-      for (const sent of [core.request(BASIC_FRONTEND, "theme"), core.request(plugin, "read", {}, { reads: ["b"] })]) {
-        await sent.then(
-          (value) => {
-            settled.push(value);
-          },
-          (error: unknown) => {
-            settled.push(errorMessage(error));
-          },
-        );
-      }
+      const sent = [outcome(core.request(BASIC_FRONTEND, "theme")), outcome(core.request(plugin, "read", {}, { reads: ["b"] }))];
+      settled.push(...(await Promise.all(sent)));
       return undefined;
     });
     const s = setup({ [BASIC]: frontEnd().exports, [pluginUrl(SESSION)]: storage.exports });
