@@ -19,6 +19,8 @@ They take the code and the tests as their source for what the client does.
 Beside this overview, each of core's guides follows a flow or covers some of the modules:
 
 - [Starting the page](starting-the-page.html) follows the first flow, from `startPage()` until the plugins have started.
+- [Evaluating a block](evaluating-a-block.html) follows the third flow, from a frontend's demand until core mounts the block's output.
+  It covers the scheduler, the protocol's client and the Shiny transport.
 - [Plugins and the basic frontend](plugins.html) covers what a plugin class defines and how core runs the app's plugins.
   It then follows how core's basic frontend draws the page, and how core's Edit board plugin edits the board.
 - [The UI modules of block classes and board options](ui-modules.html) covers the UI modules of core's block classes and of its board options, and the board options themselves.
@@ -187,6 +189,8 @@ The third flow runs from a frontend's demand until core mounts the block's outpu
 4. The frontend has had core mount the block's output where it shows the block, with `mountOutput()`.
    Once the block reads `ready` and the output is on screen, core asks R for the output.
 5. Core mounts the renderer that the output names, which draws the output.
+
+The guide [Evaluating a block](evaluating-a-block.html) follows it.
 
 [eslint]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/eslint.config.ts
 [index-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/index.ts
