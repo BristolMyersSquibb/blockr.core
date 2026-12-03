@@ -15,6 +15,9 @@
  * Nothing here runs: a module reaches core's runtime through its host, so that
  * one copy of it runs on the page, and the stubs of the hosts, which tests
  * run, come from `@blockr/core/stubs`.
+ * Core's client guides explain how its runtime works inside, and the overview
+ * of core's client lists them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html).
  * @module
  */
 
