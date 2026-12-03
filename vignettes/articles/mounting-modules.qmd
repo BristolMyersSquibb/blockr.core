@@ -232,7 +232,7 @@ Core calls them itself as the board opens, as [Starting the page](starting-the-p
   The function `pageFrontEnds()` of [`frontends.ts`][frontends-ts] calls it.
   Where `render()` throws, the page's element shows why in place of the frontend.
 - Core calls the `start` of each plugin class that has one, once the frontend's `render()` has returned.
-  The function `start()` in `runPlugins()` of [`plugins.ts`][plugins-ts] calls it.
+  The function [`start()`][plugins-ts] that `runPlugins()` of `plugins.ts` returns calls it.
   Where `start` throws, core raises a notification of the code `plugin_start_failed`, about the plugin.
 
 Both last until the next board opens.
@@ -342,7 +342,7 @@ The host of a board option's UI takes no submit once its mount has ended.
 
 ### Loading
 
-- **Entry point:** `createLoader()` of [`load.ts`][load-ts], which [`srcts/mount/index.ts`][mount] offers, and which `start()` of `srcts/core` calls once per page.
+- **Entry point:** `createLoader()` of [`load.ts`][load-ts], which [`srcts/mount/index.ts`][mount] offers, and which [`start()`][start-ts] of `srcts/core` calls once per page.
 - **Data:** what each URL resolved with, or why it failed, and each stylesheet that it put on the page.
 - **Calls:** the browser's `import()`, and a `<link>` element for each stylesheet.
   It asks the start of core which version of each package R runs now, and which modules packages offer each other, as R's latest reply to `hello` names them.
@@ -376,7 +376,7 @@ The host of a board option's UI takes no submit once its mount has ended.
 
 ### The page's frontends
 
-- **Entry point:** `pageFrontEnds()` of [`frontends.ts`][frontends-ts], which `startPage()` hands to `start()`.
+- **Entry point:** `pageFrontEnds()` of [`frontends.ts`][frontends-ts], which `startPage()` hands to [`start()`][start-ts].
 - **Data:** the frontend that draws the open board, with its signal and its cleanup.
 - **Calls:** the `render()`, `show()` and `advanced()` of the frontend's module, and `showError()` of [`srcts/mount`][mount].
 - **Tests:** the tests in [`start.test.ts`][start-test] under `the frontend and the plugins`.
@@ -403,4 +403,5 @@ The host of a board option's UI takes no submit once its mount has ended.
 [plugins-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts
 [frontends-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/frontends.ts
 [notifications-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.test.ts
+[start-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts
 [start-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts

@@ -39,30 +39,30 @@ Core hands each out as it is, narrowed, or with a notification of what fails:
 
 | Member | What it gives | Where it comes from |
 |---|---|---|
-| `store` | The board, the deltas that change it, its undo history, and `open()`, which opens another board | The store, in [`srcts/store`][store] |
-| `commands` | The command registry, through which every edit runs | [`srcts/commands`][commands] |
-| `boardActions` | The board actions that a menu of a target offers, their menus and their advanced actions | [`srcts/actions`][actions] |
-| `scheduler` | The scheduler's `demand()`, `evaluate()`, `invalidate()`, `status()` and `subscribe()`, without the methods that core alone calls | [`srcts/scheduler`][scheduler] |
-| `blockRegistry()` | The block registry, as R's reply to `hello` gives it | The store |
-| `options` | The board options that packages register, and the value that the board holds of each | The store |
-| `plugins` | The app's plugins, the definitions of their classes, and the storage of the app's storage plugin | `runPlugins()` of [`plugins.ts`][plugins-ts] |
-| `lock` | Whether the board lock and the load lock are on | R's reply to `hello` |
-| `notifications` | Every notification of the open board, and `notify()`, through which a plugin raises its own | The notifications of the board, in [`notifications.ts`][notifications-ts] |
-| `log()` | A log whose lines name a package | [`srcts/log`][log] |
-| `focus`, `selection`, `onScreen` | Which block has focus, which board objects the user selected, and which blocks and plugins are on screen | `CoreApi` itself (below) |
-| `show()` | Has the frontend show a block or a plugin | The `show()` of the frontend's module |
-| `outputEvents` | What renderers report that the user did, such as a selection | The hosts of outputs (below) |
-| `request()` | A request of one of the app's plugins, which R answers | `pluginRequest()` of [`requests.ts`][requests-ts] (below) |
-| `blockrOption()` | A blockr option, which core asks R for once per page | The reader of blockr options, in [`blockr-options.ts`][blockr-options-ts] |
-| `id()`, `module()`, `mintId()` | The id of what a package defines, a module that a package offers, and a new id for an object that a batch adds | Core's ids, the loader and the store |
-| `mountBlock()`, `mountOutput()`, `mountOption()`, `mountPlugin()` | A block's UI, a block's output, a board option's UI or a plugin's UI, mounted in an element | The mounts, which [Mounting modules](mounting-modules.html) follows |
+| [`store`](typescript/Core-API.html#property-coreapistore) | The board, the deltas that change it, its undo history, and [`open()`](typescript/Store.html#storeopen), which opens another board | The store, in [`srcts/store`][store] |
+| [`commands`](typescript/Core-API.html#property-coreapicommands) | The command registry, through which every edit runs | [`srcts/commands`][commands] |
+| [`boardActions`](typescript/Core-API.html#property-coreapiboardactions) | The board actions that a menu of a target offers, their menus and their advanced actions | [`srcts/actions`][actions] |
+| [`scheduler`](typescript/Core-API.html#property-coreapischeduler) | The scheduler's `demand()`, `evaluate()`, `invalidate()`, `status()` and `subscribe()`, without the methods that core alone calls | [`srcts/scheduler`][scheduler] |
+| [`blockRegistry()`](typescript/Core-API.html#coreapiblockregistry) | The block registry, as R's reply to `hello` gives it | The store |
+| [`options`](typescript/Core-API.html#property-coreapioptions) | The board options that packages register, and the value that the board holds of each | The store |
+| [`plugins`](typescript/Core-API.html#property-coreapiplugins) | The app's plugins, the definitions of their classes, and the storage of the app's storage plugin | `runPlugins()` of [`plugins.ts`][plugins-ts] |
+| [`lock`](typescript/Core-API.html#property-coreapilock) | Whether the board lock and the load lock are on | R's reply to `hello` |
+| [`notifications`](typescript/Core-API.html#property-coreapinotifications) | Every notification of the open board, and `notify()`, through which a plugin raises its own | The notifications of the board, in [`notifications.ts`][notifications-ts] |
+| [`log()`](typescript/Core-API.html#coreapilog) | A log whose lines name a package | [`srcts/log`][log] |
+| [`focus`](typescript/Core-API.html#property-coreapifocus), [`selection`](typescript/Core-API.html#property-coreapiselection), [`onScreen`](typescript/Core-API.html#property-coreapionscreen) | Which block has focus, which board objects the user selected, and which blocks and plugins are on screen | `CoreApi` itself (below) |
+| [`show()`](typescript/Core-API.html#coreapishow) | Has the frontend show a block or a plugin | The `show()` of the frontend's module |
+| [`outputEvents`](typescript/Core-API.html#property-coreapioutputevents) | What renderers report that the user did, such as a selection | The hosts of outputs (below) |
+| [`request()`](typescript/Core-API.html#coreapirequest) | A request of one of the app's plugins, which R answers | `pluginRequest()` of [`requests.ts`][requests-ts] (below) |
+| [`blockrOption()`](typescript/Core-API.html#coreapiblockroption) | A blockr option, which core asks R for once per page | The reader of blockr options, in [`blockr-options.ts`][blockr-options-ts] |
+| [`id()`](typescript/Core-API.html#coreapiid), [`module()`](typescript/Core-API.html#coreapimodule), [`mintId()`](typescript/Core-API.html#coreapimintid) | The id of what a package defines, a module that a package offers, and a new id for an object that a batch adds | Core's ids, the loader and the store |
+| [`mountBlock()`](typescript/Core-API.html#coreapimountblock), [`mountOutput()`](typescript/Core-API.html#coreapimountoutput), [`mountOption()`](typescript/Core-API.html#coreapimountoption), [`mountPlugin()`](typescript/Core-API.html#coreapimountplugin) | A block's UI, a block's output, a board option's UI or a plugin's UI, mounted in an element | The mounts, which [Mounting modules](mounting-modules.html) follows |
 
-The [TypeScript reference](typescript/Core-API.html) gives the signature and the rules of each member.
+Each member links its entry in the [TypeScript reference](typescript/Core-API.html), which gives its signature and its rules.
 
 ### Edits that the store or the command registry refuses
 
 Core hands out the store and the command registry through `CoreApi` with one change: it tells the user why either refuses an edit.
-The function `refusing()` of [`core.ts`][core-ts] wraps the store's `apply()`, `undo()` and `redo()`, and the command registry's `run()`:
+The function `refusing()` of [`core.ts`][core-ts] wraps the store's [`apply()`](typescript/Store.html#storeapply), [`undo()`](typescript/Store.html#storeundo) and [`redo()`](typescript/Store.html#storeredo), and the command registry's [`run()`](typescript/Commands.html#commandsrun):
 
 1. A plugin makes an edit through `core.store` or `core.commands`, of whatever origin.
 2. The store or the command registry refuses the edit, and throws or rejects with the reason.
@@ -122,7 +122,7 @@ The function `pluginRequest()` of [`requests.ts`][requests-ts] sends it:
    The notification holds until R next replies to a request of the same name.
 
 Core keeps no answer of a plugin's request, since the request may write.
-It sends a plugin's request whether or not a board is open, so that the storage plugin's `load()` can ask R as the page starts.
+It sends a plugin's request whether or not a board is open, so that the storage plugin's [`load()`](typescript/Saving-and-opening.html#storageload) can ask R as the page starts.
 While no board is open, it refuses a request that reads blocks.
 
 ### How long `CoreApi` lasts
@@ -256,7 +256,7 @@ So, unlike a block's host, it takes no submit as its UI unmounts.
 The renderer of a block's output gets an [`OutputHost`](typescript/Outputs.html#outputhost), which `outputHost()` of [`srcts/mount/output.ts`][output-ts] makes each time core mounts the renderer:
 
 - It names the block in `block`.
-- It gives the output that core holds of the block through `output()`, its binary body through `body()`, and the parameters that the output was asked with through `params()`.
+- It gives the output that core holds of the block through [`output()`](typescript/Outputs.html#outputhostoutput), its binary body through [`body()`](typescript/Outputs.html#outputhostbody), and the parameters that the output was asked with through [`params()`](typescript/Outputs.html#outputhostparams).
 - Its [`option()`](typescript/Outputs.html#outputhostoption) gives the value of a board option that the output family of the block's class names, as the output was asked with it.
 - Its `loading()` says whether core is asking R for a newer output.
   Its `error()` says why the latest ask failed, while `output()` keeps what it held.
