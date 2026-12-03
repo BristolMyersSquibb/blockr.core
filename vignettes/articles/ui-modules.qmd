@@ -159,6 +159,7 @@ sequenceDiagram
    The number field takes it as its largest value.
 
 The steps are in [`srcts/mount/requests.ts`][mount-requests], and what core keeps of the answers is in [`srcts/mount/answers.ts`][answers-ts].
+The guide [Evaluating a block](evaluating-a-block.html#outputs-and-requests) shows how the scheduler sends each request to R.
 Where R replies `missing`, as where an input's revision moved on, the host has the inputs evaluated again and asks again.
 
 The hook asks again whenever one of three things changes: the args that the module gives, what it names in `reads`, or the revisions of the block's linked inputs.

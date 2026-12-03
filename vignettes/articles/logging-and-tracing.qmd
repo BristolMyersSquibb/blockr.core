@@ -177,7 +177,7 @@ Core records these spans:
   The command registry records a batch as one span, `command batch`, since the store applies the batch's deltas as one step.
   The span names the packages and the ids of the batch's commands in order.
 - **An evaluation, an output or a request.**
-  The protocol's client, in [`srcts/protocol/client.ts`][client-ts], records a span of each `evaluate`, `output` and `request` message that it sends.
+  The protocol's client, in [`srcts/protocol/client.ts`][client-ts], records a span of each `evaluate`, `output` and `request` message that it sends ([Evaluating a block](evaluating-a-block.html#spans)).
   The span runs from the call of the client's `request()` until the request settles.
   Its name is `evaluate`, `output`, or `request` with the request's name, as `request columns`, which is how R names its own span of the message.
   It holds the ids that the message concerns, such as the block's id, its revision and its class's registry id, and a request's type and name.
@@ -214,7 +214,7 @@ It starts a trace of its own, and links to the span of the edit that caused it (
 
 1. A command runs, and its span is active while the store applies and announces the command's deltas.
 2. The scheduler hears each delta.
-   It gives a new revision to each block whose recipe the delta changed, and to each block downstream of it.
+   It gives a new revision to each block whose recipe the delta changed, and to each block downstream of it ([Evaluating a block](evaluating-a-block.html#revisions)).
 3. The scheduler keeps, for each of those blocks, the context of the span that was active as the block got its revision, with `activeSpanContext()` of [`trace.ts`][trace-ts].
    That is the command's span.
 4. Later, in its next pass, the scheduler has the protocol's client send R the block's evaluation, with a link to that span.

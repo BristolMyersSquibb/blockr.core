@@ -128,7 +128,7 @@ Core then takes these steps, in `pluginRequest()` of [`requests.ts`][requests-ts
 1. It checks that the app runs the plugin, and the request's name, args and `reads`.
 2. It has the blocks that the request reads evaluated once, even where nothing demands them.
    Where one of them does not read `ready` then, the request rejects without going to R.
-3. It sends the request through the scheduler, with the blocks that it reads at the revisions that they then have.
+3. It sends the request through the scheduler, with the blocks that it reads at the revisions that they then have ([Evaluating a block](evaluating-a-block.html#outputs-and-requests)).
 4. Where R replies `missing`, since a revision moved on before R ran the request, core has the blocks evaluated again and asks again.
    It gives up after the third time that R replies `missing`.
 5. It resolves with the answer as R wrote it, or with the file of a download.
@@ -356,7 +356,7 @@ The frontend counts a card or a section in view while the browser shows it in th
 It sets `onScreen` to the blocks of the cards in view and the plugins of the sections in view.
 It demands those blocks above every other block.
 The cards of a collapsed group and the UI of a collapsed section are hidden, so the browser counts them out of view.
-So core asks R for the output on a card only while the card is in view ([Demand](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10#demand)).
+So core asks R for the output on a card only while the card is in view ([Evaluating a block](evaluating-a-block.html#asking-for-the-output), [Demand](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10#demand)).
 
 As a plugin asks to show a block or a plugin, the frontend's `show()` opens the plugin's section, or the group of the block's stack, where the user collapsed it.
 It then scrolls the section or the card into view, and leaves the keyboard's focus where it is.
