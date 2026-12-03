@@ -20,6 +20,10 @@ import type { BlockStatus } from "./status.ts";
  * There is one scheduler per board. Core creates it beside the store and hands
  * it to frontends and plugins through `CoreApi`, which gives them some of its
  * methods, and ends it as another board opens.
+ * The guide Evaluating a block follows a demand through the scheduler until
+ * core mounts the block's output, and explains how the scheduler decides what
+ * to send
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html).
  */
 export interface Scheduler {
     /**

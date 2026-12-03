@@ -20,6 +20,8 @@ Beside this overview, each of core's guides follows a flow or covers some of the
 
 - [Starting the page](starting-the-page.html) follows the first flow, from `startPage()` until the plugins have started.
 - [An edit](an-edit.html) follows the second flow, from a control's `submit()` or a board action until the scheduler has raised the revision of each block whose recipe changed.
+- [Evaluating a block](evaluating-a-block.html) follows the third flow, from a frontend's demand until core mounts the block's output.
+  It covers the scheduler, the protocol's client and the Shiny transport.
 - [The store, deltas and steps](store.html) covers the store, how it applies, checks and undoes a step, how it opens and saves a board, and the graph of a board's links.
 - [The command registry](command-registry.html) covers commands, how the registry runs a command alone or in a batch, and core's commands.
 - [Board actions](board-actions.html) covers board actions, their menus, quick actions and advanced actions, the roles, and core's board actions.
@@ -188,6 +190,8 @@ The third flow runs from a frontend's demand until core mounts the block's outpu
 4. The frontend has had core mount the block's output where it shows the block, with `mountOutput()`.
    Once the block reads `ready` and the output is on screen, core asks R for the output.
 5. Core mounts the renderer that the output names, which draws the output.
+
+The guide [Evaluating a block](evaluating-a-block.html) follows it.
 
 [eslint]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/eslint.config.ts
 [index-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/index.ts

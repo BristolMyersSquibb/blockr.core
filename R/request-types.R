@@ -43,6 +43,7 @@
 #' and replies `missing` where it lacks one.
 #' R calls the request's function, and replies with its answer,
 #' or with an `error` that names the phase `request` where the function fails.
+#' Either reply carries the messages and warnings that the function raised.
 #' A function may answer with a file that [new_reply_body()] makes,
 #' and reports how far it has come with [report_progress()].
 #'
@@ -65,9 +66,6 @@
 #' from, so that its function finds the session with [get_session()].
 #' There it reads what the server attached to the session, such as the headers
 #' of the HTTP request that opened it, in `session$request`.
-#' It reads the session and does nothing else with it: it reports progress
-#' with [report_progress()], and its conditions reach the user through core,
-#' never through Shiny's own UI.
 #' Outside a Shiny session, the function finds none.
 #' A board option's request and a plugin's may write,
 #' so the client keeps none of their answers.
