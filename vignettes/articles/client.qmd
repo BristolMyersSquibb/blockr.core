@@ -21,6 +21,8 @@ Beside this overview, each of core's guides follows a flow or covers some of the
 - [Starting the page](starting-the-page.html) follows the first flow, from `startPage()` until the plugins have started.
 - [Evaluating a block](evaluating-a-block.html) follows the third flow, from a frontend's demand until core mounts the block's output.
   It covers the scheduler, the protocol's client and the Shiny transport.
+- [Core API and the hosts](core-api.html) covers what core gives frontends and plugins, `CoreApi`, and what it gives the modules that it mounts for a block or a board option, the hosts.
+- [Mounting modules](mounting-modules.html) covers how core loads and mounts the modules of block classes, board options, plugin classes and renderers, and how long each mount lasts.
 - [The React SDK, the binding and the controls](react-sdk.html) covers what core gives the UIs of modules to draw with and to bind their inputs with, and the helpers for ids and for plain data.
 - [The build and the tests](build-and-tests.html) covers how the build writes `inst/js` and `inst/types`, the build preset, the stubs, and how core's tests run.
 

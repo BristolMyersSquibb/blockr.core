@@ -33,6 +33,10 @@ navbar:
         href: articles/starting-the-page.html
       - text: Evaluating a block
         href: articles/evaluating-a-block.html
+      - text: Core API and the hosts
+        href: articles/core-api.html
+      - text: Mounting modules
+        href: articles/mounting-modules.html
       - text: The React SDK, the binding and the controls
         href: articles/react-sdk.html
       - text: The build and the tests
@@ -67,6 +71,8 @@ articles:
   - articles/client
   - articles/starting-the-page
   - articles/evaluating-a-block
+  - articles/core-api
+  - articles/mounting-modules
   - articles/react-sdk
   - articles/build-and-tests
 - title: internal
