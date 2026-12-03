@@ -6,6 +6,9 @@
  * While the request asks again, as after the input changed,
  * and after an ask failed, that number is the one of older data,
  * so the number field marks no number above it.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

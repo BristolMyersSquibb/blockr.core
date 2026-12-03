@@ -2,6 +2,9 @@
  * The UI of the subset block: a text field for each of its R expressions,
  * one that selects rows and one that selects columns, which the browser does
  * not check the spelling of.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

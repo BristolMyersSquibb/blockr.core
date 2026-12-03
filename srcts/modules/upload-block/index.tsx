@@ -2,6 +2,9 @@
  * The UI of the upload block: a drop zone, blockr.ui's DropZone, which takes a
  * file that the user drops on it, and holds a button that picks a file the
  * browser's way, React Aria's FileTrigger with blockr.ui's Button.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

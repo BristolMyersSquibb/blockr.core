@@ -2,6 +2,9 @@
  * The module of core's board option n_rows, the rows of a table output's
  * page, which core lists in R with the board option's id.
  * Its default export is the board option without its id.
+ * The guide to the UI modules of block classes and board options follows
+ * core's board options from their definitions to the page
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

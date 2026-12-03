@@ -6,6 +6,10 @@
  * An app runs it unless another of its plugins is a frontend, and it draws
  * every board that the app opens. Its class requires the theme that it draws
  * in.
+ * The guide Plugins and the basic frontend follows how the frontend draws
+ * the page, what it demands and has on screen, and where it shows each
+ * notification
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
  * @module
  */
 
