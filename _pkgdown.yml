@@ -41,6 +41,10 @@ navbar:
         href: articles/storage.html
       - text: Logging and tracing
         href: articles/logging-and-tracing.html
+      - text: The React SDK, the binding and the controls
+        href: articles/react-sdk.html
+      - text: The build and the tests
+        href: articles/build-and-tests.html
     articles:
       text: Articles
       menu:
@@ -75,6 +79,8 @@ articles:
   - articles/ui-modules
   - articles/storage
   - articles/logging-and-tracing
+  - articles/react-sdk
+  - articles/build-and-tests
 - title: internal
   contents:
   - starts_with("articles/typescript/")
