@@ -110,6 +110,7 @@ The binding builds each submit from the state as it is then, so that it keeps a 
 It submits only as the user acts, so that a module never fills in a value as data arrives.
 Where the store or the command registry refuses a submit, the binding takes the notification, so that core raises none.
 The input shows why below itself instead.
+The guide [The React SDK, the binding and the controls](react-sdk.html#the-binding) follows the binding through such an edit.
 
 The merge block's select of the join binds two state args at once.
 It gives `useValue()` two functions in place of a name, as [`bind()`](typescript/Binding.html#bind) takes them:
@@ -216,6 +217,7 @@ export type State = Readonly<{
 
 The build writes the JSON Schema of the state from the type, beside the module, as `inst/js/head-block.schema.json`.
 It writes it with [`typeSchemas()`](typescript/Build.html#typeschemas), which a package's build imports from `@blockr/core/build` for its own modules.
+The guide [The build and the tests](build-and-tests.html#the-schemas) shows how the build writes the schemas.
 The comment on each property becomes its `description`.
 The tags `@asType` and `@minimum` make `n` an integer of 0 or more.
 The schema allows no property besides the state args.
@@ -331,7 +333,7 @@ So their tests share one fixture file, which [`expect_block_fixture()`](../refer
 5. The stub answers the module's requests from the file.
    It refuses a submit of a state that the file does not list, so a module can submit only states that R has checked to run.
 
-The tests run in Vitest on happy-dom.
+The tests run in Vitest on happy-dom ([The build and the tests](build-and-tests.html#vitest-on-happy-dom)).
 Most run under fake timers, so that the test decides when a binding's pause ends.
 They drive the inputs through the helpers of `@blockr/ui/stubs`, such as `type()` and `press()`.
 They then check what the stub recorded in `submitted` and `requested`.
