@@ -959,8 +959,8 @@ describe("starting the page", () => {
           [pluginUrl(DRIVE)]: classModule({ storage: { controls: () => [] } }),
         },
         why: [
-          line(GRID, "has a frontend, but does not extend frontend_plugin in R, so R does not run its plugin as the app's frontend."),
-          line(DRIVE, "has a storage, but does not extend storage_plugin in R, so R does not run its plugin as the app's storage plugin."),
+          line(GRID, "has a frontend, but its entry in R's reply does not say that R runs its plugin as the app's frontend. R says so only where the class extends frontend_plugin in R."),
+          line(DRIVE, "has a storage, but its entry in R's reply does not say that R runs its plugin as the app's storage plugin. R says so only where the class extends storage_plugin in R."),
         ],
       },
       // The package's plugins extend both in R, so R runs them in place of
@@ -972,8 +972,8 @@ describe("starting the page", () => {
         ),
         served: { [pluginUrl(GRID)]: classModule(), [pluginUrl(DRIVE)]: classModule() },
         why: [
-          line(GRID, "has no frontend, but extends frontend_plugin in R, so R runs its plugin as the app's frontend."),
-          line(DRIVE, "has no storage, but extends storage_plugin in R, so R runs its plugin as the app's storage plugin."),
+          line(GRID, "has no frontend, but its entry in R's reply says that R runs its plugin as the app's frontend. R says so where the class extends frontend_plugin in R."),
+          line(DRIVE, "has no storage, but its entry in R's reply says that R runs its plugin as the app's storage plugin. R says so where the class extends storage_plugin in R."),
         ],
       },
     ];

@@ -9930,7 +9930,7 @@ function disagreements(cls, entry) {
     const has = cls[member] !== void 0;
     if (has === (entry[member] === true)) return [];
     return [
-      has ? `${named4} has a ${member}, but does not extend ${extended} in R, so R does not run its plugin as ${as}.` : `${named4} has no ${member}, but extends ${extended} in R, so R runs its plugin as ${as}.`
+      has ? `${named4} has a ${member}, but its entry in R's reply does not say that R runs its plugin as ${as}. R says so only where the class extends ${extended} in R.` : `${named4} has no ${member}, but its entry in R's reply says that R runs its plugin as ${as}. R says so where the class extends ${extended} in R.`
     ];
   });
 }

@@ -323,8 +323,8 @@ export function disagreements(cls: PluginClass, entry: Pick<PluginEntry, "fronte
     if (has === (entry[member] === true)) return [];
     return [
       has
-        ? `${named} has a ${member}, but does not extend ${extended} in R, so R does not run its plugin as ${as}.`
-        : `${named} has no ${member}, but extends ${extended} in R, so R runs its plugin as ${as}.`,
+        ? `${named} has a ${member}, but its entry in R's reply does not say that R runs its plugin as ${as}. R says so only where the class extends ${extended} in R.`
+        : `${named} has no ${member}, but its entry in R's reply says that R runs its plugin as ${as}. R says so where the class extends ${extended} in R.`,
     ];
   });
 }
