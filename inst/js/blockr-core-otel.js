@@ -1,5 +1,15 @@
 // srcts/otel/index.ts
 import { context, SeverityNumber, trace } from "@opentelemetry/api";
+
+// srcts/internal/data.ts
+function without(record, keys) {
+  if (!keys.some((key) => Object.hasOwn(record, key))) return record;
+  return Object.fromEntries(
+    Object.entries(record).filter(([key]) => !keys.includes(key))
+  );
+}
+
+// srcts/otel/index.ts
 import {
   BatchLogRecordProcessor,
   BatchSpanProcessor,
@@ -34,7 +44,7 @@ function otelLogger(options) {
       severityText: line.level.toUpperCase(),
       body: line.message,
       attributes: {
-        ...line.attributes,
+        ...without(line.attributes, ["blockr.package.name", "session.id"]),
         ...line.package === null ? {} : { "blockr.package.name": line.package },
         ...session === void 0 ? {} : { "session.id": session },
         ...line.error === void 0 ? {} : exception(line.error)

@@ -23,7 +23,10 @@
 //   `exception.stacktrace`, as OpenTelemetry's conventions for exceptions name
 //   them. The stack trace is followed by those of the errors that caused it.
 // The attributes that the module sets win over those of the line with the same
-// name, so that a line names no other package or session.
+// name. The module also drops the line's own `blockr.package.name` and
+// `session.id` where it sets none: for a line of no package, and for a line
+// that it writes while no session runs. So a record names only the package
+// and the session that the module knows.
 //
 // Its tracing has every span that core and the modules of packages start on
 // the page record, and sends each span to the collector once it ends, over
@@ -44,6 +47,7 @@ import type { Resource } from "@opentelemetry/resources";
 import type { LogRecordExporter } from "@opentelemetry/sdk-logs";
 import type { SpanExporter, SpanProcessor } from "@opentelemetry/sdk-trace";
 import type { LogLevel, LogLine } from "../types/log.ts";
+import { without } from "../internal/index.ts";
 import {
   BatchLogRecordProcessor,
   BatchSpanProcessor,
@@ -101,7 +105,7 @@ export function otelLogger(options: OtelLoggerOptions): OtelLogger {
       severityText: line.level.toUpperCase(),
       body: line.message,
       attributes: {
-        ...(line.attributes as Attributes),
+        ...(without(line.attributes, ["blockr.package.name", "session.id"]) as Attributes),
         ...(line.package === null ? {} : { "blockr.package.name": line.package }),
         ...(session === undefined ? {} : { "session.id": session }),
         ...(line.error === undefined ? {} : exception(line.error)),

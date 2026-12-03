@@ -661,10 +661,11 @@
   With `"otel"`, it sends each line as a record, in batches, to the OpenTelemetry collector whose URL the blockr option `otel_client_endpoint` gives, at its path `v1/logs`, which every user's browser must reach.
   Where `logger` is not set, the client sends to that collector where `otel_client_endpoint` names one, and writes to the console otherwise.
   Each record names the session by `session.id`, Shiny's token of the session, which R now sends as it starts the session.
+  The client drops a line's own `blockr.package.name` and `session.id`, so that a record names only the package and the session that the client knows.
   The page imports core's OpenTelemetry module, `blockr-core-otel.js`, only where it sends records, and that module imports the parts of OpenTelemetry's SDK that it uses from a minified file of their own.
   The `serve()` function stops where `logger` is `"otel"` and `otel_client_endpoint` names no collector.
   Core logs every failure that it catches at error, with its stack, and logs at debug each notification that it drops because the board no longer holds what the notification concerns.
-  The stubs of the hosts hold what a module logs in `logged`, and so does `stubCore()`, which passes each line on to the logger that the page would write it with (#551).
+  The stubs of the hosts hold what a module logs in `logged`, and so does `stubCore()`, which passes each line on to the logger that the page would write it with (#551, #952).
 * Core records spans through OpenTelemetry on both sides, joined into one trace by the `traceparent` that each request carries.
   Where OpenTelemetry exports traces, as the environment variable `OTEL_TRACES_EXPORTER` sets it up, R records a span of each `evaluate`, `request` and `output` that it handles, from reading the message until it has sent the reply, with a span inside it for each phase of an evaluation: `expr`, `inputs`, `block_eval` and `result_summary`.
   Where the blockr option `otel_client_endpoint` names a collector, the client records a span of each command, from `run()` until the store has applied its deltas, of each evaluation, request and output that it sends, until R replies, and of the page's start and each opening of a board, with a span for each step, and sends them to the collector's path `v1/traces`.

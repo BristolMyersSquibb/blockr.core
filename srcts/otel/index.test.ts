@@ -59,16 +59,20 @@ describe("the OpenTelemetry logger", () => {
 
   test("names the package and the session itself, whatever the line's attributes say", async () => {
     const exporter = new InMemoryLogRecordExporter();
-    const logger = otelLogger({ url: URL, serviceName: "blockr", sessionId: () => "token-1", exporter });
+    let session: string | undefined = "token-1";
+    const logger = otelLogger({ url: URL, serviceName: "blockr", sessionId: () => session, exporter });
+    const attributes = { "blockr.package.name": "blockr.other", "session.id": "token-2", n: 2 };
 
-    logger(line({ attributes: { "blockr.package.name": "blockr.other", "session.id": "token-2", n: 2 } }));
+    logger(line({ attributes }));
+    // A line of no package, written while no session runs, names neither.
+    session = undefined;
+    logger(line({ package: null, attributes }));
     await logger.flush();
 
-    expect(exporter.getFinishedLogRecords()[0]?.attributes).toEqual({
-      "blockr.package.name": "blockr.dock",
-      "session.id": "token-1",
-      n: 2,
-    });
+    expect(exporter.getFinishedLogRecords().map((record) => record.attributes)).toEqual([
+      { "blockr.package.name": "blockr.dock", "session.id": "token-1", n: 2 },
+      { n: 2 },
+    ]);
   });
 });
 
