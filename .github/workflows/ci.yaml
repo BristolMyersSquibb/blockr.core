@@ -11,6 +11,10 @@ jobs:
     with:
       typescript-dir: '.'
       image: true
+      # The client guides and the TypeScript reference hold no R code, and
+      # lintr reads a guide's Mermaid diagram, a chunk of an engine that knitr
+      # lacks, as R.
+      lintr-exclusions: vignettes/articles
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       BLOCKR_PAT: ${{ secrets.BLOCKR_PAT }}

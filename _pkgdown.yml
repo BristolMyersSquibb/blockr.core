@@ -12,11 +12,11 @@ template:
 # The TypeScript reference is the pages that npm run docs writes into
 # vignettes/articles/typescript, and the client guides are the Quarto files
 # directly in vignettes/articles.
-# The menu of the client guides joins the navbar's structure with the first
-# guide.
+# Each client guide has an entry in the menu of the client guides, and one in
+# the section Client guides of the index below.
 navbar:
   structure:
-    left: [intro, reference, typescript, articles, news]
+    left: [intro, reference, typescript, guides, articles, news]
   components:
     reference:
       text: R reference
@@ -26,7 +26,11 @@ navbar:
       href: articles/typescript/index.html
     guides:
       text: Client guides
-      menu: []
+      menu:
+      - text: The client of blockr.core
+        href: articles/client.html
+      - text: Starting the page
+        href: articles/starting-the-page.html
     articles:
       text: Articles
       menu:
@@ -52,6 +56,10 @@ articles:
   - block-expressions
   - migration-notes
   - opentelemetry
+- title: Client guides
+  contents:
+  - articles/client
+  - articles/starting-the-page
 - title: internal
   contents:
   - starts_with("articles/typescript/")
