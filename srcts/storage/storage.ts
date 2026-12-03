@@ -9,25 +9,35 @@
 // another of its plugins is a storage plugin.
 // The store writes the text of the board's file and opens such a text, so core
 // only moves the text between the page and the user's disk.
-// Where Open cannot read the file, the plugin tells the user why through a
-// notification of its own. Where the store refuses the board in the file, core
-// tells the user why, and Open rejects, which a frontend logs.
+// Where Save fails, or Open cannot read the file, the plugin tells the user why
+// through a notification of its own. Where the store refuses the board in the
+// file, core tells the user why, and Open rejects, which a frontend logs.
 
 import type { Storage, StorageControl } from "../store/index.ts";
 import type { Board, PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import { asError, errorMessage } from "../internal/index.ts";
 
+const nothing = (): void => undefined;
+
 // The storage of core's own storage plugin. Its buttons reach for the document
 // given, or else for the page's, only as they run.
 export function coreStorage(doc?: Document): Storage {
+  // Withdraws the notification of the last Save that failed. Each Save runs it
+  // first, so that a Save that works leaves no notification, and a Save that
+  // fails again raises it anew.
+  let withdraw = nothing;
   return {
     controls({ core, plugin }) {
       const save: StorageControl = {
         kind: "button",
         id: "save",
         label: "Save",
-        run: () => saveBoard(core, doc ?? document),
+        run: () => {
+          withdraw();
+          withdraw = saveBoard(core, plugin, doc ?? document);
+          return Promise.resolve();
+        },
       };
       const open: StorageControl = {
         kind: "button",
@@ -42,12 +52,25 @@ export function coreStorage(doc?: Document): Storage {
 
 // Has the browser download the board's file, named by the board's id and the
 // time.
-function saveBoard(core: Pick<CoreApi, "store">, doc: Document): Promise<void> {
+// Where the store cannot write the board's text, or the browser cannot start
+// the download, no file downloads. The plugin of the class `plugin` then tells
+// the user why through a notification: an error of the code
+// `board_save_failed`, which concerns the plugin. It also logs the failure at
+// error, with its stack, as core logs every failure that it catches.
+// It returns what withdraws the notification. Where the board saved, what it
+// returns does nothing.
+function saveBoard(core: Pick<CoreApi, "store" | "notifications" | "log">, plugin: PluginClassId, doc: Document): () => void {
   try {
     download(core.store.save(), fileName(core.store.board()), doc);
-    return Promise.resolve();
+    return nothing;
   } catch (error) {
-    return Promise.reject(asError(error));
+    const failure = asError(error);
+    core.log("blockr.core").error(failure);
+    return core.notifications.notify(plugin, {
+      severity: "error",
+      code: "board_save_failed",
+      message: `The board did not save: ${failure.message}`,
+    });
   }
 }
 

@@ -653,6 +653,9 @@
 * A storage plugin tells the user why one of its buttons failed, through a notification of its own, since it alone knows its backend and when the failure is over.
   Its `controls()` gets the id of its class beside `core` for that.
   Core's file storage plugin raises a file that Open cannot read as an error of the code `board_open_failed`.
+  It raises a Save that fails as an error of the code `board_save_failed`, and logs the failure at error.
+  When the user saves again, it withdraws that notification first.
+  So a Save that works leaves none, and a Save that fails again raises it anew (#951).
   A frontend logs a button whose `run()` rejects (#549).
 * The client's code logs through a `Log`: a plugin through the `log()` of `CoreApi`, as `core.log("blockr.dock")`, and every other module through its host's `log`, which names the module's package already.
   A `Log` has `error()`, `warn()`, `info()`, `debug()` and `trace()`, each taking a message and attributes, and `error()` takes an `Error` too, which goes with its stack.
