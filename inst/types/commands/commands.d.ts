@@ -64,9 +64,9 @@ export interface Command<A extends Json = Json, P = A> {
      * Its preflight: whether the command has what it needs on the board as it
      * is, with these args, such as the block that the args name. The command
      * registry runs it before the command's prepare() and again before its
-     * run(), and refuses a command that fails it. Menus grey such a command
-     * out. A pass promises nothing beyond itself, since run() and the store
-     * can still refuse.
+     * run(), and refuses a command that fails it. A menu leaves out what would
+     * run such a command, rather than greying it out. A pass promises nothing
+     * beyond itself, since run() and the store can still refuse.
      */
     preflight?(board: Board, args: A, context: CommandContext): boolean;
     /**

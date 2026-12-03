@@ -205,8 +205,8 @@ export interface BoardAction {
    */
   readonly advanced?: AdvancedModule;
   /**
-   * The role that it plays, as "append_block_role", which ties it to the
-   * commands that the role names, as `Role` has it.
+   * The role that it plays, as "append_block_role": an edit that callers rely
+   * on, as `Role` has it.
    * It plays the role only where the app picks it for the role, or where it is
    * the role's default and the app picks none.
    */
