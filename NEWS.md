@@ -253,6 +253,8 @@
   The package that ships a board option gives the board option's requests with a method of `board_option_requests()` for the board option's class, and the package of a plugin class gives the class's requests with a method of `plugin_requests()` for the class.
   R calls a plugin's request with its args by name, the blocks that it reads in `reads`, each with its result and its block expression, and the request's body in `file`.
   A request's function reports how far it has come with `report_progress()`, which R sends to the client as progress notes (#430, #505).
+  R runs a plugin's request inside the Shiny session that the request comes from, so that its function finds the session with `get_session()`.
+  There it reads what the server attached to the session, such as the session token that Posit Connect sends in a header of the HTTP request that opened it (#924).
 * Core's client draws table, text and plot outputs with renderers of its own, written in React: a table that pages and sorts through its output's parameters, printed text that scrolls at R's width, and a plot's PNG at the size it was drawn at.
   The package ships the one copy of React on the page, as an ES module for each of React's entry points that core's modules import, such as `react` and `react-dom/client`, all of which read React from one minified file.
   That file also holds the two libraries that core's runtime uses beside React, `@preact/signals-core` and `@cfworker/json-schema`, so that the runtime holds core's own code alone.
@@ -1118,6 +1120,15 @@
   The function `board_option_id()` gives `list(package = , id = )`, `board_option_ids()` a list of them and `board_option_values()` the values by package and then by ID, and a set of board options has no names.
   A board option's class is `board_option` alone, and the generics `board_option_version()` and `board_option_requests()` are gone.
   A package gives a board option's version and its requests in the board option's entry of its `._BLOCKR_MODULES_`, as `version` and `requests` beside its `module` (#914).
+* Core registers two more board actions on a block and on a selection: Move to stack, `blockr.core-move_to_stack_action`, and Remove from stack, `blockr.core-remove_from_stack_action`.
+  Both apply where a stack holds one of the blocks, while Add to stack now applies only where no stack holds one of them.
+  So the menu of a block in no stack offers Add to stack, and the menu of a block in a stack offers Move to stack and Remove from stack.
+  A selection that holds a block in a stack counts as one in a stack, whatever else it holds.
+  Move to stack lists the board's stacks as Add to stack does, leaving out a stack that holds every one of the blocks already.
+  The stack that the user picks keeps the blocks that it holds already in their places, and takes the others at its end, out of the stacks that held them.
+  Move to stack shows the layers of a stack, as Add to stack does.
+  Remove from stack asks nothing, and takes the blocks out of their stacks in one step.
+  Each plays a role of its own, `move_to_stack_role` and `remove_from_stack_role`, and both fail their `offers` under the board lock (#921).
 * As the page starts, `core.request()` sends the requests of the app's storage plugin from the call of its `load()` on, though no board is open yet.
   A storage plugin may need R there to name the board to open, as blockr.storage asks R which backend to use.
   A request that the plugin sent there still resolves once the board has opened.

@@ -1830,6 +1830,72 @@ test_that("R calls a plugin's request with its args, reads and body", {
   )
 })
 
+test_that("R runs a plugin's request inside the session it was made in", {
+
+  found <- NULL
+
+  local_plugin_classes(
+    Notes = plugin_ctor(function() NULL, "notes_plugin", "blockr.notes")
+  )
+  local_versions(blockr.notes = "0.1.0")
+
+  testthat::local_mocked_s3_method(
+    "plugin_requests",
+    "notes_plugin",
+    function(x, ...) {
+      list(
+        token = function() {
+          found <<- get_session()
+          found$request$HTTP_POSIT_CONNECT_USER_SESSION_TOKEN
+        }
+      )
+    }
+  )
+
+  # The request that opened the session carries the visitor's session token,
+  # as Posit Connect sends it
+  shiny_session <- transport_session(
+    list(HTTP_POSIT_CONNECT_USER_SESSION_TOKEN = "token-1")
+  )
+
+  session <- local_evaluator(shiny_session = shiny_session)
+
+  token <- list(id = "2", kind = "request", type = "plugin",
+                plugin = pkg_id("blockr.notes", "notes_plugin"),
+                name = "token", args = obj())
+
+  # R runs the request from its event loop, outside the session, as in an app
+  session$receive(list(token))
+  session$run()
+
+  expect_identical(found, shiny_session)
+  expect_identical(unclass(last_reply(session)$value), "[\"token-1\"]")
+  expect_null(get_session())
+
+  # An evaluation runs outside the session
+  check <- list(
+    registry_id = pkg_id("blockr.core", "static_block"),
+    state = list(expression = "is.null(blockr.core::get_session())"),
+    inputs = list()
+  )
+
+  session$receive(list(evaluate_request("3", "s", 1L, check)))
+  session$run()
+
+  expect_identical(last_reply(session)$status, "ok")
+  expect_true(session$evaluator$results[["s"]][["result"]])
+
+  # An evaluator made outside a session runs the request outside one
+  found <- "not run"
+  plain <- local_evaluator()
+
+  plain$receive(list(token))
+  plain$run()
+
+  expect_identical(last_reply(plain)$status, "ok")
+  expect_null(found)
+})
+
 test_that("R checks what a request of any type reads, and forgets it", {
 
   local_request_types()

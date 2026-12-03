@@ -28,6 +28,8 @@ const EDIT_LINK = core("edit_link_action");
 const EDIT_INPUTS = core("edit_inputs_action");
 const EDIT_STACK = core("edit_stack_action");
 const ADD_TO_STACK = core("add_to_stack_action");
+const MOVE_TO_STACK = core("move_to_stack_action");
+const REMOVE_FROM_STACK = core("remove_from_stack_action");
 const COPY = core("copy_block_id_action");
 const REMOVE_BLOCK = core("remove_block_action");
 const REMOVE_LINK = core("remove_link_action");
@@ -81,7 +83,7 @@ function refusingClipboard(): void {
 }
 
 describe("core's board actions", () => {
-  test("are Add block, Create link and Create stack on the board, Append block, Prepend block, Create link, Create stack, Rename, Edit inputs, Add to stack, Copy block ID and Remove block on a block, Insert block, Edit link and Remove link on a link, Rename, Edit stack and Remove stack on a stack, and Create stack, Add to stack and Remove on a selection, in the order of their table", async () => {
+  test("are Add block, Create link and Create stack on the board, Append block, Prepend block, Create link, Create stack, Rename, Edit inputs, Add to stack, Move to stack, Remove from stack, Copy block ID and Remove block on a block, Insert block, Edit link and Remove link on a link, Rename, Edit stack and Remove stack on a stack, and Create stack, Add to stack, Move to stack, Remove from stack and Remove on a selection, in the order of their table", async () => {
     const s = await stubCore();
     const on = (target: Target) => s.core.boardActions.on(target);
 
@@ -91,14 +93,18 @@ describe("core's board actions", () => {
       [CREATE_STACK, "Create stack", "add"],
     ]);
     // Links feed every input of the head block b, and none feeds the bind
-    // block e, which is variadic. The stack s1 holds b, and no stack holds e,
-    // so that Add to stack applies to e alone.
+    // block e, which is variadic.
+    // The stack s1 holds b, and no stack holds e, so that Remove from stack
+    // applies to b, and Add to stack to e.
+    // Move to stack applies to neither, since s1, the board's only stack, holds
+    // b already.
     expect(rows(on({ block: "b" }))).toEqual([
       [APPEND, "Append block", "add"],
       [CREATE_LINK, "Create link", "add"],
       [CREATE_STACK, "Create stack", "add"],
       [RENAME, "Rename", "edit"],
       [EDIT_INPUTS, "Edit inputs", "edit"],
+      [REMOVE_FROM_STACK, "Remove from stack", "edit"],
       [COPY, "Copy block ID", "clipboard"],
       [REMOVE_BLOCK, "Remove block", "remove"],
     ]);
@@ -129,9 +135,20 @@ describe("core's board actions", () => {
     ]);
     expect(rows(on({ selection: [{ block: "b" }, { link: "ab" }] }))).toEqual([
       [CREATE_STACK, "Create stack", "add"],
+      [REMOVE_FROM_STACK, "Remove from stack", "edit"],
       [REMOVE_SELECTED, "Remove", "remove"],
     ]);
+    // A selection that holds a block in a stack counts as one in a stack, so
+    // that it offers Move to stack in place of Add to stack, though e is in no
+    // stack.
+    // Moving the two to s1 adds e, and leaves b where it is.
     expect(rows(on({ selection: [{ block: "b" }, { block: "e" }] }))).toEqual([
+      [CREATE_STACK, "Create stack", "add"],
+      [MOVE_TO_STACK, "Move to stack", "edit"],
+      [REMOVE_FROM_STACK, "Remove from stack", "edit"],
+      [REMOVE_SELECTED, "Remove", "remove"],
+    ]);
+    expect(rows(on({ selection: [{ block: "e" }, { block: "f" }] }))).toEqual([
       [CREATE_STACK, "Create stack", "add"],
       [ADD_TO_STACK, "Add to stack", "edit"],
       [REMOVE_SELECTED, "Remove", "remove"],
@@ -143,8 +160,9 @@ describe("core's board actions", () => {
     const copy = on({ block: "b" }).find((action) => is(action, COPY));
     expect(copy?.detail?.(s.core.store.board(), { block: "b" })).toBe("b");
     // Those that add carry Lucide's icon of what they add: a block, a link or
-    // a stack. Add to stack carries the icon of a stack as well, those that
-    // remove the bin, and the others no icon.
+    // a stack.
+    // Add to stack and Move to stack carry the icon of a stack as well, those
+    // that remove the bin, and the others no icon.
     const names = new Map([
       [iconMarkup(Box), "block"],
       [iconMarkup(Link), "link"],
@@ -156,7 +174,15 @@ describe("core's board actions", () => {
     expect(icons({ block: "e" })).toEqual(["block", "block", "link", "stack", "none", "none", "stack", "none", "bin"]);
     expect(icons({ link: "ab" })).toEqual(["block", "none", "bin"]);
     expect(icons({ stack: "s1" })).toEqual(["none", "none", "bin"]);
-    expect(icons({ selection: [{ block: "b" }, { block: "e" }] })).toEqual(["stack", "stack", "bin"]);
+    expect(icons({ block: "b" })).toEqual(["block", "link", "stack", "none", "none", "none", "none", "bin"]);
+    expect(icons({ selection: [{ block: "e" }, { block: "f" }] })).toEqual(["stack", "stack", "bin"]);
+    expect(icons({ selection: [{ block: "b" }, { block: "e" }] })).toEqual(["stack", "stack", "none", "bin"]);
+    await s.core.commands.run(interned("blockr.core", "add_stack"), { id: "plots", name: "Plots", blocks: ["f"] });
+    expect(rows(on({ block: "b" })).slice(5, 7)).toEqual([
+      [MOVE_TO_STACK, "Move to stack", "edit"],
+      [REMOVE_FROM_STACK, "Remove from stack", "edit"],
+    ]);
+    expect(icons({ block: "b" }).slice(5, 7)).toEqual(["stack", "none"]);
     s.stop();
   });
 
@@ -185,6 +211,7 @@ describe("core's board actions", () => {
     const on = (target: Target) => s.core.boardActions.on(target);
     const board = s.core.store.board();
 
+    // Remove from stack fails it on b, which the stack s1 holds.
     expect(rows(on({ block: "b" }))).toEqual([[COPY, "Copy block ID", "clipboard"]]);
     expect(on({ link: "ab" })).toEqual([]);
     expect(on({ stack: "s1" })).toEqual([]);
@@ -196,6 +223,20 @@ describe("core's board actions", () => {
 
     await s.core.boardActions.trigger(REMOVE_BLOCK, { block: "b" }, { el });
     await s.core.boardActions.trigger(REMOVE_SELECTED, { selection: [{ block: "b" }, { link: "ab" }] }, { el });
+    expect(s.core.store.board()).toBe(board);
+    s.stop();
+  });
+
+  test("but Copy block ID fail their offers under the board lock on a board with two stacks too, where Move to stack would apply", async () => {
+    const stacks = { ...HELLO.board.board.stacks, plots: { name: "Plots", blocks: ["f"], color: null } };
+    const hello = { ...HELLO, lock: { board: true, load: false }, board: { ...HELLO.board, board: { ...HELLO.board.board, stacks } } };
+    const s = await stubCore({ hello });
+    const board = s.core.store.board();
+
+    expect(Object.keys(board.stacks)).toEqual(["s1", "plots"]);
+    expect(rows(s.core.boardActions.on({ block: "b" }))).toEqual([[COPY, "Copy block ID", "clipboard"]]);
+    expect(s.core.boardActions.on({ selection: [{ block: "b" }, { block: "e" }] })).toEqual([]);
+    await s.core.boardActions.trigger(REMOVE_FROM_STACK, { block: "b" }, { el });
     expect(s.core.store.board()).toBe(board);
     s.stop();
   });

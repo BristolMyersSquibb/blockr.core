@@ -98,8 +98,14 @@ export const CORE_ROLES: readonly Role[] = [
   { id: "edit_inputs_role", on: ["block"], default: "edit_inputs_action" },
   // Changes the stack, its name, its colour or its blocks.
   { id: "edit_stack_role", on: ["stack"], default: "edit_stack_action" },
-  // Puts the blocks that the target holds into a stack that the board holds.
+  // Puts the blocks that the target holds into a stack that the board holds,
+  // where no stack holds one of them.
   { id: "add_to_stack_role", on: ["block", "selection"], default: "add_to_stack_action" },
+  // Moves the blocks that the target holds into a stack that the board holds,
+  // where a stack holds one of them.
+  { id: "move_to_stack_role", on: ["block", "selection"], default: "move_to_stack_action" },
+  // Takes the blocks that the target holds out of the stacks that hold them.
+  { id: "remove_from_stack_role", on: ["block", "selection"], default: "remove_from_stack_action" },
   // Removes the block, the link or the stack.
   { id: "remove_block_role", on: ["block"], default: "remove_block_action" },
   { id: "remove_link_role", on: ["link"], default: "remove_link_action" },

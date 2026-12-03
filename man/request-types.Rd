@@ -84,6 +84,14 @@ R passes a plugin's request the blocks that it reads as well,
 in its argument \code{reads}, where the function takes one.
 That is a list by block ID, each a list of the block's \code{result} and the block
 expression \code{expr} that R built for it.
+R runs a plugin's request inside the Shiny session that the request comes
+from, so that its function finds the session with \code{\link[=get_session]{get_session()}}.
+There it reads what the server attached to the session, such as the headers
+of the HTTP request that opened it, in \code{session$request}.
+It reads the session and does nothing else with it: it reports progress
+with \code{\link[=report_progress]{report_progress()}}, and its conditions reach the user through core,
+never through Shiny's own UI.
+Outside a Shiny session, the function finds none.
 A board option's request and a plugin's may write,
 so the client keeps none of their answers.
 R runs a plugin's request on a locked board as on any other.

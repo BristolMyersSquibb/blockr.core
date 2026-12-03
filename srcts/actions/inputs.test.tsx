@@ -11,10 +11,9 @@
 import { act } from "react";
 import { afterEach, describe, expect, test } from "vitest";
 import { X } from "@blockr/ui/icons";
-import { fieldError, find, labelled, listed, picked, pressAndRelease, rows, step, texts, type } from "@blockr/ui/stubs";
+import { fieldError, find, labelled, listed, picked, pressAndRelease, rows, shownIcon, step, texts, type } from "@blockr/ui/stubs";
 import { HELLO, stubCore } from "../stubs/index.ts";
 import type { StubCore } from "../stubs/index.ts";
-import { shownIcon } from "../testing/icons.ts";
 import { waitForLoaded } from "../testing/loading.ts";
 import { held, notificationCode } from "../testing/notifications.ts";
 import type { Board, LinkId } from "../types/board.ts";

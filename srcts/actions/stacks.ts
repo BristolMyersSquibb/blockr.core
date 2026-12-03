@@ -1,5 +1,5 @@
-// Core's board actions that create, edit and join a stack, from the table of
-// Core's board actions
+// Core's board actions that create and edit a stack, and that put blocks into a
+// stack or take them out of one, from the table of Core's board actions
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#cores-board-actions):
 // - Create stack, on a block, on a selection that holds a block, of which it
 //   takes the blocks, or on the board. Its quick action is a text row that
@@ -21,19 +21,41 @@
 //   runs change_stack of blockr.core. Its advanced action is the form of a stack,
 //   editing it. Renaming and removing a stack are core's Rename and Remove
 //   stack. It plays edit_stack_role.
-// - Add to stack, on a block or on a selection that holds a block, of which
-//   it takes the blocks. Its quick action lists the board's stacks that the
-//   blocks join, as blockr.dock#550 had them, each with its colour as its
-//   icon and how many blocks it holds at its end. A stack that holds every
-//   one of the blocks already is left out, since joining it would change
-//   nothing, and Add to stack fails its offers() where no stack is left. Each
-//   row runs change_stack of blockr.core, which puts the blocks at the end of the
-//   stack and takes them out of the stack that held them. It has no advanced
-//   action, and plays add_to_stack_role.
-// Create stack and Add to stack carry the icon of a stack, Lucide's layers
-// (./icons.ts).
-// Under the board lock, all three fail their offers(), since the store
-// refuses what they run.
+// - Add to stack, on a block or on a selection that holds a block, where no
+//   stack holds one of the blocks.
+//   Its quick action lists the board's stacks, which the blocks join, as
+//   blockr.dock#550 had them, each with its colour as its icon and how many
+//   blocks it holds at its end.
+//   Each row runs change_stack of blockr.core, which puts the blocks at the end
+//   of the stack.
+//   It fails its offers() where the board holds no stack.
+//   It has no advanced action, and plays add_to_stack_role.
+// - Move to stack, on a block or on a selection that holds a block, where a
+//   stack holds one of the blocks.
+//   Its quick action lists the board's stacks in the way of Add to stack.
+//   It leaves out a stack that holds every one of the blocks already, since
+//   moving them there would change nothing.
+//   Each row runs change_stack of blockr.core.
+//   The stack keeps the blocks that it holds already in their places, and
+//   takes the others at its end, out of the stacks that held them.
+//   It fails its offers() where no stack is left.
+//   It has no advanced action, and plays move_to_stack_role.
+// - Remove from stack, on a block or on a selection that holds a block, where
+//   a stack holds one of the blocks.
+//   It asks nothing.
+//   It takes the blocks out of their stacks in one step, through a change_stack
+//   of blockr.core for each stack that holds one of them.
+//   It plays remove_from_stack_role.
+// So a menu of a block in no stack offers Add to stack, and a menu of a block
+// in a stack offers Move to stack and Remove from stack.
+// A selection that holds a block in a stack counts as one in a stack, whatever
+// else it holds.
+// The three take the category edit, since none of them removes anything from
+// the board.
+// Create stack, Add to stack and Move to stack carry the icon of a stack,
+// Lucide's layers (./icons.ts).
+// Under the board lock, all five fail their offers(), since the store refuses
+// what they run.
 
 import { CORE, suggestedName } from "../commands/index.ts";
 import type { BlockId, Board, Stack, StackId } from "../types/board.ts";
@@ -43,12 +65,14 @@ import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import { STACK, swatch } from "./icons.ts";
 import { PALETTE, suggestedColor } from "./palette.ts";
 import { levelItem, nameRow } from "./quick.ts";
-import type { QuickRow } from "./quick.ts";
+import type { QuickLevel, QuickRow } from "./quick.ts";
 import { heldBlocks } from "./targets.ts";
 
 const CREATE_STACK = "add_stack_action";
 const EDIT_STACK = "edit_stack_action";
 const ADD_TO_STACK = "add_to_stack_action";
+const MOVE_TO_STACK = "move_to_stack_action";
+const REMOVE_FROM_STACK = "remove_from_stack_action";
 const ADD_STACK = interned(CORE, "add_stack");
 const CHANGE_STACK = interned(CORE, "change_stack");
 
@@ -101,25 +125,34 @@ export function addToStackAction(): Omit<BoardAction, "package"> {
     icon: STACK,
     on: ["block", "selection"],
     category: "edit",
-    offers: (board, target, lock) => !lock.board && joinable(board, heldBlocks(board, target)).length > 0,
-    quick(board, target) {
-      const blocks = heldBlocks(board, target);
-      const stacks = joinable(board, blocks);
-      if (stacks.length === 0) return undefined;
-      return {
-        title: `Add ${blocksLabel(board, blocks)} to`,
-        rows: stacks.map(
-          ([id, stack]): QuickRow => ({
-            kind: "item",
-            label: stack.name,
-            icon: swatch(stack.color),
-            detail: count(stack.blocks.length),
-            pick: () => [{ id: CHANGE_STACK, args: { id, blocks: [...stack.blocks, ...blocks.filter((block) => !stack.blocks.includes(block))] } }],
-          }),
-        ),
-      };
-    },
+    offers: (board, target, lock) => !lock.board && joining(board, target, false) !== undefined,
+    quick: (board, target) => joinLevel(board, target, false),
     role: "add_to_stack_role",
+  };
+}
+
+export function moveToStackAction(): Omit<BoardAction, "package"> {
+  return {
+    id: MOVE_TO_STACK,
+    label: "Move to stack",
+    icon: STACK,
+    on: ["block", "selection"],
+    category: "edit",
+    offers: (board, target, lock) => !lock.board && joining(board, target, true) !== undefined,
+    quick: (board, target) => joinLevel(board, target, true),
+    role: "move_to_stack_role",
+  };
+}
+
+export function removeFromStackAction(): Omit<BoardAction, "package"> {
+  return {
+    id: REMOVE_FROM_STACK,
+    label: "Remove from stack",
+    on: ["block", "selection"],
+    category: "edit",
+    offers: (board, target, lock) => !lock.board && leaving(board, heldBlocks(board, target)).length > 0,
+    run: (board, target) => leaving(board, heldBlocks(board, target)),
+    role: "remove_from_stack_role",
   };
 }
 
@@ -139,10 +172,58 @@ function newStack(core: CoreApi, blocks: readonly BlockId[], name: string): Comm
   ];
 }
 
-// The board's stacks that the blocks join, with their IDs: each that lacks one
-// of the blocks, so that none is left where no block is given.
-function joinable(board: Board, blocks: readonly BlockId[]): [StackId, Stack][] {
-  return Object.entries(board.stacks).filter(([, stack]) => blocks.some((block) => !stack.blocks.includes(block)));
+// The blocks that the target holds, with the board's stacks that lack one of
+// them, by their IDs, which the blocks may join.
+// A stack that holds every one of the blocks is left out, since joining it
+// would change nothing.
+// Without `stacked`, it is for Add to stack, where no stack holds one of the
+// blocks.
+// With `stacked`, it is for Move to stack, where a stack holds one of them.
+// It gives undefined where the blocks are not of that kind, where the target
+// holds no block, and where no stack is left.
+function joining(
+  board: Board,
+  target: Target,
+  stacked: boolean,
+): { readonly blocks: readonly BlockId[]; readonly stacks: readonly [StackId, Stack][] } | undefined {
+  const blocks = heldBlocks(board, target);
+  const holds = (stack: Stack): boolean => blocks.some((block) => stack.blocks.includes(block));
+  const all = Object.entries(board.stacks);
+  if (blocks.length === 0 || all.some(([, stack]) => holds(stack)) !== stacked) return undefined;
+  const stacks = all.filter(([, stack]) => blocks.some((block) => !stack.blocks.includes(block)));
+  return stacks.length === 0 ? undefined : { blocks, stacks };
+}
+
+// The quick action of Add to stack, or with `stacked` of Move to stack: a row
+// for each stack that joining() gives, with its colour as its icon and how
+// many blocks it holds at its end.
+// Each row puts the blocks that the stack lacks at its end, and leaves those
+// that it holds in their places.
+function joinLevel(board: Board, target: Target, stacked: boolean): QuickLevel | undefined {
+  const joined = joining(board, target, stacked);
+  if (joined === undefined) return undefined;
+  const { blocks, stacks } = joined;
+  return {
+    title: `${stacked ? "Move" : "Add"} ${blocksLabel(board, blocks)} to`,
+    rows: stacks.map(
+      ([id, stack]): QuickRow => ({
+        kind: "item",
+        label: stack.name,
+        icon: swatch(stack.color),
+        detail: count(stack.blocks.length),
+        pick: () => [{ id: CHANGE_STACK, args: { id, blocks: [...stack.blocks, ...blocks.filter((block) => !stack.blocks.includes(block))] } }],
+      }),
+    ),
+  };
+}
+
+// The batch that takes the blocks out of the stacks that hold them: a
+// change_stack for each such stack, with its other blocks in their order.
+// It is empty where no stack holds one of the blocks.
+function leaving(board: Board, blocks: readonly BlockId[]): CommandCall[] {
+  return Object.entries(board.stacks)
+    .filter(([, stack]) => stack.blocks.some((block) => blocks.includes(block)))
+    .map(([id, stack]) => ({ id: CHANGE_STACK, args: { id, blocks: stack.blocks.filter((block) => !blocks.includes(block)) } }));
 }
 
 // The rows of Colour…: the stack's colour, which changes nothing, and each

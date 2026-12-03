@@ -291,6 +291,8 @@ const CORE_EDITS: Readonly<Record<string, (object: string) => string>> = {
   edit_link_action: (object) => `change ${object}`,
   edit_stack_action: (object) => `change ${object}`,
   add_to_stack_action: (object) => `add ${object} to a stack`,
+  move_to_stack_action: (object) => `move ${object} to a stack`,
+  remove_from_stack_action: (object) => `remove ${object} from its stack`,
   remove_block_action: (object) => `remove ${object}`,
   remove_link_action: (object) => `remove ${object}`,
   remove_stack_action: (object) => `remove ${object}`,

@@ -61,6 +61,14 @@
 #' in its argument `reads`, where the function takes one.
 #' That is a list by block ID, each a list of the block's `result` and the block
 #' expression `expr` that R built for it.
+#' R runs a plugin's request inside the Shiny session that the request comes
+#' from, so that its function finds the session with [get_session()].
+#' There it reads what the server attached to the session, such as the headers
+#' of the HTTP request that opened it, in `session$request`.
+#' It reads the session and does nothing else with it: it reports progress
+#' with [report_progress()], and its conditions reach the user through core,
+#' never through Shiny's own UI.
+#' Outside a Shiny session, the function finds none.
 #' A board option's request and a plugin's may write,
 #' so the client keeps none of their answers.
 #' R runs a plugin's request on a locked board as on any other.
@@ -114,6 +122,9 @@ NULL
 # which R hands it in `registry`, a request of a board option finds its
 # function among the app's board options, which R hands it in `options`, and a
 # plugin's request among the app's plugins, which R hands it in `plugins`.
+# A plugin's request also gets the Shiny session that the evaluator keeps,
+# which R hands it in `session`.
+# Its call holds that session in `session`, and R runs the function inside it.
 # Core keeps the generic to itself, since no package adds a type.
 # R reads no request of another type, so the generic needs no default method.
 request_call <- function(x, reads, ...) {
@@ -188,8 +199,12 @@ request_call.option_request <- function(x, reads, options = list(), ...) {
 # plugin class that the app does not run.
 # Its function gets the blocks that the request reads in `reads`, each with its
 # result and its block expression alone, and the request's body in `file`.
+# R runs the function inside the Shiny session `session`, where it has one,
+# so that the function finds the session with `get_session()`.
+# No other type of request names a session, so their functions run outside it.
 #' @export
-request_call.plugin_request <- function(x, reads, plugins = list(), ...) {
+request_call.plugin_request <- function(x, reads, plugins = list(),
+                                        session = NULL, ...) {
 
   plugin <- find_pkg_id(plugins, x[["plugin"]])
   name <- x[["name"]]
@@ -223,7 +238,8 @@ request_call.plugin_request <- function(x, reads, plugins = list(), ...) {
       ),
       c("reads", "file"),
       "plugin_request_args_invalid"
-    )
+    ),
+    session = session
   )
 }
 
