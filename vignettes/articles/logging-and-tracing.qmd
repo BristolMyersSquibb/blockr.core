@@ -286,23 +286,6 @@ The SDK's batch processors also send what they hold as the page is hidden, as wh
 The id of the session is Shiny's token of the session, which the Shiny transport of [`srcts/transport/shiny.ts`][shiny-ts] gives core.
 R's records and Shiny's own name the session by the same token, so a collector joins the records of one session from both sides.
 
-## In tests
-
-The tests of core and of packages check what code logs, rather than read the console:
-
-- Each of core's tests logs into a logger of its own, which [`srcts/testing/setup.ts`][setup-ts] puts in place of the page's with `replaceLogger()` of [`log.ts`][log-ts].
-  That logger takes every line, whatever its level.
-  It fails a test that logged an error and did not capture it with `logged()` of [`logged.ts`][logged-ts].
-  So no failure that core catches goes unseen, and nothing reaches the console.
-- After each test, the setup has core forget the page's logging, so that the next test starts as a page does.
-  The API then records no spans, whatever the test set up.
-- A test records spans in memory with `recordSpans()` of [`spans.ts`][spans-ts].
-  It sets a tracer provider and the `StackContextManager` up, as core's OpenTelemetry module does on the page.
-- The stubs of `@blockr/core/stubs` hold what a package's module logs, so that the package's tests can check it.
-  Each stub of a host holds the lines that its module logged in `logged`, as [`stubBlockHost()`](typescript/Stubs.html#property-stubblockhostlogged) does.
-  The stub of `CoreApi`, [`stubCore()`](typescript/Stubs.html#property-stubcorelogged), holds each line that core and the modules logged while it ran.
-  It passes each line on to the logger that the page would write it with.
-
 ## The modules
 
 ### The log
@@ -317,7 +300,7 @@ The tests of core and of packages check what code logs, rather than read the con
   Those in [`settings.test.ts`][log-settings-test] sit under `the settings of the page's logger`, `the name of the page's service` and `setting the page's logger up`.
   The tests under `starting the page` in [`start.test.ts`][start-test] show core setting the logger up as the page starts, and refusing to start on a bad value of one of its blockr options.
 - **Reference:** [Log](typescript/Log.html), with `Log`, `LogLine` and `LogLevel`, and [`CoreApi.log()`](typescript/Core-API.html#coreapilog).
-  The pages of the hosts give the `log` of each host, and [Stubs](typescript/Stubs.html) gives the `logged` of each stub.
+  The pages of the hosts give the `log` of each host.
 
 ### The tracing
 
@@ -377,7 +360,4 @@ The tests of core and of packages check what code logs, rather than read the con
 [mount-output-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.ts
 [import-map]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/import-map/index.ts
 [shiny-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/transport/shiny.ts
-[setup-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/testing/setup.ts
-[logged-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/testing/logged.ts
-[spans-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/testing/spans.ts
 [messages]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md#messages
