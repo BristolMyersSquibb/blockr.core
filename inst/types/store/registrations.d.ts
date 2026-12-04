@@ -217,7 +217,13 @@ export interface Storage {
         readonly plugin: PluginClassId;
         readonly signal: AbortSignal;
     }): Promise<{
+        /** The text of the JSON board to open in place of the one that R sent. */
         readonly text: string;
+        /**
+         * Core calls it once a board has opened as the page starts: with true
+         * if that board is this one, and with false if core opened the board
+         * that R sent instead.
+         */
         opened?(opened: boolean): void;
     } | undefined>;
 }
