@@ -250,7 +250,7 @@ The dock draws the same controls in its navbar, with its own components ([The do
   It reads the plugin classes that the store holds registered, and the app's plugins from R's reply to `hello`.
 - **Calls:** the function `inRole()` of [`srcts/store/plugins.ts`][store-plugins-ts], which finds the app's plugins whose class has `storage`.
   As core registers a class, `createRegistrations()` of [`srcts/store/registrations.ts`][registrations-ts] checks its `storage`.
-  As the page starts, `named()` of [`srcts/core/start.ts`][start-ts] calls [`load()`](typescript/Saving-and-opening.html#storageload), and `tellOpened()` calls [`afterLoad()`](typescript/Saving-and-opening.html#storageafterload) once the board has opened.
+  As the page starts, `askStorage()` of [`srcts/core/start.ts`][start-ts] calls [`load()`](typescript/Saving-and-opening.html#storageload), and `tellOpened()` calls [`afterLoad()`](typescript/Saving-and-opening.html#storageafterload) once the board has opened.
 - **Tests:** the tests under `the plugins that run` in [`plugins.test.ts`][plugins-test] give a frontend core's storage plugin, another in its place, or none.
   The tests under `registering` in [`store.test.ts`][store-test] refuse a `storage` of the wrong kind.
   The tests under `starting the page` and `a board opened later` in [`start.test.ts`][start-test] call [`load()`](typescript/Saving-and-opening.html#storageload), and open the board that it names or keep R's.

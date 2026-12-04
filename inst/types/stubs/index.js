@@ -14090,7 +14090,7 @@ function start2(options) {
     let dropped = [];
     let failure;
     if (later === void 0) {
-      const asked = alone ? void 0 : await named5(reply, store, core, signal5, raise, opening2);
+      const asked = alone ? void 0 : await askStorage(reply, store, core, signal5, raise, opening2);
       const text = asked?.text;
       await migrations.prepare(text ?? reply.board, blockRegistry(reply));
       let opened = false;
@@ -14215,7 +14215,7 @@ function start2(options) {
       return { id: id2, source, pkg, failure: asError(error) };
     }
   }
-  async function named5(reply, store, core, signal5, raise, opening2) {
+  async function askStorage(reply, store, core, signal5, raise, opening2) {
     if (reply.lock.load) return void 0;
     const classes2 = store.plugins.registered();
     const plugin = [...appPlugins(reply).keys()].find((id2) => classes2.get(id2)?.storage !== void 0);

@@ -130,7 +130,7 @@ sequenceDiagram
 19. The promise `ready` resolves with `CoreApi`, and core records the span of the start.
 
 The function `boot()` in `start.ts` takes steps 3 to 18, for the page's start and for each board that opens later.
-Within it, `register()` takes steps 6 and 7, `named()` takes step 10, and `tellOpened()` takes step 13.
+Within it, `register()` takes steps 6 and 7, `askStorage()` takes step 10, and `tellOpened()` takes step 13.
 The app's plugins run through `runPlugins()` of [`plugins.ts`][plugins-ts], which `createCore()` calls.
 It adds the board options of step 12, and calls the `start` of step 18 ([How core runs the app's plugins](plugins.html#how-core-runs-the-apps-plugins)).
 
