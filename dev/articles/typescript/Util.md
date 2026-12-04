@@ -18,7 +18,7 @@ helpers beside the other entries that a module imports
 > **own**\<`T`\>(`record`, `key`): `T` \| `undefined`
 
 Defined in:
-[srcts/util/index.ts:28](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L28)
+[srcts/util/index.ts:28](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L28)
 
 The value that `record` holds under `key` itself, or undefined, so that
 a key such as “constructor”, as an id may be, is never read off the
@@ -50,7 +50,7 @@ prototype.
 > **isObject**(`x`): `x is Readonly<Record<string, Json>>`
 
 Defined in:
-[srcts/util/index.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L55)
+[srcts/util/index.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L55)
 
 Whether a JSON value is an object, which an array is not, so that its
 values are JSON values too.
@@ -70,7 +70,7 @@ values are JSON values too.
 > **isObject**(`x`): `x is Readonly<Record<string, unknown>>`
 
 Defined in:
-[srcts/util/index.ts:57](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L57)
+[srcts/util/index.ts:57](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L57)
 
 Whether `x` is an object, which neither an array nor null is.
 
@@ -91,7 +91,7 @@ Whether `x` is an object, which neither an array nor null is.
 > **jsonEqual**(`a`, `b`): `boolean`
 
 Defined in:
-[srcts/util/index.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L67)
+[srcts/util/index.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L67)
 
 Whether two values are equal as JSON values are: the same scalar, arrays
 of equal values in the same order, or objects of equal values under the
@@ -115,7 +115,7 @@ same keys, in any order.
 > **errorMessage**(`error`): `string`
 
 Defined in:
-[srcts/util/index.ts:39](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L39)
+[srcts/util/index.ts:39](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L39)
 
 What an error says, without the name of its class: the message of an
 Error, or a thrown value that is no Error as a string.
@@ -138,7 +138,7 @@ Error, or a thrown value that is no Error as a string.
 > [`Error`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error)
 
 Defined in:
-[srcts/util/index.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L47)
+[srcts/util/index.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L47)
 
 What was thrown, as an Error. A value that is no Error, such as a
 string, becomes an Error that says it.
@@ -160,7 +160,7 @@ string, becomes an Error that says it.
 > **listing**(`items`): `string`
 
 Defined in:
-[srcts/util/index.ts:87](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L87)
+[srcts/util/index.ts:87](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L87)
 
 A list in prose: “a”, “a and b”, “a, b and c”.
 
@@ -181,7 +181,7 @@ A list in prose: “a”, “a and b”, “a, b and c”.
 > **asNumber**(`text`): `number`
 
 Defined in:
-[srcts/util/index.ts:97](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L97)
+[srcts/util/index.ts:97](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L97)
 
 The number that text holds, such as an environment variable’s value, or
 NaN where it holds no finite number, as ““,”a” and “Inf” do, while
@@ -204,7 +204,7 @@ Number() reads “” as 0.
 > **asLogical**(`text`): `boolean` \| `undefined`
 
 Defined in:
-[srcts/util/index.ts:107](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/util/index.ts#L107)
+[srcts/util/index.ts:107](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/util/index.ts#L107)
 
 A logical from text, such as an environment variable’s value, as R’s
 as.logical() reads the text without the spaces around it, or undefined

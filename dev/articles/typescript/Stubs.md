@@ -31,7 +31,7 @@ what they record, and how core’s own tests run
 > [`StubBlockHost`](#stubblockhost-2)\<`S`\>
 
 Defined in:
-[srcts/stubs/block.ts:136](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L136)
+[srcts/stubs/block.ts:136](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L136)
 
 A stub of the host of a block’s UI module, which answers the module’s
 requests from its class’s fixture file, the one that the class’s R tests
@@ -66,7 +66,7 @@ R recorded with that file.
 ### StubBlockHost
 
 Defined in:
-[srcts/stubs/block.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L85)
+[srcts/stubs/block.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L85)
 
 The stub of a block’s host that stubBlockHost() returns: a
 [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost)
@@ -87,15 +87,15 @@ changes the block from outside the module.
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 |----|----|----|----|----|----|
-|  `submitted` | `readonly` | readonly `S`\[\] | Each state that the module submitted, as the block would hold it once the submit applied, whether the fixture lists it or not. | \- | [srcts/stubs/block.ts:90](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L90) |
-|  `requested` | `readonly` | readonly `object`\[\] | Each request that the module made, with the args it passed. | \- | [srcts/stubs/block.ts:92](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L92) |
-|  `evaluated` | `readonly` | readonly [`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\[\] | The parameters of each one-time evaluation that the module asked for. | \- | [srcts/stubs/block.ts:101](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L101) |
-|  `notified` | `readonly` | readonly [`Raised`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#raised)\[\] | Each notification that the module raised and that holds, in the order they came. | \- | [srcts/stubs/block.ts:106](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L106) |
-|  `logged` | `readonly` | readonly [`LogLine`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#logline)\[\] | Each line that the module logged through `log`, at every level, in the order they came, naming the package of the block’s class. | \- | [srcts/stubs/block.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L111) |
-|  `block` | `readonly` | `string` | The block’s id. | [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost).[`block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#property-blockhostblock) | [srcts/types/hosts.ts:107](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L107) |
-|  `class` | `readonly` | [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid) | Its block class, since one module may serve several. | [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost).[`class`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#property-blockhostclass) | [srcts/types/hosts.ts:109](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L109) |
-|  `log` | `readonly` | [`Log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#log) | A log whose lines name the package of the block’s class, or none for a class that is defined outside a package, as [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s log() gives a plugin’s. | [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost).[`log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#property-blockhostlog) | [srcts/types/hosts.ts:167](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L167) |
-|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that the host was made on, as frontends and plugins get it, for what the module reads or does beyond its own block. | [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost).[`core`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#property-blockhostcore) | [srcts/types/hosts.ts:172](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L172) |
+|  `submitted` | `readonly` | readonly `S`\[\] | Each state that the module submitted, as the block would hold it once the submit applied, whether the fixture lists it or not. | \- | [srcts/stubs/block.ts:90](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L90) |
+|  `requested` | `readonly` | readonly `object`\[\] | Each request that the module made, with the args it passed. | \- | [srcts/stubs/block.ts:92](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L92) |
+|  `evaluated` | `readonly` | readonly [`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\[\] | The parameters of each one-time evaluation that the module asked for. | \- | [srcts/stubs/block.ts:101](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L101) |
+|  `notified` | `readonly` | readonly [`Raised`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#raised)\[\] | Each notification that the module raised and that holds, in the order they came. | \- | [srcts/stubs/block.ts:106](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L106) |
+|  `logged` | `readonly` | readonly [`LogLine`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#logline)\[\] | Each line that the module logged through `log`, at every level, in the order they came, naming the package of the block’s class. | \- | [srcts/stubs/block.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L111) |
+|  `block` | `readonly` | `string` | The block’s id. | [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost).[`block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#property-blockhostblock) | [srcts/types/hosts.ts:107](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L107) |
+|  `class` | `readonly` | [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid) | Its block class, since one module may serve several. | [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost).[`class`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#property-blockhostclass) | [srcts/types/hosts.ts:109](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L109) |
+|  `log` | `readonly` | [`Log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#log) | A log whose lines name the package of the block’s class, or none for a class that is defined outside a package, as [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s log() gives a plugin’s. | [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost).[`log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#property-blockhostlog) | [srcts/types/hosts.ts:167](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L167) |
+|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that the host was made on, as frontends and plugins get it, for what the module reads or does beyond its own block. | [`BlockHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhost).[`core`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#property-blockhostcore) | [srcts/types/hosts.ts:172](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L172) |
 
 #### Methods
 
@@ -104,7 +104,7 @@ changes the block from outside the module.
 > **setState**(`state`): `void`
 
 Defined in:
-[srcts/stubs/block.ts:116](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L116)
+[srcts/stubs/block.ts:116](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L116)
 
 Sets the block’s state from outside the module, as undo, the assistant
 or a plugin does, and announces it.
@@ -124,7 +124,7 @@ or a plugin does, and announces it.
 > **setContext**(`context`): `void`
 
 Defined in:
-[srcts/stubs/block.ts:121](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L121)
+[srcts/stubs/block.ts:121](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L121)
 
 Changes what the context holds, as a new status or a new revision of an
 input does, and announces it.
@@ -144,7 +144,7 @@ input does, and announces it.
 > **state**(): `S`
 
 Defined in:
-[srcts/types/hosts.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L111)
+[srcts/types/hosts.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L111)
 
 The block’s current state.
 
@@ -162,7 +162,7 @@ The block’s current state.
 > [`BlockContext`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockcontext)
 
 Defined in:
-[srcts/types/hosts.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L113)
+[srcts/types/hosts.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L113)
 
 What the client knows of the block besides its state.
 
@@ -179,7 +179,7 @@ What the client knows of the block besides its state.
 > **on**(`event`, `fn`): () =\> `void`
 
 Defined in:
-[srcts/types/hosts.ts:118](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L118)
+[srcts/types/hosts.ts:118](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L118)
 
 Calls `fn` whenever the block’s state or its context changes, as “state”
 and “context” announce, until the function that it returns runs.
@@ -205,7 +205,7 @@ and “context” announce, until the function that it returns runs.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/types/hosts.ts:129](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L129)
+[srcts/types/hosts.ts:129](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L129)
 
 One edit, on a user’s action only, through core’s command that sets the
 block’s state. It rejects with what refused it. Core also tells the user
@@ -239,7 +239,7 @@ something sets it.
 > \| `T`\>
 
 Defined in:
-[srcts/types/hosts.ts:135](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L135)
+[srcts/types/hosts.ts:135](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L135)
 
 A request of the block class, with state args and parameters. It
 resolves with the answer as R writes it, every vector as an array, or
@@ -274,7 +274,7 @@ with a File for a download.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus)\>
 
 Defined in:
-[srcts/types/hosts.ts:144](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L144)
+[srcts/types/hosts.ts:144](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L144)
 
 A one-time evaluation of the block with parameters, which its
 block_eval() method reads, such as a save button’s `{ save: true }`.
@@ -299,7 +299,7 @@ block_eval() method reads, such as a save button’s `{ save: true }`.
 > [`Id`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#id)\<`P`\>
 
 Defined in:
-[srcts/types/hosts.ts:150](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L150)
+[srcts/types/hosts.ts:150](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L150)
 
 The id of what a package defines, as
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s
@@ -333,7 +333,7 @@ module(host.id(“blockr.dplyr”, “filter”)).
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`T`\>
 
 Defined in:
-[srcts/types/hosts.ts:155](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L155)
+[srcts/types/hosts.ts:155](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L155)
 
 A module another package offers, by its id, as id(“blockr.dplyr”,
 “filter”) gives it.
@@ -363,7 +363,7 @@ A module another package offers, by its id, as id(“blockr.dplyr”,
 > **notify**(`notification`): () =\> `void`
 
 Defined in:
-[srcts/types/hosts.ts:161](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L161)
+[srcts/types/hosts.ts:161](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L161)
 
 Raises a notification of the module’s, which concerns the block unless
 it names another board object, and holds until the function that it
@@ -390,7 +390,7 @@ notify() raises a plugin’s.
 ### StubBlockHostOptions
 
 Defined in:
-[srcts/stubs/block.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L44)
+[srcts/stubs/block.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L44)
 
 What stubBlockHost() takes beside the fixture.
 
@@ -404,22 +404,22 @@ What stubBlockHost() takes beside the fixture.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `state?` | `readonly` | `S` | The block’s state, the first that the fixture lists unless given. | [srcts/stubs/block.ts:46](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L46) |
-|  `block?` | `readonly` | `string` | The block’s id, “block” unless given. | [srcts/stubs/block.ts:48](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L48) |
-|  `class?` | `readonly` | `object` | The block’s class, `{ package: null, id: "stub" }` unless given. | [srcts/stubs/block.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L50) |
-| `class.package` | `readonly` | `string` \| `null` | The package of the class, or null for a class that an app script defines. | [srcts/stubs/block.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L54) |
-| `class.id` | `readonly` | `string` | The class’s id within its package. | [srcts/stubs/block.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L56) |
-|  `context?` | `readonly` | [`StubContext`](#stubcontext) | What the context holds, a ready block with no linked inputs and no board options unless given. | [srcts/stubs/block.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L62) |
-|  `evaluate?` | `readonly` | (`params`) =\> [`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus) \| [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus)\> | What evaluate() resolves with, the status that the context holds unless given. | [srcts/stubs/block.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L67) |
-|  `modules?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `unknown`\>\>\>\> | The modules that other packages offer, by package and then by id, as `{ "blockr.core": { controls: … } }`. | [srcts/stubs/block.ts:72](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L72) |
-|  `core?` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) that the host carries as `core`, such as the `core` of stubCore(). Where the test gives none, reading `core` throws. | [srcts/stubs/block.ts:77](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L77) |
+|  `state?` | `readonly` | `S` | The block’s state, the first that the fixture lists unless given. | [srcts/stubs/block.ts:46](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L46) |
+|  `block?` | `readonly` | `string` | The block’s id, “block” unless given. | [srcts/stubs/block.ts:48](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L48) |
+|  `class?` | `readonly` | `object` | The block’s class, `{ package: null, id: "stub" }` unless given. | [srcts/stubs/block.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L50) |
+| `class.package` | `readonly` | `string` \| `null` | The package of the class, or null for a class that an app script defines. | [srcts/stubs/block.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L54) |
+| `class.id` | `readonly` | `string` | The class’s id within its package. | [srcts/stubs/block.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L56) |
+|  `context?` | `readonly` | [`StubContext`](#stubcontext) | What the context holds, a ready block with no linked inputs and no board options unless given. | [srcts/stubs/block.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L62) |
+|  `evaluate?` | `readonly` | (`params`) =\> [`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus) \| [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus)\> | What evaluate() resolves with, the status that the context holds unless given. | [srcts/stubs/block.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L67) |
+|  `modules?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `unknown`\>\>\>\> | The modules that other packages offer, by package and then by id, as `{ "blockr.core": { controls: … } }`. | [srcts/stubs/block.ts:72](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L72) |
+|  `core?` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) that the host carries as `core`, such as the `core` of stubCore(). Where the test gives none, reading `core` throws. | [srcts/stubs/block.ts:77](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L77) |
 
 ------------------------------------------------------------------------
 
 ### BlockFixture
 
 Defined in:
-[srcts/stubs/block.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L17)
+[srcts/stubs/block.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L17)
 
 A block class’s fixture file, which the class’s R tests write with
 expect_block_fixture().
@@ -428,8 +428,8 @@ expect_block_fixture().
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `states` | `readonly` | readonly [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\[\] | The states that a block of the class may hold, each as the block holds it. | [srcts/stubs/block.ts:21](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L21) |
-|  `requests` | `readonly` | readonly `object`\[\] | What the class’s requests answered in R. | [srcts/stubs/block.ts:23](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/block.ts#L23) |
+|  `states` | `readonly` | readonly [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\[\] | The states that a block of the class may hold, each as the block holds it. | [srcts/stubs/block.ts:21](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L21) |
+|  `requests` | `readonly` | readonly `object`\[\] | What the class’s requests answered in R. | [srcts/stubs/block.ts:23](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/block.ts#L23) |
 
 ------------------------------------------------------------------------
 
@@ -439,7 +439,7 @@ expect_block_fixture().
 > [`StubOptionHost`](#stuboptionhost-2)\<`V`\>
 
 Defined in:
-[srcts/stubs/option.ts:73](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L73)
+[srcts/stubs/option.ts:73](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L73)
 
 A stub of the host of a board option’s UI, which holds the board
 option’s value, keeps a record of what the module submitted, and answers
@@ -466,7 +466,7 @@ the board option’s requests from the answers that a test gives.
 ### StubOptionHost
 
 Defined in:
-[srcts/stubs/option.ts:41](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L41)
+[srcts/stubs/option.ts:41](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L41)
 
 The stub of a board option’s host that stubOptionHost() returns: an
 [`OptionHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optionhost)
@@ -487,13 +487,13 @@ sets the value from outside the module.
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 |----|----|----|----|----|----|
-|  `submitted` | `readonly` | readonly `V`\[\] | Each value that the module submitted. | \- | [srcts/stubs/option.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L43) |
-|  `requested` | `readonly` | readonly `object`\[\] | Each request that the module made, with its args. | \- | [srcts/stubs/option.ts:45](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L45) |
-|  `notified` | `readonly` | readonly [`Raised`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#raised)\[\] | Each notification that the module raised and that holds, in the order they came. | \- | [srcts/stubs/option.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L55) |
-|  `logged` | `readonly` | readonly [`LogLine`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#logline)\[\] | Each line that the module logged through `log`, at every level, in the order they came, naming no package. | \- | [srcts/stubs/option.ts:60](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L60) |
-|  `option` | `readonly` | [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | The board option’s id. | [`OptionHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optionhost).[`option`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#property-optionhostoption) | [srcts/types/hosts.ts:237](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L237) |
-|  `log` | `readonly` | [`Log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#log) | A log whose lines name the package that defines the board option. | [`OptionHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optionhost).[`log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#property-optionhostlog) | [srcts/types/hosts.ts:268](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L268) |
-|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that the host was made on, as frontends and plugins get it, for what the module reads or does beyond its own board option. | [`OptionHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optionhost).[`core`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#property-optionhostcore) | [srcts/types/hosts.ts:274](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L274) |
+|  `submitted` | `readonly` | readonly `V`\[\] | Each value that the module submitted. | \- | [srcts/stubs/option.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L43) |
+|  `requested` | `readonly` | readonly `object`\[\] | Each request that the module made, with its args. | \- | [srcts/stubs/option.ts:45](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L45) |
+|  `notified` | `readonly` | readonly [`Raised`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#raised)\[\] | Each notification that the module raised and that holds, in the order they came. | \- | [srcts/stubs/option.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L55) |
+|  `logged` | `readonly` | readonly [`LogLine`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#logline)\[\] | Each line that the module logged through `log`, at every level, in the order they came, naming no package. | \- | [srcts/stubs/option.ts:60](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L60) |
+|  `option` | `readonly` | [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | The board option’s id. | [`OptionHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optionhost).[`option`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#property-optionhostoption) | [srcts/types/hosts.ts:237](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L237) |
+|  `log` | `readonly` | [`Log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#log) | A log whose lines name the package that defines the board option. | [`OptionHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optionhost).[`log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#property-optionhostlog) | [srcts/types/hosts.ts:268](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L268) |
+|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that the host was made on, as frontends and plugins get it, for what the module reads or does beyond its own board option. | [`OptionHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optionhost).[`core`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#property-optionhostcore) | [srcts/types/hosts.ts:274](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L274) |
 
 #### Methods
 
@@ -502,7 +502,7 @@ sets the value from outside the module.
 > **setValue**(`value`): `void`
 
 Defined in:
-[srcts/stubs/option.ts:65](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L65)
+[srcts/stubs/option.ts:65](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L65)
 
 Sets the value from outside the module, as the assistant or another
 frontend’s control does, and announces it.
@@ -522,7 +522,7 @@ frontend’s control does, and announces it.
 > **value**(): `V`
 
 Defined in:
-[srcts/types/hosts.ts:243](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L243)
+[srcts/types/hosts.ts:243](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L243)
 
 The board option’s value in the board, which core adds to the board with
 the board option’s default before it calls render(), where the board
@@ -541,7 +541,7 @@ lacks it. The host announces each change of it through “value”.
 > **on**(`event`, `fn`): () =\> `void`
 
 Defined in:
-[srcts/types/hosts.ts:248](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L248)
+[srcts/types/hosts.ts:248](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L248)
 
 Calls `fn` whenever the board option’s value changes, as “value”
 announces, until the function that it returns runs.
@@ -567,7 +567,7 @@ announces, until the function that it returns runs.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/types/hosts.ts:254](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L254)
+[srcts/types/hosts.ts:254](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L254)
 
 Runs core’s command that sets a board option. It rejects with what
 refused it, which core also raises, about the board option, unless the
@@ -596,7 +596,7 @@ notifier in `opts` takes it, as for a block’s submit().
 > \| `T`\>
 
 Defined in:
-[srcts/types/hosts.ts:256](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L256)
+[srcts/types/hosts.ts:256](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L256)
 
 A request of the board option, never kept.
 
@@ -628,7 +628,7 @@ A request of the board option, never kept.
 > **notify**(`notification`): () =\> `void`
 
 Defined in:
-[srcts/types/hosts.ts:266](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L266)
+[srcts/types/hosts.ts:266](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L266)
 
 Raises a notification of the module’s, which concerns the board option
 unless it names another board object, and holds until the function that
@@ -653,7 +653,7 @@ it returns runs or the mount ends.
 ### StubOptionHostOptions
 
 Defined in:
-[srcts/stubs/option.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L22)
+[srcts/stubs/option.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L22)
 
 What stubOptionHost() takes.
 
@@ -667,17 +667,17 @@ What stubOptionHost() takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `option` | `readonly` | [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | The board option’s id. | [srcts/stubs/option.ts:24](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L24) |
-|  `value` | `readonly` | `V` | The board option’s value as the module mounts. | [srcts/stubs/option.ts:26](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L26) |
-|  `requests?` | `readonly` | readonly [`Answered`](#answered)\[\] | What the board option’s requests answer. | [srcts/stubs/option.ts:28](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L28) |
-|  `core?` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) that the host carries as `core`, such as the `core` of stubCore(). Where the test gives none, reading `core` throws. | [srcts/stubs/option.ts:33](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L33) |
+|  `option` | `readonly` | [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid) | The board option’s id. | [srcts/stubs/option.ts:24](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L24) |
+|  `value` | `readonly` | `V` | The board option’s value as the module mounts. | [srcts/stubs/option.ts:26](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L26) |
+|  `requests?` | `readonly` | readonly [`Answered`](#answered)\[\] | What the board option’s requests answer. | [srcts/stubs/option.ts:28](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L28) |
+|  `core?` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) that the host carries as `core`, such as the `core` of stubCore(). Where the test gives none, reading `core` throws. | [srcts/stubs/option.ts:33](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L33) |
 
 ------------------------------------------------------------------------
 
 ### Answered
 
 Defined in:
-[srcts/stubs/option.ts:12](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L12)
+[srcts/stubs/option.ts:12](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L12)
 
 What a request answers, given its name and the args it is called with.
 
@@ -685,9 +685,9 @@ What a request answers, given its name and the args it is called with.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `name` | `readonly` | `string` | The request’s name. | [srcts/stubs/option.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L14) |
-|  `args?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The args that the request is called with, none unless given. | [srcts/stubs/option.ts:16](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L16) |
-|  `answer` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What the request answers. | [srcts/stubs/option.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/option.ts#L18) |
+|  `name` | `readonly` | `string` | The request’s name. | [srcts/stubs/option.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L14) |
+|  `args?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The args that the request is called with, none unless given. | [srcts/stubs/option.ts:16](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L16) |
+|  `answer` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What the request answers. | [srcts/stubs/option.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/option.ts#L18) |
 
 ------------------------------------------------------------------------
 
@@ -696,7 +696,7 @@ What a request answers, given its name and the args it is called with.
 > **stubOutputHost**(`options?`): [`StubOutputHost`](#stuboutputhost-2)
 
 Defined in:
-[srcts/stubs/output.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L111)
+[srcts/stubs/output.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L111)
 
 A stub of the host of an output’s renderer, which holds an output,
 answers the renderer’s change of parameters from its output class’s
@@ -718,7 +718,7 @@ the renderer emitted and asked for.
 ### StubOutputHost
 
 Defined in:
-[srcts/stubs/output.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L62)
+[srcts/stubs/output.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L62)
 
 The stub of an output’s host that stubOutputHost() returns: an
 [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost)
@@ -733,14 +733,14 @@ hands the renderer another output.
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 |----|----|----|----|----|----|
-|  `emitted` | `readonly` | readonly `object`\[\] | Each event the renderer emitted. | \- | [srcts/stubs/output.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L64) |
-|  `asked` | `readonly` | readonly [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\[\] | The parameters of each setParams(). | \- | [srcts/stubs/output.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L71) |
-|  `requested` | `readonly` | readonly `object`\[\] | Each request that the renderer made, with its args and its scope. | \- | [srcts/stubs/output.ts:73](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L73) |
-|  `notified` | `readonly` | readonly [`Raised`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#raised)\[\] | Each notification that the renderer raised and that holds, in the order they came. | \- | [srcts/stubs/output.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L85) |
-|  `logged` | `readonly` | readonly [`LogLine`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#logline)\[\] | Each line that the renderer logged through `log`, at every level, in the order they came, naming no package. | \- | [srcts/stubs/output.ts:90](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L90) |
-|  `block` | `readonly` | `string` | The id of the block whose output it holds. | [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost).[`block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#property-outputhostblock) | [srcts/types/hosts.ts:286](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L286) |
-|  `log` | `readonly` | [`Log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#log) | A log whose lines name the package of the renderer. | [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost).[`log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#property-outputhostlog) | [srcts/types/hosts.ts:359](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L359) |
-|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that the host was made on, as frontends and plugins get it, for what the renderer reads or does beyond the output it draws. | [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost).[`core`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#property-outputhostcore) | [srcts/types/hosts.ts:365](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L365) |
+|  `emitted` | `readonly` | readonly `object`\[\] | Each event the renderer emitted. | \- | [srcts/stubs/output.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L64) |
+|  `asked` | `readonly` | readonly [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\[\] | The parameters of each setParams(). | \- | [srcts/stubs/output.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L71) |
+|  `requested` | `readonly` | readonly `object`\[\] | Each request that the renderer made, with its args and its scope. | \- | [srcts/stubs/output.ts:73](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L73) |
+|  `notified` | `readonly` | readonly [`Raised`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#raised)\[\] | Each notification that the renderer raised and that holds, in the order they came. | \- | [srcts/stubs/output.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L85) |
+|  `logged` | `readonly` | readonly [`LogLine`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#logline)\[\] | Each line that the renderer logged through `log`, at every level, in the order they came, naming no package. | \- | [srcts/stubs/output.ts:90](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L90) |
+|  `block` | `readonly` | `string` | The id of the block whose output it holds. | [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost).[`block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#property-outputhostblock) | [srcts/types/hosts.ts:286](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L286) |
+|  `log` | `readonly` | [`Log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#log) | A log whose lines name the package of the renderer. | [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost).[`log`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#property-outputhostlog) | [srcts/types/hosts.ts:359](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L359) |
+|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that the host was made on, as frontends and plugins get it, for what the renderer reads or does beyond the output it draws. | [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost).[`core`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#property-outputhostcore) | [srcts/types/hosts.ts:365](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L365) |
 
 #### Methods
 
@@ -749,7 +749,7 @@ hands the renderer another output.
 > **setOutput**(`output`, `body?`, `params?`): `void`
 
 Defined in:
-[srcts/stubs/output.ts:95](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L95)
+[srcts/stubs/output.ts:95](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L95)
 
 Hands the renderer another output, as core does once R sends one, and
 announces it.
@@ -771,7 +771,7 @@ announces it.
 > **setLoading**(`loading`): `void`
 
 Defined in:
-[srcts/stubs/output.ts:97](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L97)
+[srcts/stubs/output.ts:97](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L97)
 
 Says whether core is asking R for a newer output, and announces it.
 
@@ -790,7 +790,7 @@ Says whether core is asking R for a newer output, and announces it.
 > **setError**(`error`): `void`
 
 Defined in:
-[srcts/stubs/output.ts:102](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L102)
+[srcts/stubs/output.ts:102](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L102)
 
 Says why the latest ask failed, or with null that none failed, and
 announces it.
@@ -811,7 +811,7 @@ announces it.
 > [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)
 
 Defined in:
-[srcts/types/hosts.ts:291](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L291)
+[srcts/types/hosts.ts:291](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L291)
 
 The output it holds, which its block class’s coercion made from the
 block’s result.
@@ -830,7 +830,7 @@ block’s result.
 > \| `null`
 
 Defined in:
-[srcts/types/hosts.ts:293](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L293)
+[srcts/types/hosts.ts:293](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L293)
 
 The binary body it came with, if any, such as a plot’s PNG.
 
@@ -848,7 +848,7 @@ The binary body it came with, if any, such as a plot’s PNG.
 > [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)
 
 Defined in:
-[srcts/types/hosts.ts:298](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L298)
+[srcts/types/hosts.ts:298](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L298)
 
 The parameters that the output it holds was made with, such as a table’s
 page and sort.
@@ -867,7 +867,7 @@ page and sort.
 > [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)
 
 Defined in:
-[srcts/types/hosts.ts:305](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L305)
+[srcts/types/hosts.ts:305](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L305)
 
 The value of a board option that the output family of its block’s class
 names for its outputs, as the output it holds was asked with. It throws
@@ -894,7 +894,7 @@ the renderer and the id.
 > [`Id`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#id)\<`P`\>
 
 Defined in:
-[srcts/types/hosts.ts:311](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L311)
+[srcts/types/hosts.ts:311](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L311)
 
 The id of what a package defines, as
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s
@@ -927,7 +927,7 @@ id() gives it, for the renderer’s calls that take one, as
 > **loading**(): `boolean`
 
 Defined in:
-[srcts/types/hosts.ts:313](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L313)
+[srcts/types/hosts.ts:313](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L313)
 
 Whether core is asking R for a newer output.
 
@@ -948,7 +948,7 @@ Whether core is asking R for a newer output.
 > \| `null`
 
 Defined in:
-[srcts/types/hosts.ts:320](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L320)
+[srcts/types/hosts.ts:320](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L320)
 
 Why the latest ask failed, while output() keeps what it held: R’s
 condition where R’s error reply holds one, and core’s failure otherwise.
@@ -971,7 +971,7 @@ places, so a renderer need not show it.
 > **on**(`event`, `fn`): () =\> `void`
 
 Defined in:
-[srcts/types/hosts.ts:327](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L327)
+[srcts/types/hosts.ts:327](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L327)
 
 Calls `fn` whenever what the host gives changes: the output, its body
 and its parameters, whether core is asking R for a newer output, or why
@@ -998,7 +998,7 @@ returns runs.
 > **setParams**(`params`): `void`
 
 Defined in:
-[srcts/types/hosts.ts:332](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L332)
+[srcts/types/hosts.ts:332](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L332)
 
 Asks R for an output made with these, which params() returns once it
 arrives.
@@ -1024,7 +1024,7 @@ arrives.
 > \| `T`\>
 
 Defined in:
-[srcts/types/hosts.ts:341](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L341)
+[srcts/types/hosts.ts:341](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L341)
 
 A request of its output class, or with the scope “renderer” one of the
 renderer’s own, which R runs with the result that the output was made
@@ -1061,7 +1061,7 @@ invalid or waiting, with the block’s status.
 > **emit**(`name`, `payload`): `void`
 
 Defined in:
-[srcts/types/hosts.ts:350](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L350)
+[srcts/types/hosts.ts:350](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L350)
 
 Reports what the user did on the output, such as a selection, for a
 plugin to act on.
@@ -1086,7 +1086,7 @@ plugin to act on.
 > **notify**(`notification`): () =\> `void`
 
 Defined in:
-[srcts/types/hosts.ts:357](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/types/hosts.ts#L357)
+[srcts/types/hosts.ts:357](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/types/hosts.ts#L357)
 
 Raises a notification of the renderer’s, which comes from the block,
 naming the renderer, concerns the block unless it names another board
@@ -1112,7 +1112,7 @@ renderer is unmounted.
 ### StubOutputHostOptions
 
 Defined in:
-[srcts/stubs/output.ts:16](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L16)
+[srcts/stubs/output.ts:16](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L16)
 
 What stubOutputHost() takes.
 
@@ -1120,21 +1120,21 @@ What stubOutputHost() takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `output?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The output that the host holds, the first of the fixtures unless given. | [srcts/stubs/output.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L18) |
-|  `body?` | `readonly` | [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `null` | The output’s body, that of the first of the fixtures unless given. | [srcts/stubs/output.ts:20](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L20) |
-|  `params?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The parameters that the output was asked with, those of the first of the fixtures unless given. | [srcts/stubs/output.ts:25](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L25) |
-|  `block?` | `readonly` | `string` | The block’s id, “block” unless given. | [srcts/stubs/output.ts:27](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L27) |
-|  `fixtures?` | `readonly` | [`OutputFixtures`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputfixtures)\<[`BlockOutput`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#blockoutput)\> | The output class’s fixtures, from which setParams() takes the output asked with those parameters. | [srcts/stubs/output.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L32) |
-|  `options?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\>\> | The values of the board options, which option() gives, throwing for any other id, by the package of each and then by its id: those given, or else those of the first of the fixtures where the host holds it. | [srcts/stubs/output.ts:38](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L38) |
-|  `requests?` | `readonly` | readonly ([`Answered`](#answered) & `object`)\[\] | What the output class’s requests answer, and with the scope “renderer” the renderer’s own. | [srcts/stubs/output.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L43) |
-|  `core?` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) that the host carries as `core`, such as the `core` of stubCore(). Where the test gives none, reading `core` throws. | [srcts/stubs/output.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/output.ts#L54) |
+|  `output?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The output that the host holds, the first of the fixtures unless given. | [srcts/stubs/output.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L18) |
+|  `body?` | `readonly` | [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `null` | The output’s body, that of the first of the fixtures unless given. | [srcts/stubs/output.ts:20](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L20) |
+|  `params?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The parameters that the output was asked with, those of the first of the fixtures unless given. | [srcts/stubs/output.ts:25](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L25) |
+|  `block?` | `readonly` | `string` | The block’s id, “block” unless given. | [srcts/stubs/output.ts:27](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L27) |
+|  `fixtures?` | `readonly` | [`OutputFixtures`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputfixtures)\<[`BlockOutput`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#blockoutput)\> | The output class’s fixtures, from which setParams() takes the output asked with those parameters. | [srcts/stubs/output.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L32) |
+|  `options?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\>\> | The values of the board options, which option() gives, throwing for any other id, by the package of each and then by its id: those given, or else those of the first of the fixtures where the host holds it. | [srcts/stubs/output.ts:38](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L38) |
+|  `requests?` | `readonly` | readonly ([`Answered`](#answered) & `object`)\[\] | What the output class’s requests answer, and with the scope “renderer” the renderer’s own. | [srcts/stubs/output.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L43) |
+|  `core?` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) that the host carries as `core`, such as the `core` of stubCore(). Where the test gives none, reading `core` throws. | [srcts/stubs/output.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/output.ts#L54) |
 
 ------------------------------------------------------------------------
 
 ### StubContext
 
 Defined in:
-[srcts/stubs/util.ts:37](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/util.ts#L37)
+[srcts/stubs/util.ts:37](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/util.ts#L37)
 
 What a test gives a stub’s block context: the block’s name, status and
 linked inputs, and in `options` the values of the board options that the
@@ -1145,10 +1145,10 @@ board holds them, as `{ "blockr.core": { n_rows: 5 } }`.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `name?` | `readonly` | `string` | The block’s name, “Block” unless given. | [srcts/stubs/util.ts:39](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/util.ts#L39) |
-|  `status?` | `readonly` | [`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus) | The block’s status, that of a ready block unless given. | [srcts/stubs/util.ts:41](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/util.ts#L41) |
-|  `inputs?` | `readonly` | readonly `object`\[\] | The block’s linked inputs, none unless given. | [srcts/stubs/util.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/util.ts#L43) |
-|  `options?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\>\> | The values of the board options that the block’s class reads, by the package of each and then by its id, none unless given. | [srcts/stubs/util.ts:48](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/util.ts#L48) |
+|  `name?` | `readonly` | `string` | The block’s name, “Block” unless given. | [srcts/stubs/util.ts:39](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/util.ts#L39) |
+|  `status?` | `readonly` | [`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus) | The block’s status, that of a ready block unless given. | [srcts/stubs/util.ts:41](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/util.ts#L41) |
+|  `inputs?` | `readonly` | readonly `object`\[\] | The block’s linked inputs, none unless given. | [srcts/stubs/util.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/util.ts#L43) |
+|  `options?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\>\>\> | The values of the board options that the block’s class reads, by the package of each and then by its id, none unless given. | [srcts/stubs/util.ts:48](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/util.ts#L48) |
 
 ------------------------------------------------------------------------
 
@@ -1158,7 +1158,7 @@ board holds them, as `{ "blockr.core": { n_rows: 5 } }`.
 > [`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus)
 
 Defined in:
-[srcts/stubs/util.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/util.ts#L17)
+[srcts/stubs/util.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/util.ts#L17)
 
 The status of a block that R evaluated at its first revision, with no
 conditions.
@@ -1171,7 +1171,7 @@ conditions.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`Mounted`](#mounted)\>
 
 Defined in:
-[srcts/stubs/mount.ts:25](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/mount.ts#L25)
+[srcts/stubs/mount.ts:25](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/mount.ts#L25)
 
 Mounts the module, given as what it exports, in a new element unless one
 is given, and resolves once its render() has. Where the module does not
@@ -1197,7 +1197,7 @@ It rejects too where the module’s render() throws.
 ### Mounted
 
 Defined in:
-[srcts/stubs/mount.ts:9](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/mount.ts#L9)
+[srcts/stubs/mount.ts:9](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/mount.ts#L9)
 
 A module that mount() mounted, which the test unmounts.
 
@@ -1205,8 +1205,8 @@ A module that mount() mounted, which the test unmounts.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `el` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element the module draws in. | [srcts/stubs/mount.ts:11](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/mount.ts#L11) |
-|  `signal` | `readonly` | [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) | The signal that core gives the module, which unmount() aborts. | [srcts/stubs/mount.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/mount.ts#L13) |
+|  `el` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element the module draws in. | [srcts/stubs/mount.ts:11](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/mount.ts#L11) |
+|  `signal` | `readonly` | [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) | The signal that core gives the module, which unmount() aborts. | [srcts/stubs/mount.ts:13](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/mount.ts#L13) |
 
 #### Methods
 
@@ -1215,7 +1215,7 @@ A module that mount() mounted, which the test unmounts.
 > **unmount**(): `void`
 
 Defined in:
-[srcts/stubs/mount.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/mount.ts#L15)
+[srcts/stubs/mount.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/mount.ts#L15)
 
 Aborts the signal and runs the module’s cleanup.
 
@@ -1231,7 +1231,7 @@ Aborts the signal and runs the module’s cleanup.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<[`StubCore`](#stubcore-2)\>
 
 Defined in:
-[srcts/stubs/core.ts:272](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L272)
+[srcts/stubs/core.ts:272](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L272)
 
 A
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)
@@ -1285,7 +1285,7 @@ it.
 ### StubCore
 
 Defined in:
-[srcts/stubs/core.ts:190](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L190)
+[srcts/stubs/core.ts:190](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L190)
 
 What stubCore() resolves with: the
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)
@@ -1296,11 +1296,11 @@ menus and the advanced actions that core runs.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that is open, which core makes anew for each board that opens. | [srcts/stubs/core.ts:195](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L195) |
-|  `sent` | `readonly` | readonly [`Request`](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/inst/protocol/README.md#messages)\[\] | Each message that core sent R, in order, each session’s hello included. | [srcts/stubs/core.ts:197](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L197) |
-|  `settled` | `readonly` | () =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\> | Resolves once R has replied to every request that core sent, and core has sent nothing more for a few turns of the event loop, as the scheduler sends what it plans with a timer. It needs real timers. Where the test runs in React’s act() environment, as blockr.ui’s stubs set it up, each turn runs inside act(), so that React draws what R’s replies change without warning of an update outside act(). | [srcts/stubs/core.ts:206](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L206) |
-|  `logged` | `readonly` | readonly [`LogLine`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#logline)\[\] | Each line that core and the modules on the page logged while the stub ran, at every level, in the order they came. Each goes on to the logger that the page would write it with too, the console unless a test put another in its place. | [srcts/stubs/core.ts:213](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L213) |
-|  `stop` | `readonly` | () =\> `void` | Ends what core started, and what the stub logged with it. | [srcts/stubs/core.ts:233](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L233) |
+|  `core` | `readonly` | [`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) | The [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi) of the board that is open, which core makes anew for each board that opens. | [srcts/stubs/core.ts:195](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L195) |
+|  `sent` | `readonly` | readonly [`Request`](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/inst/protocol/README.md#messages)\[\] | Each message that core sent R, in order, each session’s hello included. | [srcts/stubs/core.ts:197](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L197) |
+|  `settled` | `readonly` | () =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\> | Resolves once R has replied to every request that core sent, and core has sent nothing more for a few turns of the event loop, as the scheduler sends what it plans with a timer. It needs real timers. Where the test runs in React’s act() environment, as blockr.ui’s stubs set it up, each turn runs inside act(), so that React draws what R’s replies change without warning of an update outside act(). | [srcts/stubs/core.ts:206](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L206) |
+|  `logged` | `readonly` | readonly [`LogLine`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Log.html#logline)\[\] | Each line that core and the modules on the page logged while the stub ran, at every level, in the order they came. Each goes on to the logger that the page would write it with too, the console unless a test put another in its place. | [srcts/stubs/core.ts:213](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L213) |
+|  `stop` | `readonly` | () =\> `void` | Ends what core started, and what the stub logged with it. | [srcts/stubs/core.ts:233](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L233) |
 
 #### Methods
 
@@ -1311,7 +1311,7 @@ menus and the advanced actions that core runs.
 > **menu**(`target`, `opts?`): [`StubMenu`](#stubmenu)
 
 Defined in:
-[srcts/stubs/core.ts:221](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L221)
+[srcts/stubs/core.ts:221](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L221)
 
 Opens the menu of the target, as core.boardActions.menu() does, at the
 top left corner of the page’s body, to which the keyboard’s focus
@@ -1335,7 +1335,7 @@ gives the target no board action, so that no menu opens.
 > **menu**(): [`StubMenu`](#stubmenu) \| `undefined`
 
 Defined in:
-[srcts/stubs/core.ts:226](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L226)
+[srcts/stubs/core.ts:226](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L226)
 
 The menu that is open, as trigger() or a frontend opened it, or
 undefined where none is.
@@ -1349,7 +1349,7 @@ undefined where none is.
 > **advanced**(): [`StubAdvanced`](#stubadvanced) \| `undefined`
 
 Defined in:
-[srcts/stubs/core.ts:231](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L231)
+[srcts/stubs/core.ts:231](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L231)
 
 The advanced action that core’s dialog shows, as a menu, trigger() or a
 frontend opened it, or undefined where the dialog shows none.
@@ -1363,7 +1363,7 @@ frontend opened it, or undefined where the dialog shows none.
 ### StubCoreOptions
 
 Defined in:
-[srcts/stubs/core.ts:106](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L106)
+[srcts/stubs/core.ts:106](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L106)
 
 What stubCore() takes.
 
@@ -1371,17 +1371,17 @@ What stubCore() takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `hello?` | `readonly` | [`HelloReply`](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/inst/protocol/README.md#the-handshake) | R’s reply to hello, that of the fixture hello unless given. | [srcts/stubs/core.ts:108](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L108) |
-|  `blockrOptions?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The values that R holds of blockr options, by name. R holds none unless given, so that the code that reads them takes its fallbacks. | [srcts/stubs/core.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L113) |
-|  `modules?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `unknown`\>\> | What each module that core imports exports, by the URL that R serves it at. The stub gives the modules of core’s own plugin classes and board options, as the page imports them, unless the test gives its own. A module that the test leaves out fails to load, so that stubCore() rejects with why core opens no board. | [srcts/stubs/core.ts:122](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L122) |
-|  `offered?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `unknown`\>\>\>\> | What each module exports that R’s reply names by a package and an id, by the package and then by the id: the module of the class of one of the app’s plugins, the module of a board option, and a module that packages offer each other’s UIs, as { “blockr.test”: { notes_plugin: { api: 1, default: … }, compact: …, menu: … } }. R serves a module that the test gives here and that R’s reply names neither for a plugin nor for a board option nor as one that packages offer each other, which it then names so. | [srcts/stubs/core.ts:133](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L133) |
-|  `evaluate?` | `readonly` | (`request`) =\> [`Partial`](https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype)\<[`Omit`](https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys)\<[`EvaluateReply`](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/inst/protocol/README.md#evaluating-a-block), `"id"` \| `"block"` \| `"revision"`\>\> \| `undefined` | What R replies to an evaluation, beside its id, block and revision, ok with no conditions unless given. | [srcts/stubs/core.ts:138](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L138) |
-|  `output?` | `readonly` | (`request`) =\> { `output`: [`BlockOutput`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#blockoutput) & [`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>; `body?`: [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob); `conditions?`: readonly [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition)\[\]; } \| `undefined` | The output that R makes, and the messages and warnings that R’s reply carries with it, as the output’s coercion raised them. R makes the first sample output of the renderer that the block’s class names unless given, and its reply carries no conditions unless given. | [srcts/stubs/core.ts:145](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L145) |
-|  `answer?` | `readonly` | [`Answer`](#answer) | What R answers to a request of a block class, an output class, a renderer, a board option or a plugin. | [srcts/stubs/core.ts:159](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L159) |
-|  `conditions?` | `readonly` | (`request`) =\> readonly [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition)\[\] \| `undefined` | The messages and warnings that R’s reply to such a request carries, as the request’s function raised them, and none unless given. The reply carries them whether `answer` answers or throws. In a reply of error, they come before what `answer` threw, as R records each condition in the order it is raised. A reply to a request that `answer` gives no answer to carries none, since R then runs no function. | [srcts/stubs/core.ts:169](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L169) |
-|  `el?` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element in which core draws the board with its frontend. Without one, core draws no frontend and lets the scheduler send once the board is open. | [srcts/stubs/core.ts:175](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L175) |
-|  `measure?` | `readonly` | [`Measure`](#measure) | Measures an output’s element, as [INFO](#info) for every element unless given. | [srcts/stubs/core.ts:177](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L177) |
-|  `refuse?` | `readonly` | readonly (`"request"` \| `"hello"` \| `"cancel"` \| `"forget"` \| `"blockr_options"` \| `"evaluate"` \| `"output"`)\[\] | The kinds of request that the transport refuses to send, with an error, as a closed transport does. It sends every kind unless given. | [srcts/stubs/core.ts:182](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L182) |
+|  `hello?` | `readonly` | [`HelloReply`](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/inst/protocol/README.md#the-handshake) | R’s reply to hello, that of the fixture hello unless given. | [srcts/stubs/core.ts:108](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L108) |
+|  `blockrOptions?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The values that R holds of blockr options, by name. R holds none unless given, so that the code that reads them takes its fallbacks. | [srcts/stubs/core.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L113) |
+|  `modules?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `unknown`\>\> | What each module that core imports exports, by the URL that R serves it at. The stub gives the modules of core’s own plugin classes and board options, as the page imports them, unless the test gives its own. A module that the test leaves out fails to load, so that stubCore() rejects with why core opens no board. | [srcts/stubs/core.ts:122](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L122) |
+|  `offered?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `unknown`\>\>\>\> | What each module exports that R’s reply names by a package and an id, by the package and then by the id: the module of the class of one of the app’s plugins, the module of a board option, and a module that packages offer each other’s UIs, as { “blockr.test”: { notes_plugin: { api: 1, default: … }, compact: …, menu: … } }. R serves a module that the test gives here and that R’s reply names neither for a plugin nor for a board option nor as one that packages offer each other, which it then names so. | [srcts/stubs/core.ts:133](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L133) |
+|  `evaluate?` | `readonly` | (`request`) =\> [`Partial`](https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype)\<[`Omit`](https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys)\<[`EvaluateReply`](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/inst/protocol/README.md#evaluating-a-block), `"id"` \| `"block"` \| `"revision"`\>\> \| `undefined` | What R replies to an evaluation, beside its id, block and revision, ok with no conditions unless given. | [srcts/stubs/core.ts:138](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L138) |
+|  `output?` | `readonly` | (`request`) =\> { `output`: [`BlockOutput`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#blockoutput) & [`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>; `body?`: [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob); `conditions?`: readonly [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition)\[\]; } \| `undefined` | The output that R makes, and the messages and warnings that R’s reply carries with it, as the output’s coercion raised them. R makes the first sample output of the renderer that the block’s class names unless given, and its reply carries no conditions unless given. | [srcts/stubs/core.ts:145](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L145) |
+|  `answer?` | `readonly` | [`Answer`](#answer) | What R answers to a request of a block class, an output class, a renderer, a board option or a plugin. | [srcts/stubs/core.ts:159](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L159) |
+|  `conditions?` | `readonly` | (`request`) =\> readonly [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition)\[\] \| `undefined` | The messages and warnings that R’s reply to such a request carries, as the request’s function raised them, and none unless given. The reply carries them whether `answer` answers or throws. In a reply of error, they come before what `answer` threw, as R records each condition in the order it is raised. A reply to a request that `answer` gives no answer to carries none, since R then runs no function. | [srcts/stubs/core.ts:169](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L169) |
+|  `el?` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element in which core draws the board with its frontend. Without one, core draws no frontend and lets the scheduler send once the board is open. | [srcts/stubs/core.ts:175](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L175) |
+|  `measure?` | `readonly` | [`Measure`](#measure) | Measures an output’s element, as [INFO](#info) for every element unless given. | [srcts/stubs/core.ts:177](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L177) |
+|  `refuse?` | `readonly` | readonly (`"request"` \| `"hello"` \| `"cancel"` \| `"forget"` \| `"blockr_options"` \| `"evaluate"` \| `"output"`)\[\] | The kinds of request that the transport refuses to send, with an error, as a closed transport does. It sends every kind unless given. | [srcts/stubs/core.ts:182](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L182) |
 
 ------------------------------------------------------------------------
 
@@ -1396,7 +1396,7 @@ What stubCore() takes.
 > `undefined`\>
 
 Defined in:
-[srcts/stubs/core.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L100)
+[srcts/stubs/core.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L100)
 
 What R answers to a request, given the request and the file it sends, if
 any: a value or a file, or undefined for no answer, which R replies to
@@ -1407,7 +1407,7 @@ threw.
 
 | Parameter | Type |
 |----|----|
-| `request` | [`Request`](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/inst/protocol/README.md#messages) |
+| `request` | [`Request`](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/inst/protocol/README.md#messages) |
 | `body` | [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `undefined` |
 
 #### Returns
@@ -1424,7 +1424,7 @@ threw.
 ### Measure
 
 Defined in:
-[srcts/mount/measure.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/mount/measure.ts#L15)
+[srcts/mount/measure.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/mount/measure.ts#L15)
 
 What measures an output’s element for the output’s `info`, as core does
 through the DOM, and as a test of core’s stub may do in its place.
@@ -1438,7 +1438,7 @@ through the DOM, and as a test of core’s stub may do in its place.
 > \| `null`
 
 Defined in:
-[srcts/mount/measure.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/mount/measure.ts#L17)
+[srcts/mount/measure.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/mount/measure.ts#L17)
 
 What the element measures, or null where it measures 0 by 0.
 
@@ -1458,7 +1458,7 @@ What the element measures, or null where it measures 0 by 0.
 > **watch**(`el`, `fn`): () =\> `void`
 
 Defined in:
-[srcts/mount/measure.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/mount/measure.ts#L22)
+[srcts/mount/measure.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/mount/measure.ts#L22)
 
 Calls `fn` whenever what the element measures may have changed: its
 size, the display’s pixel ratio or the page’s theme. It returns what
@@ -1480,10 +1480,10 @@ stops it.
 ### HELLO
 
 > `const` **HELLO**:
-> [`HelloReply`](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/inst/protocol/README.md#the-handshake)
+> [`HelloReply`](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/inst/protocol/README.md#the-handshake)
 
 Defined in:
-[srcts/stubs/core.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L58)
+[srcts/stubs/core.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L58)
 
 R’s reply to hello in the fixture hello: the board of a core app, with
 the block registry of core’s block classes.
@@ -1496,7 +1496,7 @@ the block registry of core’s block classes.
 > [`OutputInfo`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputinfo)
 
 Defined in:
-[srcts/stubs/core.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/core.ts#L85)
+[srcts/stubs/core.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/core.ts#L85)
 
 What an element measures for an output’s info: a panel of 640 by 400 CSS
 pixels on a display of pixel ratio 1, in a light theme.
@@ -1506,7 +1506,7 @@ pixels on a display of pixel ratio 1, in a light theme.
 ### StubMenu
 
 Defined in:
-[srcts/stubs/menu.ts:16](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L16)
+[srcts/stubs/menu.ts:16](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L16)
 
 A menu of board actions, which a test drives as a user would. Each
 member does nothing once the menu has closed.
@@ -1520,7 +1520,7 @@ member does nothing once the menu has closed.
 > `"id"`\> \| `undefined`
 
 Defined in:
-[srcts/stubs/menu.ts:24](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L24)
+[srcts/stubs/menu.ts:24](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L24)
 
 The level that the menu shows now: its title, the filter’s text where it
 has a filter, whether Escape goes back a level, whether it loads, the
@@ -1538,7 +1538,7 @@ menu has closed.
 > **closed**(): `boolean`
 
 Defined in:
-[srcts/stubs/menu.ts:26](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L26)
+[srcts/stubs/menu.ts:26](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L26)
 
 Whether the menu has closed.
 
@@ -1552,7 +1552,7 @@ Whether the menu has closed.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/stubs/menu.ts:36](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L36)
+[srcts/stubs/menu.ts:36](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L36)
 
 Picks the first row with the label given, as a click on it does: an item
 runs its batch or opens the next level, and a text row submits its
@@ -1579,7 +1579,7 @@ the label.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/stubs/menu.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L43)
+[srcts/stubs/menu.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L43)
 
 Clicks the open icon of the item with the label given, or without a
 label, the level’s, which closes the menu and opens the board action’s
@@ -1601,7 +1601,7 @@ where the item or the level shows no open icon.
 > **tick**(`row`, `choice`): `void`
 
 Defined in:
-[srcts/stubs/menu.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L49)
+[srcts/stubs/menu.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L49)
 
 Ticks the choice with the label given of the multi with the label given,
 or unticks it, as a click on it does. It throws where the level shows no
@@ -1623,7 +1623,7 @@ such choice.
 > **type**(`value`, `row?`): `void`
 
 Defined in:
-[srcts/stubs/menu.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L55)
+[srcts/stubs/menu.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L55)
 
 Types the value into the text row with the label given, in place of what
 it holds, or into the filter without a label. It throws where the level
@@ -1645,7 +1645,7 @@ shows no such text row.
 > **escape**(): `void`
 
 Defined in:
-[srcts/stubs/menu.ts:59](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L59)
+[srcts/stubs/menu.ts:59](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L59)
 
 Escape, which goes back a level, or closes the menu from its first
 level.
@@ -1660,7 +1660,7 @@ level.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/stubs/menu.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu.ts#L64)
+[srcts/stubs/menu.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu.ts#L64)
 
 A click outside the menu, which applies the ticks of a multi. It
 resolves once the batch that they apply has run, and rejects with the
@@ -1675,7 +1675,7 @@ refusal.
 ### StubAdvanced
 
 Defined in:
-[srcts/stubs/advanced.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/advanced.ts#L18)
+[srcts/stubs/advanced.ts:18](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/advanced.ts#L18)
 
 An advanced action that core shows in its dialog. Each member does
 nothing once the dialog has closed.
@@ -1684,10 +1684,10 @@ nothing once the dialog has closed.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | [`BoardActionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#boardactionid) | The board action’s id, as core hands a frontend’s place it. | [srcts/stubs/advanced.ts:20](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/advanced.ts#L20) |
-|  `title` | `readonly` | `string` | The dialog’s title, the board action’s label. | [srcts/stubs/advanced.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/advanced.ts#L22) |
-|  `target` | `readonly` | [`Target`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#target) | The target that the advanced action opened on. | [srcts/stubs/advanced.ts:24](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/advanced.ts#L24) |
-|  `el` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element in which core renders the advanced action, at the end of the page’s body until the dialog closes. | [srcts/stubs/advanced.ts:29](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/advanced.ts#L29) |
+|  `id` | `readonly` | [`BoardActionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#boardactionid) | The board action’s id, as core hands a frontend’s place it. | [srcts/stubs/advanced.ts:20](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/advanced.ts#L20) |
+|  `title` | `readonly` | `string` | The dialog’s title, the board action’s label. | [srcts/stubs/advanced.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/advanced.ts#L22) |
+|  `target` | `readonly` | [`Target`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#target) | The target that the advanced action opened on. | [srcts/stubs/advanced.ts:24](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/advanced.ts#L24) |
+|  `el` | `readonly` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element in which core renders the advanced action, at the end of the page’s body until the dialog closes. | [srcts/stubs/advanced.ts:29](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/advanced.ts#L29) |
 
 #### Methods
 
@@ -1696,7 +1696,7 @@ nothing once the dialog has closed.
 > **closed**(): `boolean`
 
 Defined in:
-[srcts/stubs/advanced.ts:34](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/advanced.ts#L34)
+[srcts/stubs/advanced.ts:34](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/advanced.ts#L34)
 
 Whether the dialog has closed, as it does once done() ends the advanced
 action.
@@ -1710,7 +1710,7 @@ action.
 > **close**(): `void`
 
 Defined in:
-[srcts/stubs/advanced.ts:36](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/advanced.ts#L36)
+[srcts/stubs/advanced.ts:36](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/advanced.ts#L36)
 
 Closes the dialog, as Escape or its Close button does.
 
@@ -1726,7 +1726,7 @@ Closes the dialog, as Escape or its Close button does.
 > [`MenuModuleTest`](#menumoduletest)\[\]
 
 Defined in:
-[srcts/stubs/menu-module.ts:72](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu-module.ts#L72)
+[srcts/stubs/menu-module.ts:72](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu-module.ts#L72)
 
 The tests of the module, given as what it exports, as a package’s test
 imports it. Where the module does not declare core’s JS API major or has
@@ -1749,7 +1749,7 @@ readonly [`MenuModuleTest`](#menumoduletest)\[\]
 ### MenuModuleTest
 
 Defined in:
-[srcts/stubs/menu-module.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu-module.ts#L58)
+[srcts/stubs/menu-module.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu-module.ts#L58)
 
 One test of a module that draws the menus of board actions.
 
@@ -1757,8 +1757,8 @@ One test of a module that draws the menus of board actions.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `name` | `readonly` | `string` | What the test checks, as a test runner names it. | [srcts/stubs/menu-module.ts:60](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu-module.ts#L60) |
-|  `run` | `readonly` | () =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\> | Runs the test, and rejects with what the module failed to do. | [srcts/stubs/menu-module.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/stubs/menu-module.ts#L62) |
+|  `name` | `readonly` | `string` | What the test checks, as a test runner names it. | [srcts/stubs/menu-module.ts:60](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu-module.ts#L60) |
+|  `run` | `readonly` | () =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\> | Runs the test, and rejects with what the module failed to do. | [srcts/stubs/menu-module.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/stubs/menu-module.ts#L62) |
 
 ## Ids
 
@@ -1768,7 +1768,7 @@ One test of a module that draws the menus of board actions.
 > [`Id`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#id)\<`P`\>
 
 Defined in:
-[srcts/internal/interned.ts:34](https://github.com/BristolMyersSquibb/blockr.core/blob/f531c8da1f4e8b85cc24c012e4d8e0875387a431/srcts/internal/interned.ts#L34)
+[srcts/internal/interned.ts:34](https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/internal/interned.ts#L34)
 
 The id of `id` in `pkg`, the same object for the same pair, or for a pkg
 of null, the id of what an app script defines. It throws a TypeError for
