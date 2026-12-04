@@ -45,7 +45,9 @@
 //    (./migrations.ts).
 // 8. It opens the board that R sent, or the one that load() named in its
 //    place, and either runs the app's plugins, which R names in its reply, each
-//    with the state that the board holds for it. Where the store dropped
+//    with the state that the board holds for it. If it called load(), and
+//    the same storage has an afterLoad(), it then calls that with whether the
+//    board that opened is the one that load() named. Where the store dropped
 //    anything as the board opened, core raises a notification that names it.
 // 9. As the store opens the board, core adds to it the board options that the
 //    classes of the app's plugins require (./plugins.ts).
@@ -70,7 +72,8 @@
 //   actions play core's roles, since no menu of board actions shows and R
 //   names no plugin whose board action a pick could name.
 // - In step 6, it calls no load(), since R names no plugin for a block that
-//   serve() serves alone, and opens the board that R sent.
+//   serve() serves alone, and opens the board that R sent. So in step 8, it
+//   calls no afterLoad().
 // - In step 9, it adds no board options for plugins. The board still takes
 //   dark_mode, as every board does, since its onChange() switches the page's
 //   theme (./core.ts).
@@ -97,9 +100,10 @@
 //    so that R drops every result and request of the board before.
 // 4. Once R has answered it, core starts as the page does, from step 2 on.
 //    It opens the board given, or where open() was given no text, the board
-//    of R's reply, and no load() replaces either. Where that board fails to
-//    open after all, core opens the board before in the new store, raises a
-//    notification of why, and open() rejects with the reason.
+//    of R's reply, and no load() replaces either, so core calls no
+//    afterLoad(). Where that board fails to open after all, core opens the
+//    board before in the new store, raises a notification of why, and open()
+//    rejects with the reason.
 //    It raises that notification whatever notifier the caller passed, since
 //    the opening has ended the code that called open().
 //    Under the load lock, the store refuses the text of the board before, so
@@ -160,7 +164,7 @@ import type { Capability, HelloReply, Reply, Transport } from "../protocol/index
 import { counter, createScheduler } from "../scheduler/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
 import { createStore, StoreError } from "../store/index.ts";
-import type { Dropped, Option, PluginClass, Store } from "../store/index.ts";
+import type { Dropped, Option, PluginClass, Storage, Store } from "../store/index.ts";
 import type { JsonBoard, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Notification, Notifier } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
@@ -307,6 +311,16 @@ interface Running {
 interface Later {
   readonly text: string | undefined;
   readonly before: string;
+}
+
+// The app's storage plugin, once core has called its load() as the page
+// starts: the id of the plugin's class, the class's storage, and the text of
+// the board that load() named in place of the one that R sent, or undefined
+// if core keeps R's.
+interface Named {
+  readonly plugin: PluginClassId;
+  readonly storage: Storage;
+  readonly text: string | undefined;
 }
 
 // The module that R serves for a plugin class or a board option, by the id of
@@ -655,27 +669,32 @@ export function start(options: StartOptions): Started {
     let dropped: Dropped[] = [];
     let failure: Error | undefined;
     if (later === undefined) {
-      const instead = alone ? undefined : await named(reply, store, core, signal, raise, opening);
-      await migrations.prepare(instead?.text ?? reply.board, blockRegistry(reply));
-      if (instead === undefined) {
+      const asked = alone ? undefined : await named(reply, store, core, signal, raise, opening);
+      const text = asked?.text;
+      await migrations.prepare(text ?? reply.board, blockRegistry(reply));
+      // Whether the board that the storage plugin's load() named opened.
+      let opened = false;
+      if (asked === undefined || text === undefined) {
         dropped = await opening.step("store.open", () => store.open());
       } else {
         try {
-          dropped = await opening.step("store.open", () => store.open(instead.text));
+          dropped = await opening.step("store.open", () => store.open(text));
+          opened = true;
         } catch (error) {
           log.error(asError(error));
           raise(
             coreNotification(
               "board_open_failed",
               "error",
-              `The board that the storage plugin "${idText(instead.plugin)}" named did not open, so core opens the board that R sent: ${errorMessage(error)}`,
-              { module: sourceModule({ plugin: instead.plugin }, instead.plugin.package) },
+              `The board that the storage plugin "${idText(asked.plugin)}" named did not open, so core opens the board that R sent: ${errorMessage(error)}`,
+              { module: sourceModule({ plugin: asked.plugin }, asked.plugin.package) },
             ),
           );
           await migrations.prepare(reply.board, blockRegistry(reply));
           dropped = await opening.step("store.open", () => store.open());
         }
       }
+      if (asked !== undefined) tellOpened(asked, opened, core, raise);
     } else {
       try {
         await migrations.prepare(later.text ?? reply.board, blockRegistry(reply));
@@ -813,12 +832,14 @@ export function start(options: StartOptions): Started {
     }
   }
 
-  // The text of the board that the app's storage plugin names in place of the
-  // one that R sent, as the page starts, with the id of the plugin's class, or
-  // undefined for R's: core asks for none under the load lock, which fixes the
-  // app to R's board, and keeps R's where load() rejects or resolves with no
-  // JSON board, raising a notification of why, which concerns the package of
-  // the plugin's class.
+  // The app's storage plugin with the text of the board that its load() names
+  // in place of the one that R sent, as the page starts.
+  // It is undefined if core calls no load(): under the load lock, which fixes
+  // the app to R's board, and if the app's storage plugin has no load().
+  // The text is undefined for R's board.
+  // Core keeps R's if load() rejects or resolves with no JSON board, and
+  // raises a notification of why, which concerns the package of the plugin's
+  // class.
   async function named(
     reply: HelloReply,
     store: Store,
@@ -826,12 +847,13 @@ export function start(options: StartOptions): Started {
     signal: AbortSignal,
     raise: Raise,
     opening: Steps,
-  ): Promise<{ readonly text: string; readonly plugin: PluginClassId } | undefined> {
+  ): Promise<Named | undefined> {
     if (reply.lock.load) return undefined;
     const classes = store.plugins.registered();
     const plugin = [...appPlugins(reply).keys()].find((id) => classes.get(id)?.storage !== undefined);
     const storage = plugin === undefined ? undefined : classes.get(plugin)?.storage;
     if (plugin === undefined || storage?.load === undefined) return undefined;
+    const kept: Named = { plugin, storage, text: undefined };
     const refuse = (error: Error): void => {
       log.error(error);
       raise(coreNotification("board_open_failed", "error", error.message, { module: sourceModule({ plugin }, plugin.package) }));
@@ -845,16 +867,16 @@ export function start(options: StartOptions): Started {
           cause: error,
         }),
       );
-      return undefined;
+      return kept;
     }
-    if (text === undefined) return undefined;
+    if (text === undefined) return kept;
     if (typeof text !== "string") {
       refuse(
         new Error(
           `The load() of the storage plugin "${idText(plugin)}" resolved with something other than the text of a JSON board, so core opens the board that R sent.`,
         ),
       );
-      return undefined;
+      return kept;
     }
     try {
       JSON.parse(text);
@@ -862,9 +884,24 @@ export function start(options: StartOptions): Started {
       refuse(
         new Error(`The storage plugin "${idText(plugin)}" named a board that holds no JSON, so core opens the board that R sent: ${errorMessage(error)}`),
       );
-      return undefined;
+      return kept;
     }
-    return { text, plugin };
+    return { plugin, storage, text };
+  }
+
+  // Tells the app's storage plugin whether the board that its load() named
+  // opened, through the afterLoad() of its class's storage, if that has one,
+  // once the store has opened a board as the page starts.
+  // If afterLoad() throws, core logs why and raises a notification of it,
+  // which concerns the package of the plugin's class, and the page goes on.
+  function tellOpened({ plugin, storage }: Named, opened: boolean, core: CoreApi, raise: Raise): void {
+    try {
+      storage.afterLoad?.({ core, plugin, opened });
+    } catch (error) {
+      const why = new Error(`The afterLoad() of the storage plugin "${idText(plugin)}" failed: ${errorMessage(error)}`, { cause: error });
+      log.error(why);
+      raise(coreNotification("after_load_failed", "error", why.message, { module: sourceModule({ plugin }, plugin.package) }));
+    }
   }
 
   // What the store's check() or read() resolves with, once core has imported

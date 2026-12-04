@@ -3444,6 +3444,9 @@ describe("registering", () => {
     expect(() => register({ id, storage: { controls: () => [], load: "board" } })).toThrow(
       `The plugin class "${named}" has a storage whose load is no function.`,
     );
+    expect(() => register({ id, storage: { controls: () => [], afterLoad: true } })).toThrow(
+      `The plugin class "${named}" has a storage whose afterLoad is no function.`,
+    );
     expect(() => register({ id, commands: { relayout: {} } })).toThrow(`The plugin class "${named}" gives commands that are no array.`);
     expect(() => register({ id, state: { schema: {} } })).toThrow(
       `The plugin class "${named}" gives a state without a schema and a default.`,

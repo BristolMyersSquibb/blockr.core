@@ -4424,6 +4424,9 @@ function createRegistrations(migration = () => void 0) {
       if (storage.load !== void 0 && typeof storage.load !== "function") {
         throw new Error(`${named4} has a storage whose load is no function.`);
       }
+      if (storage.afterLoad !== void 0 && typeof storage.afterLoad !== "function") {
+        throw new Error(`${named4} has a storage whose afterLoad is no function.`);
+      }
     }
     if (given.commands !== void 0 && !Array.isArray(given.commands)) {
       throw new Error(`${named4} gives commands that are no array.`);
@@ -11184,27 +11187,31 @@ function start(options) {
     let dropped = [];
     let failure;
     if (later === void 0) {
-      const instead = alone ? void 0 : await named4(reply, store, core, signal5, raise, opening2);
-      await migrations.prepare(instead?.text ?? reply.board, blockRegistry(reply));
-      if (instead === void 0) {
+      const asked = alone ? void 0 : await named4(reply, store, core, signal5, raise, opening2);
+      const text = asked?.text;
+      await migrations.prepare(text ?? reply.board, blockRegistry(reply));
+      let opened = false;
+      if (asked === void 0 || text === void 0) {
         dropped = await opening2.step("store.open", () => store.open());
       } else {
         try {
-          dropped = await opening2.step("store.open", () => store.open(instead.text));
+          dropped = await opening2.step("store.open", () => store.open(text));
+          opened = true;
         } catch (error) {
           log.error(asError(error));
           raise(
             coreNotification(
               "board_open_failed",
               "error",
-              `The board that the storage plugin "${idText(instead.plugin)}" named did not open, so core opens the board that R sent: ${errorMessage2(error)}`,
-              { module: sourceModule({ plugin: instead.plugin }, instead.plugin.package) }
+              `The board that the storage plugin "${idText(asked.plugin)}" named did not open, so core opens the board that R sent: ${errorMessage2(error)}`,
+              { module: sourceModule({ plugin: asked.plugin }, asked.plugin.package) }
             )
           );
           await migrations.prepare(reply.board, blockRegistry(reply));
           dropped = await opening2.step("store.open", () => store.open());
         }
       }
+      if (asked !== void 0) tellOpened(asked, opened, core, raise);
     } else {
       try {
         await migrations.prepare(later.text ?? reply.board, blockRegistry(reply));
@@ -11311,6 +11318,7 @@ function start(options) {
     const plugin = [...appPlugins(reply).keys()].find((id2) => classes.get(id2)?.storage !== void 0);
     const storage = plugin === void 0 ? void 0 : classes.get(plugin)?.storage;
     if (plugin === void 0 || storage?.load === void 0) return void 0;
+    const kept = { plugin, storage, text: void 0 };
     const refuse2 = (error) => {
       log.error(error);
       raise(coreNotification("board_open_failed", "error", error.message, { module: sourceModule({ plugin }, plugin.package) }));
@@ -11324,16 +11332,16 @@ function start(options) {
           cause: error
         })
       );
-      return void 0;
+      return kept;
     }
-    if (text === void 0) return void 0;
+    if (text === void 0) return kept;
     if (typeof text !== "string") {
       refuse2(
         new Error(
           `The load() of the storage plugin "${idText(plugin)}" resolved with something other than the text of a JSON board, so core opens the board that R sent.`
         )
       );
-      return void 0;
+      return kept;
     }
     try {
       JSON.parse(text);
@@ -11341,9 +11349,18 @@ function start(options) {
       refuse2(
         new Error(`The storage plugin "${idText(plugin)}" named a board that holds no JSON, so core opens the board that R sent: ${errorMessage2(error)}`)
       );
-      return void 0;
+      return kept;
     }
-    return { text, plugin };
+    return { plugin, storage, text };
+  }
+  function tellOpened({ plugin, storage }, opened, core, raise) {
+    try {
+      storage.afterLoad?.({ core, plugin, opened });
+    } catch (error) {
+      const why = new Error(`The afterLoad() of the storage plugin "${idText(plugin)}" failed: ${errorMessage2(error)}`, { cause: error });
+      log.error(why);
+      raise(coreNotification("after_load_failed", "error", why.message, { module: sourceModule({ plugin }, plugin.package) }));
+    }
   }
   async function afterMigrations(board, store, run) {
     await migrations.prepare(board, store.blockRegistry());

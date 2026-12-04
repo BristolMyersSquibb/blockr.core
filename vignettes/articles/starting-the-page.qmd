@@ -82,6 +82,7 @@ sequenceDiagram
     SP->>C: The text of a board, or nothing
     C->>S: open()
     S->>C: What the store dropped
+    C->>SP: afterLoad()
     C->>F: render()
     F->>Sch: Demands what it first shows
     C->>Sch: start()
@@ -116,19 +117,22 @@ sequenceDiagram
 12. The store opens the board with [`open()`](typescript/Store.html#storeopen).
     As it opens, core adds the board options that the classes of the app's plugins require.
     Core also calls the [`onChange()`](typescript/Board-options.html#optiononchange) of each board option that has one, with the board's value, so that `dark_mode` switches the page to the mode that the user picked.
-13. Where the store dropped anything as the board opened, core raises a notification that names it.
-14. Core takes the app's frontend: the plugin whose class has `frontend`, such as core's basic frontend.
-15. Once the board options that the frontend requires are on the board, core calls the frontend's [`render()`](typescript/Plugins.html#frontendmodulerender) ([The frontend](plugins.html#the-frontend)).
-16. Core starts the scheduler with [`start()`](typescript/Evaluation.html#schedulerstart), once `render()` has returned, or resolved where it is async.
+13. If core called `load()` in step 10, and the storage plugin has an [`afterLoad()`](typescript/Saving-and-opening.html#storageafterload), core calls it.
+    It passes whether the board that opened is the one that `load()` named.
+    So the storage plugin of blockr.storage holds the record that the page's URL names as open only if that record's board opened.
+14. Where the store dropped anything as the board opened, core raises a notification that names it.
+15. Core takes the app's frontend: the plugin whose class has `frontend`, such as core's basic frontend.
+16. Once the board options that the frontend requires are on the board, core calls the frontend's [`render()`](typescript/Plugins.html#frontendmodulerender) ([The frontend](plugins.html#the-frontend)).
+17. Core starts the scheduler with [`start()`](typescript/Evaluation.html#schedulerstart), once `render()` has returned, or resolved where it is async.
     So the scheduler sends R nothing before that, and the blocks that the frontend demanded within `render()` are evaluated first.
-17. Core calls the [`start`](typescript/Plugins.html#pluginclassstart) of each plugin whose class has one, in the order of the app's plugins.
+18. Core calls the [`start`](typescript/Plugins.html#pluginclassstart) of each plugin whose class has one, in the order of the app's plugins.
     So what the frontend first shows comes before what the plugins ask for as they start.
-18. The promise `ready` resolves with `CoreApi`, and core records the span of the start.
+19. The promise `ready` resolves with `CoreApi`, and core records the span of the start.
 
-The function `boot()` in `start.ts` takes steps 3 to 17, for the page's start and for each board that opens later.
-Within it, `register()` takes steps 6 and 7, and `named()` takes step 10.
+The function `boot()` in `start.ts` takes steps 3 to 18, for the page's start and for each board that opens later.
+Within it, `register()` takes steps 6 and 7, `named()` takes step 10, and `tellOpened()` takes step 13.
 The app's plugins run through `runPlugins()` of [`plugins.ts`][plugins-ts], which `createCore()` calls.
-It adds the board options of step 12, and calls the `start` of step 17 ([How core runs the app's plugins](plugins.html#how-core-runs-the-apps-plugins)).
+It adds the board options of step 12, and calls the `start` of step 18 ([How core runs the app's plugins](plugins.html#how-core-runs-the-apps-plugins)).
 
 ### The blockr options that core reads as it starts
 
@@ -166,6 +170,8 @@ Where the frontend cannot draw, the board opens, but the page shows why in place
 The storage plugin's `load()` may fail too.
 It may reject, resolve with something other than the text of a JSON board, or name a board that fails to open.
 Core then opens the board that R sent, and raises a notification of why about the storage plugin, of the code `board_open_failed`.
+In step 13, the plugin's `afterLoad()` then learns that the board that `load()` named did not open.
+If `afterLoad()` throws, core logs why and raises a notification of the code `after_load_failed` about the storage plugin, and the page goes on.
 Where a plugin's `start` throws, the page and the other plugins go on ([What fails, and what the user learns](plugins.html#what-fails-and-what-the-user-learns)).
 
 ## A block that `serve()` serves alone
@@ -179,9 +185,10 @@ Core takes the same steps, with five differences:
   It closes at once each menu that a module opens.
 - In step 8, core takes no picks of `board_actions`, so that core's own board actions play core's roles.
 - In step 10, core calls no `load()`, and opens the board that R sent.
+  So in step 13, it calls no `afterLoad()`.
 - In step 12, core adds no board options for plugins.
   The board still takes `dark_mode`, as every board does.
-- In steps 14 to 16, core draws no frontend.
+- In steps 15 to 17, core draws no frontend.
   It draws the block in its card, and the card demands the block.
   Core starts the scheduler once the card has mounted the block.
 
@@ -200,7 +207,7 @@ Core then starts again in place, with no reload, in `reopen()` of `start.ts`:
    That includes the frontend and what it mounted, every plugin that runs, the store with its undo history, the command registry and the scheduler with its demands.
 3. Core sends another `hello`.
    R takes it as a fresh start of the session, and drops every result and request of the board before ([Opening a board][protocol-opening]).
-4. Once R has answered it, core takes the steps above from step 3 on, but for step 10.
+4. Once R has answered it, core takes the steps above from step 3 on, but for steps 10 and 13.
    It asks R for no blockr option again, since it keeps each for the page, and it keeps the page's logger.
    It opens the board given, or where `open()` was given no text, the board of R's reply.
 

@@ -150,7 +150,7 @@ The function `createCore()` of [`core.ts`][core-ts] calls `runPlugins()` of [`pl
 5. As the next board opens, core aborts the signal of each plugin, and runs the cleanup that its `start` returned.
    The same abort ends each mount of a plugin's UI.
 
-The guide to starting the page shows where these steps fall among the steps of an opening ([steps 12 to 17](starting-the-page.html#the-steps)).
+The guide to starting the page shows where these steps fall among the steps of an opening ([steps 12 to 18](starting-the-page.html#the-steps)).
 No change adds a plugin to the open board or removes one.
 So what core runs for the plugins ends only as the next board opens, and that board starts them again, with the state that it holds.
 
@@ -248,7 +248,7 @@ The frontend's `render()` takes these steps, in [`index.tsx`][basic-index]:
 5. It binds undo, redo and the buttons among the storage controls to their shortcuts ([`shortcuts.ts`][basic-shortcuts]).
 
 The cleanup that `render()` returns unbinds the shortcuts, stops the toasts, releases both demands and unmounts the page.
-Core starts the scheduler only once `render()` has returned ([step 16](starting-the-page.html#the-steps)).
+Core starts the scheduler only once `render()` has returned ([step 17](starting-the-page.html#the-steps)).
 So the scheduler first evaluates the blocks whose cards the page first shows.
 
 ```{mermaid}

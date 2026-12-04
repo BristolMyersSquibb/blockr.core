@@ -667,7 +667,7 @@ export interface CoreSource {
    * - The plugin class's module, whose start threw, or the run of whose board
    *   action failed.
    * - The storage plugin's module, whose load() failed or named a board that
-   *   does not open.
+   *   does not open, or whose afterLoad() threw.
    */
   readonly module?: SourceModule;
 }
@@ -682,6 +682,8 @@ export type CoreCode =
   | "on_change_failed"
   // A plugin's start that throws.
   | "plugin_start_failed"
+  // A storage plugin's afterLoad() that throws.
+  | "after_load_failed"
   // A board that does not open.
   | "board_open_failed"
   // An edit that the store or the command registry refuses.
