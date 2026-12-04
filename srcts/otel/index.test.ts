@@ -102,6 +102,30 @@ describe("the OpenTelemetry tracing", () => {
     stopRecording();
   });
 
+  test("names the session in which a span started over a session.id that the span is given later", async () => {
+    const exporter = new InMemorySpanExporter();
+    let session: string | undefined = "token-1";
+    const tracing = otelTracing({ url: "https://connect.example.com/otlp/v1/traces", serviceName: "blockr", sessionId: () => session, exporter });
+    const tracer = trace.getTracer("blockr.test");
+    const named = tracer.startSpan("named");
+    session = "token-2";
+    named.setAttribute("session.id", "token-3");
+    named.end();
+    // A span that starts while no session runs keeps the one that it is given,
+    // since the SDK has no way to remove an attribute.
+    session = undefined;
+    const unnamed = tracer.startSpan("unnamed");
+    unnamed.setAttribute("session.id", "token-3");
+    unnamed.end();
+    await tracing.flush();
+
+    expect(exporter.getFinishedSpans().map((span) => [span.name, span.attributes])).toEqual([
+      ["named", { "session.id": "token-1" }],
+      ["unnamed", { "session.id": "token-3" }],
+    ]);
+    stopRecording();
+  });
+
   test("keeps a span active through synchronous calls alone, as the StackContextManager does", async () => {
     const exporter = new InMemorySpanExporter();
     const tracing = otelTracing({ url: "https://connect.example.com/otlp/v1/traces", serviceName: "blockr", sessionId: () => undefined, exporter });

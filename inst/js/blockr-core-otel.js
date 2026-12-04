@@ -67,9 +67,16 @@ function resource(serviceName) {
   return defaultResource().merge(resourceFromAttributes({ "service.name": serviceName }));
 }
 function sessionNamer(sessionId) {
+  const sessions = /* @__PURE__ */ new WeakMap();
   return {
     onStart(span) {
       const session = sessionId();
+      if (session === void 0) return;
+      sessions.set(span, session);
+      span.setAttribute("session.id", session);
+    },
+    onEnding(span) {
+      const session = sessions.get(span);
       if (session !== void 0) span.setAttribute("session.id", session);
     },
     onEnd: () => void 0,
