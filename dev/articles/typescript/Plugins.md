@@ -6,7 +6,7 @@ modules of their plugins and frontends export.
 ## PluginClass
 
 Defined in:
-[srcts/store/registrations.ts:46](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L46)
+[srcts/store/registrations.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L50)
 
 A plugin class, which the package that ships it defines in JS, in a
 module whose default export is the class without its id, and which core
@@ -15,11 +15,15 @@ definition and R’s class meet at the id. A class sets any mix of its
 members, or none of `ui`, `frontend` and `storage`, as a plugin without
 a place on the screen does. The store reads `state`, and core tells a
 frontend and a storage plugin by `frontend` and `storage`, of which an
-app runs one and one at most, and reads the rest. An app runs at most
-one plugin of each class, so a plugin is named by the id of its class.
-What sits inside a plugin’s state is the class’s own design, and the
-store applies patches to it without knowing that design. A class names
-no board options: the class’s method of R’s
+app runs one and one at most, and reads the rest. R tells them by the
+plugin’s class in R instead, which extends `frontend_plugin` or
+`storage_plugin`, and its reply to `hello` says which plugin R runs as
+each. Core opens no board where a class has `frontend` or `storage` and
+R does not run its plugin as such, or the other way around. An app runs
+at most one plugin of each class, so a plugin is named by the id of its
+class. What sits inside a plugin’s state is the class’s own design, and
+the store applies patches to it without knowing that design. A class
+names no board options: the class’s method of R’s
 [`plugin_options()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_plugin.md)
 names those that its plugin reads, which R’s reply to `hello` carries in
 the plugin’s entry.
@@ -28,19 +32,19 @@ the plugin’s entry.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid) | As { package: “blockr.dag”, id: “dag_plugin” }. | [srcts/store/registrations.ts:48](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L48) |
-|  `state?` | `readonly` | `object` | What its plugin keeps in the board: the schema and the default of the state, and the functions that the store calls to keep the state current, which only a plugin with state needs. The board holds nothing for the plugin of a class without it. The guide to the store, deltas and steps shows when the store calls `update` and `afterStep`, and what it does with what they return (<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#applying-a-step>). | [srcts/store/registrations.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L58) |
-| `state.schema` | `readonly` | [`JsonSchema`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#jsonschema) | The schema of the state, with descriptions and examples for a model, against which the store checks the state after every change. | [srcts/store/registrations.ts:63](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L63) |
-| `state.default` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The state that the plugin starts with on a board that opens without it. | [srcts/store/registrations.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L67) |
-| `state.update?` | `public` | (`delta`, `board`, `plugin`) =\> readonly [`Patch`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#patch)\[\] | The patches to the state of the class’s plugin, which `plugin` names by the class’s id, that follow from a change, such as removing a removed block’s position from the DAG’s positions. The store calls it where the board holds the plugin’s state before the change, with every change it applies, and applies what it returns in the same step. It gets the delta, as expanded so far, and the board before the delta, so that it sees what the delta removes. It reads nothing else: it calls no R and reads nothing on screen, so that every peer that applies a change computes the same patches. It mints an id only into the step it is part of. | [srcts/store/registrations.ts:81](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L81) |
-| `state.afterStep?` | `public` | (`board`, `before`, `plugin`) =\> readonly [`Patch`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#patch)\[\] | The patches to the state of the class’s plugin that follow from a step as a whole, once its last delta is in. The DAG’s class places a block that a batch adds and then links by that link, which `update` has not seen yet as it is given the block’s delta. The store calls it where the board holds the plugin’s state, after every step that changes the board, undos and redos included. It gets the board that the step leaves and the board that the step started from. The store applies what it returns as one more delta of the step, which it expands and checks as any other, so that the patches are undone, saved and announced with the step. It reads only the two boards, so that every peer computes the same patches. Every class gets the same two boards, so none sees what another class’s afterStep returns. | [srcts/store/registrations.ts:98](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L98) |
-| `state.migrate?` | `public` | (`state`, `version`) =\> [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | Converts the plugin’s state, as a JSON board holds it, from the version of the class that the board records to the one that R’s [`plugin_version()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_plugin.md) gives, and returns it as the board then holds it, so that what it leaves out is gone. The store calls it as it opens a board whose recorded version of the class is below R’s, with that version. | [srcts/store/registrations.ts:107](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L107) |
-|  `ui?` | `readonly` | [`PluginModule`](#pluginmodule) | What every frontend places for the class’s plugin, through [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s mountPlugin(), which core calls with the element that the frontend gives. | [srcts/store/registrations.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L113) |
-|  `frontend?` | `readonly` | [`FrontendModule`](#frontendmodule) | A frontend’s: what draws the page, which core calls with the page’s element and what the frontend reads of the arguments of [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md). | [srcts/store/registrations.ts:118](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L118) |
-|  `storage?` | `readonly` | [`Storage`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storage) | A storage plugin’s: the storage controls that every frontend draws, which save boards and open them, and what names a board to open as the page starts. | [srcts/store/registrations.ts:124](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L124) |
-|  `commands?` | `readonly` | readonly [`Command`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Commands.html#command)\<[`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json), `unknown`\>\[\] | The commands that change the state of the class’s plugin, which core registers as it registers the class. Where the command registry refuses one of them, core refuses the whole class, and then opens no board. The guide to the command registry follows how the registry runs them (<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html>). | [srcts/store/registrations.ts:132](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L132) |
-|  `boardActions?` | `readonly` | readonly [`Omit`](https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys)\<[`BoardAction`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#boardaction), `"package"`\>\[\] | What users trigger from menus, buttons and gestures, which core registers as it registers the class, and which menus offer after core’s own, in the order given. Core refuses the whole class where one of them breaks a rule of board actions, and then opens no board. The guide to board actions follows how core offers them in menus and runs them (<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html>). | [srcts/store/registrations.ts:142](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L142) |
-|  `roles?` | `readonly` | readonly [`Role`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#role)\[\] | The edits that callers rely on, each of which one board action plays in each app, which core registers as it registers the class. Core refuses the whole class where one of them breaks a rule of roles, as where another package gives a role of its id, and then opens no board. | [srcts/store/registrations.ts:150](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L150) |
+|  `id` | `readonly` | [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid) | As { package: “blockr.dag”, id: “dag_plugin” }. | [srcts/store/registrations.ts:52](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L52) |
+|  `state?` | `readonly` | `object` | What its plugin keeps in the board: the schema and the default of the state, and the functions that the store calls to keep the state current, which only a plugin with state needs. The board holds nothing for the plugin of a class without it. The guide to the store, deltas and steps shows when the store calls `update` and `afterStep`, and what it does with what they return (<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#applying-a-step>). | [srcts/store/registrations.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L62) |
+| `state.schema` | `readonly` | [`JsonSchema`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#jsonschema) | The schema of the state, with descriptions and examples for a model, against which the store checks the state after every change. | [srcts/store/registrations.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L67) |
+| `state.default` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The state that the plugin starts with on a board that opens without it. | [srcts/store/registrations.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L71) |
+| `state.update?` | `public` | (`delta`, `board`, `plugin`) =\> readonly [`Patch`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#patch)\[\] | The patches to the state of the class’s plugin, which `plugin` names by the class’s id, that follow from a change, such as removing a removed block’s position from the DAG’s positions. The store calls it where the board holds the plugin’s state before the change, with every change it applies, and applies what it returns in the same step. It gets the delta, as expanded so far, and the board before the delta, so that it sees what the delta removes. It reads nothing else: it calls no R and reads nothing on screen, so that every peer that applies a change computes the same patches. It mints an id only into the step it is part of. | [srcts/store/registrations.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L85) |
+| `state.afterStep?` | `public` | (`board`, `before`, `plugin`) =\> readonly [`Patch`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#patch)\[\] | The patches to the state of the class’s plugin that follow from a step as a whole, once its last delta is in. The DAG’s class places a block that a batch adds and then links by that link, which `update` has not seen yet as it is given the block’s delta. The store calls it where the board holds the plugin’s state, after every step that changes the board, undos and redos included. It gets the board that the step leaves and the board that the step started from. The store applies what it returns as one more delta of the step, which it expands and checks as any other, so that the patches are undone, saved and announced with the step. It reads only the two boards, so that every peer computes the same patches. Every class gets the same two boards, so none sees what another class’s afterStep returns. | [srcts/store/registrations.ts:102](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L102) |
+| `state.migrate?` | `public` | (`state`, `version`) =\> [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | Converts the plugin’s state, as a JSON board holds it, from the version of the class that the board records to the one that R’s [`plugin_version()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_plugin.md) gives, and returns it as the board then holds it, so that what it leaves out is gone. The store calls it as it opens a board whose recorded version of the class is below R’s, with that version. | [srcts/store/registrations.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L111) |
+|  `ui?` | `readonly` | [`PluginModule`](#pluginmodule) | What every frontend places for the class’s plugin, through [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s mountPlugin(), which core calls with the element that the frontend gives. | [srcts/store/registrations.ts:117](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L117) |
+|  `frontend?` | `readonly` | [`FrontendModule`](#frontendmodule) | A frontend’s: what draws the page, which core calls with the page’s element and what the frontend reads of the arguments of [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md). | [srcts/store/registrations.ts:122](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L122) |
+|  `storage?` | `readonly` | [`Storage`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storage) | A storage plugin’s: the storage controls that every frontend draws, which save boards and open them, and what names a board to open as the page starts. | [srcts/store/registrations.ts:128](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L128) |
+|  `commands?` | `readonly` | readonly [`Command`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Commands.html#command)\<[`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json), `unknown`\>\[\] | The commands that change the state of the class’s plugin, which core registers as it registers the class. Where the command registry refuses one of them, core refuses the whole class, and then opens no board. The guide to the command registry follows how the registry runs them (<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html>). | [srcts/store/registrations.ts:136](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L136) |
+|  `boardActions?` | `readonly` | readonly [`Omit`](https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys)\<[`BoardAction`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#boardaction), `"package"`\>\[\] | What users trigger from menus, buttons and gestures, which core registers as it registers the class, and which menus offer after core’s own, in the order given. Core refuses the whole class where one of them breaks a rule of board actions, and then opens no board. The guide to board actions follows how core offers them in menus and runs them (<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html>). | [srcts/store/registrations.ts:146](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L146) |
+|  `roles?` | `readonly` | readonly [`Role`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#role)\[\] | The edits that callers rely on, each of which one board action plays in each app, which core registers as it registers the class. Core refuses the whole class where one of them breaks a rule of roles, as where another package gives a role of its id, and then opens no board. | [srcts/store/registrations.ts:154](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L154) |
 
 ### Methods
 
@@ -49,7 +53,7 @@ the plugin’s entry.
 > `optional` **start**(`args`): (() =\> `void`) \| `undefined`
 
 Defined in:
-[srcts/store/registrations.ts:161](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L161)
+[srcts/store/registrations.ts:165](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L165)
 
 What runs while the plugin runs on the open board, until the signal
 aborts, which it does as the next board opens. Core calls it once the
@@ -78,7 +82,7 @@ what core does where the call throws
 ## Plugins
 
 Defined in:
-[srcts/store/registrations.ts:263](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L263)
+[srcts/store/registrations.ts:267](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L267)
 
 The plugin classes that packages define, by id, in the order registered.
 
@@ -89,7 +93,7 @@ The plugin classes that packages define, by id, in the order registered.
 > **register**(`def`): () =\> `void`
 
 Defined in:
-[srcts/store/registrations.ts:270](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L270)
+[srcts/store/registrations.ts:274](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L274)
 
 Registers a plugin class, until the function that it returns runs. It
 throws for a class whose id is registered already, and for a class whose
@@ -113,7 +117,7 @@ give them.
 > [`PluginClass`](#pluginclass)\>
 
 Defined in:
-[srcts/store/registrations.ts:272](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/store/registrations.ts#L272)
+[srcts/store/registrations.ts:276](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/store/registrations.ts#L276)
 
 The plugin classes registered now, by their ids.
 
@@ -127,7 +131,7 @@ The plugin classes registered now, by their ids.
 ## Plugin
 
 Defined in:
-[srcts/types/core-api.ts:485](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/types/core-api.ts#L485)
+[srcts/types/core-api.ts:485](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/types/core-api.ts#L485)
 
 One of the app’s plugins, as appPlugins() gives it under the id of its
 class.
@@ -136,14 +140,14 @@ class.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `name` | `readonly` | `string` | The name of its class, which titles its panel, as “Document”. | [srcts/types/core-api.ts:487](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/types/core-api.ts#L487) |
+|  `name` | `readonly` | `string` | The name of its class, which titles its panel, as “Document”. | [srcts/types/core-api.ts:487](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/types/core-api.ts#L487) |
 
 ------------------------------------------------------------------------
 
 ## PluginModule
 
 Defined in:
-[srcts/types/core-api.ts:763](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/types/core-api.ts#L763)
+[srcts/types/core-api.ts:763](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/types/core-api.ts#L763)
 
 What a plugin’s module exports as its default, beside the JS API major
 it was built against, as `export const api = 1`: the `ui` of a plugin
@@ -171,7 +175,7 @@ the mount lasts
 > [`Rendered`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#rendered)
 
 Defined in:
-[srcts/types/core-api.ts:768](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/types/core-api.ts#L768)
+[srcts/types/core-api.ts:768](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/types/core-api.ts#L768)
 
 Draws the plugin in `el`, and returns the cleanup that core runs as it
 unmounts the module, or a promise of it.
@@ -195,7 +199,7 @@ unmounts the module, or a promise of it.
 ## FrontendModule
 
 Defined in:
-[srcts/types/core-api.ts:776](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/types/core-api.ts#L776)
+[srcts/types/core-api.ts:776](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/types/core-api.ts#L776)
 
 What the module of a frontend exports as its default, the `frontend` of
 its plugin class, which draws the page
@@ -209,7 +213,7 @@ its plugin class, which draws the page
 > [`Rendered`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#rendered)
 
 Defined in:
-[srcts/types/core-api.ts:791](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/types/core-api.ts#L791)
+[srcts/types/core-api.ts:791](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/types/core-api.ts#L791)
 
 Draws the page in `el`, as the render() of a plugin’s module draws the
 plugin, and returns its cleanup. Core calls it with `args` beside: what
@@ -245,7 +249,7 @@ and what the page shows where the call fails
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/types/core-api.ts:804](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/types/core-api.ts#L804)
+[srcts/types/core-api.ts:804](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/types/core-api.ts#L804)
 
 Shows a block or a plugin in the frontend’s own way, which core calls as
 a plugin asks to show one through
@@ -274,7 +278,7 @@ view leaves it out.
 > `optional` **advanced**(`args`): (`deltas?`) =\> `void`
 
 Defined in:
-[srcts/types/core-api.ts:830](https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/types/core-api.ts#L830)
+[srcts/types/core-api.ts:830](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/types/core-api.ts#L830)
 
 Shows an advanced action in the frontend’s place, as the dock shows one
 in its sidebar

@@ -100,7 +100,7 @@ that it keeps of each block.</p>
 <div class="section level2">
 <h2 id="scheduler">Scheduler<a class="anchor" aria-label="anchor" href="#scheduler"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L86" class="external-link">srcts/scheduler/scheduler.ts:86</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L86" class="external-link">srcts/scheduler/scheduler.ts:86</a></p>
 <p>The scheduler, which tracks what the client knows about evaluation,
 and which frontends, plugins and packages ask for evaluations, as
 Evaluation in the client has it (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10</a>).
@@ -126,7 +126,7 @@ to send (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/
 <p><strong>demand</strong>(<code>owner</code>, <code>blocks</code>,
 <code>options?</code>): <a href="#demand"><code>Demand</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L96" class="external-link">srcts/scheduler/scheduler.ts:96</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L96" class="external-link">srcts/scheduler/scheduler.ts:96</a></p>
 <p>Keeps the blocks evaluated, with everything upstream of them, until
 the returned demand is released. The blocks are a set, such as what a
 view shows, or a function of the board. The scheduler calls such a
@@ -182,7 +182,7 @@ the board throws.</p>
 <code>options?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="#blockstatus"><code>BlockStatus</code></a>&gt;&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L118" class="external-link">srcts/scheduler/scheduler.ts:118</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L118" class="external-link">srcts/scheduler/scheduler.ts:118</a></p>
 <p>A one-time evaluation. It brings the blocks and their upstream up to
 date without keeping them so. It resolves with each block’s status by id
 once none of the blocks reads stale or unevaluated, at whatever revision
@@ -252,7 +252,7 @@ block that R says waits goes to R, as for its save button.</p>
 <blockquote>
 <p><strong>invalidate</strong>(<code>id</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L128" class="external-link">srcts/scheduler/scheduler.ts:128</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L128" class="external-link">srcts/scheduler/scheduler.ts:128</a></p>
 <p>Gives the block and every block downstream of it a new revision. They
 evaluate again where something demands them, and turn stale where
 nothing does. A block that the board lacks is passed over.</p>
@@ -283,7 +283,7 @@ nothing does. A block that the board lacks is passed over.</p>
 <p><strong>status</strong>(<code>id</code>): <a href="#blockstatus"><code>BlockStatus</code></a> |
 <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L133" class="external-link">srcts/scheduler/scheduler.ts:133</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L133" class="external-link">srcts/scheduler/scheduler.ts:133</a></p>
 <p>The block’s status now, or undefined for a block that the board
 lacks. It is the same object until subscribe() announces that it
 changed.</p>
@@ -315,7 +315,7 @@ changed.</p>
 <p><strong>subscribe</strong>(<code>fn</code>): () =&gt;
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L135" class="external-link">srcts/scheduler/scheduler.ts:135</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L135" class="external-link">srcts/scheduler/scheduler.ts:135</a></p>
 <p>Calls <code>fn</code> after statuses change, with the blocks whose
 status changed.</p>
 <div class="section level5">
@@ -345,11 +345,11 @@ status changed.</p>
 <blockquote>
 <p><strong>request</strong>(<code>request</code>,
 <code>options?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;{
-<code>reply</code>: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/inst/protocol/README.md#messages" class="external-link"><code>Reply</code></a>;
+<code>reply</code>: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/inst/protocol/README.md#messages" class="external-link"><code>Reply</code></a>;
 <code>body</code>: <a href="https://developer.mozilla.org/docs/Web/API/Blob" class="external-link"><code>Blob</code></a>
 | <code>null</code>; }&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L152" class="external-link">srcts/scheduler/scheduler.ts:152</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L152" class="external-link">srcts/scheduler/scheduler.ts:152</a></p>
 <p>Sends an output or a request to R through the client, as the client’s
 own request() does. This way the scheduler sees everything R is asked to
 run. When the session ends before R replies, it sends an output, an
@@ -377,17 +377,17 @@ then invalidates that block first.</p>
 <tr class="odd">
 <td><code>request</code></td>
 <td>
-<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/inst/protocol/README.md#requests" class="external-link"><code>BlockClassRequest</code></a>,
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/inst/protocol/README.md#requests" class="external-link"><code>BlockClassRequest</code></a>,
 <code>"id"</code> | <code>"body"</code> | <code>"traceparent"</code>&gt;
-| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/inst/protocol/README.md#requests" class="external-link"><code>BoardOptionRequest</code></a>,
+| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/inst/protocol/README.md#requests" class="external-link"><code>BoardOptionRequest</code></a>,
 <code>"id"</code> | <code>"body"</code> | <code>"traceparent"</code>&gt;
-| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/inst/protocol/README.md#requests" class="external-link"><code>PluginRequest</code></a>,
+| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/inst/protocol/README.md#requests" class="external-link"><code>PluginRequest</code></a>,
 <code>"id"</code> | <code>"body"</code> | <code>"traceparent"</code>&gt;
-| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/inst/protocol/README.md#requests" class="external-link"><code>OutputClassRequest</code></a>,
+| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/inst/protocol/README.md#requests" class="external-link"><code>OutputClassRequest</code></a>,
 <code>"id"</code> | <code>"body"</code> | <code>"traceparent"</code>&gt;
-| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/inst/protocol/README.md#requests" class="external-link"><code>RendererRequest</code></a>,
+| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/inst/protocol/README.md#requests" class="external-link"><code>RendererRequest</code></a>,
 <code>"id"</code> | <code>"body"</code> | <code>"traceparent"</code>&gt;
-| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/inst/protocol/README.md#outputs" class="external-link"><code>OutputRequest</code></a>,
+| <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/inst/protocol/README.md#outputs" class="external-link"><code>OutputRequest</code></a>,
 <code>"id"</code> | <code>"body"</code> |
 <code>"traceparent"</code>&gt;</td>
 </tr>
@@ -402,7 +402,7 @@ then invalidates that block first.</p>
 <h5 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a>
 </h5>
 <p><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;{
-<code>reply</code>: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/inst/protocol/README.md#messages" class="external-link"><code>Reply</code></a>;
+<code>reply</code>: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/inst/protocol/README.md#messages" class="external-link"><code>Reply</code></a>;
 <code>body</code>: <a href="https://developer.mozilla.org/docs/Web/API/Blob" class="external-link"><code>Blob</code></a>
 | <code>null</code>; }&gt;</p>
 </div>
@@ -414,7 +414,7 @@ then invalidates that block first.</p>
 <p><strong>inputs</strong>(<code>id</code>): <code>Inputs</code> |
 <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L168" class="external-link">srcts/scheduler/scheduler.ts:168</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L168" class="external-link">srcts/scheduler/scheduler.ts:168</a></p>
 <p>The inputs of the block’s recipe, in the order of its class’s inputs,
 each with the upstream block that feeds it, or none where R binds it,
 and the inputs that no link feeds. It is undefined for a block that the
@@ -446,7 +446,7 @@ read them through this.</p>
 <blockquote>
 <p><strong>start</strong>(): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L173" class="external-link">srcts/scheduler/scheduler.ts:173</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L173" class="external-link">srcts/scheduler/scheduler.ts:173</a></p>
 <p>Lets the scheduler send evaluations. It holds them from its creation
 until then. Core calls it once the frontend’s render() has returned.</p>
 <div class="section level5">
@@ -461,7 +461,7 @@ until then. Core calls it once the frontend’s render() has returned.</p>
 <blockquote>
 <p><strong>session</strong>(): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L179" class="external-link">srcts/scheduler/scheduler.ts:179</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L179" class="external-link">srcts/scheduler/scheduler.ts:179</a></p>
 <p>Hears that R answered the hello of a new session. That session holds
 no results, so every block gets a new revision. Every block then reads
 stale until it is evaluated again.</p>
@@ -477,7 +477,7 @@ stale until it is evaluated again.</p>
 <div class="section level2">
 <h2 id="demand">Demand<a class="anchor" aria-label="anchor" href="#demand"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L183" class="external-link">srcts/scheduler/scheduler.ts:183</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L183" class="external-link">srcts/scheduler/scheduler.ts:183</a></p>
 <p>A demand that demand() returns. Only its holder replaces or releases
 it.</p>
 <div class="section level3">
@@ -490,7 +490,7 @@ it.</p>
 <p><strong>set</strong>(<code>blocks</code>, <code>options?</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L187" class="external-link">srcts/scheduler/scheduler.ts:187</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L187" class="external-link">srcts/scheduler/scheduler.ts:187</a></p>
 <p>Replaces the blocks it demands, and its evaluation priority where
 given.</p>
 <div class="section level5">
@@ -535,7 +535,7 @@ given.</p>
 <blockquote>
 <p><strong>release</strong>(): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/scheduler.ts#L195" class="external-link">srcts/scheduler/scheduler.ts:195</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/scheduler.ts#L195" class="external-link">srcts/scheduler/scheduler.ts:195</a></p>
 <p>Ends the demand, after which the scheduler keeps none of its blocks
 evaluated for it.</p>
 <div class="section level5">
@@ -550,7 +550,7 @@ evaluated for it.</p>
 <div class="section level2">
 <h2 id="blockstatus">BlockStatus<a class="anchor" aria-label="anchor" href="#blockstatus"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L50" class="external-link">srcts/scheduler/status.ts:50</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L50" class="external-link">srcts/scheduler/status.ts:50</a></p>
 <p>A block’s status, as the scheduler keeps it for whatever draws the
 block.</p>
 <div class="section level3">
@@ -580,7 +580,7 @@ block.</p>
 <td><a href="#status"><code>Status</code></a></td>
 <td>What the block reads, as <a href="#status"><code>Status</code></a>
 has it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L52" class="external-link">srcts/scheduler/status.ts:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L52" class="external-link">srcts/scheduler/status.ts:52</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -589,7 +589,7 @@ has it.</td>
 <td><code>readonly</code></td>
 <td><code>number</code></td>
 <td>The block’s current revision.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L54" class="external-link">srcts/scheduler/status.ts:54</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L54" class="external-link">srcts/scheduler/status.ts:54</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -602,7 +602,7 @@ has it.</td>
 </td>
 <td>The revision that R’s latest reply for it was for, null before its
 first.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L58" class="external-link">srcts/scheduler/status.ts:58</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L58" class="external-link">srcts/scheduler/status.ts:58</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -611,7 +611,7 @@ first.</td>
 <td><code>readonly</code></td>
 <td><code>boolean</code></td>
 <td>Whether an evaluation of it is sent and not yet answered.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L60" class="external-link">srcts/scheduler/status.ts:60</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L60" class="external-link">srcts/scheduler/status.ts:60</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -623,7 +623,7 @@ first.</td>
 <td>From the latest reply, which replaces those of the reply before. A
 block that an input or a block upstream keeps waiting has none, and so
 has a block whose latest evaluation the transport could not send.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L66" class="external-link">srcts/scheduler/status.ts:66</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L66" class="external-link">srcts/scheduler/status.ts:66</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -632,7 +632,7 @@ has a block whose latest evaluation the transport could not send.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>Its standard output, from the latest reply.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L68" class="external-link">srcts/scheduler/status.ts:68</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L68" class="external-link">srcts/scheduler/status.ts:68</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -641,7 +641,7 @@ has a block whose latest evaluation the transport could not send.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>Its standard error, from the latest reply.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L70" class="external-link">srcts/scheduler/status.ts:70</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L70" class="external-link">srcts/scheduler/status.ts:70</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -653,7 +653,7 @@ has a block whose latest evaluation the transport could not send.</td>
 </td>
 <td>The result’s summary from that reply, as “&lt;data.frame&gt; [150 ×
 7]”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L72" class="external-link">srcts/scheduler/status.ts:72</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L72" class="external-link">srcts/scheduler/status.ts:72</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -666,7 +666,7 @@ has a block whose latest evaluation the transport could not send.</td>
 <td>Why the block is invalid or waiting, from that reply, as R sends it.
 Where an input or a block upstream keeps the block waiting, the
 scheduler writes it, naming what the block waits for.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L78" class="external-link">srcts/scheduler/status.ts:78</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L78" class="external-link">srcts/scheduler/status.ts:78</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -684,7 +684,7 @@ sight then, so the block’s evaluation with parameters is not sent. It is
 null for any other block. That includes a block for which R replied
 <code>waiting</code>, which runs once an evaluation with parameters
 asks, as its save button does.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L86" class="external-link">srcts/scheduler/status.ts:86</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L86" class="external-link">srcts/scheduler/status.ts:86</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -698,7 +698,7 @@ asks, as its save button does.</td>
 “The evaluation could not be sent to R: The transport is closed.”. It
 holds until R next replies for the block. R never got that evaluation,
 so this is no condition.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L93" class="external-link">srcts/scheduler/status.ts:93</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L93" class="external-link">srcts/scheduler/status.ts:93</a></td>
 </tr>
 </tbody>
 </table>
@@ -713,7 +713,7 @@ so this is no condition.</td>
 <code>"stale"</code> | <code>"waiting"</code> | <code>"invalid"</code> |
 <code>"ready"</code> | <code>"failed"</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L27" class="external-link">srcts/scheduler/status.ts:27</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L27" class="external-link">srcts/scheduler/status.ts:27</a></p>
 <p>A block’s status is the first of these that holds: - It reads
 <code>waiting</code> while an input or a block upstream keeps it from
 running, as its <code>keptWaiting</code> says. - It reads
@@ -734,7 +734,7 @@ runs only once asked, such as by its save button.</p>
 <p><strong>KeptWaiting</strong> = { <code>unlinked</code>: readonly
 <code>string</code>[]; } | { <code>upstream</code>: readonly <a href="Board.html#blockid"><code>BlockId</code></a>[]; }</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L39" class="external-link">srcts/scheduler/status.ts:39</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L39" class="external-link">srcts/scheduler/status.ts:39</a></p>
 <p>What keeps a block from running: the inputs that no link feeds, or
 else the blocks upstream that read failed, invalid or waiting.</p>
 <div class="section level3">
@@ -761,7 +761,7 @@ else the blocks upstream that read failed, invalid or waiting.</p>
 <td><code>unlinked</code></td>
 <td>readonly <code>string</code>[]</td>
 <td>The data inputs that no link feeds.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L42" class="external-link">srcts/scheduler/status.ts:42</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L42" class="external-link">srcts/scheduler/status.ts:42</a></td>
 </tr></tbody>
 </table>
 <hr>
@@ -787,7 +787,7 @@ else the blocks upstream that read failed, invalid or waiting.</p>
 <td><code>upstream</code></td>
 <td>readonly <a href="Board.html#blockid"><code>BlockId</code></a>[]</td>
 <td>The blocks upstream that read failed, invalid or waiting.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/scheduler/status.ts#L46" class="external-link">srcts/scheduler/status.ts:46</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/scheduler/status.ts#L46" class="external-link">srcts/scheduler/status.ts:46</a></td>
 </tr></tbody>
 </table>
 <hr>
@@ -797,7 +797,7 @@ else the blocks upstream that read failed, invalid or waiting.</p>
 <div class="section level2">
 <h2 id="condition">Condition<a class="anchor" aria-label="anchor" href="#condition"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/protocol/messages.ts#L241" class="external-link">srcts/protocol/messages.ts:241</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/protocol/messages.ts#L248" class="external-link">srcts/protocol/messages.ts:248</a></p>
 <p>A condition that R raised for what the client asked of it, as R’s
 reply holds it.</p>
 <div class="section level3">
@@ -826,7 +826,7 @@ reply holds it.</p>
 <code>"warning"</code>
 </td>
 <td>Whether it is an error, a warning or a message.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/protocol/messages.ts#L243" class="external-link">srcts/protocol/messages.ts:243</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/protocol/messages.ts#L250" class="external-link">srcts/protocol/messages.ts:250</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -836,7 +836,7 @@ reply holds it.</p>
 <code>string</code>[]</td>
 <td>The class vector it has in R, as [“simpleWarning”, “warning”,
 “condition”].</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/protocol/messages.ts#L247" class="external-link">srcts/protocol/messages.ts:247</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/protocol/messages.ts#L254" class="external-link">srcts/protocol/messages.ts:254</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -845,7 +845,7 @@ reply holds it.</p>
 <td><a href="#phase"><code>Phase</code></a></td>
 <td>What raised it. A condition that R raises itself, such as for an
 evaluation that a lock refuses, has none.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/protocol/messages.ts#L252" class="external-link">srcts/protocol/messages.ts:252</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/protocol/messages.ts#L259" class="external-link">srcts/protocol/messages.ts:259</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -853,7 +853,7 @@ evaluation that a lock refuses, has none.</td>
 </td>
 <td><code>string</code></td>
 <td>Its message, as conditionMessage() gives it in R.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/protocol/messages.ts#L254" class="external-link">srcts/protocol/messages.ts:254</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/protocol/messages.ts#L261" class="external-link">srcts/protocol/messages.ts:261</a></td>
 </tr>
 </tbody>
 </table>
@@ -868,7 +868,7 @@ evaluation that a lock refuses, has none.</td>
 | <code>"block_eval"</code> | <code>"result_summary"</code> |
 <code>"output"</code> | <code>"request"</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a98509bec62f38f30f3a9397fd81fa71fc92d226/srcts/protocol/messages.ts#L258" class="external-link">srcts/protocol/messages.ts:258</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/protocol/messages.ts#L265" class="external-link">srcts/protocol/messages.ts:265</a></p>
 <p>What raised a condition in R.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

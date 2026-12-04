@@ -160,6 +160,13 @@ it out, as it runs every plugin class that `available_plugins()` gives.
 So the user can add the first block to the board that
 `serve(new_board())` draws.
 
+The definition of a plugin class in JavaScript agrees with the class in
+R: the class of a frontend has `frontend`, and the class of a storage
+plugin has `storage`. R tells the client which of the app's plugins it
+runs as the frontend and which as the storage plugin. The client opens
+no board where a class disagrees, and names the module that defines the
+class.
+
 The version of a plugin class is the version of the shape of its
 plugins' state, a whole number from 1, which the class's method of
 `plugin_version()` gives, and which is 1 for a class without one. A
