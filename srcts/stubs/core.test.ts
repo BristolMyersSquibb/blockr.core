@@ -406,7 +406,7 @@ describe("the CoreApi for tests", () => {
       hello: withPlugins(
         {
           "blockr.test": {
-            grid_plugin: { name: "Grid" },
+            grid_plugin: { name: "Grid", frontend: true },
             notes_plugin: { name: "Notes" },
           },
         },

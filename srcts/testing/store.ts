@@ -87,13 +87,17 @@ interface ClassName {
 }
 
 // A plugin that withPlugins() has the app run: its class's name, the state
-// that the opening board holds for it, if any, and the board options that it
+// that the opening board holds for it, if any, the board options that it
 // reads, if any, as the method of R's `plugin_options()` for its class names
-// them.
+// them, and whether R runs it as the app's frontend or as its storage plugin,
+// as R does where its class in R extends `frontend_plugin` or
+// `storage_plugin`.
 export interface GivenPlugin {
   readonly name: string;
   readonly state?: Json;
   readonly options?: readonly OptionId[];
+  readonly frontend?: true;
+  readonly storage?: true;
 }
 
 // Where R serves the module of the plugin class with the id given, as the
@@ -148,6 +152,8 @@ export function withPlugins(
     name: plugin.name,
     version: version(cls),
     ...(plugin.options === undefined ? {} : { options: [...plugin.options] }),
+    ...(plugin.frontend === true ? { frontend: true } : {}),
+    ...(plugin.storage === true ? { storage: true } : {}),
     module: pluginUrl(cls),
   });
   const same = (a: ClassName, b: ClassName): boolean => a.package === b.package && a.id === b.id;

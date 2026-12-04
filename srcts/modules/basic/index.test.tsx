@@ -889,7 +889,7 @@ function storagePlugin(controls: (args: { core: CoreApi; plugin: PluginClassId }
     },
   };
   return {
-    options: withClasses([cls], plugins([cls, "Session"]), withoutPlugins(HELLO, FILE_STORAGE)),
+    options: withClasses([cls], { "blockr.test": { session_plugin: { name: "Session", storage: true } } }, withoutPlugins(HELLO, FILE_STORAGE)),
     set(next: (args: { core: CoreApi; plugin: PluginClassId }) => readonly StorageControl[]): void {
       current = next;
       for (const listener of [...listeners]) listener();

@@ -104,7 +104,13 @@ export type Answer = (
 
 /** What stubCore() takes. */
 export interface StubCoreOptions {
-  /** R's reply to hello, that of the fixture hello unless given. */
+  /**
+   * R's reply to hello, that of the fixture hello unless given.
+   * A reply that the test writes says in the entry of each of the app's
+   * plugins whether R runs it as the frontend, in `frontend`, or as the
+   * storage plugin, in `storage`, as R's reply does. Core refuses a class
+   * whose `frontend` or `storage` disagrees.
+   */
   readonly hello?: HelloReply;
   /**
    * The values that R holds of blockr options, by name. R holds none unless

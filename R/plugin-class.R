@@ -59,6 +59,14 @@
 #' So the user can add the first block to the board that `serve(new_board())`
 #' draws.
 #'
+#' The definition of a plugin class in JavaScript agrees with the class in R:
+#' the class of a frontend has `frontend`, and the class of a storage plugin
+#' has `storage`.
+#' R tells the client which of the app's plugins it runs as the frontend and
+#' which as the storage plugin.
+#' The client opens no board where a class disagrees, and names the module
+#' that defines the class.
+#'
 #' The version of a plugin class is the version of the shape of its plugins'
 #' state, a whole number from 1, which the class's method of `plugin_version()`
 #' gives, and which is 1 for a class without one.
@@ -630,6 +638,9 @@ checked_plugin_options <- function(x) {
 # each with the package and the id of its class, the class's name and version,
 # the IDs of the board options that its plugin reads, its module and its
 # requests, which R answers the plugin's requests with.
+# Each also says whether R runs it as the app's frontend, in `frontend`, and
+# whether as the app's storage plugin, in `storage`. R sends both to the
+# client, which checks that the class's definition in JavaScript agrees.
 # R gets the version, the board options and the requests from the class's
 # methods of `plugin_version()`, `plugin_options()` and `plugin_requests()`,
 # called on the plugin that the class's constructor makes, and stops the app
@@ -719,6 +730,8 @@ app_plugins <- function(rows, available = available_plugin_classes()) {
           name = cls[["name"]],
           version = checked_plugin_version(plugin),
           options = checked_plugin_options(plugin),
+          frontend = is_frontend_plugin(plugin),
+          storage = is_storage_plugin(plugin),
           module = cls[["module"]],
           requests = checked_plugin_requests(plugin)
         )

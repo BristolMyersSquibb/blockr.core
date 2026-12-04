@@ -5,9 +5,10 @@
 # available packages offer each other, `modules`, by package and then by name,
 # as `offered_modules()` gives them, the app's plugins, `plugins`, as an array
 # in the order of the rows that `serve()` takes, each with the package and the
-# id of its class, the class's name and version, and where R serves the
-# class's module, as `app_plugins()` gives them, what the app's frontend reads
-# of the arguments of `serve()`, `frontend`, as `frontend_reply()` writes it,
+# id of its class, the class's name and version, whether R runs it as the app's
+# frontend or its storage plugin, and where R serves the class's module, as
+# `app_plugins()` gives them, what the app's frontend reads of the arguments of
+# `serve()`, `frontend`, as `frontend_reply()` writes it,
 # the app's board options, `options`, by package and then by ID, each with
 # where R serves its module and the version of its shape, as `app_options()`
 # gives them, and the versions of the packages that all of these come from.
@@ -176,8 +177,9 @@ request_entry_reply <- function(x) {
 
 # One of the app's plugins as the client gets it, the `PluginEntry` of
 # srcts/protocol/messages.ts: the package and the id of its class, the class's
-# name and version, the IDs of the board options that its plugin reads, and
-# where R serves the class's module.
+# name and version, the IDs of the board options that its plugin reads,
+# whether R runs it as the app's frontend and whether as its storage plugin,
+# each said only where it is so, and where R serves the class's module.
 plugin_entry_reply <- function(x) {
   c(
     list(
@@ -187,6 +189,8 @@ plugin_entry_reply <- function(x) {
       version = x[["version"]],
       options = I(x[["options"]])
     ),
+    if (isTRUE(x[["frontend"]])) list(frontend = TRUE),
+    if (isTRUE(x[["storage"]])) list(storage = TRUE),
     served_module(x[["module"]])
   )
 }

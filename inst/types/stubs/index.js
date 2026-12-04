@@ -12855,6 +12855,20 @@ function runPlugins(deps) {
   }
   return { appPlugins: appPlugins2, pluginClass, storage, mountPlugin, frontend, start: start3 };
 }
+var RUN_AS = [
+  { member: "frontend", extended: "frontend_plugin", as: "the app's frontend" },
+  { member: "storage", extended: "storage_plugin", as: "the app's storage plugin" }
+];
+function disagreements(cls, entry) {
+  const named5 = `The plugin class "${idText(cls.id)}"`;
+  return RUN_AS.flatMap(({ member, extended, as }) => {
+    const has = cls[member] !== void 0;
+    if (has === (entry[member] === true)) return [];
+    return [
+      has ? `${named5} has a ${member}, but its entry in R's reply does not say that R runs its plugin as ${as}. R says so only where the class extends ${extended} in R.` : `${named5} has no ${member}, but its entry in R's reply says that R runs its plugin as ${as}. R says so where the class extends ${extended} in R.`
+    ];
+  });
+}
 
 // srcts/core/requests.ts
 init_trace2();
@@ -14220,14 +14234,17 @@ function start2(options) {
         refuse2(module, "a plugin class", errorMessage(error));
         continue;
       }
-      const refused2 = (cls.commands ?? []).flatMap((command2) => {
-        try {
-          commands.register(id2.package, command2);
-          return [];
-        } catch (error) {
-          return [errorMessage(error)];
-        }
-      });
+      const refused2 = [
+        ...disagreements(cls, module.source),
+        ...(cls.commands ?? []).flatMap((command2) => {
+          try {
+            commands.register(id2.package, command2);
+            return [];
+          } catch (error) {
+            return [errorMessage(error)];
+          }
+        })
+      ];
       if (refused2.length > 0) refuse2(module, "a plugin class", refused2.join(" "));
     }
     if (failures.length > 0) throw new Error([...failures.map(({ message }) => message), noBoard(failures.length)].join("\n"));
@@ -16320,7 +16337,7 @@ function withoutNumber(level) {
 
 // inst/protocol/fixtures/hello.json
 var hello_default = {
-  description: "The handshake of a core app. The client names every capability, and R, which runs requests in the session's process, names cancel and progress but not interrupt. Its reply carries everything the client needs before it draws the board: the block registry, an array that holds the entry of every class registered, each with the package and the id of its class, the upload block's included, each with the board options that its UI module reads, each by its package and its id, none for core's classes, and those of its outputs, and the renderers of its outputs, each with the package of its module and its name as its id, where the modules that core offers other packages' UIs are served, by package and then by name, the app's plugins, an array in the order of the rows that serve() takes, core's basic frontend, its storage plugin and its Edit board plugin, each with the package and the id of its class, its class's name and version, the board options that it reads, dark_mode of blockr.core for core's basic frontend, and where the module of its class is served, since the script passes serve() no plugins and no other package lists a plugin class, nothing in frontend, since core's basic frontend takes no argument of serve(), core's board options, by package and then by id, each with where its module is served and the version of its shape, since every app uses core, no lock, and the opening board that the app script built, as a JSON board, which holds the value of n_rows under blockr.core and then under its id. R drew the ids that the script left out, that of the link from a to f and the board's, which the script gave a name but no id, so the JSON board holds every id, as one that the client saves does.",
+  description: "The handshake of a core app. The client names every capability, and R, which runs requests in the session's process, names cancel and progress but not interrupt. Its reply carries everything the client needs before it draws the board: the block registry, an array that holds the entry of every class registered, each with the package and the id of its class, the upload block's included, each with the board options that its UI module reads, each by its package and its id, none for core's classes, and those of its outputs, and the renderers of its outputs, each with the package of its module and its name as its id, where the modules that core offers other packages' UIs are served, by package and then by name, the app's plugins, an array in the order of the rows that serve() takes, core's basic frontend, its storage plugin and its Edit board plugin, each with the package and the id of its class, its class's name and version, the board options that it reads, dark_mode of blockr.core for core's basic frontend, whether R runs it as the app's frontend, true in frontend for core's basic frontend, or as its storage plugin, true in storage for core's storage plugin, and where the module of its class is served, since the script passes serve() no plugins and no other package lists a plugin class, nothing in frontend, since core's basic frontend takes no argument of serve(), core's board options, by package and then by id, each with where its module is served and the version of its shape, since every app uses core, no lock, and the opening board that the app script built, as a JSON board, which holds the value of n_rows under blockr.core and then under its id. R drew the ids that the script left out, that of the link from a to f and the board's, which the script gave a name but no id, so the JSON board holds every id, as one that the client saves does.",
   client: [
     {
       id: "1",
@@ -16672,6 +16689,7 @@ var hello_default = {
             name: "Basic frontend",
             version: 1,
             options: [{ package: "blockr.core", id: "dark_mode" }],
+            frontend: true,
             module: "blockr.core/basic.js?v=0f3d8e21",
             css: "blockr.core/basic.css?v=6a9b2c4e"
           },
@@ -16681,6 +16699,7 @@ var hello_default = {
             name: "File storage",
             version: 1,
             options: [],
+            storage: true,
             module: "blockr.core/file-storage.js?v=8e1f0b2d"
           },
           {
