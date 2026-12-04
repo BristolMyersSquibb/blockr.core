@@ -148,7 +148,7 @@ The registry logs at error only what the command's own code throws, with its sta
 It logs no refusal, since the call hands the refusal to its caller ([Logging](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#logging)).
 
 Plugins get the command registry through [`CoreApi.commands`](typescript/Core-API.html#property-coreapicommands).
-Where it refuses a command or a batch, of whatever origin, core tells the user why through a notification of the code `board_edit_failed`, and `run()` still rejects.
+Where it refuses a command or a batch, of whatever origin, core tells the user why through a notification of the code `board_edit_failed`, and `run()` still rejects ([Edits that the store or the command registry refuses](core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
 A caller that shows the reason itself passes a notifier in the options of `run()`, which takes the notification in place of core.
 A host's `submit()` runs its command through the registry itself, and raises the notification about the host's block or board option ([Where an edit stops](editing-the-board.html#where-an-edit-stops)).
 

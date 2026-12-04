@@ -39,9 +39,9 @@ Core hands each out as it is, narrowed, or with a notification of what fails:
 
 | Member | What it gives | Where it comes from |
 |---|---|---|
-| [`store`](typescript/Core-API.html#property-coreapistore) | The board, the deltas that change it, its undo history, and [`open()`](typescript/Store.html#storeopen), which opens another board | The store, in [`srcts/store`][store] |
-| [`commands`](typescript/Core-API.html#property-coreapicommands) | The command registry, through which every edit runs | [`srcts/commands`][commands] |
-| [`boardActions`](typescript/Core-API.html#property-coreapiboardactions) | The board actions that a menu of a target offers, their menus and their advanced actions | [`srcts/actions`][actions] |
+| [`store`](typescript/Core-API.html#property-coreapistore) | The board, the deltas that change it, its undo history, and [`open()`](typescript/Store.html#storeopen), which opens another board | The store, in [`srcts/store`][store], which [The store, deltas and steps](store.html) covers |
+| [`commands`](typescript/Core-API.html#property-coreapicommands) | The command registry, through which every edit runs | [`srcts/commands`][commands], which [The command registry](command-registry.html) covers |
+| [`boardActions`](typescript/Core-API.html#property-coreapiboardactions) | The board actions that a menu of a target offers, their menus and their advanced actions | [`srcts/actions`][actions], which [Board actions](board-actions.html) covers |
 | [`scheduler`](typescript/Core-API.html#property-coreapischeduler) | The scheduler's `demand()`, `evaluate()`, `invalidate()`, `status()` and `subscribe()`, without the methods that core alone calls | [`srcts/scheduler`][scheduler] |
 | [`blockRegistry()`](typescript/Core-API.html#coreapiblockregistry) | The block registry, as R's reply to `hello` gives it | The store |
 | [`options`](typescript/Core-API.html#property-coreapioptions) | The board options that packages register, and the value that the board holds of each | The store |
@@ -65,7 +65,7 @@ Core hands out the store and the command registry through `CoreApi` with one cha
 The function `refusing()` of [`core.ts`][core-ts] wraps the store's [`apply()`](typescript/Store.html#storeapply), [`undo()`](typescript/Store.html#storeundo) and [`redo()`](typescript/Store.html#storeredo), and the command registry's [`run()`](typescript/Commands.html#commandsrun):
 
 1. A plugin makes an edit through `core.store` or `core.commands`, of whatever origin.
-2. The store or the command registry refuses the edit, and throws or rejects with the reason.
+2. The store or the command registry refuses the edit, and throws or rejects with the reason ([Where an edit stops](editing-the-board.html#where-an-edit-stops)).
 3. Core raises a notification of the code `board_edit_failed`, which concerns the board.
    It concerns no block, since core knows the origin of the edit but not the plugin that made it.
 4. The call still throws or rejects with the reason.
@@ -177,6 +177,7 @@ The UI module of a block's class gets a [`BlockHost`](typescript/Blocks.html#blo
 - Its [`submit()`](typescript/Blocks.html#blockhostsubmit) runs core's command `change_block`, as one step of the user.
   The store commits the step, and the host announces the new state, before `submit()` resolves.
   The command unsets each state arg that the change gives as undefined.
+  The guide [Editing the board](editing-the-board.html) follows the edit from there.
 - Its [`request()`](typescript/Blocks.html#blockhostrequest) sends a request of the block's class (below).
 - Its [`evaluate()`](typescript/Blocks.html#blockhostevaluate) has the scheduler evaluate the block once with parameters, such as a save button's `{ save: true }`.
   The block's `block_eval()` method reads them.

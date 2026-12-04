@@ -8,8 +8,9 @@ A block's UI submits a change of the block's state through its host, or the user
 The edit ends once the store has applied the step and the scheduler has raised the revision of each block whose recipe changed.
 What follows, as R evaluates the blocks that are demanded, is the third flow, which the guide [Evaluating a block](evaluating-a-block.html) follows.
 
-Three guides explain the modules that an edit passes through:
+Four guides explain the modules that an edit passes through:
 
+- [Core API and the hosts](core-api.html) explains the hosts, through which the UIs of blocks and board options submit, and `CoreApi`, through which plugins edit.
 - [The store, deltas and steps](store.html) explains how the store applies, checks and undoes a step.
 - [The command registry](command-registry.html) explains commands, and how the registry runs a command alone or in a batch.
 - [Board actions](board-actions.html) explains how menus, quick actions and advanced actions gather from the user what an edit needs.
@@ -144,12 +145,16 @@ The registry's `run()` rejects with a [`CommandError`](typescript/Commands.html#
 
 The user learns why through a notification of the code `board_edit_failed`:
 
-- Core raises it where an edit through `CoreApi` is refused, whatever its origin.
+- Core raises it where an edit through `CoreApi` is refused, whatever its origin ([Edits that the store or the command registry refuses](core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
 - A host raises it where its `submit()` is refused, and the notification concerns the host's block or board option.
 
 A caller that shows the reason itself passes a notifier, which takes the notification in place of core.
 Core's inputs do so, since they show the reason below themselves.
 The call rejects with the reason either way ([Notifications](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#taking-a-calls-notifications)).
+
+A submit can also stop at its host, before it reaches the command registry.
+A host refuses a submit once it is no longer bound: a block's host once another board has opened or its block has left the board, and a board option's host once another board has opened or its mount has ended.
+Its `submit()` then rejects at once, and raises no notification ([A block's host](core-api.html#a-blocks-host), [A board option's host](core-api.html#a-board-options-host)).
 
 ## Spans
 
