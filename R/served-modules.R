@@ -250,21 +250,14 @@ preload_links <- function(runtime, modules = list()) {
       then[["url"]][css(then)])
   )
 
-  link <- function(url, ...) {
-    shiny::tags$link(rel = "modulepreload", href = paste0("./", url), ...)
+  link <- function(url, rel = "modulepreload", ...) {
+    shiny::tags$link(rel = rel, href = paste0("./", url), ...)
   }
 
   shiny::tagList(
     lapply(early, link),
     lapply(late, link, fetchpriority = "low"),
-    lapply(
-      paste0("./", styles),
-      function(url) {
-        shiny::tags$link(
-          rel = "preload", href = url, as = "style", fetchpriority = "low"
-        )
-      }
-    )
+    lapply(styles, link, rel = "preload", as = "style", fetchpriority = "low")
   )
 }
 

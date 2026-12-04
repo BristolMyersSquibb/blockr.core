@@ -1936,6 +1936,27 @@ test_that("the page names the files that it imports, which R serves at once", {
   expect_no_match(page$head, "missing-block", fixed = TRUE)
 })
 
+test_that("a page whose modules ship no stylesheet does not preload itself", {
+
+  # A module of its own content, with no stylesheet beside it.
+  dir <- withr::local_tempdir()
+  file <- file.path(dir, "my-block.js")
+  writeLines(paste0("export const dir = ", deparse(dir), ";"), file)
+
+  module <- js_module(file, package = NULL)
+  page <- htmltools::renderTags(serve_page(modules = list(module)))
+
+  expect_match(
+    page$head,
+    paste0("<link rel=\"modulepreload\" href=\"./", served_url(module), "\""),
+    fixed = TRUE
+  )
+
+  # No link names the page itself, at `./`, which the browser would fetch a
+  # second time, as a stylesheet.
+  expect_no_match(page$head, "href=\"./\"", fixed = TRUE)
+})
+
 test_that("the page names what the runtime and the modules import up front", {
 
   # A package whose module imports its vendor file and core's controls, and
