@@ -11319,21 +11319,24 @@ function start(options) {
       log.error(error);
       raise(coreNotification("board_open_failed", "error", error.message, { module: sourceModule({ plugin }, plugin.package) }));
     };
-    let loaded2;
+    let given;
     try {
-      loaded2 = await opening2.step("storage.load", async () => storage.load?.({ core, plugin, signal: signal5 }));
+      given = await opening2.step("storage.load", async () => storage.load?.({ core, plugin, signal: signal5 }));
     } catch (error) {
       refuse2(
         new Error(`The load() of the storage plugin "${idText(plugin)}" failed, so core opens the board that R sent: ${errorMessage2(error)}`, {
           cause: error
         })
       );
-      return { plugin, text: void 0, opened: void 0 };
+      return { plugin, text: void 0, loaded: void 0 };
     }
-    if (loaded2 === void 0) return { plugin, text: void 0, opened: void 0 };
-    const opened = isObject2(loaded2) && typeof loaded2.opened === "function" ? loaded2.opened : void 0;
-    const kept = { plugin, text: void 0, opened };
-    if (!isObject2(loaded2) || typeof loaded2.text !== "string") {
+    if (given === void 0) return { plugin, text: void 0, loaded: void 0 };
+    const kept = {
+      plugin,
+      text: void 0,
+      loaded: isObject2(given) && typeof given.loaded === "function" ? given.loaded : void 0
+    };
+    if (!isObject2(given) || typeof given.text !== "string") {
       refuse2(
         new Error(
           `The load() of the storage plugin "${idText(plugin)}" resolved with something other than an object that holds the text of a JSON board, so core opens the board that R sent.`
@@ -11341,13 +11344,15 @@ function start(options) {
       );
       return kept;
     }
-    if (loaded2.opened !== void 0 && opened === void 0) {
+    if (given.loaded !== void 0 && kept.loaded === void 0) {
       refuse2(
-        new Error(`The load() of the storage plugin "${idText(plugin)}" resolved with an opened that is not a function, so core opens the board that R sent.`)
+        new Error(
+          `The load() of the storage plugin "${idText(plugin)}" resolved with something other than a function in loaded, so core opens the board that R sent.`
+        )
       );
       return kept;
     }
-    const { text } = loaded2;
+    const { text } = given;
     try {
       JSON.parse(text);
     } catch (error) {
@@ -11356,18 +11361,18 @@ function start(options) {
       );
       return kept;
     }
-    return { plugin, text, opened };
+    return { ...kept, text };
   }
   function tellOpened(asked, opened, raise) {
     const { plugin } = asked;
     try {
-      asked.opened?.(opened);
+      asked.loaded?.(opened);
     } catch (error) {
-      const why = new Error(`The storage plugin "${idText(plugin)}" failed as core told it through opened() whether its board opened: ${errorMessage2(error)}`, {
+      const why = new Error(`The storage plugin "${idText(plugin)}" failed as core told it through loaded() whether its board opened: ${errorMessage2(error)}`, {
         cause: error
       });
       log.error(why);
-      raise(coreNotification("after_load_failed", "error", why.message, { module: sourceModule({ plugin }, plugin.package) }));
+      raise(coreNotification("loaded_failed", "error", why.message, { module: sourceModule({ plugin }, plugin.package) }));
     }
   }
   async function afterMigrations(board, store, run) {

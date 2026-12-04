@@ -159,13 +159,13 @@ Core calls [`load()`](typescript/Saving-and-opening.html#storageload) once, as t
 Core calls no [`load()`](typescript/Saving-and-opening.html#storageload) as a later board opens, so a control such as New gets the board that R sent.
 Core's own storage plugin has no [`load()`](typescript/Saving-and-opening.html#storageload), so an app that runs it opens the board that R sent as its page starts.
 
-The plugin's [`load()`](typescript/Saving-and-opening.html#storageload) resolves with an object that holds the board's text, and may hold a function `opened()`.
-Core calls `opened()` once a board has opened, in step 13 of [Starting the page](starting-the-page.html#the-steps).
+The plugin's [`load()`](typescript/Saving-and-opening.html#storageload) resolves with an object that holds the board's text, and may hold a function `loaded()`.
+Core calls `loaded()` once a board has opened, in step 13 of [Starting the page](starting-the-page.html#the-steps).
 It passes whether the board that opened is the one that [`load()`](typescript/Saving-and-opening.html#storageload) named.
 That is false if core opened the board that R sent instead.
 The storage plugin of blockr.storage holds the record that the page's URL names as open only if it is true.
 So when the user next saves, the plugin adds a version to that record only if the board on the page came from it.
-Core calls `opened()` before the frontend draws the board, so that the storage controls show that record from the first draw.
+Core calls `loaded()` before the frontend draws the board, so that the storage controls show that record from the first draw.
 The board may still lack board options that the frontend and the plugins require.
 Core adds them before the frontend draws the board, and before it calls the `start` of each plugin.
 So a plugin that keeps the text of the board that it opened takes that text in its `start`.
@@ -249,11 +249,11 @@ The dock draws the same controls in its navbar, with its own components ([The do
   It reads the plugin classes that the store holds registered, and the app's plugins from R's reply to `hello`.
 - **Calls:** the function `inRole()` of [`srcts/store/plugins.ts`][store-plugins-ts], which finds the app's plugins whose class has `storage`.
   As core registers a class, `createRegistrations()` of [`srcts/store/registrations.ts`][registrations-ts] checks its `storage`.
-  As the page starts, `askStorage()` of [`srcts/core/start.ts`][start-ts] calls [`load()`](typescript/Saving-and-opening.html#storageload), and `tellOpened()` calls the `opened()` that it resolved with, once the board has opened.
+  As the page starts, `askStorage()` of [`srcts/core/start.ts`][start-ts] calls [`load()`](typescript/Saving-and-opening.html#storageload), and `tellOpened()` calls the `loaded()` that it resolved with, once the board has opened.
 - **Tests:** the tests under `the plugins that run` in [`plugins.test.ts`][plugins-test] give a frontend core's storage plugin, another in its place, or none.
   The tests under `registering` in [`store.test.ts`][store-test] refuse a `storage` of the wrong kind.
   The tests under `starting the page` and `a board opened later` in [`start.test.ts`][start-test] call [`load()`](typescript/Saving-and-opening.html#storageload), and open the board that it names or keep R's.
-  They also check what `opened()` learns, and that core calls it once, as the page starts.
+  They also check what `loaded()` learns, and that core calls it once, as the page starts.
 - **Reference:** [Saving and opening](typescript/Saving-and-opening.html#storage), with `Storage` and `StorageControl`, and [Core API](typescript/Core-API.html#coreapi).
 
 ### The storage controls of the basic frontend

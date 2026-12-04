@@ -240,13 +240,13 @@ function frontEnd(wait?: Promise<void>) {
 // names, and records the CoreApi and the plugin that it gets. If the load()
 // given resolves with undefined or an object, the plugin's load() resolves
 // with that. Otherwise it resolves with that as the board's text, and with an
-// opened() that records what core passes it, with the name of the board open
-// then, and then calls the opened() given, if the test gives one.
+// loaded() that records what core passes it, with the name of the board open
+// then, and then calls the loaded() given, if the test gives one.
 const SESSION: PluginClassId = interned("blockr.session", "session_plugin");
 
-function session(load: ((args: Parameters<NonNullable<Storage["load"]>>[0]) => Promise<unknown>) | undefined, opened?: (opened: boolean) => void) {
+function session(load: ((args: Parameters<NonNullable<Storage["load"]>>[0]) => Promise<unknown>) | undefined, loaded?: (opened: boolean) => void) {
   const loads: { core: CoreApi; plugin: PluginClassId; open: boolean }[] = [];
-  const openeds: { opened: boolean; board: string }[] = [];
+  const loadeds: { opened: boolean; board: string }[] = [];
   const storage: Storage = {
     controls: () => [],
     ...(load === undefined
@@ -258,15 +258,15 @@ function session(load: ((args: Parameters<NonNullable<Storage["load"]>>[0]) => P
             if (text === undefined || typeof text === "object") return text as Awaited<ReturnType<NonNullable<Storage["load"]>>>;
             return {
               text: text as string,
-              opened(yes: boolean) {
-                openeds.push({ opened: yes, board: args.core.store.board().name });
-                opened?.(yes);
+              loaded(yes: boolean) {
+                loadeds.push({ opened: yes, board: args.core.store.board().name });
+                loaded?.(yes);
               },
             };
           },
         }),
   };
-  return { loads, openeds, exports: classModule({ storage }) };
+  return { loads, loadeds, exports: classModule({ storage }) };
 }
 
 // R's reply of ok to the plugin's request given, with the answer given.
@@ -757,9 +757,9 @@ describe("starting the page", () => {
       'The load() of the storage plugin "session_plugin of blockr.session" resolved with something other than an object that holds the text of a JSON board, so core opens the board that R sent.',
     ],
     [
-      "load() resolves with an opened that is not a function",
-      () => Promise.resolve({ text: JSON.stringify(hello.board), opened: true }),
-      'The load() of the storage plugin "session_plugin of blockr.session" resolved with an opened that is not a function, so core opens the board that R sent.',
+      "load() resolves with something other than a function in loaded",
+      () => Promise.resolve({ text: JSON.stringify(hello.board), loaded: true }),
+      'The load() of the storage plugin "session_plugin of blockr.session" resolved with something other than a function in loaded, so core opens the board that R sent.',
     ],
   ])("keeps the board R sent where %s, naming why in a notification that concerns the storage plugin's package", async (_, load, message) => {
     const storage = session(load);
@@ -815,9 +815,9 @@ describe("starting the page", () => {
     );
   });
 
-  test("calls the opened() that load() resolves with, with true, once the board that load() named has opened, before the frontend draws it", async () => {
+  test("calls the loaded() that load() resolves with, with true, once the board that load() named has opened, before the frontend draws it", async () => {
     const basic = frontEnd();
-    // How often the frontend had drawn as opened() ran.
+    // How often the frontend had drawn as loaded() ran.
     let drawn: number | undefined;
     const storage = session(
       () => Promise.resolve(JSON.stringify({ ...hello.board, board: { ...hello.board.board, name: "From the URL" } })),
@@ -831,7 +831,7 @@ describe("starting the page", () => {
     s.r.options();
     await s.started.ready;
 
-    expect(storage.openeds).toEqual([{ opened: true, board: "From the URL" }]);
+    expect(storage.loadeds).toEqual([{ opened: true, board: "From the URL" }]);
     expect(drawn).toBe(0);
     expect(basic.renders).toHaveLength(1);
   });
@@ -840,7 +840,7 @@ describe("starting the page", () => {
     ["load() names a board that holds no JSON", () => Promise.resolve("{")],
     ["load() resolves with no text", () => Promise.resolve(3)],
     ["the board that load() names fails to open", () => Promise.resolve(JSON.stringify({ format: 1 }))],
-  ])("calls the opened() that load() resolves with, with false, once the board that R sent has opened, if %s", async (_, load) => {
+  ])("calls the loaded() that load() resolves with, with false, once the board that R sent has opened, if %s", async (_, load) => {
     const storage = session(load);
     const s = setup({ [BASIC]: frontEnd().exports, [pluginUrl(SESSION)]: storage.exports });
     const reported = logged();
@@ -850,10 +850,10 @@ describe("starting the page", () => {
     await s.started.ready;
     reported.restore();
 
-    expect(storage.openeds).toEqual([{ opened: false, board: "Iris review" }]);
+    expect(storage.loadeds).toEqual([{ opened: false, board: "Iris review" }]);
   });
 
-  test("goes on if the opened() that load() resolves with throws, naming why in a notification that concerns the storage plugin's package", async () => {
+  test("goes on if the loaded() that load() resolves with throws, naming why in a notification that concerns the storage plugin's package", async () => {
     const basic = frontEnd();
     const storage = session(
       () => Promise.resolve(JSON.stringify({ ...hello.board, board: { ...hello.board.board, name: "From the URL" } })),
@@ -869,22 +869,22 @@ describe("starting the page", () => {
     const core = await s.started.ready;
     reported.restore();
 
-    const message = 'The storage plugin "session_plugin of blockr.session" failed as core told it through opened() whether its board opened: boom';
+    const message = 'The storage plugin "session_plugin of blockr.session" failed as core told it through loaded() whether its board opened: boom';
     expect(core.store.board().name).toBe("From the URL");
     expect(basic.renders).toHaveLength(1);
     expect(reported.errors().map((line) => line.message)).toEqual([expect.stringContaining(message)]);
-    const named = core.notifications.get().filter((n) => notificationCode(n) === "after_load_failed");
+    const named = core.notifications.get().filter((n) => notificationCode(n) === "loaded_failed");
     expect(named.map((n) => [n.severity, n.source, n.about, n.message])).toEqual([
       [
         "error",
-        { kind: "core", code: "after_load_failed", module: { object: { plugin: SESSION }, package: "blockr.session" } },
+        { kind: "core", code: "loaded_failed", module: { object: { plugin: SESSION }, package: "blockr.session" } },
         { plugin: SESSION },
         message,
       ],
     ]);
   });
 
-  test("opens the board that load() names, and raises no notification, if load() resolves with no opened()", async () => {
+  test("opens the board that load() names, and raises no notification, if load() resolves with no loaded()", async () => {
     const storage: Storage = {
       controls: () => [],
       load: () => Promise.resolve({ text: JSON.stringify({ ...hello.board, board: { ...hello.board.board, name: "From the URL" } }) }),
@@ -1880,8 +1880,8 @@ describe("a board opened later", () => {
     expect(next?.store.canUndo()).toBe(false);
     expect(s.el.textContent).toBe("Iris review");
     expect(storage.loads).toHaveLength(1);
-    // Core called opened() once, as the page started.
-    expect(storage.openeds).toEqual([{ opened: true, board: "From the URL" }]);
+    // Core called loaded() once, as the page started.
+    expect(storage.loadeds).toEqual([{ opened: true, board: "From the URL" }]);
   });
 
   test("is the board that R sent under the load lock, which refuses the text of every other board", async () => {

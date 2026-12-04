@@ -374,7 +374,7 @@ export default {
           ? undefined
           : {
               text: '{"format": 1}',
-              opened: (opened: boolean) => {
+              loaded: (opened: boolean) => {
                 if (!opened) core.notifications.notify(plugin, { severity: "warning", code: "notes_kept", message: "The notes did not open." });
               },
             },
