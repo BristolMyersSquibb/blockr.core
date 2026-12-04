@@ -289,7 +289,7 @@ It checks what the module exports with `mountableModule()` of `srcts/mount`, as 
 
 ### The CoreApi for tests
 
-The function `stubCore()` starts core with the same `start()` as the page ([Starting the page](starting-the-page.html)).
+The function `stubCore()` starts core with the same [`start()`][start-ts] as the page ([Starting the page](starting-the-page.html)).
 Its transport plays R from the fixtures of the wire protocol:
 
 - R replies to `hello` with the reply of the fixture `hello`, `HELLO`, unless the test gives another.
@@ -459,7 +459,7 @@ The design page [Documentation of the new stack](https://github.com/BristolMyers
 - **Entry point:** [`srcts/stubs/index.ts`][stubs].
 - **Data:** each stub of a host holds the state or the value, the context, and its record of what the module did.
   The CoreApi for tests holds what core sent R, and what core and the modules logged.
-- **Calls:** `start()` and `pageFrontEnds()` of `srcts/core`, `mountableModule()` and `memoryStorage()` of `srcts/mount`, the modules of core's own plugin classes, and the fixtures of the wire protocol and of core's output classes.
+- **Calls:** [`start()`][start-ts] and `pageFrontEnds()` of `srcts/core`, `mountableModule()` and `memoryStorage()` of `srcts/mount`, the modules of core's own plugin classes, and the fixtures of the wire protocol and of core's output classes.
 - **Tests:** [`stubs.test.ts`][stubs-test], [`core.test.ts`][stubs-core-test] and [`menu-module.test.ts`][menu-module-test].
   A test in [`types.test.ts`][types-test] mounts a module on the stubs as core ships them.
 - **Reference:** [Stubs](typescript/Stubs.html).
@@ -500,6 +500,7 @@ The design page [Documentation of the new stack](https://github.com/BristolMyers
 [preload-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/preload.test.ts
 [import-map]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/import-map/index.ts
 [served-modules]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/R/served-modules.R
+[start-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts
 [stubs]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/index.ts
 [stubs-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/stubs.test.ts
 [stubs-core-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/core.test.ts
