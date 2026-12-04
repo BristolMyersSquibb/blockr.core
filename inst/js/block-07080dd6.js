@@ -198,7 +198,18 @@ function useSized(status) {
 import { useNotified, useStatus } from "@blockr/core/react";
 
 // srcts/internal/index.ts
-import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
+import {
+  asError,
+  asLogical,
+  asNumber,
+  download,
+  errorMessage,
+  isObject,
+  jsonEqual,
+  listing,
+  own,
+  pickFile
+} from "@blockr/core/util";
 
 // srcts/page/card.tsx
 import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";

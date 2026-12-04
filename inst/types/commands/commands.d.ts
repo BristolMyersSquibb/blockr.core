@@ -40,6 +40,9 @@ export interface CommandContext {
  * A command: an edit that a package registers, which reads the board and
  * returns deltas, and which menus, shortcuts, plugins and the assistant's
  * tools run alike, through the command registry.
+ * The guide to the command registry follows how the registry runs a command
+ * alone or in a batch
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html).
  */
 export interface Command<A extends Json = Json, P = A> {
     /**
@@ -64,9 +67,9 @@ export interface Command<A extends Json = Json, P = A> {
      * Its preflight: whether the command has what it needs on the board as it
      * is, with these args, such as the block that the args name. The command
      * registry runs it before the command's prepare() and again before its
-     * run(), and refuses a command that fails it. Menus grey such a command
-     * out. A pass promises nothing beyond itself, since run() and the store
-     * can still refuse.
+     * run(), and refuses a command that fails it. A menu leaves out what would
+     * run such a command, rather than greying it out. A pass promises nothing
+     * beyond itself, since run() and the store can still refuse.
      */
     preflight?(board: Board, args: A, context: CommandContext): boolean;
     /**
@@ -101,6 +104,9 @@ export interface Command<A extends Json = Json, P = A> {
  * Core creates a command registry for each store, and hands it to plugins, a
  * frontend among them, through `CoreApi`.
  * It ends with the store, as another board opens.
+ * The guide to the command registry follows how the registry runs a command
+ * alone or in a batch, and what stops it
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html).
  */
 export interface Commands {
     /**

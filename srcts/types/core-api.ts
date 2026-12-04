@@ -24,6 +24,9 @@ import type { RegistryEntry } from "./registry.ts";
  * The other modules that core mounts inside a frontend's layout, a block's UI,
  * a board option's UI and a renderer, get a host, a `BlockHost`, an
  * `OptionHost` or an `OutputHost`, which carries CoreApi as `core`.
+ * The guide Core API and the hosts says who gets CoreApi, what each member
+ * gives and how long CoreApi lasts
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html).
  */
 export interface CoreApi {
   /**
@@ -67,6 +70,9 @@ export interface CoreApi {
    * inputs.
    * Core registers its own and those that the classes of the app's plugins
    * list in `boardActions`, for each board that opens.
+   * The guide to board actions follows how core offers them in menus and runs
+   * them
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html).
    */
   readonly boardActions: {
     /**
@@ -415,6 +421,9 @@ export interface CoreApi {
   /**
    * The UI module of the block's class, mounted in the element until the
    * cleanup that the call returns runs.
+   * The guide Mounting modules follows the steps of the mount, and says how
+   * long it lasts and what core does where the module cannot draw
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
    */
   mountBlock(el: HTMLElement, block: BlockId): () => void;
   /**
@@ -445,12 +454,17 @@ export interface CoreApi {
    * The guide Evaluating a block follows a block from a frontend's demand
    * until core mounts its output
    * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html).
+   * The guide Mounting modules follows the steps of the mount, and says when
+   * core asks R for the output and how long the mount lasts
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
    */
   mountOutput(el: HTMLElement, block: BlockId): () => void;
   /**
-   * The board option's UI module, or the renderer that R picked to draw its
-   * value, mounted in the element until the cleanup that the call returns
-   * runs.
+   * The board option's UI, the `ui` of its definition, mounted in the element
+   * until the cleanup that the call returns runs.
+   * The guide Mounting modules follows the steps of the mount, and says how
+   * long it lasts
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
    */
   mountOption(el: HTMLElement, option: OptionId): () => void;
   /**
@@ -458,6 +472,9 @@ export interface CoreApi {
    * class, mounted in the element that a frontend places the plugin in, until
    * the cleanup that the call returns runs. It throws for a plugin that the
    * app does not run, or whose class has no `ui`.
+   * The guide Mounting modules follows the steps of the mount, and says how
+   * long it lasts
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
    */
   mountPlugin(el: HTMLElement, plugin: PluginClassId): () => void;
 }
@@ -533,8 +550,7 @@ export type NotificationSource = RSource | CoreSource | ModuleSource;
  * A package's module in the client, as a notification's source names it: a
  * plugin class's module, or one that core mounts for a block or a board
  * option. A block has two modules, the UI module of its class and the renderer
- * of its output. A board option has two as well: its own module, and the
- * renderer that the app may name to draw its value in place of its UI.
+ * of its output. A board option has one, its own module, whose `ui` draws it.
  */
 export interface SourceModule {
   /**
@@ -555,9 +571,8 @@ export interface SourceModule {
       };
   /**
    * The renderer, by its id, where the module is the renderer of the block's
-   * output or the renderer that draws the board option. A module without it
-   * is the block's UI module, the board option's own module or the plugin
-   * class's module.
+   * output. A module without it is the block's UI module, the board option's
+   * own module or the plugin class's module.
    */
   readonly renderer?: RendererId;
   /**
@@ -584,8 +599,7 @@ export interface RSource {
    * The module that made the request, for a request:
    * - Of a block class, the block's UI module.
    * - Of an output class or of a renderer, the renderer of the block's output.
-   * - Of a board option, the board option's own module or the renderer that
-   *   draws it.
+   * - Of a board option, the board option's own module.
    * - Of a plugin, the plugin class's module.
    * An evaluation and an output have none, since core asks R for them.
    */
@@ -742,6 +756,9 @@ export interface Raised {
  * So one module draws the plugin of its class, from the state that the board
  * holds under that id, and never names its own id. The render() function may
  * be async and may return its cleanup.
+ * The guide Mounting modules follows how core mounts the `ui` of a plugin
+ * class, and how long the mount lasts
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
  */
 export interface PluginModule {
   /**

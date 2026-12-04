@@ -23,7 +23,10 @@
 //   `exception.stacktrace`, as OpenTelemetry's conventions for exceptions name
 //   them. The stack trace is followed by those of the errors that caused it.
 // The attributes that the module sets win over those of the line with the same
-// name, so that a line names no other package or session.
+// name. The module also drops the line's own `blockr.package.name` and
+// `session.id` where it sets none: for a line of no package, and for a line
+// that it writes while no session runs. So a record names only the package
+// and the session that the module knows.
 //
 // Its tracing has every span that core and the modules of packages start on
 // the page record, and sends each span to the collector once it ends, over
@@ -32,6 +35,10 @@
 // provider and the StackContextManager as the API's globals, so that a span
 // stays active through synchronous calls alone. Each span names the session in
 // which it started by `session.id`, as each log record does.
+// The module's `session.id` wins over one that the span is given, as it starts
+// or later.
+// A span that starts while no session runs keeps one that it is given, though,
+// since the SDK has no way to remove an attribute.
 //
 // The records and the spans name the page's service by their resource's
 // `service.name`, the name that core hands the module from the blockr option
@@ -42,8 +49,9 @@ import { context, SeverityNumber, trace } from "@opentelemetry/api";
 import type { AnyValue, Attributes } from "@opentelemetry/api";
 import type { Resource } from "@opentelemetry/resources";
 import type { LogRecordExporter } from "@opentelemetry/sdk-logs";
-import type { SpanExporter, SpanProcessor } from "@opentelemetry/sdk-trace";
+import type { Span, SpanExporter, SpanProcessor } from "@opentelemetry/sdk-trace";
 import type { LogLevel, LogLine } from "../types/log.ts";
+import { without } from "../internal/index.ts";
 import {
   BatchLogRecordProcessor,
   BatchSpanProcessor,
@@ -101,7 +109,7 @@ export function otelLogger(options: OtelLoggerOptions): OtelLogger {
       severityText: line.level.toUpperCase(),
       body: line.message,
       attributes: {
-        ...(line.attributes as Attributes),
+        ...(without(line.attributes, ["blockr.package.name", "session.id"]) as Attributes),
         ...(line.package === null ? {} : { "blockr.package.name": line.package }),
         ...(session === undefined ? {} : { "session.id": session }),
         ...(line.error === undefined ? {} : exception(line.error)),
@@ -149,12 +157,23 @@ function resource(serviceName: string): Resource {
   return defaultResource().merge(resourceFromAttributes({ "service.name": serviceName }));
 }
 
-// Names the session of each span by `session.id` as the span starts, where a
-// session runs, over the attribute of that name that the span started with.
+// Names the session of each span by `session.id`, where a session runs as the
+// span starts: as the span starts, over the attribute of that name that it
+// started with, and again as it ends, while it can still be written, over one
+// that it was given since.
+// A span that starts while no session runs keeps a `session.id` that it is
+// given, since the SDK has no way to remove an attribute.
 function sessionNamer(sessionId: () => string | undefined): SpanProcessor {
+  const sessions = new WeakMap<Span, string>();
   return {
     onStart(span) {
       const session = sessionId();
+      if (session === undefined) return;
+      sessions.set(span, session);
+      span.setAttribute("session.id", session);
+    },
+    onEnding(span) {
+      const session = sessions.get(span);
       if (session !== undefined) span.setAttribute("session.id", session);
     },
     onEnd: () => undefined,

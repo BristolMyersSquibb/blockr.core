@@ -51,6 +51,47 @@ function asLogical(text) {
   if (["FALSE", "false", "False", "F"].includes(trimmed)) return false;
   return void 0;
 }
+function download(text, name2, doc = document) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = doc.createElement("a");
+  link.href = url;
+  link.download = name2;
+  link.hidden = true;
+  doc.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
+}
+function pickFile(doc = document) {
+  return new Promise((resolve, reject) => {
+    const input2 = doc.createElement("input");
+    input2.type = "file";
+    input2.accept = ".json,application/json";
+    input2.hidden = true;
+    input2.addEventListener(
+      "change",
+      () => {
+        const file = input2.files?.[0];
+        input2.remove();
+        if (file === void 0) resolve(null);
+        else file.text().then(resolve, reject);
+      },
+      { once: true }
+    );
+    input2.addEventListener(
+      "cancel",
+      () => {
+        input2.remove();
+        resolve(null);
+      },
+      { once: true }
+    );
+    doc.body.append(input2);
+    input2.click();
+  });
+}
 var init_util = __esm({
   "srcts/util/index.ts"() {
   }
@@ -9283,7 +9324,7 @@ function mountOption(deps, el, given) {
   let stopKeeping;
   const notified = /* @__PURE__ */ new Set();
   function bound() {
-    return !ended() && !deps.replaced.aborted;
+    return !deps.replaced.aborted;
   }
   const unboundError = () => new Error(`Another board opened, so the host of the board option "${named5}" no longer changes it.`);
   function current2() {
@@ -16001,14 +16042,20 @@ var edit_board_default = {
 
 // srcts/storage/storage.ts
 init_internal();
+var nothing2 = () => void 0;
 function coreStorage(doc) {
+  let withdraw = nothing2;
   return {
     controls({ core, plugin }) {
       const save = {
         kind: "button",
         id: "save",
         label: "Save",
-        run: () => saveBoard(core, doc ?? document)
+        run: () => {
+          withdraw();
+          withdraw = saveBoard(core, plugin, doc ?? document);
+          return Promise.resolve();
+        }
       };
       const open = {
         kind: "button",
@@ -16020,12 +16067,14 @@ function coreStorage(doc) {
     }
   };
 }
-function saveBoard(core, doc) {
+function saveBoard(core, plugin, doc) {
   try {
     download(core.store.save(), fileName(core.store.board()), doc);
-    return Promise.resolve();
+    return nothing2;
   } catch (error) {
-    return Promise.reject(asError(error));
+    const failure = asError(error);
+    core.log("blockr.core").error(failure);
+    return core.notifications.notify(plugin, { severity: "error", code: "board_save_failed", message: failure.message });
   }
 }
 async function openBoard(core, plugin, doc) {
@@ -16043,47 +16092,6 @@ function fileName(board, now = /* @__PURE__ */ new Date()) {
   const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
   const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
   return `${board.id}_${date}_${time}.json`;
-}
-function download(text, name2, doc = document) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const link = doc.createElement("a");
-  link.href = url;
-  link.download = name2;
-  link.hidden = true;
-  doc.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 0);
-}
-function pickFile(doc = document) {
-  return new Promise((resolve, reject) => {
-    const input2 = doc.createElement("input");
-    input2.type = "file";
-    input2.accept = ".json,application/json";
-    input2.hidden = true;
-    input2.addEventListener(
-      "change",
-      () => {
-        const file = input2.files?.[0];
-        input2.remove();
-        if (file === void 0) resolve(null);
-        else file.text().then(resolve, reject);
-      },
-      { once: true }
-    );
-    input2.addEventListener(
-      "cancel",
-      () => {
-        input2.remove();
-        resolve(null);
-      },
-      { once: true }
-    );
-    doc.body.append(input2);
-    input2.click();
-  });
 }
 
 // srcts/modules/file-storage/index.ts

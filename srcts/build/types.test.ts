@@ -658,7 +658,7 @@ await esbuild.build({ ...preset, entryPoints: ["src/text-renderer.tsx", "src/hea
 };
 
 test.each(["bundler", "nodenext"] as const)(
-  "a package's modules on the React SDK, the components, the binding and the plain-data helpers, and its build on the build preset, type-check against what core ships, as %s resolution finds them",
+  "a package's modules on the React SDK, the components, the binding and the general helpers, and its build on the build preset, type-check against what core ships, as %s resolution finds them",
   async (resolution) => {
     await installTypes();
     // The React that npm installs with `@blockr/core`, and what a package

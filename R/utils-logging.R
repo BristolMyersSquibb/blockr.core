@@ -20,6 +20,10 @@
 #'   the session whose message R handles as it writes the line, if any,
 #'   as `session.id`, Shiny's token of the session,
 #'   and `attributes`.
+#'   R drops an element of `attributes` that is named `blockr.package.name`
+#'   or `session.id`,
+#'   so that a record names no package but `pkg`,
+#'   and no session but the one whose message R handles.
 #'   The client sends its lines as records to the OpenTelemetry collector
 #'   whose URL the blockr option `otel_client_endpoint` gives,
 #'   at its path `v1/logs`,
@@ -445,7 +449,12 @@ cat_logger <- function(msg, level, pkg, asis, attributes) {
 # A line that R writes while it handles a message of a session names the
 # session by `session.id`, as R's spans of the messages do
 # (see `with_log_session()`).
+# R drops the line's own `blockr.package.name` and `session.id` from
+# `attributes`, so that a record names no package but `pkg`,
+# and no session but the one whose message R handles.
 otel_logger <- function(msg, level, pkg, asis, attributes) {
+
+  keep <- setdiff(names(attributes), c("blockr.package.name", "session.id"))
 
   otel::log(
     msg,
@@ -454,7 +463,7 @@ otel_logger <- function(msg, level, pkg, asis, attributes) {
     attributes = c(
       if (not_null(pkg)) list(blockr.package.name = pkg),
       if (not_null(logged_session$id)) list(session.id = logged_session$id),
-      attributes
+      attributes[keep]
     )
   )
 

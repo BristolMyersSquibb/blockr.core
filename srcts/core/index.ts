@@ -3,6 +3,8 @@
 // that opens, and how it runs the app's plugins, its frontend among them.
 // The guide Starting the page follows that order
 // (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html).
+// The guide Core API and the hosts says what CoreApi gives
+// (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html).
 
 export { createBlockrOptions } from "./blockr-options.ts";
 export type { BlockrOptions } from "./blockr-options.ts";

@@ -89,6 +89,9 @@ import { isBatch } from "./quick.ts";
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#the-advanced-action).
  * It meets the contract of a UI module, with CoreApi in place of a host
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract).
+ * The guide to board actions shows where core shows an advanced action, and
+ * what done() does
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html#advanced-actions).
  */
 export interface AdvancedModule {
   /**

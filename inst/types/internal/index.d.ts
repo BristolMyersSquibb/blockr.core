@@ -1,4 +1,4 @@
-export { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "../util/index.ts";
+export { asError, asLogical, asNumber, download, errorMessage, isObject, jsonEqual, listing, own, pickFile, } from "../util/index.ts";
 export { frozenCopy, isPackageName, quoted, without } from "./data.ts";
 export { givenModuleId, givenOptionId, givenPluginClassId, idAttributes, idNumber, idText, internedRecord, isIdRecord, nestedEntries, nestedRecord, nestedValue, } from "./ids.ts";
 export { interned } from "./interned.ts";

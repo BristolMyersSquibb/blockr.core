@@ -564,9 +564,10 @@
   With `"condition"`, R signals an error or a warning as a warning and every other line as a message, as `cnd_logger()` did.
   With `"otel"`, R writes each line through `otel::log()` as an OpenTelemetry record.
   The record's severity is the line's level, and its attributes are the package, as `blockr.package.name`, and the `attributes` that `write_log()` takes.
+  R drops an element of `attributes` that is named `blockr.package.name` or `session.id`, so that a record names no package but `pkg`, and no session but the one whose message R handles.
   Any other value is an error, and `cat_logger()` and `cnd_logger()` are no longer exported.
   Where `logger` is not set, R writes through OpenTelemetry where it has set up an exporter of logs, as the environment variable `OTEL_LOGS_EXPORTER` does, and to the console otherwise.
-  Where it is `"otel"` and no exporter is set up, writing a line fails, and so does `serve()` (#550, #551).
+  Where it is `"otel"` and no exporter is set up, writing a line fails, and so does `serve()` (#550, #551, #952).
 * Only the blockr option `log_level` drops a line: OpenTelemetry's own level, `OTEL_LOG_LEVEL`, drops none of core's records.
   Core works out the logger, the level and the blockr options `log_time` and `log_mem` each when it first needs them, and keeps them for the process, so that writing a line reads no option.
   As it starts an app, `serve()` drops what core keeps and works out the logger afresh.
@@ -653,6 +654,9 @@
 * A storage plugin tells the user why one of its buttons failed, through a notification of its own, since it alone knows its backend and when the failure is over.
   Its `controls()` gets the id of its class beside `core` for that.
   Core's file storage plugin raises a file that Open cannot read as an error of the code `board_open_failed`.
+  It raises a Save that fails as an error of the code `board_save_failed`, and logs the failure at error.
+  When the user saves again, it withdraws that notification first.
+  So a Save that works leaves none, and a Save that fails again raises it anew (#951).
   A frontend logs a button whose `run()` rejects (#549).
 * The client's code logs through a `Log`: a plugin through the `log()` of `CoreApi`, as `core.log("blockr.dock")`, and every other module through its host's `log`, which names the module's package already.
   A `Log` has `error()`, `warn()`, `info()`, `debug()` and `trace()`, each taking a message and attributes, and `error()` takes an `Error` too, which goes with its stack.
@@ -661,17 +665,19 @@
   With `"otel"`, it sends each line as a record, in batches, to the OpenTelemetry collector whose URL the blockr option `otel_client_endpoint` gives, at its path `v1/logs`, which every user's browser must reach.
   Where `logger` is not set, the client sends to that collector where `otel_client_endpoint` names one, and writes to the console otherwise.
   Each record names the session by `session.id`, Shiny's token of the session, which R now sends as it starts the session.
+  The client drops a line's own `blockr.package.name` and `session.id`, so that a record names only the package and the session that the client knows.
   The page imports core's OpenTelemetry module, `blockr-core-otel.js`, only where it sends records, and that module imports the parts of OpenTelemetry's SDK that it uses from a minified file of their own.
   The `serve()` function stops where `logger` is `"otel"` and `otel_client_endpoint` names no collector.
   Core logs every failure that it catches at error, with its stack, and logs at debug each notification that it drops because the board no longer holds what the notification concerns.
-  The stubs of the hosts hold what a module logs in `logged`, and so does `stubCore()`, which passes each line on to the logger that the page would write it with (#551).
+  The stubs of the hosts hold what a module logs in `logged`, and so does `stubCore()`, which passes each line on to the logger that the page would write it with (#551, #952).
 * Core records spans through OpenTelemetry on both sides, joined into one trace by the `traceparent` that each request carries.
   Where OpenTelemetry exports traces, as the environment variable `OTEL_TRACES_EXPORTER` sets it up, R records a span of each `evaluate`, `request` and `output` that it handles, from reading the message until it has sent the reply, with a span inside it for each phase of an evaluation: `expr`, `inputs`, `block_eval` and `result_summary`.
   Where the blockr option `otel_client_endpoint` names a collector, the client records a span of each command, from `run()` until the store has applied its deltas, of each evaluation, request and output that it sends, until R replies, and of the page's start and each opening of a board, with a span for each step, and sends them to the collector's path `v1/traces`.
   A request carries the context of the client's span of it in `traceparent`, so that R's span of it is a child of the client's, and the span of an evaluation links to the span of the command that changed the block's recipe.
   The spans name the session by `session.id`, and so do R's log records that R writes while it handles a message of the session.
+  The session in which a span of the client started wins over a `session.id` that the span is given.
   The client names its service in its spans and its log records by the blockr option `otel_client_service_name`, as their `service.name`, and as `"blockr"` where that option is not set, while R's records name the service that `OTEL_SERVICE_NAME` gives.
-  The page's import map names `@opentelemetry/api`, which core ships as a file of its own, so that the modules of packages record spans into the same traces, and the types of `@blockr/core` name it as their peer (#552).
+  The page's import map names `@opentelemetry/api`, which core ships as a file of its own, so that the modules of packages record spans into the same traces, and the types of `@blockr/core` name it as their peer (#552, #952).
 * Where the store or the command registry refuses an edit that a plugin makes through `CoreApi`, a command, a delta, an undo or a redo, core raises a notification of the code `board_edit_failed`, which concerns the board, whatever the edit's origin, and the call still rejects or throws.
   So the user learns why an edit was refused, whichever plugin made it.
   Core's basic frontend and its Edit board plugin raise none of their own.
@@ -1135,7 +1141,7 @@
   A request sent before the board opens still resolves once the board has opened.
   While no board is open, core refuses a request that reads blocks, since no board holds them (#923).
 * Core ships to packages the helpers that the dock and the assistant copied, so that each package uses core's in place of a copy of its own (#722).
-  The new entry `@blockr/core/util` holds core's plain-data helpers: `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`, `listing()`, `asNumber()` and `asLogical()`.
+  The new entry `@blockr/core/util` holds core's general helpers: `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`, `listing()`, `asNumber()` and `asLogical()`.
   The page's import map serves it, so that every module imports the one copy, core's runtime too.
   Given a `Json`, `isObject()` narrows it to an object of `Json`.
   Core's React SDK exports `useHistory()`, which follows whether the store's history holds a step to undo and one to redo, and `runCommand()`, which runs a command or a batch as an edit of the user and resolves whether it ran.
@@ -1146,6 +1152,10 @@
   Core's toolbar does so for Rename, where the focus fell to the page's body until now.
 * The function `reactModule()` makes the `ui` of a plugin class as well, since it hands its component every argument of `render()` but the element: `host` and `signal` for the UIs of block classes and board options and for renderers, and `core`, `plugin` and `signal` for a plugin's `ui`.
   So a plugin's `ui` is `reactModule(Panel)`, as core's Edit board plugin's is, where it wrote the React root by hand (#722).
+* Core's general helpers, `@blockr/core/util`, hold `download()` and `pickFile()` as well, with which the Save and the Open of core's storage plugin move a board's file between the page and the user's disk.
+  The function `download()` has the browser download a text as a JSON file of the name given.
+  The function `pickFile()` asks the user for a JSON file, and resolves with its text, or with null where the user picks none.
+  So another storage plugin, such as blockr.storage's, uses core's helpers in place of copies of its own (#957).
 * R's reply to `hello` says which of the app's plugins R runs as the frontend and which as the storage plugin, as `"frontend": true` and `"storage": true` in the plugin's entry.
   R tells them by whether the plugin's class extends `frontend_plugin` or `storage_plugin` in R.
   Core opens no board where the class of one of the app's plugins has `frontend` or `storage` and R does not run its plugin as such, or the other way around, and the page names the module that defines the class with its package.
