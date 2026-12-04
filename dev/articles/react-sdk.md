@@ -60,15 +60,10 @@ own.
 
 ## How the entries reach a module
 
-The build writes each entry into a file of its own in `inst/js`, as
-`blockr-core-react.js` for `@blockr/core/react`. The page’s import map
-names each file under the name of its entry. Core’s build preset leaves
-a module’s imports of the entries as imports, so that the module’s
-bundle holds none of them. So every module on the page runs the one copy
-that core ships, and so does core’s runtime. A module thus always runs
-the SDK of the core that it runs on. The guide [The build and the
-tests](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.md)
-shows how the build writes the files and the import map.
+Every module on the page runs the one copy of each entry that core
+ships, and so does core’s runtime ([The files of the
+page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html#the-files-of-the-page)).
+So a module always runs the SDK of the core that it runs on.
 
 A package that ships its modules without a build can also reach the
 controls through the host. Core offers them to the modules of other
@@ -109,10 +104,11 @@ contract](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-co
   moment. So an edit made meanwhile stays, such as a condition that the
   assistant added to the list. It submits nothing that the host holds
   already.
-- Where the host refuses a submit, core tells the user why through a
-  notification. A control that shows why itself passes the host a
-  notifier with each submit. The notifier takes the notification, and
-  core raises none. Every input of core’s does so.
+- If the host refuses a submit, core tells the user why through a
+  notification, unless the binding passes a notifier with the submit
+  ([Edits that the store or the command registry
+  refuses](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
+  Every input of core’s passes one.
 
 ### Typing into a text field
 
@@ -152,9 +148,11 @@ sequenceDiagram
 5.  The binding submits the change through the host’s `submit()`, with
     its notifier.
 6.  The host runs core’s command `change_block` through the command
-    registry, as one step of the user. The flow [An
-    edit](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html#an-edit)
-    of the overview follows that step.
+    registry, as one step of the user ([A block’s
+    host](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#a-blocks-host)).
+    The guide [Editing the
+    board](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.md)
+    follows that step.
 7.  The host announces the new state. The binding shows the value, where
     it differs from the value that it showed last.
 8.  The binding hands the input how the submit ended, through `settled`:
@@ -295,11 +293,12 @@ follows the output’s host with `useOutput()`:
 A UI makes an edit of the user through the function `runCommand()`. It
 runs a command of the command registry, or a batch of them, through
 `core.commands.run()`, as one step of the user. It resolves with whether
-the edit ran. Where the store or the command registry refuses the edit,
+the edit ran. If the store or the command registry refuses the edit,
 core tells the user why, as a notification of the code
-`board_edit_failed`. So the UI learns only whether the edit ran. A
-control needs no more, as where it gives the focus back once the edit
-has run.
+`board_edit_failed` ([Edits that the store or the command registry
+refuses](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
+So the UI learns only whether the edit ran. A control needs no more, as
+where it gives the focus back once the edit has run.
 
 ## The components
 
@@ -368,11 +367,20 @@ Two more entries hold helpers that a module may import:
   `asError()`, `listing()`, `asNumber()` and `asLogical()` work on plain
   data, on errors and on the text of messages. Two more move a JSON file
   between the page and the user’s disk. The function `download()` has
-  the browser download a text as a JSON file of the name given. The
-  function `pickFile()` asks the user for a JSON file, and resolves with
-  its text, or with null where the user picks none. The Save and the
-  Open of core’s storage plugin call them, and another storage plugin
-  may call them too.
+  the browser download a text as a JSON file of the name given. It makes
+  a blob of the type `application/json`, and clicks a hidden link to the
+  blob that names the file. It removes the link at once, and frees the
+  blob’s URL once the download has started. The function `pickFile()`
+  asks the user for a JSON file, and resolves with its text, or with
+  null where the user picks none. It adds a hidden file input that takes
+  JSON files to the page, and clicks it, so that the browser shows its
+  file picker. It removes the input once the user has picked a file or
+  none, and rejects where the browser cannot read the file. The Save and
+  the Open of core’s storage plugin call them
+  ([Storage](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html#saving-a-board)),
+  and another storage plugin may call them too. Since a browser shows
+  its file picker only within the user’s click or key press, a caller
+  calls `pickFile()` before it awaits anything.
 
 Neither entry keeps a table of ids, and neither needs `core`. So code
 that gets no `core` uses them too, such as a package’s build script, or
@@ -384,11 +392,11 @@ import `@blockr/core/util`.
 Core’s own code uses them as well. It imports them through
 `srcts/internal`, the module of the helpers that core keeps to itself.
 That module takes these helpers from `srcts/ids` and `srcts/util`, and
-passes them on. The build turns each such import into an import of the
-entry’s name. So core’s runtime runs the copy that the page’s import map
-serves, as every module does. Core’s table of ids, which makes the ids
-that `CoreApi.id()` gives, stays in core’s runtime alone ([What fails
-the
+passes them on. Core’s runtime still runs the copy that the page’s
+import map serves, as every module does ([The files of the
+page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html#the-files-of-the-page)).
+Core’s table of ids, which makes the ids that `CoreApi.id()` gives,
+stays in core’s runtime alone ([What fails the
 build](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html#what-fails-the-build)).
 
 ## The modules

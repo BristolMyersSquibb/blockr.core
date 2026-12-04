@@ -44,9 +44,13 @@
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/plugins.html">Plugins and the basic frontend</a></li>
+    <li><a class="dropdown-item" href="../articles/ui-modules.html">The UI modules of block classes and board options</a></li>
     <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
     <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
     <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
+    <li><a class="dropdown-item" href="../articles/storage.html">Storage</a></li>
+    <li><a class="dropdown-item" href="../articles/logging-and-tracing.html">Logging and tracing</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -233,7 +237,7 @@
 <td><a href="typescript/Core-API.html#coreapirequest"><code>request()</code></a></td>
 <td>A request of one of the app’s plugins, which R answers</td>
 <td>
-<code>pluginRequest()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts" class="external-link"><code>requests.ts</code></a> (below)</td>
+<code>pluginRequest()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts" class="external-link"><code>requests.ts</code></a>, which <a href="plugins.html#a-plugins-requests">A plugin’s requests</a> follows</td>
 </tr>
 <tr class="odd">
 <td><a href="typescript/Core-API.html#coreapiblockroption"><code>blockrOption()</code></a></td>
@@ -263,7 +267,7 @@
 <p>Core hands out the store and the command registry through <code>CoreApi</code> with one change: it tells the user why either refuses an edit. The function <code>refusing()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/core.ts" class="external-link"><code>core.ts</code></a> wraps the store’s <a href="typescript/Store.html#storeapply"><code>apply()</code></a>, <a href="typescript/Store.html#storeundo"><code>undo()</code></a> and <a href="typescript/Store.html#storeredo"><code>redo()</code></a>, and the command registry’s <a href="typescript/Commands.html#commandsrun"><code>run()</code></a>:</p>
 <ol type="1">
 <li>A plugin makes an edit through <code>core.store</code> or <code>core.commands</code>, of whatever origin.</li>
-<li>The store or the command registry refuses the edit, and throws or rejects with the reason (<a href="editing-the-board.html#where-an-edit-stops">Where an edit stops</a>).</li>
+<li>The store or the command registry refuses the edit, and throws or rejects with the reason (<a href="store.html#applying-a-step">Applying a step</a>, <a href="command-registry.html#what-stops-a-command">What stops a command</a>).</li>
 <li>Core raises a notification of the code <code>board_edit_failed</code>, which concerns the board. It concerns no block, since core knows the origin of the edit but not the plugin that made it.</li>
 <li>The call still throws or rejects with the reason.</li>
 </ol>
@@ -284,24 +288,14 @@
 <li>The member <a href="typescript/Core-API.html#property-coreapifocus"><code>focus</code></a> holds which block has focus. The frontend sets it as the user moves into a block, and a plugin such as the assistant reads it.</li>
 <li>The member <a href="typescript/Core-API.html#property-coreapiselection"><code>selection</code></a> holds the board objects that the user selected. Whatever selects board objects sets it, as the DAG does.</li>
 <li>The member <a href="typescript/Core-API.html#property-coreapionscreen"><code>onScreen</code></a> holds which blocks and plugins are on screen. The frontend sets it whenever what it shows changes. It is null until the frontend first sets it.</li>
-<li>The method <a href="typescript/Core-API.html#coreapishow"><code>show()</code></a> has the frontend show a block or a plugin in its own way. Core gives a block focus, and then calls the <code>show()</code> of the frontend’s module, where the module has one.</li>
+<li>The method <a href="typescript/Core-API.html#coreapishow"><code>show()</code></a> has the frontend show a block or a plugin in its own way (<a href="plugins.html#showing-a-block-or-a-plugin">Showing a block or a plugin</a>).</li>
 </ul>
 <p>Core holds focus, the selection and what is on screen outside the board, so that nothing saves or undoes them. Each board starts with none of them. Focus and the selection drop a board object as it leaves the board. The frontend sets <code>onScreen</code> again itself. Core reads <code>onScreen</code> too: it asks R for a block’s output only while the output is on screen (<a href="mounting-modules.html#which-output-is-on-screen">Mounting modules</a>).</p>
-</section><section class="level3"><h3 id="a-plugins-requests">A plugin’s requests<a class="anchor" aria-label="anchor" href="#a-plugins-requests"></a>
-</h3>
-<p>A plugin asks R through <a href="typescript/Core-API.html#coreapirequest"><code>request()</code></a>, by the id of its class. The method of R’s <code><a href="../reference/request-types.html">plugin_requests()</a></code> for the class answers it (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#a-plugins-requests" class="external-link">A plugin’s requests</a>). The function <code>pluginRequest()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts" class="external-link"><code>requests.ts</code></a> sends it:</p>
-<ol type="1">
-<li>Core has the blocks that the request reads, in <code>reads</code>, evaluated first, even where nothing demands them.</li>
-<li>Once each reads ready, core sends the request through the scheduler, with the revisions that the blocks then have.</li>
-<li>Where R replies <code>missing</code>, since a revision moved on before R ran the request, core has the blocks evaluated again and asks again.</li>
-<li>Each condition of R’s reply, ok or error, raises a notification about the plugin, unless the request’s notifier takes it. The notification holds until R next replies to a request of the same name.</li>
-</ol>
-<p>Core keeps no answer of a plugin’s request, since the request may write. It sends a plugin’s request whether or not a board is open, so that the storage plugin’s <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a> can ask R as the page starts. While no board is open, it refuses a request that reads blocks.</p>
 </section><section class="level3"><h3 id="how-long-coreapi-lasts">How long <code>CoreApi</code> lasts<a class="anchor" aria-label="anchor" href="#how-long-coreapi-lasts"></a>
 </h3>
 <p>Each <code>CoreApi</code> serves one board. As the next board opens, core aborts the board’s signal, which ends what <code>CoreApi</code> runs:</p>
 <ul>
-<li>Every mount that it made ends, and its four mount methods throw from then on.</li>
+<li>Every mount that it made ends, and its four mount methods throw from then on (<a href="mounting-modules.html#how-long-a-mount-lasts">How long a mount lasts</a>).</li>
 <li>What core kept of the board’s outputs and of the answers to requests goes.</li>
 <li>The output events reach no listener.</li>
 <li>Focus, the selection and what is on screen tell their listeners nothing more.</li>
@@ -337,7 +331,7 @@
 </table>
 <p>A host holds what concerns the one block or board option that its module draws. It carries the board’s <code>CoreApi</code> as <code>core</code>. Through <code>core</code>, the module reads and edits the rest of the board, as a plugin does. A plugin’s UI and the frontend draw more than one board object, so they get <code>CoreApi</code> itself.</p>
 <p>Every host follows changes through a getter and a subscription, as <code>BlockHost</code> has <code>state()</code> and <code>on("state", fn)</code>. The getter returns the same object until the event that announces a change fires. React’s <code>useSyncExternalStore</code> compares what a getter returns by identity, so it takes such a pair as it is. Core’s <a href="typescript/React-SDK.html">React SDK</a> follows the hosts through its hooks, such as <code>useValue()</code>, <code>useRequest()</code> and <code>useOutput()</code>.</p>
-<p>A host keeps nothing of the board itself. The state is the store’s, and the status is the scheduler’s. The answers and the outputs are what core keeps for the board. So a block’s UI or its output can mount in several places at once, each mount with a host of its own.</p>
+<p>A host keeps nothing of the board itself. So a block’s UI or its output can mount in several places at once, each mount with a host of its own (<a href="mounting-modules.html#how-long-a-mount-lasts">How long a mount lasts</a>).</p>
 <section class="level3"><h3 id="a-blocks-host">A block’s host<a class="anchor" aria-label="anchor" href="#a-blocks-host"></a>
 </h3>
 <p>The UI module of a block’s class gets a <a href="typescript/Blocks.html#blockhost"><code>BlockHost</code></a>, which <code>blockHost()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.ts" class="external-link"><code>srcts/mount/block.ts</code></a> makes:</p>
@@ -346,14 +340,14 @@
 <li>It gives the block’s state through <code>state()</code>.</li>
 <li>It gives what the client knows of the block besides its state through <a href="typescript/Blocks.html#blockcontext"><code>context()</code></a>: its name, its status, the revision of each linked input, and the value of each board option that its class reads.</li>
 <li>It announces a change of the state or the context through <code>on()</code>, the state first.</li>
-<li>Its <a href="typescript/Blocks.html#blockhostsubmit"><code>submit()</code></a> runs core’s command <code>change_block</code>, as one step of the user. The store commits the step, and the host announces the new state, before <code>submit()</code> resolves. The command unsets each state arg that the change gives as undefined. The guide <a href="editing-the-board.html">Editing the board</a> follows the edit from there.</li>
+<li>Its <a href="typescript/Blocks.html#blockhostsubmit"><code>submit()</code></a> runs core’s command <code>change_block</code>, as one step of the user. For each state arg that the submitted change gives as undefined, the host names the arg in the args’ <code>unset</code>, and the command unsets the arg. The store commits the step, and the host announces the new state, before <code>submit()</code> resolves. The guide <a href="editing-the-board.html">Editing the board</a> follows the edit from there.</li>
 <li>Its <a href="typescript/Blocks.html#blockhostrequest"><code>request()</code></a> sends a request of the block’s class (below).</li>
-<li>Its <a href="typescript/Blocks.html#blockhostevaluate"><code>evaluate()</code></a> has the scheduler evaluate the block once with parameters, such as a save button’s <code>{ save: true }</code>. The block’s <code><a href="../reference/evaluate_block.html">block_eval()</a></code> method reads them.</li>
+<li>Its <a href="typescript/Blocks.html#blockhostevaluate"><code>evaluate()</code></a> has the scheduler evaluate the block once with parameters, such as a save button’s <code>{ save: true }</code> (<a href="evaluating-a-block.html#demands-and-one-time-evaluations">Demands and one-time evaluations</a>).</li>
 <li>Its <code>notify()</code> raises a notification of the block’s UI module, which concerns the block unless it names another board object.</li>
 <li>Its <code>log</code> writes lines that name the package of the block’s class.</li>
 <li>Its <code>id()</code> and <code>module()</code> give what those of <code>CoreApi</code> give.</li>
 </ul>
-<p>The host is bound to the board that it was made on and to its block. Once another board opens or the block leaves the board, its <code>submit()</code>, <code>request()</code> and <code>evaluate()</code> reject. So an edit never lands on a board that opened in the meantime. A host whose mount ended still takes a submit while the board holds its block, so that a module can submit an edit still pending as it unmounts.</p>
+<p>The host is bound to the board that it was made on and to its block. Once another board opens or the block leaves the board, the host’s <code>submit()</code>, <code>request()</code> and <code>evaluate()</code> reject at once, and do not raise a notification. So an edit never lands on a board that opened in the meantime. A host whose mount ended still takes a submit while the board holds its block, so that a module can submit an edit still pending as it unmounts.</p>
 <section class="level4"><h4 id="a-request-of-a-block-class">A request of a block class<a class="anchor" aria-label="anchor" href="#a-request-of-a-block-class"></a>
 </h4>
 <p>The host sends a request of the block’s class with <code>blockRequest()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/requests.ts" class="external-link"><code>srcts/mount/requests.ts</code></a>:</p>
@@ -409,7 +403,7 @@
 <li>Its <code>notify()</code> raises a notification of the board option’s module, which concerns the board option unless it names another board object.</li>
 <li>Its <code>log</code> writes lines that name the package that defines the board option.</li>
 </ul>
-<p>The host is bound to the board that it was made on. Once another board opens, its <code>submit()</code> and its <code>request()</code> reject. So an edit never lands on a board that opened in the meantime. A host whose mount ended still takes a submit, so that a module can submit an edit still pending as it unmounts.</p>
+<p>The host is bound to the board that it was made on. Once another board opens, the host’s <code>submit()</code> and <code>request()</code> reject at once, and do not raise a notification. So an edit never lands on a board that opened in the meantime. A host whose mount ended still takes a submit, so that a module can submit an edit still pending as it unmounts.</p>
 </section><section class="level3"><h3 id="an-outputs-host">An output’s host<a class="anchor" aria-label="anchor" href="#an-outputs-host"></a>
 </h3>
 <p>The renderer of a block’s output gets an <a href="typescript/Outputs.html#outputhost"><code>OutputHost</code></a>, which <code>outputHost()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.ts" class="external-link"><code>srcts/mount/output.ts</code></a> makes each time core mounts the renderer:</p>
@@ -419,7 +413,7 @@
 <li>Its <a href="typescript/Outputs.html#outputhostoption"><code>option()</code></a> gives the value of a board option that the output family of the block’s class names, as the output was asked with it.</li>
 <li>Its <code>loading()</code> says whether core is asking R for a newer output. Its <code>error()</code> says why the latest ask failed, while <code>output()</code> keeps what it held.</li>
 <li>It announces a change of any of these through <code>on("output", fn)</code>.</li>
-<li>Its <a href="typescript/Outputs.html#outputhostsetparams"><code>setParams()</code></a> replaces the block’s parameters, such as a table’s page and sort. Every mount of the block’s output shares them, so each asks R again.</li>
+<li>Its <a href="typescript/Outputs.html#outputhostsetparams"><code>setParams()</code></a> replaces the block’s parameters, such as a table’s page and sort. Every mount of the block’s output shares those parameters (<a href="mounting-modules.html#what-core-keeps-of-each-blocks-output">What core keeps of each block’s output</a>).</li>
 <li>Its <a href="typescript/Outputs.html#outputhostrequest"><code>request()</code></a> sends a request of the output class, or with the scope <code>"renderer"</code> one of the renderer’s own. R runs it with the result that the output was made from.</li>
 <li>Its <a href="typescript/Outputs.html#outputhostemit"><code>emit()</code></a> hands what the user did on the output, such as a selection, to each listener of <a href="typescript/Core-API.html#property-coreapioutputevents"><code>CoreApi.outputEvents</code></a>.</li>
 <li>Its <code>notify()</code> raises a notification that comes from the block and names the renderer. Its <code>log</code> writes lines that name the renderer’s package.</li>
@@ -434,14 +428,8 @@
 <p>The host lasts as long as the renderer’s mount. As core unmounts the renderer, it drops the host, after which the host announces nothing and its <code>request()</code> rejects.</p>
 </section><section class="level3"><h3 id="hosts-in-tests">Hosts in tests<a class="anchor" aria-label="anchor" href="#hosts-in-tests"></a>
 </h3>
-<p>The entry <code>@blockr/core/stubs</code> holds a stub of each host. With one, a module’s tests run in a test runner, without R or a browser:</p>
-<ul>
-<li>A stub of a block’s host, <a href="typescript/Stubs.html#stubblockhost"><code>stubBlockHost()</code></a>, answers the module’s requests from the fixture file that the class’s R tests write with <code><a href="../reference/expect_block_fixture.html">expect_block_fixture()</a></code>. It keeps a record of what the module submitted.</li>
-<li>A stub of a board option’s host, <a href="typescript/Stubs.html#stuboptionhost"><code>stubOptionHost()</code></a>, holds the value and answers the board option’s requests from the answers that the test gives. It keeps a record of what the module submitted.</li>
-<li>A stub of an output’s host, <a href="typescript/Stubs.html#stuboutputhost"><code>stubOutputHost()</code></a>, holds an output, and answers a change of parameters from the fixtures of the output class. It keeps a record of what the renderer emitted and asked for.</li>
-<li>The function <a href="typescript/Stubs.html#mount"><code>mount()</code></a> mounts a module with a stub of its host, as core mounts it on the page.</li>
-<li>A stub carries the <code>core</code> that the test gives, such as that of <a href="typescript/Stubs.html#stubcore"><code>stubCore()</code></a>, which starts core with R played from the protocol’s fixtures.</li>
-</ul></section></section><section class="level2"><h2 id="the-modules">The modules<a class="anchor" aria-label="anchor" href="#the-modules"></a>
+<p>The entry <code>@blockr/core/stubs</code> holds a stub of each host, with which a module’s tests run without R or a browser (<a href="build-and-tests.html#the-stubs">The stubs</a>).</p>
+</section></section><section class="level2"><h2 id="the-modules">The modules<a class="anchor" aria-label="anchor" href="#the-modules"></a>
 </h2>
 <section class="level3"><h3 id="core-api">Core API<a class="anchor" aria-label="anchor" href="#core-api"></a>
 </h3>
@@ -453,7 +441,7 @@
 <li>
 <strong>Calls:</strong> the store, the command registry, the board actions through <code>boardActionsApi()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/actions" class="external-link"><code>srcts/actions</code></a>, the scheduler, the loader, the reader of blockr options and the notifications of the board. It makes the mounts with <code>createMounts()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/mount" class="external-link"><code>srcts/mount</code></a>, and runs the app’s plugins with <code>runPlugins()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts" class="external-link"><code>plugins.ts</code></a>. Its <code>request()</code> calls <code>pluginRequest()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts" class="external-link"><code>requests.ts</code></a>.</li>
 <li>
-<strong>Tests:</strong> the tests in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts" class="external-link"><code>plugins.test.ts</code></a> sit under <code>the plugins that run</code>, <code>mounting a plugin's UI</code>, <code>what a frontend offers other plugins</code> and <code>the board objects that the user selected</code>. The tests in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.test.ts" class="external-link"><code>requests.test.ts</code></a> send a plugin’s requests. The tests under <code>core's notifications</code> in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.test.ts" class="external-link"><code>notifications.test.ts</code></a> show what core raises where an edit fails, and the tests under <code>board options</code> in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts" class="external-link"><code>start.test.ts</code></a> call each <code>onChange()</code>.</li>
+<strong>Tests:</strong> the tests in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts" class="external-link"><code>plugins.test.ts</code></a> sit under <code>what a frontend offers other plugins</code> and <code>the board objects that the user selected</code>. The tests under <code>core's notifications</code> in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.test.ts" class="external-link"><code>notifications.test.ts</code></a> show what core raises where an edit fails, and the tests under <code>board options</code> in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts" class="external-link"><code>start.test.ts</code></a> call each <code>onChange()</code>.</li>
 <li>
 <strong>Reference:</strong> <a href="typescript/Core-API.html">Core API</a>, and <a href="typescript/Requests.html">Requests</a> for the options of a request and why one rejects.</li>
 </ul></section><section class="level3"><h3 id="the-hosts-1">The hosts<a class="anchor" aria-label="anchor" href="#the-hosts-1"></a>

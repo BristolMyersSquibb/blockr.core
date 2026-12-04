@@ -67,7 +67,7 @@ each out as it is, narrowed, or with a notification of what fails:
 | [`focus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapifocus), [`selection`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiselection), [`onScreen`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapionscreen) | Which block has focus, which board objects the user selected, and which blocks and plugins are on screen | `CoreApi` itself (below) |
 | [`show()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapishow) | Has the frontend show a block or a plugin | The `show()` of the frontend’s module |
 | [`outputEvents`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapioutputevents) | What renderers report that the user did, such as a selection | The hosts of outputs (below) |
-| [`request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapirequest) | A request of one of the app’s plugins, which R answers | `pluginRequest()` of [`requests.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts) (below) |
+| [`request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapirequest) | A request of one of the app’s plugins, which R answers | `pluginRequest()` of [`requests.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts), which [A plugin’s requests](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#a-plugins-requests) follows |
 | [`blockrOption()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapiblockroption) | A blockr option, which core asks R for once per page | The reader of blockr options, in [`blockr-options.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/blockr-options.ts) |
 | [`id()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapiid), [`module()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapimodule), [`mintId()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapimintid) | The id of what a package defines, a module that a package offers, and a new id for an object that a batch adds | Core’s ids, the loader and the store |
 | [`mountBlock()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapimountblock), [`mountOutput()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapimountoutput), [`mountOption()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapimountoption), [`mountPlugin()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapimountplugin) | A block’s UI, a block’s output, a board option’s UI or a plugin’s UI, mounted in an element | The mounts, which [Mounting modules](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.md) follows |
@@ -93,8 +93,10 @@ and the command registry’s
 1.  A plugin makes an edit through `core.store` or `core.commands`, of
     whatever origin.
 2.  The store or the command registry refuses the edit, and throws or
-    rejects with the reason ([Where an edit
-    stops](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.html#where-an-edit-stops)).
+    rejects with the reason ([Applying a
+    step](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#applying-a-step),
+    [What stops a
+    command](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html#what-stops-a-command)).
 3.  Core raises a notification of the code `board_edit_failed`, which
     concerns the board. It concerns no block, since core knows the
     origin of the edit but not the plugin that made it.
@@ -150,9 +152,9 @@ plugins](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#what-a
   sets it.
 - The method
   [`show()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapishow)
-  has the frontend show a block or a plugin in its own way. Core gives a
-  block focus, and then calls the `show()` of the frontend’s module,
-  where the module has one.
+  has the frontend show a block or a plugin in its own way ([Showing a
+  block or a
+  plugin](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#showing-a-block-or-a-plugin)).
 
 Core holds focus, the selection and what is on screen outside the board,
 so that nothing saves or undoes them. Each board starts with none of
@@ -162,43 +164,14 @@ too: it asks R for a block’s output only while the output is on screen
 ([Mounting
 modules](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html#which-output-is-on-screen)).
 
-### A plugin’s requests
-
-A plugin asks R through
-[`request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapirequest),
-by the id of its class. The method of R’s
-[`plugin_requests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/request-types.md)
-for the class answers it ([A plugin’s
-requests](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#a-plugins-requests)).
-The function `pluginRequest()` of
-[`requests.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts)
-sends it:
-
-1.  Core has the blocks that the request reads, in `reads`, evaluated
-    first, even where nothing demands them.
-2.  Once each reads ready, core sends the request through the scheduler,
-    with the revisions that the blocks then have.
-3.  Where R replies `missing`, since a revision moved on before R ran
-    the request, core has the blocks evaluated again and asks again.
-4.  Each condition of R’s reply, ok or error, raises a notification
-    about the plugin, unless the request’s notifier takes it. The
-    notification holds until R next replies to a request of the same
-    name.
-
-Core keeps no answer of a plugin’s request, since the request may write.
-It sends a plugin’s request whether or not a board is open, so that the
-storage plugin’s
-[`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
-can ask R as the page starts. While no board is open, it refuses a
-request that reads blocks.
-
 ### How long `CoreApi` lasts
 
 Each `CoreApi` serves one board. As the next board opens, core aborts
 the board’s signal, which ends what `CoreApi` runs:
 
 - Every mount that it made ends, and its four mount methods throw from
-  then on.
+  then on ([How long a mount
+  lasts](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html#how-long-a-mount-lasts)).
 - What core kept of the board’s outputs and of the answers to requests
   goes.
 - The output events reach no listener.
@@ -238,10 +211,10 @@ SDK](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Re
 follows the hosts through its hooks, such as `useValue()`,
 `useRequest()` and `useOutput()`.
 
-A host keeps nothing of the board itself. The state is the store’s, and
-the status is the scheduler’s. The answers and the outputs are what core
-keeps for the board. So a block’s UI or its output can mount in several
-places at once, each mount with a host of its own.
+A host keeps nothing of the board itself. So a block’s UI or its output
+can mount in several places at once, each mount with a host of its own
+([How long a mount
+lasts](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html#how-long-a-mount-lasts)).
 
 ### A block’s host
 
@@ -262,10 +235,11 @@ makes:
   state first.
 - Its
   [`submit()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhostsubmit)
-  runs core’s command `change_block`, as one step of the user. The store
-  commits the step, and the host announces the new state, before
-  `submit()` resolves. The command unsets each state arg that the change
-  gives as undefined. The guide [Editing the
+  runs core’s command `change_block`, as one step of the user. For each
+  state arg that the submitted change gives as undefined, the host names
+  the arg in the args’ `unset`, and the command unsets the arg. The
+  store commits the step, and the host announces the new state, before
+  `submit()` resolves. The guide [Editing the
   board](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.md)
   follows the edit from there.
 - Its
@@ -274,20 +248,20 @@ makes:
 - Its
   [`evaluate()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhostevaluate)
   has the scheduler evaluate the block once with parameters, such as a
-  save button’s `{ save: true }`. The block’s
-  [`block_eval()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/evaluate_block.md)
-  method reads them.
+  save button’s `{ save: true }` ([Demands and one-time
+  evaluations](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html#demands-and-one-time-evaluations)).
 - Its `notify()` raises a notification of the block’s UI module, which
   concerns the block unless it names another board object.
 - Its `log` writes lines that name the package of the block’s class.
 - Its `id()` and `module()` give what those of `CoreApi` give.
 
 The host is bound to the board that it was made on and to its block.
-Once another board opens or the block leaves the board, its `submit()`,
-`request()` and `evaluate()` reject. So an edit never lands on a board
-that opened in the meantime. A host whose mount ended still takes a
-submit while the board holds its block, so that a module can submit an
-edit still pending as it unmounts.
+Once another board opens or the block leaves the board, the host’s
+`submit()`, `request()` and `evaluate()` reject at once, and do not
+raise a notification. So an edit never lands on a board that opened in
+the meantime. A host whose mount ended still takes a submit while the
+board holds its block, so that a module can submit an edit still pending
+as it unmounts.
 
 #### A request of a block class
 
@@ -372,10 +346,10 @@ makes:
   option.
 
 The host is bound to the board that it was made on. Once another board
-opens, its `submit()` and its `request()` reject. So an edit never lands
-on a board that opened in the meantime. A host whose mount ended still
-takes a submit, so that a module can submit an edit still pending as it
-unmounts.
+opens, the host’s `submit()` and `request()` reject at once, and do not
+raise a notification. So an edit never lands on a board that opened in
+the meantime. A host whose mount ended still takes a submit, so that a
+module can submit an edit still pending as it unmounts.
 
 ### An output’s host
 
@@ -403,7 +377,9 @@ makes each time core mounts the renderer:
 - Its
   [`setParams()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhostsetparams)
   replaces the block’s parameters, such as a table’s page and sort.
-  Every mount of the block’s output shares them, so each asks R again.
+  Every mount of the block’s output shares those parameters ([What core
+  keeps of each block’s
+  output](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html#what-core-keeps-of-each-blocks-output)).
 - Its
   [`request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhostrequest)
   sends a request of the output class, or with the scope `"renderer"`
@@ -440,32 +416,9 @@ its `request()` rejects.
 
 ### Hosts in tests
 
-The entry `@blockr/core/stubs` holds a stub of each host. With one, a
-module’s tests run in a test runner, without R or a browser:
-
-- A stub of a block’s host,
-  [`stubBlockHost()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stubblockhost),
-  answers the module’s requests from the fixture file that the class’s R
-  tests write with
-  [`expect_block_fixture()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/expect_block_fixture.md).
-  It keeps a record of what the module submitted.
-- A stub of a board option’s host,
-  [`stubOptionHost()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stuboptionhost),
-  holds the value and answers the board option’s requests from the
-  answers that the test gives. It keeps a record of what the module
-  submitted.
-- A stub of an output’s host,
-  [`stubOutputHost()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stuboutputhost),
-  holds an output, and answers a change of parameters from the fixtures
-  of the output class. It keeps a record of what the renderer emitted
-  and asked for.
-- The function
-  [`mount()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#mount)
-  mounts a module with a stub of its host, as core mounts it on the
-  page.
-- A stub carries the `core` that the test gives, such as that of
-  [`stubCore()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stubcore),
-  which starts core with R played from the protocol’s fixtures.
+The entry `@blockr/core/stubs` holds a stub of each host, with which a
+module’s tests run without R or a browser ([The
+stubs](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html#the-stubs)).
 
 ## The modules
 
@@ -496,11 +449,9 @@ module’s tests run in a test runner, without R or a browser:
   [`requests.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts).
 - **Tests:** the tests in
   [`plugins.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts)
-  sit under `the plugins that run`, `mounting a plugin's UI`,
-  `what a frontend offers other plugins` and
-  `the board objects that the user selected`. The tests in
-  [`requests.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.test.ts)
-  send a plugin’s requests. The tests under `core's notifications` in
+  sit under `what a frontend offers other plugins` and
+  `the board objects that the user selected`. The tests under
+  `core's notifications` in
   [`notifications.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.test.ts)
   show what core raises where an edit fails, and the tests under
   `board options` in

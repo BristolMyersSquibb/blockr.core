@@ -408,8 +408,11 @@ The store opens every board in the same steps, in `openJsonBoard()` of
     the user, since no file saves such a value.
 3.  It keeps the state that the board holds for each of the app’s
     plugins whose class a package registers and has `state`. It drops
-    the state of every other plugin, and names each plugin whose state
-    it drops.
+    the state of every other plugin. It names each plugin whose state it
+    drops because the app runs no plugin of its class, or because no
+    package registers the class. The state of one of the app’s plugins
+    whose class keeps none goes unnamed, since that plugin runs all the
+    same.
 4.  It migrates what the board holds in an older shape, by the versions
     that the JSON board records: the state of each plugin and of each
     block, and the value of each board option. A version above the one
@@ -447,10 +450,11 @@ The method
 gives the board as a file holds it, a JSON board
 ([`JsonBoard`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#jsonboard)).
 It records the version of each package that the board’s content comes
-from. It also records the version of the shape of each block’s state, of
-each plugin’s state and of each board option’s value. It leaves out the
-value of each board option that keeps its value with the user. The
-method
+from
+([Serialization](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.4#files)).
+It also records the version of the shape of each block’s state, of each
+plugin’s state and of each board option’s value. It leaves out the value
+of each board option that keeps its value with the user. The method
 [`save()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storesave)
 gives the text of that JSON board, which
 [`open()`](https://rdrr.io/r/base/connections.html) opens to the same

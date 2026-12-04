@@ -41,8 +41,8 @@ For a block that
 [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md)
 serves alone, the script passes `alone: true` too. In Shiny’s test mode,
 as shinytest2 starts an app, the script also imports `blockrTest()` from
-core’s module for end-to-end tests, and puts what it returns on `window`
-([Test
+core’s module for end-to-end tests. The script puts what `blockrTest()`
+returns on `window`, as `blockrTest` ([Test
 mode](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Test-mode.md)).
 
 ## How the page starts core
@@ -87,9 +87,9 @@ Before the client sends anything,
 long as the page:
 
 - The protocol’s client over the transport, `createClient()` of
-  [`srcts/protocol/client.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/protocol/client.ts).
-  It names the version of the protocol that core speaks, and the
-  capabilities `cancel`, `interrupt` and `progress`, in each `hello`.
+  [`srcts/protocol/client.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/protocol/client.ts)
+  ([The protocol’s
+  client](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html#the-protocols-client)).
 - The reader of blockr options, `createBlockrOptions()` of
   [`blockr-options.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/blockr-options.ts),
   which asks R for each blockr option once per page.
@@ -108,9 +108,10 @@ long as the page:
 
 ## The steps
 
-The protocol’s client listens to the transport. R starts each session
-with a message of its own, and the client then sends `hello`. From
-there, core takes these steps:
+R starts each session with a message of its own, and the protocol’s
+client then sends `hello` ([The protocol’s
+client](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html#the-protocols-client)).
+From there, core takes these steps:
 
 ``` mermaid
 sequenceDiagram
@@ -166,12 +167,11 @@ sequenceDiagram
     and a plugin class into the store’s
     [`plugins`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#plugins).
     The board actions and the roles of a plugin class go into the board
-    actions, and its commands into the command registry. Core checks
-    each plugin class against the plugin’s entry in the reply. The entry
-    says whether R runs the plugin as the app’s frontend or as its
-    storage plugin, which R tells by the plugin’s class in R. Core
-    refuses a class that has `frontend` or `storage` where the entry
-    does not say so, or lacks it where the entry does.
+    actions, and its commands into the command registry. Core refuses a
+    plugin class that disagrees with its plugin’s entry in the reply
+    about whether R runs the plugin as the app’s frontend or as its
+    storage plugin ([Registering a
+    class](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#registering-a-class)).
 8.  Core chooses the board action that plays each role: the one that the
     blockr option `board_actions` picks for the role, or else the role’s
     default.
@@ -205,9 +205,9 @@ sequenceDiagram
     `frontend`, such as core’s basic frontend.
 15. Once the board options that the frontend requires are on the board,
     core calls the frontend’s
-    [`render()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#frontendmodulerender).
-    It passes the page’s element, `CoreApi`, the id of the frontend’s
-    class, a signal, and `args`, what the reply holds in `frontend`.
+    [`render()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#frontendmodulerender)
+    ([The
+    frontend](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#the-frontend)).
 16. Core starts the scheduler with
     [`start()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#schedulerstart),
     once `render()` has returned, or resolved where it is async. So the
@@ -227,7 +227,8 @@ steps 6 and 7, and `named()` takes step 10. The app’s plugins run
 through `runPlugins()` of
 [`plugins.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts),
 which `createCore()` calls. It adds the board options of step 12, and
-calls the `start` of step 17.
+calls the `start` of step 17 ([How core runs the app’s
+plugins](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#how-core-runs-the-apps-plugins)).
 
 ### The blockr options that core reads as it starts
 
@@ -269,21 +270,18 @@ why in its element, in place of the board:
 - The store refuses the opening board that R sent. The page shows the
   store’s reasons, for the deployment to fix.
 
-In three cases, the board opens, but the page shows why in place of the
-frontend:
-
-- The app runs no frontend, since none of its plugins is one.
-- A board option that the frontend requires does not go onto the board,
-  as where its default fails.
-- The frontend’s `render()` throws.
+Where the frontend cannot draw, the board opens, but the page shows why
+in place of the frontend ([The
+frontend](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#the-frontend)).
 
 The storage plugin’s [`load()`](https://rdrr.io/r/base/load.html) may
 fail too. It may reject, resolve with something other than the text of a
 JSON board, or name a board that fails to open. Core then opens the
-board that R sent, and raises a notification of why, of the code
-`board_open_failed`. A plugin’s `start` that throws raises a
-notification that concerns the plugin, and the other plugins start all
-the same.
+board that R sent, and raises a notification of why about the storage
+plugin, of the code `board_open_failed`. Where a plugin’s `start`
+throws, the page and the other plugins go on ([What fails, and what the
+user
+learns](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#what-fails-and-what-the-user-learns)).
 
 ## A block that `serve()` serves alone
 
@@ -326,8 +324,9 @@ Core then starts again in place, with no reload, in `reopen()` of
 `start.ts`:
 
 1.  The store on the page checks the board as it would open it. Where it
-    refuses the board, the page stays as it was. Core tells the user
-    why, or hands that to the notifier that the caller of
+    refuses the board, the page stays as it was. Core tells the user why
+    with a notification of the code `board_open_failed`, or hands that
+    to the notifier that the caller of
     [`open()`](https://rdrr.io/r/base/connections.html) passed, and
     [`open()`](https://rdrr.io/r/base/connections.html) rejects with the
     reason.
@@ -347,7 +346,8 @@ Core then starts again in place, with no reload, in `reopen()` of
     text, the board of R’s reply.
 
 Where that board fails to open after all, core opens the board before
-again in the new store, raises a notification of why, and
+again in the new store, raises a notification of why, of the code
+`board_open_failed`, and
 [`open()`](https://rdrr.io/r/base/connections.html) rejects with the
 reason. Openings run one at a time.
 
@@ -367,14 +367,15 @@ core takes R’s reply in one of three ways:
   first reply.
 - Where the reply names a package at another version than the page
   loaded, core raises a notification that asks for the page to be
-  reloaded. It goes on with the reply that it used before, and the
-  loader imports no module of that package that it has not imported
-  already.
+  reloaded. Core goes on with the reply that it used before, and the
+  loader does not import any module of that package beyond those that it
+  has imported already ([Loading a
+  module](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html#loading-a-module)).
 - Otherwise, core goes on with the new reply.
 
-The new session holds no results, so the scheduler gives every block a
-new revision
-([Scheduling](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10#scheduling)).
+Core then calls the scheduler’s `session()`, which gives every block a
+new revision ([A new session and the
+end](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html#a-new-session-and-the-end)).
 Core keeps the board that it holds, with its undo history.
 
 ## Spans

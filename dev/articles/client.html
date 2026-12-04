@@ -43,9 +43,13 @@
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/plugins.html">Plugins and the basic frontend</a></li>
+    <li><a class="dropdown-item" href="../articles/ui-modules.html">The UI modules of block classes and board options</a></li>
     <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
     <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
     <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
+    <li><a class="dropdown-item" href="../articles/storage.html">Storage</a></li>
+    <li><a class="dropdown-item" href="../articles/logging-and-tracing.html">Logging and tracing</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -98,8 +102,8 @@
 
 
 
-    <p>The client of blockr.core is the TypeScript in <code>srcts/</code>. It holds the board in the browser, draws it, and has R evaluate what the page shows. Its build writes the files that the page loads into <code>inst/js</code>. It also writes the package that other packages build and test against into <code>inst/types</code>.</p>
-<p>This guide maps the source and the files that the build writes, and names the three flows that core’s guides follow. Each of core’s other guides covers some of the modules. For each module, it names the entry point, the data that the module holds, the modules that it calls and the tests that show how it behaves. The <a href="typescript/index.html">TypeScript reference</a> holds the signatures, so the guides link it rather than repeat it. The guides link the design pages of <a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1" class="external-link">State in JS</a> whose behavior they explain. They take the code and the tests as their source for what the client does.</p>
+    <p>The client of blockr.core is the TypeScript in <code>srcts/</code>. It holds the board in the browser, draws it, and has R evaluate what the page shows. Its build writes the files that the page loads into <code>inst/js</code>. It also writes into <code>inst/types</code> the package that other packages build and test against (<a href="build-and-tests.html">The build and the tests</a>).</p>
+<p>This guide lists core’s guides and maps the source. Each of core’s other guides covers some of the modules. For each module, it names the entry point, the data that the module holds, the modules that it calls and the tests that show how it behaves. The <a href="typescript/index.html">TypeScript reference</a> holds the signatures, so the guides link it rather than repeat it. The guides link the design pages of <a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1" class="external-link">State in JS</a> whose behavior they explain. They take the code and the tests as their source for what the client does.</p>
 <section class="level2"><h2 id="cores-guides">Core’s guides<a class="anchor" aria-label="anchor" href="#cores-guides"></a>
 </h2>
 <p>Beside this overview, each of core’s guides follows a flow or covers some of the modules:</p>
@@ -115,11 +119,19 @@
 <li>
 <a href="mounting-modules.html">Mounting modules</a> covers how core loads and mounts the modules of block classes, board options, plugin classes and renderers, and how long each mount lasts.</li>
 <li>
+<a href="plugins.html">Plugins and the basic frontend</a> covers what a plugin class defines and how core runs the app’s plugins. It then follows how core’s basic frontend draws the page, and how core’s Edit board plugin edits the board.</li>
+<li>
+<a href="ui-modules.html">The UI modules of block classes and board options</a> covers the UI modules of core’s block classes and of its board options, and the board options themselves.</li>
+<li>
 <a href="store.html">The store, deltas and steps</a> covers the store, how it applies, checks and undoes a step, how it opens and saves a board, and the graph of a board’s links.</li>
 <li>
 <a href="command-registry.html">The command registry</a> covers commands, how the registry runs a command alone or in a batch, and core’s commands.</li>
 <li>
 <a href="board-actions.html">Board actions</a> covers board actions, their menus, quick actions and advanced actions, the roles, and core’s board actions.</li>
+<li>
+<a href="storage.html">Storage</a> covers what a storage plugin gives a frontend, and core’s storage plugin, whose controls Save and Open save a board as a file and open one.</li>
+<li>
+<a href="logging-and-tracing.html">Logging and tracing</a> covers the page’s log, the logger that writes its lines out, and the spans that core records, with core’s OpenTelemetry module.</li>
 <li>
 <a href="react-sdk.html">The React SDK, the binding and the controls</a> covers what core gives the UIs of modules to draw with and to bind their inputs with, and the helpers for ids and the general helpers.</li>
 <li>
@@ -187,7 +199,7 @@
 </tr>
 <tr class="even">
 <td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/protocol" class="external-link"><code>protocol/</code></a></td>
-<td>The wire protocol: its messages, as <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md" class="external-link"><code>inst/protocol/README.md</code></a> gives them, and the protocol’s client, through which the store, the scheduler and <code>CoreApi</code> send their requests to R.</td>
+<td>The wire protocol: its messages, as <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md" class="external-link"><code>inst/protocol/README.md</code></a> gives them, and the protocol’s client, which sends them to R. The client sends each session’s <code>hello</code> itself, and the scheduler and the reader of blockr options send their requests through it.</td>
 </tr>
 <tr class="odd">
 <td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/transport" class="external-link"><code>transport/</code></a></td>
@@ -324,197 +336,7 @@
 <td>The setup and the helpers of core’s own tests.</td>
 </tr>
 </tbody>
-</table></section></section><section class="level2"><h2 id="what-the-build-writes">What the build writes<a class="anchor" aria-label="anchor" href="#what-the-build-writes"></a>
-</h2>
-<p>The build, <code>npm run build</code>, runs <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/build.ts" class="external-link"><code>srcts/build/build.ts</code></a>. It writes the directories below, which git keeps, since <code>R CMD check</code> and CRAN run no Node. CI checks that a rebuild changes nothing in them.</p>
-<p>The directory <code>inst/js</code> holds what the page loads, and what R reads about it:</p>
-<table class="table caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead><tr class="header">
-<th>File</th>
-<th>What the build writes it from</th>
-<th>Who reads it</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>blockr-core.js</code></td>
-<td>
-<code>srcts/runtime/index.ts</code>, unminified</td>
-<td>The page, whose module script calls <code>startPage()</code> from it</td>
-</tr>
-<tr class="even">
-<td><code>blockr-core.css</code></td>
-<td>
-<code>srcts/runtime/index.css</code>, through Tailwind CSS</td>
-<td>The page</td>
-</tr>
-<tr class="odd">
-<td>
-<code>&lt;name&gt;.js</code>, <code>&lt;name&gt;.css</code>
-</td>
-<td>
-<code>srcts/modules/&lt;name&gt;/</code>, through the build preset, with its stylesheet where it has one</td>
-<td>Core’s runtime, which imports each module at the URL that R gives for it</td>
-</tr>
-<tr class="even">
-<td><code>&lt;name&gt;.schema.json</code></td>
-<td>The type <code>State</code> in the <code>state.ts</code> of a block’s UI module, or the schema of one of core’s board options in <code>srcts/options/schemas.ts</code>
-</td>
-<td>R, which writes the state of a block, or the value of a board option, by it</td>
-</tr>
-<tr class="odd">
-<td>
-<code>blockr-core-react.js</code>, <code>blockr-core-components.js</code>, <code>blockr-core-binding.js</code>, <code>blockr-core-controls.js</code>, <code>blockr-core-ids.js</code>, <code>blockr-core-util.js</code>
-</td>
-<td>
-<code>srcts/react</code>, <code>srcts/components</code>, <code>srcts/binding</code>, <code>srcts/controls</code>, <code>srcts/ids</code> and <code>srcts/util</code>
-</td>
-<td>The page, as <code>@blockr/core/react</code> and the others</td>
-</tr>
-<tr class="even">
-<td><code>blockr-core-otel.js</code></td>
-<td><code>srcts/otel</code></td>
-<td>Core’s runtime, only where the page sends its log records or its spans to a collector</td>
-</tr>
-<tr class="odd">
-<td>
-<code>opentelemetry-api.js</code>, <code>opentelemetry-&lt;hash&gt;.js</code>
-</td>
-<td>OpenTelemetry’s API, and the parts of its SDK that <code>srcts/otel/sdk.ts</code> names, minified</td>
-<td>The page, as <code>@opentelemetry/api</code>, and <code>blockr-core-otel.js</code>
-</td>
-</tr>
-<tr class="even">
-<td><code>vendor-&lt;hash&gt;.js</code></td>
-<td>The packages that core’s code imports, <span class="citation" data-cites="preact/signals-core">@preact/signals-core</span> and <span class="citation" data-cites="cfworker/json-schema">@cfworker/json-schema</span>, with the icons that <code>srcts/icons</code> names, minified</td>
-<td>Core’s files</td>
-</tr>
-<tr class="odd">
-<td>
-<code>block-&lt;hash&gt;.js</code>, <code>board-&lt;hash&gt;.js</code>
-</td>
-<td>The code that core’s runtime loads only as it first runs it: the card of a block that <code><a href="../reference/serve.html">serve()</a></code> serves alone, and the forms that core draws on a board</td>
-<td>Core’s runtime</td>
-</tr>
-<tr class="even">
-<td><code>import-map.json</code></td>
-<td><code>srcts/import-map</code></td>
-<td>Core’s R code, which writes the import map of the page</td>
-</tr>
-<tr class="odd">
-<td><code>preload.json</code></td>
-<td>What each file imports up front</td>
-<td>Core’s R code, which names those files in the head of the page</td>
-</tr>
-<tr class="even">
-<td><code>LICENSES</code></td>
-<td>The packages and projects whose work the files hold</td>
-<td>The readers of the package</td>
-</tr>
-</tbody>
-</table>
-<p>The directory <code>inst/types</code> holds the package <code>@blockr/core</code>. A package installs it into its <code>node_modules</code> with <a href="../reference/install_js_types.html"><code>install_js_types()</code></a>, beside <code>@blockr/ui</code>.</p>
-<table class="table caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead><tr class="header">
-<th>Entry</th>
-<th>What the build writes it from</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>@blockr/core</code></td>
-<td>
-<code>srcts/index.ts</code>: its declarations alone</td>
-</tr>
-<tr class="even">
-<td>
-<code>@blockr/core/react</code>, <code>@blockr/core/components</code>, <code>@blockr/core/binding</code>, <code>@blockr/core/controls</code>, <code>@blockr/core/ids</code>, <code>@blockr/core/util</code>
-</td>
-<td>The <code>index.ts</code> of the directory of each name: its declarations, and a bundle for the tests of packages</td>
-</tr>
-<tr class="odd">
-<td><code>@blockr/core/stubs</code></td>
-<td>
-<code>srcts/stubs/index.ts</code>: its declarations, and a bundle for a test runner</td>
-</tr>
-<tr class="even">
-<td><code>@blockr/core/build</code></td>
-<td>
-<code>srcts/build/index.ts</code>: its declarations, and a bundle for the builds of packages</td>
-</tr>
-</tbody>
-</table>
-<p>Its <code>package.json</code> names React, React Aria’s components and OpenTelemetry’s API as its peers. It names <span class="citation" data-cites="preact/signals-core">@preact/signals-core</span>, <span class="citation" data-cites="cfworker/json-schema">@cfworker/json-schema</span> and ts-json-schema-generator as its dependencies.</p>
-<p>The build writes three more directories, for R:</p>
-<table class="table caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead><tr class="header">
-<th>Directory</th>
-<th>What it holds</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>inst/outputs</code></td>
-<td>The JSON Schema of each output type in <code>srcts/types/outputs.ts</code>, by which R writes the outputs of its class.</td>
-</tr>
-<tr class="even">
-<td><code>inst/board</code></td>
-<td>The JSON Schema of a JSON board, <code>JsonBoard</code> in <code>srcts/types/board.ts</code>, by which R writes the board that an app script built.</td>
-</tr>
-<tr class="odd">
-<td><code>inst/ids</code></td>
-<td>The words that ids are made of, from <code>srcts/store/words.ts</code>, which <code><a href="../reference/rand_names.html">rand_names()</a></code> draws from in R.</td>
-</tr>
-</tbody>
-</table>
-<p>Another script, <code>npm run docs</code>, writes the TypeScript reference into <code>vignettes/articles/typescript</code>, which git ignores.</p>
-</section><section class="level2"><h2 id="the-three-flows">The three flows<a class="anchor" aria-label="anchor" href="#the-three-flows"></a>
-</h2>
-<p>Core’s guides follow three flows, each from the call that starts it until its last effect.</p>
-<section class="level3"><h3 id="starting-the-page">Starting the page<a class="anchor" aria-label="anchor" href="#starting-the-page"></a>
-</h3>
-<p>The first flow runs from <code>startPage()</code> until the plugins have started:</p>
-<ol type="1">
-<li>R serves the page, whose module script calls <code>startPage()</code> with the page’s element.</li>
-<li>The protocol’s client sends <code>hello</code>, and R replies with what core needs before it draws a board.</li>
-<li>Core imports the modules of the app’s plugin classes and board options, and registers what each exports.</li>
-<li>The store opens the board that R sent, or the board that the app’s storage plugin names in its place.</li>
-<li>Core calls the <code>render()</code> of the frontend, and then starts the scheduler.</li>
-<li>Core calls the <code>start</code> of each plugin whose class has one.</li>
-</ol>
-<p>The guide <a href="starting-the-page.html">Starting the page</a> follows it.</p>
-</section><section class="level3"><h3 id="an-edit">An edit<a class="anchor" aria-label="anchor" href="#an-edit"></a>
-</h3>
-<p>The second flow runs from a control’s <code>submit()</code> or a board action until the store has applied the step and the scheduler has raised the revision of each block whose recipe changed:</p>
-<ol type="1">
-<li>A block’s UI submits a change of the block’s state through its host’s <code>submit()</code>, or the user triggers a board action, such as one in a menu.</li>
-<li>The command registry runs the command, or the board action’s batch of commands. It checks each command, and plans its deltas on the board.</li>
-<li>The store applies the deltas as one step of the origin that made them, and announces each delta.</li>
-<li>The scheduler hears each delta. It raises the revision of each block whose recipe the delta changed, and of every block downstream of it.</li>
-</ol>
-<p>The guide <a href="editing-the-board.html">Editing the board</a> follows it.</p>
-</section><section class="level3"><h3 id="an-evaluation">An evaluation<a class="anchor" aria-label="anchor" href="#an-evaluation"></a>
-</h3>
-<p>The third flow runs from a frontend’s demand until core mounts the block’s output:</p>
-<ol type="1">
-<li>A frontend demands the blocks that it shows from the scheduler, with an evaluation priority.</li>
-<li>The scheduler sends R an evaluation request for each demanded block that is not current, and for what feeds it, through the protocol’s client.</li>
-<li>R builds the block’s expression from the recipe, and evaluates it. It keeps the result, and replies with the block’s status.</li>
-<li>The frontend has had core mount the block’s output where it shows the block, with <code>mountOutput()</code>. Once the block reads <code>ready</code> and the output is on screen, core asks R for the output.</li>
-<li>Core mounts the renderer that the output names, which draws the output.</li>
-</ol>
-<p>The guide <a href="evaluating-a-block.html">Evaluating a block</a> follows it.</p>
-</section></section><script id="quarto-html-after-body" type="application/javascript">
+</table></section></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);

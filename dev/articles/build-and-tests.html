@@ -44,9 +44,13 @@
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/plugins.html">Plugins and the basic frontend</a></li>
+    <li><a class="dropdown-item" href="../articles/ui-modules.html">The UI modules of block classes and board options</a></li>
     <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
     <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
     <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
+    <li><a class="dropdown-item" href="../articles/storage.html">Storage</a></li>
+    <li><a class="dropdown-item" href="../articles/logging-and-tracing.html">Logging and tracing</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -100,7 +104,7 @@
 
 
     <p>This guide covers how core’s client is built and tested. It follows the build, <code>npm run build</code>, as it writes <code>inst/js</code> and <code>inst/types</code> from <code>srcts/</code>. It covers what core ships to the builds and the tests of other packages: the build preset with <code>typeSchemas()</code>, in <code>@blockr/core/build</code>, and the stubs of the hosts with the CoreApi for tests, in <code>@blockr/core/stubs</code>. It ends with how core’s own tests run.</p>
-<p>The overview of core’s client lists the files that the build writes (<a href="client.html#what-the-build-writes">What the build writes</a>). This guide shows how the build writes them. The vignette <a href="create-block.html">Create a block class</a> shows how a package builds and tests a block class’s UI module with what core ships. The design page <a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#packaging" class="external-link">UI modules in JS</a> gives why a package commits what it builds, and its section <a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#testing" class="external-link">Testing</a> gives the stubs. The design page <a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4" class="external-link">Building on blockr.ui</a> gives the build preset, the files that the page loads, and the import map.</p>
+<p>The vignette <a href="create-block.html">Create a block class</a> shows how a package builds and tests a block class’s UI module with what core ships. The design page <a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#packaging" class="external-link">UI modules in JS</a> gives why a package commits what it builds, and its section <a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#testing" class="external-link">Testing</a> gives the stubs. The design page <a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4" class="external-link">Building on blockr.ui</a> gives the build preset, the files that the page loads, and the import map.</p>
 <section class="level2"><h2 id="the-scripts">The scripts<a class="anchor" aria-label="anchor" href="#the-scripts"></a>
 </h2>
 <p>Core’s <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/package.json" class="external-link"><code>package.json</code></a> holds the scripts that build, check and document the client:</p>
@@ -161,6 +165,96 @@
 <p>The build owns <code>inst/js</code> and <code>inst/types</code>, and empties both first, so that nothing is left of a module that is gone. In <code>inst/outputs</code> and <code>inst/board</code>, it owns only the schemas. In <code>inst/ids</code>, it owns only the files of words and <code>LICENSES</code>. Git keeps all of these, since <code>R CMD check</code> and CRAN run no Node. CI checks that a rebuild changes nothing in <code>inst/</code> (<a href="#ci">CI</a>).</p>
 <section class="level3"><h3 id="the-files-of-the-page">The files of the page<a class="anchor" aria-label="anchor" href="#the-files-of-the-page"></a>
 </h3>
+<p>The directory <code>inst/js</code> holds what the page loads, and what R reads about it:</p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>File</th>
+<th>What the build writes it from</th>
+<th>Who reads it</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>blockr-core.js</code></td>
+<td>
+<code>srcts/runtime/index.ts</code>, unminified</td>
+<td>The page, whose module script calls <code>startPage()</code> from it</td>
+</tr>
+<tr class="even">
+<td><code>blockr-core.css</code></td>
+<td>
+<code>srcts/runtime/index.css</code>, through Tailwind CSS</td>
+<td>The page</td>
+</tr>
+<tr class="odd">
+<td>
+<code>&lt;name&gt;.js</code>, <code>&lt;name&gt;.css</code>
+</td>
+<td>
+<code>srcts/modules/&lt;name&gt;/</code>, through the build preset, with its stylesheet where it has one</td>
+<td>Core’s runtime, which imports each module at the URL that R gives for it</td>
+</tr>
+<tr class="even">
+<td><code>&lt;name&gt;.schema.json</code></td>
+<td>The type <code>State</code> in the <code>state.ts</code> of a block’s UI module, or the schema of one of core’s board options in <code>srcts/options/schemas.ts</code>
+</td>
+<td>R, which writes the state of a block, or the value of a board option, by it</td>
+</tr>
+<tr class="odd">
+<td>
+<code>blockr-core-react.js</code>, <code>blockr-core-components.js</code>, <code>blockr-core-binding.js</code>, <code>blockr-core-controls.js</code>, <code>blockr-core-ids.js</code>, <code>blockr-core-util.js</code>
+</td>
+<td>
+<code>srcts/react</code>, <code>srcts/components</code>, <code>srcts/binding</code>, <code>srcts/controls</code>, <code>srcts/ids</code> and <code>srcts/util</code>
+</td>
+<td>The page, as <code>@blockr/core/react</code> and the others</td>
+</tr>
+<tr class="even">
+<td><code>blockr-core-otel.js</code></td>
+<td><code>srcts/otel</code></td>
+<td>Core’s runtime, only where the page sends its log records or its spans to a collector</td>
+</tr>
+<tr class="odd">
+<td>
+<code>opentelemetry-api.js</code>, <code>opentelemetry-&lt;hash&gt;.js</code>
+</td>
+<td>OpenTelemetry’s API, and the parts of its SDK that <code>srcts/otel/sdk.ts</code> names, minified</td>
+<td>The page, as <code>@opentelemetry/api</code>, and <code>blockr-core-otel.js</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>vendor-&lt;hash&gt;.js</code></td>
+<td>The packages that core’s code imports, <span class="citation" data-cites="preact/signals-core">@preact/signals-core</span> and <span class="citation" data-cites="cfworker/json-schema">@cfworker/json-schema</span>, with the icons that <code>srcts/icons</code> names, minified</td>
+<td>Core’s files</td>
+</tr>
+<tr class="odd">
+<td>
+<code>block-&lt;hash&gt;.js</code>, <code>board-&lt;hash&gt;.js</code>
+</td>
+<td>The code that core’s runtime loads only as it first runs it: the card of a block that <code><a href="../reference/serve.html">serve()</a></code> serves alone, and the forms that core draws on a board</td>
+<td>Core’s runtime</td>
+</tr>
+<tr class="even">
+<td><code>import-map.json</code></td>
+<td><code>srcts/import-map</code></td>
+<td>Core’s R code, which writes the import map of the page</td>
+</tr>
+<tr class="odd">
+<td><code>preload.json</code></td>
+<td>What each file imports up front</td>
+<td>Core’s R code, which names those files in the head of the page</td>
+</tr>
+<tr class="even">
+<td><code>LICENSES</code></td>
+<td>The packages and projects whose work the files hold</td>
+<td>The readers of the package</td>
+</tr>
+</tbody>
+</table>
 <p>The function <code>build()</code> takes these steps, and bundles with esbuild:</p>
 <ol type="1">
 <li>It bundles the packages that core’s code imports into one minified file, the vendor file, <code>vendor-&lt;hash&gt;.js</code>. These are <span class="citation" data-cites="preact/signals-core">@preact/signals-core</span> and <span class="citation" data-cites="cfworker/json-schema">@cfworker/json-schema</span>, which <code>VENDOR_IMPORTS</code> names, and the icons of Lucide that <code>srcts/icons/index.ts</code> lists from <code>@blockr/ui/icons</code>.</li>
@@ -360,7 +454,7 @@
 </tr>
 </tbody>
 </table>
-<p>Each stub of a host keeps a record of what the module did, such as what it submitted, which requests it made, and what it raised and logged. The test changes the block or the value through the stub, from outside the module, as undo or the assistant would.</p>
+<p>Each stub of a host keeps a record of what the module did, such as what it submitted, which requests it made, and what it raised and logged. The test changes the block or the value through the stub, from outside the module, as undo or the assistant would. A stub of a host carries as its <code>core</code> the <code>CoreApi</code> that the test gives, such as that of <code>stubCore()</code>. If the test does not give one, reading <code>core</code> throws.</p>
 <section class="level3"><h3 id="a-modules-test">A module’s test<a class="anchor" aria-label="anchor" href="#a-modules-test"></a>
 </h3>
 <p>The stub of a block’s host refuses a submit that would leave the block in a state that the fixture file does not list. So a module’s tests check that the module submits only states that R has checked to run. This is the pattern of consumer-driven contract tests (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.5#testing" class="external-link">Block classes in R</a>):</p>
@@ -412,8 +506,8 @@
 <li>R makes a block’s output from the sample outputs of the renderer that the block’s class names, unless the test’s <code>output</code> gives another.</li>
 <li>R answers a request with what the test’s <code>answer</code> gives.</li>
 </ul>
-<p>Core measures each output’s element as <code>INFO</code>, a panel of 640 by 400 CSS pixels, unless the test gives a <code>measure</code> of its own. The stub serves the modules of core’s own plugin classes and board options, and the modules that the test gives. Its <code>settled()</code> resolves once R has replied to every request, and core has sent nothing more for a few turns of the event loop. Core runs the menus of board actions and its dialog of advanced actions as on the page, but draws neither. The test drives them through <code>StubMenu</code> and <code>StubAdvanced</code>, and picks the rows of a menu by their labels.</p>
-<p>The function <code>menuModuleTests()</code> gives the tests that a package runs against its own module that draws the menus of board actions. Core runs the same tests against its own menu (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives" class="external-link">Board actions</a>). The function <code>id()</code> gives the ids that the stubs give, for a test that builds data, such as a board, without a stub of core.</p>
+<p>Core measures each output’s element as <code>INFO</code>, a panel of 640 by 400 CSS pixels, unless the test gives a <code>measure</code> of its own. The stub serves the modules of core’s own plugin classes and board options, and the modules that the test gives. Its <code>settled()</code> resolves once R has replied to every request, and core has sent nothing more for a few turns of the event loop. Core runs the menus of board actions and its dialog of advanced actions as on the page, but draws neither. The stub’s <a href="typescript/Stubs.html#stubcoremenu"><code>menu()</code></a> opens the menu of a target, or gives the menu that is open. The stub’s <a href="typescript/Stubs.html#stubcoreadvanced"><code>advanced()</code></a> gives the advanced action that core’s dialog shows. The test drives them through <code>StubMenu</code> and <code>StubAdvanced</code> (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/menu.ts" class="external-link"><code>menu.ts</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/advanced.ts" class="external-link"><code>advanced.ts</code></a>). It picks the rows of a menu by their labels, since a quick action is a level of rows that core runs without drawing them. So a test of a board action needs no browser.</p>
+<p>The function <a href="typescript/Stubs.html#menumoduletests"><code>menuModuleTests()</code></a> gives the tests that a package runs against its own module that draws the menus of board actions. Those tests open menus through the module, and pick rows by their ARIA roles and labels, as a user would. Core runs the same tests against its own menu (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives" class="external-link">Board actions</a>). The function <code>id()</code> gives the ids that the stubs give, for a test that builds data, such as a board, without a stub of core.</p>
 </section></section><section class="level2"><h2 id="how-cores-tests-run">How core’s tests run<a class="anchor" aria-label="anchor" href="#how-cores-tests-run"></a>
 </h2>
 <section class="level3"><h3 id="vitest-on-happy-dom">Vitest on happy-dom<a class="anchor" aria-label="anchor" href="#vitest-on-happy-dom"></a>
@@ -510,7 +604,7 @@
 </tr>
 </tbody>
 </table>
-<p>The lint rule that makes each directory of <code>srcts/</code> a module leaves <code>srcts/testing</code> out. So a test imports each of these files itself.</p>
+<p>A test imports each of these files itself, since the lint rule that makes each directory of <code>srcts/</code> a module leaves <code>srcts/testing</code> out (<a href="client.html#the-source">The source</a>).</p>
 </section><section class="level3"><h3 id="the-fixtures-that-r-and-the-client-share">The fixtures that R and the client share<a class="anchor" aria-label="anchor" href="#the-fixtures-that-r-and-the-client-share"></a>
 </h3>
 <p>R’s tests and the client’s tests read the same fixtures:</p>
@@ -531,7 +625,7 @@
 <li>The browser tests drive Chrome through chromote, with the app in another R process. They test the Shiny transport and the apps that <code><a href="../reference/serve.html">serve()</a></code> returns.</li>
 <li>The end-to-end tests, in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/tests/testthat/test-end-to-end.R" class="external-link"><code>test-end-to-end.R</code></a>, drive Chrome through shinytest2. Each starts an app that <code><a href="../reference/serve.html">serve()</a></code> returns, and acts on its page as a user does. It then compares each block’s latest result with what R computes from the same data.</li>
 </ul>
-<p>In Shiny’s test mode, the page imports <code>blockrTest()</code> from core’s module for end-to-end tests, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/blockr-test/index.ts" class="external-link"><code>srcts/modules/blockr-test</code></a>. The page puts what it returns on <code>window</code>, as <code>blockrTest</code> (<a href="typescript/Test-mode.html">Test mode</a>). A test reads the board and each block’s status through it, as in <code>app$get_js("blockrTest.statuses()")</code>. R exports each block’s latest result itself. The app runs on the installed blockr.core. So a change of the client reaches these tests only once the build has run, and the package is installed again.</p>
+<p>In Shiny’s test mode, the page imports <code>blockrTest()</code> from core’s module for end-to-end tests, and puts what it returns on <code>window</code>, as <code>blockrTest</code> (<a href="starting-the-page.html#the-page-that-r-serves">The page that R serves</a>). A test reads the board and each block’s status through it, as in <code>app$get_js("blockrTest.statuses()")</code>. R exports each block’s latest result itself. The app runs on the installed blockr.core. So a change of the client reaches these tests only once the build has run, and the package is installed again.</p>
 </section><section class="level3"><h3 id="ci">CI<a class="anchor" aria-label="anchor" href="#ci"></a>
 </h3>
 <p>The workflow <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/.github/workflows/ci.yaml" class="external-link"><code>.github/workflows/ci.yaml</code></a> runs blockr.ci’s reusable workflow on each pull request to main or to <code>js-state</code>. Four of its jobs concern the client or its guides:</p>

@@ -44,9 +44,13 @@
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/plugins.html">Plugins and the basic frontend</a></li>
+    <li><a class="dropdown-item" href="../articles/ui-modules.html">The UI modules of block classes and board options</a></li>
     <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
     <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
     <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
+    <li><a class="dropdown-item" href="../articles/storage.html">Storage</a></li>
+    <li><a class="dropdown-item" href="../articles/logging-and-tracing.html">Logging and tracing</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -169,7 +173,7 @@
 </tr>
 </tbody>
 </table>
-<p>A frontend decides where a block’s UI, a block’s output, a board option’s UI and a plugin’s UI go. Core fills the element that the frontend gives, so a block class works under every frontend. The frontend also decides how long each of these stays mounted. Core ends a mount earlier only where what the module draws goes away: the block leaves the board, or another board opens.</p>
+<p>A frontend decides where a block’s UI, a block’s output, a board option’s UI and a plugin’s UI go. Core fills the element that the frontend gives, so a block class works under every frontend. The frontend also decides how long each of these stays mounted. Core ends a mount earlier only where what the module draws goes away: the block leaves the board, or another board opens. Core draws the frontend itself, and calls the <code>start</code> of each plugin class, as each board opens (<a href="plugins.html#how-core-runs-the-apps-plugins">How core runs the app’s plugins</a>).</p>
 <p>Core also mounts the advanced actions of board actions, and draws their menus through a module that a blockr option names. Both belong to board actions, so this guide leaves them to the guide <a href="board-actions.html">Board actions</a>.</p>
 </section><section class="level2"><h2 id="loading-a-module">Loading a module<a class="anchor" aria-label="anchor" href="#loading-a-module"></a>
 </h2>
@@ -183,7 +187,7 @@
 <p>Core loads the modules at two moments:</p>
 <ul>
 <li>As the page starts, it loads the module of each plugin class and board option that R’s reply to <code>hello</code> names, and registers the definition that each exports (<a href="starting-the-page.html#the-steps">Starting the page</a>, steps 6 and 7). The UI of a plugin, the frontend and the UI of a board option are members of those definitions. So their mounts load nothing.</li>
-<li>As it first mounts a block’s UI or output, it loads the UI module of the block’s class, or the renderers that the output may need. Core loads a class’s UI module earlier where a block of the opening board holds an older state of the class. It then needs the module’s <code>migrate</code>, and loads the module through the same loader.</li>
+<li>As it first mounts a block’s UI or output, it loads the UI module of the block’s class, or the renderers that the output may need. A block of the opening board may hold its state in an older version than its class’s. Core then also loads the class’s UI module through the same loader, for the module’s <code>migrate</code> (<a href="starting-the-page.html#the-steps">The steps</a>, step 11).</li>
 </ul>
 <p>Each mount checks what the module exports with <code>mountableModule()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/shared.ts" class="external-link"><code>shared.ts</code></a>. It refuses a module that declares no major of core’s JS API, or another major than core’s, which is 1. It refuses a module whose default export has no <code>render()</code>. The error of each refusal is a <a href="typescript/Core-API.html#moduleerror"><code>ModuleError</code></a>, which names the module, by its URL, and its package.</p>
 </section><section class="level2"><h2 id="mounting-a-blocks-ui">Mounting a block’s UI<a class="anchor" aria-label="anchor" href="#mounting-a-blocks-ui"></a>
@@ -286,7 +290,7 @@
 <li>The <code>info</code>.</li>
 <li>The block’s parameters.</li>
 </ul>
-<p>It waits 150 ms for a new size of the element to settle, so that dragging a panel’s edge asks R once. Meanwhile the renderer keeps drawing the last output, whatever the block’s status. The host’s <code>loading()</code> says that core is asking, and its <code>error()</code> says why the latest ask failed. An ask that is on its way as the output leaves the screen still lands, and the renderer draws what it brings.</p>
+<p>It waits 150 ms for a new size of the element to settle, so that dragging a panel’s edge asks R once. Meanwhile the renderer keeps drawing the last output, whatever the block’s status. The host’s <code>loading()</code> says that core is asking, and its <code>error()</code> says why the latest ask failed (<a href="core-api.html#an-outputs-host">An output’s host</a>). An ask that is on its way as the output leaves the screen still lands, and the renderer draws what it brings.</p>
 <p>Each condition of R’s reply to an ask raises a notification about the block. These notifications replace those of the ask before. Where an ask gets no reply, or an error reply without a condition, core raises a notification of the code <code>output_unanswered</code>. The host’s <code>error()</code> gives the same failure.</p>
 </section><section class="level3"><h3 id="which-output-is-on-screen">Which output is on screen<a class="anchor" aria-label="anchor" href="#which-output-is-on-screen"></a>
 </h3>
@@ -321,15 +325,7 @@
 <li>Core notes that the element holds the plugin’s UI, while the mount lasts. So an output inside the UI is on screen only while the plugin is.</li>
 <li>Core puts on the board the board options that R names for the plugin’s class, where the board lacks them (below).</li>
 <li>Core calls the <code>render()</code> of the <code>ui</code> with the element, <code>CoreApi</code>, the id of the plugin’s class and the mount’s signal.</li>
-</ol></section><section class="level2"><h2 id="the-frontend-and-the-start-of-each-plugin">The frontend and the start of each plugin<a class="anchor" aria-label="anchor" href="#the-frontend-and-the-start-of-each-plugin"></a>
-</h2>
-<p>The frontend and the <code>start</code> of each plugin class run for the board as a whole. No frontend has core mount them. Core calls them itself as the board opens, as <a href="starting-the-page.html#the-steps">Starting the page</a> has it:</p>
-<ul>
-<li>Core calls the frontend’s <code>render()</code> with the page’s element, once the board options that R names for the frontend’s class are on the board. The function <code>pageFrontEnds()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/frontends.ts" class="external-link"><code>frontends.ts</code></a> calls it. Where <code>render()</code> throws, the page’s element shows why in place of the frontend.</li>
-<li>Core calls the <code>start</code> of each plugin class that has one, once the frontend’s <code>render()</code> has returned. The function <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts" class="external-link"><code>start()</code></a> that <code>runPlugins()</code> of <code>plugins.ts</code> returns calls it. Where <code>start</code> throws, core raises a notification of the code <code>plugin_start_failed</code>, about the plugin.</li>
-</ul>
-<p>Both last until the next board opens. Core then aborts their signals and runs their cleanups. For the frontend, the page’s element shows the loading note until the next board’s frontend draws.</p>
-</section><section class="level2"><h2 id="the-board-options-that-a-mount-keeps-on-the-board">The board options that a mount keeps on the board<a class="anchor" aria-label="anchor" href="#the-board-options-that-a-mount-keeps-on-the-board"></a>
+</ol></section><section class="level2"><h2 id="the-board-options-that-a-mount-keeps-on-the-board">The board options that a mount keeps on the board<a class="anchor" aria-label="anchor" href="#the-board-options-that-a-mount-keeps-on-the-board"></a>
 </h2>
 <p>A module reads a board option only where R names the board option for it (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#which-board-options-a-board-holds" class="external-link">Which board options a board holds</a>). No module names board options in its code. R’s reply to <code>hello</code> names them, in the registry entry of a block class and in the entry of each of the app’s plugins. Core puts each on the board before the module draws, and keeps it there while the mount lasts:</p>
 <table class="table caption-top">
@@ -385,7 +381,7 @@
 <li>A mount puts the pick on each board that opens in that browser, in place of the default.</li>
 <li>Something other than core removes the value, and core forgets the pick, so that the default applies again.</li>
 </ol>
-<p>Core stores nothing for a default that it puts on the board, so that a default that reads the system’s preference follows that preference. A pick of an earlier version of the shape goes through the board option’s <code>migrate</code>. Core leaves a pick of a later version alone, and takes the default. It forgets a pick that the board refuses, or whose migration fails, and logs it.</p>
+<p>Core stores nothing for a default that it puts on the board, so that a default that reads the system’s preference follows that preference. A pick of an earlier version of the shape goes through the board option’s <code>migrate</code>. Core leaves a pick of a later version alone, and takes the default. It forgets a pick that the board refuses, or whose migration fails, and logs it. Where the browser gives no local storage, or refuses to keep a pick, core keeps the pick for the page alone, and logs a warning.</p>
 </section></section><section class="level2"><h2 id="where-a-module-cannot-draw">Where a module cannot draw<a class="anchor" aria-label="anchor" href="#where-a-module-cannot-draw"></a>
 </h2>
 <p>Where a module cannot draw, core leaves its element empty, so that the frontend alone says where the failure shows. The page and the block’s evaluation carry on. Core logs why, and raises a notification of the code <code>module_failed</code>, which names the module and its package:</p>
@@ -425,7 +421,7 @@
 </tr>
 </tbody>
 </table>
-<p>The mounts of one block that fail raise one notification, however many there are. Where the frontend cannot draw, the page’s element shows why instead, as <a href="starting-the-page.html#what-the-page-shows-where-core-cannot-start">Starting the page</a> has it.</p>
+<p>The mounts of one block that fail raise one notification, however many there are. Where the frontend cannot draw, the page’s element shows why instead, as <a href="plugins.html#the-frontend">The frontend</a> has it.</p>
 </section><section class="level2"><h2 id="how-long-a-mount-lasts">How long a mount lasts<a class="anchor" aria-label="anchor" href="#how-long-a-mount-lasts"></a>
 </h2>
 <p>A mount lasts until the frontend calls the cleanup that the mount call returned. Core ends a mount earlier in two cases:</p>
@@ -440,7 +436,7 @@
 <li>It aborts the module’s signal, and runs the cleanup that <code>render()</code> returned. Where <code>render()</code> resolves with a cleanup after the mount ended, core runs the cleanup at once.</li>
 <li>It empties the element.</li>
 </ul>
-<p>Everything that a module draws from is core’s: the state is the store’s, and the status the scheduler’s. The answers to requests, each block’s last output and its parameters are what core keeps for the board. So a mount that starts again draws without asking R anew. A frontend may also mount a block’s UI or output in several places at once. What goes with a mount is the module’s own state on screen, such as a scroll position or text not yet submitted. So a block’s UI or a board option’s UI submits an edit still pending as it unmounts. The host of a block’s UI takes that submit while the board holds the block. The host of a board option’s UI takes it until another board opens.</p>
+<p>Everything that a module draws from is core’s: the state is the store’s, and the status the scheduler’s. The answers to requests, each block’s last output and its parameters are what core keeps for the board. So a mount that starts again draws without asking R anew. A frontend may also mount a block’s UI or output in several places at once. What goes with a mount is the module’s own state on screen, such as a scroll position or text not yet submitted. So a block’s UI or a board option’s UI submits an edit still pending as it unmounts, and its host still takes that submit (<a href="core-api.html#a-blocks-host">A block’s host</a>, <a href="core-api.html#a-board-options-host">A board option’s host</a>).</p>
 <table class="table caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -471,6 +467,7 @@
 </tbody>
 </table></section><section class="level2"><h2 id="the-modules">The modules<a class="anchor" aria-label="anchor" href="#the-modules"></a>
 </h2>
+<p>A plugin’s UI mounts through <code>runPlugins()</code>, which <a href="plugins.html#running-the-plugins">Running the plugins</a> gives with its tests.</p>
 <section class="level3"><h3 id="loading">Loading<a class="anchor" aria-label="anchor" href="#loading"></a>
 </h3>
 <ul>
@@ -497,32 +494,6 @@
 <strong>Tests:</strong> the tests in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.test.ts" class="external-link"><code>block.test.ts</code></a> sit under <code>loading</code>, <code>board options</code>, <code>the host</code>, <code>a mount</code> and <code>a request</code>. Those in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.test.ts" class="external-link"><code>output.test.ts</code></a> sit under <code>asking</code>, <code>what core keeps</code>, <code>board options</code>, <code>the renderer</code>, <code>a request</code>, <code>on screen</code> and <code>a mount</code>. Those in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/option.test.ts" class="external-link"><code>option.test.ts</code></a> sit under <code>the host</code>, <code>a mount</code> and <code>a board option that keeps its value with the user</code>. The tests in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/measure.test.ts" class="external-link"><code>measure.test.ts</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/user-picks.test.ts" class="external-link"><code>user-picks.test.ts</code></a> and <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/answers.test.ts" class="external-link"><code>answers.test.ts</code></a> cover what the mounts use. The tests under <code>core's notifications</code> in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.test.ts" class="external-link"><code>notifications.test.ts</code></a> show what core raises where a module cannot draw.</li>
 <li>
 <strong>Reference:</strong> the <a href="typescript/Core-API.html#coreapimountblock">mount calls of <code>CoreApi</code></a>, and what each module exports, <a href="typescript/Blocks.html#blockmodule"><code>BlockModule</code></a>, <a href="typescript/Outputs.html#outputmodule"><code>OutputModule</code></a> and <a href="typescript/Board-options.html#optionmodule"><code>OptionModule</code></a>.</li>
-</ul></section><section class="level3"><h3 id="the-plugins-that-run">The plugins that run<a class="anchor" aria-label="anchor" href="#the-plugins-that-run"></a>
-</h3>
-<ul>
-<li>
-<strong>Entry point:</strong> <code>runPlugins()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts" class="external-link"><code>plugins.ts</code></a>, which <code>createCore()</code> calls for each board that opens.</li>
-<li>
-<strong>Data:</strong> for the board, the board options that the class of each plugin requires, and whether the plugins have started. While a plugin’s UI is mounted, it notes which plugin the element holds, in a map from which <code>createCore()</code> tells whether an output is on screen.</li>
-<li>
-<strong>Calls:</strong> the store, for the plugin classes that packages registered, and the mounts, which keep the board options of the classes on the board.</li>
-<li>
-<strong>Tests:</strong> the tests in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts" class="external-link"><code>plugins.test.ts</code></a> under <code>the plugins that run</code> and <code>mounting a plugin's UI</code>, and those in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts" class="external-link"><code>start.test.ts</code></a> under <code>the frontend and the plugins</code>.</li>
-<li>
-<strong>Reference:</strong> <a href="typescript/Plugins.html">Plugins</a>, with <a href="typescript/Plugins.html#pluginmodule"><code>PluginModule</code></a> and <a href="typescript/Plugins.html#frontendmodule"><code>FrontendModule</code></a>.</li>
-</ul></section><section class="level3"><h3 id="the-pages-frontends">The page’s frontends<a class="anchor" aria-label="anchor" href="#the-pages-frontends"></a>
-</h3>
-<ul>
-<li>
-<strong>Entry point:</strong> <code>pageFrontEnds()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/frontends.ts" class="external-link"><code>frontends.ts</code></a>, which <code>startPage()</code> hands to <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>start()</code></a>.</li>
-<li>
-<strong>Data:</strong> the frontend that draws the open board, with its signal and its cleanup.</li>
-<li>
-<strong>Calls:</strong> the <code>render()</code>, <code>show()</code> and <code>advanced()</code> of the frontend’s module, and <code>showError()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/mount" class="external-link"><code>srcts/mount</code></a>.</li>
-<li>
-<strong>Tests:</strong> the tests in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts" class="external-link"><code>start.test.ts</code></a> under <code>the frontend and the plugins</code>.</li>
-<li>
-<strong>Reference:</strong> <a href="typescript/Plugins.html#frontendmodule"><code>FrontendModule</code></a>.</li>
 </ul></section></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

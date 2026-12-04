@@ -6,14 +6,17 @@ The UI modules of core’s board options.
 
 The module of core’s board option n_rows, the rows of a table output’s
 page, which core lists in R with the board option’s id. Its default
-export is the board option without its id.
+export is the board option without its id. The guide to the UI modules
+of block classes and board options follows core’s board options from
+their definitions to the page
+(<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html>).
 
 ### api
 
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/n-rows-option/index.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/modules/n-rows-option/index.ts#L14)
+[srcts/modules/n-rows-option/index.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/bbc4db03d9dffb489a190731272c9635938cd9a6/srcts/modules/n-rows-option/index.ts#L17)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -27,7 +30,7 @@ checks as it loads the module.
 > `"id"`\>
 
 Defined in:
-[srcts/options/options.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/options/options.ts#L44)
+[srcts/options/options.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/bbc4db03d9dffb489a190731272c9635938cd9a6/srcts/options/options.ts#L44)
 
 The rows of a table output’s page, which the coercion of table outputs
 reads, so that the table family holds its constructor in R.
@@ -36,14 +39,17 @@ reads, so that the table family holds its constructor in R.
 
 The module of core’s board option dark_mode, the board’s light or dark
 theme, which core lists in R with the board option’s id. Its default
-export is the board option without its id.
+export is the board option without its id. The guide to the UI modules
+of block classes and board options follows core’s board options from
+their definitions to the page
+(<https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html>).
 
 ### api
 
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/dark-mode-option/index.ts:14](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/modules/dark-mode-option/index.ts#L14)
+[srcts/modules/dark-mode-option/index.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/bbc4db03d9dffb489a190731272c9635938cd9a6/srcts/modules/dark-mode-option/index.ts#L17)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -57,7 +63,7 @@ checks as it loads the module.
 > `"id"`\>
 
 Defined in:
-[srcts/options/options.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/fcd98ee37bdc9a314b1d9b517c61fd76ee8be2b5/srcts/options/options.ts#L74)
+[srcts/options/options.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/bbc4db03d9dffb489a190731272c9635938cd9a6/srcts/options/options.ts#L74)
 
 Whether the board shows in its light or its dark theme. Today’s fallback
 is NULL, under which the page follows the theme that the user’s system

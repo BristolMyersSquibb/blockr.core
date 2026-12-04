@@ -43,9 +43,13 @@
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/plugins.html">Plugins and the basic frontend</a></li>
+    <li><a class="dropdown-item" href="../articles/ui-modules.html">The UI modules of block classes and board options</a></li>
     <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
     <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
     <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
+    <li><a class="dropdown-item" href="../articles/storage.html">Storage</a></li>
+    <li><a class="dropdown-item" href="../articles/logging-and-tracing.html">Logging and tracing</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -265,7 +269,7 @@
 </tr>
 </tbody>
 </table>
-<p>The menus of the Edit board plugin give a notifier and a place of their own (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/edit-board/menus.tsx" class="external-link"><code>menus.tsx</code></a>). The notifier shows why a batch was refused in a banner, which starts with a sentence that names the edit. The place turns the row of the board object into the form of the advanced action. The DAG gives <code>extend()</code>, so that what a board action adds starts at the point where the user opened the menu.</p>
+<p>The menus of the Edit board plugin give a notifier and a place of their own, so that the plugin says why an edit was refused below the table or the bar whose menu ran it, and shows the advanced action that a row’s menu opens in the row (<a href="plugins.html#cores-edit-board-plugin">Core’s Edit board plugin</a>). The DAG gives <code>extend()</code>, so that what a board action adds starts at the point where the user opened the menu.</p>
 </section><section class="level2"><h2 id="triggering-a-board-action">Triggering a board action<a class="anchor" aria-label="anchor" href="#triggering-a-board-action"></a>
 </h2>
 <p>A button or a gesture triggers a board action directly, with the method <code>trigger()</code> of <a href="typescript/Core-API.html#property-coreapiboardactions"><code>CoreApi.boardActions</code></a>. It names the board action by its id, or by the id of the role that it plays. For a board action that asks the user nothing, core takes these steps, in <code>trigger()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/actions.ts" class="external-link"><code>actions.ts</code></a>:</p>
@@ -595,7 +599,7 @@
 </tbody>
 </table></section><section class="level2"><h2 id="testing-a-board-action">Testing a board action<a class="anchor" aria-label="anchor" href="#testing-a-board-action"></a>
 </h2>
-<p>The <code>CoreApi</code> for tests, <a href="typescript/Stubs.html#stubcore"><code>stubCore()</code></a>, opens the menu of a target and picks its rows by their labels, since a quick action is data. So a test of a board action needs no browser. Its <a href="typescript/Stubs.html#stubcoremenu"><code>menu()</code></a> and <a href="typescript/Stubs.html#stubcoreadvanced"><code>advanced()</code></a> drive the menus and the advanced actions that core opens (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/menu.ts" class="external-link"><code>srcts/stubs/menu.ts</code></a>). A package that offers a module that draws menus runs <a href="typescript/Stubs.html#menumoduletests"><code>menuModuleTests()</code></a> against it. Those tests open menus through the module, and pick rows by their ARIA roles and labels, as a user would.</p>
+<p>Through the <code>CoreApi</code> for tests, <a href="typescript/Stubs.html#stubcore"><code>stubCore()</code></a>, a test of a board action drives the menus and the advanced actions that core opens, with no browser. A package runs <a href="typescript/Stubs.html#menumoduletests"><code>menuModuleTests()</code></a> against its own module that draws menus. The guide <a href="build-and-tests.html#the-coreapi-for-tests">The build and the tests</a> explains <code>stubCore()</code> and <code>menuModuleTests()</code>.</p>
 </section><section class="level2"><h2 id="the-modules">The modules<a class="anchor" aria-label="anchor" href="#the-modules"></a>
 </h2>
 <section class="level3"><h3 id="board-actions">Board actions<a class="anchor" aria-label="anchor" href="#board-actions"></a>

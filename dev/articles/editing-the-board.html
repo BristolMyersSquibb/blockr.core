@@ -44,9 +44,13 @@
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/plugins.html">Plugins and the basic frontend</a></li>
+    <li><a class="dropdown-item" href="../articles/ui-modules.html">The UI modules of block classes and board options</a></li>
     <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
     <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
     <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
+    <li><a class="dropdown-item" href="../articles/storage.html">Storage</a></li>
+    <li><a class="dropdown-item" href="../articles/logging-and-tracing.html">Logging and tracing</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -100,7 +104,7 @@
 
 
     <p>This guide follows the second of the three flows that <a href="client.html">the overview of core’s client</a> names: an edit. An edit starts in one of two places. A block’s UI submits a change of the block’s state through its host, or the user triggers a board action, such as from a menu. The edit ends once the store has applied the step and the scheduler has raised the revision of each block whose recipe changed. What follows, as R evaluates the blocks that are demanded, is the third flow, which the guide <a href="evaluating-a-block.html">Evaluating a block</a> follows.</p>
-<p>Four guides explain the modules that an edit passes through:</p>
+<p>Four guides explain the modules that an edit passes through, and this guide links those guides for the detail of each step:</p>
 <ul>
 <li>
 <a href="core-api.html">Core API and the hosts</a> explains the hosts, through which the UIs of blocks and board options submit, and <code>CoreApi</code>, through which plugins edit.</li>
@@ -116,22 +120,10 @@
 </h2>
 <section class="level3"><h3 id="a-blocks-ui-submits-a-change">A block’s UI submits a change<a class="anchor" aria-label="anchor" href="#a-blocks-ui-submits-a-change"></a>
 </h3>
-<p>Take block <code>a</code>, a head block, whose UI lets the user set <code>n</code>, the number of rows. The user types 10, and the module calls <code>host.submit({ n: 10 })</code> (<a href="typescript/Blocks.html#blockhostsubmit"><code>BlockHost.submit()</code></a>). The host then takes two steps, in <code>submit()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.ts" class="external-link"><code>srcts/mount/block.ts</code></a>:</p>
-<ol type="1">
-<li>The host turns the change into the args of core’s command <code>change_block</code>. The args name the block, the state args to set, and the state args to unset, which the change gives as <code>undefined</code>. Here they are <code>{ id: "a", state: { n: 10 } }</code>.</li>
-<li>The host runs the command through the command registry, as a step of the origin “user”.</li>
-</ol>
-<p>The UI of a board option submits in the same way, through core’s command <code>set_option</code> (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/option.ts" class="external-link"><code>srcts/mount/option.ts</code></a>).</p>
+<p>Take block <code>a</code>, a head block, whose UI lets the user set <code>n</code>, the number of rows. The user types 10, and the module calls <code>host.submit({ n: 10 })</code> (<a href="typescript/Blocks.html#blockhostsubmit"><code>BlockHost.submit()</code></a>). The host runs core’s command <code>change_block</code> with the args <code>{ id: "a", state: { n: 10 } }</code>, as a step of the origin “user” (<a href="core-api.html#a-blocks-host">A block’s host</a>). The UI of a board option submits in the same way, through core’s command <code>set_option</code> (<a href="core-api.html#a-board-options-host">A board option’s host</a>).</p>
 </section><section class="level3"><h3 id="the-user-triggers-a-board-action">The user triggers a board action<a class="anchor" aria-label="anchor" href="#the-user-triggers-a-board-action"></a>
 </h3>
-<p>Take block <code>a</code> again, which the user now removes from its menu:</p>
-<ol type="1">
-<li>The user clicks the menu button of block <code>a</code>’s card in core’s basic frontend, and the card opens the block’s menu with <a href="typescript/Core-API.html#property-coreapiboardactions"><code>core.boardActions.menu()</code></a>.</li>
-<li>Core draws a row for each board action that applies to the block, and the user picks Remove block.</li>
-<li>Core calls the board action’s <code>run</code>, which returns its batch: core’s command <code>remove_block</code> with the args <code>{ id: "a" }</code>.</li>
-<li>Core runs the batch through the command registry of <code>CoreApi</code>, as a step of the origin “user”.</li>
-</ol>
-<p>A board action that asks the user something returns its batch from a pick in its quick action, or from its advanced action as the user applies it. The guide <a href="board-actions.html">Board actions</a> follows those paths.</p>
+<p>Take block <code>a</code> again. The user opens the block’s menu on its card in core’s basic frontend, and picks Remove block (<a href="board-actions.html#menus">Menus</a>). Core runs the board action’s batch, core’s command <code>remove_block</code> with the args <code>{ id: "a" }</code>, through the command registry of <code>CoreApi</code>, as a step of the origin “user”. A board action that asks the user something returns its batch from its quick action or its advanced action (<a href="board-actions.html">Board actions</a>).</p>
 <p>A plugin edits in the same way, through the command registry that <code>CoreApi</code> gives it, and may name an origin of its own.</p>
 </section></section><section class="level2"><h2 id="the-steps">The steps<a class="anchor" aria-label="anchor" href="#the-steps"></a>
 </h2>
@@ -170,91 +162,36 @@
 </div>
 </div>
 <ol type="1">
-<li>The command registry looks up each command by its id, and checks its args against the command’s JSON Schema.</li>
-<li>The registry runs each command’s <code>preflight()</code> on the board as it is. A command that has to wait for something, such as a library that it loads, waits in its <code>prepare()</code>, and the registry then runs the preflight again.</li>
-<li>The registry calls each command’s <code>run()</code>, which reads the board and returns deltas. It plans each command of a batch on the board that a dry run of the deltas before it gives, so that a command finds the block that an earlier one adds.</li>
-<li>The registry writes into each delta the edit id of each block and plugin that the delta changes, from the board that the command read.</li>
-<li>The registry hands every delta of the step to the store’s <code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code>, with the origin.</li>
-<li>The store refuses the step where an edit id that a delta names is no longer the board’s, since another edit came first.</li>
-<li>For each delta in turn, the store expands the delta with what follows from it. Core removes the links of a removed block, and takes the block out of its stack. The <code>update</code> of each plugin’s class adds patches of its plugin’s state, as the dock drops the panels of a removed block.</li>
-<li>The store commits the delta to a new board, which shares what did not change with the board before. It keeps the inverse of the delta for undo.</li>
-<li>The store checks the new board. Under the board lock, it refuses what the lock fixes. Then it checks the invariants of core’s objects and the schemas of what the delta changed.</li>
-<li>Once the last delta is in, the store calls the <code>afterStep</code> of each plugin’s class that has one, and applies what they return as one more delta of the step.</li>
-<li>The store gives a new edit id to each block and plugin that the step changed. It puts the step on its undo list, unless the step takes no undo step.</li>
-<li>The store holds the board of each delta in turn, and announces each delta to its subscribers, with the origin.</li>
-<li>The scheduler hears each delta. It gives a new revision to each block whose class, state or inputs changed, and to every block downstream of it.</li>
-<li>The store’s <code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code> returns whether the step took an undo step, and the registry’s <code>run()</code> resolves with that.</li>
+<li>The command registry checks each command and its args, and runs the command’s preflight on the board (<a href="command-registry.html#running-a-command">Running a command</a>).</li>
+<li>The registry plans the deltas of each command. It plans each command of a batch on the board that results from the batch’s earlier commands (<a href="command-registry.html#running-a-batch">Running a batch</a>).</li>
+<li>The registry hands every delta of the step to the store’s <a href="typescript/Store.html#storeapply"><code>apply()</code></a>, with the origin.</li>
+<li>The store expands, commits and checks each delta in turn (<a href="store.html#applying-a-step">Applying a step</a>).</li>
+<li>Once the last delta is in, the store calls the <code>afterStep</code> of each plugin’s class.</li>
+<li>The store announces each delta to its subscribers (<a href="#who-hears-an-edit">Who hears an edit</a>).</li>
+<li>The scheduler hears each delta. If the delta changed a block’s recipe, the scheduler gives a new revision to that block and to every block downstream of it (<a href="evaluating-a-block.html#revisions">Revisions</a>).</li>
+<li>The store’s <a href="typescript/Store.html#storeapply"><code>apply()</code></a> returns whether the step took an undo step, and the registry’s <code>run()</code> resolves with that.</li>
 </ol>
-<p>The scheduler does not send R anything yet. It works out what to send in a pass of its own, which it runs once the current task has ended (<a href="evaluating-a-block.html#a-pass">A pass</a>). By then every subscriber of the store has heard of the step. So a frontend that changes its demand as it hears the step is heard first. That pass starts the third flow (<a href="evaluating-a-block.html">Evaluating a block</a>).</p>
-<p>A change of a block’s name, of a stack, of a plugin’s state or of a board option’s value changes no recipe, so it raises no revision (<a href="evaluating-a-block.html#revisions">Revisions</a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/scheduler/revisions.ts" class="external-link"><code>revisions.ts</code></a>).</p>
-<section class="level3"><h3 id="when-the-call-resolves">When the call resolves<a class="anchor" aria-label="anchor" href="#when-the-call-resolves"></a>
+<p>The scheduler does not send R anything yet. Once the current task has ended, the scheduler works out what to send in its next pass, and starts the third flow (<a href="evaluating-a-block.html#a-pass">A pass</a>).</p>
+<section class="level3"><h3 id="who-hears-an-edit">Who hears an edit<a class="anchor" aria-label="anchor" href="#who-hears-an-edit"></a>
 </h3>
-<p>A command without <code>prepare()</code> runs at once. The store applies and announces its deltas before the registry’s <code>run()</code> returns its promise. So once <code>submit()</code> resolves, the board holds the block’s new state, and each host of the block has announced it. A test of the host in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.test.ts" class="external-link"><code>srcts/mount/block.test.ts</code></a>, under <code>the host</code>, shows this.</p>
-</section><section class="level3"><h3 id="who-hears-an-edit">Who hears an edit<a class="anchor" aria-label="anchor" href="#who-hears-an-edit"></a>
-</h3>
-<p>The store calls its subscribers in the order in which they subscribed, once for each delta of the step. For each board, core creates the notifications of the board and the scheduler before <code>CoreApi</code> and the hosts. So the scheduler has raised the revisions before a host announces a block’s new state.</p>
+<p>The store calls its subscribers in the order in which they subscribed (<a href="store.html#announcing-a-step">Announcing a step</a>). For each board, core creates the notifications of the board, and then the scheduler, before <code>CoreApi</code> and the hosts (<a href="starting-the-page.html#the-steps">The steps</a>). So the scheduler has raised the revisions before a host announces a block’s new state.</p>
 <p>The subscribers do this with each delta:</p>
 <ul>
 <li>The notifications of the board drop each notification about a block, a link or a stack that the delta removed (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.ts" class="external-link"><code>notifications.ts</code></a>).</li>
-<li>The scheduler raises the revisions, and has R forget the blocks that left the board.</li>
-<li>Core calls the <code>onChange()</code> of each board option whose value changed, as <code>dark_mode</code> switches the page’s theme (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/core.ts" class="external-link"><code>core.ts</code></a>). It also takes a block that left the board out of the focus and the selection.</li>
-<li>Each host of a block’s UI announces “state” or “context” where the block’s state or its context changed (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.ts" class="external-link"><code>block.ts</code></a>).</li>
+<li>The scheduler raises the revisions, and has R forget the blocks that left the board (<a href="evaluating-a-block.html#revisions">Revisions</a>).</li>
+<li>Core calls the <code>onChange()</code> of each board option whose value changed, as <code>dark_mode</code> switches the page’s theme (<a href="core-api.html#what-a-new-value-of-a-board-option-does">What a new value of a board option does</a>). Core also takes a block that left the board out of the focus and the selection (<a href="core-api.html#what-the-frontend-sets-and-the-plugins-read">What the frontend sets and the plugins read</a>).</li>
+<li>Each host of a block’s UI announces “state” or “context” if the block’s state or its context changed (<a href="core-api.html#a-blocks-host">A block’s host</a>).</li>
 <li>A frontend or a plugin follows the board through <a href="typescript/Store.html#storesubscribe"><code>core.store.subscribe()</code></a>, or a component through <code>useBoard()</code> of core’s React SDK.</li>
 </ul></section></section><section class="level2"><h2 id="where-an-edit-stops">Where an edit stops<a class="anchor" aria-label="anchor" href="#where-an-edit-stops"></a>
 </h2>
-<p>An edit stops where the command registry or the store refuses it. Nothing of the step is applied then, since the store applies a step entirely or not at all. The registry’s <code>run()</code> rejects with a <a href="typescript/Commands.html#commanderror"><code>CommandError</code></a>, which gives each failure in a sentence, and says in <code>by</code> what stopped the edit:</p>
-<table class="table caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead><tr class="header">
-<th><code>by</code></th>
-<th>What stopped the edit</th>
-<th>Example</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>registry</code></td>
-<td>The command registry</td>
-<td>No command has the id, or the args fail the command’s schema.</td>
-</tr>
-<tr class="even">
-<td><code>preflight</code></td>
-<td>The command’s preflight</td>
-<td>The block that the args name is not on the board.</td>
-</tr>
-<tr class="odd">
-<td><code>command</code></td>
-<td>The command itself</td>
-<td>The state that <code>change_block</code> would set fails the schema of the block’s class.</td>
-</tr>
-<tr class="even">
-<td><code>code</code></td>
-<td>The command’s own code, which threw</td>
-<td>A bug in the command’s <code>run()</code>.</td>
-</tr>
-<tr class="odd">
-<td><code>store</code></td>
-<td>The store</td>
-<td>Another edit came first, a check of the board fails, or the board lock fixes what the delta changes.</td>
-</tr>
-</tbody>
-</table>
-<p>The user learns why through a notification of the code <code>board_edit_failed</code>:</p>
-<ul>
-<li>Core raises it where an edit through <code>CoreApi</code> is refused, whatever its origin (<a href="core-api.html#edits-that-the-store-or-the-command-registry-refuses">Edits that the store or the command registry refuses</a>).</li>
-<li>A host raises it where its <code>submit()</code> is refused, and the notification concerns the host’s block or board option.</li>
-</ul>
-<p>A caller that shows the reason itself passes a notifier, which takes the notification in place of core. Core’s inputs do so, since they show the reason below themselves. The call rejects with the reason either way (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#taking-a-calls-notifications" class="external-link">Notifications</a>).</p>
-<p>A submit can also stop at its host, before it reaches the command registry. A host refuses a submit once it is no longer bound: a block’s host once another board has opened or its block has left the board, and a board option’s host once another board has opened. Its <code>submit()</code> then rejects at once, and raises no notification (<a href="core-api.html#a-blocks-host">A block’s host</a>, <a href="core-api.html#a-board-options-host">A board option’s host</a>).</p>
+<p>An edit stops if the command registry or the store refuses it. Nothing of the step is applied then, since the store applies a step entirely or not at all. The registry’s <code>run()</code> rejects with a <a href="typescript/Commands.html#commanderror"><code>CommandError</code></a>, which says in <code>by</code> what stopped the edit (<a href="command-registry.html#what-stops-a-command">What stops a command</a>). Core tells the user why through a notification of the code <code>board_edit_failed</code>, unless the caller passes a notifier that takes it (<a href="core-api.html#edits-that-the-store-or-the-command-registry-refuses">Edits that the store or the command registry refuses</a>).</p>
+<p>A submit can also stop at its host, before it reaches the command registry. A host refuses a submit once the host is no longer bound to its board (<a href="core-api.html#a-blocks-host">A block’s host</a>, <a href="core-api.html#a-board-options-host">A board option’s host</a>).</p>
 </section><section class="level2"><h2 id="spans">Spans<a class="anchor" aria-label="anchor" href="#spans"></a>
 </h2>
-<p>The command registry records a span for each command that it runs, named <code>command</code> and the command’s id, as <code>command change_block</code>. It records one span, <code>command batch</code>, for a batch. The span is active while the store applies the deltas, so the scheduler records it as the cause of each revision that the step raises. The span of each evaluation that follows then links to it (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing" class="external-link">Tracing</a>). So a trace leads from an edit to every evaluation that it caused.</p>
+<p>A trace leads from the span of an edit’s command or batch to every evaluation that the edit caused (<a href="command-registry.html#spans">Spans</a>, <a href="evaluating-a-block.html#from-an-edit-to-its-evaluations">From an edit to its evaluations</a>).</p>
 </section><section class="level2"><h2 id="undo-and-redo">Undo and redo<a class="anchor" aria-label="anchor" href="#undo-and-redo"></a>
 </h2>
-<p>An undo is an edit too. The Undo button of core’s basic frontend calls <a href="typescript/Store.html#storeundo"><code>core.store.undo()</code></a>. The store applies the inverse of the last step as a new step, and its subscribers hear it as any other step. An undo runs no command, so only the store can refuse it, where the board that it would make fails a check. The guide <a href="store.html#undo-and-redo">The store, deltas and steps</a> explains how the store undoes and redoes a step.</p>
+<p>An undo is an edit too: the store applies the inverse of the last step as a new step, and its subscribers hear it as any other step (<a href="store.html#undo-and-redo">Undo and redo</a>). An undo does not run a command, so only the store can refuse it.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

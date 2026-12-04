@@ -27,12 +27,19 @@
   hosts](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.md):
 - [Mounting
   modules](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.md):
+- [Plugins and the basic
+  frontend](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.md):
+- [The UI modules of block classes and board
+  options](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.md):
 - [The store, deltas and
   steps](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.md):
 - [The command
   registry](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.md):
 - [Board
   actions](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.md):
+- [Storage](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.md):
+- [Logging and
+  tracing](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/logging-and-tracing.md):
 - [The React SDK, the binding and the
   controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.md):
 - [The build and the

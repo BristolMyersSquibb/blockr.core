@@ -7,10 +7,7 @@ packages: the build preset with `typeSchemas()`, in
 `@blockr/core/build`, and the stubs of the hosts with the CoreApi for
 tests, in `@blockr/core/stubs`. It ends with how core’s own tests run.
 
-The overview of core’s client lists the files that the build writes
-([What the build
-writes](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html#what-the-build-writes)).
-This guide shows how the build writes them. The vignette [Create a block
+The vignette [Create a block
 class](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/create-block.md)
 shows how a package builds and tests a block class’s UI module with what
 core ships. The design page [UI modules in
@@ -72,6 +69,24 @@ files of words and `LICENSES`. Git keeps all of these, since
 nothing in `inst/` ([CI](#ci)).
 
 ### The files of the page
+
+The directory `inst/js` holds what the page loads, and what R reads
+about it:
+
+| File | What the build writes it from | Who reads it |
+|----|----|----|
+| `blockr-core.js` | `srcts/runtime/index.ts`, unminified | The page, whose module script calls `startPage()` from it |
+| `blockr-core.css` | `srcts/runtime/index.css`, through Tailwind CSS | The page |
+| `<name>.js`, `<name>.css` | `srcts/modules/<name>/`, through the build preset, with its stylesheet where it has one | Core’s runtime, which imports each module at the URL that R gives for it |
+| `<name>.schema.json` | The type `State` in the `state.ts` of a block’s UI module, or the schema of one of core’s board options in `srcts/options/schemas.ts` | R, which writes the state of a block, or the value of a board option, by it |
+| `blockr-core-react.js`, `blockr-core-components.js`, `blockr-core-binding.js`, `blockr-core-controls.js`, `blockr-core-ids.js`, `blockr-core-util.js` | `srcts/react`, `srcts/components`, `srcts/binding`, `srcts/controls`, `srcts/ids` and `srcts/util` | The page, as `@blockr/core/react` and the others |
+| `blockr-core-otel.js` | `srcts/otel` | Core’s runtime, only where the page sends its log records or its spans to a collector |
+| `opentelemetry-api.js`, `opentelemetry-<hash>.js` | OpenTelemetry’s API, and the parts of its SDK that `srcts/otel/sdk.ts` names, minified | The page, as `@opentelemetry/api`, and `blockr-core-otel.js` |
+| `vendor-<hash>.js` | The packages that core’s code imports, @preact/signals-core and @cfworker/json-schema, with the icons that `srcts/icons` names, minified | Core’s files |
+| `block-<hash>.js`, `board-<hash>.js` | The code that core’s runtime loads only as it first runs it: the card of a block that [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md) serves alone, and the forms that core draws on a board | Core’s runtime |
+| `import-map.json` | `srcts/import-map` | Core’s R code, which writes the import map of the page |
+| `preload.json` | What each file imports up front | Core’s R code, which names those files in the head of the page |
+| `LICENSES` | The packages and projects whose work the files hold | The readers of the package |
 
 The function `build()` takes these steps, and bundles with esbuild:
 
@@ -345,7 +360,9 @@ a browser. Loading it sets up happy-dom, the DOM that the tests run on:
 Each stub of a host keeps a record of what the module did, such as what
 it submitted, which requests it made, and what it raised and logged. The
 test changes the block or the value through the stub, from outside the
-module, as undo or the assistant would.
+module, as undo or the assistant would. A stub of a host carries as its
+`core` the `CoreApi` that the test gives, such as that of `stubCore()`.
+If the test does not give one, reading `core` throws.
 
 ### A module’s test
 
@@ -417,12 +434,23 @@ the modules of core’s own plugin classes and board options, and the
 modules that the test gives. Its `settled()` resolves once R has replied
 to every request, and core has sent nothing more for a few turns of the
 event loop. Core runs the menus of board actions and its dialog of
-advanced actions as on the page, but draws neither. The test drives them
-through `StubMenu` and `StubAdvanced`, and picks the rows of a menu by
-their labels.
+advanced actions as on the page, but draws neither. The stub’s
+[`menu()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stubcoremenu)
+opens the menu of a target, or gives the menu that is open. The stub’s
+[`advanced()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stubcoreadvanced)
+gives the advanced action that core’s dialog shows. The test drives them
+through `StubMenu` and `StubAdvanced`
+([`menu.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/menu.ts),
+[`advanced.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/advanced.ts)).
+It picks the rows of a menu by their labels, since a quick action is a
+level of rows that core runs without drawing them. So a test of a board
+action needs no browser.
 
-The function `menuModuleTests()` gives the tests that a package runs
-against its own module that draws the menus of board actions. Core runs
+The function
+[`menuModuleTests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#menumoduletests)
+gives the tests that a package runs against its own module that draws
+the menus of board actions. Those tests open menus through the module,
+and pick rows by their ARIA roles and labels, as a user would. Core runs
 the same tests against its own menu ([Board
 actions](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives)).
 The function `id()` gives the ids that the stubs give, for a test that
@@ -495,8 +523,10 @@ holds what core’s tests share:
 | `store.ts` | R’s replies from the fixtures of the wire protocol, and a store that holds the board of a core app |
 | `typecheck.ts` | A type check of JSON fixtures against core’s types, by the compiler |
 
-The lint rule that makes each directory of `srcts/` a module leaves
-`srcts/testing` out. So a test imports each of these files itself.
+A test imports each of these files itself, since the lint rule that
+makes each directory of `srcts/` a module leaves `srcts/testing` out
+([The
+source](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html#the-source)).
 
 ### The fixtures that R and the client share
 
@@ -560,10 +590,9 @@ client on a page, in Chrome:
   block’s latest result with what R computes from the same data.
 
 In Shiny’s test mode, the page imports `blockrTest()` from core’s module
-for end-to-end tests,
-[`srcts/modules/blockr-test`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/blockr-test/index.ts).
-The page puts what it returns on `window`, as `blockrTest` ([Test
-mode](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Test-mode.md)).
+for end-to-end tests, and puts what it returns on `window`, as
+`blockrTest` ([The page that R
+serves](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-page-that-r-serves)).
 A test reads the board and each block’s status through it, as in
 `app$get_js("blockrTest.statuses()")`. R exports each block’s latest
 result itself. The app runs on the installed blockr.core. So a change of

@@ -175,18 +175,17 @@ first command, on the board as it is then. Each command keeps what its
 `prepare()` gave, so that none prepares twice.
 
 Every delta of a batch names the edit ids of the board that the batch
-was planned on, since the store checks the edit ids of a step against
-the board that the step started from. So a block that an earlier command
-of the batch adds gets no edit id. After the dry runs pass, only the
-`afterStep` of a plugin’s class can make the store refuse the batch. The
-refusal then names no command.
+was planned on, so a block added by an earlier command of the batch gets
+no edit id ([Edit
+ids](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#edit-ids)).
+After the dry runs pass, only the `afterStep` of a plugin’s class can
+make the store refuse the batch. The refusal then names no command.
 
 The method
 [`plan()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Commands.html#commandsplan)
 gives the deltas of a command or of a batch without applying them. The
-caller of a board action may give `extend()`, which adds commands of the
-caller’s to the board action’s batch. Core plans the batch with
-`plan()`, and hands `extend()` the deltas
+caller of a board action may give `extend()`, and core calls `plan()` to
+hand `extend()` the deltas that the board action’s batch will apply
 ([Menus](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html#menus)).
 The method
 [`preflight()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Commands.html#commandspreflight)
@@ -216,15 +215,10 @@ refusal to its caller
 
 Plugins get the command registry through
 [`CoreApi.commands`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapicommands).
-Where it refuses a command or a batch, of whatever origin, core tells
-the user why through a notification of the code `board_edit_failed`, and
-`run()` still rejects ([Edits that the store or the command registry
+Core then tells the user why the registry refused a command or a batch,
+through a notification of the code `board_edit_failed` ([Edits that the
+store or the command registry
 refuses](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
-A caller that shows the reason itself passes a notifier in the options
-of `run()`, which takes the notification in place of core. A host’s
-`submit()` runs its command through the registry itself, and raises the
-notification about the host’s block or board option ([Where an edit
-stops](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.html#where-an-edit-stops)).
 
 ## Spans
 
@@ -233,12 +227,18 @@ of `run()` until the store has announced the deltas, or until the
 command is refused
 ([Tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing)).
 The span of a command alone is named `command` and the command’s id, as
-`command remove_block`. A batch runs in one span, `command batch`, which
-names the packages and the ids of its commands in order. Each span names
-the step’s origin. The span goes under the span that is active as
-`run()` is called, so a plugin that runs a command within a span of its
-own holds the command in its trace. The scheduler takes the span as the
-cause of each revision that the step raises.
+`command remove_block`, and names the command by `blockr.command.id` and
+`blockr.command.package`. A batch runs in one span, `command batch`,
+which names the packages and the ids of its commands in order, by
+`blockr.command.packages` and `blockr.command.ids`. Each span names the
+step’s origin by `blockr.delta.origin`, and where a plugin made the
+step, the package of the plugin’s class by `blockr.delta.package`. A
+command or a batch that is refused or fails marks its span failed. The
+span goes under the span that is active as `run()` is called ([Where a
+span goes in a
+trace](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/logging-and-tracing.html#where-a-span-goes-in-a-trace)).
+The scheduler takes the span as the cause of each revision that the step
+raises.
 
 ## Core’s commands
 

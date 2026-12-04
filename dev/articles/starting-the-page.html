@@ -44,9 +44,13 @@
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/plugins.html">Plugins and the basic frontend</a></li>
+    <li><a class="dropdown-item" href="../articles/ui-modules.html">The UI modules of block classes and board options</a></li>
     <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
     <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
     <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
+    <li><a class="dropdown-item" href="../articles/storage.html">Storage</a></li>
+    <li><a class="dropdown-item" href="../articles/logging-and-tracing.html">Logging and tracing</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -111,7 +115,7 @@
 <li>The element <code>blockr-page</code>, which holds the loading note from the start, so that the page shows it before core’s code has loaded.</li>
 <li>A module script that imports <code>startPage()</code> from core’s runtime, <code>blockr-core.js</code>, and calls it with that element.</li>
 </ul>
-<p>For a block that <code><a href="../reference/serve.html">serve()</a></code> serves alone, the script passes <code>alone: true</code> too. In Shiny’s test mode, as shinytest2 starts an app, the script also imports <code>blockrTest()</code> from core’s module for end-to-end tests, and puts what it returns on <code>window</code> (<a href="typescript/Test-mode.html">Test mode</a>).</p>
+<p>For a block that <code><a href="../reference/serve.html">serve()</a></code> serves alone, the script passes <code>alone: true</code> too. In Shiny’s test mode, as shinytest2 starts an app, the script also imports <code>blockrTest()</code> from core’s module for end-to-end tests. The script puts what <code>blockrTest()</code> returns on <code>window</code>, as <code>blockrTest</code> (<a href="typescript/Test-mode.html">Test mode</a>).</p>
 </section><section class="level2"><h2 id="how-the-page-starts-core">How the page starts core<a class="anchor" aria-label="anchor" href="#how-the-page-starts-core"></a>
 </h2>
 <p>The function <code>startPage()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/page.ts" class="external-link"><code>srcts/page/page.ts</code></a> keeps the loading note that R’s page holds. It puts one into an element that holds no element. It then calls <code><a href="https://rdrr.io/r/stats/start.html" class="external-link">start()</a></code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>srcts/core/start.ts</code></a> with what the page gives core:</p>
@@ -129,7 +133,7 @@
 </ul>
 <p>Before the client sends anything, <code><a href="https://rdrr.io/r/stats/start.html" class="external-link">start()</a></code> creates what lasts as long as the page:</p>
 <ul>
-<li>The protocol’s client over the transport, <code>createClient()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/protocol/client.ts" class="external-link"><code>srcts/protocol/client.ts</code></a>. It names the version of the protocol that core speaks, and the capabilities <code>cancel</code>, <code>interrupt</code> and <code>progress</code>, in each <code>hello</code>.</li>
+<li>The protocol’s client over the transport, <code>createClient()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/protocol/client.ts" class="external-link"><code>srcts/protocol/client.ts</code></a> (<a href="evaluating-a-block.html#the-protocols-client">The protocol’s client</a>).</li>
 <li>The reader of blockr options, <code>createBlockrOptions()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/blockr-options.ts" class="external-link"><code>blockr-options.ts</code></a>, which asks R for each blockr option once per page.</li>
 <li>The loader, <code>createLoader()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/load.ts" class="external-link"><code>srcts/mount/load.ts</code></a>, which imports each module at the URL where R serves it, once per page.</li>
 <li>The migrations, <code>createMigrations()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/migrations.ts" class="external-link"><code>migrations.ts</code></a>, which import the <code>migrate</code> of a block class’s UI module where a board needs it.</li>
@@ -138,7 +142,7 @@
 <li>The span of the start, <code>start</code>, which runs from then on.</li>
 </ul></section><section class="level2"><h2 id="the-steps">The steps<a class="anchor" aria-label="anchor" href="#the-steps"></a>
 </h2>
-<p>The protocol’s client listens to the transport. R starts each session with a message of its own, and the client then sends <code>hello</code>. From there, core takes these steps:</p>
+<p>R starts each session with a message of its own, and the protocol’s client then sends <code>hello</code> (<a href="evaluating-a-block.html#the-protocols-client">The protocol’s client</a>). From there, core takes these steps:</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -183,7 +187,7 @@
 <li>For the first board alone, core sets the page’s logger and its tracing up from four of those blockr options. The logger then writes the lines that core held until then.</li>
 <li>Core creates the store, the notifications of the board, the command registry and the board actions. Each ends as the next board opens.</li>
 <li>Core imports the module of the class of each of the app’s plugins, and the module of each board option that the reply names. Meanwhile, it loads the module that the blockr option <code>board_action_menu</code> names, which draws the menus of board actions.</li>
-<li>Core registers the default export of each module under the id that the reply gives it. A board option goes into the store’s <a href="typescript/Board-options.html#options"><code>options</code></a>, and a plugin class into the store’s <a href="typescript/Plugins.html#plugins"><code>plugins</code></a>. The board actions and the roles of a plugin class go into the board actions, and its commands into the command registry. Core checks each plugin class against the plugin’s entry in the reply. The entry says whether R runs the plugin as the app’s frontend or as its storage plugin, which R tells by the plugin’s class in R. Core refuses a class that has <code>frontend</code> or <code>storage</code> where the entry does not say so, or lacks it where the entry does.</li>
+<li>Core registers the default export of each module under the id that the reply gives it. A board option goes into the store’s <a href="typescript/Board-options.html#options"><code>options</code></a>, and a plugin class into the store’s <a href="typescript/Plugins.html#plugins"><code>plugins</code></a>. The board actions and the roles of a plugin class go into the board actions, and its commands into the command registry. Core refuses a plugin class that disagrees with its plugin’s entry in the reply about whether R runs the plugin as the app’s frontend or as its storage plugin (<a href="plugins.html#registering-a-class">Registering a class</a>).</li>
 <li>Core chooses the board action that plays each role: the one that the blockr option <code>board_actions</code> picks for the role, or else the role’s default.</li>
 <li>Core creates the scheduler and <a href="typescript/Core-API.html#coreapi"><code>CoreApi</code></a>. The scheduler sends R nothing yet.</li>
 <li>Unless the load lock is on, core calls the <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a> of the app’s storage plugin, where the app has one. It may resolve with the text of a board to open in place of R’s, such as the board that the page’s URL names. While it runs, <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code> can send R a request through <a href="typescript/Core-API.html#coreapirequest"><code>CoreApi.request()</code></a>, though no board is open yet, as long as the request reads no blocks. The storage plugin of blockr.storage asks R there which backend to use.</li>
@@ -191,12 +195,12 @@
 <li>The store opens the board with <a href="typescript/Store.html#storeopen"><code>open()</code></a>. As it opens, core adds the board options that the classes of the app’s plugins require. Core also calls the <a href="typescript/Board-options.html#optiononchange"><code>onChange()</code></a> of each board option that has one, with the board’s value, so that <code>dark_mode</code> switches the page to the mode that the user picked.</li>
 <li>Where the store dropped anything as the board opened, core raises a notification that names it.</li>
 <li>Core takes the app’s frontend: the plugin whose class has <code>frontend</code>, such as core’s basic frontend.</li>
-<li>Once the board options that the frontend requires are on the board, core calls the frontend’s <a href="typescript/Plugins.html#frontendmodulerender"><code>render()</code></a>. It passes the page’s element, <code>CoreApi</code>, the id of the frontend’s class, a signal, and <code>args</code>, what the reply holds in <code>frontend</code>.</li>
+<li>Once the board options that the frontend requires are on the board, core calls the frontend’s <a href="typescript/Plugins.html#frontendmodulerender"><code>render()</code></a> (<a href="plugins.html#the-frontend">The frontend</a>).</li>
 <li>Core starts the scheduler with <a href="typescript/Evaluation.html#schedulerstart"><code>start()</code></a>, once <code>render()</code> has returned, or resolved where it is async. So the scheduler sends R nothing before that, and the blocks that the frontend demanded within <code>render()</code> are evaluated first.</li>
 <li>Core calls the <a href="typescript/Plugins.html#pluginclassstart"><code>start</code></a> of each plugin whose class has one, in the order of the app’s plugins. So what the frontend first shows comes before what the plugins ask for as they start.</li>
 <li>The promise <code>ready</code> resolves with <code>CoreApi</code>, and core records the span of the start.</li>
 </ol>
-<p>The function <code>boot()</code> in <code>start.ts</code> takes steps 3 to 17, for the page’s start and for each board that opens later. Within it, <code>register()</code> takes steps 6 and 7, and <code>named()</code> takes step 10. The app’s plugins run through <code>runPlugins()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts" class="external-link"><code>plugins.ts</code></a>, which <code>createCore()</code> calls. It adds the board options of step 12, and calls the <code>start</code> of step 17.</p>
+<p>The function <code>boot()</code> in <code>start.ts</code> takes steps 3 to 17, for the page’s start and for each board that opens later. Within it, <code>register()</code> takes steps 6 and 7, and <code>named()</code> takes step 10. The app’s plugins run through <code>runPlugins()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts" class="external-link"><code>plugins.ts</code></a>, which <code>createCore()</code> calls. It adds the board options of step 12, and calls the <code>start</code> of step 17 (<a href="plugins.html#how-core-runs-the-apps-plugins">How core runs the app’s plugins</a>).</p>
 <section class="level3"><h3 id="the-blockr-options-that-core-reads-as-it-starts">The blockr options that core reads as it starts<a class="anchor" aria-label="anchor" href="#the-blockr-options-that-core-reads-as-it-starts"></a>
 </h3>
 <p>Core reads all ten blockr options at once, so <code>createBlockrOptions()</code> asks for them in one <code>blockr_options</code> request (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md#blockr-options" class="external-link">Blockr options</a>). Core hands each value to the code that reads it, as R sent it. That code converts and checks the value, and takes a fallback of its own where nothing sets the blockr option.</p>
@@ -245,13 +249,8 @@
 <li>The module that <code>board_action_menu</code> names cannot draw the menus, or <code>board_actions</code> picks a board action that cannot play its role. Both blockr options hold for every board that the app opens.</li>
 <li>The store refuses the opening board that R sent. The page shows the store’s reasons, for the deployment to fix.</li>
 </ul>
-<p>In three cases, the board opens, but the page shows why in place of the frontend:</p>
-<ul>
-<li>The app runs no frontend, since none of its plugins is one.</li>
-<li>A board option that the frontend requires does not go onto the board, as where its default fails.</li>
-<li>The frontend’s <code>render()</code> throws.</li>
-</ul>
-<p>The storage plugin’s <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code> may fail too. It may reject, resolve with something other than the text of a JSON board, or name a board that fails to open. Core then opens the board that R sent, and raises a notification of why, of the code <code>board_open_failed</code>. A plugin’s <code>start</code> that throws raises a notification that concerns the plugin, and the other plugins start all the same.</p>
+<p>Where the frontend cannot draw, the board opens, but the page shows why in place of the frontend (<a href="plugins.html#the-frontend">The frontend</a>).</p>
+<p>The storage plugin’s <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code> may fail too. It may reject, resolve with something other than the text of a JSON board, or name a board that fails to open. Core then opens the board that R sent, and raises a notification of why about the storage plugin, of the code <code>board_open_failed</code>. Where a plugin’s <code>start</code> throws, the page and the other plugins go on (<a href="plugins.html#what-fails-and-what-the-user-learns">What fails, and what the user learns</a>).</p>
 </section></section><section class="level2"><h2 id="a-block-that-serve-serves-alone">A block that <code>serve()</code> serves alone<a class="anchor" aria-label="anchor" href="#a-block-that-serve-serves-alone"></a>
 </h2>
 <p>A block that <code><a href="../reference/serve.html">serve()</a></code> serves alone comes as a board of one block, which no frontend draws (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.3#data-passed-to-serve" class="external-link">Data passed to <code>serve()</code></a>). R’s reply names no plugin for it. Its <code>bound</code> names the inputs that R binds itself to the data that <code><a href="../reference/serve.html">serve()</a></code> was given. Core takes the same steps, with five differences:</p>
@@ -267,22 +266,22 @@
 </h2>
 <p>A plugin opens another board through the store’s <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> that <code>CoreApi</code> gives (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#opening-a-board" class="external-link">Opening a board</a>). Core then starts again in place, with no reload, in <code>reopen()</code> of <code>start.ts</code>:</p>
 <ol type="1">
-<li>The store on the page checks the board as it would open it. Where it refuses the board, the page stays as it was. Core tells the user why, or hands that to the notifier that the caller of <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> passed, and <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> rejects with the reason.</li>
+<li>The store on the page checks the board as it would open it. Where it refuses the board, the page stays as it was. Core tells the user why with a notification of the code <code>board_open_failed</code>, or hands that to the notifier that the caller of <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> passed, and <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> rejects with the reason.</li>
 <li>One abort ends everything that core runs for the board on the page. That includes the frontend and what it mounted, every plugin that runs, the store with its undo history, the command registry and the scheduler with its demands.</li>
 <li>Core sends another <code>hello</code>. R takes it as a fresh start of the session, and drops every result and request of the board before (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md#opening-a-board" class="external-link">Opening a board</a>).</li>
 <li>Once R has answered it, core takes the steps above from step 3 on, but for step 10. It asks R for no blockr option again, since it keeps each for the page, and it keeps the page’s logger. It opens the board given, or where <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> was given no text, the board of R’s reply.</li>
 </ol>
-<p>Where that board fails to open after all, core opens the board before again in the new store, raises a notification of why, and <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> rejects with the reason. Openings run one at a time.</p>
+<p>Where that board fails to open after all, core opens the board before again in the new store, raises a notification of why, of the code <code>board_open_failed</code>, and <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> rejects with the reason. Openings run one at a time.</p>
 <p>Only what is fixed for the page outlives an opening: the code and the stylesheets that have loaded, the page’s element, the transport with its session, the protocol’s client, the blockr options that core has read, the locks, the migrations that core imported, and the counter of revisions.</p>
 </section><section class="level2"><h2 id="a-later-session">A later session<a class="anchor" aria-label="anchor" href="#a-later-session"></a>
 </h2>
 <p>R may start a new session while the page lives, as after the server ended the last one. The protocol’s client then sends <code>hello</code> again, and core takes R’s reply in one of three ways:</p>
 <ul>
 <li>Where R speaks another major of the protocol, core stops, as for the first reply.</li>
-<li>Where the reply names a package at another version than the page loaded, core raises a notification that asks for the page to be reloaded. It goes on with the reply that it used before, and the loader imports no module of that package that it has not imported already.</li>
+<li>Where the reply names a package at another version than the page loaded, core raises a notification that asks for the page to be reloaded. Core goes on with the reply that it used before, and the loader does not import any module of that package beyond those that it has imported already (<a href="mounting-modules.html#loading-a-module">Loading a module</a>).</li>
 <li>Otherwise, core goes on with the new reply.</li>
 </ul>
-<p>The new session holds no results, so the scheduler gives every block a new revision (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10#scheduling" class="external-link">Scheduling</a>). Core keeps the board that it holds, with its undo history.</p>
+<p>Core then calls the scheduler’s <code>session()</code>, which gives every block a new revision (<a href="evaluating-a-block.html#a-new-session-and-the-end">A new session and the end</a>). Core keeps the board that it holds, with its undo history.</p>
 </section><section class="level2"><h2 id="spans">Spans<a class="anchor" aria-label="anchor" href="#spans"></a>
 </h2>
 <p>Core records a span of the page’s start, <code>start</code>, and of each later opening, <code>open</code> (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing" class="external-link">Tracing</a>). Each holds a span for each of its steps:</p>

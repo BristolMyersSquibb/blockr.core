@@ -55,7 +55,10 @@ option’s UI and a plugin’s UI go. Core fills the element that the
 frontend gives, so a block class works under every frontend. The
 frontend also decides how long each of these stays mounted. Core ends a
 mount earlier only where what the module draws goes away: the block
-leaves the board, or another board opens.
+leaves the board, or another board opens. Core draws the frontend
+itself, and calls the `start` of each plugin class, as each board opens
+([How core runs the app’s
+plugins](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#how-core-runs-the-apps-plugins)).
 
 Core also mounts the advanced actions of board actions, and draws their
 menus through a module that a blockr option names. Both belong to board
@@ -91,10 +94,12 @@ Core loads the modules at two moments:
   steps 6 and 7). The UI of a plugin, the frontend and the UI of a board
   option are members of those definitions. So their mounts load nothing.
 - As it first mounts a block’s UI or output, it loads the UI module of
-  the block’s class, or the renderers that the output may need. Core
-  loads a class’s UI module earlier where a block of the opening board
-  holds an older state of the class. It then needs the module’s
-  `migrate`, and loads the module through the same loader.
+  the block’s class, or the renderers that the output may need. A block
+  of the opening board may hold its state in an older version than its
+  class’s. Core then also loads the class’s UI module through the same
+  loader, for the module’s `migrate` ([The
+  steps](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps),
+  step 11).
 
 Each mount checks what the module exports with `mountableModule()` of
 [`shared.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/shared.ts).
@@ -220,8 +225,10 @@ It waits 150 ms for a new size of the element to settle, so that
 dragging a panel’s edge asks R once. Meanwhile the renderer keeps
 drawing the last output, whatever the block’s status. The host’s
 `loading()` says that core is asking, and its `error()` says why the
-latest ask failed. An ask that is on its way as the output leaves the
-screen still lands, and the renderer draws what it brings.
+latest ask failed ([An output’s
+host](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#an-outputs-host)).
+An ask that is on its way as the output leaves the screen still lands,
+and the renderer draws what it brings.
 
 Each condition of R’s reply to an ask raises a notification about the
 block. These notifications replace those of the ask before. Where an ask
@@ -305,31 +312,6 @@ mounts it:
 4.  Core calls the `render()` of the `ui` with the element, `CoreApi`,
     the id of the plugin’s class and the mount’s signal.
 
-## The frontend and the start of each plugin
-
-The frontend and the `start` of each plugin class run for the board as a
-whole. No frontend has core mount them. Core calls them itself as the
-board opens, as [Starting the
-page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps)
-has it:
-
-- Core calls the frontend’s `render()` with the page’s element, once the
-  board options that R names for the frontend’s class are on the board.
-  The function `pageFrontEnds()` of
-  [`frontends.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/frontends.ts)
-  calls it. Where `render()` throws, the page’s element shows why in
-  place of the frontend.
-- Core calls the `start` of each plugin class that has one, once the
-  frontend’s `render()` has returned. The function
-  [`start()`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts)
-  that `runPlugins()` of `plugins.ts` returns calls it. Where `start`
-  throws, core raises a notification of the code `plugin_start_failed`,
-  about the plugin.
-
-Both last until the next board opens. Core then aborts their signals and
-runs their cleanups. For the frontend, the page’s element shows the
-loading note until the next board’s frontend draws.
-
 ## The board options that a mount keeps on the board
 
 A module reads a board option only where R names the board option for it
@@ -405,7 +387,9 @@ default that reads the system’s preference follows that preference. A
 pick of an earlier version of the shape goes through the board option’s
 `migrate`. Core leaves a pick of a later version alone, and takes the
 default. It forgets a pick that the board refuses, or whose migration
-fails, and logs it.
+fails, and logs it. Where the browser gives no local storage, or refuses
+to keep a pick, core keeps the pick for the page alone, and logs a
+warning.
 
 ## Where a module cannot draw
 
@@ -423,8 +407,8 @@ code `module_failed`, which names the module and its package:
 
 The mounts of one block that fail raise one notification, however many
 there are. Where the frontend cannot draw, the page’s element shows why
-instead, as [Starting the
-page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#what-the-page-shows-where-core-cannot-start)
+instead, as [The
+frontend](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#the-frontend)
 has it.
 
 ## How long a mount lasts
@@ -456,9 +440,11 @@ mount that starts again draws without asking R anew. A frontend may also
 mount a block’s UI or output in several places at once. What goes with a
 mount is the module’s own state on screen, such as a scroll position or
 text not yet submitted. So a block’s UI or a board option’s UI submits
-an edit still pending as it unmounts. The host of a block’s UI takes
-that submit while the board holds the block. The host of a board
-option’s UI takes it until another board opens.
+an edit still pending as it unmounts, and its host still takes that
+submit ([A block’s
+host](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#a-blocks-host),
+[A board option’s
+host](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#a-board-options-host)).
 
 | What | How long it lasts |
 |----|----|
@@ -468,6 +454,10 @@ option’s UI takes it until another board opens.
 | A renderer’s mount within the mount of an output, with its host | Until an output names another renderer, or the mount of the output ends |
 
 ## The modules
+
+A plugin’s UI mounts through `runPlugins()`, which [Running the
+plugins](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#running-the-plugins)
+gives with its tests.
 
 ### Loading
 
@@ -536,45 +526,3 @@ option’s UI takes it until another board opens.
   [`OutputModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputmodule)
   and
   [`OptionModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optionmodule).
-
-### The plugins that run
-
-- **Entry point:** `runPlugins()` of
-  [`plugins.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts),
-  which `createCore()` calls for each board that opens.
-- **Data:** for the board, the board options that the class of each
-  plugin requires, and whether the plugins have started. While a
-  plugin’s UI is mounted, it notes which plugin the element holds, in a
-  map from which `createCore()` tells whether an output is on screen.
-- **Calls:** the store, for the plugin classes that packages registered,
-  and the mounts, which keep the board options of the classes on the
-  board.
-- **Tests:** the tests in
-  [`plugins.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts)
-  under `the plugins that run` and `mounting a plugin's UI`, and those
-  in
-  [`start.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts)
-  under `the frontend and the plugins`.
-- **Reference:**
-  [Plugins](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.md),
-  with
-  [`PluginModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#pluginmodule)
-  and
-  [`FrontendModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#frontendmodule).
-
-### The page’s frontends
-
-- **Entry point:** `pageFrontEnds()` of
-  [`frontends.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/frontends.ts),
-  which `startPage()` hands to
-  [`start()`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts).
-- **Data:** the frontend that draws the open board, with its signal and
-  its cleanup.
-- **Calls:** the `render()`, `show()` and `advanced()` of the frontend’s
-  module, and `showError()` of
-  [`srcts/mount`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/mount).
-- **Tests:** the tests in
-  [`start.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts)
-  under `the frontend and the plugins`.
-- **Reference:**
-  [`FrontendModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#frontendmodule).

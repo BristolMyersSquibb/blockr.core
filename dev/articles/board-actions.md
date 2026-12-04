@@ -153,13 +153,12 @@ The caller of [`menu()`](https://rdrr.io/r/utils/menu.html) and
 | `advanced()` | Shows the advanced actions that the menu opens in room of the caller’s, in place of the frontend’s place. |
 
 The menus of the Edit board plugin give a notifier and a place of their
-own
-([`menus.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/edit-board/menus.tsx)).
-The notifier shows why a batch was refused in a banner, which starts
-with a sentence that names the edit. The place turns the row of the
-board object into the form of the advanced action. The DAG gives
-`extend()`, so that what a board action adds starts at the point where
-the user opened the menu.
+own, so that the plugin says why an edit was refused below the table or
+the bar whose menu ran it, and shows the advanced action that a row’s
+menu opens in the row ([Core’s Edit board
+plugin](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#cores-edit-board-plugin)).
+The DAG gives `extend()`, so that what a board action adds starts at the
+point where the user opened the menu.
 
 ## Triggering a board action
 
@@ -439,19 +438,14 @@ A board action raises these notifications:
 
 ## Testing a board action
 
-The `CoreApi` for tests,
+Through the `CoreApi` for tests,
 [`stubCore()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stubcore),
-opens the menu of a target and picks its rows by their labels, since a
-quick action is data. So a test of a board action needs no browser. Its
-[`menu()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stubcoremenu)
-and
-[`advanced()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stubcoreadvanced)
-drive the menus and the advanced actions that core opens
-([`srcts/stubs/menu.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/menu.ts)).
-A package that offers a module that draws menus runs
+a test of a board action drives the menus and the advanced actions that
+core opens, with no browser. A package runs
 [`menuModuleTests()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#menumoduletests)
-against it. Those tests open menus through the module, and pick rows by
-their ARIA roles and labels, as a user would.
+against its own module that draws menus. The guide [The build and the
+tests](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html#the-coreapi-for-tests)
+explains `stubCore()` and `menuModuleTests()`.
 
 ## The modules
 

@@ -89,16 +89,16 @@ sequenceDiagram
 8.  The scheduler takes the reply, since it is for the block’s current
     revision. The block reads `ready`, and the scheduler tells its
     subscribers that the block’s status changed.
-9.  The mount of the output hears that the block reads `ready`. Where
-    the output is on screen, the mount asks R for the output through the
-    scheduler. The request names the block’s revision, the values of the
-    board options that the output reads, what core measured of the
-    element, and the output’s parameters
-    ([Outputs](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md#outputs)).
+9.  The mount of the output hears that the block reads `ready`, and asks
+    R for the output through the scheduler while the output is on screen
+    ([Mounting a block’s
+    output](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html#mounting-a-blocks-output)).
 10. R makes the output with the output family of the block’s class, and
-    replies with it. The output names the renderer that draws it.
-11. Core loads the renderer’s module, and mounts the renderer in the
-    element. The renderer reads the output through its
+    replies with it
+    ([Outputs](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md#outputs)).
+    The output names the renderer that draws it.
+11. Core mounts that renderer in the element, and the renderer reads the
+    output through its
     [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost).
 
 The sections below take the modules in the order of the steps.
@@ -211,9 +211,9 @@ names its owner. The
 that `demand()` returns replaces its blocks with `set()`, and ends with
 `release()`. Three parts of core hold demands:
 
-- Core’s basic frontend demands every block at evaluation priority 1,
-  and the blocks whose cards are in view at 2
-  ([`srcts/modules/basic/demand.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/demand.ts)).
+- Core’s basic frontend demands every block, and the blocks whose cards
+  are in view above them ([Drawing the
+  page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#drawing-the-page)).
 - The card of a block that
   [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md)
   serves alone demands that block at 0
@@ -228,12 +228,11 @@ comes in two kinds:
 - Without parameters, it brings the blocks and everything upstream of
   them up to date, without keeping them so. It resolves with the status
   of each block, once none of them reads `stale` or `unevaluated`. Core
-  runs one before each request that reads blocks: a block class’s
-  request
-  ([`srcts/mount/requests.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/requests.ts)),
-  and a plugin’s request
-  ([`srcts/core/requests.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts)).
-  Such a request goes to R only where each block then reads `ready`.
+  runs one before each request that reads blocks, whether the request is
+  of a block class ([A request of a block
+  class](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#a-request-of-a-block-class))
+  or of a plugin ([A plugin’s
+  requests](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#a-plugins-requests)).
 - With parameters, it evaluates each block once, whether the block is
   current or not, as a write block’s save button asks through its host.
   R passes the parameters to the block’s
@@ -337,10 +336,9 @@ four steps:
 
 Until core calls
 [`start()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#schedulerstart),
-a pass sends nothing. Core calls it once the frontend’s `render()` has
-returned, so that the blocks that the frontend first shows are evaluated
-first ([Starting the
-page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md)).
+a pass does not send anything ([The
+steps](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps),
+step 16).
 
 A pass cancels an evaluation through the protocol’s client, which sends
 R a `cancel`
@@ -410,43 +408,6 @@ later](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-th
 The scheduler then sends R nothing more, and tells its subscribers
 nothing more. It rejects every one-time evaluation and every request,
 and takes no reply to what it sent.
-
-## Asking for the output
-
-The flow ends in the mount of the block’s output. The function
-`mountOutput()` of
-[`srcts/mount/output.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.ts)
-makes the mount, as a frontend calls
-[`CoreApi.mountOutput()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapimountoutput).
-Before the mount asks R for anything, it puts on the board the board
-options that the outputs of the block’s class read. It also loads the
-renderers that the class’s entry in the block registry names.
-
-The mount follows the block’s status, the board, its element and what is
-on screen. It asks R for the output only while the block reads `ready`
-and the output is on screen. The output is on screen while both of these
-hold:
-
-- The element measures more than 0 by 0.
-- CoreApi’s
-  [`onScreen`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#onscreen)
-  holds what the element sits in, or the frontend has set nothing in it
-  yet. An element in the UI of a plugin sits in that plugin, and an
-  element that the frontend draws sits in its block.
-
-The mount asks again when the block’s revision, a value of one of those
-board options, what core measures of the element, such as its size, or
-the output’s parameters change. Meanwhile, it keeps drawing the last
-output, whatever the block’s status. Core keeps the last output of each
-block for the board. Where a mount would ask with the same revision,
-board options, measures and parameters as that output, it draws that
-output and asks R for nothing.
-
-R replies with the output, which names its renderer by the renderer’s
-package and id, with the URL of the renderer’s module. The mount loads
-that module through core’s loader, and mounts the renderer in the
-element, with an `OutputHost`. The renderer reads the output through the
-host, and hears each later output in place.
 
 ## The protocol’s client
 
@@ -588,21 +549,72 @@ answer each kind of request:
 While the page records spans, the protocol’s client records a span of
 each `evaluate`, `output` and `request`, from the call until R replies
 ([Tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing)).
-The request carries the span’s context in `traceparent`, so that R’s
-span of the request is a child of it.
+The span’s name is `evaluate`, `output`, or `request` with the request’s
+name, as `request columns`, which is how R names its own span of the
+message. The client records no span of `hello` or of any other kind of
+message, and R records none of those either. The request carries the
+span’s context in `traceparent`, so that R’s span of the request is a
+child of it ([The `traceparent` of a
+request](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/logging-and-tracing.html#the-traceparent-of-a-request)).
 
-- The span of an evaluation starts a trace of its own. It links to the
-  span that was active as the block got its revision. That is the span
-  of the command whose delta changed the block’s recipe, or the recipe
-  of a block upstream of it. So a trace leads from an edit to every
-  evaluation that the edit caused.
+- The span of an evaluation starts a trace of its own, with a link to
+  the span of the edit that caused it (below).
 - The span of an output or a request goes under the span that was active
   as its caller called, in every session that it goes to. The span of an
   output names the registry id of the block’s class too.
 
-Each span holds the block’s id and its revision, where the request names
-them, and R’s status of the reply. The client marks the span failed
-where R replies `error`, or where no reply comes.
+Each span holds the ids that its message names: the block’s id and its
+revision, the registry id of the block’s class for an evaluation, and
+the type and the name of a request, with what the request belongs to.
+Once R replies, the span holds R’s status of the reply as
+`blockr.reply.status`. The client marks the span failed where R replies
+`error`, or where no reply comes.
+
+### From an edit to its evaluations
+
+The span of an evaluation does not go under the span that is active as
+the scheduler sends the evaluation. It links to the span of the edit
+that caused it instead:
+
+1.  A command runs, and its span is active while the store applies and
+    announces the command’s deltas.
+2.  The scheduler hears each delta. It gives a new revision to each
+    block whose recipe the delta changed, and to each block downstream
+    of it ([Revisions](#revisions)).
+3.  The scheduler keeps, for each of those blocks, the context of the
+    span that was active as the block got its revision, with
+    `activeSpanContext()` of
+    [`srcts/trace`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/trace).
+    That is the command’s span.
+4.  Later, in its next pass, the scheduler has the protocol’s client
+    send R the block’s evaluation, with a link to that span.
+5.  The protocol’s client starts the span `evaluate` as the root of a
+    new trace, with that link.
+
+So a trace leads from an edit to every evaluation that the edit caused.
+Where no span was active as a block got its revision, the span of its
+evaluation links to none.
+
+``` mermaid
+sequenceDiagram
+    participant P as Plugin
+    participant Cmd as Command registry
+    participant S as Store
+    participant Sch as Scheduler
+    participant PC as Protocol's client
+    participant R
+    P->>Cmd: run(), inside a span of its own
+    Cmd->>Cmd: Starts the command's span, under the plugin's
+    Cmd->>S: The command's deltas
+    S->>Sch: Announces each delta
+    Sch->>Sch: New revisions, each with the command's span
+    Cmd->>P: Ends the command's span, and resolves
+    Sch->>PC: The evaluation, with a link to the command's span
+    PC->>PC: Starts the span evaluate, in a new trace
+    PC->>R: evaluate, with the span's context in traceparent
+    R->>PC: The reply
+    PC->>PC: Ends the span, with R's status
+```
 
 ## The modules
 
