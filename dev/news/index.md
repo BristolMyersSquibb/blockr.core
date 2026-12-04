@@ -2895,7 +2895,7 @@
 - Core ships to packages the helpers that the dock and the assistant
   copied, so that each package uses core’s in place of a copy of its own
   ([\#722](https://github.com/BristolMyersSquibb/blockr.core/issues/722)).
-  The new entry `@blockr/core/util` holds core’s plain-data helpers:
+  The new entry `@blockr/core/util` holds core’s general helpers:
   `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`,
   `listing()`, `asNumber()` and `asLogical()`. The page’s import map
   serves it, so that every module imports the one copy, core’s runtime
@@ -2920,6 +2920,16 @@
   plugin’s `ui`. So a plugin’s `ui` is `reactModule(Panel)`, as core’s
   Edit board plugin’s is, where it wrote the React root by hand
   ([\#722](https://github.com/BristolMyersSquibb/blockr.core/issues/722)).
+
+- Core’s general helpers, `@blockr/core/util`, hold `download()` and
+  `pickFile()` as well, with which the Save and the Open of core’s
+  storage plugin move a board’s file between the page and the user’s
+  disk. The function `download()` has the browser download a text as a
+  JSON file of the name given. The function `pickFile()` asks the user
+  for a JSON file, and resolves with its text, or with null where the
+  user picks none. So another storage plugin, such as blockr.storage’s,
+  uses core’s helpers in place of copies of its own
+  ([\#957](https://github.com/BristolMyersSquibb/blockr.core/issues/957)).
 
 ## blockr.core 0.1.4
 

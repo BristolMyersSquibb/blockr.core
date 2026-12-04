@@ -877,7 +877,7 @@ the edit, so that the caller gives the focus back to the control that
 opened the field.
 
 Code that needs no `core`, such as the code of a plugin’s class that
-reads the plugin’s state, takes core’s plain-data helpers from
+reads the plugin’s state, takes core’s general helpers from
 `@blockr/core/util`. Among them, `isObject()` narrows a `Json` to an
 object of `Json`, and `own()` reads a key that a record holds itself,
 never one off the prototype.

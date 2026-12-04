@@ -88,8 +88,8 @@ The function `build()` takes these steps, and bundles with esbuild:
 4.  It bundles each of core’s libraries that `LIBRARIES` names into a
     file of its own, named by `importFile()`, as `blockr-core-react.js`
     for `@blockr/core/react`. These are the React SDK, the components,
-    the binding, the controls, the helpers for ids, the plain-data
-    helpers and core’s OpenTelemetry module.
+    the binding, the controls, the helpers for ids, the general helpers
+    and core’s OpenTelemetry module.
 5.  It checks that no file but core’s runtime holds core’s table of ids
     ([What fails the build](#what-fails-the-build)).
 6.  Where a file imports OpenTelemetry’s API, it bundles the API into
@@ -214,7 +214,7 @@ packages build and test against as `@blockr/core`:
     options of `tsconfig.client.json`. A type error fails the build.
 2.  It bundles each module that `BUNDLED` names into `<name>/index.js`.
     These are the stubs, the React SDK, the components, the binding, the
-    controls, the helpers for ids, the plain-data helpers, and the build
+    controls, the helpers for ids, the general helpers, and the build
     preset with `typeSchemas()`.
 3.  It writes `LICENSES`, and the package’s `package.json`, which
     `TYPES_PACKAGE` holds.
@@ -481,6 +481,7 @@ holds what core’s tests share:
 |----|----|
 | `board.ts` | Boards of blocks of core’s classes and of the links between them, for the tests of what reads a board’s links |
 | `dom.ts` | What makes happy-dom do as a browser does where core’s basic frontend needs it, which the stubs load too |
+| `downloads.ts` | The function `downloads()`, which plays the browser’s download, and records each download that starts, with the file that it names |
 | `loading.ts` | A wait for what core draws once it has loaded the code that it imports as it first draws |
 | `logged.ts` | The function `logged()`, which captures what core and the modules log in place of the page’s logger |
 | `modules.ts` | The fixture file of one of core’s block classes, a module mounted on a stub host in an element on the page, and time that passes under fake timers |

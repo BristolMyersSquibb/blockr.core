@@ -162,7 +162,7 @@
 <li>It bundles the packages that core’s code imports into one minified file, the vendor file, <code>vendor-&lt;hash&gt;.js</code>. These are <span class="citation" data-cites="preact/signals-core">@preact/signals-core</span> and <span class="citation" data-cites="cfworker/json-schema">@cfworker/json-schema</span>, which <code>VENDOR_IMPORTS</code> names, and the icons of Lucide that <code>srcts/icons/index.ts</code> lists from <code>@blockr/ui/icons</code>.</li>
 <li>It bundles the parts of OpenTelemetry’s SDK that <code>srcts/otel/sdk.ts</code> names into another minified file, <code>opentelemetry-&lt;hash&gt;.js</code>.</li>
 <li>It bundles core’s runtime, <code>srcts/runtime</code>, into <code>blockr-core.js</code>, and each of core’s modules, <code>srcts/modules/&lt;name&gt;</code>, into <code>&lt;name&gt;.js</code>.</li>
-<li>It bundles each of core’s libraries that <code>LIBRARIES</code> names into a file of its own, named by <code>importFile()</code>, as <code>blockr-core-react.js</code> for <code>@blockr/core/react</code>. These are the React SDK, the components, the binding, the controls, the helpers for ids, the plain-data helpers and core’s OpenTelemetry module.</li>
+<li>It bundles each of core’s libraries that <code>LIBRARIES</code> names into a file of its own, named by <code>importFile()</code>, as <code>blockr-core-react.js</code> for <code>@blockr/core/react</code>. These are the React SDK, the components, the binding, the controls, the helpers for ids, the general helpers and core’s OpenTelemetry module.</li>
 <li>It checks that no file but core’s runtime holds core’s table of ids (<a href="#what-fails-the-build">What fails the build</a>).</li>
 <li>Where a file imports OpenTelemetry’s API, it bundles the API into <code>opentelemetry-api.js</code>.</li>
 <li>It writes <code>import-map.json</code> and <code>preload.json</code>.</li>
@@ -275,7 +275,7 @@
 <p>The function <code>types()</code> writes <code>inst/types</code>, the package that other packages build and test against as <code>@blockr/core</code>:</p>
 <ol type="1">
 <li>It emits the declarations of <code>srcts/index.ts</code>, and of each module that <code>BUNDLED</code> names, with the TypeScript compiler, under the options of <code>tsconfig.client.json</code>. A type error fails the build.</li>
-<li>It bundles each module that <code>BUNDLED</code> names into <code>&lt;name&gt;/index.js</code>. These are the stubs, the React SDK, the components, the binding, the controls, the helpers for ids, the plain-data helpers, and the build preset with <code>typeSchemas()</code>.</li>
+<li>It bundles each module that <code>BUNDLED</code> names into <code>&lt;name&gt;/index.js</code>. These are the stubs, the React SDK, the components, the binding, the controls, the helpers for ids, the general helpers, and the build preset with <code>typeSchemas()</code>.</li>
 <li>It writes <code>LICENSES</code>, and the package’s <code>package.json</code>, which <code>TYPES_PACKAGE</code> holds.</li>
 </ol>
 <p>A package’s tests load the bundles of the stubs and of the libraries. A package’s build loads the bundle of the build preset and <code>typeSchemas()</code>. No bundle of <code>inst/types</code> reaches a page. A package’s build leaves its imports of core’s libraries to the page’s import map, which serves the files of <code>inst/js</code>.</p>
@@ -452,51 +452,55 @@
 <td>What makes happy-dom do as a browser does where core’s basic frontend needs it, which the stubs load too</td>
 </tr>
 <tr class="odd">
+<td><code>downloads.ts</code></td>
+<td>The function <code>downloads()</code>, which plays the browser’s download, and records each download that starts, with the file that it names</td>
+</tr>
+<tr class="even">
 <td><code>loading.ts</code></td>
 <td>A wait for what core draws once it has loaded the code that it imports as it first draws</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>logged.ts</code></td>
 <td>The function <code>logged()</code>, which captures what core and the modules log in place of the page’s logger</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>modules.ts</code></td>
 <td>The fixture file of one of core’s block classes, a module mounted on a stub host in an element on the page, and time that passes under fake timers</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>notifications.ts</code></td>
 <td>The notifications of a board, read by what each is of, and a record of what a request hands on of R’s replies</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>plugins.ts</code></td>
 <td>The module of a plugin class or of a board option as a package writes it, and why core opens no board where such a module fails</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>react.ts</code></td>
 <td>Mounting a module that draws with React, through React’s <code>act()</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>requests.ts</code></td>
 <td>The requests of a stub host, held until the test lets them through</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>r.ts</code></td>
 <td>R, played over the protocol’s own client, for the tests of the scheduler and of what builds on it</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>setup.ts</code></td>
 <td>The setup around every test</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>spans.ts</code></td>
 <td>A record in memory of the spans that core and the modules start</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>store.ts</code></td>
 <td>R’s replies from the fixtures of the wire protocol, and a store that holds the board of a core app</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>typecheck.ts</code></td>
 <td>A type check of JSON fixtures against core’s types, by the compiler</td>
 </tr>

@@ -96,7 +96,7 @@ whoever makes it.</p>
 <div class="section level2">
 <h2 id="commands">Commands<a class="anchor" aria-label="anchor" href="#commands"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L165" class="external-link">srcts/commands/commands.ts:165</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L165" class="external-link">srcts/commands/commands.ts:165</a></p>
 <p>The command registry, through which every edit runs, whoever makes
 it. It applies the deltas of a command through the store as one step of
 the origin that it is given, so that every edit passes the store’s
@@ -122,7 +122,7 @@ store, as another board opens.</p>
 <code>P</code>&gt;(<code>pkg</code>, <code>command</code>): () =&gt;
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L171" class="external-link">srcts/commands/commands.ts:171</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L171" class="external-link">srcts/commands/commands.ts:171</a></p>
 <p>Adds a command of the package, which fails where the package has
 given a command of its id already. Core registers its own under
 blockr.core, and those that a plugin class lists under the class’s
@@ -191,7 +191,7 @@ package.</p>
 <p><strong>registered</strong>(): <code>ReadonlyMap</code>&lt;<a href="Board.html#commandid"><code>CommandId</code></a>, <a href="#command"><code>Command</code></a>&lt;<a href="JSON.html#json"><code>Json</code></a>,
 <code>unknown</code>&gt;&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L176" class="external-link">srcts/commands/commands.ts:176</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L176" class="external-link">srcts/commands/commands.ts:176</a></p>
 <p>The registered commands by id, for menus, a command palette and the
 assistant’s tools, in the order registered.</p>
 <div class="section level5">
@@ -208,7 +208,7 @@ assistant’s tools, in the order registered.</p>
 <p><strong>preflight</strong>(<code>id</code>, <code>args?</code>):
 <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L181" class="external-link">srcts/commands/commands.ts:181</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L181" class="external-link">srcts/commands/commands.ts:181</a></p>
 <p>Whether the command passes its preflight on the current board with
 these args, which fit the schema of its args.</p>
 <div class="section level5">
@@ -247,7 +247,7 @@ these args, which fit the schema of its args.</p>
 <p><strong>run</strong>(<code>id</code>, <code>args?</code>,
 <code>origin?</code>, <code>opts?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L193" class="external-link">srcts/commands/commands.ts:193</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L193" class="external-link">srcts/commands/commands.ts:193</a></p>
 <p>Runs the command and applies its deltas as one step of the origin,
 “user” unless given, or rejects with a <a href="#commanderror">CommandError</a> that says what stopped it, having
 changed nothing. It resolves with whether the step took an undo step, as
@@ -305,7 +305,7 @@ registry itself ignores the notifier.</p>
 <p><strong>run</strong>(<code>batch</code>, <code>origin?</code>,
 <code>opts?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L205" class="external-link">srcts/commands/commands.ts:205</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L205" class="external-link">srcts/commands/commands.ts:205</a></p>
 <p>Runs the commands of the batch in order, each planned on the board
 that the deltas of the commands before it leave, and applies the deltas
 of every command as one step of the origin, “user” unless given. Where a
@@ -361,7 +361,7 @@ before run() returns. Its notifier is as for a command alone.</p>
 <blockquote>
 <p><strong>plan</strong>(<code>id</code>, <code>args?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="Store.html#delta"><code>Delta</code></a>[]&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L216" class="external-link">srcts/commands/commands.ts:216</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L216" class="external-link">srcts/commands/commands.ts:216</a></p>
 <p>The deltas the command returns on the current board, not applied,
 with the edit ids of the board they were built on, so that the store
 refuses them once another edit has come first, and with
@@ -398,7 +398,7 @@ refuses them once another edit has come first, and with
 <blockquote>
 <p><strong>plan</strong>(<code>batch</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="Store.html#delta"><code>Delta</code></a>[]&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L223" class="external-link">srcts/commands/commands.ts:223</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L223" class="external-link">srcts/commands/commands.ts:223</a></p>
 <p>The deltas of the commands of the batch in order, each built on the
 board that the deltas of the commands before it leave, not applied. It
 rejects where run() would reject for the batch. The deltas name the edit
@@ -430,7 +430,7 @@ ids of the board that the batch was planned on.</p>
 <div class="section level2">
 <h2 id="command">Command<a class="anchor" aria-label="anchor" href="#command"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L103" class="external-link">srcts/commands/commands.ts:103</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L103" class="external-link">srcts/commands/commands.ts:103</a></p>
 <p>A command: an edit that a package registers, which reads the board
 and returns deltas, and which menus, shortcuts, plugins and the
 assistant’s tools run alike, through the command registry.</p>
@@ -492,7 +492,7 @@ assistant’s tools run alike, through the command registry.</p>
 “remove_block”. The command registry holds it under the package and the
 id, as core.id(“blockr.core”, “remove_block”) names it, so that two
 packages may give commands of one id.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L110" class="external-link">srcts/commands/commands.ts:110</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L110" class="external-link">srcts/commands/commands.ts:110</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -501,7 +501,7 @@ packages may give commands of one id.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>What menus and a command palette show.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L112" class="external-link">srcts/commands/commands.ts:112</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L112" class="external-link">srcts/commands/commands.ts:112</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -511,7 +511,7 @@ packages may give commands of one id.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>What it does and when to use it, for the assistant’s model.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L114" class="external-link">srcts/commands/commands.ts:114</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L114" class="external-link">srcts/commands/commands.ts:114</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -523,7 +523,7 @@ packages may give commands of one id.</td>
 <a href="JSON.html#json"><code>Json</code></a>&gt;&gt;</td>
 <td>The JSON Schema of its args, for forms and the assistant’s tools,
 against which the command registry checks the args it is given.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L119" class="external-link">srcts/commands/commands.ts:119</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L119" class="external-link">srcts/commands/commands.ts:119</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -532,7 +532,7 @@ against which the command registry checks the args it is given.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>Such as “Mod+Backspace”, which a frontend binds.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L121" class="external-link">srcts/commands/commands.ts:121</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L121" class="external-link">srcts/commands/commands.ts:121</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -545,7 +545,7 @@ changes only what the user looks at, such as the dock’s active view. The
 command registry sets <code>undo: false</code> on each of its deltas,
 whether it runs alone or in a batch. The store keeps no inverse of them,
 but still applies and announces them as any others.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L138" class="external-link">srcts/commands/commands.ts:138</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L138" class="external-link">srcts/commands/commands.ts:138</a></td>
 </tr>
 </tbody>
 </table>
@@ -560,7 +560,7 @@ but still applies and announces them as any others.</td>
 <p><code>optional</code> <strong>preflight</strong>(<code>board</code>,
 <code>args</code>, <code>context</code>): <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L130" class="external-link">srcts/commands/commands.ts:130</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L130" class="external-link">srcts/commands/commands.ts:130</a></p>
 <p>Its preflight: whether the command has what it needs on the board as
 it is, with these args, such as the block that the args name. The
 command registry runs it before the command’s prepare() and again before
@@ -604,7 +604,7 @@ store can still refuse.</p>
 <p><code>optional</code> <strong>prepare</strong>(<code>board</code>,
 <code>args</code>, <code>context</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>P</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L140" class="external-link">srcts/commands/commands.ts:140</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L140" class="external-link">srcts/commands/commands.ts:140</a></p>
 <p>What has to wait, such as a layout that elkjs returns as a
 promise.</p>
 <div class="section level5">
@@ -645,7 +645,7 @@ promise.</p>
 <code>context</code>): <a href="Store.html#delta"><code>Delta</code></a> |
 readonly <a href="Store.html#delta"><code>Delta</code></a>[]</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L145" class="external-link">srcts/commands/commands.ts:145</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L145" class="external-link">srcts/commands/commands.ts:145</a></p>
 <p>Reads the board and returns the deltas of the edit, changing nothing
 itself.</p>
 <div class="section level5">
@@ -684,7 +684,7 @@ itself.</p>
 <div class="section level2">
 <h2 id="commandcontext">CommandContext<a class="anchor" aria-label="anchor" href="#commandcontext"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L70" class="external-link">srcts/commands/commands.ts:70</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L70" class="external-link">srcts/commands/commands.ts:70</a></p>
 <p>What the command registry hands every command beside the board and
 its args: what the app fixes for the page, and what the command refuses
 with. A plugin class’s commands read it to refuse what its plugins lock,
@@ -716,7 +716,7 @@ and to mint ids as core’s commands do.</p>
 <td><a href="Board.html#lock"><code>Lock</code></a></td>
 <td>The locks that R’s reply to <code>hello</code> gives: whether the
 board lock and the load lock are on.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L75" class="external-link">srcts/commands/commands.ts:75</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L75" class="external-link">srcts/commands/commands.ts:75</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -727,7 +727,7 @@ board lock and the load lock are on.</td>
 </td>
 <td>A new id, such as “calm_heron”, that <code>taken</code> does not
 hold, in the shape that the blockr option rand_id names.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L80" class="external-link">srcts/commands/commands.ts:80</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L80" class="external-link">srcts/commands/commands.ts:80</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -741,7 +741,7 @@ hold, in the shape that the blockr option rand_id names.</td>
 <a href="Core-API.html#coreapi">CoreApi</a>.blockrOption() reads it. It
 returns a promise, so a command reads a blockr option in its
 prepare().</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L86" class="external-link">srcts/commands/commands.ts:86</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L86" class="external-link">srcts/commands/commands.ts:86</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -757,7 +757,7 @@ where its args place a block that the board does not hold. The command
 registry rejects with the refusal as it is, and logs no line of it, as
 for its own refusals. It logs at error whatever else the command’s own
 code throws.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L95" class="external-link">srcts/commands/commands.ts:95</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L95" class="external-link">srcts/commands/commands.ts:95</a></td>
 </tr>
 </tbody>
 </table>
@@ -767,7 +767,7 @@ code throws.</td>
 <div class="section level2">
 <h2 id="commanderror">CommandError<a class="anchor" aria-label="anchor" href="#commanderror"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L244" class="external-link">srcts/commands/commands.ts:244</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L244" class="external-link">srcts/commands/commands.ts:244</a></p>
 <p>What the command registry rejects with, whatever stopped a command
 that it runs or plans, alone or as one of a batch. It names the command
 by its id, says in <code>by</code> what stopped it, and gives each
@@ -811,7 +811,7 @@ refused a batch as a whole, after the dry run of each command’s deltas
 had passed, which the first line says. There, a plugin class’s afterStep
 failed, or returned what the store refuses, and the failures name the
 class.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L253" class="external-link">srcts/commands/commands.ts:253</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L253" class="external-link">srcts/commands/commands.ts:253</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -819,8 +819,9 @@ class.</td>
 </td>
 <td><code>readonly</code></td>
 <td>
+<code>"code"</code> | <code>"command"</code> |
 <code>"preflight"</code> | <code>"registry"</code> |
-<code>"command"</code> | <code>"code"</code> | <code>"store"</code>
+<code>"store"</code>
 </td>
 <td>What stopped the command: - “registry”: the command registry refused
 to run it, as where no command has its id, its args fail their schema or
@@ -830,7 +831,7 @@ The assistant’s edit tool reads this to tell the model what to check. -
 “code”: the command’s own preflight(), prepare() or run() threw anything
 else. That is the cause, and the command registry has logged it at
 error. - “store”: the store refused its deltas. The <a href="Store.html#storeerror">StoreError</a> is the cause.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L266" class="external-link">srcts/commands/commands.ts:266</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L266" class="external-link">srcts/commands/commands.ts:266</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -840,7 +841,7 @@ error. - “store”: the store refused its deltas. The <a href="Store.html#stor
 <td><code>readonly</code></td>
 <td>readonly <code>string</code>[]</td>
 <td>Each failure, in a sentence.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L268" class="external-link">srcts/commands/commands.ts:268</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L268" class="external-link">srcts/commands/commands.ts:268</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -850,7 +851,7 @@ error. - “store”: the store refused its deltas. The <a href="Store.html#stor
 <td><code>number</code></td>
 <td>The command’s place in the batch that run() or plan() was given,
 counted from 0, where it was stopped as one of a batch.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/d7def2064cdb396d961250af32da6b8bb9ca1ed3/srcts/commands/commands.ts#L273" class="external-link">srcts/commands/commands.ts:273</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/commands/commands.ts#L273" class="external-link">srcts/commands/commands.ts:273</a></td>
 </tr>
 </tbody>
 </table>

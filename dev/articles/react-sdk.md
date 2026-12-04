@@ -18,7 +18,7 @@ vignette [Create a block
 class](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/create-block.md)
 shows how a block class’s UI module uses them. This guide shows how they
 work inside. It also covers the two other entries that a module may
-import: the helpers for ids, `@blockr/core/ids`, and the plain-data
+import: the helpers for ids, `@blockr/core/ids`, and the general
 helpers, `@blockr/core/util`.
 
 The design page [UI modules in
@@ -355,7 +355,7 @@ and `setOutdated()` change a select or a number field after it is made,
 as an answer comes. While its items may be for older data, a select
 keeps them, and marks no value that they lack.
 
-## The helpers for ids and for plain data
+## The helpers for ids and the general helpers
 
 Two more entries hold helpers that a module may import:
 
@@ -363,13 +363,23 @@ Two more entries hold helpers that a module may import:
   `idText()` names an id in a message, as “head_block of blockr.core”,
   and `isIdRecord()` says whether a value holds a package and an id, as
   JSON holds an id.
-- The plain-data helpers, `@blockr/core/util`, in `srcts/util`: `own()`,
-  `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`,
-  `listing()`, `asNumber()` and `asLogical()`.
+- The general helpers, `@blockr/core/util`, in `srcts/util`. The
+  functions `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`,
+  `asError()`, `listing()`, `asNumber()` and `asLogical()` work on plain
+  data, on errors and on the text of messages. Two more move a JSON file
+  between the page and the user’s disk. The function `download()` has
+  the browser download a text as a JSON file of the name given. The
+  function `pickFile()` asks the user for a JSON file, and resolves with
+  its text, or with null where the user picks none. The Save and the
+  Open of core’s storage plugin call them, and another storage plugin
+  may call them too.
 
 Neither entry keeps a table of ids, and neither needs `core`. So code
 that gets no `core` uses them too, such as a package’s build script, or
-the code of a plugin’s class that reads the plugin’s state.
+the code of a plugin’s class that reads the plugin’s state. Only
+`download()` and `pickFile()` need a page. They reach for its document
+only as they run, so a build script, which runs in Node, may still
+import `@blockr/core/util`.
 
 Core’s own code uses them as well. It imports them through
 `srcts/internal`, the module of the helpers that core keeps to itself.
@@ -476,7 +486,7 @@ build](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-t
 - **Reference:**
   [Controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Controls.md).
 
-### The helpers for ids and for plain data
+### The helpers for ids and the general helpers
 
 - **Entry points:**
   [`srcts/ids/index.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/ids/index.ts)
@@ -486,9 +496,10 @@ build](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-t
 - **Calls:** nothing, but `isIdRecord()`, which checks the name of a
   package with `isPackageName()` of `srcts/internal`.
 - **Tests:**
-  [`srcts/ids/index.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/ids/index.test.ts)
-  and
-  [`srcts/util/index.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.test.ts).
+  [`srcts/ids/index.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/ids/index.test.ts),
+  [`srcts/util/index.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.test.ts)
+  and, for `download()` and `pickFile()`,
+  [`srcts/util/files.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/files.test.ts).
 - **Reference:**
   [Ids](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Ids.md)
   and
