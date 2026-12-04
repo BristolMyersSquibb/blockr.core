@@ -887,6 +887,21 @@ describe("starting the page", () => {
     expect(core.store.board().name).toBe("Iris review");
   });
 
+  test("opens the board that load() names, and raises no notification, if the storage plugin's class has no afterLoad()", async () => {
+    const storage: Storage = {
+      controls: () => [],
+      load: () => Promise.resolve(JSON.stringify({ ...hello.board, board: { ...hello.board.board, name: "From the URL" } })),
+    };
+    const s = setup({ [BASIC]: frontEnd().exports, [pluginUrl(SESSION)]: classModule({ storage }) });
+    s.r.session(withSession());
+    await tick();
+    s.r.options();
+    const core = await s.started.ready;
+
+    expect(core.store.board().name).toBe("From the URL");
+    expect(core.notifications.get()).toEqual([]);
+  });
+
   test("asks the storage plugin for no board under the load lock, which fixes the app to the board that R sent, and calls no afterLoad()", async () => {
     const storage = session(() => Promise.resolve(JSON.stringify({ ...hello.board, board: { ...hello.board.board, name: "Named" } })));
     const s = setup({ [BASIC]: frontEnd().exports, [pluginUrl(SESSION)]: storage.exports });
