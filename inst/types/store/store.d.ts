@@ -167,7 +167,7 @@ export interface Store {
      * shape as well: of each plugin's state, as the app's plugin of the class
      * carries it in the reply to `hello`, of each block's state, as the class's
      * entry in the block registry gives it, and of each board option's value, as
-     * the reply gives it in `options`, each 1 where none is given.
+     * the reply to `hello` gives it, each 1 where none is given.
      * It leaves out the value of each board option that keeps its value with
      * the user, which the board holds while the page runs but no file saves, as
      * Board options that stay with the user has it
