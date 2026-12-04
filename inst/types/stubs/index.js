@@ -51,6 +51,47 @@ function asLogical(text) {
   if (["FALSE", "false", "False", "F"].includes(trimmed)) return false;
   return void 0;
 }
+function download(text, name2, doc = document) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = doc.createElement("a");
+  link.href = url;
+  link.download = name2;
+  link.hidden = true;
+  doc.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
+}
+function pickFile(doc = document) {
+  return new Promise((resolve, reject) => {
+    const input2 = doc.createElement("input");
+    input2.type = "file";
+    input2.accept = ".json,application/json";
+    input2.hidden = true;
+    input2.addEventListener(
+      "change",
+      () => {
+        const file = input2.files?.[0];
+        input2.remove();
+        if (file === void 0) resolve(null);
+        else file.text().then(resolve, reject);
+      },
+      { once: true }
+    );
+    input2.addEventListener(
+      "cancel",
+      () => {
+        input2.remove();
+        resolve(null);
+      },
+      { once: true }
+    );
+    doc.body.append(input2);
+    input2.click();
+  });
+}
 var init_util = __esm({
   "srcts/util/index.ts"() {
   }
@@ -16026,47 +16067,6 @@ function fileName(board, now = /* @__PURE__ */ new Date()) {
   const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
   const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
   return `${board.id}_${date}_${time}.json`;
-}
-function download(text, name2, doc = document) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const link = doc.createElement("a");
-  link.href = url;
-  link.download = name2;
-  link.hidden = true;
-  doc.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 0);
-}
-function pickFile(doc = document) {
-  return new Promise((resolve, reject) => {
-    const input2 = doc.createElement("input");
-    input2.type = "file";
-    input2.accept = ".json,application/json";
-    input2.hidden = true;
-    input2.addEventListener(
-      "change",
-      () => {
-        const file = input2.files?.[0];
-        input2.remove();
-        if (file === void 0) resolve(null);
-        else file.text().then(resolve, reject);
-      },
-      { once: true }
-    );
-    input2.addEventListener(
-      "cancel",
-      () => {
-        input2.remove();
-        resolve(null);
-      },
-      { once: true }
-    );
-    doc.body.append(input2);
-    input2.click();
-  });
 }
 
 // srcts/modules/file-storage/index.ts

@@ -1,14 +1,26 @@
 // What the client's modules share: helpers for plain data, for the text of
-// messages and for errors, what raises the notifications of the board, the
+// messages and for errors, two helpers that move a JSON file between the page
+// and the user's disk, what raises the notifications of the board, the
 // keyboard's shortcuts, the validator of a JSON Schema, the board's blocks and
 // the block classes as core's board actions and their forms name, list and
 // check them, and a module whose code loads as it first renders.
-// Of these, core ships only its plain-data helpers to packages, as
-// `@blockr/core/util`. They live in ../util/index.ts, from which this file
-// takes them, and the build has core's code import them from there by that
-// name.
+// Of these, core ships only its general helpers to packages, as
+// `@blockr/core/util`.
+// They live in ../util/index.ts, from which this file takes them, and the
+// build has core's code import them from there by that name.
 
-export { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "../util/index.ts";
+export {
+  asError,
+  asLogical,
+  asNumber,
+  download,
+  errorMessage,
+  isObject,
+  jsonEqual,
+  listing,
+  own,
+  pickFile,
+} from "../util/index.ts";
 export { frozenCopy, isPackageName, quoted, without } from "./data.ts";
 export {
   givenModuleId,

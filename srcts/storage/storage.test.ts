@@ -7,6 +7,7 @@ import { picking } from "@blockr/ui/stubs";
 import type { StorageControl } from "../store/index.ts";
 import { HELLO, stubCore } from "../stubs/index.ts";
 import { interned } from "../internal/index.ts";
+import { downloads } from "../testing/downloads.ts";
 import { coreStorage, fileName } from "./index.ts";
 
 afterEach(() => {
@@ -16,22 +17,6 @@ afterEach(() => {
 // The class of core's own storage plugin, which the app of the fixture hello
 // runs.
 const FILE_STORAGE = interned("blockr.core", "file_storage_plugin");
-
-// The downloads that the browser starts, by their name, with what each holds.
-function downloads() {
-  const started: { name: string; blob: Blob }[] = [];
-  const blobs: Blob[] = [];
-  vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
-    blobs.push(blob as Blob);
-    return `blob:${String(blobs.length)}`;
-  });
-  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    const blob = blobs[Number(this.href.replace(/^blob:/, "")) - 1];
-    if (blob !== undefined) started.push({ name: this.download, blob });
-  });
-  return started;
-}
 
 // The button of the id given among the controls.
 function button(controls: readonly StorageControl[], id: string): Extract<StorageControl, { kind: "button" }> {
@@ -73,15 +58,15 @@ describe("core's own storage plugin", () => {
 
   test("saves the board as a download of the store's text, named by the board's id and the time", async () => {
     const { core, stop } = await stubCore();
-    const started = downloads();
+    const { started } = downloads();
 
     await button(coreStorage().controls({ core, plugin: FILE_STORAGE }), "save").run();
 
-    expect(started.map((download) => download.name)).toEqual([
+    expect(started.map(({ link }) => link.download)).toEqual([
       expect.stringMatching(/^brisk_otter_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/),
     ]);
-    expect(await started[0]?.blob.text()).toBe(core.store.save());
-    expect(started[0]?.blob.type).toBe("application/json");
+    expect(await started[0]?.blob?.text()).toBe(core.store.save());
+    expect(started[0]?.blob?.type).toBe("application/json");
     stop();
   });
 

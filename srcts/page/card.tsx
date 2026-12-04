@@ -12,11 +12,13 @@
 // - The block's output, as R's chosen renderer draws it, which core mounts.
 // - The footer, the last line of the output's box, which shows a ready
 //   block's summary.
-// - Below the box, the pills: one for the reason of an invalid or a waiting
-//   block, and one for each severity of the notifications of the board,
-//   whoever raised them, as the conditions of R's reply, what failed of the
-//   block's UI module, its output and its requests, what its modules raise,
-//   and core's request to reload the page, since the card is the whole page.
+// - Below the box, the pills: one for each severity of the notifications of
+//   the board, whoever raised them, as the conditions of R's reply, what
+//   failed of the block's UI module, its output and its requests, what its
+//   modules raise, and core's request to reload the page, since the card is
+//   the whole page.
+//   The pill of the messages also counts the reason of an invalid or a
+//   waiting block.
 // - The banners of the pills that are open.
 // The footer, the pills and the banners are those of srcts/card, which the
 // cards of core's basic frontend draw as well.

@@ -27,7 +27,7 @@ Beside this overview, each of core's guides follows a flow or covers some of the
 - [The store, deltas and steps](store.html) covers the store, how it applies, checks and undoes a step, how it opens and saves a board, and the graph of a board's links.
 - [The command registry](command-registry.html) covers commands, how the registry runs a command alone or in a batch, and core's commands.
 - [Board actions](board-actions.html) covers board actions, their menus, quick actions and advanced actions, the roles, and core's board actions.
-- [The React SDK, the binding and the controls](react-sdk.html) covers what core gives the UIs of modules to draw with and to bind their inputs with, and the helpers for ids and for plain data.
+- [The React SDK, the binding and the controls](react-sdk.html) covers what core gives the UIs of modules to draw with and to bind their inputs with, and the helpers for ids and the general helpers.
 - [The build and the tests](build-and-tests.html) covers how the build writes `inst/js` and `inst/types`, the build preset, the stubs, and how core's tests run.
 
 ## The source
@@ -90,7 +90,7 @@ The comment at the head of each `index.ts` says what the module holds.
 | [`binding/`][binding] | The binding of a control to one value, `@blockr/core/binding`. |
 | [`controls/`][controls] | The inputs for modules written without React, `@blockr/core/controls`. |
 | [`ids/`][ids] | The helpers for the ids of what packages define, `@blockr/core/ids`: how a message names an id, and whether a value holds one. |
-| [`util/`][util] | The plain-data helpers, `@blockr/core/util`, which core's own code uses too. |
+| [`util/`][util] | The general helpers, `@blockr/core/util`: helpers for plain data, for errors and for the text of messages, and two that move a JSON file between the page and the user's disk. Core's own code uses them too. |
 | [`stubs/`][stubs] | A stub of each host and a `CoreApi` for tests, `@blockr/core/stubs`. |
 | [`import-map/`][import-map] | The imports that the page resolves through its import map. |
 | [`build/`][build] | The build of core's client, and what core ships to the builds of packages, `@blockr/core/build`: the build preset and `typeSchemas()`. |

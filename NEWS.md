@@ -1135,7 +1135,7 @@
   A request sent before the board opens still resolves once the board has opened.
   While no board is open, core refuses a request that reads blocks, since no board holds them (#923).
 * Core ships to packages the helpers that the dock and the assistant copied, so that each package uses core's in place of a copy of its own (#722).
-  The new entry `@blockr/core/util` holds core's plain-data helpers: `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`, `listing()`, `asNumber()` and `asLogical()`.
+  The new entry `@blockr/core/util` holds core's general helpers: `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`, `listing()`, `asNumber()` and `asLogical()`.
   The page's import map serves it, so that every module imports the one copy, core's runtime too.
   Given a `Json`, `isObject()` narrows it to an object of `Json`.
   Core's React SDK exports `useHistory()`, which follows whether the store's history holds a step to undo and one to redo, and `runCommand()`, which runs a command or a batch as an edit of the user and resolves whether it ran.
@@ -1146,6 +1146,10 @@
   Core's toolbar does so for Rename, where the focus fell to the page's body until now.
 * The function `reactModule()` makes the `ui` of a plugin class as well, since it hands its component every argument of `render()` but the element: `host` and `signal` for the UIs of block classes and board options and for renderers, and `core`, `plugin` and `signal` for a plugin's `ui`.
   So a plugin's `ui` is `reactModule(Panel)`, as core's Edit board plugin's is, where it wrote the React root by hand (#722).
+* Core's general helpers, `@blockr/core/util`, hold `download()` and `pickFile()` as well, with which the Save and the Open of core's storage plugin move a board's file between the page and the user's disk.
+  The function `download()` has the browser download a text as a JSON file of the name given.
+  The function `pickFile()` asks the user for a JSON file, and resolves with its text, or with null where the user picks none.
+  So another storage plugin, such as blockr.storage's, uses core's helpers in place of copies of its own (#957).
 
 # blockr.core 0.1.4
 
