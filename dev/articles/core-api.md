@@ -371,9 +371,11 @@ makes:
 - Its `log` writes lines that name the package that defines the board
   option.
 
-The host is bound to its mount and to its board. Once the mount ends or
-another board opens, its `submit()` and its `request()` reject. So,
-unlike a block’s host, it takes no submit as its UI unmounts.
+The host is bound to the board that it was made on. Once another board
+opens, its `submit()` and its `request()` reject. So an edit never lands
+on a board that opened in the meantime. A host whose mount ended still
+takes a submit, so that a module can submit an edit still pending as it
+unmounts.
 
 ### An output’s host
 

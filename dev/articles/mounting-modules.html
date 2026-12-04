@@ -440,7 +440,7 @@
 <li>It aborts the module’s signal, and runs the cleanup that <code>render()</code> returned. Where <code>render()</code> resolves with a cleanup after the mount ended, core runs the cleanup at once.</li>
 <li>It empties the element.</li>
 </ul>
-<p>Everything that a module draws from is core’s: the state is the store’s, and the status the scheduler’s. The answers to requests, each block’s last output and its parameters are what core keeps for the board. So a mount that starts again draws without asking R anew. A frontend may also mount a block’s UI or output in several places at once. What goes with a mount is the module’s own state on screen, such as a scroll position or text not yet submitted. So a block’s UI submits an edit still pending as it unmounts, and its host takes that submit while the board holds the block. The host of a board option’s UI takes no submit once its mount has ended.</p>
+<p>Everything that a module draws from is core’s: the state is the store’s, and the status the scheduler’s. The answers to requests, each block’s last output and its parameters are what core keeps for the board. So a mount that starts again draws without asking R anew. A frontend may also mount a block’s UI or output in several places at once. What goes with a mount is the module’s own state on screen, such as a scroll position or text not yet submitted. So a block’s UI or a board option’s UI submits an edit still pending as it unmounts. The host of a block’s UI takes that submit while the board holds the block. The host of a board option’s UI takes it until another board opens.</p>
 <table class="table caption-top">
 <colgroup>
 <col style="width: 50%">

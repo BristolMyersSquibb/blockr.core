@@ -235,9 +235,8 @@ reason below themselves. The call rejects with the reason either way
 A submit can also stop at its host, before it reaches the command
 registry. A host refuses a submit once it is no longer bound: a block’s
 host once another board has opened or its block has left the board, and
-a board option’s host once another board has opened or its mount has
-ended. Its `submit()` then rejects at once, and raises no notification
-([A block’s
+a board option’s host once another board has opened. Its `submit()` then
+rejects at once, and raises no notification ([A block’s
 host](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#a-blocks-host),
 [A board option’s
 host](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html#a-board-options-host)).

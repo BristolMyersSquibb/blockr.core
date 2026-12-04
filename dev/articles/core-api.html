@@ -409,7 +409,7 @@
 <li>Its <code>notify()</code> raises a notification of the board option’s module, which concerns the board option unless it names another board object.</li>
 <li>Its <code>log</code> writes lines that name the package that defines the board option.</li>
 </ul>
-<p>The host is bound to its mount and to its board. Once the mount ends or another board opens, its <code>submit()</code> and its <code>request()</code> reject. So, unlike a block’s host, it takes no submit as its UI unmounts.</p>
+<p>The host is bound to the board that it was made on. Once another board opens, its <code>submit()</code> and its <code>request()</code> reject. So an edit never lands on a board that opened in the meantime. A host whose mount ended still takes a submit, so that a module can submit an edit still pending as it unmounts.</p>
 </section><section class="level3"><h3 id="an-outputs-host">An output’s host<a class="anchor" aria-label="anchor" href="#an-outputs-host"></a>
 </h3>
 <p>The renderer of a block’s output gets an <a href="typescript/Outputs.html#outputhost"><code>OutputHost</code></a>, which <code>outputHost()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.ts" class="external-link"><code>srcts/mount/output.ts</code></a> makes each time core mounts the renderer:</p>
