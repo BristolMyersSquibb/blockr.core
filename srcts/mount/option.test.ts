@@ -458,6 +458,25 @@ describe("a mount", () => {
       'No package registers the board option "zoom of blockr.test" whose UI to mount.',
     );
   });
+
+  test("lets its UI submit an edit still pending as it unmounts", async () => {
+    let submitted: Promise<void> | undefined;
+    const pending: OptionModule = {
+      render({ host }) {
+        return () => {
+          submitted = host.submit(60);
+        };
+      },
+    };
+    const s = await setup(options(pending));
+    const unmount = s.mounts.mountOption(document.createElement("div"), N_ROWS);
+    await tick();
+
+    unmount();
+
+    await expect(submitted).resolves.toBeUndefined();
+    expect(s.store.board().options).toMatchObject({ "blockr.core": { n_rows: 60 } });
+  });
 });
 
 describe("a board option that keeps its value with the user", () => {
