@@ -143,7 +143,7 @@ A function that throws demands nothing until it returns, and the scheduler logs 
 The [`Demand`](typescript/Evaluation.html#demand) that `demand()` returns replaces its blocks with `set()`, and ends with `release()`.
 Three parts of core hold demands:
 
-- Core's basic frontend demands every block at evaluation priority 1, and the blocks whose cards are in view at 2 ([`srcts/modules/basic/demand.ts`][basic-demand]).
+- Core's basic frontend demands every block, and the blocks whose cards are in view above them ([Drawing the page](plugins.html#drawing-the-page)).
 - The card of a block that `serve()` serves alone demands that block at 0 ([`srcts/page/alone.ts`][alone-ts]).
 - With the blockr option `gate_visibility` set to `FALSE`, the scheduler demands every block itself, at 0.
 
@@ -260,27 +260,10 @@ It rejects every one-time evaluation and every request, and takes no reply to wh
 
 ## Asking for the output
 
-The flow ends in the mount of the block's output.
-The function `mountOutput()` of [`srcts/mount/output.ts`][output-ts] makes the mount, as a frontend calls [`CoreApi.mountOutput()`](typescript/Core-API.html#coreapimountoutput).
-Before the mount asks R for anything, it puts on the board the board options that the outputs of the block's class read.
-It also loads the renderers that the class's entry in the block registry names.
-
-The mount follows the block's status, the board, its element and what is on screen.
-It asks R for the output only while the block reads `ready` and the output is on screen.
-The output is on screen while both of these hold:
-
-- The element measures more than 0 by 0.
-- CoreApi's [`onScreen`](typescript/Core-API.html#onscreen) holds what the element sits in, or the frontend has set nothing in it yet.
-  An element in the UI of a plugin sits in that plugin, and an element that the frontend draws sits in its block.
-
-The mount asks again when the block's revision, a value of one of those board options, what core measures of the element, such as its size, or the output's parameters change.
-Meanwhile, it keeps drawing the last output, whatever the block's status.
-Core keeps the last output of each block for the board.
-Where a mount would ask with the same revision, board options, measures and parameters as that output, it draws that output and asks R for nothing.
-
-R replies with the output, which names its renderer by the renderer's package and id, with the URL of the renderer's module.
-The mount loads that module through core's loader, and mounts the renderer in the element, with an `OutputHost`.
-The renderer reads the output through the host, and hears each later output in place.
+The flow ends in the mount of the block's output, which a frontend makes with [`CoreApi.mountOutput()`](typescript/Core-API.html#coreapimountoutput).
+Once the block reads `ready` and the output is on screen, the mount asks R for the output through the scheduler.
+It then mounts the renderer that the output names, which draws the output.
+The guide [Mounting modules](mounting-modules.html#mounting-a-blocks-output) follows the mount: when it asks R, what core keeps of each output, and how the renderer follows it.
 
 ## The protocol's client
 
@@ -369,17 +352,54 @@ The functions of [`R/evaluator-answer.R`][evaluator-answer] answer each kind of 
 ## Spans
 
 While the page records spans, the protocol's client records a span of each `evaluate`, `output` and `request`, from the call until R replies ([Tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing)).
-The request carries the span's context in `traceparent`, so that R's span of the request is a child of it.
+The span's name is `evaluate`, `output`, or `request` with the request's name, as `request columns`, which is how R names its own span of the message.
+The client records no span of `hello` or of any other kind of message, and R records none of those either.
+The request carries the span's context in `traceparent`, so that R's span of the request is a child of it ([The `traceparent` of a request](logging-and-tracing.html#the-traceparent-of-a-request)).
 
-- The span of an evaluation starts a trace of its own.
-  It links to the span that was active as the block got its revision.
-  That is the span of the command whose delta changed the block's recipe, or the recipe of a block upstream of it.
-  So a trace leads from an edit to every evaluation that the edit caused.
+- The span of an evaluation starts a trace of its own, with a link to the span of the edit that caused it (below).
 - The span of an output or a request goes under the span that was active as its caller called, in every session that it goes to.
   The span of an output names the registry id of the block's class too.
 
-Each span holds the block's id and its revision, where the request names them, and R's status of the reply.
+Each span holds the ids that its message names: the block's id and its revision, the registry id of the block's class for an evaluation, and the type and the name of a request, with what the request belongs to.
+Once R replies, the span holds R's status of the reply as `blockr.reply.status`.
 The client marks the span failed where R replies `error`, or where no reply comes.
+
+### From an edit to its evaluations
+
+The span of an evaluation does not go under the span that is active as the scheduler sends the evaluation.
+It links to the span of the edit that caused it instead:
+
+1. A command runs, and its span is active while the store applies and announces the command's deltas.
+2. The scheduler hears each delta.
+   It gives a new revision to each block whose recipe the delta changed, and to each block downstream of it ([Revisions](#revisions)).
+3. The scheduler keeps, for each of those blocks, the context of the span that was active as the block got its revision, with `activeSpanContext()` of [`srcts/trace`][trace].
+   That is the command's span.
+4. Later, in its next pass, the scheduler has the protocol's client send R the block's evaluation, with a link to that span.
+5. The protocol's client starts the span `evaluate` as the root of a new trace, with that link.
+
+So a trace leads from an edit to every evaluation that the edit caused.
+Where no span was active as a block got its revision, the span of its evaluation links to none.
+
+```{mermaid}
+sequenceDiagram
+    participant P as Plugin
+    participant Cmd as Command registry
+    participant S as Store
+    participant Sch as Scheduler
+    participant PC as Protocol's client
+    participant R
+    P->>Cmd: run(), inside a span of its own
+    Cmd->>Cmd: Starts the command's span, under the plugin's
+    Cmd->>S: The command's deltas
+    S->>Sch: Announces each delta
+    Sch->>Sch: New revisions, each with the command's span
+    Cmd->>P: Ends the command's span, and resolves
+    Sch->>PC: The evaluation, with a link to the command's span
+    PC->>PC: Starts the span evaluate, in a new trace
+    PC->>R: evaluate, with the span's context in traceparent
+    R->>PC: The reply
+    PC->>PC: Ends the span, with R's status
+```
 
 ## The modules
 
@@ -455,7 +475,6 @@ The client marks the span failed where R replies `error`, or where no reply come
 [start-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts
 [core-requests]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts
 [notifications-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.ts
-[basic-demand]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/demand.ts
 [alone-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/alone.ts
 [output-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.ts
 [answers-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/answers.ts
@@ -471,3 +490,4 @@ The client marks the span failed where R replies `error`, or where no reply come
 [protocol]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/protocol
 [transport]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/transport
 [graph]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/graph
+[trace]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/trace

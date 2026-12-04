@@ -52,7 +52,7 @@ Core hands each out as it is, narrowed, or with a notification of what fails:
 | [`focus`](typescript/Core-API.html#property-coreapifocus), [`selection`](typescript/Core-API.html#property-coreapiselection), [`onScreen`](typescript/Core-API.html#property-coreapionscreen) | Which block has focus, which board objects the user selected, and which blocks and plugins are on screen | `CoreApi` itself (below) |
 | [`show()`](typescript/Core-API.html#coreapishow) | Has the frontend show a block or a plugin | The `show()` of the frontend's module |
 | [`outputEvents`](typescript/Core-API.html#property-coreapioutputevents) | What renderers report that the user did, such as a selection | The hosts of outputs (below) |
-| [`request()`](typescript/Core-API.html#coreapirequest) | A request of one of the app's plugins, which R answers | `pluginRequest()` of [`requests.ts`][requests-ts] (below) |
+| [`request()`](typescript/Core-API.html#coreapirequest) | A request of one of the app's plugins, which R answers | `pluginRequest()` of [`requests.ts`][requests-ts], which [A plugin's requests](plugins.html#a-plugins-requests) follows |
 | [`blockrOption()`](typescript/Core-API.html#coreapiblockroption) | A blockr option, which core asks R for once per page | The reader of blockr options, in [`blockr-options.ts`][blockr-options-ts] |
 | [`id()`](typescript/Core-API.html#coreapiid), [`module()`](typescript/Core-API.html#coreapimodule), [`mintId()`](typescript/Core-API.html#coreapimintid) | The id of what a package defines, a module that a package offers, and a new id for an object that a batch adds | Core's ids, the loader and the store |
 | [`mountBlock()`](typescript/Core-API.html#coreapimountblock), [`mountOutput()`](typescript/Core-API.html#coreapimountoutput), [`mountOption()`](typescript/Core-API.html#coreapimountoption), [`mountPlugin()`](typescript/Core-API.html#coreapimountplugin) | A block's UI, a block's output, a board option's UI or a plugin's UI, mounted in an element | The mounts, which [Mounting modules](mounting-modules.html) follows |
@@ -100,30 +100,13 @@ Four members carry what the frontend offers other plugins ([What a frontend offe
 - The member [`onScreen`](typescript/Core-API.html#property-coreapionscreen) holds which blocks and plugins are on screen.
   The frontend sets it whenever what it shows changes.
   It is null until the frontend first sets it.
-- The method [`show()`](typescript/Core-API.html#coreapishow) has the frontend show a block or a plugin in its own way.
-  Core gives a block focus, and then calls the `show()` of the frontend's module, where the module has one.
+- The method [`show()`](typescript/Core-API.html#coreapishow) has the frontend show a block or a plugin in its own way ([Showing a block or a plugin](plugins.html#showing-a-block-or-a-plugin)).
 
 Core holds focus, the selection and what is on screen outside the board, so that nothing saves or undoes them.
 Each board starts with none of them.
 Focus and the selection drop a board object as it leaves the board.
 The frontend sets `onScreen` again itself.
 Core reads `onScreen` too: it asks R for a block's output only while the output is on screen ([Mounting modules](mounting-modules.html#which-output-is-on-screen)).
-
-### A plugin's requests
-
-A plugin asks R through [`request()`](typescript/Core-API.html#coreapirequest), by the id of its class.
-The method of R's `plugin_requests()` for the class answers it ([A plugin's requests](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#a-plugins-requests)).
-The function `pluginRequest()` of [`requests.ts`][requests-ts] sends it:
-
-1. Core has the blocks that the request reads, in `reads`, evaluated first, even where nothing demands them.
-2. Once each reads ready, core sends the request through the scheduler, with the revisions that the blocks then have.
-3. Where R replies `missing`, since a revision moved on before R ran the request, core has the blocks evaluated again and asks again.
-4. Each condition of R's reply, ok or error, raises a notification about the plugin, unless the request's notifier takes it.
-   The notification holds until R next replies to a request of the same name.
-
-Core keeps no answer of a plugin's request, since the request may write.
-It sends a plugin's request whether or not a board is open, so that the storage plugin's [`load()`](typescript/Saving-and-opening.html#storageload) can ask R as the page starts.
-While no board is open, it refuses a request that reads blocks.
 
 ### How long `CoreApi` lasts
 
@@ -308,8 +291,7 @@ With one, a module's tests run in a test runner, without R or a browser:
 - **Calls:** the store, the command registry, the board actions through `boardActionsApi()` of [`srcts/actions`][actions], the scheduler, the loader, the reader of blockr options and the notifications of the board.
   It makes the mounts with `createMounts()` of [`srcts/mount`][mount], and runs the app's plugins with `runPlugins()` of [`plugins.ts`][plugins-ts].
   Its `request()` calls `pluginRequest()` of [`requests.ts`][requests-ts].
-- **Tests:** the tests in [`plugins.test.ts`][plugins-test] sit under `the plugins that run`, `mounting a plugin's UI`, `what a frontend offers other plugins` and `the board objects that the user selected`.
-  The tests in [`requests.test.ts`][requests-test] send a plugin's requests.
+- **Tests:** the tests in [`plugins.test.ts`][plugins-test] sit under `what a frontend offers other plugins` and `the board objects that the user selected`.
   The tests under `core's notifications` in [`notifications.test.ts`][notifications-test] show what core raises where an edit fails, and the tests under `board options` in [`start.test.ts`][start-test] call each `onChange()`.
 - **Reference:** [Core API](typescript/Core-API.html), and [Requests](typescript/Requests.html) for the options of a request and why one rejects.
 
@@ -332,7 +314,6 @@ With one, a module's tests run in a test runner, without R or a browser:
 [plugins-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts
 [plugins-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts
 [requests-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.ts
-[requests-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/requests.test.ts
 [notifications-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.ts
 [notifications-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/notifications.test.ts
 [blockr-options-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/blockr-options.ts

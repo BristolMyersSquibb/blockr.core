@@ -55,8 +55,7 @@ A package defines each plugin class in the client, in a module of the class's ow
 - The major of core's JS API that the module was built against, as `export const api = 1`, which core checks as it loads the module.
 - As its default, the class's [`PluginClass`](typescript/Plugins.html#pluginclass) without its id.
 
-Core imports the module of the class of each of the app's plugins once per page.
-As each board opens, it registers the module's default export under the id that R gives the class, with the store's [`plugins`](typescript/Plugins.html#plugins) ([steps 6 and 7](starting-the-page.html#the-steps)).
+As each board opens, core registers the module's default export under the id that R gives the class, with the store's [`plugins`](typescript/Plugins.html#plugins) ([steps 6 and 7](starting-the-page.html#the-steps)).
 So the class's definition in the client and the class in R meet at the id.
 
 A class sets any mix of these members:
@@ -146,8 +145,7 @@ The request's span goes under the span that was active as the caller called `Cor
 Core runs the app's plugins afresh on each board that opens ([Running a plugin](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#running-a-plugin)).
 The function `createCore()` of [`core.ts`][core-ts] calls `runPlugins()` of [`plugins.ts`][plugins-ts] for the board, which takes these steps:
 
-1. As the store opens the board, core puts on it the board options that the entry of each plugin names, each with the user's pick or its default where the board lacks it ([Mounting modules](mounting-modules.html#the-board-options-that-a-mount-keeps-on-the-board)).
-   Until the next board opens, it adds again each of them that a delta removes.
+1. As the store opens the board, core puts on it the board options that the entry of each plugin names, and keeps them there until the next board opens ([The board options that a mount keeps on the board](mounting-modules.html#the-board-options-that-a-mount-keeps-on-the-board)).
 2. Core draws the board with the app's frontend, once the board options that the frontend's class names are on the board ([The frontend](#the-frontend)).
 3. Once the frontend's `render()` has returned, core calls the `start` of each plugin whose class has one, in the order of the app's plugins.
    It calls each with `CoreApi`, the id of the plugin's class and a signal, once the board options that the class names are on the board.
@@ -171,21 +169,16 @@ The guide [Mounting modules](mounting-modules.html#mounting-a-plugins-ui) follow
 
 ### What fails, and what the user learns
 
-Core draws nothing in the element of a plugin's UI itself, so that the frontend alone says where a failure shows, as for every module that core mounts ([Mounting modules](mounting-modules.html#where-a-module-cannot-draw)).
-It raises a notification about the plugin instead.
-The notification names the package of the plugin's class, and holds until the next board opens.
-Three failures raise one:
+A plugin's `start` fails in two ways:
 
 - A board option that the class names does not go onto the board, as where its default fails.
-  Core then calls no `start` of the plugin, which it logs.
-  Where a frontend mounts the plugin's UI, the element stays empty, and core raises a notification of the code `module_failed`, which names the board options that the board lacks.
+  Core then calls no `start` of the plugin, and logs why.
 - The class's `start` throws.
-  Core logs it, and raises a notification of the code `plugin_start_failed`.
+  Core logs it, and raises a notification of the code `plugin_start_failed` about the plugin, which names the package of its class and holds until the next board opens.
   The other plugins start all the same.
-- The `render()` of the class's `ui` throws, or its promise rejects.
-  Core logs it, raises a notification of the code `module_failed`, and leaves the element empty.
 
-The basic frontend shows each such notification on the plugin's section, or as a toast for a plugin without one ([Where each notification shows](#where-each-notification-shows)).
+Where the plugin's UI cannot draw, as where its `render()` throws or a board option that the class names is missing, core leaves the element empty, and raises a notification of the code `module_failed` about the plugin ([Where a module cannot draw](mounting-modules.html#where-a-module-cannot-draw)).
+The basic frontend shows each notification about a plugin on the plugin's section, or as a toast for a plugin without one ([Where each notification shows](#where-each-notification-shows)).
 
 ## The frontend
 
@@ -207,7 +200,7 @@ R's reply to `hello` carries them in `frontend`.
 So no board sets them, and every board that the app opens gets the same.
 The basic frontend takes none.
 
-In three cases, the page's element shows why in place of the frontend: the app runs no frontend, a board option that the frontend requires does not go onto the board, or `render()` throws ([What the page shows where core cannot start](starting-the-page.html#what-the-page-shows-where-core-cannot-start)).
+In three cases, the page's element shows why in place of the frontend: the app runs no frontend, a board option that the frontend requires does not go onto the board, or `render()` throws.
 
 Beside `render()`, the module of a frontend may give two more members:
 
@@ -232,17 +225,8 @@ Once the next board has opened, a call shows nothing.
 
 ### What a frontend offers other plugins
 
-Beside showing a block or a plugin, core holds three things that the frontend draws or sets for the other plugins ([What a frontend offers other plugins](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#what-a-frontend-offers-other-plugins)):
-
-- The notifications of the board, [`CoreApi.notifications`](typescript/Core-API.html#property-coreapinotifications), which the frontend draws as it chooses.
-- Which block has focus, [`CoreApi.focus`](typescript/Core-API.html#property-coreapifocus), which the frontend sets as the user moves into a block.
-- Which blocks and plugins are on screen, [`CoreApi.onScreen`](typescript/Core-API.html#onscreen), which the frontend sets as what it shows changes.
-  It is null until the frontend sets it, so that a plugin tells a frontend that says nothing from one that shows nothing.
-
-Core holds focus and what is on screen outside the board, so nothing saves or undoes them.
-As the next board opens, no block has focus, and `onScreen` goes back to null.
-Core reads `onScreen` too, as it decides whether to ask R for a block's output ([Mounting modules](mounting-modules.html#which-output-is-on-screen)).
-The guide [Core API and the hosts](core-api.html#what-the-frontend-sets-and-the-plugins-read) covers these members of `CoreApi`, and the selection beside them.
+Beside showing a block or a plugin, a frontend draws the notifications of the board, [`CoreApi.notifications`](typescript/Core-API.html#property-coreapinotifications), as it chooses.
+It also sets which block has focus and which blocks and plugins are on screen, for the other plugins to read, as [What the frontend sets and the plugins read](core-api.html#what-the-frontend-sets-and-the-plugins-read) has it.
 
 ## Core's basic frontend
 
@@ -355,7 +339,7 @@ The frontend counts a card or a section in view while the browser shows it in th
 It sets `onScreen` to the blocks of the cards in view and the plugins of the sections in view.
 It demands those blocks above every other block.
 The cards of a collapsed group and the UI of a collapsed section are hidden, so the browser counts them out of view.
-So core asks R for the output on a card only while the card is in view ([Evaluating a block](evaluating-a-block.html#asking-for-the-output), [Demand](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10#demand)).
+So core asks R for the output on a card only while the card is in view ([Which output is on screen](mounting-modules.html#which-output-is-on-screen), [Demand](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10#demand)).
 
 As a plugin asks to show a block or a plugin, the frontend's `show()` opens the plugin's section, or the group of the block's stack, where the user collapsed it.
 It then scrolls the section or the card into view, and leaves the keyboard's focus where it is.
@@ -444,14 +428,15 @@ It then lists only the board's links and stacks, since the frontend draws the bl
   A plugin's request goes through `pluginRequest()` of [`requests.ts`][requests-ts].
   All of them are in [`srcts/core`][core].
 - **Data:** the app's plugins, from R's reply to `hello`, and the board options that their classes name, which core keeps on the board while it is open.
-  Core also holds the signal and the cleanup of each plugin's `start`, and, for each mount of a plugin's UI, which plugin the element holds.
-  The page's frontends hold the frontend that draws the open board, with the cleanup that its `render()` returned.
+  Core also holds whether the plugins have started, the signal and the cleanup of each plugin's `start`, and, for each mount of a plugin's UI, which plugin the element holds, from which core tells whether an output is on screen.
+  The page's frontends hold the frontend that draws the open board, with its signal and the cleanup that its `render()` returned.
 - **Calls:** the store, for the registered classes and the board, the mounts of [`srcts/mount`][mount], which put board options on the board, the notifications of the board and the log.
+  The page's frontends call the `render()`, `show()` and `advanced()` of the frontend's module, and `showError()` of [`srcts/mount`][mount].
   A plugin's request calls the scheduler too.
-- **Tests:** the tests in [`plugins.test.ts`][plugins-test] sit under `the plugins that run`, `mounting a plugin's UI` and `what a frontend offers other plugins`.
+- **Tests:** the tests in [`plugins.test.ts`][plugins-test] sit under `the plugins that run` and `mounting a plugin's UI`.
   Those in [`start.test.ts`][start-test] under `the frontend and the plugins` start the frontend and the plugins as each board opens.
   Those in [`requests.test.ts`][requests-test] sit under `a plugin's request`, `a plugin's request before a board is open` and `a plugin's request's span`.
-- **Reference:** [Core API](typescript/Core-API.html), with `CoreApi.plugins`, `show()`, `request()`, `mountPlugin()` and `OnScreen`, and [Requests](typescript/Requests.html), with the options of a request.
+- **Reference:** [Core API](typescript/Core-API.html), with `CoreApi.plugins`, `show()`, `request()` and `mountPlugin()`, and [Requests](typescript/Requests.html), with the options of a request.
 
 ### The basic frontend
 

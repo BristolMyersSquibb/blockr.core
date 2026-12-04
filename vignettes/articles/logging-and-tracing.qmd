@@ -177,24 +177,15 @@ Core records these spans:
   The command registry records a batch as one span, `command batch`, since the store applies the batch's deltas as one step.
   The span names the packages and the ids of the batch's commands in order.
 - **An evaluation, an output or a request.**
-  The protocol's client, in [`srcts/protocol/client.ts`][client-ts], records a span of each `evaluate`, `output` and `request` message that it sends ([Evaluating a block](evaluating-a-block.html#spans)).
-  The span runs from the call of the client's `request()` until the request settles.
-  Its name is `evaluate`, `output`, or `request` with the request's name, as `request columns`, which is how R names its own span of the message.
-  It holds the ids that the message concerns, such as the block's id, its revision and its class's registry id, and a request's type and name.
-  Once R replies, it holds R's status of the reply as `blockr.reply.status`.
-  Where R replies error, or no reply comes, the span is marked failed.
-  The client records no span of `hello` or of any other kind of message.
-  R records no span of those either.
+  The protocol's client, in [`srcts/protocol/client.ts`][client-ts], records a span of each `evaluate`, `output` and `request` message that it sends, as [Spans](evaluating-a-block.html#spans) of the guide to evaluating a block follows.
 - **The page's start and each opening.**
-  Core records the span `start` of the page's start and the span `open` of each board that opens later, with a span inside each for each step.
-  The guide to starting the page lists them ([Spans](starting-the-page.html#spans)).
-  Core notes when each step starts and ends with `steps()` of [`steps.ts`][steps-ts].
-  It records the spans only once the opening is done and the tracing is set up, since core sets the tracing up only after R has answered the first `hello`.
+  Core records the span `start` of the page's start and the span `open` of each board that opens later, with a span inside each for each step, as [Spans](starting-the-page.html#spans) of the guide to starting the page lists them.
 
 ### Where a span goes in a trace
 
 A command's span and a request's span go under the span that is active as `run()` or `request()` is called.
 So a plugin that runs a command or sends a request inside a span of its own holds them in its trace, as the assistant's tools do.
+The span of an evaluation is the exception: it starts a trace of its own, with a link to the span of the edit that caused it, as [From an edit to its evaluations](evaluating-a-block.html#from-an-edit-to-its-evaluations) follows.
 
 The page's tracing keeps a span active through synchronous calls alone, with OpenTelemetry's `StackContextManager`.
 After an `await`, the span that was active before is no longer active.
@@ -206,43 +197,6 @@ These do so:
 - The request of a renderer, in [`srcts/mount/output.ts`][mount-output-ts], which goes only once the block's output is there.
 - The scheduler's `request()`, in [`srcts/scheduler/scheduler.ts`][scheduler-ts], which may send a request again in a new session.
 - The command registry, which has the store apply a command's deltas in the command's span, after the command has prepared them.
-
-### From an edit to its evaluations
-
-The span of an evaluation does not go under the span that is active as the scheduler sends the evaluation.
-It starts a trace of its own, and links to the span of the edit that caused it ([Tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing)):
-
-1. A command runs, and its span is active while the store applies and announces the command's deltas.
-2. The scheduler hears each delta.
-   It gives a new revision to each block whose recipe the delta changed, and to each block downstream of it ([Evaluating a block](evaluating-a-block.html#revisions)).
-3. The scheduler keeps, for each of those blocks, the context of the span that was active as the block got its revision, with `activeSpanContext()` of [`trace.ts`][trace-ts].
-   That is the command's span.
-4. Later, in its next pass, the scheduler has the protocol's client send R the block's evaluation, with a link to that span.
-5. The protocol's client starts the span `evaluate` as the root of a new trace, with that link.
-
-So a trace leads from an edit to every evaluation that it caused.
-Where no span was active as a block got its revision, the span of its evaluation links to none.
-
-```{mermaid}
-sequenceDiagram
-    participant P as Plugin
-    participant Cmd as Command registry
-    participant S as Store
-    participant Sch as Scheduler
-    participant PC as Protocol's client
-    participant R
-    P->>Cmd: run(), inside a span of its own
-    Cmd->>Cmd: Starts the command's span, under the plugin's
-    Cmd->>S: The command's deltas
-    S->>Sch: Announces each delta
-    Sch->>Sch: New revisions, each with the command's span
-    Cmd->>P: Ends the command's span, and resolves
-    Sch->>PC: The evaluation, with a link to the command's span
-    PC->>PC: Starts the span evaluate, in a new trace
-    PC->>R: evaluate, with the span's context in traceparent
-    R->>PC: The reply
-    PC->>PC: Ends the span, with R's status
-```
 
 ### The `traceparent` of a request
 
@@ -307,7 +261,7 @@ R's records and Shiny's own name the session by the same token, so a collector j
 - **Entry point:** [`srcts/trace/index.ts`][trace], which core's code imports.
 - **Data:** none of its own for the page.
   OpenTelemetry's API holds the tracer provider and the context manager as its globals.
-  The steps of an opening, which `steps()` makes, hold when each step started and ended until core records them.
+  The steps of an opening, which `steps()` of [`steps.ts`][steps-ts] makes, hold when each step started and ended until core records them.
 - **Calls:** OpenTelemetry's API, and `collectorUrl()` and core's own log from [`srcts/log`][log].
   It reaches core's OpenTelemetry module only through the function that core's start hands `setUpTracing()`.
   The protocol's client, the command registry, the scheduler, the requests of `CoreApi`, of hosts and of renderers, and core's start call it.

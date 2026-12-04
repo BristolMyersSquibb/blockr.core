@@ -11,7 +11,7 @@ A board option's UI does the same for the value of one board option, such as the
 The vignette [Create a block class](create-block.html) is the guide for authors of block classes.
 It shows how a package writes the R side of a class, its UI module and their tests, on the examples of core's blocks.
 This guide does not repeat the vignette.
-This guide shows what core's own modules draw, what they ask R for and how core tests them.
+This guide shows what core's own modules draw and what they ask R for.
 It then follows core's two board options, `n_rows` and `dark_mode`, from their definitions to the page.
 
 The design page [UI modules in JS](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract) gives the contract that every module meets.
@@ -21,9 +21,8 @@ Core's board options sit in [`srcts/options/`][options], and their tests in [`op
 
 ## What a module exports
 
-Every module that core mounts exports the major of core's JS API that it was built against, as `export const api = 1`.
-Core checks it as it loads the module, and refuses a module of another major.
-The module's default export depends on what the module draws:
+Each module exports `api`, as every module that core mounts does ([The modules that core mounts](mounting-modules.html#the-modules-that-core-mounts)).
+Its default export depends on what the module draws:
 
 | Module | Its default export | Where R names it |
 |---|---|---|
@@ -33,19 +32,8 @@ The module's default export depends on what the module draws:
 R serves each module at a URL, and names the URL in its reply to `hello`.
 For a block class, the URL sits in the class's entry in the block registry ([`RegistryEntry`](typescript/Blocks.html#registryentry)).
 The entry also holds the JSON Schema of the block's state, the class's requests and the board options that the class reads.
-Core imports the UI module of a block class the first time that it mounts a block of the class, and keeps it for the page.
-It imports the module of each board option as the page starts, and registers its default export with the store ([Starting the page](starting-the-page.html#the-steps), step 7).
-
 A frontend has core mount a block's UI with [`CoreApi.mountBlock()`](typescript/Core-API.html#coreapimountblock), and a board option's UI with [`CoreApi.mountOption()`](typescript/Core-API.html#coreapimountoption).
-A module needs to know three things about the mount, which the guide [Mounting modules](mounting-modules.html) follows step by step:
-
-1. Before core calls `render()`, it adds to the board the board options that the module reads, each with the user's pick or its default where the board lacks it.
-2. Core calls `render()` with the element to draw in, the host and a signal.
-   It aborts the signal as the mount ends, as when another board opens, and runs the cleanup that `render()` returned.
-3. Where the module fails to load or throws in `render()`, core leaves the element empty, and raises a notification that names the module.
-
-The source of the mounts is [`srcts/mount/block.ts`][mount-block] and [`srcts/mount/option.ts`][mount-option].
-The guide [Core API and the hosts](core-api.html#the-hosts) gives what each host holds.
+The guide [Mounting modules](mounting-modules.html) follows how core loads each module and mounts it, and [Core API and the hosts](core-api.html#the-hosts) what each host holds.
 
 ## Core's block UIs
 
@@ -75,10 +63,8 @@ So the modules of these three blocks are a plain `BlockModule`, whose `render()`
 
 ### Drawing the state and submitting an edit
 
-Each of the other nine modules is a React component, which [`reactModule()`](typescript/React-SDK.html#reactmodule) of core's React SDK makes into a module.
-When core calls `render()`, the module mounts the component in the element.
-The cleanup that `render()` returns unmounts it.
-The component gets the host and the signal as its props, and types the host with its state, as `BlockHost<State>`.
+Each of the other nine modules is a React component, which [`reactModule()`](typescript/React-SDK.html#reactmodule) of core's React SDK makes into a module ([Making a module from a component](react-sdk.html#making-a-module-from-a-component)).
+The component types the host that it gets with its state, as `BlockHost<State>`.
 
 The component binds each input to a state arg with [`useValue()`](typescript/React-SDK.html#usevalue), as the head block binds its number field to `n`:
 
@@ -87,15 +73,7 @@ The component binds each input to a state arg with [`useValue()`](typescript/Rea
 ```
 
 The inputs are the components of blockr.ui, `@blockr/ui`, which take what `useValue()` returns as their prop `bound`.
-An edit then takes these steps:
-
-1. The user changes the input.
-2. The binding submits the change through the host's [`submit()`](typescript/Blocks.html#blockhostsubmit), at the moment that the kind of input calls for (below).
-3. The host runs core's command `change_block`, which changes the block's state in one step of the user.
-4. The store applies the step, and the host announces the block's new state.
-5. The input shows the state as the host gives it.
-
-When an input submits depends on its kind:
+The binding submits each edit through the host, as [Typing into a text field](react-sdk.html#typing-into-a-text-field) follows, at the moment that the kind of input calls for:
 
 - A text field submits once the user pauses typing, and at once on Enter or as the user leaves it, as the fields of the CSV and subset blocks do.
   The text area of the glue block submits at once on Ctrl or Cmd with Enter, since Enter alone starts a line.
@@ -104,14 +82,7 @@ When an input submits depends on its kind:
 - A select and the toggle buttons submit as the user picks.
   A select of several, as the merge block's `by`, submits as its list closes.
 
-The binding keeps the contract's rules for every input, as [The UI module](create-block.html#the-ui-module) in the vignette lists them.
-Each input shows a change of the state that the module did not make, as from undo or the assistant.
-The input that the user is typing in keeps what the user typed.
-The binding builds each submit from the state as it is then, so that it keeps a change made meanwhile.
-It submits only as the user acts, so that a module never fills in a value as data arrives.
-Where the store or the command registry refuses a submit, the binding takes the notification, so that core raises none.
-The input shows why below itself instead.
-The guide [The React SDK, the binding and the controls](react-sdk.html#the-binding) follows the binding through such an edit.
+The binding keeps the rules of the contract for every input, which [The binding](react-sdk.html#the-binding) lists.
 
 The merge block's select of the join binds two state args at once.
 It gives `useValue()` two functions in place of a name, as [`bind()`](typescript/Binding.html#bind) takes them:
@@ -131,57 +102,20 @@ requests = list(n_max = function(data) nrow(data))
 ```
 
 Five of the modules follow a request with [`useRequest()`](typescript/React-SDK.html#userequest), as the head block follows `n_max`.
-The hook asks as the component mounts, and these steps follow:
-
-```{mermaid}
-sequenceDiagram
-    participant M as Module
-    participant H as Host
-    participant S as Scheduler
-    participant R
-    M->>H: request("n_max"), through useRequest()
-    H->>S: Has the input data evaluated
-    S->>R: Evaluates the upstream block, where it is not current
-    H->>S: Sends n_max, at the revision of data
-    S->>R: The request
-    R->>S: The answer, as [150]
-    S->>H: The answer, which core keeps
-    H->>M: The answer, which useRequest() gives
-```
-
-1. The hook calls the host's [`request()`](typescript/Blocks.html#blockhostrequest).
-2. The host has the scheduler evaluate the inputs that the request reads, here `data`, even where nothing demands them.
-3. Once each input reads `ready`, the host sends the request to R through the scheduler, at the revisions that the inputs then have.
-   With it go the state args that the request's function names, the args that the module gives, and the values of the board options that the request reads.
-4. R runs the function on the results of the inputs, and replies with its answer, every vector as an array.
-5. Core keeps the answer while the board is open, by the block class, the request, its args, the values of the board options and the revisions that it read.
-   So every head block on the same input shares one answer.
-   Core drops the answer once those revisions are superseded.
-6. The hook gives the answer to the component, which reads the number of rows as `answer[0]`.
-   The number field takes it as its largest value.
-
-The steps are in [`srcts/mount/requests.ts`][mount-requests], and what core keeps of the answers is in [`srcts/mount/answers.ts`][answers-ts].
-The guide [Core API and the hosts](core-api.html#a-request-of-a-block-class) gives the steps for every request of a block class, and [Evaluating a block](evaluating-a-block.html#outputs-and-requests) shows how the scheduler sends each request to R.
-Where R replies `missing`, as where an input's revision moved on, the host has the inputs evaluated again and asks again.
-
-The hook asks again whenever one of three things changes: the args that the module gives, what it names in `reads`, or the revisions of the block's linked inputs.
+The head block reads the number of rows as `answer[0]`, and its number field takes it as its largest value.
+The guide [Core API and the hosts](core-api.html#a-request-of-a-block-class) follows a request of a block class from the host to R and back, and [Following a request](react-sdk.html#following-a-request) says when the hook asks again.
 The dataset block names the state arg `package` in `reads`, so it asks for the data frames again where `package` changes.
 The file browser names `volumes` in `reads`, and gives the volume and the directory that it shows in `args`.
 
-While the hook asks again, and once an ask failed, the answer that it holds is for older data.
-Each module then passes `outdated` to the inputs that the answer feeds.
-Those inputs mark no value as wrong by the old answer.
-The head block's number field marks no number above the old number of rows.
+While the hook asks again, and after an ask failed, the answer that it holds is for older data, so each module passes `outdated` to the inputs that the answer feeds.
+The head block's number field then marks no number above the old number of rows.
 The selects of the dataset, merge and scatter blocks mark no value as missing from the old answer.
-Where R's reply holds conditions, core raises a notification of each about the block, which the frontend shows, as on the block's card.
-The modules draw nothing of a failed request themselves.
+The modules draw nothing of a failed request themselves, and leave the notifications of R's conditions to the frontend, as on the block's card.
 
-The two other requests differ in what core keeps of them:
+Core keeps the answers of neither of the two other requests:
 
-- The file browser's `list_dir` is volatile, as [`new_block_request()`](../reference/new_block_request.html) makes it in [`R/file-browser.R`][file-browser-r].
-  R lists the directory each time, and core keeps no answer.
-- The upload block's `upload` is an action that takes a file, in [`R/file-upload.R`][file-upload-r].
-  R runs it once per call, and core neither keeps nor merges its answer.
+- The file browser's `list_dir` is volatile, as [`new_block_request()`](../reference/new_block_request.html) makes it in [`R/file-browser.R`][file-browser-r], so R lists the directory each time.
+- The upload block's `upload` is an action that takes a file, in [`R/file-upload.R`][file-upload-r], which R runs once per call.
 
 The upload block calls the host's `request()` itself, in [`srcts/modules/upload-block/index.tsx`][upload-index]:
 
@@ -216,17 +150,12 @@ export type State = Readonly<{
 }>;
 ```
 
-The build writes the JSON Schema of the state from the type, beside the module, as `inst/js/head-block.schema.json`.
-It writes it with [`typeSchemas()`](typescript/Build.html#typeschemas), which a package's build imports from `@blockr/core/build` for its own modules.
-The guide [The build and the tests](build-and-tests.html#the-schemas) shows how the build writes the schemas.
-The comment on each property becomes its `description`.
-The tags `@asType` and `@minimum` make `n` an integer of 0 or more.
-The schema allows no property besides the state args.
+The build writes the JSON Schema of the state from the type, beside the module, as `inst/js/head-block.schema.json` ([The schemas](build-and-tests.html#the-schemas)).
+In the head block's schema, the comments are the descriptions of `n` and `direction`, and the tags `@asType` and `@minimum` make `n` an integer of 0 or more.
 
-R and the client each use the schema:
+Besides writing the state of a block that an app script builds by it, R and the client use the schema in three ways:
 
 - R reads it as it registers the class, and refuses one whose properties are not the class's state args.
-- R writes the state of each block that an app script builds by it, so that the state reaches the client in the shape of the schema.
 - R sends it to the client in the class's entry in the block registry, and the store refuses a state that the schema refuses.
 - Models and tools read the description of each state arg, as an assistant does as it builds blocks.
 
@@ -234,8 +163,7 @@ The vignette's section [The block state](create-block.html#the-block-state) show
 
 A class gives the version of its state's shape in the argument `version` of `new_block_class()`.
 Each of core's classes is at version 1, so none of core's modules exports a `migrate`.
-A class that changes the shape of its state raises the version, and its module exports a [`Migration`](typescript/Saving-and-opening.html#migration) as `migrate`.
-Core imports the module before the store opens a board that holds an older state of the class, so that the store can migrate it ([`srcts/core/migrations.ts`][migrations-ts]).
+A class that changes the shape of its state raises the version, and its module exports a [`Migration`](typescript/Saving-and-opening.html#migration) as `migrate`, which the store runs on an older state as a board opens ([Starting the page](starting-the-page.html#the-steps), step 11).
 
 ## Core's board options
 
@@ -280,17 +208,11 @@ The `ui` of each board option is a React component, bound to the value with `use
 - The number field of `n_rows` submits a whole number from 1, on Enter or as the user leaves the field.
 - The toggle buttons of `dark_mode` submit the mode that the user picks, and always hold one mode.
 
-The host's [`submit()`](typescript/Board-options.html#optionhostsubmit) runs core's command `set_option`.
-A frontend shows the UIs where it shows the board options, as core's basic frontend does in its dialog of board options ([Plugins and the basic frontend](plugins.html)).
+A frontend shows the UIs where it shows the board options, as core's basic frontend does in its dialog of board options ([The page](plugins.html#the-page)).
 
 Core imports both modules as every page starts, whether or not anything draws their UIs.
-So a UI loads its code only as it first renders:
-
-1. The board option's `ui` comes from `loadedModule()` of [`srcts/internal/modules.ts`][loaded-module].
-2. Its `render()` imports [`srcts/options/ui.tsx`][ui-tsx] with `import()`, and renders the module that the file makes.
-3. The build bundles that file apart from the modules, into the board file.
-
-So the page loads what the UIs draw with, the components of blockr.ui and React Aria, only as one of them first renders.
+So each `ui` comes from `loadedModule()` of [`srcts/internal/modules.ts`][loaded-module], whose `render()` imports [`srcts/options/ui.tsx`][ui-tsx] as the UI first renders.
+The build bundles that file into the board file, which the page loads only then ([The files that load on demand](build-and-tests.html#the-files-that-load-on-demand)).
 
 ### How `dark_mode` switches the page's mode
 
@@ -311,37 +233,8 @@ These steps take the mode from the page's start to the user's pick:
 7. Core keeps the value as the user's pick in the browser's local storage, under the key `blockr/board_option/blockr.core/dark_mode`, as `{ "value": "dark", "version": 1 }`.
    So the pick holds for every board that the user opens in that browser, and across reloads.
 
-Anything but core may set the value: the board option's UI, a command or the assistant.
-Core keeps each such value as the user's pick.
-Where anything but core removes the value, core forgets the pick.
-It stores nothing for the default, so that the page follows the system's preference until the user picks a mode.
-Where the browser gives no local storage, or refuses to keep a pick, core keeps the pick for the page alone, and logs a warning.
-The code is in [`srcts/mount/user-picks.ts`][user-picks], which the mounts in [`srcts/mount/block.ts`][mount-block] use.
-The guide [Mounting modules](mounting-modules.html#the-users-picks) gives these rules for every board option that keeps its value with the user.
-
-No file saves the value.
-The store leaves it out of the JSON board that it writes.
-The store drops a value that an opening board holds, and core raises a notification that names the board option.
-
-## How core tests its modules
-
-A block class's R side and its UI module meet only in JSON.
-So their tests share one fixture file, which [`expect_block_fixture()`](../reference/expect_block_fixture.html) writes:
-
-1. The class's R test calls `expect_block_fixture()` with states, sample inputs and request calls, as [`test-transform-head.R`][test-transform-head] does for the head block.
-2. R checks that the block expression of each state runs on the inputs, and records the answer of each request call.
-3. It keeps both in a snapshot file, as [`_snaps/transform-head/head_block.json`][head-fixture].
-4. The module's test reads the file with `blockFixture()` of [`srcts/testing/modules.ts`][testing-modules], and mounts the module on [`stubBlockHost()`](typescript/Stubs.html#stubblockhost) with it.
-5. The stub answers the module's requests from the file.
-   It refuses a submit of a state that the file does not list, so a module can submit only states that R has checked to run.
-
-The tests run in Vitest on happy-dom ([The build and the tests](build-and-tests.html#vitest-on-happy-dom)).
-Most run under fake timers, so that the test decides when a binding's pause ends.
-They drive the inputs through the helpers of `@blockr/ui/stubs`, such as `type()` and `press()`.
-They then check what the stub recorded in `submitted` and `requested`.
-The vignette's section [The module tests](create-block.html#the-module-tests) shows such a test.
-
-The tests of the board options' UIs mount each `ui` on [`stubOptionHost()`](typescript/Stubs.html#stuboptionhost), which holds a value and records what the UI submitted.
+Core stores no pick for the default, so the page follows the system's preference until the user picks a mode ([The user's picks](mounting-modules.html#the-users-picks)).
+No file saves the value either, since the store leaves it out of the JSON board that it writes ([Saving a board](storage.html#saving-a-board)), and drops it from a board that opens, with a notification that names the board option.
 
 ## The modules
 
@@ -355,8 +248,11 @@ The tests of the board options' UIs mount each `ui` on [`stubOptionHost()`](type
 - **Calls:** The components of blockr.ui, and core's React SDK: `reactModule()`, `useValue()` and `useRequest()`.
   The modules that read a request's answer as an array of strings use [`strings()`](typescript/Binding.html#strings) of the binding.
   The upload block calls its host's `request()` and `notify()` itself, and the file browser draws Lucide's icons from [`srcts/icons/`][icons].
-- **Tests:** The `index.test.ts` beside each module, as [`head-block/index.test.ts`][head-test], on the fixture that the class's R test writes.
+- **Tests:** The `index.test.ts` beside each module, as [`head-block/index.test.ts`][head-test], which mounts the module on the fixture file that the class's R test writes, as [A module's test](build-and-tests.html#a-modules-test) follows.
+  The head block's R test, [`test-transform-head.R`][test-transform-head], writes [`_snaps/transform-head/head_block.json`][head-fixture].
   The tests stand outside any `describe` block, each named by what it shows, as "submits a number at once on Enter, and as the user leaves the field".
+  Most run under fake timers, so that a test decides when a binding's pause ends, and drive the inputs through the helpers of `@blockr/ui/stubs`, such as `type()` and `press()`.
+  The vignette's section [The module tests](create-block.html#the-module-tests) shows such a test.
   Those of the static, fixed and row-bind blocks show that the module draws nothing, asks nothing and submits nothing.
 - **Reference:** [Block UIs](typescript/Block-UIs.html), which opens each module with its comment.
   [Blocks](typescript/Blocks.html) holds `BlockModule`, `BlockHost` and `State`, and [React SDK](typescript/React-SDK.html) the hooks.
@@ -371,6 +267,7 @@ The tests of the board options' UIs mount each `ui` on [`stubOptionHost()`](type
   That file draws with the number field and the toggle buttons of blockr.ui, bound with `useValue()`.
   The `onChange()` of `dark_mode` calls `setTheme()`.
 - **Tests:** The tests in [`options.test.ts`][options-test] sit under `core's board options`, `dark_mode` and `the UIs of core's board options`.
+  Those of the UIs mount each `ui` on [`stubOptionHost()`](typescript/Stubs.html#stuboptionhost).
   The tests in [`start.test.ts`][start-test] under `board options` show what core does with them as each board opens.
   The tests in [`option.test.ts`][option-test] under `a board option that keeps its value with the user`, and those in [`user-picks.test.ts`][user-picks-test], show how core keeps the user's pick.
 - **Reference:** [Board option UIs](typescript/Board-option-UIs.html), and [Board options](typescript/Board-options.html), which holds `Option`, `OptionModule` and `OptionHost`.
@@ -391,18 +288,11 @@ The tests of the board options' UIs mount each `ui` on [`stubOptionHost()`](type
 [upload-index]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/upload-block/index.tsx
 [listing-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/filebrowser-block/listing.ts
 [icons]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/icons
-[mount-block]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.ts
-[mount-option]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/option.ts
-[mount-requests]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/requests.ts
-[answers-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/answers.ts
-[user-picks]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/user-picks.ts
 [user-picks-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/user-picks.test.ts
 [option-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/option.test.ts
-[migrations-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/migrations.ts
 [core-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/core.ts
 [start-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts
 [loaded-module]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/internal/modules.ts
-[testing-modules]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/testing/modules.ts
 [transform-head-r]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/R/transform-head.R
 [file-browser-r]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/R/file-browser.R
 [file-upload-r]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/R/file-upload.R
