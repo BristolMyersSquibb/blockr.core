@@ -6,12 +6,10 @@ import { internedObject, isBoardObject, isObject } from "../internal/index.ts";
 import type { Target } from "./actions.ts";
 
 // The target that a caller gives, copied, so that no board action changes what
-// the next one gets. An input's target takes its block first and its input
-// second, whatever order the caller gives them in, so that two targets of the
-// same input have the same JSON, by which core compares targets.
-// A plugin's board object holds the id of the plugin's class as core's table
-// holds it, whatever record the caller gives. So two targets of one plugin
-// have the same JSON too, and === compares the id with core's.
+// the next one gets.
+// The board object of a board option or a plugin holds the id as core's table
+// holds it, whatever record the caller gives. So === compares the id with
+// core's, and with the id in another target.
 // It throws for anything else, as a plugin in plain JS may give.
 export function targetGiven(given: unknown): Target {
   if (isObject(given) && Object.keys(given).length === 1) {

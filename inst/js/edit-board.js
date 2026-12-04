@@ -917,8 +917,7 @@ function offers(core, role, target) {
   return core.boardActions.on(target).some((action) => action.role === role);
 }
 function Advanced({ core, role, target }) {
-  const key = JSON.stringify(target);
-  const mount = useCallback4((el) => core.boardActions.mountAdvanced(el, role, JSON.parse(key)), [core, role, key]);
+  const mount = useCallback4((el) => core.boardActions.mountAdvanced(el, role, target), [core, role, target]);
   return /* @__PURE__ */ jsx10(Mounted, { mount, deferred: true, className: "bc:min-w-0" });
 }
 

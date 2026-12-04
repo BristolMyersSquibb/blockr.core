@@ -138,6 +138,27 @@ describe("a block's notifications", () => {
     expect(held(s.core).map((n) => n.message)).toContain("Saved.");
     s.stop();
   });
+
+  test("come back with the block as an undo brings it back onto the board, and go as its next status drops their conditions", async () => {
+    const few: Condition = { severity: "warning", class: ["simpleWarning", "warning", "condition"], phase: "block_eval", message: "Few rows." };
+    let conditions = [few];
+    const s = await conditioned(() => conditions);
+    expect(held(s.core, concerning("b")).map((n) => n.message)).toEqual(["Few rows."]);
+
+    await s.core.commands.run(interned("blockr.core", "remove_block"), { id: "b" });
+    await s.settled();
+    expect(held(s.core, concerning("b"))).toEqual([]);
+
+    s.core.store.undo();
+    await s.settled();
+    expect(held(s.core, concerning("b")).map((n) => n.message)).toEqual(["Few rows."]);
+
+    conditions = [];
+    s.core.scheduler.invalidate("b");
+    await s.settled();
+    expect(held(s.core, concerning("b"))).toEqual([]);
+    s.stop();
+  });
 });
 
 describe("the notifications about a link or a stack", () => {
@@ -165,6 +186,46 @@ describe("the notifications about a link or a stack", () => {
 });
 
 describe("what the holder drops", () => {
+  test("is logged at debug where a package's module raises a notification about a block, a link or a stack that has left the board, and at error where it names one of another kind by the same id, which the board has never held", async () => {
+    const s = await stubCore();
+    await s.settled();
+    await s.core.commands.run(interned("blockr.core", "remove_link"), { id: "ab" });
+    await s.core.commands.run(interned("blockr.core", "remove_stack"), { id: "s1" });
+    // Removing block d removes the links into and out of it, as de.
+    await s.core.commands.run(interned("blockr.core", "remove_block"), { id: "d" });
+    const reported = logged();
+    const about: BoardObject[] = [
+      { link: "ab" },
+      { block: "ab" },
+      { stack: "ab" },
+      { stack: "s1" },
+      { block: "s1" },
+      { block: "d" },
+      { link: "d" },
+      { stack: "d" },
+      { link: "de" },
+    ];
+    for (const object of about) {
+      s.core.notifications.notify(FILE, { severity: "warning", code: "late", message: "Late.", about: object });
+    }
+    reported.restore();
+    const dropped = (object: string, why: string): string =>
+      `Core drops a notification that the plugin "file_storage_plugin of blockr.core" raised about ${object}, ${why}.`;
+    expect(reported.lines().map((line) => [line.level, line.message])).toEqual([
+      ["debug", dropped('the link "ab"', "which has left the board")],
+      ["error", dropped('the block "ab"', "which the board has never held")],
+      ["error", dropped('the stack "ab"', "which the board has never held")],
+      ["debug", dropped('the stack "s1"', "which has left the board")],
+      ["error", dropped('the block "s1"', "which the board has never held")],
+      ["debug", dropped('the block "d"', "which has left the board")],
+      ["error", dropped('the link "d"', "which the board has never held")],
+      ["error", dropped('the stack "d"', "which the board has never held")],
+      ["debug", dropped('the link "de"', "which has left the board")],
+    ]);
+    expect(held(s.core, fromModules)).toEqual([]);
+    s.stop();
+  });
+
   test("is logged at debug where core raises a notification, or R replies with conditions, about a block that the board does not hold", async () => {
     const store = createStore({ hello });
     await store.open();
