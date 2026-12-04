@@ -434,6 +434,11 @@ Then pkgdown builds those pages into the site, beside the R reference and the gu
 A warning of TypeDoc fails the script, such as for an export without a `/** ... */` comment.
 The design page [Documentation of the new stack](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.8.2#one-site-per-package) gives the site.
 
+When pkgdown builds an article, downlit links each code span that holds a call without arguments to the help page of an R function of that name, if core or base R has one.
+It leaves a span in a link alone.
+So a guide puts a span that names a function or a method of the client, such as [`open()`](typescript/Store.html#storeopen) of the store, in a link to what it names, if R has a function of that name.
+For the same reason, the theme `ReferenceTheme` of [`typedoc.config.ts`][typedoc-config] writes a method's name without parentheses in the table of an object type's members, as `apply` of a multi in [`QuickRow`](typescript/Board-actions.html#quickrow).
+
 ## The modules
 
 ### The build
