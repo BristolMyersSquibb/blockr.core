@@ -1381,6 +1381,7 @@ import { act } from "react";
 import { expect, test } from "vitest";
 import { mount, stubBlockHost } from "@blockr/core/stubs";
 import type { BlockFixture } from "@blockr/core/stubs";
+import { toggleButton } from "@blockr/ui/stubs";
 import recorded from "../testthat/_snaps/head-block/head_block.json";
 import * as head from "../../srcts/head-block/index.tsx";
 import type { State } from "../../srcts/head-block/state.ts";
@@ -1392,19 +1393,13 @@ test("marks n above the rows of its input and submits a pick", async () => {
   const view = await act(() => mount(head, host));
 
   const n = view.el.querySelector("input") as HTMLInputElement;
-  const direction = view.el.querySelector('[role="combobox"]') as HTMLInputElement;
   // The state changes from outside, as undo changes it.
   act(() => host.setState({ n: 200, direction: "head" }));
   expect(n.getAttribute("aria-invalid")).toBe("true");
   act(() => host.setState({ n: 10, direction: "head" }));
 
   await act(async () => {
-    direction.click();
-  });
-  // React Aria draws the list at the end of the page's body, and marks each
-  // option with the id of its item.
-  await act(async () => {
-    document.querySelector<HTMLElement>('[role="option"][data-key="tail"]')?.click();
+    toggleButton(view.el, "Direction", "Tail").click();
   });
   expect(host.submitted).toEqual([{ n: 10, direction: "tail" }]);
 
@@ -1415,14 +1410,17 @@ test("marks n above the rows of its input and submits a pick", async () => {
 The stub’s `setState()` and `setContext()` change the state or the
 context from outside the module, as undo or a new revision of an input
 does. A module that reaches other packages’ modules through its host
-gets them from the stub’s option `modules`, by package and then by id,
-such as `{ "blockr.core": { controls } }`, with `controls` imported from
-`@blockr/core/controls`. A module that reads the board through its
-host’s `core` gets the `CoreApi` from the stub’s option `core`. The
-function `stubCore()` of `@blockr/core/stubs` gives one in its `core`.
-It starts core on a board whose R replies come from the fixtures of the
-wire protocol. Without the option `core`, reading the host’s `core`
-throws an error that names the option.
+gets them from the stub’s option `modules`, by package and then by id.
+In the app, the host’s `module()` gives a module’s namespace, and the
+stub’s `module()` gives what the option holds. So a test of the module
+written without React imports the controls with
+`import * as controls from "@blockr/core/controls"`, and sets the option
+to `{ "blockr.core": { controls } }`. A module that reads the board
+through its host’s `core` gets the `CoreApi` from the stub’s option
+`core`. The function `stubCore()` of `@blockr/core/stubs` gives one in
+its `core`. It starts core on a board whose R replies come from the
+fixtures of the wire protocol. Without the option `core`, reading the
+host’s `core` throws an error that names the option.
 
 A module written without React draws with core’s controls, and a call
 that makes or changes a control draws the control at once, outside
