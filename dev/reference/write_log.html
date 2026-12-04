@@ -181,6 +181,10 @@ The record's attributes are the package, as <code>blockr.package.name</code>,
 the session whose message R handles as it writes the line, if any,
 as <code>session.id</code>, Shiny's token of the session,
 and <code>attributes</code>.
+R drops an element of <code>attributes</code> that is named <code>blockr.package.name</code>
+or <code>session.id</code>,
+so that a record names no package but <code>pkg</code>,
+and no session but the one whose message R handles.
 The client sends its lines as records to the OpenTelemetry collector
 whose URL the blockr option <code>otel_client_endpoint</code> gives,
 at its path <code>v1/logs</code>,

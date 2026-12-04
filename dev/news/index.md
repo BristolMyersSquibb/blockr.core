@@ -1373,15 +1373,19 @@
   its attributes are the package, as `blockr.package.name`, and the
   `attributes` that
   [`write_log()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/write_log.md)
-  takes. Any other value is an error, and `cat_logger()` and
-  `cnd_logger()` are no longer exported. Where `logger` is not set, R
-  writes through OpenTelemetry where it has set up an exporter of logs,
-  as the environment variable `OTEL_LOGS_EXPORTER` does, and to the
-  console otherwise. Where it is `"otel"` and no exporter is set up,
-  writing a line fails, and so does
+  takes. R drops an element of `attributes` that is named
+  `blockr.package.name` or `session.id`, so that a record names no
+  package but `pkg`, and no session but the one whose message R handles.
+  Any other value is an error, and `cat_logger()` and `cnd_logger()` are
+  no longer exported. Where `logger` is not set, R writes through
+  OpenTelemetry where it has set up an exporter of logs, as the
+  environment variable `OTEL_LOGS_EXPORTER` does, and to the console
+  otherwise. Where it is `"otel"` and no exporter is set up, writing a
+  line fails, and so does
   [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md)
   ([\#550](https://github.com/BristolMyersSquibb/blockr.core/issues/550),
-  [\#551](https://github.com/BristolMyersSquibb/blockr.core/issues/551)).
+  [\#551](https://github.com/BristolMyersSquibb/blockr.core/issues/551),
+  [\#952](https://github.com/BristolMyersSquibb/blockr.core/issues/952)).
 
 - Only the blockr option `log_level` drops a line: OpenTelemetry’s own
   level, `OTEL_LOG_LEVEL`, drops none of core’s records. Core works out
@@ -1684,10 +1688,12 @@
   client sends to that collector where `otel_client_endpoint` names one,
   and writes to the console otherwise. Each record names the session by
   `session.id`, Shiny’s token of the session, which R now sends as it
-  starts the session. The page imports core’s OpenTelemetry module,
-  `blockr-core-otel.js`, only where it sends records, and that module
-  imports the parts of OpenTelemetry’s SDK that it uses from a minified
-  file of their own. The
+  starts the session. The client drops a line’s own
+  `blockr.package.name` and `session.id`, so that a record names only
+  the package and the session that the client knows. The page imports
+  core’s OpenTelemetry module, `blockr-core-otel.js`, only where it
+  sends records, and that module imports the parts of OpenTelemetry’s
+  SDK that it uses from a minified file of their own. The
   [`serve()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/serve.md)
   function stops where `logger` is `"otel"` and `otel_client_endpoint`
   names no collector. Core logs every failure that it catches at error,
@@ -1696,7 +1702,8 @@
   stubs of the hosts hold what a module logs in `logged`, and so does
   `stubCore()`, which passes each line on to the logger that the page
   would write it with
-  ([\#551](https://github.com/BristolMyersSquibb/blockr.core/issues/551)).
+  ([\#551](https://github.com/BristolMyersSquibb/blockr.core/issues/551),
+  [\#952](https://github.com/BristolMyersSquibb/blockr.core/issues/952)).
 
 - Core records spans through OpenTelemetry on both sides, joined into
   one trace by the `traceparent` that each request carries. Where
@@ -1715,15 +1722,17 @@
   child of the client’s, and the span of an evaluation links to the span
   of the command that changed the block’s recipe. The spans name the
   session by `session.id`, and so do R’s log records that R writes while
-  it handles a message of the session. The client names its service in
-  its spans and its log records by the blockr option
-  `otel_client_service_name`, as their `service.name`, and as `"blockr"`
-  where that option is not set, while R’s records name the service that
-  `OTEL_SERVICE_NAME` gives. The page’s import map names
+  it handles a message of the session. The session in which a span of
+  the client started wins over a `session.id` that the span is given.
+  The client names its service in its spans and its log records by the
+  blockr option `otel_client_service_name`, as their `service.name`, and
+  as `"blockr"` where that option is not set, while R’s records name the
+  service that `OTEL_SERVICE_NAME` gives. The page’s import map names
   `@opentelemetry/api`, which core ships as a file of its own, so that
   the modules of packages record spans into the same traces, and the
   types of `@blockr/core` name it as their peer
-  ([\#552](https://github.com/BristolMyersSquibb/blockr.core/issues/552)).
+  ([\#552](https://github.com/BristolMyersSquibb/blockr.core/issues/552),
+  [\#952](https://github.com/BristolMyersSquibb/blockr.core/issues/952)).
 
 - Where the store or the command registry refuses an edit that a plugin
   makes through `CoreApi`, a command, a delta, an undo or a redo, core

@@ -106,11 +106,13 @@ by a string that core's client reads as well:
   level as the record's severity. The record's attributes are the
   package, as `blockr.package.name`, the session whose message R handles
   as it writes the line, if any, as `session.id`, Shiny's token of the
-  session, and `attributes`. The client sends its lines as records to
-  the OpenTelemetry collector whose URL the blockr option
-  `otel_client_endpoint` gives, at its path `v1/logs`, as an SDK sends
-  to `OTEL_EXPORTER_OTLP_ENDPOINT`. Every user's browser must reach that
-  URL.
+  session, and `attributes`. R drops an element of `attributes` that is
+  named `blockr.package.name` or `session.id`, so that a record names no
+  package but `pkg`, and no session but the one whose message R handles.
+  The client sends its lines as records to the OpenTelemetry collector
+  whose URL the blockr option `otel_client_endpoint` gives, at its path
+  `v1/logs`, as an SDK sends to `OTEL_EXPORTER_OTLP_ENDPOINT`. Every
+  user's browser must reach that URL.
 
 - With `"condition"`, R signals an error or a warning as a warning and
   any other line as a message, which a test catches as such. The client
