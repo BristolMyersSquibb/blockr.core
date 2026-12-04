@@ -163,7 +163,7 @@ The vignette's section [The block state](create-block.html#the-block-state) show
 
 A class gives the version of its state's shape in the argument `version` of `new_block_class()`.
 Each of core's classes is at version 1, so none of core's modules exports a `migrate`.
-A class that changes the shape of its state raises the version, and its module exports a [`Migration`](typescript/Saving-and-opening.html#migration) as `migrate`, which the store runs on an older state as a board opens ([Starting the page](starting-the-page.html#the-steps), step 11).
+A class that changes the shape of its state raises the version, and its module exports a [`Migration`](typescript/Saving-and-opening.html#migration) as `migrate`, which the store runs on an older state as a board opens ([Opening a board](store.html#opening-a-board)).
 
 ## Core's board options
 
@@ -234,7 +234,7 @@ These steps take the mode from the page's start to the user's pick:
    So the pick holds for every board that the user opens in that browser, and across reloads.
 
 Core stores no pick for the default, so the page follows the system's preference until the user picks a mode ([The user's picks](mounting-modules.html#the-users-picks)).
-No file saves the value either, since the store leaves it out of the JSON board that it writes ([Saving a board](storage.html#saving-a-board)), and drops it from a board that opens, with a notification that names the board option.
+No file saves the value either, since the store leaves it out of the JSON board that it writes ([Saving a board](store.html#saving-a-board)), and drops it from a board that opens, with a notification that names the board option.
 
 ## The modules
 

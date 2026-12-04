@@ -21,6 +21,7 @@ A `Log` has a method for each level: [`error()`](typescript/Log.html#logerror), 
 The levels are R's, but for fatal, which stops R and has nothing to stop in the client.
 Each method takes a message and attributes, such as the id of a block as `blockr.block.id`.
 A log record that goes to a collector holds the attributes beside the message.
+Core names the package and the session in the record itself, so the record leaves out an attribute named `blockr.package.name` or `session.id` ([Core's OpenTelemetry module](#cores-opentelemetry-module)).
 The method [`error()`](typescript/Log.html#logerror) also takes an `Error` in place of a message, and the line keeps the `Error` with its stack.
 
 Each log names the package whose lines it writes:
@@ -46,7 +47,7 @@ A test in [`log.test.ts`][log-test] checks that no other file in `inst/js` holds
 
 Core logs every failure that it catches at error, with the failure's stack.
 It does so whether or not it also tells the user through a notification.
-It logs at debug why the store or the command registry refused an edit, since the call that made the edit hands the refusal to its caller.
+Where the store or the command registry refuses an edit made through `CoreApi` or a host, core logs why at debug alone, since the call that made the edit hands the refusal to its caller ([Edits that the store or the command registry refuses](core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
 
 ## The page's logger
 
@@ -167,15 +168,8 @@ Where `otel_client_endpoint` names no collector, the page loads none of the modu
 Each span that core records holds ids and revisions, never a block's state or data.
 Core records these spans:
 
-- **A command.**
-  The command registry, in [`srcts/commands/commands.ts`][commands-ts], records a span of each command that it runs.
-  It names the span by the command's id, as `command change_block` for the command that a block's `submit()` runs.
-  The span runs from the call of `run()` until the store has committed and announced the command's deltas.
-  It names the command's id and package, and the origin of the step, as `blockr.command.id`, `blockr.command.package` and `blockr.delta.origin`.
-  A command that is refused or fails marks its span failed.
-- **A batch.**
-  The command registry records a batch as one span, `command batch`, since the store applies the batch's deltas as one step.
-  The span names the packages and the ids of the batch's commands in order.
+- **A command or a batch.**
+  The command registry, in [`srcts/commands/commands.ts`][commands-ts], records a span of each command and of each batch that it runs, as [Spans](command-registry.html#spans) of the guide to the command registry follows.
 - **An evaluation, an output or a request.**
   The protocol's client, in [`srcts/protocol/client.ts`][client-ts], records a span of each `evaluate`, `output` and `request` message that it sends, as [Spans](evaluating-a-block.html#spans) of the guide to evaluating a block follows.
 - **The page's start and each opening.**
@@ -224,7 +218,8 @@ A record holds:
 - The line's level as its severity, and its message as its body.
 - The time when the code logged the line, rather than when the logger got it, since core may hand a held line over later.
 - The line's attributes, with the package as `blockr.package.name` and the session as `session.id`, as R's records name them.
-  These two win over the line's own attributes of the same names, so that a line names no other package or session.
+  The module drops the line's own attributes of those two names, so that a record names only the package and the session that the module knows.
+  So a line of no package names no package, and a line that the module writes while no session runs names no session.
 - For an `Error`, the attributes `exception.type`, `exception.message` and `exception.stacktrace`, as OpenTelemetry's conventions for exceptions name them.
   The stack trace also holds the stacks of the errors that caused the `Error`, each after `Caused by: `, for up to eight errors in all.
   Core wraps most errors that it catches, and the stack of such a wrapper points at core's own catch.
@@ -234,6 +229,8 @@ The function `otelTracing()` sets the page's tracing up.
 It registers a tracer provider and the `StackContextManager` as the globals of OpenTelemetry's API, so that every span that starts from then on records.
 It sends each span once the span ends, in batches, over the same protocol.
 Each span names the session in which it started by `session.id`.
+The module sets that attribute as the span starts, and again as it ends, so that the session wins over a `session.id` that the span is given, as it starts or later.
+A span that starts while no session runs keeps a `session.id` that it is given, though, since the SDK has no way to remove an attribute.
 
 The records and the spans name the page's service by `service.name`, beside what the SDK names of itself.
 The SDK's batch processors also send what they hold as the page is hidden, as when the user switches to another tab or closes the page.
@@ -276,7 +273,7 @@ R's records and Shiny's own name the session by the same token, so a collector j
 ### Core's OpenTelemetry module
 
 - **Entry point:** [`srcts/otel/index.ts`][otel-index-ts], which the build writes into `blockr-core-otel.js`, and which `startPage()` hands core as an import.
-- **Data:** the logger provider and the tracer provider that it makes, each with its batch processor and its exporter.
+- **Data:** the logger provider and the tracer provider that it makes, each with its batch processor and its exporter, and the session in which each span started, which it names again as the span ends.
 - **Calls:** OpenTelemetry's API, and the parts of OpenTelemetry's SDK that [`sdk.ts`][otel-sdk-ts] names: the exporters over OTLP's HTTP protocol, the batch processors, the providers and the `StackContextManager`.
 - **Tests:** the tests in [`index.test.ts`][otel-test] sit under `the OpenTelemetry logger` and `the OpenTelemetry tracing`.
   They hand the module exporters that hold the records and the spans, in place of sending them.

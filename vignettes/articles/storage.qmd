@@ -87,17 +87,16 @@ Core's storage plugin gives the button Save, with no tooltip and no shortcut.
 A click on Save takes these steps:
 
 1. The basic frontend calls the button's `run()`.
-2. Core's storage plugin asks the store for the text of the board's file, with [`save()`](typescript/Store.html#storesave).
-   The store writes the JSON board that [`jsonBoard()`](typescript/Store.html#storejsonboard) gives, indented by two spaces.
-   The JSON board records the version of each package and of each shape that the board holds ([Serialization](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.4#files)).
-   It leaves out the value of each board option that keeps its value with the user, such as `dark_mode`.
-3. The plugin names the file by the board's id and the local time, with `fileName()`, as `brisk_otter_2026-11-06_14-03-09.json`.
-4. The plugin has the browser download the text, with `download()`.
-   It makes a blob of the type `application/json`, and clicks a hidden link to the blob that names the file.
-   It removes the link at once, and frees the blob's URL once the download has started.
+2. Core's storage plugin withdraws its notification of the last Save that failed, if there is one.
+3. The plugin asks the store for the text of the board's file, with [`save()`](typescript/Store.html#storesave) ([Saving a board](store.html#saving-a-board)).
+4. The plugin names the file by the board's id and the local time, with `fileName()`, as `brisk_otter_2026-11-06_14-03-09.json`.
+5. The plugin has the browser download the text, with [`download()`](typescript/Util.html#download), one of core's [general helpers](react-sdk.html#the-helpers-for-ids-and-the-general-helpers).
 
-Neither the store nor the plugin asks R for anything, so a board saves while R is busy or gone.
-Where a step throws, `run()` rejects, and the frontend logs why.
+The plugin asks R for nothing, as the store does not, so a board saves through it while R is busy or gone.
+Where the store cannot write the board's text, or the browser cannot start the download, no file downloads.
+The plugin then raises an error of the code `board_save_failed` about itself, through `core.notifications.notify()`, and logs the failure at error, with its stack.
+The basic frontend shows the error as a toast, and `run()` resolves.
+Since the next Save withdraws the notification first, a Save that works leaves none, and a Save that fails again raises it anew.
 
 ## Opening a board
 
@@ -131,10 +130,9 @@ sequenceDiagram
 ```
 
 1. The user clicks Open, and the basic frontend calls the button's `run()` at once.
-2. Core's storage plugin asks the user for a file, with `pickFile()`.
-   It adds a hidden file input that takes JSON files to the page, and clicks it, so that the browser shows its file picker.
-3. Where the user picks no file, the plugin removes the input, and opens nothing.
-4. Where the user picks a file, the plugin removes the input, and reads the file's text.
+2. Core's storage plugin asks the user for a file, with [`pickFile()`](typescript/Util.html#pickfile), another of core's [general helpers](react-sdk.html#the-helpers-for-ids-and-the-general-helpers), so that the browser shows its file picker.
+3. Where the user picks no file, the plugin opens nothing.
+4. Where the user picks a file, the plugin gets the file's text.
 5. The plugin passes the text to the store's [`open()`](typescript/Store.html#storeopen), which `CoreApi` gives.
 6. Core starts again for the board, as for any board that opens later ([Starting again for a board that opens later](starting-the-page.html#starting-again-for-a-board-that-opens-later)).
    The frontend then draws the storage controls again, with the `CoreApi` of the new board.
@@ -148,7 +146,7 @@ Where something fails, the board on the page stays open:
 - Where core refuses the board, or the board fails to open after all, core tells the user why, and [`open()`](typescript/Store.html#storeopen) rejects with the reason, as the guide to starting the page has it.
   So `run()` rejects too, and the basic frontend logs the rejection, and raises nothing more.
 
-Under the load lock, the store refuses each call of [`open()`](typescript/Store.html#storeopen) with a board's text ([The load lock](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.11#the-load-lock), [locked boards](../reference/locked-board.html)).
+Under the load lock, the store opens no board's text ([Opening a board](store.html#opening-a-board), [locked boards](../reference/locked-board.html)).
 So core's storage plugin leaves Open out there, and gives Save alone.
 Under the board lock alone, it gives both, since that lock fixes only what the board holds.
 
@@ -212,11 +210,11 @@ The dock draws the same controls in its navbar, with its own components ([The do
 ### Core's storage plugin
 
 - **Entry point:** the function `coreStorage()` of [`srcts/storage/storage.ts`][storage-ts], which [`srcts/storage`][storage] offers, and which gives the plugin class its `storage`.
-- **Data:** none.
-  The plugin keeps no state, and its buttons reach for the page's document only as they run.
-- **Calls:** the store's [`save()`](typescript/Store.html#storesave) and [`open()`](typescript/Store.html#storeopen) and `core.notifications.notify()`, through `CoreApi`.
-  Within the module, `download()` and `pickFile()` reach the browser's download and its file picker, and `fileName()` names the file.
-- **Tests:** [`storage.test.ts`][storage-test] runs the plugin on the `CoreApi` for tests, [`stubCore()`](typescript/Stubs.html#stubcore), and plays the browser's download and file picker.
+- **Data:** the function that withdraws the plugin's notification of the last Save that failed, which each storage that `coreStorage()` makes holds.
+  The plugin keeps no state in the board, and its buttons reach for the page's document only as they run.
+- **Calls:** the store's [`save()`](typescript/Store.html#storesave) and [`open()`](typescript/Store.html#storeopen), `core.notifications.notify()` and the page's log, through `CoreApi`.
+  It reaches the browser's download and its file picker through `download()` and `pickFile()` of [`srcts/util`][util], and names the file with its own `fileName()`.
+- **Tests:** [`storage.test.ts`][storage-test] runs the plugin on the `CoreApi` for tests, [`stubCore()`](typescript/Stubs.html#stubcore), and plays the browser's download, with `downloads()` of [`srcts/testing`][testing], and its file picker, with `picking()` of `@blockr/ui/stubs`.
   Its tests sit under `the board's file` and `core's own storage plugin`.
 - **Reference:** none.
   No entry point of the reference exports `srcts/storage`, so the reference shows the plugin through its module, below.
@@ -262,6 +260,8 @@ The dock draws the same controls in its navbar, with its own components ([The do
 [storage-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/storage/storage.ts
 [storage-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/storage/storage.test.ts
 [storage]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/storage
+[util]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.ts
+[testing]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/testing
 [file-storage]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/modules/file-storage
 [file-storage-index]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/file-storage/index.ts
 [basic-index]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/index.tsx

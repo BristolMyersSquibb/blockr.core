@@ -96,26 +96,18 @@ A plugin keeps in the board what others may change, such as the DAG's positions 
 The board holds it in `plugins`, by the package of the plugin's class and then by the class's id, as `{ "blockr.dag": { dag_plugin: … } }`.
 It holds nothing for a plugin whose class has no `state`, such as core's three.
 
-The store takes these steps for the plugins' state as a board opens, in [`srcts/store/open.ts`][open-ts] and [`srcts/store/plugins.ts`][store-plugins-ts]:
+The class's `state` gives the state's schema and its default, and may give a `migrate`, an `update` and an `afterStep` ([`PluginClass`](typescript/Plugins.html#property-pluginclassstate)).
+The store keeps each plugin's state current with them ([Board updates](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.2#plugins)):
 
-1. It keeps the state that the board holds for each of the app's plugins whose class has `state`.
-   It drops every other state, and names each plugin whose state it drops, with the package of its class.
-   The state of one of the app's plugins whose class keeps none goes unnamed, since that plugin runs all the same.
-2. It migrates each state that the JSON board records at an older version than the class's in R's reply, through the class's `state.migrate`.
-3. It gives each other plugin of the app whose class has `state` the class's default.
-4. It refuses the board where a plugin's state fails the schema of its class.
-
-While the board is open, the store keeps each plugin's state current ([Board updates](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.2#plugins)):
-
-- A change to a plugin's state is a patch at a path within it.
+- As a board opens, the store keeps the state of each of the app's plugins whose class has `state`, and migrates it with the class's `migrate`.
+  It gives each other plugin of the app whose class has `state` the class's default ([Opening a board](store.html#opening-a-board)).
+- A change to a plugin's state is a patch at a path within it ([Deltas](store.html#deltas)).
   Core's command `set_plugin_state` takes such patches for any plugin, and the commands of a class take them for its own plugin.
-- The store checks the state against its class's schema after every change.
-- The store calls the class's `state.update` with every change that it applies, and applies the patches that `update` returns in the same step.
-- Once the last delta of a step is in, the store calls the class's `state.afterStep` with the board that the step leaves and the board that it started from.
-  It applies the patches that `afterStep` returns as one more delta of the step.
-- The store refuses a patch that adds or removes what the board holds for a plugin, since no change adds a plugin or removes one.
+- The store calls the class's `update` with each delta that it applies, and the class's `afterStep` once the last delta of a step is in.
+  It applies the patches that they return in the same step ([Expanding a delta](store.html#expanding-a-delta), [What follows from a step](store.html#what-follows-from-a-step)).
+- The store checks the state against the class's schema after every change ([Checking the board](store.html#checking-the-board)).
 
-Core's command `set_plugin_state` fails its preflight on a locked board, since only the commands of a class know what its plugin locks.
+Under the board lock, only the commands of a class change the state of its plugin, since `set_plugin_state` fails its preflight there ([Core's commands](command-registry.html#cores-commands)).
 A plugin's module follows the state through the store's [`subscribe()`](typescript/Store.html#storesubscribe), or through [`useBoard()`](typescript/React-SDK.html#useboard) of core's React SDK.
 So the module shows at once a change that another plugin or an undo makes.
 
@@ -206,8 +198,7 @@ Beside `render()`, the module of a frontend may give two more members:
 
 - A [`show()`](typescript/Plugins.html#frontendmoduleshow), which core calls as a plugin asks to show a block or a plugin (below).
 - An [`advanced()`](typescript/Plugins.html#frontendmoduleadvanced), which shows an advanced action in the frontend's own place, as the dock shows one in its sidebar.
-  Core calls it for an advanced action that the caller of a menu shows nowhere else.
-  Where the frontend has none, core shows such an advanced action in its dialog, as it does under the basic frontend ([What a frontend gives](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives)).
+  Core calls it unless the caller of the menu shows the advanced action in a place of its own ([Advanced actions](board-actions.html#advanced-actions), [What a frontend gives](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives)).
 
 ### Showing a block or a plugin
 
@@ -471,7 +462,6 @@ It then lists only the board's links and stacks, since the frontend draws the bl
 [start-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts
 [registrations-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/registrations.ts
 [store-plugins-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/plugins.ts
-[open-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/open.ts
 [store-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/store.test.ts
 [basic-index]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/index.tsx
 [basic-board]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/board.tsx

@@ -155,10 +155,11 @@ A host's `submit()` runs its command through the registry itself, and raises the
 ## Spans
 
 The registry records a span of each command that it runs, from the call of `run()` until the store has announced the deltas, or until the command is refused ([Tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing)).
-The span of a command alone is named `command` and the command's id, as `command remove_block`.
-A batch runs in one span, `command batch`, which names the packages and the ids of its commands in order.
-Each span names the step's origin.
-The span goes under the span that is active as `run()` is called, so a plugin that runs a command within a span of its own holds the command in its trace.
+The span of a command alone is named `command` and the command's id, as `command remove_block`, and names the command by `blockr.command.id` and `blockr.command.package`.
+A batch runs in one span, `command batch`, which names the packages and the ids of its commands in order, by `blockr.command.packages` and `blockr.command.ids`.
+Each span names the step's origin by `blockr.delta.origin`, and where a plugin made the step, the package of the plugin's class by `blockr.delta.package`.
+A command or a batch that is refused or fails marks its span failed.
+The span goes under the span that is active as `run()` is called ([Where a span goes in a trace](logging-and-tracing.html#where-a-span-goes-in-a-trace)).
 The scheduler takes the span as the cause of each revision that the step raises.
 
 ## Core's commands
