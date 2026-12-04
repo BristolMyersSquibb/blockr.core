@@ -82,7 +82,7 @@ The registry takes these steps, in `run()` of [`commands.ts`][commands-ts]:
 6. It calls the command's `run()` with the board, the args or what `prepare()` gave, and the context.
 7. Where a delta names no edit id, the registry writes in the edit id of each block and plugin that the delta changes, from the board that `run()` read.
    It sets `undo: false` on each delta where the command has `undo: false`.
-8. It hands the deltas to the store's `apply()` with the origin, as one step.
+8. It hands the deltas to the store's [`apply()`](typescript/Store.html#storeapply) with the origin, as one step.
 9. It resolves with whether the step took an undo step.
 
 A command without `prepare()` runs at once.
@@ -113,7 +113,7 @@ The registry plans a batch in these steps, in `planned()` of [`commands.ts`][com
 4. It plans the next command on the board that the dry run gives, so that `add_link` finds the block that `add_block` adds.
 5. It repeats steps 3 and 4 until it has planned the last command, and then runs a dry run of all the deltas.
    So where the store refuses the deltas of a command, the refusal names that command.
-6. It hands every delta to the store's `apply()` as one step.
+6. It hands every delta to the store's [`apply()`](typescript/Store.html#storeapply) as one step.
 
 A command of a batch that prepares may find the board changed once its `prepare()` resolves.
 The registry then plans the batch again from its first command, on the board as it is then.
@@ -198,7 +198,7 @@ Appending, prepending and inserting a block are batches of these commands rather
   Core calls it in `boot()` of [`start.ts`][start-ts] for each board that opens, and the registry ends as the next board opens.
 - **Data:** the registered commands by id, each with the validator of its args and its context.
   Beside them, it holds what the contexts of all commands share: the locks, the shape of new ids and the reader of blockr options.
-- **Calls:** the store, whose board it reads and whose `dryRun()` and `apply()` it calls.
+- **Calls:** the store, whose board it reads and whose `dryRun()` and [`apply()`](typescript/Store.html#storeapply) it calls.
   Core's link commands call the graph in their preflights, and the registry writes to the log and records spans.
 - **Tests:** [`commands.test.ts`][commands-test], under `registering`, `running a command`, `preflight()`, `preparing`, `the context`, `planning`, `running a batch`, `refusing a batch`, `what stopped a command`, `a batch with a command that prepares`, `planning a batch` and `spans`.
   The tests of core's commands are in [`core.test.ts`][core-test], under `blocks`, `appending, prepending and inserting, as batches`, `links`, `stacks`, `the board`, `plugins`, `ids` and `the schemas`.

@@ -802,7 +802,7 @@ export default {
 };
 ```
 
-The text field and the number field of the controls, which `text()` and `number()` make, take React Aria's names for the props of blockr.ui's `TextField` and `NumberField`.
+The text field and the number field of the controls, which [`text()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Controls.html#controlstext) and `number()` make, take React Aria's names for the props of blockr.ui's `TextField` and `NumberField`.
 A select of the controls, which `comboBox()` makes, takes React Aria's names for the props of blockr.ui's `ComboBox`, and items each of an `id` and an optional `name`.
 It has no items until the module gives them, in its options or through `setItems()` once a request answers.
 Given the `selectionMode` `"multiple"`, it picks an array of strings, which it submits once, as its list closes.

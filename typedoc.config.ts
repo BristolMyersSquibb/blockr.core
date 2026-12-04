@@ -20,7 +20,7 @@ import type {
   RouterTarget,
   TypeDocOptions,
 } from "typedoc";
-import { MarkdownPageEvent, ModuleRouter } from "typedoc-plugin-markdown";
+import { MarkdownPageEvent, MarkdownTheme, ModuleRouter } from "typedoc-plugin-markdown";
 import type { MarkdownApplication, MarkdownThemeContext, PluginOptions } from "typedoc-plugin-markdown";
 
 // The entry points of the reference, by the name under which a package imports
@@ -686,6 +686,25 @@ function pkgdownArticles(app: Application): void {
   renderer.on(MarkdownPageEvent.BEGIN, (page: MarkdownPageEvent) => {
     page.filename = page.filename.replace(/\.md$/, ".Rmd");
   });
+  renderer.defineTheme("reference", ReferenceTheme);
+}
+
+// The site's build hands each article to downlit, which links a code span
+// that holds a call without arguments to the help page of a function of that
+// name in base R, if there is one, as `apply()` to that of base::apply().
+// The Markdown plugin writes the name of a method in the table of an object
+// type's members as such a call, as `apply()` of a multi in QuickRow.
+// So this theme writes the name bare, as `apply`, which downlit leaves alone.
+// The plugin writes the name of a property bare too, even of one whose type is
+// a function, such as `get` of OpenMenu.
+class ReferenceTheme extends MarkdownTheme {
+  override getRenderContext(page: MarkdownPageEvent<Reflection>): MarkdownThemeContext {
+    const context = super.getRenderContext(page);
+    const table = context.partials.typeDeclarationTable;
+    context.partials.typeDeclarationTable = (model, options) =>
+      table(model, options).replace(/^(\| (?:<a id="[^"]*"><\/a> )?`[^`]+)\(\)(\??`)/gm, "$1$2");
+    return context;
+  }
 }
 
 // The types of core's that the pages name, and that another of core's docs
@@ -781,6 +800,8 @@ const config: Partial<TypeDocOptions & PluginOptions> = {
   // the members of each declaration.
   router: "reference",
   sort: ["source-order"],
+  // The theme that pkgdownArticles defines.
+  theme: "reference",
   out: "vignettes/articles/typescript",
   // The index of the reference, articles/typescript/index.html, which the
   // navbar links.
