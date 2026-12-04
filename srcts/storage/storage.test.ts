@@ -9,7 +9,7 @@ import { HELLO, stubCore } from "../stubs/index.ts";
 import { interned } from "../internal/index.ts";
 import { downloads } from "../testing/downloads.ts";
 import { logged } from "../testing/logged.ts";
-import { coreStorage, fileName } from "./index.ts";
+import { coreStorage } from "./index.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -25,12 +25,6 @@ function button(controls: readonly StorageControl[], id: string): Extract<Storag
   if (found?.kind !== "button") throw new Error(`Found no button ${id}.`);
   return found;
 }
-
-describe("the board's file", () => {
-  test("is named by the board's id and the local time it was saved, as today's", () => {
-    expect(fileName({ id: "brisk_otter" }, new Date(2026, 10, 6, 14, 3, 9))).toBe("brisk_otter_2026-11-06_14-03-09.json");
-  });
-});
 
 describe("core's own storage plugin", () => {
   test("gives two buttons, Save and Open, and leaves Open out under the load lock alone", async () => {
