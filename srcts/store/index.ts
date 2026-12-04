@@ -1,5 +1,8 @@
 // The store, which holds a board and through which every change to it passes,
 // with what the command registry, saving, the scheduler and `CoreApi` build on.
+// The guide to the store, deltas and steps explains how the store applies,
+// checks and undoes a step, and how it opens and saves a board
+// (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html).
 
 export { createStore } from "./store.ts";
 export type { Change, Store, StoreOptions } from "./store.ts";

@@ -57,6 +57,9 @@ export type Change =
  * among them, and to modules through `CoreApi` and their hosts.
  * Its getters return the same object until the change that replaces it is
  * announced, as React's `useSyncExternalStore` needs.
+ * The guide to the store, deltas and steps explains how the store applies,
+ * checks and undoes a step, and how it opens and saves a board
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html).
  */
 export interface Store {
   /**
@@ -207,8 +210,8 @@ export interface Store {
    * JSON.stringify(), indented by two spaces and ending in a newline, as R
    * writes the fixtures of boards.
    * The store opens the text to the same board.
-   * It saves nothing itself: core's basic frontend downloads the text, and
-   * session management saves it where it decides.
+   * It saves nothing itself: core's storage plugin downloads the text, and
+   * the storage plugin of blockr.storage saves it where it decides.
    * It asks R for nothing, so a board saves while R is busy or gone.
    */
   save(): string;

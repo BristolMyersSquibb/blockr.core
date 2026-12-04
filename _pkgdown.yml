@@ -31,6 +31,8 @@ navbar:
         href: articles/client.html
       - text: Starting the page
         href: articles/starting-the-page.html
+      - text: Editing the board
+        href: articles/editing-the-board.html
       - text: Evaluating a block
         href: articles/evaluating-a-block.html
       - text: Core API and the hosts
@@ -41,6 +43,12 @@ navbar:
         href: articles/plugins.html
       - text: The UI modules of block classes and board options
         href: articles/ui-modules.html
+      - text: The store, deltas and steps
+        href: articles/store.html
+      - text: The command registry
+        href: articles/command-registry.html
+      - text: Board actions
+        href: articles/board-actions.html
       - text: Storage
         href: articles/storage.html
       - text: Logging and tracing
@@ -78,11 +86,15 @@ articles:
   contents:
   - articles/client
   - articles/starting-the-page
+  - articles/editing-the-board
   - articles/evaluating-a-block
   - articles/core-api
   - articles/mounting-modules
   - articles/plugins
   - articles/ui-modules
+  - articles/store
+  - articles/command-registry
+  - articles/board-actions
   - articles/storage
   - articles/logging-and-tracing
   - articles/react-sdk

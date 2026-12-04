@@ -18,11 +18,12 @@
 //   core draws nothing of its own, not even where they fail.
 // - The footer, the last line of the output's box, which shows a ready
 //   block's summary.
-// - Below the box, the pills: one for the reason of an invalid or a waiting
-//   block, and one for each severity of the notifications about the block,
-//   whoever raised them, as the conditions of R's reply, what failed of the
-//   block's UI module, its output and its requests, and what its modules
-//   raise.
+// - Below the box, the pills: one for each severity of the notifications
+//   about the block, whoever raised them, as the conditions of R's reply,
+//   what failed of the block's UI module, its output and its requests, and
+//   what its modules raise.
+//   The pill of the messages also counts the reason of an invalid or a
+//   waiting block.
 // - The banners of the pills that are open.
 // The footer, the pills and the banners are those of srcts/card, which the
 // card of a block that serve() serves alone draws as well.

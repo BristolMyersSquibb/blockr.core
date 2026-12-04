@@ -1,7 +1,7 @@
 // The imports that the page R serves resolves through its import map, each to
 // a file of its own in inst/js that blockr.core ships: core's React SDK, the
 // components that core draws, its binding, its controls, its helpers for ids
-// and its plain-data helpers, OpenTelemetry's API, and core's OpenTelemetry
+// and its general helpers, OpenTelemetry's API, and core's OpenTelemetry
 // module, which core's runtime alone imports, and only where the page sends
 // log records or spans to a collector.
 // React's entry points, blockr.ui's components and React Aria's three

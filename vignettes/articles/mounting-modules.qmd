@@ -40,7 +40,7 @@ Core ends a mount earlier only where what the module draws goes away: the block 
 Core draws the frontend itself, and calls the `start` of each plugin class, as each board opens ([How core runs the app's plugins](plugins.html#how-core-runs-the-apps-plugins)).
 
 Core also mounts the advanced actions of board actions, and draws their menus through a module that a blockr option names.
-Both belong to board actions, so this guide leaves them out.
+Both belong to board actions, so this guide leaves them to the guide [Board actions](board-actions.html).
 
 ## Loading a module
 

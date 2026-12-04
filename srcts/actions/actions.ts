@@ -140,6 +140,9 @@ export type { CommandCall };
  * which may gather input and then runs commands of any package, as one undo
  * step of the user
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#a-board-action).
+ * The guide to board actions follows how core offers a board action in a
+ * menu and runs it
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html).
  */
 export interface BoardAction {
   /**
@@ -205,8 +208,8 @@ export interface BoardAction {
    */
   readonly advanced?: AdvancedModule;
   /**
-   * The role that it plays, as "append_block_role", which ties it to the
-   * commands that the role names, as `Role` has it.
+   * The role that it plays, as "append_block_role": an edit that callers rely
+   * on, as `Role` has it.
    * It plays the role only where the app picks it for the role, or where it is
    * the role's default and the app picks none.
    */

@@ -10,6 +10,8 @@ export type LogLevel = "error" | "warn" | "info" | "debug" | "trace";
  * Each method writes a line at its level, with the attributes given, which the
  * line's record holds beside its message, such as the id of a block, as
  * `blockr.block.id`.
+ * Core names the package and the session in the record itself.
+ * So it drops an attribute named `blockr.package.name` or `session.id`.
  * The guide Logging and tracing shows how the page writes the lines out, to
  * the console or to a collector, and what it does with the lines logged before
  * it has set its logger up

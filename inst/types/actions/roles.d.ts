@@ -5,6 +5,9 @@ import type { BoardAction } from "./actions.ts";
  * app, by default the board action that the role names, or one that the app
  * picks in the blockr option `board_actions`
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#roles).
+ * The guide to board actions lists core's roles, and how core checks the
+ * board action that plays each
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html#roles).
  */
 export interface Role {
     /** Global, naming no package, as "append_block_role". */
