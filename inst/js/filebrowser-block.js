@@ -5,7 +5,18 @@ import { ArrowUp, File, Folder } from "./vendor-7a7e87af.js";
 import { reactModule, useRequest, useValue } from "@blockr/core/react";
 
 // srcts/internal/index.ts
-import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
+import {
+  asError,
+  asLogical,
+  asNumber,
+  download,
+  errorMessage,
+  isObject,
+  jsonEqual,
+  listing,
+  own,
+  pickFile
+} from "@blockr/core/util";
 
 // srcts/modules/filebrowser-block/listing.ts
 function sizeText(bytes) {

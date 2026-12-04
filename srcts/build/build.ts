@@ -6,7 +6,7 @@
 //   <name>.js on its own, by the build preset of ./preset.ts.
 // - Core's React SDK, srcts/react, the components that core draws,
 //   srcts/components, its binding, srcts/binding, its controls,
-//   srcts/controls, its helpers for ids, srcts/ids, and its plain-data
+//   srcts/controls, its helpers for ids, srcts/ids, and its general
 //   helpers, srcts/util, are bundled into files of their own,
 //   blockr-core-react.js, blockr-core-components.js, blockr-core-binding.js,
 //   blockr-core-controls.js, blockr-core-ids.js and blockr-core-util.js, and
@@ -115,7 +115,7 @@
 //   as `@blockr/core/controls`, for a package that writes its modules without
 //   React.
 //   So do the helpers for ids, srcts/ids/index.ts, as `@blockr/core/ids`,
-//   and the plain-data helpers, srcts/util/index.ts, as `@blockr/core/util`.
+//   and the general helpers, srcts/util/index.ts, as `@blockr/core/util`.
 // - The licenses of what the files in inst/js, inst/types and inst/ids hold
 //   from other projects go into LICENSES in each of these directories.
 //   The build writes each with licenses() of @blockr/ui/build, from the npm
@@ -361,15 +361,15 @@ const LIBRARIES = [
 ] as const;
 
 // Maps the imports in core's sources of core's React SDK, its components, its
-// binding, its controls, its helpers for ids and its plain-data helpers, from
+// binding, its controls, its helpers for ids and its general helpers, from
 // their sources in srcts, to their names in the import map, which the preset
 // leaves imports.
 // The build of a library bundles the library's own sources, which `own` names.
 // No library does anything as it loads.
 // So a file that uses none of a library's names keeps no import of it.
-// That matters for srcts/internal/index.ts, which takes the plain-data helpers
+// That matters for srcts/internal/index.ts, which takes the general helpers
 // from srcts/util/index.ts: a file may take another of core's helpers from it,
-// and use none of the plain-data helpers.
+// and use none of the general helpers.
 function sourceImports(src: string, own?: Import): esbuild.Plugin {
   const libraries: readonly (readonly [Import, string])[] = LIBRARIES;
   const names = new Map(
@@ -946,7 +946,7 @@ function packageVersion(name: string): string {
 // The package that inst/types is: the types modules are written against, as
 // `@blockr/core`, the stubs of the hosts, as `@blockr/core/stubs`, and core's
 // React SDK, the components that core draws, its binding, the build preset
-// with typeSchemas(), its controls, its helpers for ids and its plain-data
+// with typeSchemas(), its controls, its helpers for ids and its general
 // helpers, as `@blockr/core/react`, `@blockr/core/components`,
 // `@blockr/core/binding`, `@blockr/core/build`, `@blockr/core/controls`,
 // `@blockr/core/ids` and `@blockr/core/util`.
@@ -997,7 +997,7 @@ export const TYPES_PACKAGE = {
   name: "@blockr/core",
   private: true,
   description:
-    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK and its binding, the build preset that they may be built with and the helper that makes the JSON Schemas of their states, the components and the controls they may draw with, the helpers for ids and the plain-data helpers, as the R package blockr.core ships them.",
+    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK and its binding, the build preset that they may be built with and the helper that makes the JSON Schemas of their states, the components and the controls they may draw with, the helpers for ids and the general helpers, as the R package blockr.core ships them.",
   type: "module",
   exports: {
     ".": { types: "./index.d.ts" },

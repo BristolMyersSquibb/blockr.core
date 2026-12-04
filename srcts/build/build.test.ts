@@ -250,8 +250,8 @@ test("bundles a module that takes from core's helpers of ids only what holds no 
   expect(await readFile(join(root, "inst/js/blockr-core.js"), "utf8")).toContain("made");
 });
 
-test("builds the SDK, the components, the binding, the controls, the helpers for ids, the plain-data helpers and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
-  // The runtime and the module take the plain-data helpers from
+test("builds the SDK, the components, the binding, the controls, the helpers for ids, the general helpers and the OpenTelemetry module on their own, which the runtime and the modules import by name", async () => {
+  // The runtime and the module take the general helpers from
   // srcts/internal/index.ts, as core's code does, which takes them from
   // srcts/util/index.ts.
   const imports = (up: string) =>
@@ -348,7 +348,7 @@ test("builds the SDK, the components, the binding, the controls, the helpers for
 });
 
 test("leaves no import of a library in a file that uses none of its names", async () => {
-  // The module takes a helper of srcts/internal/index.ts that the plain-data
+  // The module takes a helper of srcts/internal/index.ts that the general
   // helpers do not hold, while the file takes them from srcts/util/index.ts.
   await write({
     "srcts/util/index.ts": "export const util = 'the util';\n",

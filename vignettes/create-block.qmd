@@ -614,7 +614,7 @@ A plugin that draws a block draws its block icon with `BlockIcon` and its status
 A frontend or a plugin that renames something in place, such as the board or a view, draws `NameField`.
 Its `onDone()` says whether the keyboard ended the edit, so that the caller gives the focus back to the control that opened the field.
 
-Code that needs no `core`, such as the code of a plugin's class that reads the plugin's state, takes core's plain-data helpers from `@blockr/core/util`.
+Code that needs no `core`, such as the code of a plugin's class that reads the plugin's state, takes core's general helpers from `@blockr/core/util`.
 Among them, `isObject()` narrows a `Json` to an object of `Json`, and `own()` reads a key that a record holds itself, never one off the prototype.
 
 The components of blockr.ui, the props that each takes, and how an input among them takes the `bound` that `useValue()` gives, are in the section [The components](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/design-system.html#the-components) of blockr.ui's design system and in [its TypeScript reference](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/index.html).
