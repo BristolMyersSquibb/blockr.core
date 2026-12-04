@@ -16016,11 +16016,7 @@ function saveBoard(core, plugin, doc) {
   } catch (error) {
     const failure = asError(error);
     core.log("blockr.core").error(failure);
-    return core.notifications.notify(plugin, {
-      severity: "error",
-      code: "board_save_failed",
-      message: `The board did not save: ${failure.message}`
-    });
+    return core.notifications.notify(plugin, { severity: "error", code: "board_save_failed", message: failure.message });
   }
 }
 async function openBoard(core, plugin, doc) {

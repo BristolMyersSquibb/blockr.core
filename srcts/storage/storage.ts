@@ -66,11 +66,7 @@ function saveBoard(core: Pick<CoreApi, "store" | "notifications" | "log">, plugi
   } catch (error) {
     const failure = asError(error);
     core.log("blockr.core").error(failure);
-    return core.notifications.notify(plugin, {
-      severity: "error",
-      code: "board_save_failed",
-      message: `The board did not save: ${failure.message}`,
-    });
+    return core.notifications.notify(plugin, { severity: "error", code: "board_save_failed", message: failure.message });
   }
 }
 

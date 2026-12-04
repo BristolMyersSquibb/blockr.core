@@ -104,7 +104,7 @@ describe("core's own storage plugin", () => {
       {
         id: expect.any(String) as string,
         severity: "error",
-        message: "The board did not save: The browser refused the download.",
+        message: "The browser refused the download.",
         source: { kind: "module", module: { object: { plugin: FILE_STORAGE }, package: "blockr.core" }, code: "board_save_failed" },
         about: { plugin: FILE_STORAGE },
       },
@@ -138,8 +138,8 @@ describe("core's own storage plugin", () => {
     } finally {
       reported.restore();
     }
-    expect(first).toEqual([[expect.any(String), "The board did not save: Invalid string length"]]);
-    expect(again).toEqual([[expect.any(String), "The board did not save: Invalid string length"]]);
+    expect(first).toEqual([[expect.any(String), "Invalid string length"]]);
+    expect(again).toEqual([[expect.any(String), "Invalid string length"]]);
     expect(again[0]?.[0]).not.toBe(first[0]?.[0]);
     expect(reported.errors().map((line) => line.error)).toEqual([expect.any(RangeError), expect.any(RangeError)]);
 
