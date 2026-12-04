@@ -294,11 +294,9 @@ A board action raises these notifications:
 
 ## Testing a board action
 
-The `CoreApi` for tests, [`stubCore()`](typescript/Stubs.html#stubcore), opens the menu of a target and picks its rows by their labels, since a quick action is data.
-So a test of a board action needs no browser.
-Its [`menu()`](typescript/Stubs.html#stubcoremenu) and [`advanced()`](typescript/Stubs.html#stubcoreadvanced) drive the menus and the advanced actions that core opens ([`srcts/stubs/menu.ts`][stubs-menu]).
-A package that offers a module that draws menus runs [`menuModuleTests()`](typescript/Stubs.html#menumoduletests) against it.
-Those tests open menus through the module, and pick rows by their ARIA roles and labels, as a user would.
+Through the `CoreApi` for tests, [`stubCore()`](typescript/Stubs.html#stubcore), a test of a board action drives the menus and the advanced actions that core opens, with no browser.
+A package runs [`menuModuleTests()`](typescript/Stubs.html#menumoduletests) against its own module that draws menus.
+The guide [The build and the tests](build-and-tests.html#the-coreapi-for-tests) explains `stubCore()` and `menuModuleTests()`.
 
 ## The modules
 
@@ -346,7 +344,6 @@ Those tests open menus through the module, and pick rows by their ARIA roles and
 [stacks-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/stacks.test.tsx
 [inputs-tsx]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/inputs.tsx
 [inputs-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/inputs.test.tsx
-[stubs-menu]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/menu.ts
 [picker]: https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/picker
 [menu]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/board-action-menu/index.tsx
 [menu-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/board-action-menu/index.test.tsx

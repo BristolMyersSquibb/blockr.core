@@ -65,13 +65,10 @@ sequenceDiagram
 7. The Shiny transport hears R's reply, and the protocol's client resolves the scheduler's request with it.
 8. The scheduler takes the reply, since it is for the block's current revision.
    The block reads `ready`, and the scheduler tells its subscribers that the block's status changed.
-9. The mount of the output hears that the block reads `ready`.
-   Where the output is on screen, the mount asks R for the output through the scheduler.
-   The request names the block's revision, the values of the board options that the output reads, what core measured of the element, and the output's parameters ([Outputs][protocol-outputs]).
-10. R makes the output with the output family of the block's class, and replies with it.
+9. The mount of the output hears that the block reads `ready`, and asks R for the output through the scheduler while the output is on screen ([Mounting a block's output](mounting-modules.html#mounting-a-blocks-output)).
+10. R makes the output with the output family of the block's class, and replies with it ([Outputs][protocol-outputs]).
     The output names the renderer that draws it.
-11. Core loads the renderer's module, and mounts the renderer in the element.
-    The renderer reads the output through its [`OutputHost`](typescript/Outputs.html#outputhost).
+11. Core mounts that renderer in the element, and the renderer reads the output through its [`OutputHost`](typescript/Outputs.html#outputhost).
 
 The sections below take the modules in the order of the steps.
 
@@ -151,8 +148,7 @@ A one-time evaluation, [`evaluate()`](typescript/Evaluation.html#schedulerevalua
 
 - Without parameters, it brings the blocks and everything upstream of them up to date, without keeping them so.
   It resolves with the status of each block, once none of them reads `stale` or `unevaluated`.
-  Core runs one before each request that reads blocks: a block class's request ([`srcts/mount/requests.ts`][mount-requests]), and a plugin's request ([`srcts/core/requests.ts`][core-requests]).
-  Such a request goes to R only where each block then reads `ready`.
+  Core runs one before each request that reads blocks, whether the request is of a block class ([A request of a block class](core-api.html#a-request-of-a-block-class)) or of a plugin ([A plugin's requests](plugins.html#a-plugins-requests)).
 - With parameters, it evaluates each block once, whether the block is current or not, as a write block's save button asks through its host.
   R passes the parameters to the block's `block_eval()` method.
   The scheduler sends such an evaluation once R holds what the block reads, and never cancels it.
@@ -216,8 +212,7 @@ Each pass takes four steps:
    It sends one such evaluation at a time, upstream blocks first.
    Once anything else arrives, it stops, and waits the delay again.
 
-Until core calls [`start()`](typescript/Evaluation.html#schedulerstart), a pass sends nothing.
-Core calls it once the frontend's `render()` has returned, so that the blocks that the frontend first shows are evaluated first ([Starting the page](starting-the-page.html)).
+Until core calls [`start()`](typescript/Evaluation.html#schedulerstart), a pass does not send anything ([The steps](starting-the-page.html#the-steps), step 16).
 
 A pass cancels an evaluation through the protocol's client, which sends R a `cancel` ([Cancelling][protocol-cancel]).
 Where R has not started the evaluation, R drops it and replies `cancelled`.
@@ -257,13 +252,6 @@ What is demanded is evaluated again, at the new revisions.
 As another board opens, core aborts the scheduler's signal ([Starting again for a board that opens later](starting-the-page.html#starting-again-for-a-board-that-opens-later)).
 The scheduler then sends R nothing more, and tells its subscribers nothing more.
 It rejects every one-time evaluation and every request, and takes no reply to what it sent.
-
-## Asking for the output
-
-The flow ends in the mount of the block's output, which a frontend makes with [`CoreApi.mountOutput()`](typescript/Core-API.html#coreapimountoutput).
-Once the block reads `ready` and the output is on screen, the mount asks R for the output through the scheduler.
-It then mounts the renderer that the output names, which draws the output.
-The guide [Mounting modules](mounting-modules.html#mounting-a-blocks-output) follows the mount: when it asks R, what core keeps of each output, and how the renderer follows it.
 
 ## The protocol's client
 
@@ -478,7 +466,6 @@ sequenceDiagram
 [alone-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/alone.ts
 [output-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.ts
 [answers-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/answers.ts
-[mount-requests]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/requests.ts
 [option-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/option.ts
 [protocol-r]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/R/protocol.R
 [shiny-transport-r]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/R/shiny-transport.R

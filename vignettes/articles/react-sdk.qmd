@@ -41,12 +41,8 @@ The components draw with blockr.ui's, so they make an entry of their own.
 
 ## How the entries reach a module
 
-The build writes each entry into a file of its own in `inst/js`, as `blockr-core-react.js` for `@blockr/core/react`.
-The page's import map names each file under the name of its entry.
-Core's build preset leaves a module's imports of the entries as imports, so that the module's bundle holds none of them.
-So every module on the page runs the one copy that core ships, and so does core's runtime.
-A module thus always runs the SDK of the core that it runs on.
-The guide [The build and the tests](build-and-tests.html) shows how the build writes the files and the import map.
+Every module on the page runs the one copy of each entry that core ships, and so does core's runtime ([The files of the page](build-and-tests.html#the-files-of-the-page)).
+So a module always runs the SDK of the core that it runs on.
 
 A package that ships its modules without a build can also reach the controls through the host.
 Core offers them to the modules of other packages as its module `controls`.
@@ -79,10 +75,8 @@ The binding keeps the rules of [the contract](https://github.com/BristolMyersSqu
 - It builds each change from the state as the host holds it at that moment.
   So an edit made meanwhile stays, such as a condition that the assistant added to the list.
   It submits nothing that the host holds already.
-- Where the host refuses a submit, core tells the user why through a notification.
-  A control that shows why itself passes the host a notifier with each submit.
-  The notifier takes the notification, and core raises none.
-  Every input of core's does so.
+- If the host refuses a submit, core tells the user why through a notification, unless the binding passes a notifier with the submit ([Edits that the store or the command registry refuses](core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
+  Every input of core's passes one.
 
 ### Typing into a text field
 
@@ -118,7 +112,7 @@ sequenceDiagram
 4. The binding reads the state from the host, and builds the change from it.
    Where the host holds that value already, the binding submits nothing.
 5. The binding submits the change through the host's `submit()`, with its notifier.
-6. The host runs core's command `change_block` through the command registry, as one step of the user.
+6. The host runs core's command `change_block` through the command registry, as one step of the user ([A block's host](core-api.html#a-blocks-host)).
    The guide [Editing the board](editing-the-board.html) follows that step.
 7. The host announces the new state.
    The binding shows the value, where it differs from the value that it showed last.
@@ -230,7 +224,7 @@ It draws the component inside a renderer of its own, which follows the output's 
 A UI makes an edit of the user through the function `runCommand()`.
 It runs a command of the command registry, or a batch of them, through `core.commands.run()`, as one step of the user.
 It resolves with whether the edit ran.
-Where the store or the command registry refuses the edit, core tells the user why, as a notification of the code `board_edit_failed`.
+If the store or the command registry refuses the edit, core tells the user why, as a notification of the code `board_edit_failed` ([Edits that the store or the command registry refuses](core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
 So the UI learns only whether the edit ran.
 A control needs no more, as where it gives the focus back once the edit has run.
 
@@ -300,8 +294,7 @@ They reach for its document only as they run, so a build script, which runs in N
 Core's own code uses them as well.
 It imports them through `srcts/internal`, the module of the helpers that core keeps to itself.
 That module takes these helpers from `srcts/ids` and `srcts/util`, and passes them on.
-The build turns each such import into an import of the entry's name.
-So core's runtime runs the copy that the page's import map serves, as every module does.
+Core's runtime still runs the copy that the page's import map serves, as every module does ([The files of the page](build-and-tests.html#the-files-of-the-page)).
 Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in core's runtime alone ([What fails the build](build-and-tests.html#what-fails-the-build)).
 
 ## The modules

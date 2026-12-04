@@ -62,8 +62,8 @@ Core loads the modules at two moments:
   The UI of a plugin, the frontend and the UI of a board option are members of those definitions.
   So their mounts load nothing.
 - As it first mounts a block's UI or output, it loads the UI module of the block's class, or the renderers that the output may need.
-  Core loads a class's UI module earlier where a block of the opening board holds an older state of the class.
-  It then needs the module's `migrate`, and loads the module through the same loader.
+  A block of the opening board may hold its state in an older version than its class's.
+  Core then also loads the class's UI module through the same loader, for the module's `migrate` ([The steps](starting-the-page.html#the-steps), step 11).
 
 Each mount checks what the module exports with `mountableModule()` of [`shared.ts`][shared-ts].
 It refuses a module that declares no major of core's JS API, or another major than core's, which is 1.
@@ -163,7 +163,7 @@ Core asks again, as long as all of these hold, whenever one of these changes:
 
 It waits 150 ms for a new size of the element to settle, so that dragging a panel's edge asks R once.
 Meanwhile the renderer keeps drawing the last output, whatever the block's status.
-The host's `loading()` says that core is asking, and its `error()` says why the latest ask failed.
+The host's `loading()` says that core is asking, and its `error()` says why the latest ask failed ([An output's host](core-api.html#an-outputs-host)).
 An ask that is on its way as the output leaves the screen still lands, and the renderer draws what it brings.
 
 Each condition of R's reply to an ask raises a notification about the block.
@@ -313,9 +313,7 @@ The answers to requests, each block's last output and its parameters are what co
 So a mount that starts again draws without asking R anew.
 A frontend may also mount a block's UI or output in several places at once.
 What goes with a mount is the module's own state on screen, such as a scroll position or text not yet submitted.
-So a block's UI or a board option's UI submits an edit still pending as it unmounts.
-The host of a block's UI takes that submit while the board holds the block.
-The host of a board option's UI takes it until another board opens.
+So a block's UI or a board option's UI submits an edit still pending as it unmounts, and its host still takes that submit ([A block's host](core-api.html#a-blocks-host), [A board option's host](core-api.html#a-board-options-host)).
 
 | What | How long it lasts |
 |---|---|

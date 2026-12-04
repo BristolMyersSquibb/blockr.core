@@ -341,7 +341,7 @@ The frontend listens for its shortcuts on the page's document ([`shortcuts.ts`][
 
 - Mod+Z takes back the board's last step, whoever took it, with Mod either Ctrl or Cmd.
 - Mod+Shift+Z or Mod+Y applies again the step that the last undo took back.
-- The shortcut of a button among the storage controls runs the first button that matches it and is not disabled.
+- The shortcut of a button among the storage controls runs the button ([How the basic frontend draws the controls](storage.html#how-the-basic-frontend-draws-the-controls)).
 
 In a text field, the keys stay the field's own, so that they undo typing there.
 

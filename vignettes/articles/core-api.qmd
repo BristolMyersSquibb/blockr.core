@@ -65,7 +65,7 @@ Core hands out the store and the command registry through `CoreApi` with one cha
 The function `refusing()` of [`core.ts`][core-ts] wraps the store's [`apply()`](typescript/Store.html#storeapply), [`undo()`](typescript/Store.html#storeundo) and [`redo()`](typescript/Store.html#storeredo), and the command registry's [`run()`](typescript/Commands.html#commandsrun):
 
 1. A plugin makes an edit through `core.store` or `core.commands`, of whatever origin.
-2. The store or the command registry refuses the edit, and throws or rejects with the reason ([Where an edit stops](editing-the-board.html#where-an-edit-stops)).
+2. The store or the command registry refuses the edit, and throws or rejects with the reason ([Applying a step](store.html#applying-a-step), [What stops a command](command-registry.html#what-stops-a-command)).
 3. Core raises a notification of the code `board_edit_failed`, which concerns the board.
    It concerns no block, since core knows the origin of the edit but not the plugin that made it.
 4. The call still throws or rejects with the reason.
@@ -113,7 +113,7 @@ Core reads `onScreen` too: it asks R for a block's output only while the output 
 Each `CoreApi` serves one board.
 As the next board opens, core aborts the board's signal, which ends what `CoreApi` runs:
 
-- Every mount that it made ends, and its four mount methods throw from then on.
+- Every mount that it made ends, and its four mount methods throw from then on ([How long a mount lasts](mounting-modules.html#how-long-a-mount-lasts)).
 - What core kept of the board's outputs and of the answers to requests goes.
 - The output events reach no listener.
 - Focus, the selection and what is on screen tell their listeners nothing more.
@@ -145,9 +145,7 @@ React's `useSyncExternalStore` compares what a getter returns by identity, so it
 Core's [React SDK](typescript/React-SDK.html) follows the hosts through its hooks, such as `useValue()`, `useRequest()` and `useOutput()`.
 
 A host keeps nothing of the board itself.
-The state is the store's, and the status is the scheduler's.
-The answers and the outputs are what core keeps for the board.
-So a block's UI or its output can mount in several places at once, each mount with a host of its own.
+So a block's UI or its output can mount in several places at once, each mount with a host of its own ([How long a mount lasts](mounting-modules.html#how-long-a-mount-lasts)).
 
 ### A block's host
 
@@ -158,18 +156,17 @@ The UI module of a block's class gets a [`BlockHost`](typescript/Blocks.html#blo
 - It gives what the client knows of the block besides its state through [`context()`](typescript/Blocks.html#blockcontext): its name, its status, the revision of each linked input, and the value of each board option that its class reads.
 - It announces a change of the state or the context through `on()`, the state first.
 - Its [`submit()`](typescript/Blocks.html#blockhostsubmit) runs core's command `change_block`, as one step of the user.
+  For each state arg that the submitted change gives as undefined, the host names the arg in the args' `unset`, and the command unsets the arg.
   The store commits the step, and the host announces the new state, before `submit()` resolves.
-  The command unsets each state arg that the change gives as undefined.
   The guide [Editing the board](editing-the-board.html) follows the edit from there.
 - Its [`request()`](typescript/Blocks.html#blockhostrequest) sends a request of the block's class (below).
-- Its [`evaluate()`](typescript/Blocks.html#blockhostevaluate) has the scheduler evaluate the block once with parameters, such as a save button's `{ save: true }`.
-  The block's `block_eval()` method reads them.
+- Its [`evaluate()`](typescript/Blocks.html#blockhostevaluate) has the scheduler evaluate the block once with parameters, such as a save button's `{ save: true }` ([Demands and one-time evaluations](evaluating-a-block.html#demands-and-one-time-evaluations)).
 - Its `notify()` raises a notification of the block's UI module, which concerns the block unless it names another board object.
 - Its `log` writes lines that name the package of the block's class.
 - Its `id()` and `module()` give what those of `CoreApi` give.
 
 The host is bound to the board that it was made on and to its block.
-Once another board opens or the block leaves the board, its `submit()`, `request()` and `evaluate()` reject.
+Once another board opens or the block leaves the board, the host's `submit()`, `request()` and `evaluate()` reject at once, and do not raise a notification.
 So an edit never lands on a board that opened in the meantime.
 A host whose mount ended still takes a submit while the board holds its block, so that a module can submit an edit still pending as it unmounts.
 
@@ -232,7 +229,7 @@ The UI of a board option gets an [`OptionHost`](typescript/Board-options.html#op
 - Its `log` writes lines that name the package that defines the board option.
 
 The host is bound to the board that it was made on.
-Once another board opens, its `submit()` and its `request()` reject.
+Once another board opens, the host's `submit()` and `request()` reject at once, and do not raise a notification.
 So an edit never lands on a board that opened in the meantime.
 A host whose mount ended still takes a submit, so that a module can submit an edit still pending as it unmounts.
 
@@ -247,7 +244,7 @@ The renderer of a block's output gets an [`OutputHost`](typescript/Outputs.html#
   Its `error()` says why the latest ask failed, while `output()` keeps what it held.
 - It announces a change of any of these through `on("output", fn)`.
 - Its [`setParams()`](typescript/Outputs.html#outputhostsetparams) replaces the block's parameters, such as a table's page and sort.
-  Every mount of the block's output shares them, so each asks R again.
+  Every mount of the block's output shares those parameters ([What core keeps of each block's output](mounting-modules.html#what-core-keeps-of-each-blocks-output)).
 - Its [`request()`](typescript/Outputs.html#outputhostrequest) sends a request of the output class, or with the scope `"renderer"` one of the renderer's own.
   R runs it with the result that the output was made from.
 - Its [`emit()`](typescript/Outputs.html#outputhostemit) hands what the user did on the output, such as a selection, to each listener of [`CoreApi.outputEvents`](typescript/Core-API.html#property-coreapioutputevents).
@@ -269,17 +266,7 @@ As core unmounts the renderer, it drops the host, after which the host announces
 
 ### Hosts in tests
 
-The entry `@blockr/core/stubs` holds a stub of each host.
-With one, a module's tests run in a test runner, without R or a browser:
-
-- A stub of a block's host, [`stubBlockHost()`](typescript/Stubs.html#stubblockhost), answers the module's requests from the fixture file that the class's R tests write with `expect_block_fixture()`.
-  It keeps a record of what the module submitted.
-- A stub of a board option's host, [`stubOptionHost()`](typescript/Stubs.html#stuboptionhost), holds the value and answers the board option's requests from the answers that the test gives.
-  It keeps a record of what the module submitted.
-- A stub of an output's host, [`stubOutputHost()`](typescript/Stubs.html#stuboutputhost), holds an output, and answers a change of parameters from the fixtures of the output class.
-  It keeps a record of what the renderer emitted and asked for.
-- The function [`mount()`](typescript/Stubs.html#mount) mounts a module with a stub of its host, as core mounts it on the page.
-- A stub carries the `core` that the test gives, such as that of [`stubCore()`](typescript/Stubs.html#stubcore), which starts core with R played from the protocol's fixtures.
+The entry `@blockr/core/stubs` holds a stub of each host, with which a module's tests run without R or a browser ([The stubs](build-and-tests.html#the-stubs)).
 
 ## The modules
 

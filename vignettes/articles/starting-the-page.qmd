@@ -24,7 +24,8 @@ The page holds:
 - A module script that imports `startPage()` from core's runtime, `blockr-core.js`, and calls it with that element.
 
 For a block that `serve()` serves alone, the script passes `alone: true` too.
-In Shiny's test mode, as shinytest2 starts an app, the script also imports `blockrTest()` from core's module for end-to-end tests, and puts what it returns on `window` ([Test mode](typescript/Test-mode.html)).
+In Shiny's test mode, as shinytest2 starts an app, the script also imports `blockrTest()` from core's module for end-to-end tests.
+The script puts what `blockrTest()` returns on `window`, as `blockrTest` ([Test mode](typescript/Test-mode.html)).
 
 ## How the page starts core
 
@@ -47,8 +48,7 @@ The function `start()` returns at once, with three members:
 
 Before the client sends anything, `start()` creates what lasts as long as the page:
 
-- The protocol's client over the transport, `createClient()` of [`srcts/protocol/client.ts`][client-ts].
-  It names the version of the protocol that core speaks, and the capabilities `cancel`, `interrupt` and `progress`, in each `hello`.
+- The protocol's client over the transport, `createClient()` of [`srcts/protocol/client.ts`][client-ts] ([The protocol's client](evaluating-a-block.html#the-protocols-client)).
 - The reader of blockr options, `createBlockrOptions()` of [`blockr-options.ts`][blockr-options-ts], which asks R for each blockr option once per page.
 - The loader, `createLoader()` of [`srcts/mount/load.ts`][load-ts], which imports each module at the URL where R serves it, once per page.
 - The migrations, `createMigrations()` of [`migrations.ts`][migrations-ts], which import the `migrate` of a block class's UI module where a board needs it.
@@ -58,8 +58,7 @@ Before the client sends anything, `start()` creates what lasts as long as the pa
 
 ## The steps
 
-The protocol's client listens to the transport.
-R starts each session with a message of its own, and the client then sends `hello`.
+R starts each session with a message of its own, and the protocol's client then sends `hello` ([The protocol's client](evaluating-a-block.html#the-protocols-client)).
 From there, core takes these steps:
 
 ```{mermaid}
@@ -215,10 +214,10 @@ The protocol's client then sends `hello` again, and core takes R's reply in one 
 
 - Where R speaks another major of the protocol, core stops, as for the first reply.
 - Where the reply names a package at another version than the page loaded, core raises a notification that asks for the page to be reloaded.
-  It goes on with the reply that it used before, and the loader imports no module of that package that it has not imported already.
+  Core goes on with the reply that it used before, and the loader does not import any module of that package beyond those that it has imported already ([Loading a module](mounting-modules.html#loading-a-module)).
 - Otherwise, core goes on with the new reply.
 
-The new session holds no results, so the scheduler gives every block a new revision ([Scheduling](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10#scheduling)).
+Core then calls the scheduler's `session()`, which gives every block a new revision ([A new session and the end](evaluating-a-block.html#a-new-session-and-the-end)).
 Core keeps the board that it holds, with its undo history.
 
 ## Spans

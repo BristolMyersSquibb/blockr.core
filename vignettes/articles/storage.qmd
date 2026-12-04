@@ -184,7 +184,7 @@ It stops listening as the frontend ends.
 
 The frontend also binds the shortcut of each button among the controls, those inside menus too, in [`shortcuts.ts`][shortcuts-ts]:
 
-- A key press runs the first button whose shortcut it matches, in the order in which the toolbar draws them, unless that button is disabled.
+- A key press runs the first button that matches it and is not disabled, in the order in which the toolbar draws the buttons.
 - Holding the keys down runs the button once.
 - Undo and redo come first, so that no button takes their keys.
 - In a text field, the keys stay the field's own.
@@ -195,8 +195,7 @@ That function calls `run()` before it awaits anything, so that `run()` still act
 Where `run()` rejects, the frontend writes the error to the page's log, as a line of blockr.core.
 It raises no notification, since the plugin or core has told the user why.
 
-The basic frontend shows the plugin's own notifications as toasts, which name the plugin and its package.
-It does so where the plugin's class has no `ui`, since it then draws no section for the plugin.
+If the plugin's class has no `ui`, the basic frontend shows the plugin's own notifications as toasts, since the frontend then does not draw a section for the plugin ([Where each notification shows](plugins.html#where-each-notification-shows)).
 
 Where `controls()` throws, or gives what the frontend cannot read, the toolbar draws no control.
 It shows "Storage failed" in their place, with why in its tooltip.
