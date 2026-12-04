@@ -171,8 +171,9 @@ export interface Storage {
     subscribe?(listener: () => void): () => void;
     /**
      * The text of a board to open in place of the one that R sent, such as the
-     * board that the page's URL names for session management, or undefined for
-     * R's. Core calls it once, as the page starts, with CoreApi, the id of the
+     * board that the page's URL names for the storage plugin of blockr.storage,
+     * or undefined for R's.
+     * Core calls it once, as the page starts, with CoreApi, the id of the
      * plugin's class and a signal that aborts as the page stops, and not under
      * the load lock, which fixes the app to the board that R sent.
      * No board is open yet, but `CoreApi.request()` sends the plugin's requests

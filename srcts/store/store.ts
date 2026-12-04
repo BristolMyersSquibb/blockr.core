@@ -208,7 +208,7 @@ export interface Store {
    * writes the fixtures of boards.
    * The store opens the text to the same board.
    * It saves nothing itself: core's storage plugin downloads the text, and
-   * session management saves it where it decides.
+   * the storage plugin of blockr.storage saves it where it decides.
    * It asks R for nothing, so a board saves while R is busy or gone.
    */
   save(): string;
