@@ -250,6 +250,11 @@ function toolbar(el: HTMLElement): HTMLElement {
   return find(el, '[role="toolbar"]');
 }
 
+// The text of each part of the toolbar, in order, with "|" for each separator
+// between its groups.
+const parts = (el: HTMLElement): string[] =>
+  [...toolbar(el).children].map((part) => (part.getAttribute("role") === "separator" ? "|" : part.textContent.trim()));
+
 // The toasts that the page of the element shows, top to bottom, in the
 // region of blockr.ui's toasts at the end of the page's body, which holds the
 // latest first and lays it out lowest.
@@ -683,7 +688,7 @@ describe("the toolbar", () => {
   test("draws no control for adding a block or for links and stacks, which the Edit board plugin edits in a section of its own", async () => {
     const { el } = await drawn();
 
-    expect(buttons(toolbar(el))).toEqual(["Options", "Undo", "Redo", "Save", "Open"]);
+    expect(buttons(toolbar(el))).toEqual(["Save", "Open", "Undo", "Redo", "Options"]);
     expect(sections(el).map((shown) => titled(shown).textContent)).toEqual(["Edit board"]);
     expect(bodyOf(section(el, "Edit board")).textContent).toBe("Edit board");
   });
@@ -866,7 +871,8 @@ describe("the toolbar", () => {
     const page = await drawn({ hello: withoutPlugins(HELLO, FILE_STORAGE) });
 
     expect(page.core.plugins.storage()).toBeUndefined();
-    expect(buttons(toolbar(page.el))).toEqual(["Options", "Undo", "Redo"]);
+    // No separator stands where the storage controls would be.
+    expect(parts(page.el)).toEqual(["Undo", "Redo", "|", "Options"]);
   });
 });
 
@@ -898,12 +904,6 @@ function storagePlugin(controls: (args: { core: CoreApi; plugin: PluginClassId }
   };
 }
 
-// The text of each part of the toolbar, in order.
-// The text of each part of the toolbar, but for the separators between its
-// groups.
-const parts = (el: HTMLElement): string[] =>
-  [...toolbar(el).children].filter((part) => part.getAttribute("role") !== "separator").map((part) => part.textContent.trim());
-
 // The runs of storage buttons, by their ids, and what records the run of one.
 function running() {
   const runs: string[] = [];
@@ -917,7 +917,7 @@ function running() {
 }
 
 describe("the storage controls", () => {
-  test("show at the end of the toolbar in the plugin's order, after a separator, each kind in its own look", async () => {
+  test("show first in the toolbar in the plugin's order, before a separator, each kind in its own look", async () => {
     const { ran } = running();
     const storage = storagePlugin(() => [
       { kind: "status", id: "user", text: "NS", tooltip: "Signed in as Nina" },
@@ -929,14 +929,9 @@ describe("the storage controls", () => {
     ]);
     const { el } = await drawn(storage.options);
 
-    // The toolbar's three groups, the board options, undo and redo, and the
-    // storage controls, each come after a separator but the first.
-    expect([...toolbar(el).children].map((part) => (part.getAttribute("role") === "separator" ? "|" : part.textContent.trim()))).toEqual([
-      "Options",
-      "|",
-      "Undo",
-      "Redo",
-      "|",
+    // The toolbar's three groups, the storage controls, undo and redo, and the
+    // board options, each come before a separator but the last.
+    expect(parts(el)).toEqual([
       "NS",
       "Save",
       "Versions",
@@ -944,6 +939,11 @@ describe("the storage controls", () => {
       "Share",
       "Lock",
       "Locked by Ann",
+      "|",
+      "Undo",
+      "Redo",
+      "|",
+      "Options",
     ]);
     // A button looks like the toolbar's own, names its shortcut, and shows
     // its tooltip as the keyboard's focus moves to it.
@@ -1032,7 +1032,7 @@ describe("the storage controls", () => {
   test("show again whenever the plugin's subscribe() calls back, and as the board changes, until the frontend ends", async () => {
     const storage = storagePlugin(() => [{ kind: "status", id: "saved", text: "Unsaved" }]);
     const page = await drawn(storage.options);
-    expect(parts(page.el).at(-1)).toBe("Unsaved");
+    expect(parts(page.el).at(0)).toBe("Unsaved");
     expect(storage.listening()).toBe(1);
 
     await step(() => {
@@ -1041,14 +1041,14 @@ describe("the storage controls", () => {
         { kind: "button", id: "share", label: "Share", run: () => Promise.resolve() },
       ]);
     });
-    expect(parts(page.el).slice(-2)).toEqual(["Saved", "Share"]);
+    expect(parts(page.el).slice(0, 2)).toEqual(["Saved", "Share"]);
 
     // The controls read the board, as a status may show the board's name.
     await step(() => {
       storage.set(() => [{ kind: "status", id: "saved", text: `Unsaved ${page.board().name}` }]);
     });
     await act(() => page.core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
-    expect(parts(page.el).at(-1)).toBe("Unsaved Sepals");
+    expect(parts(page.el).at(0)).toBe("Unsaved Sepals");
 
     page.stop();
     expect(storage.listening()).toBe(0);
@@ -1086,7 +1086,7 @@ describe("the storage controls", () => {
     expect(save.defaultPrevented).toBe(true);
     expect(runs).toEqual(["save", "save", "publish"]);
 
-    // Undo comes first.
+    // Mod+Z runs undo, not Back.
     await step(() => {
       press(document.body, "z", { ctrlKey: true });
     });
@@ -1155,7 +1155,7 @@ describe("the storage controls", () => {
     let errors: readonly LogLine[];
     try {
       const page = await drawn(storage.options);
-      expect(parts(page.el)).toEqual(["Options", "Undo", "Redo", "Save", "More"]);
+      expect(parts(page.el)).toEqual(["Save", "More", "|", "Undo", "Redo", "|", "Options"]);
       await click(find(toolbar(page.el), "button[aria-haspopup]"));
       expect(menuItems(openMenu("More"))).toEqual(["A"]);
       await step(() => {
@@ -1171,7 +1171,7 @@ describe("the storage controls", () => {
       const warning = find(toolbar(page.el), '[role="alert"]');
       expect(warning.textContent).toBe("Storage failed");
       expect(await tipOnFocus(find(warning, '[role="button"]'))).toBe("The storage controls failed: No session.");
-      expect(parts(page.el)).toEqual(["Options", "Undo", "Redo", "Storage failed"]);
+      expect(parts(page.el)).toEqual(["Storage failed", "|", "Undo", "Redo", "|", "Options"]);
       // It draws again with the same failure, which the page has heard of.
       await act(() => page.core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
       await step(() => {
@@ -1215,7 +1215,7 @@ describe("a plugin", () => {
     expect(bodyOf(section(page.el, "To do")).contains(ui.renders[0]?.el ?? null)).toBe(true);
     expect(ui.renders[0]?.el.textContent).toBe("To do");
     expect(page.el.querySelectorAll("article")).toHaveLength(6);
-    expect(buttons(toolbar(page.el)).at(-1)).toBe("Open");
+    expect(buttons(toolbar(page.el))).toEqual(["Save", "Open", "Undo", "Redo", "Options"]);
     // They come before the board, which a narrow page shows below them.
     expect(page.el.querySelector("aside, article")?.tagName).toBe("ASIDE");
 
@@ -1788,7 +1788,7 @@ describe("a locked board", () => {
 
     // The board options, the history, saving and the plugins stay, since no
     // lock fixes them, and the load lock takes opening another board.
-    expect(buttons(toolbar(el))).toEqual(["Options", "Undo", "Redo", "Save"]);
+    expect(buttons(toolbar(el))).toEqual(["Save", "Undo", "Redo", "Options"]);
     expect(sections(el).map((shown) => titled(shown).textContent)).toEqual(["Edit board", "To do"]);
     expect(el.querySelector('button[aria-label="Rename board"]')).toBeNull();
     // Each card's only button opens its menu. The menu offers only Copy block
@@ -1803,7 +1803,7 @@ describe("a locked board", () => {
 
   test("under the board lock alone, keeps opening another board, and sets the board options", async () => {
     const { el, board, settled } = await drawn({ hello: lockedHello({ board: true, load: false }) });
-    expect(buttons(toolbar(el))).toEqual(["Options", "Undo", "Redo", "Save", "Open"]);
+    expect(buttons(toolbar(el))).toEqual(["Save", "Open", "Undo", "Redo", "Options"]);
 
     await click(button(el, "Options"));
     await settled();
@@ -1814,7 +1814,7 @@ describe("a locked board", () => {
   test("under the load lock alone, draws every control but the one for opening a board", async () => {
     const { el } = await drawn({ hello: lockedHello({ board: false, load: true }) });
 
-    expect(buttons(toolbar(el))).toEqual(["Options", "Undo", "Redo", "Save"]);
+    expect(buttons(toolbar(el))).toEqual(["Save", "Undo", "Redo", "Options"]);
     expect(el.querySelector('button[aria-label="Rename board"]')).not.toBeNull();
     expect(card(el, "Iris").querySelector("button")).not.toBeNull();
     expect(card(el, "Iris").textContent).toContain("UI of a");

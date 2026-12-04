@@ -1,9 +1,10 @@
 // The toolbar of core's basic frontend. It shows the board's name, which the
-// user renames, and the controls for the board: setting the board options,
-// undo and redo, and at its end the storage controls of the app's storage
-// plugin, such as Save and Open of core's own, which save a download and open
-// an upload. Adding a block and editing links and stacks are the Edit board
-// plugin's, which the frontend shows beside the board.
+// user renames, and the controls for the board: the storage controls of the
+// app's storage plugin, undo and redo, and setting the board options.
+// Core's own storage plugin gives Save and Open, which save a download and
+// open an upload.
+// Adding a block and editing links and stacks are the Edit board plugin's,
+// which the frontend shows beside the board.
 // Rename turns the name into core's NameField, and hides itself while the
 // field shows. Where the keyboard ended the rename, the button takes the focus
 // back once it shows again.
@@ -13,9 +14,11 @@
 // Open under the load lock, since the store opens no other board there.
 //
 // The controls sit in blockr.ui's Toolbar, in three groups with a Separator of
-// blockr.ui between each two: the board options, undo and redo, and the storage
-// controls. Tab moves the focus into the toolbar and out of it again, and the
-// arrow keys move it between the controls.
+// blockr.ui between each two: the storage controls, undo and redo, and the
+// board options.
+// The dock's default bar orders these three groups the same way.
+// Tab moves the focus into the toolbar and out of it again, and the arrow keys
+// move it between the controls.
 // The toolbar draws the storage controls that core.plugins.storage() gives
 // (./storage.ts), and none where the app runs no storage plugin, each kind in
 // its own look:
@@ -130,15 +133,7 @@ export function Toolbar({ board, showOptions }: ToolbarProps): ReactElement {
         </SdkButton>
       )}
       <SdkToolbar aria-label="Board" className="bc:ml-auto">
-        <SdkButton
-          variant="secondary"
-          onPress={() => {
-            showOptions();
-          }}
-        >
-          Options
-        </SdkButton>
-        <Separator orientation="vertical" />
+        <StorageControls />
         <SdkButton
           variant="secondary"
           isDisabled={!canUndo}
@@ -159,13 +154,21 @@ export function Toolbar({ board, showOptions }: ToolbarProps): ReactElement {
         >
           Redo
         </SdkButton>
-        <StorageControls />
+        <Separator orientation="vertical" />
+        <SdkButton
+          variant="secondary"
+          onPress={() => {
+            showOptions();
+          }}
+        >
+          Options
+        </SdkButton>
       </SdkToolbar>
     </header>
   );
 }
 
-// The storage controls after a separator, or a warning in their place where
+// The storage controls before a separator, or a warning in their place where
 // controls() failed, which tells why in its tooltip.
 function StorageControls(): ReactElement | null {
   const { core } = useFrontEnd();
@@ -192,7 +195,6 @@ function StorageControls(): ReactElement | null {
   if (drawn === undefined || (!drawn.failed && drawn.controls.length === 0)) return null;
   return (
     <>
-      <Separator orientation="vertical" />
       {drawn.failed ? (
         <span role="alert" className="bc:font-sans bc:text-sm bc:text-destructive-text">
           <Tipped tooltip={problem}>Storage failed</Tipped>
@@ -200,6 +202,7 @@ function StorageControls(): ReactElement | null {
       ) : (
         drawn.controls.map((control) => <Control key={control.id} control={control} />)
       )}
+      <Separator orientation="vertical" />
     </>
   );
 }

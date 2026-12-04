@@ -819,17 +819,7 @@ function Toolbar({ board, showOptions }) {
       }
     ),
     /* @__PURE__ */ jsxs9(SdkToolbar, { "aria-label": "Board", className: "bc:ml-auto", children: [
-      /* @__PURE__ */ jsx10(
-        SdkButton,
-        {
-          variant: "secondary",
-          onPress: () => {
-            showOptions();
-          },
-          children: "Options"
-        }
-      ),
-      /* @__PURE__ */ jsx10(Separator, { orientation: "vertical" }),
+      /* @__PURE__ */ jsx10(StorageControls, {}),
       /* @__PURE__ */ jsx10(
         SdkButton,
         {
@@ -854,7 +844,17 @@ function Toolbar({ board, showOptions }) {
           children: "Redo"
         }
       ),
-      /* @__PURE__ */ jsx10(StorageControls, {})
+      /* @__PURE__ */ jsx10(Separator, { orientation: "vertical" }),
+      /* @__PURE__ */ jsx10(
+        SdkButton,
+        {
+          variant: "secondary",
+          onPress: () => {
+            showOptions();
+          },
+          children: "Options"
+        }
+      )
     ] })
   ] });
 }
@@ -878,8 +878,8 @@ function StorageControls() {
   }, [core, problem]);
   if (drawn2 === void 0 || !drawn2.failed && drawn2.controls.length === 0) return null;
   return /* @__PURE__ */ jsxs9(Fragment, { children: [
-    /* @__PURE__ */ jsx10(Separator, { orientation: "vertical" }),
-    drawn2.failed ? /* @__PURE__ */ jsx10("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx10(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn2.controls.map((control) => /* @__PURE__ */ jsx10(Control, { control }, control.id))
+    drawn2.failed ? /* @__PURE__ */ jsx10("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx10(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn2.controls.map((control) => /* @__PURE__ */ jsx10(Control, { control }, control.id)),
+    /* @__PURE__ */ jsx10(Separator, { orientation: "vertical" })
   ] });
 }
 function Control({ control }) {

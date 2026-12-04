@@ -161,8 +161,9 @@ Core's own storage plugin has no [`load()`](typescript/Saving-and-opening.html#s
 
 ## How the basic frontend draws the controls
 
-Core's basic frontend draws the storage controls at the end of its toolbar, after a separator, in [`toolbar.tsx`][toolbar-tsx].
-Each time that it draws the toolbar, it reads the controls afresh, with `drawnControls()` of [`storage.ts`][basic-storage]:
+Core's basic frontend draws the storage controls in its toolbar, in [`toolbar.tsx`][toolbar-tsx].
+They are the first of its three groups of controls, with a separator between each two: the storage controls, Undo and Redo, and Options.
+Each time that the frontend draws the toolbar, it reads the controls afresh, with `drawnControls()` of [`storage.ts`][basic-storage]:
 
 1. It calls `controls()` with its `CoreApi` and the id of the storage plugin's class.
 2. Of the controls of one list that share an id, it keeps the first, since it keys each control by its id.
@@ -187,7 +188,7 @@ The frontend also binds the shortcut of each button among the controls, those in
 
 - A key press runs the first button that matches it and is not disabled, in the order in which the toolbar draws the buttons.
 - Holding the keys down runs the button once.
-- Undo and redo come first, so that no button takes their keys.
+- The keys of undo and redo run undo and redo, never a button.
 - In a text field, the keys stay the field's own.
 - The frontend binds no shortcut that it cannot read.
 

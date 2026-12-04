@@ -15116,17 +15116,7 @@ function Toolbar({ board, showOptions }) {
       }
     ),
     /* @__PURE__ */ jsxs16(SdkToolbar, { "aria-label": "Board", className: "bc:ml-auto", children: [
-      /* @__PURE__ */ jsx20(
-        SdkButton,
-        {
-          variant: "secondary",
-          onPress: () => {
-            showOptions();
-          },
-          children: "Options"
-        }
-      ),
-      /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" }),
+      /* @__PURE__ */ jsx20(StorageControls, {}),
       /* @__PURE__ */ jsx20(
         SdkButton,
         {
@@ -15151,7 +15141,17 @@ function Toolbar({ board, showOptions }) {
           children: "Redo"
         }
       ),
-      /* @__PURE__ */ jsx20(StorageControls, {})
+      /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" }),
+      /* @__PURE__ */ jsx20(
+        SdkButton,
+        {
+          variant: "secondary",
+          onPress: () => {
+            showOptions();
+          },
+          children: "Options"
+        }
+      )
     ] })
   ] });
 }
@@ -15175,8 +15175,8 @@ function StorageControls() {
   }, [core, problem]);
   if (drawn3 === void 0 || !drawn3.failed && drawn3.controls.length === 0) return null;
   return /* @__PURE__ */ jsxs16(Fragment2, { children: [
-    /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" }),
-    drawn3.failed ? /* @__PURE__ */ jsx20("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx20(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx20(Control, { control }, control.id))
+    drawn3.failed ? /* @__PURE__ */ jsx20("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx20(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx20(Control, { control }, control.id)),
+    /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" })
   ] });
 }
 function Control({ control }) {

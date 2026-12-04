@@ -413,13 +413,13 @@
   A storage control is a button, a menu of further controls or a status.
   The controls save and open boards themselves, and leave out what a lock fixes.
   Core's own storage plugin, whose class, `blockr.core-file_storage_plugin`, core registers as it starts, gives two buttons: Save, which saves the board as a download, and Open, which opens an upload and which it leaves out under the load lock (#567).
-* Core's basic frontend draws the storage controls that `core.plugins.storage()` gives at the end of its toolbar, and none where the app runs no storage plugin.
+* Core's basic frontend draws the storage controls that `core.plugins.storage()` gives in its toolbar, before Undo, Redo and Options, and none where the app runs no storage plugin.
   It draws them again whenever `subscribe()` calls back, binds the `shortcut` of each button, such as `Mod+S`, and tells the user why a button failed.
   It shows the UI of each plugin whose class has a `ui` in a section of its own, beside the board on a wide page and above it on a narrow one.
   The user collapses or expands each plugin's section, and each stack's group of cards.
   A card gives its block focus as the user clicks into it or moves the keyboard's focus into it.
   Beside the edits that the store refused, the frontend shows the notifications that the modules of packages raise, in the color of their severity, and the one in which core names what the store dropped as a board opened.
-  On a locked board, the toolbar keeps the board options and the storage controls (#507, #558, #567).
+  On a locked board, the toolbar keeps the board options and the storage controls (#507, #558, #567, #976).
 * A plugin shows a block or a plugin under every frontend through the `show()` of `CoreApi`, which takes `{ block }` or `{ plugin }`, gives a block focus, and calls the `show()` of the frontend's module where it has one.
   It reads which blocks and plugins the user sees in the `onScreen` of `CoreApi`, which the frontend sets, and which is `null` until it does.
   Core's basic frontend opens the group of the block's stack, or the plugin's section, where the user collapsed it, and scrolls the card or the section into view, leaving the keyboard's focus where it is.
@@ -848,12 +848,12 @@
   So a modal opens above the dock's bar, its options sidebar and its toasts, and so does the list of a select in it.
   The modal took a `z-index` of 50 until now, and a popover the 100000 that React Aria writes on it (#756).
 * Core's basic frontend draws with the new components of the SDK.
-  Its toolbar is a `Toolbar`, with a `Separator` between the board options, undo and redo, and the storage controls.
+  Its toolbar is a `Toolbar`, with a `Separator` between the storage controls, undo and redo, and the board options.
   A storage menu inside another opens beside its row, where the menu showed it as a group of its items.
   The tooltips of a storage control, of the warning that the storage controls failed, and of the button of the select that clears are tooltips of the SDK, which the keyboard reaches too, in place of `title` attributes.
   A disabled storage button shows its tooltip as text after it, since React Aria shows no tooltip for a disabled control.
   A chip of the select of several whose text it cuts off shows the text whole in a tooltip.
-  The groups of the stacks, the sections of the plugins and those of the Edit board plugin are disclosures, and the file browser block's directory is breadcrumbs (#756).
+  The groups of the stacks, the sections of the plugins and those of the Edit board plugin are disclosures, and the file browser block's directory is breadcrumbs (#756, #976).
 * The toasts of core's basic frontend are those of the SDK.
   A modal leaves them within reach, so they no longer move into a dialog that is open, and F6 moves the focus to them.
   While the pointer rests on the toasts or the focus is in them, every message's toast waits, where only the toast under the pointer or the focus waited until now (#756).

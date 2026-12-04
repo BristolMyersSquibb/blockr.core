@@ -1,6 +1,6 @@
-// The storage controls that core's basic frontend draws at the end of its
-// toolbar and binds to their shortcuts, as the storage of the app's storage
-// plugin gives them
+// The storage controls that core's basic frontend draws in its toolbar,
+// before undo and redo, and binds to their shortcuts, as the storage of the
+// app's storage plugin gives them
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#cores-basic-frontend).
 // The frontend reads them afresh as it draws the toolbar and as the user
 // presses a key, so that it draws and runs what controls() gives at that
