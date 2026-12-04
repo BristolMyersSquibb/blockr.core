@@ -36,13 +36,56 @@ function asLogical(text) {
   if (["FALSE", "false", "False", "F"].includes(trimmed)) return false;
   return void 0;
 }
+function download(text, name, doc = document) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = doc.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.hidden = true;
+  doc.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
+}
+function pickFile(doc = document) {
+  return new Promise((resolve, reject) => {
+    const input = doc.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.hidden = true;
+    input.addEventListener(
+      "change",
+      () => {
+        const file = input.files?.[0];
+        input.remove();
+        if (file === void 0) resolve(null);
+        else file.text().then(resolve, reject);
+      },
+      { once: true }
+    );
+    input.addEventListener(
+      "cancel",
+      () => {
+        input.remove();
+        resolve(null);
+      },
+      { once: true }
+    );
+    doc.body.append(input);
+    input.click();
+  });
+}
 export {
   asError,
   asLogical,
   asNumber,
+  download,
   errorMessage,
   isObject,
   jsonEqual,
   listing,
-  own
+  own,
+  pickFile
 };

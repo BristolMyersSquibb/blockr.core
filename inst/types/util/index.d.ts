@@ -1,13 +1,17 @@
 /**
- * What core ships to packages as `@blockr/core/util`: its helpers for plain
- * data, for errors and for the text of messages, which core's own code uses
- * too.
+ * What core ships to packages as `@blockr/core/util`: its general helpers.
+ * They are helpers for plain data, for errors and for the text of messages,
+ * and two helpers that move a JSON file between the page and the user's disk.
+ * Core's own code uses them too.
  *
  * The page's import map serves them, so that every module imports the one
  * copy, core's runtime too.
  * None of them needs `core`, so code that gets no `core` uses them as well,
  * such as a package's build script, or the code of a plugin's class that reads
  * the plugin's state.
+ * Two of them need a page: `download()` and `pickFile()`.
+ * They reach for its document only as they run, so a build script, which runs
+ * in Node, may still import this entry.
  *
  * The guide to the React SDK, the binding and the controls covers these
  * helpers beside the other entries that a module imports
@@ -58,3 +62,19 @@ export declare function asNumber(text: string): number;
  * R reads NA.
  */
 export declare function asLogical(text: string): boolean | undefined;
+/**
+ * Has the browser download the text as a JSON file of the name given, as the
+ * Save of core's storage plugin downloads a board.
+ * It reaches for `doc`, the page's document unless given, only as it runs.
+ */
+export declare function download(text: string, name: string, doc?: Document): void;
+/**
+ * Asks the user for a JSON file, and resolves with its text, or with null
+ * where the user picks none.
+ * It rejects where the browser cannot read the file.
+ * A browser shows its file picker only within the user's click or key press.
+ * So a caller calls it before it awaits anything, as the Open of core's storage
+ * plugin does.
+ * It reaches for `doc`, the page's document unless given, only as it runs.
+ */
+export declare function pickFile(doc?: Document): Promise<string | null>;

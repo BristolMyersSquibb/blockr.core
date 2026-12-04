@@ -6,7 +6,18 @@ import * as inputs from "@blockr/ui";
 import { bind as bindValue, follow as followRequest } from "@blockr/core/binding";
 
 // srcts/internal/index.ts
-import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "@blockr/core/util";
+import {
+  asError,
+  asLogical,
+  asNumber,
+  download,
+  errorMessage,
+  isObject,
+  jsonEqual,
+  listing,
+  own,
+  pickFile
+} from "@blockr/core/util";
 
 // srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";

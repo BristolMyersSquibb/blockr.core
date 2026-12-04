@@ -13,7 +13,7 @@ Core ships it to packages as four entries:
 Core's own UIs draw with them, and so do the UIs of other packages.
 The vignette [Create a block class](create-block.html) shows how a block class's UI module uses them.
 This guide shows how they work inside.
-It also covers the two other entries that a module may import: the helpers for ids, `@blockr/core/ids`, and the plain-data helpers, `@blockr/core/util`.
+It also covers the two other entries that a module may import: the helpers for ids, `@blockr/core/ids`, and the general helpers, `@blockr/core/util`.
 
 The design page [UI modules in JS](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#react) gives the React SDK.
 Its section [The contract](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-contract) gives the rules by which a control shows and submits a value, which the binding keeps.
@@ -274,16 +274,23 @@ The module's calls of `alert()` fill that line too.
 The calls `setItems()`, `setMaxValue()` and `setOutdated()` change a select or a number field after it is made, as an answer comes.
 While its items may be for older data, a select keeps them, and marks no value that they lack.
 
-## The helpers for ids and for plain data
+## The helpers for ids and the general helpers
 
 Two more entries hold helpers that a module may import:
 
 - The helpers for ids, `@blockr/core/ids`, in `srcts/ids`.
   The function `idText()` names an id in a message, as "head_block of blockr.core", and `isIdRecord()` says whether a value holds a package and an id, as JSON holds an id.
-- The plain-data helpers, `@blockr/core/util`, in `srcts/util`: `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`, `listing()`, `asNumber()` and `asLogical()`.
+- The general helpers, `@blockr/core/util`, in `srcts/util`.
+  The functions `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`, `asError()`, `listing()`, `asNumber()` and `asLogical()` work on plain data, on errors and on the text of messages.
+  Two more move a JSON file between the page and the user's disk.
+  The function `download()` has the browser download a text as a JSON file of the name given.
+  The function `pickFile()` asks the user for a JSON file, and resolves with its text, or with null where the user picks none.
+  The Save and the Open of core's storage plugin call them, and another storage plugin may call them too.
 
 Neither entry keeps a table of ids, and neither needs `core`.
 So code that gets no `core` uses them too, such as a package's build script, or the code of a plugin's class that reads the plugin's state.
+Only `download()` and `pickFile()` need a page.
+They reach for its document only as they run, so a build script, which runs in Node, may still import `@blockr/core/util`.
 
 Core's own code uses them as well.
 It imports them through `srcts/internal`, the module of the helpers that core keeps to itself.
@@ -335,12 +342,12 @@ Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in cor
   The test in [`index.test.ts`][controls-index-test] gives the controls to a module that its package does not build, through `host.module()`.
 - **Reference:** [Controls](typescript/Controls.html).
 
-### The helpers for ids and for plain data
+### The helpers for ids and the general helpers
 
 - **Entry points:** [`srcts/ids/index.ts`][ids] and [`srcts/util/index.ts`][util].
 - **Data:** none.
 - **Calls:** nothing, but `isIdRecord()`, which checks the name of a package with `isPackageName()` of `srcts/internal`.
-- **Tests:** [`srcts/ids/index.test.ts`][ids-test] and [`srcts/util/index.test.ts`][util-test].
+- **Tests:** [`srcts/ids/index.test.ts`][ids-test], [`srcts/util/index.test.ts`][util-test] and, for `download()` and `pickFile()`, [`srcts/util/files.test.ts`][util-files-test].
 - **Reference:** [Ids](typescript/Ids.html) and [Util](typescript/Util.html).
 
 [binding]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/binding/index.ts
@@ -368,3 +375,4 @@ Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in cor
 [ids-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/ids/index.test.ts
 [util]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.ts
 [util-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.test.ts
+[util-files-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/files.test.ts

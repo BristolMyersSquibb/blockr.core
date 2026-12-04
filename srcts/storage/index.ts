@@ -1,5 +1,7 @@
 // Core's own storage plugin, whose buttons save a board as a file that the
-// browser downloads and open a file that the user picks, with the helpers that
-// move a board's text between the page and the user's disk.
+// browser downloads and open a file that the user picks.
+// The helpers that move the file between the page and the user's disk are in
+// ../util, which core ships to packages as `@blockr/core/util`, so that other
+// storage plugins use them too.
 
-export { coreStorage, download, fileName, pickFile } from "./storage.ts";
+export { coreStorage, fileName } from "./storage.ts";

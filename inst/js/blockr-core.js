@@ -118,7 +118,18 @@ function findPath(from, to, downstream) {
 import { context as context3, SpanKind, SpanStatusCode as SpanStatusCode2 } from "@opentelemetry/api";
 
 // srcts/internal/index.ts
-import { asError, asLogical, asNumber, errorMessage as errorMessage2, isObject as isObject2, jsonEqual, listing as listing2, own as own2 } from "@blockr/core/util";
+import {
+  asError,
+  asLogical,
+  asNumber,
+  download,
+  errorMessage as errorMessage2,
+  isObject as isObject2,
+  jsonEqual,
+  listing as listing2,
+  own as own2,
+  pickFile
+} from "@blockr/core/util";
 
 // srcts/internal/data.ts
 import { listing } from "@blockr/core/util";
@@ -8458,7 +8469,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-fab8ad82.js").then(
+  import("./board-2f89aa4d.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8651,7 +8662,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-fab8ad82.js");
+      const { drawPicker } = await import("./board-2f89aa4d.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8741,7 +8752,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8771,7 +8782,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8894,7 +8905,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8916,7 +8927,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9072,7 +9083,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-fab8ad82.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -11507,7 +11518,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./block-a6d3d094.js").then(
+  await import("./block-07080dd6.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();

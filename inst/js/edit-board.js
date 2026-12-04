@@ -83,7 +83,18 @@ import { useBoard as useBoard4 } from "@blockr/core/react";
 import { ComboBoxItem, Text } from "@blockr/ui";
 
 // srcts/internal/index.ts
-import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own as own2 } from "@blockr/core/util";
+import {
+  asError,
+  asLogical,
+  asNumber,
+  download,
+  errorMessage,
+  isObject,
+  jsonEqual,
+  listing,
+  own as own2,
+  pickFile
+} from "@blockr/core/util";
 
 // srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
