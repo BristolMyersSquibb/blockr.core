@@ -408,6 +408,8 @@ The steps that run npm get no token of GitHub's, since they run the code of npm 
 ## The documentation build
 
 The script `npm run docs` runs TypeDoc by [`typedoc.config.ts`][typedoc-config].
+That file gives core's map of pages to `typedocOptions()` of `@blockr/ui/docs`, which returns the options of TypeDoc that blockr.ui offers every package.
+The index of the reference has a section for each entry, and then one for the pages of core's modules.
 TypeDoc documents the exports of core's entry points: `@blockr/core`, the entries beside it, and core's modules in `srcts/modules`.
 It writes the TypeScript reference as pages into `vignettes/articles/typescript`, which git ignores.
 Then pkgdown builds those pages into the site, beside the R reference and the guides.
