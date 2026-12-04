@@ -70,7 +70,7 @@ The binding keeps the rules of [the contract](https://github.com/BristolMyersSqu
 - It submits only when the user acts, never to fill in a value once data arrives.
 - It submits a pick at once, through `commit()`.
   It submits typing once the user pauses for `PAUSE`, 500 milliseconds, through `type()`.
-  It submits typing at once where the user presses Enter or leaves the control, through `flush()`.
+  It submits typing at once where the user presses Enter or leaves the control, through [`flush()`](typescript/Binding.html#bindingflush).
   So a burst of typing is one edit, and one step that undo takes back.
 - It builds each change from the state as the host holds it at that moment.
   So an edit made meanwhile stays, such as a condition that the assistant added to the list.
@@ -253,7 +253,7 @@ It takes the host and the signal with which core mounted the module:
 
 1. The function creates an element, `el`, and a React root in it.
    The module puts `el` into its own element.
-2. Each call of the module, such as `text()` or `comboBox()`, binds its key, or its two functions, with `bind()`, and adds an input to the controls.
+2. Each call of the module, such as [`text()`](typescript/Controls.html#controlstext) or `comboBox()`, binds its key, or its two functions, with `bind()`, and adds an input to the controls.
 3. The controls draw again before each such call returns, inside `flushSync()`.
    They also draw again whenever a binding shows a value or settles a submit.
    So a module and its tests find the inputs in `el` as they are, with no wait for React.
@@ -285,6 +285,8 @@ Two more entries hold helpers that a module may import:
   It removes the input once the user has picked a file or none, and rejects where the browser cannot read the file.
   The Save and the Open of core's storage plugin call them ([Storage](storage.html#saving-a-board)), and another storage plugin may call them too.
   Since a browser shows its file picker only within the user's click or key press, a caller calls `pickFile()` before it awaits anything.
+  The function `fileName()` names a board's file by the board's id and the local time, as `brisk_otter_2026-11-06_14-03-09.json`.
+  The Save of core's storage plugin calls it, and another storage plugin may call it too, so that both name a board's file alike.
 
 Neither entry keeps a table of ids, and neither needs `core`.
 So code that gets no `core` uses them too, such as a package's build script, or the code of a plugin's class that reads the plugin's state.

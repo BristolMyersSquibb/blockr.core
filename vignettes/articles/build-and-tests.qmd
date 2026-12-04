@@ -289,7 +289,7 @@ It checks what the module exports with `mountableModule()` of `srcts/mount`, as 
 
 ### The CoreApi for tests
 
-The function `stubCore()` starts core with the same `start()` as the page ([Starting the page](starting-the-page.html)).
+The function `stubCore()` starts core with the same [`start()`][start-ts] as the page ([Starting the page](starting-the-page.html)).
 Its transport plays R from the fixtures of the wire protocol:
 
 - R replies to `hello` with the reply of the fixture `hello`, `HELLO`, unless the test gives another.
@@ -434,6 +434,11 @@ Then pkgdown builds those pages into the site, beside the R reference and the gu
 A warning of TypeDoc fails the script, such as for an export without a `/** ... */` comment.
 The design page [Documentation of the new stack](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.8.2#one-site-per-package) gives the site.
 
+When pkgdown builds an article, downlit links each code span that holds a call without arguments to the help page of an R function of that name, if core or base R has one.
+It leaves a span in a link alone.
+So a guide puts a span that names a function or a method of the client, such as [`open()`](typescript/Store.html#storeopen) of the store, in a link to what it names, if R has a function of that name.
+For the same reason, the theme `ReferenceTheme` of [`typedoc.config.ts`][typedoc-config] writes a method's name without parentheses in the table of an object type's members, as `apply` of a multi in [`QuickRow`](typescript/Board-actions.html#quickrow).
+
 ## The modules
 
 ### The build
@@ -459,7 +464,7 @@ The design page [Documentation of the new stack](https://github.com/BristolMyers
 - **Entry point:** [`srcts/stubs/index.ts`][stubs].
 - **Data:** each stub of a host holds the state or the value, the context, and its record of what the module did.
   The CoreApi for tests holds what core sent R, and what core and the modules logged.
-- **Calls:** `start()` and `pageFrontEnds()` of `srcts/core`, `mountableModule()` and `memoryStorage()` of `srcts/mount`, the modules of core's own plugin classes, and the fixtures of the wire protocol and of core's output classes.
+- **Calls:** [`start()`][start-ts] and `pageFrontEnds()` of `srcts/core`, `mountableModule()` and `memoryStorage()` of `srcts/mount`, the modules of core's own plugin classes, and the fixtures of the wire protocol and of core's output classes.
 - **Tests:** [`stubs.test.ts`][stubs-test], [`core.test.ts`][stubs-core-test] and [`menu-module.test.ts`][menu-module-test].
   A test in [`types.test.ts`][types-test] mounts a module on the stubs as core ships them.
 - **Reference:** [Stubs](typescript/Stubs.html).
@@ -500,6 +505,7 @@ The design page [Documentation of the new stack](https://github.com/BristolMyers
 [preload-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/preload.test.ts
 [import-map]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/import-map/index.ts
 [served-modules]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/R/served-modules.R
+[start-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts
 [stubs]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/index.ts
 [stubs-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/stubs.test.ts
 [stubs-core-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/core.test.ts

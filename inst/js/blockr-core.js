@@ -124,6 +124,7 @@ import {
   asNumber,
   download,
   errorMessage as errorMessage2,
+  fileName,
   isObject as isObject2,
   jsonEqual,
   listing as listing2,
@@ -134,9 +135,9 @@ import {
 // srcts/internal/data.ts
 import { listing } from "@blockr/core/util";
 function without(record, keys) {
-  if (!keys.some((key2) => Object.hasOwn(record, key2))) return record;
+  if (!keys.some((key) => Object.hasOwn(record, key))) return record;
   return Object.fromEntries(
-    Object.entries(record).filter(([key2]) => !keys.includes(key2))
+    Object.entries(record).filter(([key]) => !keys.includes(key))
   );
 }
 function frozenCopy(x) {
@@ -288,6 +289,32 @@ function internedObject(object2) {
     return id2 === object2.option ? object2 : { ...object2, option: id2 };
   }
   return object2;
+}
+function sameObject(a, b) {
+  if ("block" in a) return "block" in b && a.block === b.block;
+  if ("link" in a) return "link" in b && a.link === b.link;
+  if ("stack" in a) return "stack" in b && a.stack === b.stack;
+  if ("option" in a) return "option" in b && a.option === b.option;
+  return "plugin" in b && a.plugin === b.plugin;
+}
+function objectIds(objects = []) {
+  const ids2 = { blocks: /* @__PURE__ */ new Set(), links: /* @__PURE__ */ new Set(), stacks: /* @__PURE__ */ new Set(), options: /* @__PURE__ */ new Set(), plugins: /* @__PURE__ */ new Set() };
+  for (const object2 of objects) addObject(ids2, object2);
+  return ids2;
+}
+function addObject(ids2, object2) {
+  if ("block" in object2) ids2.blocks.add(object2.block);
+  else if ("link" in object2) ids2.links.add(object2.link);
+  else if ("stack" in object2) ids2.stacks.add(object2.stack);
+  else if ("option" in object2) ids2.options.add(object2.option);
+  else ids2.plugins.add(object2.plugin);
+}
+function hasObject(ids2, object2) {
+  if ("block" in object2) return ids2.blocks.has(object2.block);
+  if ("link" in object2) return ids2.links.has(object2.link);
+  if ("stack" in object2) return ids2.stacks.has(object2.stack);
+  if ("option" in object2) return ids2.options.has(object2.option);
+  return ids2.plugins.has(object2.plugin);
 }
 function holdsObject(board, object2, plugins2) {
   if ("block" in object2) return Object.hasOwn(board.blocks, object2.block);
@@ -3177,15 +3204,17 @@ function checkLinks(board, registry, changed, failures) {
       );
       continue;
     }
-    const at = JSON.stringify([link.to, link.input]);
-    fed.set(at, [...fed.get(at) ?? [], id2]);
+    const into = fed.get(link.to) ?? /* @__PURE__ */ new Map();
+    into.set(link.input, [...into.get(link.input) ?? [], id2]);
+    fed.set(link.to, into);
   }
-  for (const [at, links] of fed) {
-    if (links.length < 2) continue;
-    const [to, input2] = JSON.parse(at);
-    failures.push(
-      `The input "${input2}" of block "${to}" takes the links ${quoted(links)}, where it takes one.`
-    );
+  for (const [to, into] of fed) {
+    for (const [input2, links] of into) {
+      if (links.length < 2) continue;
+      failures.push(
+        `The input "${input2}" of block "${to}" takes the links ${quoted(links)}, where it takes one.`
+      );
+    }
   }
   const cycle = createGraph(board).cycle();
   if (cycle !== void 0) {
@@ -3429,12 +3458,12 @@ function step(at, segments, patch2, done, place) {
     }
   }
 }
-function inserted(record, key2, value2, before) {
+function inserted(record, key, value2, before) {
   if (typeof before !== "string" || !Object.hasOwn(record, before)) {
-    return { ...record, [key2]: value2 };
+    return { ...record, [key]: value2 };
   }
   const members = Object.entries(record);
-  members.splice(members.findIndex(([name3]) => name3 === before), 0, [key2, value2]);
+  members.splice(members.findIndex(([name3]) => name3 === before), 0, [key, value2]);
   return Object.fromEntries(members);
 }
 function spliced(items, index, count2, ...added) {
@@ -4592,20 +4621,20 @@ function createStore(options = {}) {
     }
     return { applied, inverses };
   }
-  function exists(next, key2) {
-    return typeof key2 === "string" ? Object.hasOwn(next.blocks, key2) : nestedValue(next.plugins, key2) !== void 0;
+  function exists(next, key) {
+    return typeof key === "string" ? Object.hasOwn(next.blocks, key) : nestedValue(next.plugins, key) !== void 0;
   }
-  function describe2(key2) {
-    return typeof key2 === "string" ? `block "${key2}"` : `the plugin "${idText(key2)}"`;
+  function describe2(key) {
+    return typeof key === "string" ? `block "${key}"` : `the plugin "${idText(key)}"`;
   }
   function named4(deltas) {
     const failures = [];
-    const compare = (key2, edit) => {
+    const compare = (key, edit) => {
       if (edit === void 0) return;
-      const id2 = edits.get(key2);
+      const id2 = edits.get(key);
       if (id2 !== edit) {
         failures.push(
-          id2 === void 0 ? `The delta was built on edit ${String(edit)} of ${describe2(key2)}, which the board lacks.` : `The delta was built on edit ${String(edit)} of ${describe2(key2)}, which another edit has replaced with edit ${String(id2)}.`
+          id2 === void 0 ? `The delta was built on edit ${String(edit)} of ${describe2(key)}, which the board lacks.` : `The delta was built on edit ${String(edit)} of ${describe2(key)}, which another edit has replaced with edit ${String(id2)}.`
         );
       }
     };
@@ -4622,9 +4651,9 @@ function createStore(options = {}) {
   }
   function number(applied, last) {
     const step2 = ++lastStep;
-    for (const key2 of new Set(applied.flatMap(({ changed }) => [...changed.targets]))) {
-      if (exists(last, key2)) edits.set(key2, step2);
-      else edits.delete(key2);
+    for (const key of new Set(applied.flatMap(({ changed }) => [...changed.targets]))) {
+      if (exists(last, key)) edits.set(key, step2);
+      else edits.delete(key);
     }
   }
   function runOnBoard(deltas, how) {
@@ -4744,7 +4773,7 @@ function createStore(options = {}) {
         try {
           board.value = opened.board;
           const step2 = ++lastStep;
-          for (const key2 of everyTarget(opened.board)) edits.set(key2, step2);
+          for (const key of everyTarget(opened.board)) edits.set(key, step2);
           announce2({ opened: opened.board, dropped: opened.dropped }, opened.board);
           return opened.dropped;
         } finally {
@@ -4896,11 +4925,11 @@ function createAnswers(scheduler, signal5) {
     );
   }
   function sweep() {
-    for (const [key2, { request }] of kept) {
-      if (!current2(request)) kept.delete(key2);
+    for (const [key, { request }] of kept) {
+      if (!current2(request)) kept.delete(key);
     }
   }
-  function start2(ask, key2) {
+  function start2(ask, key) {
     const controller = new AbortController();
     const progress = /* @__PURE__ */ new Set();
     const done = scheduler.request(ask.request, {
@@ -4916,19 +4945,19 @@ function createAnswers(scheduler, signal5) {
         }
       }
     }).then((answer) => {
-      if (key2 !== void 0 && ask.share === "keep" && answer.reply.status === "ok" && current2(ask.request)) {
-        kept.set(key2, { answer, request: ask.request });
+      if (key !== void 0 && ask.share === "keep" && answer.reply.status === "ok" && current2(ask.request)) {
+        kept.set(key, { answer, request: ask.request });
       }
       return answer;
     }).finally(() => {
-      if (key2 !== void 0 && flights.get(key2) === flight) flights.delete(key2);
+      if (key !== void 0 && flights.get(key) === flight) flights.delete(key);
     });
     done.catch(() => void 0);
     const flight = { done, controller, progress, callers: 0 };
-    if (key2 !== void 0) flights.set(key2, flight);
+    if (key !== void 0) flights.set(key, flight);
     return flight;
   }
-  function join(flight, key2, signal6, progress) {
+  function join(flight, key, signal6, progress) {
     flight.callers += 1;
     const listener = progress === void 0 ? void 0 : { fn: progress };
     if (listener !== void 0) flight.progress.add(listener);
@@ -4944,7 +4973,7 @@ function createAnswers(scheduler, signal5) {
         leave2();
         reject(asError(signal6?.reason));
         if (flight.callers === 0) {
-          if (key2 !== void 0 && flights.get(key2) === flight) flights.delete(key2);
+          if (key !== void 0 && flights.get(key) === flight) flights.delete(key);
           flight.controller.abort();
         }
       };
@@ -4966,11 +4995,11 @@ function createAnswers(scheduler, signal5) {
   return {
     ask(ask, { signal: signal6, progress } = {}) {
       if (signal6?.aborted === true) return Promise.reject(asError(signal6.reason));
-      const key2 = ask.share === "once" ? void 0 : requestKey(ask.request);
-      const answer = key2 === void 0 ? void 0 : kept.get(key2)?.answer;
+      const key = ask.share === "once" ? void 0 : requestKey(ask.request);
+      const answer = key === void 0 ? void 0 : kept.get(key)?.answer;
       if (answer !== void 0) return Promise.resolve(answer);
-      const flight = (key2 === void 0 ? void 0 : flights.get(key2)) ?? start2(ask, key2);
-      return join(flight, key2, signal6, progress);
+      const flight = (key === void 0 ? void 0 : flights.get(key)) ?? start2(ask, key);
+      return join(flight, key, signal6, progress);
     },
     size: () => kept.size
   };
@@ -5716,10 +5745,10 @@ function mountOutput(deps, el, block) {
         stopAsking();
         take(shelf.last);
       } else {
-        const key2 = outputRequestKey(want.asked);
-        if (asking?.key !== key2) {
+        const key = outputRequestKey(want.asked);
+        if (asking?.key !== key) {
           stopAsking();
-          asking = join(key2, want.asked);
+          asking = join(key, want.asked);
           announce2();
         }
       }
@@ -5733,8 +5762,8 @@ function mountOutput(deps, el, block) {
     asking = void 0;
     announce2();
   }
-  function join(key2, asked) {
-    let flight = shelf.flights.get(key2);
+  function join(key, asked) {
+    let flight = shelf.flights.get(key);
     if (flight === void 0) {
       const aborted = new AbortController();
       const done = scheduler.request(
@@ -5751,22 +5780,22 @@ function mountOutput(deps, el, block) {
       void done.catch((failure) => {
         if (!aborted.signal.aborted) unanswered(errorMessage2(failure));
       }).finally(() => {
-        if (shelf.flights.get(key2) === started) shelf.flights.delete(key2);
+        if (shelf.flights.get(key) === started) shelf.flights.delete(key);
       });
-      shelf.flights.set(key2, started);
+      shelf.flights.set(key, started);
       flight = started;
     }
     const mine = flight;
     mine.callers += 1;
     let left2 = false;
     const ask = {
-      key: key2,
+      key,
       leave() {
         if (left2) return;
         left2 = true;
         mine.callers -= 1;
         if (mine.callers === 0) {
-          if (shelf.flights.get(key2) === mine) shelf.flights.delete(key2);
+          if (shelf.flights.get(key) === mine) shelf.flights.delete(key);
           mine.controller.abort();
         }
       }
@@ -6169,10 +6198,10 @@ function pickKey(id2) {
 }
 function createUserPicks(storage) {
   const made2 = /* @__PURE__ */ new Map();
-  function stored(key2) {
+  function stored(key) {
     let text;
     try {
-      text = storage?.getItem(key2) ?? null;
+      text = storage?.getItem(key) ?? null;
     } catch {
       return void 0;
     }
@@ -6188,15 +6217,15 @@ function createUserPicks(storage) {
   }
   return {
     get(id2) {
-      const key2 = pickKey(id2);
-      return made2.has(key2) ? made2.get(key2) : stored(key2);
+      const key = pickKey(id2);
+      return made2.has(key) ? made2.get(key) : stored(key);
     },
     set(id2, pick2) {
-      const key2 = pickKey(id2);
-      made2.set(key2, pick2);
+      const key = pickKey(id2);
+      made2.set(key, pick2);
       try {
         if (storage === void 0) throw new Error("The browser gives no local storage.");
-        storage.setItem(key2, JSON.stringify({ value: pick2.value, version: pick2.version }));
+        storage.setItem(key, JSON.stringify({ value: pick2.value, version: pick2.version }));
       } catch (error) {
         log.warn(
           `The browser did not keep the pick of the board option "${idText(id2)}", which holds for this page alone: ${errorMessage2(error)}`
@@ -6204,10 +6233,10 @@ function createUserPicks(storage) {
       }
     },
     remove(id2) {
-      const key2 = pickKey(id2);
-      made2.delete(key2);
+      const key = pickKey(id2);
+      made2.delete(key);
       try {
-        storage?.removeItem(key2);
+        storage?.removeItem(key);
       } catch {
       }
     }
@@ -6223,12 +6252,12 @@ function pageLocalStorage() {
 function memoryStorage(items = {}) {
   const held3 = new Map(Object.entries(items));
   return {
-    getItem: (key2) => held3.get(key2) ?? null,
-    setItem: (key2, value2) => {
-      held3.set(key2, value2);
+    getItem: (key) => held3.get(key) ?? null,
+    setItem: (key, value2) => {
+      held3.set(key, value2);
     },
-    removeItem: (key2) => {
-      held3.delete(key2);
+    removeItem: (key) => {
+      held3.delete(key);
     }
   };
 }
@@ -8385,13 +8414,13 @@ function createAdvanced(parts) {
         const caller = opening2.place;
         const frontend = caller === void 0 ? parts.frontend() : void 0;
         const place = caller?.show ?? frontend ?? DIALOG;
-        const key2 = caller !== void 0 ? caller.key : frontend !== void 0 ? FRONTEND : DIALOG;
+        const key = caller !== void 0 ? caller.key : frontend !== void 0 ? FRONTEND : DIALOG;
         const shown2 = {
           action: action2,
           target: target2,
           opening: opening2,
           place,
-          key: key2,
+          key,
           mounts: /* @__PURE__ */ new Set(),
           first: true,
           closed: false,
@@ -8469,7 +8498,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-2f89aa4d.js").then(
+  import("./board-4f3e5903.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8483,7 +8512,16 @@ var showDialog = (args, at) => {
   };
 };
 function sameTarget(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b);
+  if ("board" in a) return "board" in b;
+  if ("selection" in a) {
+    if (!("selection" in b) || a.selection.length !== b.selection.length) return false;
+    return a.selection.every((object2, i) => {
+      const other = b.selection[i];
+      return other !== void 0 && sameObject(object2, other);
+    });
+  }
+  if ("input" in a) return "input" in b && a.block === b.block && a.input === b.input;
+  return !("board" in b || "selection" in b || "input" in b) && sameObject(a, b);
 }
 function isThenable2(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
@@ -8662,7 +8700,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-2f89aa4d.js");
+      const { drawPicker } = await import("./board-4f3e5903.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8752,7 +8790,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-4f3e5903.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8782,7 +8820,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-4f3e5903.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8905,7 +8943,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-4f3e5903.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8927,7 +8965,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-4f3e5903.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9083,7 +9121,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-4f3e5903.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -9665,7 +9703,7 @@ function optionsGiven(opts, call) {
   };
 }
 function isRect(value2) {
-  return isObject2(value2) && ["x", "y", "width", "height"].every((key2) => typeof value2[key2] === "number");
+  return isObject2(value2) && ["x", "y", "width", "height"].every((key) => typeof value2[key] === "number");
 }
 function kindOf(target2) {
   if ("board" in target2) return "board";
@@ -10417,7 +10455,7 @@ function createSelection(store, plugins2, signal5) {
       const given = selectionGiven(objects);
       const lacking = given.find((object2) => !store.hasBoard() || !holds(object2, store.board()));
       if (lacking !== void 0) throw new Error(unheld(lacking));
-      if (sameIds(selected.map(objectKey), given.map(objectKey))) return;
+      if (sameObjects(selected, given)) return;
       selected = given;
       announceTo(listeners, selected);
     },
@@ -10436,16 +10474,19 @@ function selectionGiven(given) {
   if (!Array.isArray(given) || !given.every(isBoardObject)) {
     throw new TypeError(`A selection is an array of board objects, as [{ block: "a" }, { link: "ab" }], not ${JSON.stringify(given)}.`);
   }
-  const copies = /* @__PURE__ */ new Map();
+  const seen = objectIds();
+  const copies = [];
   for (const object2 of given) {
     const copy = Object.freeze(internedObject({ ...object2 }));
-    const key2 = objectKey(copy);
-    if (!copies.has(key2)) copies.set(key2, copy);
+    if (hasObject(seen, copy)) continue;
+    addObject(seen, copy);
+    copies.push(copy);
   }
-  return Object.freeze([...copies.values()]);
+  return Object.freeze(copies);
 }
-function objectKey(object2) {
-  return JSON.stringify(object2);
+function sameObjects(a, b) {
+  const inA = objectIds(a);
+  return a.length === b.length && b.every((object2) => hasObject(inA, object2));
 }
 function unheld(object2) {
   if ("block" in object2) return `The board holds no block ${JSON.stringify(object2.block)} to select.`;
@@ -10630,8 +10671,9 @@ function createNotifications(store, options = {}) {
   const held3 = /* @__PURE__ */ new Map();
   const raised = /* @__PURE__ */ new Map();
   const again = /* @__PURE__ */ new Map();
-  const replacing = /* @__PURE__ */ new Map();
-  const left2 = /* @__PURE__ */ new Set();
+  const statuses = /* @__PURE__ */ new Map();
+  const requests = /* @__PURE__ */ new Map();
+  const left2 = objectIds();
   const listeners = /* @__PURE__ */ new Set();
   let all = NONE2;
   let count2 = 0;
@@ -10659,14 +10701,16 @@ function createNotifications(store, options = {}) {
   }
   const offStore = store.subscribe((change) => {
     if ("opened" in change) return;
-    const gone = /* @__PURE__ */ new Set([
-      ...(change.delta.blocks?.rm ?? []).map((block) => key({ block })),
-      ...(change.delta.links?.rm ?? []).map((link) => key({ link })),
-      ...(change.delta.stacks?.rm ?? []).map((stack) => key({ stack }))
-    ]);
-    if (gone.size === 0) return;
-    for (const object2 of gone) left2.add(object2);
-    const goes = (object2) => object2 !== void 0 && gone.has(key(object2));
+    const { delta } = change;
+    const removed = [
+      ...(delta.blocks?.rm ?? []).map((block) => ({ block })),
+      ...(delta.links?.rm ?? []).map((link) => ({ link })),
+      ...(delta.stacks?.rm ?? []).map((stack) => ({ stack }))
+    ];
+    if (removed.length === 0) return;
+    const gone = objectIds(removed);
+    for (const object2 of removed) addObject(left2, object2);
+    const goes = (object2) => object2 !== void 0 && hasObject(gone, object2);
     let moved = false;
     for (const [id2, notification] of held3) {
       if (!goes(notification.about) && !goes(notification.source.module?.object)) continue;
@@ -10674,8 +10718,9 @@ function createNotifications(store, options = {}) {
       raised.delete(id2);
       moved = true;
     }
-    for (const [what, holding] of replacing) {
-      if (goes(holding.object)) replacing.delete(what);
+    for (const block of gone.blocks) statuses.delete(block);
+    for (const [what, holding] of requests) {
+      if (goes(holding.object)) requests.delete(what);
     }
     if (moved) publish();
   });
@@ -10688,16 +10733,19 @@ function createNotifications(store, options = {}) {
     held3.clear();
     raised.clear();
     again.clear();
-    replacing.clear();
-    left2.clear();
+    statuses.clear();
+    requests.clear();
+    left2.blocks.clear();
+    left2.links.clear();
+    left2.stacks.clear();
     if (had) publish();
     listeners.clear();
   }
   if (signal5?.aborted === true) end();
   else if (signal5 !== void 0) onAbort(signal5, end);
-  function replace(what, object2, next) {
+  function replace(before, next) {
     let moved = false;
-    for (const id2 of replacing.get(what)?.ids ?? []) {
+    for (const id2 of before) {
       if (!next.has(id2) && held3.delete(id2)) moved = true;
     }
     for (const [id2, notification] of next) {
@@ -10706,8 +10754,6 @@ function createNotifications(store, options = {}) {
       held3.set(id2, notification);
       moved = true;
     }
-    if (next.size === 0) replacing.delete(what);
-    else replacing.set(what, { object: object2, ids: [...next.keys()] });
     return moved;
   }
   function fromStatus(block, status) {
@@ -10725,7 +10771,10 @@ function createNotifications(store, options = {}) {
         add({ severity: "error", message: status.unsent, source: { kind: "core", code: "evaluation_unsent" } });
       }
     }
-    return replace(JSON.stringify(["status", block]), about, next);
+    const moved = replace(statuses.get(block) ?? [], next);
+    if (next.size === 0) statuses.delete(block);
+    else statuses.set(block, [...next.keys()]);
+    return moved;
   }
   const replied2 = (module, request, conditions, notifier) => {
     const about = module.object;
@@ -10747,7 +10796,11 @@ function createNotifications(store, options = {}) {
       }
       next.clear();
     }
-    if (replace(JSON.stringify(["request", by, request]), about, next)) publish();
+    const key = JSON.stringify([by, request]);
+    const moved = replace(requests.get(key)?.ids ?? [], next);
+    if (next.size === 0) requests.delete(key);
+    else requests.set(key, { object: about, ids: [...next.keys()] });
+    if (moved) publish();
   };
   const raise = (given) => {
     if (ended) return nothing;
@@ -10786,7 +10839,7 @@ function createNotifications(store, options = {}) {
     if (ended) return nothing;
     const about = given.about === void 0 ? module.object : given.about ?? void 0;
     if (about !== void 0 && !known(about)) {
-      if (left2.has(key(about))) {
+      if (hasObject(left2, about)) {
         log.debug(`Core drops a notification that ${raiser(module.object)} raised about ${named3(about)}, which has left the board.`);
       } else {
         log.error(`Core drops a notification that ${raiser(module.object)} raised about ${named3(about)}, ${unknown(about)}.`);
@@ -10878,9 +10931,6 @@ function statusSource(condition) {
 }
 function isEvaluatePhase(phase) {
   return phase !== void 0 && Object.hasOwn(EVALUATE_PHASES, phase);
-}
-function key(object2) {
-  return JSON.stringify(object2);
 }
 function named3(object2) {
   if ("block" in object2) return `the block "${object2.block}"`;
@@ -11565,7 +11615,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./block-07080dd6.js").then(
+  await import("./block-53cd2627.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();

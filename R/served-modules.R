@@ -211,7 +211,7 @@ import_map <- function() {
   )
 }
 
-# The links in the page's head that have the browser fetch the files that the
+# The tags in the page's head that have the browser fetch the files that the
 # page imports as it starts, all at once as the page loads, rather than each
 # once the file that imports it has loaded.
 # They name core's runtime, at the URL given, and the `modules` given, each
@@ -225,8 +225,8 @@ import_map <- function() {
 # answered, so that it takes no bandwidth from the runtime.
 # R serves each module as it names it here, so that a fresh app serves the
 # module of a package before the first reply to `hello` names it.
-# A module whose file R cannot find gets no link.
-preload_links <- function(runtime, modules = list()) {
+# A module whose file R cannot find gets no tag.
+preload_tags <- function(runtime, modules = list()) {
 
   found <- Filter(function(x) nzchar(module_file(x)), modules)
   served <- lapply(found, served_module)
@@ -250,20 +250,19 @@ preload_links <- function(runtime, modules = list()) {
       then[["url"]][css(then)])
   )
 
-  link <- function(url, ...) {
-    shiny::tags$link(rel = "modulepreload", href = paste0("./", url), ...)
+  preload_tag <- function(url, rel = "modulepreload", ...) {
+    shiny::tags$link(rel = rel, href = paste0("./", url), ...)
   }
 
   shiny::tagList(
-    lapply(early, link),
-    lapply(late, link, fetchpriority = "low"),
+    lapply(early, preload_tag),
+    lapply(late, preload_tag, fetchpriority = "low"),
     lapply(
-      paste0("./", styles),
-      function(url) {
-        shiny::tags$link(
-          rel = "preload", href = url, as = "style", fetchpriority = "low"
-        )
-      }
+      styles,
+      preload_tag,
+      rel = "preload",
+      as = "style",
+      fetchpriority = "low"
     )
   )
 }

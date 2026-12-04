@@ -1909,8 +1909,8 @@ test_that("the page names the files that it imports, which R serves at once", {
   # R serves the module as the page names it, before any reply to `hello`.
   expect_true(file.exists(copy))
 
-  # The start of the link to the URL given, up to where the URL ends.
-  link <- function(url, rel = "modulepreload") {
+  # The start of the tag that preloads the URL given, up to where the URL ends.
+  tag_start <- function(url, rel = "modulepreload") {
     paste0("<link rel=\"", rel, "\" href=\"./", url)
   }
 
@@ -1918,22 +1918,43 @@ test_that("the page names the files that it imports, which R serves at once", {
 
   expect_match(
     page$head,
-    link("blockr.core/js/blockr-core.js?v="),
+    tag_start("blockr.core/js/blockr-core.js?v="),
     fixed = TRUE
   )
   expect_match(
     page$head,
-    link(paste0(served[["module"]], "\"")),
+    tag_start(paste0(served[["module"]], "\"")),
     fixed = TRUE
   )
   expect_match(
     page$head,
-    link(paste0(served[["css"]], "\" as=\"style\""), "preload"),
+    tag_start(paste0(served[["css"]], "\" as=\"style\""), "preload"),
     fixed = TRUE
   )
 
-  # A module whose file R cannot find gets no link.
+  # A module whose file R cannot find gets no tag.
   expect_no_match(page$head, "missing-block", fixed = TRUE)
+})
+
+test_that("a page whose modules lack a stylesheet does not preload itself", {
+
+  # A module of its own content, with no stylesheet beside it.
+  dir <- withr::local_tempdir()
+  file <- file.path(dir, "my-block.js")
+  writeLines(paste0("export const dir = ", deparse(dir), ";"), file)
+
+  module <- js_module(file, package = NULL)
+  page <- htmltools::renderTags(serve_page(modules = list(module)))
+
+  expect_match(
+    page$head,
+    paste0("<link rel=\"modulepreload\" href=\"./", served_url(module), "\""),
+    fixed = TRUE
+  )
+
+  # The page does not preload itself, at `./`.
+  # The browser would fetch it a second time, as a stylesheet.
+  expect_no_match(page$head, "href=\"./\"", fixed = TRUE)
 })
 
 test_that("the page names what the runtime and the modules import up front", {
@@ -1970,8 +1991,8 @@ test_that("the page names what the runtime and the modules import up front", {
   module <- js_module("js/fake.js", package = "blockr.fake")
   page <- htmltools::renderTags(serve_page(modules = list(module)))
 
-  # The start of the link to the URL given, up to where the URL ends.
-  link <- function(url, rel = "modulepreload") {
+  # The start of the tag that preloads the URL given, up to where the URL ends.
+  tag_start <- function(url, rel = "modulepreload") {
     paste0("<link rel=\"", rel, "\" href=\"./", url)
   }
 
@@ -1980,7 +2001,7 @@ test_that("the page names what the runtime and the modules import up front", {
              page$dependencies[[1L]]$head)
   imports <- yyjsonr::read_json_str(map)[["imports"]]
   by_name <- function(name) {
-    link(paste0(sub("^[.]/", "", imports[[name]]), "\""))
+    tag_start(paste0(sub("^[.]/", "", imports[[name]]), "\""))
   }
 
   # The runtime imports OpenTelemetry's API and core's vendor file up front,
@@ -2000,7 +2021,7 @@ test_that("the page names what the runtime and the modules import up front", {
   )
   expect_match(
     page$head,
-    link(paste0("blockr.core/js/", vendor, "\"/>")),
+    tag_start(paste0("blockr.core/js/", vendor, "\"/>")),
     fixed = TRUE
   )
 
@@ -2025,26 +2046,26 @@ test_that("the page names what the runtime and the modules import up front", {
   }
   expect_match(
     page$head,
-    link(paste0("blockr.ui/js/", sub("^[.]/", "", react), "\"", low)),
+    tag_start(paste0("blockr.ui/js/", sub("^[.]/", "", react), "\"", low)),
     fixed = TRUE
   )
   expect_no_match(page$head, by_name("@blockr/core/react"), fixed = TRUE)
-  expect_match(page$head, link("blockr.fake/js/fake.js?v="), fixed = TRUE)
+  expect_match(page$head, tag_start("blockr.fake/js/fake.js?v="), fixed = TRUE)
   expect_match(
     page$head,
-    link(paste0("blockr.fake/js/vendor-1a2b3c4d.js\"", low)),
+    tag_start(paste0("blockr.fake/js/vendor-1a2b3c4d.js\"", low)),
     fixed = TRUE
   )
 
   # Its stylesheet imports its vendor file's stylesheet.
   expect_match(
     page$head,
-    link("blockr.fake/js/fake.css?v=", "preload"),
+    tag_start("blockr.fake/js/fake.css?v=", "preload"),
     fixed = TRUE
   )
   expect_match(
     page$head,
-    link("blockr.fake/js/vendor-5e6f7a8b.css\" as=\"style\"", "preload"),
+    tag_start("blockr.fake/js/vendor-5e6f7a8b.css\" as=\"style\"", "preload"),
     fixed = TRUE
   )
 

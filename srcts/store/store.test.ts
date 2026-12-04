@@ -1927,6 +1927,31 @@ describe("applying a delta", () => {
     expect(store.canUndo()).toBe(false);
   });
 
+  test("names each input that takes more than one link once, with its links in their order, for several inputs of one block and inputs of several blocks", async () => {
+    const store = await opened();
+    let refusal: unknown;
+    try {
+      store.apply({
+        links: {
+          add: {
+            dcx: { from: "d", to: "c", input: "x" },
+            db: { from: "d", to: "b", input: "data" },
+            dcy: { from: "d", to: "c", input: "y" },
+            ecy: { from: "e", to: "c", input: "y" },
+          },
+        },
+      });
+    } catch (error) {
+      refusal = error;
+    }
+    expect(refusal).toBeInstanceOf(StoreError);
+    expect((refusal as StoreError).failures).toEqual([
+      'The input "data" of block "b" takes the links "ab" and "db", where it takes one.',
+      'The input "x" of block "c" takes the links "ac" and "dcx", where it takes one.',
+      'The input "y" of block "c" takes the links "bc", "dcy" and "ecy", where it takes one.',
+    ]);
+  });
+
   test("checks the state of a plugin that a patch changes against its class's schema, and applies no patch that does not find its path", async () => {
     const store = await docked();
     const board = store.board();

@@ -96,9 +96,9 @@ It gives core's first, in the order of their table, then each package's, in the 
 Of the board actions that name a role, it gives only the one that plays the role, in the place of the role's default.
 A menu leaves out a board action whose `offers()` fails, rather than greying it out.
 Under the board lock, every one of core's board actions but Copy block ID fails its `offers()`.
-Where no board action applies to the target, `menu()` opens nothing.
+Where no board action applies to the target, [`menu()`](typescript/Core-API.html#property-coreapiboardactions) opens nothing.
 
-The caller of `menu()` and `trigger()` gives these options ([`MenuOpts`](typescript/Board-actions.html#menuopts)):
+The caller of [`menu()`](typescript/Core-API.html#property-coreapiboardactions) and `trigger()` gives these options ([`MenuOpts`](typescript/Board-actions.html#menuopts)):
 
 | Option | What it does |
 |---|---|
@@ -136,7 +136,7 @@ The rows come in three kinds ([`QuickRow`](typescript/Board-actions.html#quickro
 - An item, which the user picks.
   Its `pick()` returns the batch to run or the next level, or a promise of either.
 - A multi, whose choices the user ticks.
-  Its `apply()` returns the batch that applies the ticks as the menu closes.
+  Its [`apply()`](typescript/Board-actions.html#quickrow) returns the batch that applies the ticks as the menu closes.
 - A text row, a field, as for a name.
   Its `check()` refuses a value in place, and its `submit()` returns the batch of the value.
 
@@ -157,7 +157,7 @@ Core runs every menu by the rules of a quick action, in `openMenu()` of [`quick.
 
 A function of a quick action that throws, or returns what is no level or no batch, is a fault of the board action's package.
 Core logs it at error, and the menu shows the message in place of the rows.
-A board action's `run()` and a multi's `apply()` run after the menu has closed.
+A board action's `run()` and a multi's [`apply()`](typescript/Board-actions.html#quickrow) run after the menu has closed.
 So core tells the user of their faults through a notification of the code `board_action_failed`.
 
 ### The module that draws menus
@@ -167,7 +167,7 @@ It is core's own menu, the module `board_action_menu` of blockr.core, unless the
 Core draws each menu with the module in these steps:
 
 1. Core calls the module's `render()` with the open menu ([`OpenMenu`](typescript/Board-actions.html#openmenu)), the element that the user triggered from, and the box at which the menu opens.
-2. The module draws the level that the menu's `get()` returns, and draws it again whenever the menu's `subscribe()` calls back.
+2. The module draws the level that the menu's [`get()`](typescript/Board-actions.html#property-openmenuget) returns, and draws it again whenever the menu's `subscribe()` calls back.
 3. The module calls a member of the menu for each thing that the user does, such as `pick()` for a click on a row.
 4. Core calls the functions of the board action's rows, and runs the batch that they return.
 5. As the menu closes, core calls the function that `render()` returned, and gives the keyboard's focus back to the element that the user triggered from.
@@ -188,7 +188,7 @@ Then it hands all of its edits to `done()` as one batch, which runs as one step.
 
 Core shows an advanced action in the first of these places that is given ([`advanced.ts`][advanced-ts]):
 
-1. The `advanced()` that the caller of `menu()` or `trigger()` gives.
+1. The `advanced()` that the caller of [`menu()`](typescript/Core-API.html#property-coreapiboardactions) or `trigger()` gives.
 2. The member [`advanced()`](typescript/Plugins.html#frontendmoduleadvanced) of the frontend's module, as the dock shows an advanced action in its sidebar.
 3. Core's dialog, a modal dialog of blockr.ui that is at least 420 px wide ([`dialog.tsx`][dialog-tsx]).
 
@@ -288,7 +288,7 @@ A board action raises these notifications:
 | Code | When core raises it |
 |---|---|
 | `board_edit_failed` | The command registry or the store refuses the batch of a board action. Core raises it through the command registry of `CoreApi`, unless the caller's notifier, or the notifier of `done()`, takes it. |
-| `board_action_failed` | A board action's `run()`, or a multi's `apply()`, throws, rejects or returns no batch. It concerns the plugin whose class lists the board action. |
+| `board_action_failed` | A board action's `run()`, or a multi's [`apply()`](typescript/Board-actions.html#quickrow), throws, rejects or returns no batch. It concerns the plugin whose class lists the board action. |
 | `module_failed` | The module that draws menus throws in its `render()`, or an advanced action throws in its `render()`. |
 | `copy_failed` | The browser refuses the copy of Copy block ID. It concerns the block. |
 
@@ -309,7 +309,7 @@ The guide [The build and the tests](build-and-tests.html#the-coreapi-for-tests) 
 - **Calls:** the command registry of `CoreApi`, which plans and runs the batches and runs the preflights.
   It reads and follows the store's board, renders advanced actions through the mounts, raises notifications of the board, and writes to the log.
   Core's board actions draw with blockr.ui's components, and those that add a block draw the block picker of [`srcts/picker`][picker].
-- **Tests:** [`actions.test.ts`][actions-test], under `the board actions that core registers`, `on()`, `menu()` and `trigger()`.
+- **Tests:** [`actions.test.ts`][actions-test], under `the board actions that core registers`, `on()`, [`menu()`](typescript/Core-API.html#property-coreapiboardactions) and `trigger()`.
   The rules of a quick action are tested in [`quick.test.ts`][quick-test], advanced actions in [`advanced.test.ts`][advanced-test], roles in [`roles.test.ts`][roles-test] and core's dialog in [`dialog.test.tsx`][dialog-test].
   Core's board actions are tested in [`core.test.ts`][core-test], [`add.test.tsx`][add-test], [`links.test.tsx`][links-test], [`stacks.test.tsx`][stacks-test] and [`inputs.test.tsx`][inputs-test].
 - **Reference:** [Board actions](typescript/Board-actions.html), with board actions, quick actions, menus and advanced actions, [Core API](typescript/Core-API.html#property-coreapiboardactions), with what `CoreApi` gives of them, and [Plugins](typescript/Plugins.html#pluginclass), with the board actions and roles that a plugin's class lists.

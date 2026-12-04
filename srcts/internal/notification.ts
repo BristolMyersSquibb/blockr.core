@@ -6,7 +6,7 @@
 // what the modules of packages raise.
 
 import type { Condition } from "../protocol/index.ts";
-import type { Board, PluginClassId, RendererId } from "../types/board.ts";
+import type { BlockId, Board, LinkId, OptionId, PluginClassId, RendererId, StackId } from "../types/board.ts";
 import type { BoardObject, CoreCode, Notification, Notifier, Raised, RRequest, SourceModule } from "../types/core-api.ts";
 import { internedRecord, isIdRecord, nestedValue } from "./ids.ts";
 import { isObject } from "../util/index.ts";
@@ -136,6 +136,55 @@ export function internedObject<T extends BoardObject>(object: T): T {
     return id === object.option ? object : { ...object, option: id };
   }
   return object;
+}
+
+// Whether two board objects are the same: of one kind, with ids that ===
+// finds equal. Two board objects that name one board option or one plugin are
+// the same only if both name it by the id that core's table holds, as
+// internedObject() gives them.
+export function sameObject(a: BoardObject, b: BoardObject): boolean {
+  if ("block" in a) return "block" in b && a.block === b.block;
+  if ("link" in a) return "link" in b && a.link === b.link;
+  if ("stack" in a) return "stack" in b && a.stack === b.stack;
+  if ("option" in a) return "option" in b && a.option === b.option;
+  return "plugin" in b && a.plugin === b.plugin;
+}
+
+// Board objects, by their ids, in a set for each kind. A block, a link and a
+// stack may have the same id. A Set finds an id by ===, so it finds a board
+// option or a plugin only by the id that core's table holds, as
+// internedObject() gives it.
+export interface ObjectIds {
+  readonly blocks: Set<BlockId>;
+  readonly links: Set<LinkId>;
+  readonly stacks: Set<StackId>;
+  readonly options: Set<OptionId>;
+  readonly plugins: Set<PluginClassId>;
+}
+
+// The ids of the board objects given, in a set for each kind.
+export function objectIds(objects: Iterable<BoardObject> = []): ObjectIds {
+  const ids: ObjectIds = { blocks: new Set(), links: new Set(), stacks: new Set(), options: new Set(), plugins: new Set() };
+  for (const object of objects) addObject(ids, object);
+  return ids;
+}
+
+// Adds the board object's id to the set of its kind.
+export function addObject(ids: ObjectIds, object: BoardObject): void {
+  if ("block" in object) ids.blocks.add(object.block);
+  else if ("link" in object) ids.links.add(object.link);
+  else if ("stack" in object) ids.stacks.add(object.stack);
+  else if ("option" in object) ids.options.add(object.option);
+  else ids.plugins.add(object.plugin);
+}
+
+// Whether the set of the board object's kind holds its id.
+export function hasObject(ids: ObjectIds, object: BoardObject): boolean {
+  if ("block" in object) return ids.blocks.has(object.block);
+  if ("link" in object) return ids.links.has(object.link);
+  if ("stack" in object) return ids.stacks.has(object.stack);
+  if ("option" in object) return ids.options.has(object.option);
+  return ids.plugins.has(object.plugin);
 }
 
 // Whether the board holds the board object: a block, a link or a stack that

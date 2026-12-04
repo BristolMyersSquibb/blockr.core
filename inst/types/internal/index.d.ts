@@ -1,9 +1,9 @@
-export { asError, asLogical, asNumber, download, errorMessage, isObject, jsonEqual, listing, own, pickFile, } from "../util/index.ts";
+export { asError, asLogical, asNumber, download, errorMessage, fileName, isObject, jsonEqual, listing, own, pickFile, } from "../util/index.ts";
 export { frozenCopy, isPackageName, quoted, without } from "./data.ts";
 export { givenModuleId, givenOptionId, givenPluginClassId, idAttributes, idNumber, idText, internedRecord, isIdRecord, nestedEntries, nestedRecord, nestedValue, } from "./ids.ts";
 export { interned } from "./interned.ts";
-export { checkRaised, coreNotification, givenNotifier, holdsObject, internedObject, isBoardObject, notifyNothing, raiseNothing, refusedNothing, repliedNothing, sourceModule, } from "./notification.ts";
-export type { Concerns, Notify, Raise, Refused, Replied } from "./notification.ts";
+export { addObject, checkRaised, coreNotification, givenNotifier, hasObject, holdsObject, internedObject, isBoardObject, notifyNothing, objectIds, raiseNothing, refusedNothing, repliedNothing, sameObject, sourceModule, } from "./notification.ts";
+export type { Concerns, Notify, ObjectIds, Raise, Refused, Replied } from "./notification.ts";
 export { ariaShortcuts, matchesShortcut, onMac, shortcutLabel } from "./shortcuts.ts";
 export { blockClasses, blockName, classInputs, inputNameError, isVariadicBlock, namesInto } from "./blocks.ts";
 export type { ClassItem } from "./blocks.ts";

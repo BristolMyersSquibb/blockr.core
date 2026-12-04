@@ -25,6 +25,17 @@ port_open <- function(port) {
   )
 }
 
+# A free port for an app that a test opens in Chrome.
+# Chrome refuses to open some ports.
+# The highest of them is 10080.
+# The function httpuv::randomPort() leaves out only some of them.
+# Linux gives an outgoing connection a local port from 32768 up.
+# On a port in that range, port_open() can connect to itself before the app
+# listens.
+app_port <- function() {
+  httpuv::randomPort(min = 10081L, max = 32767L)
+}
+
 # Evaluates JS on the page, awaiting a promise, and gives the value.
 page_eval <- function(page, js, timeout = 30) {
 
@@ -80,7 +91,7 @@ installed_with_transport <- function() {
 # blockr option `message_body_encoding` set.
 start_transport_app <- function(encoding = "base64", timeout = 30) {
 
-  port <- httpuv::randomPort()
+  port <- app_port()
   log <- withr::local_tempfile(.local_envir = parent.frame(), fileext = ".log")
 
   dir <- normalizePath(testthat::test_path("apps", "shiny-transport"))
@@ -165,7 +176,7 @@ installed_with_show <- function() {
 # with blockr.core attached, on a port of its own.
 start_served_app <- function(call, timeout = 30) {
 
-  port <- httpuv::randomPort()
+  port <- app_port()
   log <- withr::local_tempfile(.local_envir = parent.frame(), fileext = ".log")
 
   proc <- callr::r_bg(

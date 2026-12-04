@@ -2,11 +2,11 @@
 
 // The general helpers that core ships as `@blockr/core/util`, for code that
 // gets no `core`: those for plain data, for errors and for the text of
-// messages.
+// messages, and the one that names a board's file.
 // The two that move a JSON file need a page, so ./files.test.ts tests them.
 
 import { describe, expect, test } from "vitest";
-import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "./index.ts";
+import { asError, asLogical, asNumber, errorMessage, fileName, isObject, jsonEqual, listing, own } from "./index.ts";
 
 describe("own()", () => {
   test("gives the value that the record holds under the key itself, and never one off the prototype", () => {
@@ -67,6 +67,14 @@ describe("listing()", () => {
     expect(listing(["a"])).toBe("a");
     expect(listing(["a", "b"])).toBe("a and b");
     expect(listing(["a", "b", "c"])).toBe("a, b and c");
+  });
+});
+
+describe("fileName()", () => {
+  test("names a board's file by the board's id and the local time, as today's stack does", () => {
+    expect(fileName({ id: "brisk_otter" }, new Date(2026, 10, 6, 14, 3, 9))).toBe("brisk_otter_2026-11-06_14-03-09.json");
+    // Each part of the date and the time takes two digits, the year four.
+    expect(fileName({ id: "brisk_otter" }, new Date(2027, 0, 2, 3, 4, 5))).toBe("brisk_otter_2027-01-02_03-04-05.json");
   });
 });
 

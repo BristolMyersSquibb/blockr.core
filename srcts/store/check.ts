@@ -11,7 +11,7 @@
 // opening again.
 
 import { createGraph } from "../graph/index.ts";
-import type { Board, RegistryId } from "../types/board.ts";
+import type { BlockId, Board, LinkId, RegistryId } from "../types/board.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { compile, idText, interned, internedRecord, isIdRecord, isObject, isPackageName, own, quoted } from "../internal/index.ts";
 import type { Validate } from "../internal/index.ts";
@@ -120,7 +120,8 @@ function checkLinks(
 ): void {
   ids("link", board.links, failures);
 
-  const fed = new Map<string, string[]>();
+  // The links into each input, by the block and then by the input.
+  const fed = new Map<BlockId, Map<string, LinkId[]>>();
 
   for (const [id, link] of Object.entries(board.links)) {
     if (changed === undefined || changed.links.has(id)) {
@@ -149,16 +150,18 @@ function checkLinks(
       );
       continue;
     }
-    const at = JSON.stringify([link.to, link.input]);
-    fed.set(at, [...(fed.get(at) ?? []), id]);
+    const into = fed.get(link.to) ?? new Map<string, LinkId[]>();
+    into.set(link.input, [...(into.get(link.input) ?? []), id]);
+    fed.set(link.to, into);
   }
 
-  for (const [at, links] of fed) {
-    if (links.length < 2) continue;
-    const [to, input] = JSON.parse(at) as [string, string];
-    failures.push(
-      `The input "${input}" of block "${to}" takes the links ${quoted(links)}, where it takes one.`,
-    );
+  for (const [to, into] of fed) {
+    for (const [input, links] of into) {
+      if (links.length < 2) continue;
+      failures.push(
+        `The input "${input}" of block "${to}" takes the links ${quoted(links)}, where it takes one.`,
+      );
+    }
   }
 
   const cycle = createGraph(board).cycle();
