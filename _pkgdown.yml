@@ -35,6 +35,10 @@ navbar:
         href: articles/editing-the-board.html
       - text: Evaluating a block
         href: articles/evaluating-a-block.html
+      - text: Core API and the hosts
+        href: articles/core-api.html
+      - text: Mounting modules
+        href: articles/mounting-modules.html
       - text: The store, deltas and steps
         href: articles/store.html
       - text: The command registry
@@ -76,6 +80,8 @@ articles:
   - articles/starting-the-page
   - articles/editing-the-board
   - articles/evaluating-a-block
+  - articles/core-api
+  - articles/mounting-modules
   - articles/store
   - articles/command-registry
   - articles/board-actions

@@ -38,6 +38,9 @@ export type State = Readonly<Record<string, Json>>;
  * default where the board lacks it, before it calls render(), and the host
  * gives the module their values through option(), which throws for any other
  * id.
+ * The guide Mounting modules follows how core loads and mounts each kind of
+ * module, and how long each mount lasts
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
  */
 export interface BlockModule<S extends State = State> {
   /**
@@ -52,6 +55,8 @@ export interface BlockModule<S extends State = State> {
  * `BlockModule` has it for the UI module of a block class.
  * A board option's UI reads its own board option's value alone, so it names no
  * board options.
+ * The guide Mounting modules follows how core mounts it
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
  */
 export interface OptionModule<V extends Json = Json> {
   /**
@@ -64,6 +69,9 @@ export interface OptionModule<V extends Json = Json> {
 /**
  * What a renderer exports as its default, as `BlockModule` has it for the UI
  * module of a block class.
+ * The guide Mounting modules follows when core mounts a renderer within the
+ * mount of a block's output
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
  */
 export interface OutputModule {
   /**
@@ -90,6 +98,9 @@ export type Rendered = (() => void) | undefined | Promise<(() => void) | undefin
  * The getter returns the same object until the event that announces a change
  * fires, since React's useSyncExternalStore compares what it returns by
  * identity.
+ * The guide Core API and the hosts follows what each host gives, and how long
+ * it stays bound to its board
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html).
  */
 export interface BlockHost<S extends State = State> {
   /** The block's id. */
@@ -221,6 +232,8 @@ export interface OutputRequestOpts extends HostRequestOpts {
  * What core gives the UI module of a board option: what concerns the board
  * option that it draws, and the CoreApi of its board as `core`, as
  * `BlockHost` has it for a block.
+ * The guide Core API and the hosts follows what each host gives
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html).
  */
 export interface OptionHost<V extends Json = Json> {
   /** The board option's id. */
@@ -271,6 +284,8 @@ export interface OptionHost<V extends Json = Json> {
  * What core gives a renderer: what concerns the output of one block, and the
  * CoreApi of its board as `core`, as `BlockHost` has it for the UI module of a
  * block class.
+ * The guide Core API and the hosts follows what each host gives
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html).
  */
 export interface OutputHost {
   /** The id of the block whose output it holds. */
