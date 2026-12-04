@@ -202,6 +202,40 @@ test_that("a reference is followed into the schema's definitions", {
   )
 })
 
+test_that("a reference is read as a percent-encoded JSON Pointer", {
+
+  # A package's build writes this reference for a registry id in the schema of
+  # a plugin's state.
+  generic <- list(`$ref` = "#/definitions/Id%3C(string%7Cnull)%3E")
+
+  schema <- list(
+    type = "object",
+    properties = list(
+      registry = generic,
+      slash = list(`$ref` = "#/definitions/a~1b"),
+      tilde = list(`$ref` = "#/definitions/a~0b"),
+      both = list(`$ref` = "#/definitions/~01")
+    ),
+    definitions = list(
+      `Id<(string|null)>` = list(type = "object"),
+      `a/b` = list(type = "array"),
+      `a~b` = list(type = "array"),
+      `~1` = list(type = "array")
+    )
+  )
+
+  expect_identical(
+    written(
+      list(registry = c(id = "head_block"), slash = 1L, tilde = 2L, both = 3L),
+      schema
+    ),
+    paste0(
+      "{\"registry\":{\"id\":\"head_block\"},",
+      "\"slash\":[1],\"tilde\":[2],\"both\":[3]}"
+    )
+  )
+})
+
 test_that("a value under `anyOf` or `oneOf` is shaped by the branch it fits", {
 
   nodes <- list(type = "array", items = list(`$ref` = "#/definitions/Node"))
