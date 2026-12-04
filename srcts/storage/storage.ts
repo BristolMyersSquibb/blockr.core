@@ -16,7 +16,7 @@
 import type { Storage, StorageControl } from "../store/index.ts";
 import type { Board, PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { asError, errorMessage } from "../internal/index.ts";
+import { asError, download, errorMessage, pickFile } from "../internal/index.ts";
 
 const nothing = (): void => undefined;
 
@@ -100,52 +100,4 @@ export function fileName(board: Pick<Board, "id">, now: Date = new Date()): stri
   const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
   const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
   return `${board.id}_${date}_${time}.json`;
-}
-
-// Has the browser download the text as a JSON file of the name given.
-export function download(text: string, name: string, doc: Document = document): void {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const link = doc.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.hidden = true;
-  doc.body.append(link);
-  link.click();
-  link.remove();
-  // The download has started once click() returns.
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 0);
-}
-
-// Asks the user for a JSON file, and resolves with its text, or with null
-// where the user picks none. Open calls it as it runs, within the user's click
-// or key press, since the browser shows the picker only then.
-export function pickFile(doc: Document = document): Promise<string | null> {
-  return new Promise((resolve, reject) => {
-    const input = doc.createElement("input");
-    input.type = "file";
-    input.accept = ".json,application/json";
-    input.hidden = true;
-    input.addEventListener(
-      "change",
-      () => {
-        const file = input.files?.[0];
-        input.remove();
-        if (file === undefined) resolve(null);
-        else file.text().then(resolve, reject);
-      },
-      { once: true },
-    );
-    input.addEventListener(
-      "cancel",
-      () => {
-        input.remove();
-        resolve(null);
-      },
-      { once: true },
-    );
-    doc.body.append(input);
-    input.click();
-  });
 }

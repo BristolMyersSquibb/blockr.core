@@ -32,6 +32,7 @@ import type { StubAdvanced, StubCoreOptions, StubMenu } from "../../stubs/index.
 import type { HelloReply, Request } from "../../protocol/index.ts";
 import type { Option, PluginClass, StorageControl } from "../../store/index.ts";
 import { classModule, listedModules, pluginUi } from "../../testing/plugins.ts";
+import { downloads } from "../../testing/downloads.ts";
 import { waitForLoaded } from "../../testing/loading.ts";
 import { logged } from "../../testing/logged.ts";
 import { withOptions, withoutPlugins, withPlugins } from "../../testing/store.ts";
@@ -812,22 +813,13 @@ describe("the toolbar", () => {
 
   test("saves the board through core's own storage plugin, as a download of the store's text named by the board's id and the time", async () => {
     const { el, core } = await drawn();
-    const blobs: Blob[] = [];
-    const names: string[] = [];
-    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
-      blobs.push(blob as Blob);
-      return "blob:board";
-    });
-    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-      names.push(this.download);
-    });
+    const { started } = downloads();
 
     await click(button(el, "Save"));
-    expect(names).toHaveLength(1);
-    expect(names[0]).toMatch(/^brisk_otter_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/);
-    expect(await blobs[0]?.text()).toBe(core.store.save());
-    expect(blobs[0]?.type).toBe("application/json");
+    expect(started).toHaveLength(1);
+    expect(started[0]?.link.download).toMatch(/^brisk_otter_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/);
+    expect(await started[0]?.blob?.text()).toBe(core.store.save());
+    expect(started[0]?.blob?.type).toBe("application/json");
   });
 
   test("opens the file that the user picks through core's own storage plugin, drawn as the page draws it, and says why the store refused one", async () => {

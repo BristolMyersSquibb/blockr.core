@@ -1,6 +1,8 @@
 // Loading the modules of packages once per page, and mounting them in a
 // frontend's layout, each with a host narrowed to what it draws: a block's UI
 // module, a block's output and a board option's UI.
+// The guide Mounting modules follows how core loads and mounts them
+// (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
 
 export { createMounts } from "./block.ts";
 export type { ListedOption, Mounts, MountsOptions } from "./block.ts";
