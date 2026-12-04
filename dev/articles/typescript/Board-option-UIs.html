@@ -37,9 +37,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
 <li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+    <li><a class="dropdown-item" href="../../articles/editing-the-board.html">Editing the board</a></li>
     <li><a class="dropdown-item" href="../../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../../articles/store.html">The store, deltas and steps</a></li>
+    <li><a class="dropdown-item" href="../../articles/command-registry.html">The command registry</a></li>
+    <li><a class="dropdown-item" href="../../articles/board-actions.html">Board actions</a></li>
     <li><a class="dropdown-item" href="../../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -105,7 +109,7 @@ default export is the board option without its id.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/n-rows-option/index.ts#L14" class="external-link">srcts/modules/n-rows-option/index.ts:14</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/n-rows-option/index.ts#L14" class="external-link">srcts/modules/n-rows-option/index.ts:14</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -117,7 +121,7 @@ core checks as it loads the module.</p>
 <p><code>const</code> <strong>default</strong>: <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="Board-options.html#option"><code>Option</code></a>,
 <code>"id"</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/options/options.ts#L44" class="external-link">srcts/options/options.ts:44</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/options/options.ts#L44" class="external-link">srcts/options/options.ts:44</a></p>
 <p>The rows of a table output’s page, which the coercion of table
 outputs reads, so that the table family holds its constructor in R.</p>
 </div>
@@ -135,7 +139,7 @@ default export is the board option without its id.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/dark-mode-option/index.ts#L14" class="external-link">srcts/modules/dark-mode-option/index.ts:14</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/dark-mode-option/index.ts#L14" class="external-link">srcts/modules/dark-mode-option/index.ts:14</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -147,7 +151,7 @@ core checks as it loads the module.</p>
 <p><code>const</code> <strong>default</strong>: <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" class="external-link"><code>Omit</code></a>&lt;<a href="Board-options.html#option"><code>Option</code></a>,
 <code>"id"</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/options/options.ts#L74" class="external-link">srcts/options/options.ts:74</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/options/options.ts#L74" class="external-link">srcts/options/options.ts:74</a></p>
 <p>Whether the board shows in its light or its dark theme. Today’s
 fallback is NULL, under which the page follows the theme that the user’s
 system prefers, so the default is that theme where no blockr option sets

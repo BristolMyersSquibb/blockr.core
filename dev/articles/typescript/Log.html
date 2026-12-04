@@ -37,9 +37,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
 <li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+    <li><a class="dropdown-item" href="../../articles/editing-the-board.html">Editing the board</a></li>
     <li><a class="dropdown-item" href="../../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../../articles/store.html">The store, deltas and steps</a></li>
+    <li><a class="dropdown-item" href="../../articles/command-registry.html">The command registry</a></li>
+    <li><a class="dropdown-item" href="../../articles/board-actions.html">Board actions</a></li>
     <li><a class="dropdown-item" href="../../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -95,7 +99,7 @@
 <div class="section level2">
 <h2 id="log">Log<a class="anchor" aria-label="anchor" href="#log"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L24" class="external-link">srcts/types/log.ts:24</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L24" class="external-link">srcts/types/log.ts:24</a></p>
 <p>A log whose lines name a package, as <a href="Core-API.html#coreapi">CoreApi</a>’s log() and the <code>log</code>
 of each host give one. Each method writes a line at its level, with the
 attributes given, which the line’s record holds beside its message, such
@@ -110,7 +114,7 @@ as the id of a block, as <code>blockr.block.id</code>.</p>
 <p><strong>error</strong>(<code>message</code>,
 <code>attributes?</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L26" class="external-link">srcts/types/log.ts:26</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L26" class="external-link">srcts/types/log.ts:26</a></p>
 <p>An error, which an Error gives with its stack.</p>
 <div class="section level5">
 <h5 id="parameters">Parameters<a class="anchor" aria-label="anchor" href="#parameters"></a>
@@ -153,7 +157,7 @@ as the id of a block, as <code>blockr.block.id</code>.</p>
 <p><strong>warn</strong>(<code>message</code>,
 <code>attributes?</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L28" class="external-link">srcts/types/log.ts:28</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L28" class="external-link">srcts/types/log.ts:28</a></p>
 <p>A warning: something went wrong, but what was asked goes on.</p>
 <div class="section level5">
 <h5 id="parameters-1">Parameters<a class="anchor" aria-label="anchor" href="#parameters-1"></a>
@@ -194,7 +198,7 @@ as the id of a block, as <code>blockr.block.id</code>.</p>
 <p><strong>info</strong>(<code>message</code>,
 <code>attributes?</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L30" class="external-link">srcts/types/log.ts:30</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L30" class="external-link">srcts/types/log.ts:30</a></p>
 <p>Something that happened that is worth knowing as the app runs.</p>
 <div class="section level5">
 <h5 id="parameters-2">Parameters<a class="anchor" aria-label="anchor" href="#parameters-2"></a>
@@ -235,7 +239,7 @@ as the id of a block, as <code>blockr.block.id</code>.</p>
 <p><strong>debug</strong>(<code>message</code>,
 <code>attributes?</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L32" class="external-link">srcts/types/log.ts:32</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L32" class="external-link">srcts/types/log.ts:32</a></p>
 <p>A detail that helps find the cause of a problem.</p>
 <div class="section level5">
 <h5 id="parameters-3">Parameters<a class="anchor" aria-label="anchor" href="#parameters-3"></a>
@@ -276,7 +280,7 @@ as the id of a block, as <code>blockr.block.id</code>.</p>
 <p><strong>trace</strong>(<code>message</code>,
 <code>attributes?</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L34" class="external-link">srcts/types/log.ts:34</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L34" class="external-link">srcts/types/log.ts:34</a></p>
 <p>A step of what the code does, finer than debug.</p>
 <div class="section level5">
 <h5 id="parameters-4">Parameters<a class="anchor" aria-label="anchor" href="#parameters-4"></a>
@@ -316,7 +320,7 @@ as the id of a block, as <code>blockr.block.id</code>.</p>
 <div class="section level2">
 <h2 id="logline">LogLine<a class="anchor" aria-label="anchor" href="#logline"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L41" class="external-link">srcts/types/log.ts:41</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L41" class="external-link">srcts/types/log.ts:41</a></p>
 <p>A log line as a logger writes it out, and as the stubs of the hosts
 hold what a module logs.</p>
 <div class="section level3">
@@ -345,7 +349,7 @@ hold what a module logs.</p>
 <td><code>readonly</code></td>
 <td><a href="#loglevel"><code>LogLevel</code></a></td>
 <td>The line’s level.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L43" class="external-link">srcts/types/log.ts:43</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L43" class="external-link">srcts/types/log.ts:43</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -354,7 +358,7 @@ hold what a module logs.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The line’s message.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L45" class="external-link">srcts/types/log.ts:45</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L45" class="external-link">srcts/types/log.ts:45</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -366,7 +370,7 @@ hold what a module logs.</p>
 </td>
 <td>The package that wrote it, or null for a module of a block class
 that is defined outside a package.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L50" class="external-link">srcts/types/log.ts:50</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L50" class="external-link">srcts/types/log.ts:50</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -376,7 +380,7 @@ that is defined outside a package.</td>
 <td><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error" class="external-link"><code>Error</code></a></td>
 <td>The Error that an error was logged with, whose stack goes with
 it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L52" class="external-link">srcts/types/log.ts:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L52" class="external-link">srcts/types/log.ts:52</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -388,7 +392,7 @@ it.</td>
 <a href="JSON.html#json"><code>Json</code></a>&gt;&gt;</td>
 <td>What the line’s record holds beside its message, such as the id of a
 block, as <code>blockr.block.id</code>.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L57" class="external-link">srcts/types/log.ts:57</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L57" class="external-link">srcts/types/log.ts:57</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -398,7 +402,7 @@ block, as <code>blockr.block.id</code>.</td>
 <td><code>number</code></td>
 <td>When it was logged, in milliseconds since the epoch, since the page
 may write it out later, once it knows its logger.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L62" class="external-link">srcts/types/log.ts:62</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L62" class="external-link">srcts/types/log.ts:62</a></td>
 </tr>
 </tbody>
 </table>
@@ -413,7 +417,7 @@ may write it out later, once it knows its logger.</td>
 <code>"warn"</code> | <code>"info"</code> | <code>"debug"</code> |
 <code>"trace"</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/log.ts#L15" class="external-link">srcts/types/log.ts:15</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/log.ts#L15" class="external-link">srcts/types/log.ts:15</a></p>
 <p>The levels of a log line, from the most severe. They are R’s but for
 fatal, which stops R and has nothing to stop in the client.</p>
 </div>

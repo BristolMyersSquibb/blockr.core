@@ -330,8 +330,8 @@ new_board(options = new_n_rows_option(value = 25, label = "Rows"))
 # blockr.core 0.2
 new_board(options = new_n_rows_option(25))
 #> <board>
-#> ID: "cocoa_sloth"
-#> Name: "Cocoa sloth"
+#> ID: "smoky_pipit"
+#> Name: "Smoky pipit"
 #> 
 #> Options:
 #> <board_options[1]>

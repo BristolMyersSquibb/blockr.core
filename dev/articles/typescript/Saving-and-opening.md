@@ -8,7 +8,7 @@ it migrates and drops, and the storage plugin that keeps it.
 ### JsonBoard
 
 Defined in:
-[srcts/types/board.ts:206](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L206)
+[srcts/types/board.ts:206](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L206)
 
 A JSON board, the one format of a board outside the store: the board,
 the version of the format, and the version of every package that the
@@ -23,16 +23,16 @@ versions, while the format versions core’s own.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `format` | `readonly` | `number` | The version of the format. | [srcts/types/board.ts:208](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L208) |
-|  `packages` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `string`\>\> | The version of each package that the board’s block classes, plugin classes and board options come from, by the package’s name. | [srcts/types/board.ts:213](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L213) |
-|  `board` | `readonly` | [`Omit`](https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys)\<[`Board`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#board), `"blocks"` \| `"options"` \| `"plugins"`\> & `object` | The board, with each block, board option and plugin as a JSON board holds it. | [srcts/types/board.ts:218](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L218) |
+|  `format` | `readonly` | `number` | The version of the format. | [srcts/types/board.ts:208](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L208) |
+|  `packages` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, `string`\>\> | The version of each package that the board’s block classes, plugin classes and board options come from, by the package’s name. | [srcts/types/board.ts:213](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L213) |
+|  `board` | `readonly` | [`Omit`](https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys)\<[`Board`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#board), `"blocks"` \| `"options"` \| `"plugins"`\> & `object` | The board, with each block, board option and plugin as a JSON board holds it. | [srcts/types/board.ts:218](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L218) |
 
 ------------------------------------------------------------------------
 
 ### JsonBlock
 
 Defined in:
-[srcts/types/board.ts:240](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L240)
+[srcts/types/board.ts:240](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L240)
 
 A block as a JSON board holds it, with the version of its class’s state,
 which the class’s entry in the block registry gives.
@@ -46,20 +46,20 @@ which the class’s entry in the block registry gives.
 
 | Property | Modifier | Type | Description | Inherited from | Defined in |
 |----|----|----|----|----|----|
-|  `state` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | Its block state: its values for the formals of its class’s `expr`, as `{ n: 6 }`. | [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block).[`state`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#property-blockstate) | [srcts/types/board.ts:153](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L153) |
-|  `name` | `readonly` | `string` | Its name, as the user sees it, as “Head”. | [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block).[`name`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#property-blockname) | [srcts/types/board.ts:155](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L155) |
-|  `locked` | `readonly` | `boolean` \| `null` | Its lock, which fixes its state where the board lock is on: true locks the block, false leaves it open, and null follows the board lock, so that the board lock locks the block. The store’s locked() says which blocks a lock fixes, so that no frontend reads null as open. | [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block).[`locked`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#property-blocklocked) | [srcts/types/board.ts:162](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L162) |
-|  `registry_id` | `readonly` | `object` | Its class’s registry id, as a plain record, as `{ package: "blockr.core", id: "head_block" }`. | \- | [srcts/types/board.ts:245](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L245) |
-| `registry_id.package` | `readonly` | `string` \| `null` | The package of its class, or null for a class that an app script defines. | \- | [srcts/types/board.ts:249](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L249) |
-| `registry_id.id` | `readonly` | `string` | The id of its class within the package. | \- | [srcts/types/board.ts:251](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L251) |
-|  `version` | `readonly` | `number` | The version of its class’s state. | \- | [srcts/types/board.ts:254](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L254) |
+|  `state` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | Its block state: its values for the formals of its class’s `expr`, as `{ n: 6 }`. | [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block).[`state`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#property-blockstate) | [srcts/types/board.ts:153](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L153) |
+|  `name` | `readonly` | `string` | Its name, as the user sees it, as “Head”. | [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block).[`name`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#property-blockname) | [srcts/types/board.ts:155](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L155) |
+|  `locked` | `readonly` | `boolean` \| `null` | Its lock, which fixes its state where the board lock is on: true locks the block, false leaves it open, and null follows the board lock, so that the board lock locks the block. The store’s locked() says which blocks a lock fixes, so that no frontend reads null as open. | [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block).[`locked`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#property-blocklocked) | [srcts/types/board.ts:162](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L162) |
+|  `registry_id` | `readonly` | `object` | Its class’s registry id, as a plain record, as `{ package: "blockr.core", id: "head_block" }`. | \- | [srcts/types/board.ts:245](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L245) |
+| `registry_id.package` | `readonly` | `string` \| `null` | The package of its class, or null for a class that an app script defines. | \- | [srcts/types/board.ts:249](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L249) |
+| `registry_id.id` | `readonly` | `string` | The id of its class within the package. | \- | [srcts/types/board.ts:251](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L251) |
+|  `version` | `readonly` | `number` | The version of its class’s state. | \- | [srcts/types/board.ts:254](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L254) |
 
 ------------------------------------------------------------------------
 
 ### JsonOption
 
 Defined in:
-[srcts/types/board.ts:262](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L262)
+[srcts/types/board.ts:262](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L262)
 
 A board option’s value as a JSON board holds it, under the package and
 the id of the board option, with the version of the value’s shape, which
@@ -69,15 +69,15 @@ the board option’s entry in its package’s listing gives in R.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `value` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The board option’s value. | [srcts/types/board.ts:264](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L264) |
-|  `version` | `readonly` | `number` | The version of the value’s shape. | [srcts/types/board.ts:266](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L266) |
+|  `value` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The board option’s value. | [srcts/types/board.ts:264](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L264) |
+|  `version` | `readonly` | `number` | The version of the value’s shape. | [srcts/types/board.ts:266](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L266) |
 
 ------------------------------------------------------------------------
 
 ### JsonPlugin
 
 Defined in:
-[srcts/types/board.ts:274](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L274)
+[srcts/types/board.ts:274](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L274)
 
 A plugin’s state as a JSON board holds it, under the package and the id
 of the plugin’s class, with the version of the state’s shape, which R’s
@@ -88,8 +88,8 @@ gives for the class.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `state` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The plugin’s state. | [srcts/types/board.ts:276](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L276) |
-|  `version` | `readonly` | `number` | The version of the state’s shape. | [srcts/types/board.ts:278](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/types/board.ts#L278) |
+|  `state` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The plugin’s state. | [srcts/types/board.ts:276](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L276) |
+|  `version` | `readonly` | `number` | The version of the state’s shape. | [srcts/types/board.ts:278](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/types/board.ts#L278) |
 
 ## Opening
 
@@ -99,7 +99,7 @@ gives for the class.
 > [`Block`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#block)\$\$\`"state"\`\$\$
 
 Defined in:
-[srcts/store/registrations.ts:359](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L359)
+[srcts/store/registrations.ts:367](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L367)
 
 A block class’s migration, which converts a block’s state, as a JSON
 board holds it, from the version of the class’s state that the block
@@ -130,7 +130,7 @@ default state and a board option’s `default`.
 ### Dropped
 
 Defined in:
-[srcts/store/open.ts:75](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/open.ts#L75)
+[srcts/store/open.ts:75](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/open.ts#L75)
 
 What the store names of what it dropped as it opened a board, so that
 the user learns what to install.
@@ -139,15 +139,15 @@ the user learns what to install.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `about` | `readonly` | { `package`: `string`; `version`: `string`; } \| { `block`: `string`; `name`: `string`; `registry_id`: [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid); } \| { `plugin`: [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid); } \| { `option`: [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid); `scope?`: `"user"`; } | What the store dropped, as a notification’s `about` names a board object, such as `{ block: "a" }`, with what only its kind of record has. | [srcts/store/open.ts:80](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/open.ts#L80) |
-|  `package` | `readonly` | `string` \| `null` | The package that what the store dropped comes from: the package itself, or the package of a block’s class, of a plugin’s class or of a board option, which their ids hold. It is null where nothing names one, as for a block class that an app script defines, whose id holds no package. | [srcts/store/open.ts:127](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/open.ts#L127) |
+|  `about` | `readonly` | { `package`: `string`; `version`: `string`; } \| { `block`: `string`; `name`: `string`; `registry_id`: [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid); } \| { `plugin`: [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid); } \| { `option`: [`OptionId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#optionid); `scope?`: `"user"`; } | What the store dropped, as a notification’s `about` names a board object, such as `{ block: "a" }`, with what only its kind of record has. | [srcts/store/open.ts:80](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/open.ts#L80) |
+|  `package` | `readonly` | `string` \| `null` | The package that what the store dropped comes from: the package itself, or the package of a block’s class, of a plugin’s class or of a board option, which their ids hold. It is null where nothing names one, as for a block class that an app script defines, whose id holds no package. | [srcts/store/open.ts:127](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/open.ts#L127) |
 
 ## Storage plugins
 
 ### Storage
 
 Defined in:
-[srcts/store/registrations.ts:170](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L170)
+[srcts/store/registrations.ts:178](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L178)
 
 What a storage plugin gives every frontend, as Storage has it
 (<https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#storage>):
@@ -168,7 +168,7 @@ since controls() reads core.lock.
 > **controls**(`args`): readonly [`StorageControl`](#storagecontrol)\[\]
 
 Defined in:
-[srcts/store/registrations.ts:179](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L179)
+[srcts/store/registrations.ts:187](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L187)
 
 The storage controls, in the order in which a frontend draws them. A
 frontend calls it with its
@@ -195,7 +195,7 @@ readonly [`StorageControl`](#storagecontrol)\[\]
 > `optional` **subscribe**(`listener`): () =\> `void`
 
 Defined in:
-[srcts/store/registrations.ts:184](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L184)
+[srcts/store/registrations.ts:192](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L192)
 
 Calls the listener whenever controls() would give something else, such
 as another save status, until the cleanup that it returns runs.
@@ -217,7 +217,7 @@ as another save status, until the cleanup that it returns runs.
 > \| `undefined`\>
 
 Defined in:
-[srcts/store/registrations.ts:199](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L199)
+[srcts/store/registrations.ts:207](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L207)
 
 The text of a board to open in place of the one that R sent, such as the
 board that the page’s URL names for the storage plugin of
@@ -262,7 +262,7 @@ where the call fails
 > `"status"`; `id`: `string`; `text`: `string`; `tooltip?`: `string`; }
 
 Defined in:
-[srcts/store/registrations.ts:209](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L209)
+[srcts/store/registrations.ts:217](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L217)
 
 A storage control: a button, a menu or a status, which a frontend draws
 each in its own look. Its id names it within its list, the controls() or
@@ -280,13 +280,13 @@ by its id apart from the rest.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `kind` | `"button"` | That the control is a button. | [srcts/store/registrations.ts:212](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L212) |
-| `id` | `string` | Its id within its list. | [srcts/store/registrations.ts:214](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L214) |
-| `label` | `string` | What the button says. | [srcts/store/registrations.ts:216](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L216) |
-| `tooltip?` | `string` | What shows as the pointer rests on the button. | [srcts/store/registrations.ts:218](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L218) |
-| `shortcut?` | `string` | Written as a command’s shortcut is, such as “Mod+S”, which a frontend binds, for a button inside a menu too. | [srcts/store/registrations.ts:223](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L223) |
-| `disabled?` | `boolean` | Whether the button runs nothing for now, false unless given. | [srcts/store/registrations.ts:225](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L225) |
-| `run()` | () =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\> | What the button does. The plugin tells the user why it failed, through a notification of its own. A frontend logs a run() that rejects, as a fault of the plugin. | [srcts/store/registrations.ts:231](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L231) |
+| `kind` | `"button"` | That the control is a button. | [srcts/store/registrations.ts:220](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L220) |
+| `id` | `string` | Its id within its list. | [srcts/store/registrations.ts:222](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L222) |
+| `label` | `string` | What the button says. | [srcts/store/registrations.ts:224](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L224) |
+| `tooltip?` | `string` | What shows as the pointer rests on the button. | [srcts/store/registrations.ts:226](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L226) |
+| `shortcut?` | `string` | Written as a command’s shortcut is, such as “Mod+S”, which a frontend binds, for a button inside a menu too. | [srcts/store/registrations.ts:231](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L231) |
+| `disabled?` | `boolean` | Whether the button runs nothing for now, false unless given. | [srcts/store/registrations.ts:233](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L233) |
+| `run()` | () =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\> | What the button does. The plugin tells the user why it failed, through a notification of its own. A frontend logs a run() that rejects, as a fault of the plugin. | [srcts/store/registrations.ts:239](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L239) |
 
 ------------------------------------------------------------------------
 
@@ -297,10 +297,10 @@ by its id apart from the rest.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `kind` | `"menu"` | That the control is a menu. | [srcts/store/registrations.ts:235](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L235) |
-| `id` | `string` | Its id within its list. | [srcts/store/registrations.ts:237](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L237) |
-| `label` | `string` | What the menu’s button says. | [srcts/store/registrations.ts:239](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L239) |
-| `items` | readonly [`StorageControl`](#storagecontrol)\[\] | What opens from it: buttons, statuses and further menus. | [srcts/store/registrations.ts:241](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L241) |
+| `kind` | `"menu"` | That the control is a menu. | [srcts/store/registrations.ts:243](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L243) |
+| `id` | `string` | Its id within its list. | [srcts/store/registrations.ts:245](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L245) |
+| `label` | `string` | What the menu’s button says. | [srcts/store/registrations.ts:247](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L247) |
+| `items` | readonly [`StorageControl`](#storagecontrol)\[\] | What opens from it: buttons, statuses and further menus. | [srcts/store/registrations.ts:249](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L249) |
 
 ------------------------------------------------------------------------
 
@@ -311,7 +311,7 @@ by its id apart from the rest.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `kind` | `"status"` | That the control is a status. | [srcts/store/registrations.ts:245](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L245) |
-| `id` | `string` | Its id within its list. | [srcts/store/registrations.ts:247](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L247) |
-| `text` | `string` | Text that runs nothing, such as “Saved”. | [srcts/store/registrations.ts:249](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L249) |
-| `tooltip?` | `string` | What shows as the pointer rests on the status. | [srcts/store/registrations.ts:251](https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/store/registrations.ts#L251) |
+| `kind` | `"status"` | That the control is a status. | [srcts/store/registrations.ts:253](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L253) |
+| `id` | `string` | Its id within its list. | [srcts/store/registrations.ts:255](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L255) |
+| `text` | `string` | Text that runs nothing, such as “Saved”. | [srcts/store/registrations.ts:257](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L257) |
+| `tooltip?` | `string` | What shows as the pointer rests on the status. | [srcts/store/registrations.ts:259](https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/store/registrations.ts#L259) |

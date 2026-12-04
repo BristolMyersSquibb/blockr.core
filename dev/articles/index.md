@@ -19,12 +19,20 @@
   blockr.core](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.md):
 - [Starting the
   page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md):
+- [Editing the
+  board](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.md):
 - [Evaluating a
   block](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.md):
 - [Core API and the
   hosts](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.md):
 - [Mounting
   modules](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.md):
+- [The store, deltas and
+  steps](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.md):
+- [The command
+  registry](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.md):
+- [Board
+  actions](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.md):
 - [The React SDK, the binding and the
   controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.md):
 - [The build and the

@@ -39,9 +39,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
 <li><a class="dropdown-item" href="../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../articles/starting-the-page.html">Starting the page</a></li>
+    <li><a class="dropdown-item" href="../articles/editing-the-board.html">Editing the board</a></li>
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
+    <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
+    <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -103,11 +107,19 @@
 <li>
 <a href="starting-the-page.html">Starting the page</a> follows the first flow, from <code>startPage()</code> until the plugins have started.</li>
 <li>
+<a href="editing-the-board.html">Editing the board</a> follows the second flow, from a control’s <code>submit()</code> or a board action until the scheduler has raised the revision of each block whose recipe changed.</li>
+<li>
 <a href="evaluating-a-block.html">Evaluating a block</a> follows the third flow, from a frontend’s demand until core mounts the block’s output. It covers the scheduler, the protocol’s client and the Shiny transport.</li>
 <li>
 <a href="core-api.html">Core API and the hosts</a> covers what core gives frontends and plugins, <code>CoreApi</code>, and what it gives the modules that it mounts for a block or a board option, the hosts.</li>
 <li>
 <a href="mounting-modules.html">Mounting modules</a> covers how core loads and mounts the modules of block classes, board options, plugin classes and renderers, and how long each mount lasts.</li>
+<li>
+<a href="store.html">The store, deltas and steps</a> covers the store, how it applies, checks and undoes a step, how it opens and saves a board, and the graph of a board’s links.</li>
+<li>
+<a href="command-registry.html">The command registry</a> covers commands, how the registry runs a command alone or in a batch, and core’s commands.</li>
+<li>
+<a href="board-actions.html">Board actions</a> covers board actions, their menus, quick actions and advanced actions, the roles, and core’s board actions.</li>
 <li>
 <a href="react-sdk.html">The React SDK, the binding and the controls</a> covers what core gives the UIs of modules to draw with and to bind their inputs with, and the helpers for ids and the general helpers.</li>
 <li>
@@ -489,7 +501,9 @@
 <li>The command registry runs the command, or the board action’s batch of commands. It checks each command, and plans its deltas on the board.</li>
 <li>The store applies the deltas as one step of the origin that made them, and announces each delta.</li>
 <li>The scheduler hears each delta. It raises the revision of each block whose recipe the delta changed, and of every block downstream of it.</li>
-</ol></section><section class="level3"><h3 id="an-evaluation">An evaluation<a class="anchor" aria-label="anchor" href="#an-evaluation"></a>
+</ol>
+<p>The guide <a href="editing-the-board.html">Editing the board</a> follows it.</p>
+</section><section class="level3"><h3 id="an-evaluation">An evaluation<a class="anchor" aria-label="anchor" href="#an-evaluation"></a>
 </h3>
 <p>The third flow runs from a frontend’s demand until core mounts the block’s output:</p>
 <ol type="1">

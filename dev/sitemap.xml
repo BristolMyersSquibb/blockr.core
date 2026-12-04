@@ -1,10 +1,13 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/LICENSE.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/block-expressions.html</loc></url>
+<url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html</loc></url>
+<url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/create-block.html</loc></url>
+<url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/get-started.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/index.html</loc></url>
@@ -13,6 +16,7 @@
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/opentelemetry.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html</loc></url>
+<url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Basic-frontend-and-plugins.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.html</loc></url>
 <url><loc>https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Block-UIs.html</loc></url>

@@ -40,9 +40,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
 <li><a class="dropdown-item" href="../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../articles/starting-the-page.html">Starting the page</a></li>
+    <li><a class="dropdown-item" href="../articles/editing-the-board.html">Editing the board</a></li>
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
+    <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
+    <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -154,18 +158,19 @@
 <tr class="odd">
 <td><a href="typescript/Core-API.html#property-coreapistore"><code>store</code></a></td>
 <td>The board, the deltas that change it, its undo history, and <a href="typescript/Store.html#storeopen"><code>open()</code></a>, which opens another board</td>
-<td>The store, in <a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/store" class="external-link"><code>srcts/store</code></a>
-</td>
+<td>The store, in <a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/store" class="external-link"><code>srcts/store</code></a>, which <a href="store.html">The store, deltas and steps</a> covers</td>
 </tr>
 <tr class="even">
 <td><a href="typescript/Core-API.html#property-coreapicommands"><code>commands</code></a></td>
 <td>The command registry, through which every edit runs</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/commands" class="external-link"><code>srcts/commands</code></a></td>
+<td>
+<a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/commands" class="external-link"><code>srcts/commands</code></a>, which <a href="command-registry.html">The command registry</a> covers</td>
 </tr>
 <tr class="odd">
 <td><a href="typescript/Core-API.html#property-coreapiboardactions"><code>boardActions</code></a></td>
 <td>The board actions that a menu of a target offers, their menus and their advanced actions</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/actions" class="external-link"><code>srcts/actions</code></a></td>
+<td>
+<a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/actions" class="external-link"><code>srcts/actions</code></a>, which <a href="board-actions.html">Board actions</a> covers</td>
 </tr>
 <tr class="even">
 <td><a href="typescript/Core-API.html#property-coreapischeduler"><code>scheduler</code></a></td>
@@ -258,7 +263,7 @@
 <p>Core hands out the store and the command registry through <code>CoreApi</code> with one change: it tells the user why either refuses an edit. The function <code>refusing()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/core.ts" class="external-link"><code>core.ts</code></a> wraps the store’s <a href="typescript/Store.html#storeapply"><code>apply()</code></a>, <a href="typescript/Store.html#storeundo"><code>undo()</code></a> and <a href="typescript/Store.html#storeredo"><code>redo()</code></a>, and the command registry’s <a href="typescript/Commands.html#commandsrun"><code>run()</code></a>:</p>
 <ol type="1">
 <li>A plugin makes an edit through <code>core.store</code> or <code>core.commands</code>, of whatever origin.</li>
-<li>The store or the command registry refuses the edit, and throws or rejects with the reason.</li>
+<li>The store or the command registry refuses the edit, and throws or rejects with the reason (<a href="editing-the-board.html#where-an-edit-stops">Where an edit stops</a>).</li>
 <li>Core raises a notification of the code <code>board_edit_failed</code>, which concerns the board. It concerns no block, since core knows the origin of the edit but not the plugin that made it.</li>
 <li>The call still throws or rejects with the reason.</li>
 </ol>
@@ -341,7 +346,7 @@
 <li>It gives the block’s state through <code>state()</code>.</li>
 <li>It gives what the client knows of the block besides its state through <a href="typescript/Blocks.html#blockcontext"><code>context()</code></a>: its name, its status, the revision of each linked input, and the value of each board option that its class reads.</li>
 <li>It announces a change of the state or the context through <code>on()</code>, the state first.</li>
-<li>Its <a href="typescript/Blocks.html#blockhostsubmit"><code>submit()</code></a> runs core’s command <code>change_block</code>, as one step of the user. The store commits the step, and the host announces the new state, before <code>submit()</code> resolves. The command unsets each state arg that the change gives as undefined.</li>
+<li>Its <a href="typescript/Blocks.html#blockhostsubmit"><code>submit()</code></a> runs core’s command <code>change_block</code>, as one step of the user. The store commits the step, and the host announces the new state, before <code>submit()</code> resolves. The command unsets each state arg that the change gives as undefined. The guide <a href="editing-the-board.html">Editing the board</a> follows the edit from there.</li>
 <li>Its <a href="typescript/Blocks.html#blockhostrequest"><code>request()</code></a> sends a request of the block’s class (below).</li>
 <li>Its <a href="typescript/Blocks.html#blockhostevaluate"><code>evaluate()</code></a> has the scheduler evaluate the block once with parameters, such as a save button’s <code>{ save: true }</code>. The block’s <code><a href="../reference/evaluate_block.html">block_eval()</a></code> method reads them.</li>
 <li>Its <code>notify()</code> raises a notification of the block’s UI module, which concerns the block unless it names another board object.</li>

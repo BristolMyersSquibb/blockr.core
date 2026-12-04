@@ -27,6 +27,11 @@ some of the modules:
   page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md)
   follows the first flow, from `startPage()` until the plugins have
   started.
+- [Editing the
+  board](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.md)
+  follows the second flow, from a control’s `submit()` or a board action
+  until the scheduler has raised the revision of each block whose recipe
+  changed.
 - [Evaluating a
   block](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.md)
   follows the third flow, from a frontend’s demand until core mounts the
@@ -41,6 +46,18 @@ some of the modules:
   modules](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.md)
   covers how core loads and mounts the modules of block classes, board
   options, plugin classes and renderers, and how long each mount lasts.
+- [The store, deltas and
+  steps](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.md)
+  covers the store, how it applies, checks and undoes a step, how it
+  opens and saves a board, and the graph of a board’s links.
+- [The command
+  registry](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.md)
+  covers commands, how the registry runs a command alone or in a batch,
+  and core’s commands.
+- [Board
+  actions](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.md)
+  covers board actions, their menus, quick actions and advanced actions,
+  the roles, and core’s board actions.
 - [The React SDK, the binding and the
   controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.md)
   covers what core gives the UIs of modules to draw with and to bind
@@ -227,6 +244,10 @@ of each block whose recipe changed:
     them, and announces each delta.
 4.  The scheduler hears each delta. It raises the revision of each block
     whose recipe the delta changed, and of every block downstream of it.
+
+The guide [Editing the
+board](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.md)
+follows it.
 
 ### An evaluation
 

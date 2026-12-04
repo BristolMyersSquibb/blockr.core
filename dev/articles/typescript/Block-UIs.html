@@ -37,9 +37,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
 <li><a class="dropdown-item" href="../../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../../articles/starting-the-page.html">Starting the page</a></li>
+    <li><a class="dropdown-item" href="../../articles/editing-the-board.html">Editing the board</a></li>
     <li><a class="dropdown-item" href="../../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../../articles/store.html">The store, deltas and steps</a></li>
+    <li><a class="dropdown-item" href="../../articles/command-registry.html">The command registry</a></li>
+    <li><a class="dropdown-item" href="../../articles/board-actions.html">Board actions</a></li>
     <li><a class="dropdown-item" href="../../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -107,7 +111,7 @@ marks no dataset.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/dataset-block/index.tsx#L22" class="external-link">srcts/modules/dataset-block/index.tsx:22</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/dataset-block/index.tsx#L22" class="external-link">srcts/modules/dataset-block/index.tsx:22</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -118,7 +122,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/dataset-block/index.tsx#L45" class="external-link">srcts/modules/dataset-block/index.tsx:45</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/dataset-block/index.tsx#L45" class="external-link">srcts/modules/dataset-block/index.tsx:45</a></p>
 <p>The UI module, which core mounts for each dataset block.</p>
 <div class="section level4">
 <h4 id="type-declaration">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration"></a>
@@ -142,7 +146,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -160,7 +164,7 @@ the block its expression, since no UI sets the code a block runs.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/static-block/index.ts#L15" class="external-link">srcts/modules/static-block/index.ts:15</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/static-block/index.ts#L15" class="external-link">srcts/modules/static-block/index.ts:15</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -171,7 +175,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><code>const</code> <strong>default</strong>: <a href="Blocks.html#blockmodule"><code>BlockModule</code></a>&lt;<a href="../../reference/new_static_block.html"><code>State</code></a>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/static-block/index.ts#L18" class="external-link">srcts/modules/static-block/index.ts:18</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/static-block/index.ts#L18" class="external-link">srcts/modules/static-block/index.ts:18</a></p>
 <p>The UI module, which core mounts for each static block.</p>
 </div>
 </div>
@@ -189,7 +193,7 @@ file_path.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/filebrowser-block/index.tsx#L44" class="external-link">srcts/modules/filebrowser-block/index.tsx:44</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/filebrowser-block/index.tsx#L44" class="external-link">srcts/modules/filebrowser-block/index.tsx:44</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -200,7 +204,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/filebrowser-block/index.tsx#L238" class="external-link">srcts/modules/filebrowser-block/index.tsx:238</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/filebrowser-block/index.tsx#L238" class="external-link">srcts/modules/filebrowser-block/index.tsx:238</a></p>
 <p>The UI module, which core mounts for each file browser block.</p>
 <div class="section level4">
 <h4 id="type-declaration-1">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration-1"></a>
@@ -224,7 +228,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -244,7 +248,7 @@ Button.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/upload-block/index.tsx#L32" class="external-link">srcts/modules/upload-block/index.tsx:32</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/upload-block/index.tsx#L32" class="external-link">srcts/modules/upload-block/index.tsx:32</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -255,7 +259,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/upload-block/index.tsx#L118" class="external-link">srcts/modules/upload-block/index.tsx:118</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/upload-block/index.tsx#L118" class="external-link">srcts/modules/upload-block/index.tsx:118</a></p>
 <p>The UI module, which core mounts for each upload block.</p>
 <div class="section level4">
 <h4 id="type-declaration-2">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration-2"></a>
@@ -279,7 +283,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -297,7 +301,7 @@ for the quoting characters, which utils::read.table() takes.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/csv-block/index.tsx#L18" class="external-link">srcts/modules/csv-block/index.tsx:18</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/csv-block/index.tsx#L18" class="external-link">srcts/modules/csv-block/index.tsx:18</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -308,7 +312,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/csv-block/index.tsx#L30" class="external-link">srcts/modules/csv-block/index.tsx:30</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/csv-block/index.tsx#L30" class="external-link">srcts/modules/csv-block/index.tsx:30</a></p>
 <p>The UI module, which core mounts for each CSV block.</p>
 <div class="section level4">
 <h4 id="type-declaration-3">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration-3"></a>
@@ -332,7 +336,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -354,7 +358,7 @@ older data, so the number field marks no number above it.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/head-block/index.tsx#L23" class="external-link">srcts/modules/head-block/index.tsx:23</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/head-block/index.tsx#L23" class="external-link">srcts/modules/head-block/index.tsx:23</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -365,7 +369,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/head-block/index.tsx#L49" class="external-link">srcts/modules/head-block/index.tsx:49</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/head-block/index.tsx#L49" class="external-link">srcts/modules/head-block/index.tsx:49</a></p>
 <p>The UI module, which core mounts for each head block.</p>
 <div class="section level4">
 <h4 id="type-declaration-4">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration-4"></a>
@@ -389,7 +393,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -413,7 +417,7 @@ a right join.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/merge-block/index.tsx#L28" class="external-link">srcts/modules/merge-block/index.tsx:28</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/merge-block/index.tsx#L28" class="external-link">srcts/modules/merge-block/index.tsx:28</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -424,7 +428,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/merge-block/index.tsx#L84" class="external-link">srcts/modules/merge-block/index.tsx:84</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/merge-block/index.tsx#L84" class="external-link">srcts/modules/merge-block/index.tsx:84</a></p>
 <p>The UI module, which core mounts for each merge block.</p>
 <div class="section level4">
 <h4 id="type-declaration-5">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration-5"></a>
@@ -448,7 +452,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -466,7 +470,7 @@ has no state args.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/rbind-block/index.ts#L14" class="external-link">srcts/modules/rbind-block/index.ts:14</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/rbind-block/index.ts#L14" class="external-link">srcts/modules/rbind-block/index.ts:14</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -477,7 +481,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><code>const</code> <strong>default</strong>: <a href="Blocks.html#blockmodule"><code>BlockModule</code></a>&lt;<a href="../../reference/new_rbind_block.html"><code>State</code></a>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/rbind-block/index.ts#L17" class="external-link">srcts/modules/rbind-block/index.ts:17</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/rbind-block/index.ts#L17" class="external-link">srcts/modules/rbind-block/index.ts:17</a></p>
 <p>The UI module, which core mounts for each row-bind block.</p>
 </div>
 </div>
@@ -494,7 +498,7 @@ the browser does not check the spelling of.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/subset-block/index.tsx#L19" class="external-link">srcts/modules/subset-block/index.tsx:19</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/subset-block/index.tsx#L19" class="external-link">srcts/modules/subset-block/index.tsx:19</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -505,7 +509,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/subset-block/index.tsx#L31" class="external-link">srcts/modules/subset-block/index.tsx:31</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/subset-block/index.tsx#L31" class="external-link">srcts/modules/subset-block/index.tsx:31</a></p>
 <p>The UI module, which core mounts for each subset block.</p>
 <div class="section level4">
 <h4 id="type-declaration-6">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration-6"></a>
@@ -529,7 +533,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -548,7 +552,7 @@ runs.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/fixed-block/index.ts#L15" class="external-link">srcts/modules/fixed-block/index.ts:15</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/fixed-block/index.ts#L15" class="external-link">srcts/modules/fixed-block/index.ts:15</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -559,7 +563,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><code>const</code> <strong>default</strong>: <a href="Blocks.html#blockmodule"><code>BlockModule</code></a>&lt;<a href="../../reference/new_fixed_block.html"><code>State</code></a>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/fixed-block/index.ts#L18" class="external-link">srcts/modules/fixed-block/index.ts:18</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/fixed-block/index.ts#L18" class="external-link">srcts/modules/fixed-block/index.ts:18</a></p>
 <p>The UI module, which core mounts for each fixed block.</p>
 </div>
 </div>
@@ -577,7 +581,7 @@ are those of older data, so the selects mark no column.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/scatter-block/index.tsx#L22" class="external-link">srcts/modules/scatter-block/index.tsx:22</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/scatter-block/index.tsx#L22" class="external-link">srcts/modules/scatter-block/index.tsx:22</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -588,7 +592,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/scatter-block/index.tsx#L41" class="external-link">srcts/modules/scatter-block/index.tsx:41</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/scatter-block/index.tsx#L41" class="external-link">srcts/modules/scatter-block/index.tsx:41</a></p>
 <p>The UI module, which core mounts for each scatter block.</p>
 <div class="section level4">
 <h4 id="type-declaration-7">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration-7"></a>
@@ -612,7 +616,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -630,7 +634,7 @@ fills in, which refers to each input by the name of its link.</p>
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/glue-block/index.tsx#L18" class="external-link">srcts/modules/glue-block/index.tsx:18</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/glue-block/index.tsx#L18" class="external-link">srcts/modules/glue-block/index.tsx:18</a></p>
 <p>The major of core’s JS API that the module was built against, which
 core checks as it loads the module.</p>
 <hr>
@@ -641,7 +645,7 @@ core checks as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/modules/glue-block/index.tsx#L29" class="external-link">srcts/modules/glue-block/index.tsx:29</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/modules/glue-block/index.tsx#L29" class="external-link">srcts/modules/glue-block/index.tsx:29</a></p>
 <p>The UI module, which core mounts for each glue block.</p>
 <div class="section level4">
 <h4 id="type-declaration-8">Type Declaration<a class="anchor" aria-label="anchor" href="#type-declaration-8"></a>
@@ -665,7 +669,7 @@ core checks as it loads the module.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0a4b82aa28b3db8cf658233170aeb819570ba6cd/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/73cc78a9a38f6dc82de2a9edbb8f6eefa11b0d12/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 </div>

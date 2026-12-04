@@ -54,9 +54,9 @@ each out as it is, narrowed, or with a notification of what fails:
 
 | Member | What it gives | Where it comes from |
 |----|----|----|
-| [`store`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapistore) | The board, the deltas that change it, its undo history, and [`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen), which opens another board | The store, in [`srcts/store`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/store) |
-| [`commands`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapicommands) | The command registry, through which every edit runs | [`srcts/commands`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/commands) |
-| [`boardActions`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiboardactions) | The board actions that a menu of a target offers, their menus and their advanced actions | [`srcts/actions`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/actions) |
+| [`store`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapistore) | The board, the deltas that change it, its undo history, and [`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen), which opens another board | The store, in [`srcts/store`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/store), which [The store, deltas and steps](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.md) covers |
+| [`commands`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapicommands) | The command registry, through which every edit runs | [`srcts/commands`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/commands), which [The command registry](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.md) covers |
+| [`boardActions`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiboardactions) | The board actions that a menu of a target offers, their menus and their advanced actions | [`srcts/actions`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/actions), which [Board actions](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.md) covers |
 | [`scheduler`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapischeduler) | The scheduler’s `demand()`, `evaluate()`, `invalidate()`, `status()` and `subscribe()`, without the methods that core alone calls | [`srcts/scheduler`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/scheduler) |
 | [`blockRegistry()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapiblockregistry) | The block registry, as R’s reply to `hello` gives it | The store |
 | [`options`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapioptions) | The board options that packages register, and the value that the board holds of each | The store |
@@ -93,7 +93,8 @@ and the command registry’s
 1.  A plugin makes an edit through `core.store` or `core.commands`, of
     whatever origin.
 2.  The store or the command registry refuses the edit, and throws or
-    rejects with the reason.
+    rejects with the reason ([Where an edit
+    stops](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.html#where-an-edit-stops)).
 3.  Core raises a notification of the code `board_edit_failed`, which
     concerns the board. It concerns no block, since core knows the
     origin of the edit but not the plugin that made it.
@@ -264,7 +265,9 @@ makes:
   runs core’s command `change_block`, as one step of the user. The store
   commits the step, and the host announces the new state, before
   `submit()` resolves. The command unsets each state arg that the change
-  gives as undefined.
+  gives as undefined. The guide [Editing the
+  board](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/editing-the-board.md)
+  follows the edit from there.
 - Its
   [`request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#blockhostrequest)
   sends a request of the block’s class (below).

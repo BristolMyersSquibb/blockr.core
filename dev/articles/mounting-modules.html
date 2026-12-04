@@ -40,9 +40,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-client-guides">
 <li><a class="dropdown-item" href="../articles/client.html">The client of blockr.core</a></li>
     <li><a class="dropdown-item" href="../articles/starting-the-page.html">Starting the page</a></li>
+    <li><a class="dropdown-item" href="../articles/editing-the-board.html">Editing the board</a></li>
     <li><a class="dropdown-item" href="../articles/evaluating-a-block.html">Evaluating a block</a></li>
     <li><a class="dropdown-item" href="../articles/core-api.html">Core API and the hosts</a></li>
     <li><a class="dropdown-item" href="../articles/mounting-modules.html">Mounting modules</a></li>
+    <li><a class="dropdown-item" href="../articles/store.html">The store, deltas and steps</a></li>
+    <li><a class="dropdown-item" href="../articles/command-registry.html">The command registry</a></li>
+    <li><a class="dropdown-item" href="../articles/board-actions.html">Board actions</a></li>
     <li><a class="dropdown-item" href="../articles/react-sdk.html">The React SDK, the binding and the controls</a></li>
     <li><a class="dropdown-item" href="../articles/build-and-tests.html">The build and the tests</a></li>
   </ul>
@@ -166,7 +170,7 @@
 </tbody>
 </table>
 <p>A frontend decides where a block’s UI, a block’s output, a board option’s UI and a plugin’s UI go. Core fills the element that the frontend gives, so a block class works under every frontend. The frontend also decides how long each of these stays mounted. Core ends a mount earlier only where what the module draws goes away: the block leaves the board, or another board opens.</p>
-<p>Core also mounts the advanced actions of board actions, and draws their menus through a module that a blockr option names. Both belong to board actions, so this guide leaves them out.</p>
+<p>Core also mounts the advanced actions of board actions, and draws their menus through a module that a blockr option names. Both belong to board actions, so this guide leaves them to the guide <a href="board-actions.html">Board actions</a>.</p>
 </section><section class="level2"><h2 id="loading-a-module">Loading a module<a class="anchor" aria-label="anchor" href="#loading-a-module"></a>
 </h2>
 <p>Core loads every module through one loader per page, <code>createLoader()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/load.ts" class="external-link"><code>load.ts</code></a>:</p>

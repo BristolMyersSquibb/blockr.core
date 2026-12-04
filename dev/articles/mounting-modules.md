@@ -59,7 +59,8 @@ leaves the board, or another board opens.
 
 Core also mounts the advanced actions of board actions, and draws their
 menus through a module that a blockr option names. Both belong to board
-actions, so this guide leaves them out.
+actions, so this guide leaves them to the guide [Board
+actions](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.md).
 
 ## Loading a module
 
