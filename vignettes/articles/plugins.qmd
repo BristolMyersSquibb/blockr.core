@@ -88,6 +88,11 @@ It throws for:
 
 Core also refuses the whole class where the command registry refuses one of its commands.
 It does the same where one of the class's board actions breaks a rule of board actions, or one of its roles a rule of roles.
+It refuses a class, too, if the class disagrees with R about whether its plugin is the app's frontend or its storage plugin.
+In R, a plugin is a frontend if its class extends `frontend_plugin`, and a storage plugin if its class extends `storage_plugin`.
+R's reply to `hello` says `frontend: true` or `storage: true` in the entry of such a plugin.
+So core refuses a class that has `frontend` if the plugin's entry does not say `frontend: true`, and a class that lacks `frontend` if the entry does.
+It checks `storage` in the same way ([`plugins.ts`][plugins-ts]).
 Core then opens no board, and the page names the module and its package ([What the page shows where core cannot start](starting-the-page.html#what-the-page-shows-where-core-cannot-start)).
 
 ### A plugin's state

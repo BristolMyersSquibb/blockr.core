@@ -72,11 +72,12 @@ So an app with blockr.storage installed saves through the storage plugin of bloc
 An app whose rows hold no storage plugin runs none, and its frontend draws no storage controls.
 
 In the client, a plugin is a storage plugin where its class has `storage`.
+Core refuses a plugin class that has `storage` if R does not run its plugin as the app's storage plugin, and a class that lacks `storage` if R does.
+The page then shows why in place of the board ([Registering a class](plugins.html#registering-a-class)).
+So a package keeps the two sides in step: its class extends `storage_plugin` in R if its module gives `storage`, and only then.
 The method `storage()` of [`CoreApi.plugins`](typescript/Core-API.html#property-coreapiplugins) gives the `storage` of the app's storage plugin, or undefined where the app runs none.
 Core makes the method in `runPlugins()` of [`srcts/core/plugins.ts`][plugins-ts].
-The method takes the first of the app's plugins whose class has `storage`, among those that `inRole()` of [`srcts/store/plugins.ts`][store-plugins-ts] finds.
-Neither R nor the client checks one side against the other.
-So a package keeps the two sides in step: its class extends `storage_plugin` in R where its module gives `storage`, and only there.
+The method finds the plugin whose class has `storage` with `inRole()` of [`srcts/store/plugins.ts`][store-plugins-ts].
 
 Core's storage plugin keeps no state, so the board holds nothing for it.
 So a board that the user saved through it opens in any app, and from then on saves through that app's storage plugin.
@@ -141,7 +142,7 @@ sequenceDiagram
 
 Where something fails, the board on the page stays open:
 
-- Where the plugin cannot read the file, it raises an error of the code `board_open_failed` about itself, through `core.notifications.notify()`.
+- Where the plugin cannot read the file, it raises an error of the code `board_open_failed` about itself, through `core.notifications.notify()`, and logs the failure at error, with its stack.
   The basic frontend shows it as a toast, and `run()` resolves.
 - Where core refuses the board, or the board fails to open after all, core tells the user why, and [`open()`](typescript/Store.html#storeopen) rejects with the reason, as the guide to starting the page has it.
   So `run()` rejects too, and the basic frontend logs the rejection, and raises nothing more.

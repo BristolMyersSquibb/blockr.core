@@ -103,9 +103,7 @@ sequenceDiagram
 7. Core registers the default export of each module under the id that the reply gives it.
    A board option goes into the store's [`options`](typescript/Board-options.html#options), and a plugin class into the store's [`plugins`](typescript/Plugins.html#plugins).
    The board actions and the roles of a plugin class go into the board actions, and its commands into the command registry.
-   Core checks each plugin class against the plugin's entry in the reply.
-   The entry says whether R runs the plugin as the app's frontend or as its storage plugin, which R tells by the plugin's class in R.
-   Core refuses a class that has `frontend` or `storage` where the entry does not say so, or lacks it where the entry does.
+   Core refuses a plugin class that disagrees with its plugin's entry in the reply about whether R runs the plugin as the app's frontend or as its storage plugin ([Registering a class](plugins.html#registering-a-class)).
 8. Core chooses the board action that plays each role: the one that the blockr option `board_actions` picks for the role, or else the role's default.
 9. Core creates the scheduler and [`CoreApi`](typescript/Core-API.html#coreapi).
    The scheduler sends R nothing yet.
