@@ -958,7 +958,7 @@ latest_results <- function(ev, alone = FALSE) {
 # A line in the head sets that attribute before the page first paints, so that
 # the loading note draws in the page's mode too (see `mode_script()`).
 # Its head names the files that the page imports as it starts, the `modules`
-# given among them, for the browser to fetch at once (see `preload_links()`).
+# given among them, for the browser to fetch at once (see `preload_tags()`).
 # R makes the page for each request, so that its URLs name the files that R
 # serves now.
 # In Shiny's test mode, as shinytest2 starts an app, the module script also
@@ -990,7 +990,7 @@ serve_page <- function(alone = FALSE,
       shiny::tags$link(rel = "stylesheet", href = runtime[["css"]]),
       category_head(colors),
       theme_head(themes),
-      preload_links(runtime[["module"]], modules)
+      preload_tags(runtime[["module"]], modules)
     ),
     shiny::tags$div(id = "blockr-page", loading_note()),
     shiny::tags$script(type = "module", shiny::HTML(script))
