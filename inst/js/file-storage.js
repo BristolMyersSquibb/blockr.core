@@ -5,6 +5,7 @@ import {
   asNumber,
   download,
   errorMessage,
+  fileName,
   isObject,
   jsonEqual,
   listing,
@@ -59,12 +60,6 @@ async function openBoard(core, plugin, doc) {
     return;
   }
   if (text !== null) await core.store.open(text);
-}
-function fileName(board, now = /* @__PURE__ */ new Date()) {
-  const two = (n) => String(n).padStart(2, "0");
-  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
-  return `${board.id}_${date}_${time}.json`;
 }
 
 // srcts/modules/file-storage/index.ts

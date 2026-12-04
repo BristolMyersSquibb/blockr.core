@@ -1,1 +1,1 @@
-export { coreStorage, fileName } from "./storage.ts";
+export { coreStorage } from "./storage.ts";
