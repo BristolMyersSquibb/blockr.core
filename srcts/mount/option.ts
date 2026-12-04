@@ -20,6 +20,9 @@
 // registry refuses a submit, core tells the user why through a notification
 // of the code `board_edit_failed` about the board option, unless the submit's
 // notifier takes it, and submit() rejects with the reason.
+// The host stays bound to its board after the mount has ended, so that the UI
+// can submit an edit still pending as it unmounts. Its submit() and request()
+// reject only once another board opens.
 // Where the UI fails in render(), the error names the board option, by its
 // package and its id. Core leaves the element empty, so that the frontend
 // alone says where the failure shows, and raises a notification that concerns
@@ -111,8 +114,11 @@ export function mountOption(deps: OptionDeps, el: HTMLElement, given: OptionId):
   // What withdraws each notification that the module raised and that holds.
   const notified = new Set<() => void>();
 
+  // Whether the host is still bound to its board, so that an edit never lands
+  // on a board opened in the meantime. It is bound after the mount has ended
+  // too, so that the UI can submit an edit still pending as it unmounts.
   function bound(): boolean {
-    return !ended() && !deps.replaced.aborted;
+    return !deps.replaced.aborted;
   }
 
   const unboundError = (): Error =>

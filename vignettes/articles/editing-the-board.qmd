@@ -153,7 +153,7 @@ Core's inputs do so, since they show the reason below themselves.
 The call rejects with the reason either way ([Notifications](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#taking-a-calls-notifications)).
 
 A submit can also stop at its host, before it reaches the command registry.
-A host refuses a submit once it is no longer bound: a block's host once another board has opened or its block has left the board, and a board option's host once another board has opened or its mount has ended.
+A host refuses a submit once it is no longer bound: a block's host once another board has opened or its block has left the board, and a board option's host once another board has opened.
 Its `submit()` then rejects at once, and raises no notification ([A block's host](core-api.html#a-blocks-host), [A board option's host](core-api.html#a-board-options-host)).
 
 ## Spans
