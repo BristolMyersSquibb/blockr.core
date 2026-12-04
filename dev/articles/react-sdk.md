@@ -98,7 +98,8 @@ contract](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#the-co
 - It submits a pick at once, through `commit()`. It submits typing once
   the user pauses for `PAUSE`, 500 milliseconds, through `type()`. It
   submits typing at once where the user presses Enter or leaves the
-  control, through [`flush()`](https://rdrr.io/r/base/connections.html).
+  control, through
+  [`flush()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.html#bindingflush).
   So a burst of typing is one edit, and one step that undo takes back.
 - It builds each change from the state as the host holds it at that
   moment. So an edit made meanwhile stays, such as a condition that the
@@ -332,9 +333,9 @@ takes the host and the signal with which core mounted the module:
 1.  The function creates an element, `el`, and a React root in it. The
     module puts `el` into its own element.
 2.  Each call of the module, such as
-    [`text()`](https://rdrr.io/r/graphics/text.html) or `comboBox()`,
-    binds its key, or its two functions, with `bind()`, and adds an
-    input to the controls.
+    [`text()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Controls.html#controlstext)
+    or `comboBox()`, binds its key, or its two functions, with `bind()`,
+    and adds an input to the controls.
 3.  The controls draw again before each such call returns, inside
     `flushSync()`. They also draw again whenever a binding shows a value
     or settles a submit. So a module and its tests find the inputs in

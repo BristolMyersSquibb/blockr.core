@@ -113,9 +113,8 @@ call of
 applies one step, whether it gets one delta or several. The deltas of a
 command, of a batch, of an undo or of a redo each make one step.
 
-The store takes these steps in
-[`apply()`](https://rdrr.io/r/base/apply.html) of
-[`store.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/store.ts):
+The store takes these steps in [`apply()` of
+`store.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/store.ts):
 
 1.  The store refuses the call where it is applying or announcing a
     change already. So a subscriber, the `update` of a plugin’s class or
@@ -203,7 +202,8 @@ options](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.13#which-
 A delta whose inverse is empty, and that sets or removes no value of a
 board option, changes nothing. The store drops it. A step of such deltas
 is no step: the store announces nothing, and
-[`apply()`](https://rdrr.io/r/base/apply.html) returns `false`.
+[`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeapply)
+returns `false`.
 
 The commit refuses a delta that removes, moves or changes what the board
 lacks, or adds what the board holds already, as
@@ -321,19 +321,20 @@ one of its deltas. It keeps none for a step that sets only values of
 board options, and none for a delta with `undo: false`. The command
 registry sets `undo: false` on each delta of a command that has it, such
 as a command that changes only what the user looks at. A caller of
-[`apply()`](https://rdrr.io/r/base/apply.html) may pass
-`{ undo: false }` for every delta of a step. A step that takes no undo
-step leaves the undo list and the redo list as they are.
+[`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeapply)
+may pass `{ undo: false }` for every delta of a step. A step that takes
+no undo step leaves the undo list and the redo list as they are.
 
 ### A dry run
 
 The method
 [`dryRun()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storedryrun)
 expands, commits and checks deltas as
-[`apply()`](https://rdrr.io/r/base/apply.html) does, and returns the
-board that they leave. It holds nothing, announces nothing and calls no
-`afterStep`. The command registry plans each command of a batch on the
-board that a dry run of the deltas before it gives ([Running a
+[`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeapply)
+does, and returns the board that they leave. It holds nothing, announces
+nothing and calls no `afterStep`. The command registry plans each
+command of a batch on the board that a dry run of the deltas before it
+gives ([Running a
 batch](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html#running-a-batch)).
 
 ## Undo and redo
@@ -360,10 +361,10 @@ The store takes these steps in `revert()` of
     the places in stacks of blocks that are gone, and each patch whose
     path leads nowhere now.
 3.  It applies the fitted inverses as a step, as
-    [`apply()`](https://rdrr.io/r/base/apply.html) does: it expands,
-    commits and checks each, and calls the `afterStep` of each plugin’s
-    class. An entry that the step removed goes back before the entry
-    that followed it, or last where that entry is gone.
+    [`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeapply)
+    does: it expands, commits and checks each, and calls the `afterStep`
+    of each plugin’s class. An entry that the step removed goes back
+    before the entry that followed it, or last where that entry is gone.
 4.  It gives each block and plugin that the undo changed a new edit id.
 5.  It moves the step to the other list, with the inverses that take the
     undo back, so that a redo applies them.
@@ -390,14 +391,16 @@ opening board that R sent in its reply to `hello`. A store opens one
 board, and refuses another once it holds one. Under the load lock, it
 opens no text, and only the opening board.
 
-Through `CoreApi`, [`open()`](https://rdrr.io/r/base/connections.html)
+Through `CoreApi`,
+[`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen)
 starts core again in place, with a new store for the board ([Starting
 again for a board that opens
 later](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#starting-again-for-a-board-that-opens-later)).
 The guide [Starting the
 page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md)
 shows where core calls
-[`open()`](https://rdrr.io/r/base/connections.html) as the page starts.
+[`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen)
+as the page starts.
 
 The store opens every board in the same steps, in `openJsonBoard()` of
 [`open.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/open.ts):
@@ -457,10 +460,10 @@ plugin’s state and of each board option’s value. It leaves out the value
 of each board option that keeps its value with the user. The method
 [`save()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storesave)
 gives the text of that JSON board, which
-[`open()`](https://rdrr.io/r/base/connections.html) opens to the same
-board. The store saves nothing itself: a storage plugin decides where
-the text goes. It asks R for nothing, so a board saves while R is busy
-or gone.
+[`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen)
+opens to the same board. The store saves nothing itself: a storage
+plugin decides where the text goes. It asks R for nothing, so a board
+saves while R is busy or gone.
 
 ## Ids
 

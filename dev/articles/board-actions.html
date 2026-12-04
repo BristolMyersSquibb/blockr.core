@@ -235,8 +235,8 @@
 <li>Core opens a menu at the anchor, with a row for each board action that it kept, and the module that draws menus draws it (<a href="#the-module-that-draws-menus">The module that draws menus</a>).</li>
 <li>The user picks a row. Core runs the board action’s <code>run()</code>, or shows its quick action as the menu’s next level. Where the board action has no quick action for the target, core opens its advanced action.</li>
 </ol>
-<p>The method <code>on()</code> of <a href="typescript/Core-API.html#property-coreapiboardactions"><code>CoreApi.boardActions</code></a> gives the board actions that a menu of a target offers. It gives core’s first, in the order of their table, then each package’s, in the order of the app’s plugins and as its class lists them. Of the board actions that name a role, it gives only the one that plays the role, in the place of the role’s default. A menu leaves out a board action whose <code>offers()</code> fails, rather than greying it out. Under the board lock, every one of core’s board actions but Copy block ID fails its <code>offers()</code>. Where no board action applies to the target, <code><a href="https://rdrr.io/r/utils/menu.html" class="external-link">menu()</a></code> opens nothing.</p>
-<p>The caller of <code><a href="https://rdrr.io/r/utils/menu.html" class="external-link">menu()</a></code> and <code>trigger()</code> gives these options (<a href="typescript/Board-actions.html#menuopts"><code>MenuOpts</code></a>):</p>
+<p>The method <code>on()</code> of <a href="typescript/Core-API.html#property-coreapiboardactions"><code>CoreApi.boardActions</code></a> gives the board actions that a menu of a target offers. It gives core’s first, in the order of their table, then each package’s, in the order of the app’s plugins and as its class lists them. Of the board actions that name a role, it gives only the one that plays the role, in the place of the role’s default. A menu leaves out a board action whose <code>offers()</code> fails, rather than greying it out. Under the board lock, every one of core’s board actions but Copy block ID fails its <code>offers()</code>. Where no board action applies to the target, <a href="typescript/Core-API.html#property-coreapiboardactions"><code>menu()</code></a> opens nothing.</p>
+<p>The caller of <a href="typescript/Core-API.html#property-coreapiboardactions"><code>menu()</code></a> and <code>trigger()</code> gives these options (<a href="typescript/Board-actions.html#menuopts"><code>MenuOpts</code></a>):</p>
 <table class="table caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -286,7 +286,7 @@
 <p>A quick action is a level of rows that shows at the trigger, in which a row may open a further level at the same spot (<a href="typescript/Board-actions.html#quicklevel"><code>QuickLevel</code></a>). The rows come in three kinds (<a href="typescript/Board-actions.html#quickrow"><code>QuickRow</code></a>):</p>
 <ul>
 <li>An item, which the user picks. Its <code>pick()</code> returns the batch to run or the next level, or a promise of either.</li>
-<li>A multi, whose choices the user ticks. Its <code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code> returns the batch that applies the ticks as the menu closes.</li>
+<li>A multi, whose choices the user ticks. Its <a href="typescript/Board-actions.html#quickrow"><code>apply()</code></a> returns the batch that applies the ticks as the menu closes.</li>
 <li>A text row, a field, as for a name. Its <code>check()</code> refuses a value in place, and its <code>submit()</code> returns the batch of the value.</li>
 </ul>
 <p>Core runs every menu by the rules of a quick action, in <code>openMenu()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/quick.ts" class="external-link"><code>quick.ts</code></a>, which draws nothing:</p>
@@ -299,13 +299,13 @@
 <li>While a promise of <code>quick()</code> or <code>pick()</code> is pending, the menu shows that it is loading. Where the promise rejects, the menu shows the error’s message in place of the rows.</li>
 <li>Where the board action has an advanced action, each level shows the open icon. A click on it closes the menu and opens the advanced action, with the level’s <code>picked</code> or the item’s <code>advanced</code>, and with the filter’s text.</li>
 </ul>
-<p>A function of a quick action that throws, or returns what is no level or no batch, is a fault of the board action’s package. Core logs it at error, and the menu shows the message in place of the rows. A board action’s <code>run()</code> and a multi’s <code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code> run after the menu has closed. So core tells the user of their faults through a notification of the code <code>board_action_failed</code>.</p>
+<p>A function of a quick action that throws, or returns what is no level or no batch, is a fault of the board action’s package. Core logs it at error, and the menu shows the message in place of the rows. A board action’s <code>run()</code> and a multi’s <a href="typescript/Board-actions.html#quickrow"><code>apply()</code></a> run after the menu has closed. So core tells the user of their faults through a notification of the code <code>board_action_failed</code>.</p>
 <section class="level3"><h3 id="the-module-that-draws-menus">The module that draws menus<a class="anchor" aria-label="anchor" href="#the-module-that-draws-menus"></a>
 </h3>
 <p>The module that the blockr option <code>board_action_menu</code> names draws every menu (<a href="typescript/Board-actions.html#menumodule"><code>MenuModule</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/module.ts" class="external-link"><code>module.ts</code></a>). It is core’s own menu, the module <code>board_action_menu</code> of blockr.core, unless the app names another (<a href="#cores-menu">Core’s menu</a>). Core draws each menu with the module in these steps:</p>
 <ol type="1">
 <li>Core calls the module’s <code>render()</code> with the open menu (<a href="typescript/Board-actions.html#openmenu"><code>OpenMenu</code></a>), the element that the user triggered from, and the box at which the menu opens.</li>
-<li>The module draws the level that the menu’s <code><a href="https://rdrr.io/r/base/get.html" class="external-link">get()</a></code> returns, and draws it again whenever the menu’s <code>subscribe()</code> calls back.</li>
+<li>The module draws the level that the menu’s <a href="typescript/Board-actions.html#property-openmenuget"><code>get()</code></a> returns, and draws it again whenever the menu’s <code>subscribe()</code> calls back.</li>
 <li>The module calls a member of the menu for each thing that the user does, such as <code>pick()</code> for a click on a row.</li>
 <li>Core calls the functions of the board action’s rows, and runs the batch that they return.</li>
 <li>As the menu closes, core calls the function that <code>render()</code> returned, and gives the keyboard’s focus back to the element that the user triggered from.</li>
@@ -316,7 +316,7 @@
 <p>An advanced action is a module that holds every option of its board action, as the block picker holds a new block’s class, id, name and input (<a href="typescript/Board-actions.html#advancedmodule"><code>AdvancedModule</code></a>). Core renders it with the element, <code>CoreApi</code>, the target, a signal and <code>done()</code>. Opened from an open icon, it also gets what the level or the item picked, and the filter’s text. It runs nothing before the user applies it. Then it hands all of its edits to <code>done()</code> as one batch, which runs as one step.</p>
 <p>Core shows an advanced action in the first of these places that is given (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/advanced.ts" class="external-link"><code>advanced.ts</code></a>):</p>
 <ol type="1">
-<li>The <code>advanced()</code> that the caller of <code><a href="https://rdrr.io/r/utils/menu.html" class="external-link">menu()</a></code> or <code>trigger()</code> gives.</li>
+<li>The <code>advanced()</code> that the caller of <a href="typescript/Core-API.html#property-coreapiboardactions"><code>menu()</code></a> or <code>trigger()</code> gives.</li>
 <li>The member <a href="typescript/Plugins.html#frontendmoduleadvanced"><code>advanced()</code></a> of the frontend’s module, as the dock shows an advanced action in its sidebar.</li>
 <li>Core’s dialog, a modal dialog of blockr.ui that is at least 420 px wide (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/dialog.tsx" class="external-link"><code>dialog.tsx</code></a>).</li>
 </ol>
@@ -571,10 +571,6 @@
 </h2>
 <p>A board action raises these notifications:</p>
 <table class="table caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead><tr class="header">
 <th>Code</th>
 <th>When core raises it</th>
@@ -586,7 +582,7 @@
 </tr>
 <tr class="even">
 <td><code>board_action_failed</code></td>
-<td>A board action’s <code>run()</code>, or a multi’s <code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code>, throws, rejects or returns no batch. It concerns the plugin whose class lists the board action.</td>
+<td>A board action’s <code>run()</code>, or a multi’s <a href="typescript/Board-actions.html#quickrow"><code>apply()</code></a>, throws, rejects or returns no batch. It concerns the plugin whose class lists the board action.</td>
 </tr>
 <tr class="odd">
 <td><code>module_failed</code></td>
@@ -612,7 +608,7 @@
 <li>
 <strong>Calls:</strong> the command registry of <code>CoreApi</code>, which plans and runs the batches and runs the preflights. It reads and follows the store’s board, renders advanced actions through the mounts, raises notifications of the board, and writes to the log. Core’s board actions draw with blockr.ui’s components, and those that add a block draw the block picker of <a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/picker" class="external-link"><code>srcts/picker</code></a>.</li>
 <li>
-<strong>Tests:</strong> <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/actions.test.ts" class="external-link"><code>actions.test.ts</code></a>, under <code>the board actions that core registers</code>, <code>on()</code>, <code><a href="https://rdrr.io/r/utils/menu.html" class="external-link">menu()</a></code> and <code>trigger()</code>. The rules of a quick action are tested in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/quick.test.ts" class="external-link"><code>quick.test.ts</code></a>, advanced actions in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/advanced.test.ts" class="external-link"><code>advanced.test.ts</code></a>, roles in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/roles.test.ts" class="external-link"><code>roles.test.ts</code></a> and core’s dialog in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/dialog.test.tsx" class="external-link"><code>dialog.test.tsx</code></a>. Core’s board actions are tested in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/core.test.ts" class="external-link"><code>core.test.ts</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/add.test.tsx" class="external-link"><code>add.test.tsx</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/links.test.tsx" class="external-link"><code>links.test.tsx</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/stacks.test.tsx" class="external-link"><code>stacks.test.tsx</code></a> and <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/inputs.test.tsx" class="external-link"><code>inputs.test.tsx</code></a>.</li>
+<strong>Tests:</strong> <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/actions.test.ts" class="external-link"><code>actions.test.ts</code></a>, under <code>the board actions that core registers</code>, <code>on()</code>, <a href="typescript/Core-API.html#property-coreapiboardactions"><code>menu()</code></a> and <code>trigger()</code>. The rules of a quick action are tested in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/quick.test.ts" class="external-link"><code>quick.test.ts</code></a>, advanced actions in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/advanced.test.ts" class="external-link"><code>advanced.test.ts</code></a>, roles in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/roles.test.ts" class="external-link"><code>roles.test.ts</code></a> and core’s dialog in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/dialog.test.tsx" class="external-link"><code>dialog.test.tsx</code></a>. Core’s board actions are tested in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/core.test.ts" class="external-link"><code>core.test.ts</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/add.test.tsx" class="external-link"><code>add.test.tsx</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/links.test.tsx" class="external-link"><code>links.test.tsx</code></a>, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/stacks.test.tsx" class="external-link"><code>stacks.test.tsx</code></a> and <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/inputs.test.tsx" class="external-link"><code>inputs.test.tsx</code></a>.</li>
 <li>
 <strong>Reference:</strong> <a href="typescript/Board-actions.html">Board actions</a>, with board actions, quick actions, menus and advanced actions, <a href="typescript/Core-API.html#property-coreapiboardactions">Core API</a>, with what <code>CoreApi</code> gives of them, and <a href="typescript/Plugins.html#pluginclass">Plugins</a>, with the board actions and roles that a plugin’s class lists.</li>
 </ul></section><section class="level3"><h3 id="cores-menu">Core’s menu<a class="anchor" aria-label="anchor" href="#cores-menu"></a>

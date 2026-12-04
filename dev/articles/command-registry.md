@@ -123,8 +123,8 @@ given. The registry takes these steps, in `run()` of
     `run()` read. It sets `undo: false` on each delta where the command
     has `undo: false`.
 8.  It hands the deltas to the store’s
-    [`apply()`](https://rdrr.io/r/base/apply.html) with the origin, as
-    one step.
+    [`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeapply)
+    with the origin, as one step.
 9.  It resolves with whether the step took an undo step.
 
 A command without `prepare()` runs at once. The store applies its deltas
@@ -167,7 +167,8 @@ the new block’s id first. The registry plans a batch in these steps, in
     then runs a dry run of all the deltas. So where the store refuses
     the deltas of a command, the refusal names that command.
 6.  It hands every delta to the store’s
-    [`apply()`](https://rdrr.io/r/base/apply.html) as one step.
+    [`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeapply)
+    as one step.
 
 A command of a batch that prepares may find the board changed once its
 `prepare()` resolves. The registry then plans the batch again from its
@@ -302,9 +303,9 @@ links lives in `add_link` alone:
   all commands share: the locks, the shape of new ids and the reader of
   blockr options.
 - **Calls:** the store, whose board it reads and whose `dryRun()` and
-  [`apply()`](https://rdrr.io/r/base/apply.html) it calls. Core’s link
-  commands call the graph in their preflights, and the registry writes
-  to the log and records spans.
+  [`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeapply)
+  it calls. Core’s link commands call the graph in their preflights, and
+  the registry writes to the log and records spans.
 - **Tests:**
   [`commands.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/commands/commands.test.ts),
   under `registering`, `running a command`, `preflight()`, `preparing`,

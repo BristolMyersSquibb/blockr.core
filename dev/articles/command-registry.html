@@ -208,7 +208,7 @@
 <li>Where the command has <code>prepare()</code>, the registry waits for it. Then it refuses the command where another board has opened meanwhile, and runs the preflight again on the board as it is now.</li>
 <li>It calls the command’s <code>run()</code> with the board, the args or what <code>prepare()</code> gave, and the context.</li>
 <li>Where a delta names no edit id, the registry writes in the edit id of each block and plugin that the delta changes, from the board that <code>run()</code> read. It sets <code>undo: false</code> on each delta where the command has <code>undo: false</code>.</li>
-<li>It hands the deltas to the store’s <code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code> with the origin, as one step.</li>
+<li>It hands the deltas to the store’s <a href="typescript/Store.html#storeapply"><code>apply()</code></a> with the origin, as one step.</li>
 <li>It resolves with whether the step took an undo step.</li>
 </ol>
 <p>A command without <code>prepare()</code> runs at once. The store applies its deltas before <code>run()</code> returns its promise, so the caller finds the board changed as soon as the call returns.</p>
@@ -228,7 +228,7 @@
 <li>It runs the deltas planned so far through the store’s <a href="typescript/Store.html#storedryrun"><code>dryRun()</code></a>.</li>
 <li>It plans the next command on the board that the dry run gives, so that <code>add_link</code> finds the block that <code>add_block</code> adds.</li>
 <li>It repeats steps 3 and 4 until it has planned the last command, and then runs a dry run of all the deltas. So where the store refuses the deltas of a command, the refusal names that command.</li>
-<li>It hands every delta to the store’s <code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code> as one step.</li>
+<li>It hands every delta to the store’s <a href="typescript/Store.html#storeapply"><code>apply()</code></a> as one step.</li>
 </ol>
 <p>A command of a batch that prepares may find the board changed once its <code>prepare()</code> resolves. The registry then plans the batch again from its first command, on the board as it is then. Each command keeps what its <code>prepare()</code> gave, so that none prepares twice.</p>
 <p>Every delta of a batch names the edit ids of the board that the batch was planned on, so a block added by an earlier command of the batch gets no edit id (<a href="store.html#edit-ids">Edit ids</a>). After the dry runs pass, only the <code>afterStep</code> of a plugin’s class can make the store refuse the batch. The refusal then names no command.</p>
@@ -355,7 +355,7 @@
 <li>
 <strong>Data:</strong> the registered commands by id, each with the validator of its args and its context. Beside them, it holds what the contexts of all commands share: the locks, the shape of new ids and the reader of blockr options.</li>
 <li>
-<strong>Calls:</strong> the store, whose board it reads and whose <code>dryRun()</code> and <code><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply()</a></code> it calls. Core’s link commands call the graph in their preflights, and the registry writes to the log and records spans.</li>
+<strong>Calls:</strong> the store, whose board it reads and whose <code>dryRun()</code> and <a href="typescript/Store.html#storeapply"><code>apply()</code></a> it calls. Core’s link commands call the graph in their preflights, and the registry writes to the log and records spans.</li>
 <li>
 <strong>Tests:</strong> <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/commands/commands.test.ts" class="external-link"><code>commands.test.ts</code></a>, under <code>registering</code>, <code>running a command</code>, <code>preflight()</code>, <code>preparing</code>, <code>the context</code>, <code>planning</code>, <code>running a batch</code>, <code>refusing a batch</code>, <code>what stopped a command</code>, <code>a batch with a command that prepares</code>, <code>planning a batch</code> and <code>spans</code>. The tests of core’s commands are in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/commands/core.test.ts" class="external-link"><code>core.test.ts</code></a>, under <code>blocks</code>, <code>appending, prepending and inserting, as batches</code>, <code>links</code>, <code>stacks</code>, <code>the board</code>, <code>plugins</code>, <code>ids</code> and <code>the schemas</code>.</li>
 <li>

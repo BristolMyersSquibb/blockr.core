@@ -138,10 +138,12 @@ the role’s default. A menu leaves out a board action whose `offers()`
 fails, rather than greying it out. Under the board lock, every one of
 core’s board actions but Copy block ID fails its `offers()`. Where no
 board action applies to the target,
-[`menu()`](https://rdrr.io/r/utils/menu.html) opens nothing.
+[`menu()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiboardactions)
+opens nothing.
 
-The caller of [`menu()`](https://rdrr.io/r/utils/menu.html) and
-`trigger()` gives these options
+The caller of
+[`menu()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiboardactions)
+and `trigger()` gives these options
 ([`MenuOpts`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#menuopts)):
 
 | Option | What it does |
@@ -201,8 +203,8 @@ The rows come in three kinds
 - An item, which the user picks. Its `pick()` returns the batch to run
   or the next level, or a promise of either.
 - A multi, whose choices the user ticks. Its
-  [`apply()`](https://rdrr.io/r/base/apply.html) returns the batch that
-  applies the ticks as the menu closes.
+  [`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#quickrow)
+  returns the batch that applies the ticks as the menu closes.
 - A text row, a field, as for a name. Its `check()` refuses a value in
   place, and its `submit()` returns the batch of the value.
 
@@ -234,9 +236,9 @@ A function of a quick action that throws, or returns what is no level or
 no batch, is a fault of the board action’s package. Core logs it at
 error, and the menu shows the message in place of the rows. A board
 action’s `run()` and a multi’s
-[`apply()`](https://rdrr.io/r/base/apply.html) run after the menu has
-closed. So core tells the user of their faults through a notification of
-the code `board_action_failed`.
+[`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#quickrow)
+run after the menu has closed. So core tells the user of their faults
+through a notification of the code `board_action_failed`.
 
 ### The module that draws menus
 
@@ -253,8 +255,9 @@ each menu with the module in these steps:
     the element that the user triggered from, and the box at which the
     menu opens.
 2.  The module draws the level that the menu’s
-    [`get()`](https://rdrr.io/r/base/get.html) returns, and draws it
-    again whenever the menu’s `subscribe()` calls back.
+    [`get()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#property-openmenuget)
+    returns, and draws it again whenever the menu’s `subscribe()` calls
+    back.
 3.  The module calls a member of the menu for each thing that the user
     does, such as `pick()` for a click on a row.
 4.  Core calls the functions of the board action’s rows, and runs the
@@ -287,7 +290,8 @@ Core shows an advanced action in the first of these places that is given
 ([`advanced.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/advanced.ts)):
 
 1.  The `advanced()` that the caller of
-    [`menu()`](https://rdrr.io/r/utils/menu.html) or `trigger()` gives.
+    [`menu()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiboardactions)
+    or `trigger()` gives.
 2.  The member
     [`advanced()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#frontendmoduleadvanced)
     of the frontend’s module, as the dock shows an advanced action in
@@ -432,7 +436,7 @@ A board action raises these notifications:
 | Code | When core raises it |
 |----|----|
 | `board_edit_failed` | The command registry or the store refuses the batch of a board action. Core raises it through the command registry of `CoreApi`, unless the caller’s notifier, or the notifier of `done()`, takes it. |
-| `board_action_failed` | A board action’s `run()`, or a multi’s [`apply()`](https://rdrr.io/r/base/apply.html), throws, rejects or returns no batch. It concerns the plugin whose class lists the board action. |
+| `board_action_failed` | A board action’s `run()`, or a multi’s [`apply()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#quickrow), throws, rejects or returns no batch. It concerns the plugin whose class lists the board action. |
 | `module_failed` | The module that draws menus throws in its `render()`, or an advanced action throws in its `render()`. |
 | `copy_failed` | The browser refuses the copy of Copy block ID. It concerns the block. |
 
@@ -474,8 +478,8 @@ explains `stubCore()` and `menuModuleTests()`.
 - **Tests:**
   [`actions.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/actions.test.ts),
   under `the board actions that core registers`, `on()`,
-  [`menu()`](https://rdrr.io/r/utils/menu.html) and `trigger()`. The
-  rules of a quick action are tested in
+  [`menu()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiboardactions)
+  and `trigger()`. The rules of a quick action are tested in
   [`quick.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/quick.test.ts),
   advanced actions in
   [`advanced.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/actions/advanced.test.ts),

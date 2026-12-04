@@ -415,8 +415,8 @@ checks what the module exports with `mountableModule()` of
 ### The CoreApi for tests
 
 The function `stubCore()` starts core with the same
-[`start()`](https://rdrr.io/r/stats/start.html) as the page ([Starting
-the
+[`start()`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts)
+as the page ([Starting the
 page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.md)).
 Its transport plays R from the fixtures of the wire protocol:
 
@@ -637,6 +637,18 @@ such as for an export without a `/** ... */` comment. The design page
 stack](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.8.2#one-site-per-package)
 gives the site.
 
+When pkgdown builds an article, downlit links each code span that holds
+a call without arguments to the help page of an R function of that name,
+if core or base R has one. It leaves a span in a link alone. So a guide
+puts a span that names a function or a method of the client, such as
+[`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen)
+of the store, in a link to what it names, if R has a function of that
+name. For the same reason, the theme `ReferenceTheme` of
+[`typedoc.config.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/typedoc.config.ts)
+writes a method’s name without parentheses in the table of an object
+type’s members, as `apply` of a multi in
+[`QuickRow`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#quickrow).
+
 ## The modules
 
 ### The build
@@ -686,8 +698,9 @@ gives the site.
 - **Data:** each stub of a host holds the state or the value, the
   context, and its record of what the module did. The CoreApi for tests
   holds what core sent R, and what core and the modules logged.
-- **Calls:** [`start()`](https://rdrr.io/r/stats/start.html) and
-  `pageFrontEnds()` of `srcts/core`, `mountableModule()` and
+- **Calls:**
+  [`start()`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts)
+  and `pageFrontEnds()` of `srcts/core`, `mountableModule()` and
   `memoryStorage()` of `srcts/mount`, the modules of core’s own plugin
   classes, and the fixtures of the wire protocol and of core’s output
   classes.

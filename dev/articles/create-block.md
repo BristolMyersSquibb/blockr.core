@@ -1122,20 +1122,20 @@ export default {
 ```
 
 The text field and the number field of the controls, which
-[`text()`](https://rdrr.io/r/graphics/text.html) and `number()` make,
-take React Aria’s names for the props of blockr.ui’s `TextField` and
-`NumberField`. A select of the controls, which `comboBox()` makes, takes
-React Aria’s names for the props of blockr.ui’s `ComboBox`, and items
-each of an `id` and an optional `name`. It has no items until the module
-gives them, in its options or through `setItems()` once a request
-answers. Given the `selectionMode` `"multiple"`, it picks an array of
-strings, which it submits once, as its list closes. The option `loading`
-of `follow()` runs each time the request is asked, and the option
-`answer` once it answers. In `loading`, a module calls
-`setOutdated(true)` on each input whose items or `maxValue` the request
-gives, as the head block above does, and in `answer`,
-`setOutdated(false)`. Each control also takes the two functions of
-`useValue()` in place of its key, as
+[`text()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Controls.html#controlstext)
+and `number()` make, take React Aria’s names for the props of
+blockr.ui’s `TextField` and `NumberField`. A select of the controls,
+which `comboBox()` makes, takes React Aria’s names for the props of
+blockr.ui’s `ComboBox`, and items each of an `id` and an optional
+`name`. It has no items until the module gives them, in its options or
+through `setItems()` once a request answers. Given the `selectionMode`
+`"multiple"`, it picks an array of strings, which it submits once, as
+its list closes. The option `loading` of `follow()` runs each time the
+request is asked, and the option `answer` once it answers. In `loading`,
+a module calls `setOutdated(true)` on each input whose items or
+`maxValue` the request gives, as the head block above does, and in
+`answer`, `setOutdated(false)`. Each control also takes the two
+functions of `useValue()` in place of its key, as
 `ui.comboBox(joinOf, argsOf, { label: "Join type", items: joins, isRequired: true })`
 does for the join type.
 

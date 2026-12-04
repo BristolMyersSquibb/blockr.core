@@ -118,20 +118,20 @@
 <p>For a block that <code><a href="../reference/serve.html">serve()</a></code> serves alone, the script passes <code>alone: true</code> too. In Shiny’s test mode, as shinytest2 starts an app, the script also imports <code>blockrTest()</code> from core’s module for end-to-end tests. The script puts what <code>blockrTest()</code> returns on <code>window</code>, as <code>blockrTest</code> (<a href="typescript/Test-mode.html">Test mode</a>).</p>
 </section><section class="level2"><h2 id="how-the-page-starts-core">How the page starts core<a class="anchor" aria-label="anchor" href="#how-the-page-starts-core"></a>
 </h2>
-<p>The function <code>startPage()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/page.ts" class="external-link"><code>srcts/page/page.ts</code></a> keeps the loading note that R’s page holds. It puts one into an element that holds no element. It then calls <code><a href="https://rdrr.io/r/stats/start.html" class="external-link">start()</a></code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>srcts/core/start.ts</code></a> with what the page gives core:</p>
+<p>The function <code>startPage()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/page.ts" class="external-link"><code>srcts/page/page.ts</code></a> keeps the loading note that R’s page holds. It puts one into an element that holds no element. It then calls <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>start()</code> of <code>srcts/core/start.ts</code></a> with what the page gives core:</p>
 <ul>
 <li>The Shiny transport of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/transport/shiny.ts" class="external-link"><code>srcts/transport/shiny.ts</code></a>, which carries the protocol’s messages.</li>
 <li>The page’s frontends, <code>pageFrontEnds()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/frontends.ts" class="external-link"><code>srcts/core/frontends.ts</code></a>, which draw each board’s frontend in the element. Beside them, it passes the card in which core draws a block that <code><a href="../reference/serve.html">serve()</a></code> serves alone, from <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/alone.ts" class="external-link"><code>srcts/page/alone.ts</code></a>.</li>
 <li>An import of core’s OpenTelemetry module, which core calls only where the blockr options have the page send its log records or its spans to a collector.</li>
 <li>A function that shows why core cannot start: it writes why into the element, and logs it.</li>
 </ul>
-<p>The function <code><a href="https://rdrr.io/r/stats/start.html" class="external-link">start()</a></code> returns at once, with three members:</p>
+<p>The function <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>start()</code></a> returns at once, with three members:</p>
 <ul>
 <li>The promise <code>ready</code>, which resolves with <code>CoreApi</code> once the first board is open and its frontend has rendered, or rejects with why core could not start.</li>
 <li>The method <code>core()</code>, which gives the <code>CoreApi</code> of the board that is open. The module for end-to-end tests reads the board through it.</li>
-<li>The method <code><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop()</a></code>, which ends what core started.</li>
+<li>The method <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>stop()</code></a>, which ends what core started.</li>
 </ul>
-<p>Before the client sends anything, <code><a href="https://rdrr.io/r/stats/start.html" class="external-link">start()</a></code> creates what lasts as long as the page:</p>
+<p>Before the client sends anything, <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>start()</code></a> creates what lasts as long as the page:</p>
 <ul>
 <li>The protocol’s client over the transport, <code>createClient()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/protocol/client.ts" class="external-link"><code>srcts/protocol/client.ts</code></a> (<a href="evaluating-a-block.html#the-protocols-client">The protocol’s client</a>).</li>
 <li>The reader of blockr options, <code>createBlockrOptions()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/blockr-options.ts" class="external-link"><code>blockr-options.ts</code></a>, which asks R for each blockr option once per page.</li>
@@ -190,7 +190,7 @@
 <li>Core registers the default export of each module under the id that the reply gives it. A board option goes into the store’s <a href="typescript/Board-options.html#options"><code>options</code></a>, and a plugin class into the store’s <a href="typescript/Plugins.html#plugins"><code>plugins</code></a>. The board actions and the roles of a plugin class go into the board actions, and its commands into the command registry. Core refuses a plugin class that disagrees with its plugin’s entry in the reply about whether R runs the plugin as the app’s frontend or as its storage plugin (<a href="plugins.html#registering-a-class">Registering a class</a>).</li>
 <li>Core chooses the board action that plays each role: the one that the blockr option <code>board_actions</code> picks for the role, or else the role’s default.</li>
 <li>Core creates the scheduler and <a href="typescript/Core-API.html#coreapi"><code>CoreApi</code></a>. The scheduler sends R nothing yet.</li>
-<li>Unless the load lock is on, core calls the <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a> of the app’s storage plugin, where the app has one. It may resolve with the text of a board to open in place of R’s, such as the board that the page’s URL names. While it runs, <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code> can send R a request through <a href="typescript/Core-API.html#coreapirequest"><code>CoreApi.request()</code></a>, though no board is open yet, as long as the request reads no blocks. The storage plugin of blockr.storage asks R there which backend to use.</li>
+<li>Unless the load lock is on, core calls the <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a> of the app’s storage plugin, where the app has one. It may resolve with the text of a board to open in place of R’s, such as the board that the page’s URL names. While it runs, <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a> can send R a request through <a href="typescript/Core-API.html#coreapirequest"><code>CoreApi.request()</code></a>, though no board is open yet, as long as the request reads no blocks. The storage plugin of blockr.storage asks R there which backend to use.</li>
 <li>Some blocks of that board may hold their state in an older version than their class’s. Core imports the UI module of the class of each such block, for the class’s <code>migrate</code>.</li>
 <li>The store opens the board with <a href="typescript/Store.html#storeopen"><code>open()</code></a>. As it opens, core adds the board options that the classes of the app’s plugins require. Core also calls the <a href="typescript/Board-options.html#optiononchange"><code>onChange()</code></a> of each board option that has one, with the board’s value, so that <code>dark_mode</code> switches the page to the mode that the user picked.</li>
 <li>Where the store dropped anything as the board opened, core raises a notification that names it.</li>
@@ -250,28 +250,28 @@
 <li>The store refuses the opening board that R sent. The page shows the store’s reasons, for the deployment to fix.</li>
 </ul>
 <p>Where the frontend cannot draw, the board opens, but the page shows why in place of the frontend (<a href="plugins.html#the-frontend">The frontend</a>).</p>
-<p>The storage plugin’s <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code> may fail too. It may reject, resolve with something other than the text of a JSON board, or name a board that fails to open. Core then opens the board that R sent, and raises a notification of why about the storage plugin, of the code <code>board_open_failed</code>. Where a plugin’s <code>start</code> throws, the page and the other plugins go on (<a href="plugins.html#what-fails-and-what-the-user-learns">What fails, and what the user learns</a>).</p>
+<p>The storage plugin’s <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a> may fail too. It may reject, resolve with something other than the text of a JSON board, or name a board that fails to open. Core then opens the board that R sent, and raises a notification of why about the storage plugin, of the code <code>board_open_failed</code>. Where a plugin’s <code>start</code> throws, the page and the other plugins go on (<a href="plugins.html#what-fails-and-what-the-user-learns">What fails, and what the user learns</a>).</p>
 </section></section><section class="level2"><h2 id="a-block-that-serve-serves-alone">A block that <code>serve()</code> serves alone<a class="anchor" aria-label="anchor" href="#a-block-that-serve-serves-alone"></a>
 </h2>
 <p>A block that <code><a href="../reference/serve.html">serve()</a></code> serves alone comes as a board of one block, which no frontend draws (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.3#data-passed-to-serve" class="external-link">Data passed to <code>serve()</code></a>). R’s reply names no plugin for it. Its <code>bound</code> names the inputs that R binds itself to the data that <code><a href="../reference/serve.html">serve()</a></code> was given. Core takes the same steps, with five differences:</p>
 <ul>
 <li>In step 6, core loads no module for the menus of board actions, since no menu shows. It closes at once each menu that a module opens.</li>
 <li>In step 8, core takes no picks of <code>board_actions</code>, so that core’s own board actions play core’s roles.</li>
-<li>In step 10, core calls no <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code>, and opens the board that R sent.</li>
+<li>In step 10, core calls no <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a>, and opens the board that R sent.</li>
 <li>In step 12, core adds no board options for plugins. The board still takes <code>dark_mode</code>, as every board does.</li>
 <li>In steps 14 to 16, core draws no frontend. It draws the block in its card, and the card demands the block. Core starts the scheduler once the card has mounted the block.</li>
 </ul>
 <p>The card’s code is in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/card.tsx" class="external-link"><code>srcts/page/card.tsx</code></a>. The build bundles it into a file of its own, the block file, which core’s runtime loads only as it first draws the card (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/page/alone.ts" class="external-link"><code>srcts/page/alone.ts</code></a>).</p>
 </section><section class="level2"><h2 id="starting-again-for-a-board-that-opens-later">Starting again for a board that opens later<a class="anchor" aria-label="anchor" href="#starting-again-for-a-board-that-opens-later"></a>
 </h2>
-<p>A plugin opens another board through the store’s <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> that <code>CoreApi</code> gives (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#opening-a-board" class="external-link">Opening a board</a>). Core then starts again in place, with no reload, in <code>reopen()</code> of <code>start.ts</code>:</p>
+<p>A plugin opens another board through the store’s <a href="typescript/Store.html#storeopen"><code>open()</code></a> that <code>CoreApi</code> gives (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#opening-a-board" class="external-link">Opening a board</a>). Core then starts again in place, with no reload, in <code>reopen()</code> of <code>start.ts</code>:</p>
 <ol type="1">
-<li>The store on the page checks the board as it would open it. Where it refuses the board, the page stays as it was. Core tells the user why with a notification of the code <code>board_open_failed</code>, or hands that to the notifier that the caller of <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> passed, and <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> rejects with the reason.</li>
+<li>The store on the page checks the board as it would open it. Where it refuses the board, the page stays as it was. Core tells the user why with a notification of the code <code>board_open_failed</code>, or hands that to the notifier that the caller of <a href="typescript/Store.html#storeopen"><code>open()</code></a> passed, and <a href="typescript/Store.html#storeopen"><code>open()</code></a> rejects with the reason.</li>
 <li>One abort ends everything that core runs for the board on the page. That includes the frontend and what it mounted, every plugin that runs, the store with its undo history, the command registry and the scheduler with its demands.</li>
 <li>Core sends another <code>hello</code>. R takes it as a fresh start of the session, and drops every result and request of the board before (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md#opening-a-board" class="external-link">Opening a board</a>).</li>
-<li>Once R has answered it, core takes the steps above from step 3 on, but for step 10. It asks R for no blockr option again, since it keeps each for the page, and it keeps the page’s logger. It opens the board given, or where <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> was given no text, the board of R’s reply.</li>
+<li>Once R has answered it, core takes the steps above from step 3 on, but for step 10. It asks R for no blockr option again, since it keeps each for the page, and it keeps the page’s logger. It opens the board given, or where <a href="typescript/Store.html#storeopen"><code>open()</code></a> was given no text, the board of R’s reply.</li>
 </ol>
-<p>Where that board fails to open after all, core opens the board before again in the new store, raises a notification of why, of the code <code>board_open_failed</code>, and <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> rejects with the reason. Openings run one at a time.</p>
+<p>Where that board fails to open after all, core opens the board before again in the new store, raises a notification of why, of the code <code>board_open_failed</code>, and <a href="typescript/Store.html#storeopen"><code>open()</code></a> rejects with the reason. Openings run one at a time.</p>
 <p>Only what is fixed for the page outlives an opening: the code and the stylesheets that have loaded, the page’s element, the transport with its session, the protocol’s client, the blockr options that core has read, the locks, the migrations that core imported, and the counter of revisions.</p>
 </section><section class="level2"><h2 id="a-later-session">A later session<a class="anchor" aria-label="anchor" href="#a-later-session"></a>
 </h2>
@@ -286,11 +286,6 @@
 </h2>
 <p>Core records a span of the page’s start, <code>start</code>, and of each later opening, <code>open</code> (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing" class="external-link">Tracing</a>). Each holds a span for each of its steps:</p>
 <table class="table caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead><tr class="header">
 <th>Span</th>
 <th>From</th>
@@ -310,13 +305,13 @@
 </tr>
 <tr class="odd">
 <td><code>storage.load</code></td>
-<td>Core calls the storage plugin’s <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code>
+<td>Core calls the storage plugin’s <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a>
 </td>
 <td>It settles</td>
 </tr>
 <tr class="even">
 <td><code>store.open</code></td>
-<td>Core calls the store’s <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code>
+<td>Core calls the store’s <a href="typescript/Store.html#storeopen"><code>open()</code></a>
 </td>
 <td>It settles</td>
 </tr>
@@ -328,7 +323,7 @@
 </tr>
 </tbody>
 </table>
-<p>Core notes each step as it happens, with <code>steps()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/trace/steps.ts" class="external-link"><code>srcts/trace/steps.ts</code></a>. Core records the spans once the opening is done and the page’s tracing is set up, since core sets the tracing up only in step 4. The span of a later opening goes under the span that was active as the store’s <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">open()</a></code> was called.</p>
+<p>Core notes each step as it happens, with <code>steps()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/trace/steps.ts" class="external-link"><code>srcts/trace/steps.ts</code></a>. Core records the spans once the opening is done and the page’s tracing is set up, since core sets the tracing up only in step 4. The span of a later opening goes under the span that was active as the store’s <a href="typescript/Store.html#storeopen"><code>open()</code></a> was called.</p>
 </section><section class="level2"><h2 id="the-modules">The modules<a class="anchor" aria-label="anchor" href="#the-modules"></a>
 </h2>
 <section class="level3"><h3 id="the-page">The page<a class="anchor" aria-label="anchor" href="#the-page"></a>
@@ -348,7 +343,7 @@
 </h3>
 <ul>
 <li>
-<strong>Entry point:</strong> <code><a href="https://rdrr.io/r/stats/start.html" class="external-link">start()</a></code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>start.ts</code></a>, which <a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/core" class="external-link"><code>srcts/core/index.ts</code></a> offers.</li>
+<strong>Entry point:</strong> <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>start()</code> of <code>start.ts</code></a>, which <a href="https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/core" class="external-link"><code>srcts/core/index.ts</code></a> offers.</li>
 <li>
 <strong>Data:</strong> what lasts as long as the page, as above. It also keeps the first reply to <code>hello</code>, whose locks hold for the page, and the latest reply that it adopted, with the version of each package that the page loaded. For the board that is open, it holds the store, the scheduler, <code>CoreApi</code>, the notifications of the board, and the controller whose abort ends them.</li>
 <li>
@@ -356,7 +351,7 @@
 <li>
 <strong>Tests:</strong> <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts" class="external-link"><code>start.test.ts</code></a> plays R over a transport whose replies each test sends. Its tests sit under <code>starting the page</code>, <code>a board opened later</code>, <code>board options</code>, <code>the frontend and the plugins</code>, <code>a later session</code>, <code>the menus of board actions</code>, <code>a block that serve() serves alone</code> and <code>the spans of the page's start and of each opening</code>. The tests in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/blockr-options.test.ts" class="external-link"><code>blockr-options.test.ts</code></a> read blockr options, and those in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts" class="external-link"><code>plugins.test.ts</code></a> run plugins.</li>
 <li>
-<strong>Reference:</strong> <a href="typescript/Core-API.html">Core API</a>, what <code><a href="https://rdrr.io/r/stats/start.html" class="external-link">start()</a></code> hands the frontend and the plugins, and <a href="typescript/Plugins.html">Plugins</a>, the plugin classes whose modules it registers and whose <code>render()</code> and <code>start</code> it calls. The <code>CoreApi</code> for tests, <a href="typescript/Stubs.html#stubcore"><code>stubCore()</code></a>, starts core through the same <code><a href="https://rdrr.io/r/stats/start.html" class="external-link">start()</a></code>, with R played from the protocol’s fixtures.</li>
+<strong>Reference:</strong> <a href="typescript/Core-API.html">Core API</a>, what <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>start()</code></a> hands the frontend and the plugins, and <a href="typescript/Plugins.html">Plugins</a>, the plugin classes whose modules it registers and whose <code>render()</code> and <code>start</code> it calls. The <code>CoreApi</code> for tests, <a href="typescript/Stubs.html#stubcore"><code>stubCore()</code></a>, starts core through the same <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts" class="external-link"><code>start()</code></a>, with R played from the protocol’s fixtures.</li>
 </ul></section></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
