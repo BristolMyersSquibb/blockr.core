@@ -22,7 +22,7 @@ It hands the same `CoreApi` to every piece of code that works on the board:
 
 | Who | Where it gets `CoreApi` |
 |---|---|
-| The app's storage plugin | In the calls of its [`load()`](typescript/Saving-and-opening.html#storageload) and its [`afterLoad()`](typescript/Saving-and-opening.html#storageafterload), as the page starts, and of its `controls()`, as a frontend draws them |
+| The app's storage plugin | In the calls of its [`load()`](typescript/Saving-and-opening.html#storageload), as the page starts, and of its `controls()`, as a frontend draws them |
 | The frontend | In the calls of the [`render()`](typescript/Plugins.html#frontendmodulerender) and the [`show()`](typescript/Plugins.html#frontendmoduleshow) of its module |
 | A plugin's UI | In the call of the [`render()`](typescript/Plugins.html#pluginmodulerender) of its class's `ui`, as the frontend places the plugin |
 | A plugin class | In the call of its [`start`](typescript/Plugins.html#pluginclassstart), once the frontend has drawn |

@@ -107,7 +107,7 @@ export interface PluginClass {
     /**
      * A storage plugin's: the storage controls that every frontend draws, which
      * save boards and open them, and what names a board to open as the page
-     * starts and learns whether that board opened.
+     * starts.
      */
     readonly storage?: Storage;
     /**
@@ -189,51 +189,37 @@ export interface Storage {
      */
     subscribe?(listener: () => void): () => void;
     /**
-     * The text of a board to open in place of the one that R sent, such as the
-     * board that the page's URL names for the storage plugin of blockr.storage,
-     * or undefined for R's.
+     * The board to open in place of the one that R sent, such as the board that
+     * the page's URL names for the storage plugin of blockr.storage, or
+     * undefined for R's.
      * Core calls it once, as the page starts, with CoreApi, the id of the
      * plugin's class and a signal that aborts as the page stops, and not under
      * the load lock, which fixes the app to the board that R sent.
      * No board is open yet, but `CoreApi.request()` sends the plugin's requests
      * to R, as the storage plugin of blockr.storage asks R which backend to use.
      * It refuses a request that reads blocks until the board opens.
-     * Once a board has opened, core tells the plugin through afterLoad()
-     * whether that board is the one that load() named.
+     * It resolves with an object that holds the board's text in `text`, and a
+     * function `opened` if the plugin needs to know whether that board opened.
+     * Core calls `opened` once the store has opened a board, before the
+     * frontend draws the board and before core calls the start of each plugin.
+     * It passes true if the board that opened is the one that load() gave, and
+     * false if core opened the board that R sent instead.
+     * So the storage plugin of blockr.storage holds the record that the page's
+     * URL names as open only if core passes it true.
+     * The board may still lack board options that the frontend and the plugins
+     * require, since core adds those later, before the frontend draws the board.
      * The guide Starting the page shows the steps that core takes before and
-     * after the call, and what core does where the call fails
+     * after these calls, and what core does if load() fails or `opened` throws
      * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html).
      */
     load?(args: {
         readonly core: CoreApi;
         readonly plugin: PluginClassId;
         readonly signal: AbortSignal;
-    }): Promise<string | undefined>;
-    /**
-     * Learns whether the board that load() named opened, so that the plugin
-     * holds that board as open only if it did, as the storage plugin of
-     * blockr.storage holds the record that the page's URL names.
-     * Core calls it once, as the page starts, if it called load(), with
-     * CoreApi, the id of the plugin's class and `opened`.
-     * It calls it once the store has opened a board, before the frontend draws
-     * the board and before core calls the start of each plugin.
-     * The argument `opened` is true if the board that opened is the one that
-     * load() named.
-     * It is false if load() named no board, rejected, or named a board that did
-     * not open, since core then opens the board that R sent.
-     * The board may still lack board options that the frontend and the plugins
-     * require.
-     * Core adds those before the frontend draws the board, and before it calls
-     * the start of each plugin.
-     * The guide Starting the page shows the steps that core takes before and
-     * after the call, and what core does if the call throws
-     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html).
-     */
-    afterLoad?(args: {
-        readonly core: CoreApi;
-        readonly plugin: PluginClassId;
-        readonly opened: boolean;
-    }): void;
+    }): Promise<{
+        readonly text: string;
+        opened?(opened: boolean): void;
+    } | undefined>;
 }
 /**
  * A storage control: a button, a menu or a status, which a frontend draws each

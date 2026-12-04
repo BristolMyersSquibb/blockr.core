@@ -79,10 +79,10 @@ sequenceDiagram
     C->>L: Imports the modules of plugin classes and board options
     L->>C: Their default exports, which core registers
     C->>SP: load()
-    SP->>C: The text of a board, or nothing
+    SP->>C: The text of a board and opened(), or nothing
     C->>S: open()
     S->>C: What the store dropped
-    C->>SP: afterLoad()
+    C->>SP: opened()
     C->>F: render()
     F->>Sch: Demands what it first shows
     C->>Sch: start()
@@ -110,6 +110,7 @@ sequenceDiagram
    The scheduler sends R nothing yet.
 10. Unless the load lock is on, core calls the [`load()`](typescript/Saving-and-opening.html#storageload) of the app's storage plugin, where the app has one.
     It may resolve with the text of a board to open in place of R's, such as the board that the page's URL names.
+    It resolves with that text in an object, which may also hold a function `opened()` (step 13).
     While it runs, `load()` can send R a request through [`CoreApi.request()`](typescript/Core-API.html#coreapirequest), though no board is open yet, as long as the request reads no blocks.
     The storage plugin of blockr.storage asks R there which backend to use.
 11. Some blocks of that board may hold their state in an older version than their class's.
@@ -117,7 +118,7 @@ sequenceDiagram
 12. The store opens the board with [`open()`](typescript/Store.html#storeopen).
     As it opens, core adds the board options that the classes of the app's plugins require.
     Core also calls the [`onChange()`](typescript/Board-options.html#optiononchange) of each board option that has one, with the board's value, so that `dark_mode` switches the page to the mode that the user picked.
-13. If core called `load()` in step 10, and the storage plugin has an [`afterLoad()`](typescript/Saving-and-opening.html#storageafterload), core calls it.
+13. If `load()` resolved with a function `opened()` in step 10, core calls it.
     It passes whether the board that opened is the one that `load()` named.
     So the storage plugin of blockr.storage holds the record that the page's URL names as open only if that record's board opened.
 14. Where the store dropped anything as the board opened, core raises a notification that names it.
@@ -168,10 +169,10 @@ The page then shows why in its element, in place of the board:
 Where the frontend cannot draw, the board opens, but the page shows why in place of the frontend ([The frontend](plugins.html#the-frontend)).
 
 The storage plugin's `load()` may fail too.
-It may reject, resolve with something other than the text of a JSON board, or name a board that fails to open.
+It may reject, resolve with something other than an object that holds the text of a JSON board, or name a board that fails to open.
 Core then opens the board that R sent, and raises a notification of why about the storage plugin, of the code `board_open_failed`.
-In step 13, the plugin's `afterLoad()` then learns that the board that `load()` named did not open.
-If `afterLoad()` throws, core logs why and raises a notification of the code `after_load_failed` about the storage plugin, and the page goes on.
+If `load()` resolved with a function `opened()`, core calls it in step 13 to say that the board did not open.
+If `opened()` throws, core logs why and raises a notification of the code `after_load_failed` about the storage plugin, and the page goes on.
 Where a plugin's `start` throws, the page and the other plugins go on ([What fails, and what the user learns](plugins.html#what-fails-and-what-the-user-learns)).
 
 ## A block that `serve()` serves alone
@@ -185,7 +186,6 @@ Core takes the same steps, with five differences:
   It closes at once each menu that a module opens.
 - In step 8, core takes no picks of `board_actions`, so that core's own board actions play core's roles.
 - In step 10, core calls no `load()`, and opens the board that R sent.
-  So in step 13, it calls no `afterLoad()`.
 - In step 12, core adds no board options for plugins.
   The board still takes `dark_mode`, as every board does.
 - In steps 15 to 17, core draws no frontend.

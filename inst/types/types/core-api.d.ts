@@ -641,7 +641,7 @@ export interface CoreSource {
      * - The plugin class's module, whose start threw, or the run of whose board
      *   action failed.
      * - The storage plugin's module, whose load() failed or named a board that
-     *   does not open, or whose afterLoad() threw.
+     *   does not open, or the opened() that its load() resolved with threw.
      */
     readonly module?: SourceModule;
 }
