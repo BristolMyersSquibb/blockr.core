@@ -21,6 +21,8 @@ Beside this overview, each of core's guides follows a flow or covers some of the
 - [Starting the page](starting-the-page.html) follows the first flow, from `startPage()` until the plugins have started.
 - [Evaluating a block](evaluating-a-block.html) follows the third flow, from a frontend's demand until core mounts the block's output.
   It covers the scheduler, the protocol's client and the Shiny transport.
+- [Core API and the hosts](core-api.html) covers what core gives frontends and plugins, `CoreApi`, and what it gives the modules that it mounts for a block or a board option, the hosts.
+- [Mounting modules](mounting-modules.html) covers how core loads and mounts the modules of block classes, board options, plugin classes and renderers, and how long each mount lasts.
 - [Plugins and the basic frontend](plugins.html) covers what a plugin class defines and how core runs the app's plugins.
   It then follows how core's basic frontend draws the page, and how core's Edit board plugin edits the board.
 - [The UI modules of block classes and board options](ui-modules.html) covers the UI modules of core's block classes and of its board options, and the board options themselves.

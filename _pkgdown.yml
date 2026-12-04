@@ -33,6 +33,10 @@ navbar:
         href: articles/starting-the-page.html
       - text: Evaluating a block
         href: articles/evaluating-a-block.html
+      - text: Core API and the hosts
+        href: articles/core-api.html
+      - text: Mounting modules
+        href: articles/mounting-modules.html
       - text: Plugins and the basic frontend
         href: articles/plugins.html
       - text: The UI modules of block classes and board options
@@ -75,6 +79,8 @@ articles:
   - articles/client
   - articles/starting-the-page
   - articles/evaluating-a-block
+  - articles/core-api
+  - articles/mounting-modules
   - articles/plugins
   - articles/ui-modules
   - articles/storage
