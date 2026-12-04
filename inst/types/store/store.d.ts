@@ -27,6 +27,9 @@ export type Change = {
  * among them, and to modules through `CoreApi` and their hosts.
  * Its getters return the same object until the change that replaces it is
  * announced, as React's `useSyncExternalStore` needs.
+ * The guide to the store, deltas and steps explains how the store applies,
+ * checks and undoes a step, and how it opens and saves a board
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html).
  */
 export interface Store {
     /**

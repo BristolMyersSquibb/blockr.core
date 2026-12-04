@@ -31,12 +31,20 @@ navbar:
         href: articles/client.html
       - text: Starting the page
         href: articles/starting-the-page.html
+      - text: Editing the board
+        href: articles/editing-the-board.html
       - text: Evaluating a block
         href: articles/evaluating-a-block.html
       - text: Core API and the hosts
         href: articles/core-api.html
       - text: Mounting modules
         href: articles/mounting-modules.html
+      - text: The store, deltas and steps
+        href: articles/store.html
+      - text: The command registry
+        href: articles/command-registry.html
+      - text: Board actions
+        href: articles/board-actions.html
       - text: The React SDK, the binding and the controls
         href: articles/react-sdk.html
       - text: The build and the tests
@@ -70,9 +78,13 @@ articles:
   contents:
   - articles/client
   - articles/starting-the-page
+  - articles/editing-the-board
   - articles/evaluating-a-block
   - articles/core-api
   - articles/mounting-modules
+  - articles/store
+  - articles/command-registry
+  - articles/board-actions
   - articles/react-sdk
   - articles/build-and-tests
 - title: internal

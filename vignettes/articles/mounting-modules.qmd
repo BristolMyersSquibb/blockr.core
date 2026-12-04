@@ -39,7 +39,7 @@ The frontend also decides how long each of these stays mounted.
 Core ends a mount earlier only where what the module draws goes away: the block leaves the board, or another board opens.
 
 Core also mounts the advanced actions of board actions, and draws their menus through a module that a blockr option names.
-Both belong to board actions, so this guide leaves them out.
+Both belong to board actions, so this guide leaves them to the guide [Board actions](board-actions.html).
 
 ## Loading a module
 

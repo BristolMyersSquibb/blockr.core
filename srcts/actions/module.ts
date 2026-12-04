@@ -49,6 +49,8 @@ import type { DrivenMenu, OpenMenu } from "./quick.ts";
  * What a module that draws the menus of board actions exports as its default,
  * beside the major of core's JS API that it was built against, as
  * `export const api = 1`.
+ * The guide to board actions shows how core draws each menu with the module
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html#the-module-that-draws-menus).
  */
 export interface MenuModule {
   /**

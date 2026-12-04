@@ -32,6 +32,9 @@ export interface PluginClass {
      * state, and the functions that the store calls to keep the state current,
      * which only a plugin with state needs.
      * The board holds nothing for the plugin of a class without it.
+     * The guide to the store, deltas and steps shows when the store calls
+     * `update` and `afterStep`, and what it does with what they return
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#applying-a-step).
      */
     readonly state?: {
         /**
@@ -104,6 +107,8 @@ export interface PluginClass {
      * The commands that change the state of the class's plugin, which core
      * registers as it registers the class. Where the command registry refuses
      * one of them, core refuses the whole class, and then opens no board.
+     * The guide to the command registry follows how the registry runs them
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html).
      */
     readonly commands?: readonly Command<Json, unknown>[];
     /**
@@ -111,6 +116,9 @@ export interface PluginClass {
      * as it registers the class, and which menus offer after core's own, in the
      * order given. Core refuses the whole class where
      * one of them breaks a rule of board actions, and then opens no board.
+     * The guide to board actions follows how core offers them in menus and runs
+     * them
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html).
      */
     readonly boardActions?: readonly Omit<BoardAction, "package">[];
     /**
