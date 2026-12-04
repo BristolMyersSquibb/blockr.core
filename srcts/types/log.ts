@@ -20,6 +20,8 @@ export type LogLevel = "error" | "warn" | "info" | "debug" | "trace";
  * Each method writes a line at its level, with the attributes given, which the
  * line's record holds beside its message, such as the id of a block, as
  * `blockr.block.id`.
+ * Core names the package and the session in the record itself.
+ * So it drops an attribute named `blockr.package.name` or `session.id`.
  */
 export interface Log {
   /** An error, which an Error gives with its stack. */

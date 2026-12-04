@@ -59,16 +59,20 @@ describe("the OpenTelemetry logger", () => {
 
   test("names the package and the session itself, whatever the line's attributes say", async () => {
     const exporter = new InMemoryLogRecordExporter();
-    const logger = otelLogger({ url: URL, serviceName: "blockr", sessionId: () => "token-1", exporter });
+    let session: string | undefined = "token-1";
+    const logger = otelLogger({ url: URL, serviceName: "blockr", sessionId: () => session, exporter });
+    const attributes = { "blockr.package.name": "blockr.other", "session.id": "token-2", n: 2 };
 
-    logger(line({ attributes: { "blockr.package.name": "blockr.other", "session.id": "token-2", n: 2 } }));
+    logger(line({ attributes }));
+    // A line of no package, written while no session runs, names neither.
+    session = undefined;
+    logger(line({ package: null, attributes }));
     await logger.flush();
 
-    expect(exporter.getFinishedLogRecords()[0]?.attributes).toEqual({
-      "blockr.package.name": "blockr.dock",
-      "session.id": "token-1",
-      n: 2,
-    });
+    expect(exporter.getFinishedLogRecords().map((record) => record.attributes)).toEqual([
+      { "blockr.package.name": "blockr.dock", "session.id": "token-1", n: 2 },
+      { n: 2 },
+    ]);
   });
 });
 
@@ -95,6 +99,30 @@ describe("the OpenTelemetry tracing", () => {
       "service.name": "iris-review",
       "telemetry.sdk.name": "opentelemetry",
     });
+    stopRecording();
+  });
+
+  test("names the session in which a span started over a session.id that the span is given later", async () => {
+    const exporter = new InMemorySpanExporter();
+    let session: string | undefined = "token-1";
+    const tracing = otelTracing({ url: "https://connect.example.com/otlp/v1/traces", serviceName: "blockr", sessionId: () => session, exporter });
+    const tracer = trace.getTracer("blockr.test");
+    const named = tracer.startSpan("named");
+    session = "token-2";
+    named.setAttribute("session.id", "token-3");
+    named.end();
+    // A span that starts while no session runs keeps the one that it is given,
+    // since the SDK has no way to remove an attribute.
+    session = undefined;
+    const unnamed = tracer.startSpan("unnamed");
+    unnamed.setAttribute("session.id", "token-3");
+    unnamed.end();
+    await tracing.flush();
+
+    expect(exporter.getFinishedSpans().map((span) => [span.name, span.attributes])).toEqual([
+      ["named", { "session.id": "token-1" }],
+      ["unnamed", { "session.id": "token-3" }],
+    ]);
     stopRecording();
   });
 

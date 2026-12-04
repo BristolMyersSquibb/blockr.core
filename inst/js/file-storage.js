@@ -13,14 +13,20 @@ import {
 } from "@blockr/core/util";
 
 // srcts/storage/storage.ts
+var nothing = () => void 0;
 function coreStorage(doc) {
+  let withdraw = nothing;
   return {
     controls({ core, plugin }) {
       const save = {
         kind: "button",
         id: "save",
         label: "Save",
-        run: () => saveBoard(core, doc ?? document)
+        run: () => {
+          withdraw();
+          withdraw = saveBoard(core, plugin, doc ?? document);
+          return Promise.resolve();
+        }
       };
       const open = {
         kind: "button",
@@ -32,12 +38,14 @@ function coreStorage(doc) {
     }
   };
 }
-function saveBoard(core, doc) {
+function saveBoard(core, plugin, doc) {
   try {
     download(core.store.save(), fileName(core.store.board()), doc);
-    return Promise.resolve();
+    return nothing;
   } catch (error) {
-    return Promise.reject(asError(error));
+    const failure = asError(error);
+    core.log("blockr.core").error(failure);
+    return core.notifications.notify(plugin, { severity: "error", code: "board_save_failed", message: failure.message });
   }
 }
 async function openBoard(core, plugin, doc) {

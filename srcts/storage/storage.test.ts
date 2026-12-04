@@ -71,6 +71,70 @@ describe("core's own storage plugin", () => {
     stop();
   });
 
+  test("tells the user why the board did not save, through an error of the code board_save_failed about the plugin, logs why, and resolves", async () => {
+    const s = await stubCore();
+    const { started } = downloads();
+    vi.spyOn(URL, "createObjectURL").mockImplementation(() => {
+      throw new Error("The browser refused the download.");
+    });
+    const save = button(coreStorage().controls({ core: s.core, plugin: FILE_STORAGE }), "save");
+
+    const reported = logged();
+    try {
+      await save.run();
+    } finally {
+      reported.restore();
+    }
+    expect(s.core.notifications.get()).toEqual([
+      {
+        id: expect.any(String) as string,
+        severity: "error",
+        message: "The browser refused the download.",
+        source: { kind: "module", module: { object: { plugin: FILE_STORAGE }, package: "blockr.core" }, code: "board_save_failed" },
+        about: { plugin: FILE_STORAGE },
+      },
+    ]);
+    expect(reported.errors().map((line) => [line.package, line.error?.message])).toEqual([["blockr.core", "The browser refused the download."]]);
+    expect(started).toEqual([]);
+    expect(document.querySelectorAll("a[download]")).toHaveLength(0);
+    s.stop();
+  });
+
+  test("withdraws the notification as the user saves again, so that a Save that works leaves none, and a Save that fails again raises it anew", async () => {
+    const s = await stubCore();
+    const { started } = downloads();
+    // The store cannot write the text of a board too big for one string.
+    const failing = vi.spyOn(s.core.store, "save").mockImplementation(() => {
+      throw new RangeError("Invalid string length");
+    });
+    const storage = coreStorage();
+    // The frontend reads the controls afresh as it draws them again.
+    const save = (): Promise<void> => button(storage.controls({ core: s.core, plugin: FILE_STORAGE }), "save").run();
+    const held = (): [string, string][] => s.core.notifications.get().map((n) => [n.id, n.message]);
+
+    const reported = logged();
+    let first: [string, string][];
+    let again: [string, string][];
+    try {
+      await save();
+      first = held();
+      await save();
+      again = held();
+    } finally {
+      reported.restore();
+    }
+    expect(first).toEqual([[expect.any(String), "Invalid string length"]]);
+    expect(again).toEqual([[expect.any(String), "Invalid string length"]]);
+    expect(again[0]?.[0]).not.toBe(first[0]?.[0]);
+    expect(reported.errors().map((line) => line.error)).toEqual([expect.any(RangeError), expect.any(RangeError)]);
+
+    failing.mockRestore();
+    await save();
+    expect(held()).toEqual([]);
+    expect(started.map(({ link }) => link.download)).toEqual([expect.stringMatching(/^brisk_otter_.*\.json$/)]);
+    s.stop();
+  });
+
   test("opens the board in the file that the user picks, opens none where the user picks none, and leaves no picker on the page", async () => {
     const s = await stubCore();
     const open = button(coreStorage().controls({ core: s.core, plugin: FILE_STORAGE }), "open");
