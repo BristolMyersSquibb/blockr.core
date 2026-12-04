@@ -8,6 +8,7 @@ import type { StorageControl } from "../store/index.ts";
 import { HELLO, stubCore } from "../stubs/index.ts";
 import { interned } from "../internal/index.ts";
 import { downloads } from "../testing/downloads.ts";
+import { logged } from "../testing/logged.ts";
 import { coreStorage, fileName } from "./index.ts";
 
 afterEach(() => {
@@ -92,13 +93,23 @@ describe("core's own storage plugin", () => {
     s.stop();
   });
 
-  test("tells the user why it cannot read the file that the user picks, through an error of the code board_open_failed about the plugin, and leaves the board open", async () => {
+  test("tells the user why it cannot read the file that the user picks, through an error of the code board_open_failed about the plugin, logs why with its stack, and leaves the board open", async () => {
     const s = await stubCore();
     const file = new File(["{}"], "board.json");
-    file.text = () => Promise.reject(new Error("The file could not be read."));
+    const unread = new Error("The file could not be read.");
+    file.text = () => Promise.reject(unread);
     picking(file);
 
-    await button(coreStorage().controls({ core: s.core, plugin: FILE_STORAGE }), "open").run();
+    const reported = logged();
+    try {
+      await button(coreStorage().controls({ core: s.core, plugin: FILE_STORAGE }), "open").run();
+    } finally {
+      reported.restore();
+    }
+    // The line holds the Error that reading the file rejected with, and so its
+    // stack.
+    expect(reported.errors().map((line) => line.package)).toEqual(["blockr.core"]);
+    expect(reported.errors()[0]?.error).toBe(unread);
     expect(s.core.notifications.get()).toEqual([
       {
         id: expect.any(String) as string,
