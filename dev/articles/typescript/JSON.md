@@ -10,7 +10,7 @@ that describe some of them.
 > }
 
 Defined in:
-[srcts/types/json.ts:10](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/json.ts#L10)
+[srcts/types/json.ts:10](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/json.ts#L10)
 
 A plain JSON value that the client and R exchange, read-only, so that
 nothing changes a value that the board holds in place.
@@ -24,7 +24,7 @@ nothing changes a value that the board holds in place.
 > [`Json`](#json)\>\>
 
 Defined in:
-[srcts/types/json.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/json.ts#L22)
+[srcts/types/json.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/json.ts#L22)
 
 A JSON Schema, which describes some of the values that the client and R
 exchange, such as the schema of a block’s state that its UI module

@@ -104,7 +104,7 @@ modules of their plugins and frontends export.</p>
 <div class="section level2">
 <h2 id="pluginclass">PluginClass<a class="anchor" aria-label="anchor" href="#pluginclass"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L53" class="external-link">srcts/store/registrations.ts:53</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L53" class="external-link">srcts/store/registrations.ts:53</a></p>
 <p>A plugin class, which the package that ships it defines in JS, in a
 module whose default export is the class without its id, and which core
 registers under the class’s id, as R names the class, so that the
@@ -153,7 +153,7 @@ and how core runs the app’s plugins on each board that opens (<a href="https:/
 <td><code>readonly</code></td>
 <td><a href="Board.html#pluginclassid"><code>PluginClassId</code></a></td>
 <td>As { package: “blockr.dag”, id: “dag_plugin” }.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L55" class="external-link">srcts/store/registrations.ts:55</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L55" class="external-link">srcts/store/registrations.ts:55</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -167,7 +167,7 @@ current, which only a plugin with state needs. The board holds nothing
 for the plugin of a class without it. The guide to the store, deltas and
 steps shows when the store calls <code>update</code> and
 <code>afterStep</code>, and what it does with what they return (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#applying-a-step" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#applying-a-step</a>).</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L65" class="external-link">srcts/store/registrations.ts:65</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L65" class="external-link">srcts/store/registrations.ts:65</a></td>
 </tr>
 <tr class="odd">
 <td><code>state.schema</code></td>
@@ -175,7 +175,7 @@ steps shows when the store calls <code>update</code> and
 <td><a href="JSON.html#jsonschema"><code>JsonSchema</code></a></td>
 <td>The schema of the state, with descriptions and examples for a model,
 against which the store checks the state after every change.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L70" class="external-link">srcts/store/registrations.ts:70</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L70" class="external-link">srcts/store/registrations.ts:70</a></td>
 </tr>
 <tr class="even">
 <td><code>state.default</code></td>
@@ -183,7 +183,7 @@ against which the store checks the state after every change.</td>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>The state that the plugin starts with on a board that opens without
 it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L74" class="external-link">srcts/store/registrations.ts:74</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L74" class="external-link">srcts/store/registrations.ts:74</a></td>
 </tr>
 <tr class="odd">
 <td><code>state.update?</code></td>
@@ -200,7 +200,7 @@ the delta, so that it sees what the delta removes. It reads nothing
 else: it calls no R and reads nothing on screen, so that every peer that
 applies a change computes the same patches. It mints an id only into the
 step it is part of.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L88" class="external-link">srcts/store/registrations.ts:88</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L88" class="external-link">srcts/store/registrations.ts:88</a></td>
 </tr>
 <tr class="even">
 <td><code>state.afterStep?</code></td>
@@ -219,7 +219,7 @@ and checks as any other, so that the patches are undone, saved and
 announced with the step. It reads only the two boards, so that every
 peer computes the same patches. Every class gets the same two boards, so
 none sees what another class’s afterStep returns.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L105" class="external-link">srcts/store/registrations.ts:105</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L105" class="external-link">srcts/store/registrations.ts:105</a></td>
 </tr>
 <tr class="odd">
 <td><code>state.migrate?</code></td>
@@ -232,7 +232,7 @@ version of the class that the board records to the one that R’s
 holds it, so that what it leaves out is gone. The store calls it as it
 opens a board whose recorded version of the class is below R’s, with
 that version.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L114" class="external-link">srcts/store/registrations.ts:114</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L114" class="external-link">srcts/store/registrations.ts:114</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -242,7 +242,7 @@ that version.</td>
 <td><a href="#pluginmodule"><code>PluginModule</code></a></td>
 <td>What every frontend places for the class’s plugin, through <a href="Core-API.html#coreapi">CoreApi</a>’s mountPlugin(), which core calls
 with the element that the frontend gives.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L120" class="external-link">srcts/store/registrations.ts:120</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L120" class="external-link">srcts/store/registrations.ts:120</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -254,7 +254,7 @@ with the element that the frontend gives.</td>
 <td>A frontend’s: what draws the page, which core calls with the page’s
 element and what the frontend reads of the arguments of
 <code><a href="../../reference/serve.html">serve()</a></code>.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L125" class="external-link">srcts/store/registrations.ts:125</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L125" class="external-link">srcts/store/registrations.ts:125</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -265,7 +265,7 @@ element and what the frontend reads of the arguments of
 <td>A storage plugin’s: the storage controls that every frontend draws,
 which save boards and open them, and what names a board to open as the
 page starts.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L131" class="external-link">srcts/store/registrations.ts:131</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L131" class="external-link">srcts/store/registrations.ts:131</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -279,7 +279,7 @@ page starts.</td>
 registers as it registers the class. Where the command registry refuses
 one of them, core refuses the whole class, and then opens no board. The
 guide to the command registry follows how the registry runs them (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/command-registry.html</a>).</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L139" class="external-link">srcts/store/registrations.ts:139</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L139" class="external-link">srcts/store/registrations.ts:139</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -294,7 +294,7 @@ registers as it registers the class, and which menus offer after core’s
 own, in the order given. Core refuses the whole class where one of them
 breaks a rule of board actions, and then opens no board. The guide to
 board actions follows how core offers them in menus and runs them (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html</a>).</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L149" class="external-link">srcts/store/registrations.ts:149</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L149" class="external-link">srcts/store/registrations.ts:149</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -307,7 +307,7 @@ in each app, which core registers as it registers the class. Core
 refuses the whole class where one of them breaks a rule of roles, as
 where another package gives a role of its id, and then opens no
 board.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L157" class="external-link">srcts/store/registrations.ts:157</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L157" class="external-link">srcts/store/registrations.ts:157</a></td>
 </tr>
 </tbody>
 </table>
@@ -322,7 +322,7 @@ board.</td>
 <p><code>optional</code> <strong>start</strong>(<code>args</code>): (()
 =&gt; <code>void</code>) | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L168" class="external-link">srcts/store/registrations.ts:168</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L168" class="external-link">srcts/store/registrations.ts:168</a></p>
 <p>What runs while the plugin runs on the open board, until the signal
 aborts, which it does as the next board opens. Core calls it once the
 frontend has drawn the board, with the id of the class, which names the
@@ -377,7 +377,7 @@ what core does where the call throws (<a href="https://bristolmyerssquibb.github
 <div class="section level2">
 <h2 id="plugins">Plugins<a class="anchor" aria-label="anchor" href="#plugins"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L282" class="external-link">srcts/store/registrations.ts:282</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L282" class="external-link">srcts/store/registrations.ts:282</a></p>
 <p>The plugin classes that packages define, by id, in the order
 registered. The guide Plugins and the basic frontend lists what
 register() refuses, and what the page shows where core refuses a class
@@ -392,7 +392,7 @@ register() refuses, and what the page shows where core refuses a class
 <p><strong>register</strong>(<code>def</code>): () =&gt;
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L289" class="external-link">srcts/store/registrations.ts:289</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L289" class="external-link">srcts/store/registrations.ts:289</a></p>
 <p>Registers a plugin class, until the function that it returns runs. It
 throws for a class whose id is registered already, and for a class whose
 members are of the wrong kind, as a module written without types may
@@ -423,7 +423,7 @@ give them.</p>
 <blockquote>
 <p><strong>registered</strong>(): <code>ReadonlyMap</code>&lt;<a href="Board.html#pluginclassid"><code>PluginClassId</code></a>, <a href="#pluginclass"><code>PluginClass</code></a>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/store/registrations.ts#L291" class="external-link">srcts/store/registrations.ts:291</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/store/registrations.ts#L291" class="external-link">srcts/store/registrations.ts:291</a></p>
 <p>The plugin classes registered now, by their ids.</p>
 <div class="section level5">
 <h5 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a>
@@ -437,7 +437,7 @@ give them.</p>
 <div class="section level2">
 <h2 id="plugin">Plugin<a class="anchor" aria-label="anchor" href="#plugin"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/core-api.ts#L494" class="external-link">srcts/types/core-api.ts:494</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/core-api.ts#L494" class="external-link">srcts/types/core-api.ts:494</a></p>
 <p>One of the app’s plugins, as appPlugins() gives it under the id of
 its class.</p>
 <div class="section level3">
@@ -465,7 +465,7 @@ its class.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The name of its class, which titles its panel, as “Document”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/core-api.ts#L496" class="external-link">srcts/types/core-api.ts:496</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/core-api.ts#L496" class="external-link">srcts/types/core-api.ts:496</a></td>
 </tr></tbody>
 </table>
 <hr>
@@ -474,7 +474,7 @@ its class.</p>
 <div class="section level2">
 <h2 id="pluginmodule">PluginModule<a class="anchor" aria-label="anchor" href="#pluginmodule"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/core-api.ts#L775" class="external-link">srcts/types/core-api.ts:775</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/core-api.ts#L775" class="external-link">srcts/types/core-api.ts:775</a></p>
 <p>What a plugin’s module exports as its default, beside the JS API
 major it was built against, as <code>export const api = 1</code>: the
 <code>ui</code> of a plugin class, which a frontend places with
@@ -500,7 +500,7 @@ the plugin, and what the user learns where the module fails (<a href="https://br
 <blockquote>
 <p><strong>render</strong>(<code>args</code>): <a href="Blocks.html#rendered"><code>Rendered</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/core-api.ts#L780" class="external-link">srcts/types/core-api.ts:780</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/core-api.ts#L780" class="external-link">srcts/types/core-api.ts:780</a></p>
 <p>Draws the plugin in <code>el</code>, and returns the cleanup that
 core runs as it unmounts the module, or a promise of it.</p>
 <div class="section level5">
@@ -555,7 +555,7 @@ core runs as it unmounts the module, or a promise of it.</p>
 <div class="section level2">
 <h2 id="frontendmodule">FrontendModule<a class="anchor" aria-label="anchor" href="#frontendmodule"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/core-api.ts#L791" class="external-link">srcts/types/core-api.ts:791</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/core-api.ts#L791" class="external-link">srcts/types/core-api.ts:791</a></p>
 <p>What the module of a frontend exports as its default, the
 <code>frontend</code> of its plugin class, which draws the page (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#the-frontend" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#the-frontend</a>).
 The guide Plugins and the basic frontend shows how core draws the page
@@ -570,7 +570,7 @@ with the frontend on each board, and when it calls show() and advanced()
 <blockquote>
 <p><strong>render</strong>(<code>args</code>): <a href="Blocks.html#rendered"><code>Rendered</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/core-api.ts#L806" class="external-link">srcts/types/core-api.ts:806</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/core-api.ts#L806" class="external-link">srcts/types/core-api.ts:806</a></p>
 <p>Draws the page in <code>el</code>, as the render() of a plugin’s
 module draws the plugin, and returns its cleanup. Core calls it with
 <code>args</code> beside: what the frontend reads of the arguments that
@@ -642,7 +642,7 @@ call fails (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articl
 <p><code>optional</code> <strong>show</strong>(<code>args</code>):
 <code>void</code> | <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>void</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/core-api.ts#L819" class="external-link">srcts/types/core-api.ts:819</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/core-api.ts#L819" class="external-link">srcts/types/core-api.ts:819</a></p>
 <p>Shows a block or a plugin in the frontend’s own way, which core calls
 as a plugin asks to show one through <a href="Core-API.html#coreapi">CoreApi</a>’s show(), with the board object,
 the page’s element and <a href="Core-API.html#coreapi">CoreApi</a>, and
@@ -697,7 +697,7 @@ leaves it out.</p>
 <p><code>optional</code> <strong>advanced</strong>(<code>args</code>):
 (<code>deltas?</code>) =&gt; <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/types/core-api.ts#L845" class="external-link">srcts/types/core-api.ts:845</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/types/core-api.ts#L845" class="external-link">srcts/types/core-api.ts:845</a></p>
 <p>Shows an advanced action in the frontend’s place, as the dock shows
 one in its sidebar (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives</a>).
 Core calls it with the board action’s id, as core’s table holds it, a

@@ -159,11 +159,13 @@ shortcut. A click on Save takes these steps:
     ([Saving a
     board](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#saving-a-board)).
 4.  The plugin names the file by the board’s id and the local time, with
-    `fileName()`, as `brisk_otter_2026-11-06_14-03-09.json`.
+    [`fileName()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Util.html#filename),
+    one of core’s [general
+    helpers](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html#the-helpers-for-ids-and-the-general-helpers),
+    as `brisk_otter_2026-11-06_14-03-09.json`.
 5.  The plugin has the browser download the text, with
     [`download()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Util.html#download),
-    one of core’s [general
-    helpers](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html#the-helpers-for-ids-and-the-general-helpers).
+    another of core’s general helpers.
 
 The plugin asks R for nothing, as the store does not, so a board saves
 through it while R is busy or gone. Where the store cannot write the
@@ -358,10 +360,10 @@ navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-stor
   and
   [`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen),
   `core.notifications.notify()` and the page’s log, through `CoreApi`.
-  It reaches the browser’s download and its file picker through
-  `download()` and `pickFile()` of
+  It names the file with `fileName()` of
   [`srcts/util`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.ts),
-  and names the file with its own `fileName()`.
+  and reaches the browser’s download and its file picker through
+  `download()` and `pickFile()` of the same module.
 - **Tests:**
   [`storage.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/storage/storage.test.ts)
   runs the plugin on the `CoreApi` for tests,
@@ -369,7 +371,7 @@ navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-stor
   and plays the browser’s download, with `downloads()` of
   [`srcts/testing`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/testing),
   and its file picker, with `picking()` of `@blockr/ui/stubs`. Its tests
-  sit under `the board's file` and `core's own storage plugin`.
+  sit under `core's own storage plugin`.
 - **Reference:** none. No entry point of the reference exports
   `srcts/storage`, so the reference shows the plugin through its module,
   below.

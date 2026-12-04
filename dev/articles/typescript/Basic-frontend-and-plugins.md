@@ -22,7 +22,7 @@ shows each notification
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/basic/index.tsx:63](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/basic/index.tsx#L63)
+[srcts/modules/basic/index.tsx:63](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/basic/index.tsx#L63)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -34,7 +34,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/basic/index.tsx:66](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/basic/index.tsx#L66)
+[srcts/modules/basic/index.tsx:66](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/basic/index.tsx#L66)
 
 The plugin class without its id, with its `frontend`.
 
@@ -42,9 +42,9 @@ The plugin class without its id, with its `frontend`.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-|  `frontend` | `object` | The frontend, which draws the page. | [srcts/modules/basic/index.tsx:68](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/basic/index.tsx#L68) |
-| `frontend.render()` | (`__namedParameters`) =\> () =\> `void` | Draws the board that the store holds, and returns the cleanup that undoes what it set up. | [srcts/modules/basic/index.tsx:73](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/basic/index.tsx#L73) |
-| `frontend.show()` | (`__namedParameters`) =\> `void` | Opens the group of a block’s stack, or a plugin’s section, where the user collapsed it, and scrolls the card or the section into view. | [srcts/modules/basic/index.tsx:78](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/basic/index.tsx#L78) |
+|  `frontend` | `object` | The frontend, which draws the page. | [srcts/modules/basic/index.tsx:68](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/basic/index.tsx#L68) |
+| `frontend.render()` | (`__namedParameters`) =\> () =\> `void` | Draws the board that the store holds, and returns the cleanup that undoes what it set up. | [srcts/modules/basic/index.tsx:73](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/basic/index.tsx#L73) |
+| `frontend.show()` | (`__namedParameters`) =\> `void` | Opens the group of a block’s stack, or a plugin’s section, where the user collapsed it, and scrolls the card or the section into view. | [srcts/modules/basic/index.tsx:78](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/basic/index.tsx#L78) |
 
 ## board-action-menu
 
@@ -61,7 +61,7 @@ another module.
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/board-action-menu/index.tsx:93](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/board-action-menu/index.tsx#L93)
+[srcts/modules/board-action-menu/index.tsx:93](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/board-action-menu/index.tsx#L93)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -73,7 +73,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/board-action-menu/index.tsx:96](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/board-action-menu/index.tsx#L96)
+[srcts/modules/board-action-menu/index.tsx:96](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/board-action-menu/index.tsx#L96)
 
 The module that draws the menus, as
 [`MenuModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#menumodule)
@@ -83,7 +83,7 @@ has it.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-|  `render()` | (`__namedParameters`) =\> () =\> `void` | Draws the open menu at the anchor, and returns what core calls as the menu closes. | [srcts/modules/board-action-menu/index.tsx:101](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/board-action-menu/index.tsx#L101) |
+|  `render()` | (`__namedParameters`) =\> () =\> `void` | Draws the open menu at the anchor, and returns what core calls as the menu closes. | [srcts/modules/board-action-menu/index.tsx:101](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/board-action-menu/index.tsx#L101) |
 
 ## edit-board
 
@@ -103,7 +103,7 @@ refused one
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/edit-board/index.tsx:45](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/edit-board/index.tsx#L45)
+[srcts/modules/edit-board/index.tsx:45](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/edit-board/index.tsx#L45)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -115,7 +115,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/edit-board/index.tsx:48](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/edit-board/index.tsx#L48)
+[srcts/modules/edit-board/index.tsx:48](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/edit-board/index.tsx#L48)
 
 The plugin class without its id, with its `ui`.
 
@@ -123,8 +123,8 @@ The plugin class without its id, with its `ui`.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-|  `ui` | `object` | The plugin’s UI, which every frontend places as it places any plugin whose class has a `ui`. | [srcts/modules/edit-board/index.tsx:53](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/edit-board/index.tsx#L53) |
-| `ui.render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:52](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/react/module.tsx#L52) |
+|  `ui` | `object` | The plugin’s UI, which every frontend places as it places any plugin whose class has a `ui`. | [srcts/modules/edit-board/index.tsx:53](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/edit-board/index.tsx#L53) |
+| `ui.render()` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:52](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/react/module.tsx#L52) |
 
 ## file-storage
 
@@ -145,7 +145,7 @@ opened
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/file-storage/index.ts:25](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/file-storage/index.ts#L25)
+[srcts/modules/file-storage/index.ts:25](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/file-storage/index.ts#L25)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -157,7 +157,7 @@ checks as it loads the module.
 > **default**: `object`
 
 Defined in:
-[srcts/modules/file-storage/index.ts:28](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/file-storage/index.ts#L28)
+[srcts/modules/file-storage/index.ts:28](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/file-storage/index.ts#L28)
 
 The plugin class without its id, with its `storage`.
 
@@ -165,4 +165,4 @@ The plugin class without its id, with its `storage`.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-|  `storage` | [`Storage`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storage) | Its storage controls, Save and Open. | [srcts/modules/file-storage/index.ts:30](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/file-storage/index.ts#L30) |
+|  `storage` | [`Storage`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storage) | Its storage controls, Save and Open. | [srcts/modules/file-storage/index.ts:30](https://github.com/BristolMyersSquibb/blockr.core/blob/a651724de390084f5bd0ca87178572ad483fed62/srcts/modules/file-storage/index.ts#L30) |
