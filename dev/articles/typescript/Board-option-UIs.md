@@ -16,7 +16,7 @@ their definitions to the page
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/n-rows-option/index.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/70c5db120dc9b020e61215443b3c63780a5016b8/srcts/modules/n-rows-option/index.ts#L17)
+[srcts/modules/n-rows-option/index.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/n-rows-option/index.ts#L17)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -30,7 +30,7 @@ checks as it loads the module.
 > `"id"`\>
 
 Defined in:
-[srcts/options/options.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/70c5db120dc9b020e61215443b3c63780a5016b8/srcts/options/options.ts#L44)
+[srcts/options/options.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/options/options.ts#L44)
 
 The rows of a table output’s page, which the coercion of table outputs
 reads, so that the table family holds its constructor in R.
@@ -49,7 +49,7 @@ their definitions to the page
 > `const` **api**: `1` = `1`
 
 Defined in:
-[srcts/modules/dark-mode-option/index.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/70c5db120dc9b020e61215443b3c63780a5016b8/srcts/modules/dark-mode-option/index.ts#L17)
+[srcts/modules/dark-mode-option/index.ts:17](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/modules/dark-mode-option/index.ts#L17)
 
 The major of core’s JS API that the module was built against, which core
 checks as it loads the module.
@@ -63,7 +63,7 @@ checks as it loads the module.
 > `"id"`\>
 
 Defined in:
-[srcts/options/options.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/70c5db120dc9b020e61215443b3c63780a5016b8/srcts/options/options.ts#L74)
+[srcts/options/options.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/1949fb3d4bf0ff5108912718ffba065cae6242c6/srcts/options/options.ts#L74)
 
 Whether the board shows in its light or its dark theme. Today’s fallback
 is NULL, under which the page follows the theme that the user’s system
