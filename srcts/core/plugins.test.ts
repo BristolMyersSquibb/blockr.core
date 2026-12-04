@@ -834,6 +834,24 @@ describe("the board objects that the user selected", () => {
     s.stop();
   });
 
+  test("holds a block and a link of the same id as two board objects", async () => {
+    const s = await stubCore();
+    const { core } = s;
+    await core.commands.run(interned("blockr.core", "add_block"), { registry_id: { package: "blockr.core", id: "head_block" }, id: "ab" });
+    const heard: (readonly BoardObject[])[] = [];
+    core.selection.subscribe((objects) => heard.push(objects));
+
+    core.selection.set([{ block: "ab" }, { link: "ab" }, { block: "ab" }]);
+    const both = core.selection.get();
+    expect(both).toEqual([{ block: "ab" }, { link: "ab" }]);
+    core.selection.set([{ link: "ab" }, { block: "ab" }]);
+    expect(core.selection.get()).toBe(both);
+    core.selection.set([{ link: "ab" }]);
+    core.selection.set([{ block: "ab" }]);
+    expect(heard).toEqual([both, [{ link: "ab" }], [{ block: "ab" }]]);
+    s.stop();
+  });
+
   test("refuses what is no array of board objects, and a board object that the board does not hold, keeping what it selected", async () => {
     const s = await stubbed([], {}, { options: [zoom] });
     const { core } = s;

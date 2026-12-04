@@ -53,7 +53,7 @@ import type { Store } from "../store/index.ts";
 import type { BlockId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, EvaluatePhase, Notification, NotificationSource, Notifier, RRequest, SourceModule } from "../types/core-api.ts";
 import { log } from "../log/index.ts";
-import { asError, checkRaised, givenPluginClassId, idText, internedRecord, jsonEqual, nestedValue, sourceModule } from "../internal/index.ts";
+import { addObject, asError, checkRaised, givenPluginClassId, hasObject, idText, internedRecord, jsonEqual, nestedValue, objectIds, sourceModule } from "../internal/index.ts";
 import type { Notify, Raise, Replied } from "../internal/index.ts";
 
 export interface Holder {
@@ -114,15 +114,18 @@ export function createNotifications(
   const raised = new Map<string, Set<object>>();
   // What withdraws each notification that raiseAgain() raised, by its id.
   const again = new Map<string, () => void>();
-  // The ids of what holds in place of what held before, by what they replace
-  // each other for, a block's status or a request, with the board object that
-  // it concerns.
-  const replacing = new Map<string, { readonly object: BoardObject; readonly ids: readonly string[] }>();
-  // The blocks, links and stacks that have left the board, by key. A
-  // notification raised about one of them holds nothing, and so does one that
-  // a package's module raises about a board object that the board has never
-  // held, which core logs at error as well.
-  const left = new Set<string>();
+  // The ids of the notifications of each block's status, by the block. The
+  // block's next status replaces them.
+  const statuses = new Map<BlockId, readonly string[]>();
+  // The ids of the notifications of R's latest reply to each request, by the
+  // request's key, with the board object that the request concerns. R's next
+  // reply to the request replaces them.
+  const requests = new Map<string, { readonly object: BoardObject; readonly ids: readonly string[] }>();
+  // The blocks, links and stacks that have left the board. A notification
+  // raised about one of them holds nothing, and so does one that a package's
+  // module raises about a board object that the board has never held, which
+  // core logs at error as well.
+  const left = objectIds();
   const listeners = new Set<(all: readonly Notification[]) => void>();
   let all = NONE;
   let count = 0;
@@ -162,14 +165,16 @@ export function createNotifications(
 
   const offStore = store.subscribe((change) => {
     if ("opened" in change) return;
-    const gone = new Set([
-      ...(change.delta.blocks?.rm ?? []).map((block) => key({ block })),
-      ...(change.delta.links?.rm ?? []).map((link) => key({ link })),
-      ...(change.delta.stacks?.rm ?? []).map((stack) => key({ stack })),
-    ]);
-    if (gone.size === 0) return;
-    for (const object of gone) left.add(object);
-    const goes = (object: BoardObject | undefined): boolean => object !== undefined && gone.has(key(object));
+    const { delta } = change;
+    const removed: BoardObject[] = [
+      ...(delta.blocks?.rm ?? []).map((block) => ({ block })),
+      ...(delta.links?.rm ?? []).map((link) => ({ link })),
+      ...(delta.stacks?.rm ?? []).map((stack) => ({ stack })),
+    ];
+    if (removed.length === 0) return;
+    const gone = objectIds(removed);
+    for (const object of removed) addObject(left, object);
+    const goes = (object: BoardObject | undefined): boolean => object !== undefined && hasObject(gone, object);
     let moved = false;
     for (const [id, notification] of held) {
       if (!goes(notification.about) && !goes(notification.source.module?.object)) continue;
@@ -177,8 +182,9 @@ export function createNotifications(
       raised.delete(id);
       moved = true;
     }
-    for (const [what, holding] of replacing) {
-      if (goes(holding.object)) replacing.delete(what);
+    for (const block of gone.blocks) statuses.delete(block);
+    for (const [what, holding] of requests) {
+      if (goes(holding.object)) requests.delete(what);
     }
     if (moved) publish();
   });
@@ -192,19 +198,23 @@ export function createNotifications(
     held.clear();
     raised.clear();
     again.clear();
-    replacing.clear();
-    left.clear();
+    statuses.clear();
+    requests.clear();
+    left.blocks.clear();
+    left.links.clear();
+    left.stacks.clear();
     if (had) publish();
     listeners.clear();
   }
   if (signal?.aborted === true) end();
   else if (signal !== undefined) onAbort(signal, end);
 
-  // Holds `next` for `what` in place of what held for it, and says whether
-  // that changed what holds. Those that hold still keep their place.
-  function replace(what: string, object: BoardObject, next: ReadonlyMap<string, Notification>): boolean {
+  // Holds `next` in place of the notifications whose ids `before` gives, and
+  // says whether that changed what holds. Those that hold still keep their
+  // place.
+  function replace(before: readonly string[], next: ReadonlyMap<string, Notification>): boolean {
     let moved = false;
-    for (const id of replacing.get(what)?.ids ?? []) {
+    for (const id of before) {
       if (!next.has(id) && held.delete(id)) moved = true;
     }
     for (const [id, notification] of next) {
@@ -213,8 +223,6 @@ export function createNotifications(
       held.set(id, notification);
       moved = true;
     }
-    if (next.size === 0) replacing.delete(what);
-    else replacing.set(what, { object, ids: [...next.keys()] });
     return moved;
   }
 
@@ -236,7 +244,10 @@ export function createNotifications(
         add({ severity: "error", message: status.unsent, source: { kind: "core", code: "evaluation_unsent" } });
       }
     }
-    return replace(JSON.stringify(["status", block]), about, next);
+    const moved = replace(statuses.get(block) ?? [], next);
+    if (next.size === 0) statuses.delete(block);
+    else statuses.set(block, [...next.keys()]);
+    return moved;
   }
 
   const replied: Replied = (module, request, conditions, notifier) => {
@@ -261,7 +272,11 @@ export function createNotifications(
       }
       next.clear();
     }
-    if (replace(JSON.stringify(["request", by, request]), about, next)) publish();
+    const key = JSON.stringify([by, request]);
+    const moved = replace(requests.get(key)?.ids ?? [], next);
+    if (next.size === 0) requests.delete(key);
+    else requests.set(key, { object: about, ids: [...next.keys()] });
+    if (moved) publish();
   };
 
   const raise: Raise = (given) => {
@@ -303,7 +318,7 @@ export function createNotifications(
     if (ended) return nothing;
     const about = given.about === undefined ? module.object : (given.about ?? undefined);
     if (about !== undefined && !known(about)) {
-      if (left.has(key(about))) {
+      if (hasObject(left, about)) {
         log.debug(`Core drops a notification that ${raiser(module.object)} raised about ${named(about)}, which has left the board.`);
       } else {
         log.error(`Core drops a notification that ${raiser(module.object)} raised about ${named(about)}, ${unknown(about)}.`);
@@ -407,11 +422,6 @@ function statusSource(condition: Condition): NotificationSource {
 
 function isEvaluatePhase(phase: string | undefined): phase is EvaluatePhase {
   return phase !== undefined && Object.hasOwn(EVALUATE_PHASES, phase);
-}
-
-// The key of a board object, by which core tells one that has left the board.
-function key(object: BoardObject): string {
-  return JSON.stringify(object);
 }
 
 // A board object, as a message names it.

@@ -75,7 +75,7 @@ import type { BoardObject, CoreApi, FrontendModule, Notification, Notifier } fro
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, interned, sourceModule } from "../internal/index.ts";
+import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, interned, sameObject, sourceModule } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import { isElement, targetGiven } from "./given.ts";
 import { isBatch } from "./quick.ts";
@@ -608,8 +608,21 @@ export const showDialog: ShowDialog = (args, at) => {
   };
 };
 
+// Whether two targets are the same: of one kind, with the same board objects
+// in the same order, or the same input of the same block. Both come through
+// targetGiven(), which names a board option or a plugin by the id that core's
+// table holds, so that === compares it.
 function sameTarget(a: Target, b: Target): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  if ("board" in a) return "board" in b;
+  if ("selection" in a) {
+    if (!("selection" in b) || a.selection.length !== b.selection.length) return false;
+    return a.selection.every((object, i) => {
+      const other = b.selection[i];
+      return other !== undefined && sameObject(object, other);
+    });
+  }
+  if ("input" in a) return "input" in b && a.block === b.block && a.input === b.input;
+  return !("board" in b || "selection" in b || "input" in b) && sameObject(a, b);
 }
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {

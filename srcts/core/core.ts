@@ -64,12 +64,14 @@ import type { BoardObject, CoreApi, Notification, Notifier, OnScreen, OutputEven
 import type { Json } from "../types/json.ts";
 import { createLog, log } from "../log/index.ts";
 import {
+  addObject,
   asError,
   coreNotification,
   errorMessage,
   givenNotifier,
   givenModuleId,
   givenOptionId,
+  hasObject,
   holdsObject,
   idText,
   interned,
@@ -81,6 +83,7 @@ import {
   jsonEqual,
   nestedEntries,
   nestedValue,
+  objectIds,
   sourceModule,
 } from "../internal/index.ts";
 import type { Refused } from "../internal/index.ts";
@@ -682,7 +685,7 @@ function createSelection(
       const given = selectionGiven(objects);
       const lacking = given.find((object) => !store.hasBoard() || !holds(object, store.board()));
       if (lacking !== undefined) throw new Error(unheld(lacking));
-      if (sameIds(selected.map(objectKey), given.map(objectKey))) return;
+      if (sameObjects(selected, given)) return;
       selected = given;
       announceTo(listeners, selected);
     },
@@ -705,19 +708,22 @@ function selectionGiven(given: unknown): readonly BoardObject[] {
   if (!Array.isArray(given) || !given.every(isBoardObject)) {
     throw new TypeError(`A selection is an array of board objects, as [{ block: "a" }, { link: "ab" }], not ${JSON.stringify(given)}.`);
   }
-  const copies = new Map<string, BoardObject>();
+  const seen = objectIds();
+  const copies: BoardObject[] = [];
   for (const object of given) {
     const copy = Object.freeze(internedObject({ ...object }));
-    const key = objectKey(copy);
-    if (!copies.has(key)) copies.set(key, copy);
+    if (hasObject(seen, copy)) continue;
+    addObject(seen, copy);
+    copies.push(copy);
   }
-  return Object.freeze([...copies.values()]);
+  return Object.freeze(copies);
 }
 
-// The key of a board object, by which the selection tells one board object
-// from another.
-function objectKey(object: BoardObject): string {
-  return JSON.stringify(object);
+// Whether two selections hold the same board objects, in whatever order. Each
+// holds a board object once, as selectionGiven() gives them.
+function sameObjects(a: readonly BoardObject[], b: readonly BoardObject[]): boolean {
+  const inA = objectIds(a);
+  return a.length === b.length && b.every((object) => hasObject(inA, object));
 }
 
 // Why set() refuses a board object that the board does not hold.

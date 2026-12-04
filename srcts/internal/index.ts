@@ -37,19 +37,23 @@ export {
 } from "./ids.ts";
 export { interned } from "./interned.ts";
 export {
+  addObject,
   checkRaised,
   coreNotification,
   givenNotifier,
+  hasObject,
   holdsObject,
   internedObject,
   isBoardObject,
   notifyNothing,
+  objectIds,
   raiseNothing,
   refusedNothing,
   repliedNothing,
+  sameObject,
   sourceModule,
 } from "./notification.ts";
-export type { Concerns, Notify, Raise, Refused, Replied } from "./notification.ts";
+export type { Concerns, Notify, ObjectIds, Raise, Refused, Replied } from "./notification.ts";
 export { ariaShortcuts, matchesShortcut, onMac, shortcutLabel } from "./shortcuts.ts";
 export { blockClasses, blockName, classInputs, inputNameError, isVariadicBlock, namesInto } from "./blocks.ts";
 export type { ClassItem } from "./blocks.ts";
