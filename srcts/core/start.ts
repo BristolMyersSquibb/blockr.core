@@ -15,11 +15,13 @@
 //    it, with the commands, the board actions and the roles of each plugin
 //    class. Core opens no board where a module fails to load, where the store
 //    refuses the class or the board option that it defines, where its class
-//    lists a board action or a role that breaks a rule, or where the command
-//    registry refuses a command of its class. The page then shows why in
-//    place of the board, naming each such module and its package. Saving a
-//    board that opened without such a module would lose what the board holds
-//    for the module's plugin or board option.
+//    lists a board action or a role that breaks a rule, where its class
+//    disagrees with R's reply about whether the plugin is the app's frontend
+//    or its storage plugin, or where the command registry refuses a command
+//    of its class. The page then shows why in place of the board, naming each
+//    such module and its package. Saving a board that opened without such a
+//    module would lose what the board holds for the module's plugin or board
+//    option.
 //    Meanwhile it loads the module that board_action_menu names. Where that
 //    module cannot draw the menus, as where no package offers it, core opens
 //    no board and shows why in its place, since the blockr option is the
@@ -173,6 +175,7 @@ import { createCore } from "./core.ts";
 import { createMigrations } from "./migrations.ts";
 import { createNotifications } from "./notifications.ts";
 import type { Holder } from "./notifications.ts";
+import { disagreements } from "./plugins.ts";
 
 // The capabilities that core's client speaks.
 const CAPABILITIES: Capability[] = ["cancel", "interrupt", "progress"];
@@ -307,9 +310,10 @@ interface Later {
 }
 
 // The module that R serves for a plugin class or a board option, by the id of
-// the class or the board option, with where R serves it and its package, and
-// with its default export, or why it fails to load or exports none.
-type Listed<I = string> = { readonly id: I; readonly source: Source; readonly pkg: string | null } & (
+// the class or the board option, with the entry of the reply that names where
+// R serves it and its package, and with its default export, or why it fails to
+// load or exports none.
+type Listed<I = string, S extends Source = Source> = { readonly id: I; readonly source: S; readonly pkg: string | null } & (
   | { readonly def: Readonly<Record<string, unknown>> }
   | { readonly failure: Error }
 );
@@ -726,10 +730,13 @@ export function start(options: StartOptions): Started {
   // roles of each plugin class, and its commands in the command registry.
   // Core refuses what a module defines where the store refuses the class or
   // the board option, where one of the class's board actions or roles breaks
-  // a rule (../actions/actions.ts), or where the command registry refuses one
-  // of the class's commands. Once it has tried every module, it throws where
-  // a module failed to load or core refused what it defines, naming each such
-  // module with its package, so that core opens no board.
+  // a rule (../actions/actions.ts), where the class disagrees with the
+  // plugin's entry in the reply about whether R runs the plugin as the app's
+  // frontend or as its storage plugin (./plugins.ts), or where the command
+  // registry refuses one of the class's commands. Once it has tried every
+  // module, it throws where a module failed to load or core refused what it
+  // defines, naming each such module with its package, so that core opens no
+  // board.
   async function register(
     reply: HelloReply,
     store: Store,
@@ -775,16 +782,20 @@ export function start(options: StartOptions): Started {
         refuse(module, "a plugin class", errorMessage(error));
         continue;
       }
-      // Why the command registry refuses each command that it refuses, which
-      // it checks one by one.
-      const refused = (cls.commands ?? []).flatMap((command) => {
-        try {
-          commands.register(id.package, command);
-          return [];
-        } catch (error) {
-          return [errorMessage(error)];
-        }
-      });
+      // Why the class disagrees with the plugin's entry, and why the command
+      // registry refuses each command that it refuses, which it checks one by
+      // one.
+      const refused = [
+        ...disagreements(cls, module.source),
+        ...(cls.commands ?? []).flatMap((command) => {
+          try {
+            commands.register(id.package, command);
+            return [];
+          } catch (error) {
+            return [errorMessage(error)];
+          }
+        }),
+      ];
       if (refused.length > 0) refuse(module, "a plugin class", refused.join(" "));
     }
     if (failures.length > 0) throw new Error([...failures.map(({ message }) => message), noBoard(failures.length)].join("\n"));
@@ -793,7 +804,7 @@ export function start(options: StartOptions): Started {
   // The module that R serves for the plugin class or the board option of the
   // id given, with its default export, or why it fails to load or exports
   // none, which names the module and its package.
-  async function listed<I>(id: I, source: Source, pkg: string | null): Promise<Listed<I>> {
+  async function listed<I, S extends Source>(id: I, source: S, pkg: string | null): Promise<Listed<I, S>> {
     try {
       const at = source.css === undefined ? { module: source.module } : { module: source.module, css: source.css };
       return { id, source, pkg, def: listedDefault(await loader.load(at, pkg), source.module, pkg) };

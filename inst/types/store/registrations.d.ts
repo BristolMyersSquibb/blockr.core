@@ -16,6 +16,10 @@ import type { Delta, Patch } from "./delta.ts";
  * The store reads `state`, and core tells a frontend and a storage plugin by
  * `frontend` and `storage`, of which an app runs one and one at most, and
  * reads the rest.
+ * R tells them by the plugin's class in R instead, which extends
+ * `frontend_plugin` or `storage_plugin`, and its reply to `hello` says which
+ * plugin R runs as each. Core opens no board where a class has `frontend` or
+ * `storage` and R does not run its plugin as such, or the other way around.
  * An app runs at most one plugin of each class, so a plugin is named by the id
  * of its class.
  * What sits inside a plugin's state is the class's own design, and the store
