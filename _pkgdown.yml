@@ -39,12 +39,20 @@ navbar:
         href: articles/core-api.html
       - text: Mounting modules
         href: articles/mounting-modules.html
+      - text: Plugins and the basic frontend
+        href: articles/plugins.html
+      - text: The UI modules of block classes and board options
+        href: articles/ui-modules.html
       - text: The store, deltas and steps
         href: articles/store.html
       - text: The command registry
         href: articles/command-registry.html
       - text: Board actions
         href: articles/board-actions.html
+      - text: Storage
+        href: articles/storage.html
+      - text: Logging and tracing
+        href: articles/logging-and-tracing.html
       - text: The React SDK, the binding and the controls
         href: articles/react-sdk.html
       - text: The build and the tests
@@ -82,9 +90,13 @@ articles:
   - articles/evaluating-a-block
   - articles/core-api
   - articles/mounting-modules
+  - articles/plugins
+  - articles/ui-modules
   - articles/store
   - articles/command-registry
   - articles/board-actions
+  - articles/storage
+  - articles/logging-and-tracing
   - articles/react-sdk
   - articles/build-and-tests
 - title: internal

@@ -6,10 +6,10 @@
 //   or Mod+Y applies again the step that the last undo took back, with Mod
 //   either Ctrl or Cmd.
 // - The shortcut of each button among the storage controls, those inside a
-//   menu too (./storage.ts). A key press runs the first button, in the order
-//   in which the toolbar draws them, whose shortcut it matches, unless that
-//   button is disabled. Holding the keys down runs the button once. Undo and
-//   redo come first, so that no button takes their keys.
+//   menu too (./storage.ts). A key press runs the first button that matches
+//   it and is not disabled, in the order in which the toolbar draws the
+//   buttons. Holding the keys down runs the button once. Undo and redo come
+//   first, so that no button takes their keys.
 // In a text field, the shortcuts stay the field's own, so that they undo
 // typing there.
 //

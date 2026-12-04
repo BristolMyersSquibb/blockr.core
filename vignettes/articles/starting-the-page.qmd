@@ -24,7 +24,8 @@ The page holds:
 - A module script that imports `startPage()` from core's runtime, `blockr-core.js`, and calls it with that element.
 
 For a block that `serve()` serves alone, the script passes `alone: true` too.
-In Shiny's test mode, as shinytest2 starts an app, the script also imports `blockrTest()` from core's module for end-to-end tests, and puts what it returns on `window` ([Test mode](typescript/Test-mode.html)).
+In Shiny's test mode, as shinytest2 starts an app, the script also imports `blockrTest()` from core's module for end-to-end tests.
+The script puts what `blockrTest()` returns on `window`, as `blockrTest` ([Test mode](typescript/Test-mode.html)).
 
 ## How the page starts core
 
@@ -47,8 +48,7 @@ The function `start()` returns at once, with three members:
 
 Before the client sends anything, `start()` creates what lasts as long as the page:
 
-- The protocol's client over the transport, `createClient()` of [`srcts/protocol/client.ts`][client-ts].
-  It names the version of the protocol that core speaks, and the capabilities `cancel`, `interrupt` and `progress`, in each `hello`.
+- The protocol's client over the transport, `createClient()` of [`srcts/protocol/client.ts`][client-ts] ([The protocol's client](evaluating-a-block.html#the-protocols-client)).
 - The reader of blockr options, `createBlockrOptions()` of [`blockr-options.ts`][blockr-options-ts], which asks R for each blockr option once per page.
 - The loader, `createLoader()` of [`srcts/mount/load.ts`][load-ts], which imports each module at the URL where R serves it, once per page.
 - The migrations, `createMigrations()` of [`migrations.ts`][migrations-ts], which import the `migrate` of a block class's UI module where a board needs it.
@@ -58,8 +58,7 @@ Before the client sends anything, `start()` creates what lasts as long as the pa
 
 ## The steps
 
-The protocol's client listens to the transport.
-R starts each session with a message of its own, and the client then sends `hello`.
+R starts each session with a message of its own, and the protocol's client then sends `hello` ([The protocol's client](evaluating-a-block.html#the-protocols-client)).
 From there, core takes these steps:
 
 ```{mermaid}
@@ -104,9 +103,7 @@ sequenceDiagram
 7. Core registers the default export of each module under the id that the reply gives it.
    A board option goes into the store's [`options`](typescript/Board-options.html#options), and a plugin class into the store's [`plugins`](typescript/Plugins.html#plugins).
    The board actions and the roles of a plugin class go into the board actions, and its commands into the command registry.
-   Core checks each plugin class against the plugin's entry in the reply.
-   The entry says whether R runs the plugin as the app's frontend or as its storage plugin, which R tells by the plugin's class in R.
-   Core refuses a class that has `frontend` or `storage` where the entry does not say so, or lacks it where the entry does.
+   Core refuses a plugin class that disagrees with its plugin's entry in the reply about whether R runs the plugin as the app's frontend or as its storage plugin ([Registering a class](plugins.html#registering-a-class)).
 8. Core chooses the board action that plays each role: the one that the blockr option `board_actions` picks for the role, or else the role's default.
 9. Core creates the scheduler and [`CoreApi`](typescript/Core-API.html#coreapi).
    The scheduler sends R nothing yet.
@@ -121,8 +118,7 @@ sequenceDiagram
     Core also calls the [`onChange()`](typescript/Board-options.html#optiononchange) of each board option that has one, with the board's value, so that `dark_mode` switches the page to the mode that the user picked.
 13. Where the store dropped anything as the board opened, core raises a notification that names it.
 14. Core takes the app's frontend: the plugin whose class has `frontend`, such as core's basic frontend.
-15. Once the board options that the frontend requires are on the board, core calls the frontend's [`render()`](typescript/Plugins.html#frontendmodulerender).
-    It passes the page's element, `CoreApi`, the id of the frontend's class, a signal, and `args`, what the reply holds in `frontend`.
+15. Once the board options that the frontend requires are on the board, core calls the frontend's [`render()`](typescript/Plugins.html#frontendmodulerender) ([The frontend](plugins.html#the-frontend)).
 16. Core starts the scheduler with [`start()`](typescript/Evaluation.html#schedulerstart), once `render()` has returned, or resolved where it is async.
     So the scheduler sends R nothing before that, and the blocks that the frontend demanded within `render()` are evaluated first.
 17. Core calls the [`start`](typescript/Plugins.html#pluginclassstart) of each plugin whose class has one, in the order of the app's plugins.
@@ -132,7 +128,7 @@ sequenceDiagram
 The function `boot()` in `start.ts` takes steps 3 to 17, for the page's start and for each board that opens later.
 Within it, `register()` takes steps 6 and 7, and `named()` takes step 10.
 The app's plugins run through `runPlugins()` of [`plugins.ts`][plugins-ts], which `createCore()` calls.
-It adds the board options of step 12, and calls the `start` of step 17.
+It adds the board options of step 12, and calls the `start` of step 17 ([How core runs the app's plugins](plugins.html#how-core-runs-the-apps-plugins)).
 
 ### The blockr options that core reads as it starts
 
@@ -165,16 +161,12 @@ The page then shows why in its element, in place of the board:
 - The store refuses the opening board that R sent.
   The page shows the store's reasons, for the deployment to fix.
 
-In three cases, the board opens, but the page shows why in place of the frontend:
-
-- The app runs no frontend, since none of its plugins is one.
-- A board option that the frontend requires does not go onto the board, as where its default fails.
-- The frontend's `render()` throws.
+Where the frontend cannot draw, the board opens, but the page shows why in place of the frontend ([The frontend](plugins.html#the-frontend)).
 
 The storage plugin's `load()` may fail too.
 It may reject, resolve with something other than the text of a JSON board, or name a board that fails to open.
-Core then opens the board that R sent, and raises a notification of why, of the code `board_open_failed`.
-A plugin's `start` that throws raises a notification that concerns the plugin, and the other plugins start all the same.
+Core then opens the board that R sent, and raises a notification of why about the storage plugin, of the code `board_open_failed`.
+Where a plugin's `start` throws, the page and the other plugins go on ([What fails, and what the user learns](plugins.html#what-fails-and-what-the-user-learns)).
 
 ## A block that `serve()` serves alone
 
@@ -203,7 +195,7 @@ Core then starts again in place, with no reload, in `reopen()` of `start.ts`:
 
 1. The store on the page checks the board as it would open it.
    Where it refuses the board, the page stays as it was.
-   Core tells the user why, or hands that to the notifier that the caller of `open()` passed, and `open()` rejects with the reason.
+   Core tells the user why with a notification of the code `board_open_failed`, or hands that to the notifier that the caller of `open()` passed, and `open()` rejects with the reason.
 2. One abort ends everything that core runs for the board on the page.
    That includes the frontend and what it mounted, every plugin that runs, the store with its undo history, the command registry and the scheduler with its demands.
 3. Core sends another `hello`.
@@ -212,7 +204,7 @@ Core then starts again in place, with no reload, in `reopen()` of `start.ts`:
    It asks R for no blockr option again, since it keeps each for the page, and it keeps the page's logger.
    It opens the board given, or where `open()` was given no text, the board of R's reply.
 
-Where that board fails to open after all, core opens the board before again in the new store, raises a notification of why, and `open()` rejects with the reason.
+Where that board fails to open after all, core opens the board before again in the new store, raises a notification of why, of the code `board_open_failed`, and `open()` rejects with the reason.
 Openings run one at a time.
 
 Only what is fixed for the page outlives an opening: the code and the stylesheets that have loaded, the page's element, the transport with its session, the protocol's client, the blockr options that core has read, the locks, the migrations that core imported, and the counter of revisions.
@@ -224,10 +216,10 @@ The protocol's client then sends `hello` again, and core takes R's reply in one 
 
 - Where R speaks another major of the protocol, core stops, as for the first reply.
 - Where the reply names a package at another version than the page loaded, core raises a notification that asks for the page to be reloaded.
-  It goes on with the reply that it used before, and the loader imports no module of that package that it has not imported already.
+  Core goes on with the reply that it used before, and the loader does not import any module of that package beyond those that it has imported already ([Loading a module](mounting-modules.html#loading-a-module)).
 - Otherwise, core goes on with the new reply.
 
-The new session holds no results, so the scheduler gives every block a new revision ([Scheduling](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.10#scheduling)).
+Core then calls the scheduler's `session()`, which gives every block a new revision ([A new session and the end](evaluating-a-block.html#a-new-session-and-the-end)).
 Core keeps the board that it holds, with its undo history.
 
 ## Spans

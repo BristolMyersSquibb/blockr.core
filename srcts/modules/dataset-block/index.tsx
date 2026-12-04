@@ -4,6 +4,9 @@
  * While the request asks again, as after the package changed,
  * and after an ask failed, the data frames may be those of another package,
  * so the select marks no dataset.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

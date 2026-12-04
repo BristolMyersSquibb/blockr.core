@@ -236,6 +236,9 @@ export interface CoreApi {
      * The storage of the app's storage plugin, whose controls a frontend
      * draws, or undefined where the app runs none, where a frontend draws no
      * storage control.
+     * The guide Storage shows which plugin is the app's storage plugin, and how
+     * core's basic frontend draws its controls
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
      */
     storage(): Storage | undefined;
   };
@@ -289,6 +292,9 @@ export interface CoreApi {
    * the browser's console or to an OpenTelemetry collector
    * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#logging).
    * It throws for a package that is no non-empty string.
+   * The guide Logging and tracing shows how core sets the page's logger up
+   * from the blockr options
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/logging-and-tracing.html).
    */
   log(pkg: string): Log;
   /**
@@ -369,6 +375,9 @@ export interface CoreApi {
    * leaves the keyboard's focus where it is, stays within what the frontend
    * shows now and changes nothing that a lock fixes. Once the next board has
    * opened, it shows nothing.
+   * The guide Plugins and the basic frontend follows the steps that core and
+   * the frontend take
+   * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
    */
   show(object: { readonly block: BlockId } | { readonly plugin: PluginClassId }): Promise<void>;
   /**
@@ -759,6 +768,9 @@ export interface Raised {
  * The guide Mounting modules follows how core mounts the `ui` of a plugin
  * class, and how long the mount lasts
  * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
+ * The guide Plugins and the basic frontend shows where a frontend places the
+ * plugin, and what the user learns where the module fails
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
  */
 export interface PluginModule {
   /**
@@ -772,6 +784,9 @@ export interface PluginModule {
  * What the module of a frontend exports as its default, the `frontend` of its
  * plugin class, which draws the page
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#the-frontend).
+ * The guide Plugins and the basic frontend shows how core draws the page with
+ * the frontend on each board, and when it calls show() and advanced()
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
  */
 export interface FrontendModule {
   /**

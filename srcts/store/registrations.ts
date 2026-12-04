@@ -46,6 +46,9 @@ import type { Delta, Patch } from "./delta.ts";
  * A class names no board options: the class's method of R's
  * `plugin_options()` names those that its plugin reads, which R's reply to
  * `hello` carries in the plugin's entry.
+ * The guide Plugins and the basic frontend shows what core does with each
+ * member, and how core runs the app's plugins on each board that opens
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
  */
 export interface PluginClass {
   /** As { package: "blockr.dag", id: "dag_plugin" }. */
@@ -178,6 +181,10 @@ export interface PluginClass {
  * given no text, which needs no text of that board.
  * The controls leave out what a lock fixes, such as opening another board
  * under the load lock, since controls() reads core.lock.
+ * The guide Storage shows which plugin is the app's storage plugin, how core's
+ * basic frontend draws and runs the controls, and what core does as a control
+ * saves or opens a board
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
  */
 export interface Storage {
   /**
@@ -217,6 +224,9 @@ export interface Storage {
  * Its id names it within its list, the controls() or the items of a menu, and
  * a frontend may place a control of the top list by its id apart from the
  * rest.
+ * The guide Storage shows how core's basic frontend draws each kind, and binds
+ * the shortcut of each button
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
  */
 export type StorageControl =
   | {
@@ -263,7 +273,12 @@ export type StorageControl =
       readonly tooltip?: string;
     };
 
-/** The plugin classes that packages define, by id, in the order registered. */
+/**
+ * The plugin classes that packages define, by id, in the order registered.
+ * The guide Plugins and the basic frontend lists what register() refuses, and
+ * what the page shows where core refuses a class
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
+ */
 export interface Plugins {
   /**
    * Registers a plugin class, until the function that it returns runs.
@@ -284,6 +299,9 @@ export interface Plugins {
  * with.
  * A board option whose `scope` is "user" keeps its value with the user
  * instead: no file saves it, and the browser keeps the user's pick.
+ * The guide to the UI modules of block classes and board options shows how
+ * core's board options n_rows and dark_mode define these members
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  */
 export interface Option {
   /**

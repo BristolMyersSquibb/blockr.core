@@ -44,6 +44,8 @@
 // `service.name`, the name that core hands the module from the blockr option
 // otel_client_service_name (../log/settings.ts), beside what the SDK names of
 // itself, as `telemetry.sdk.language`.
+// The guide Logging and tracing says what the module's records and spans hold
+// (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/logging-and-tracing.html).
 
 import { context, SeverityNumber, trace } from "@opentelemetry/api";
 import type { AnyValue, Attributes } from "@opentelemetry/api";

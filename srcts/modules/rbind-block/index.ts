@@ -1,6 +1,9 @@
 /**
  * The UI of the row-bind block, which draws nothing,
  * since the block has no state args.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

@@ -7,6 +7,9 @@
  * An app runs it unless another of its plugins is a storage plugin. It keeps
  * no state, so the board holds nothing for it, and it names no board to open as
  * the page starts.
+ * The guide Storage follows its buttons Save and Open, from the click until
+ * the download, or until the board has opened
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
  * @module
  */
 /**
