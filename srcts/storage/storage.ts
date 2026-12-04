@@ -16,7 +16,7 @@
 import type { Storage, StorageControl } from "../store/index.ts";
 import type { Board, PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { asError, download, errorMessage, pickFile } from "../internal/index.ts";
+import { asError, download, pickFile } from "../internal/index.ts";
 
 const nothing = (): void => undefined;
 
@@ -79,15 +79,19 @@ function saveBoard(core: Pick<CoreApi, "store" | "notifications" | "log">, plugi
 // Where the file cannot be read, the board stays as it was, and the plugin of
 // the class `plugin` tells the user why through a notification: an error of
 // the code `board_open_failed`, the name core gives a board that fails to
-// open, which concerns the plugin. Where the store refuses the board in the
-// file, the board stays as it was too. Core then tells the user why itself,
-// and Open rejects with the reason.
-async function openBoard(core: Pick<CoreApi, "store" | "notifications">, plugin: PluginClassId, doc: Document): Promise<void> {
+// open, which concerns the plugin.
+// The plugin also logs the failure at error, with its stack, as core logs
+// every failure that it catches.
+// Where the store refuses the board in the file, the board stays as it was
+// too. Core then tells the user why itself, and Open rejects with the reason.
+async function openBoard(core: Pick<CoreApi, "store" | "notifications" | "log">, plugin: PluginClassId, doc: Document): Promise<void> {
   let text: string | null;
   try {
     text = await pickFile(doc);
   } catch (error) {
-    core.notifications.notify(plugin, { severity: "error", code: "board_open_failed", message: errorMessage(error) });
+    const failure = asError(error);
+    core.log("blockr.core").error(failure);
+    core.notifications.notify(plugin, { severity: "error", code: "board_open_failed", message: failure.message });
     return;
   }
   if (text !== null) await core.store.open(text);

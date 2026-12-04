@@ -16065,7 +16065,9 @@ async function openBoard(core, plugin, doc) {
   try {
     text = await pickFile(doc);
   } catch (error) {
-    core.notifications.notify(plugin, { severity: "error", code: "board_open_failed", message: errorMessage(error) });
+    const failure = asError(error);
+    core.log("blockr.core").error(failure);
+    core.notifications.notify(plugin, { severity: "error", code: "board_open_failed", message: failure.message });
     return;
   }
   if (text !== null) await core.store.open(text);

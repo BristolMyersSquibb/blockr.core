@@ -653,7 +653,7 @@
   The toast of `page_reload_needed` offers to reload the page (#549, #710).
 * A storage plugin tells the user why one of its buttons failed, through a notification of its own, since it alone knows its backend and when the failure is over.
   Its `controls()` gets the id of its class beside `core` for that.
-  Core's file storage plugin raises a file that Open cannot read as an error of the code `board_open_failed`.
+  Core's file storage plugin raises a file that Open cannot read as an error of the code `board_open_failed`, and logs the failure at error (#959).
   It raises a Save that fails as an error of the code `board_save_failed`, and logs the failure at error.
   When the user saves again, it withdraws that notification first.
   So a Save that works leaves none, and a Save that fails again raises it anew (#951).
