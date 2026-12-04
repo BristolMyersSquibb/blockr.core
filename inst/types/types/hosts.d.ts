@@ -216,7 +216,8 @@ export interface OutputRequestOpts extends HostRequestOpts {
  * What core gives the UI module of a board option: what concerns the board
  * option that it draws, and the CoreApi of its board as `core`, as
  * `BlockHost` has it for a block.
- * The guide Core API and the hosts follows what each host gives
+ * The guide Core API and the hosts follows what each host gives, and how long
+ * it stays bound to its board
  * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/core-api.html).
  */
 export interface OptionHost<V extends Json = Json> {

@@ -5449,7 +5449,7 @@ function mountOption(deps, el, given) {
   let stopKeeping;
   const notified = /* @__PURE__ */ new Set();
   function bound() {
-    return !ended() && !deps.replaced.aborted;
+    return !deps.replaced.aborted;
   }
   const unboundError = () => new Error(`Another board opened, so the host of the board option "${named4}" no longer changes it.`);
   function current2() {
