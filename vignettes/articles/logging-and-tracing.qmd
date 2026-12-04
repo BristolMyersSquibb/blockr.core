@@ -28,7 +28,7 @@ Each log names the package whose lines it writes:
 - Core writes through its own log, `log` of [`log.ts`][log-ts], which names blockr.core.
 - A plugin writes through the log that [`CoreApi.log()`](typescript/Core-API.html#coreapilog) gives for the package that it names, as `core.log("blockr.dock")`.
   The call throws for a package that is no string, or an empty one.
-- A module that core mounts writes through the `log` of its host, which names the module's package already.
+- A module that core mounts writes through the `log` of its host, which names the module's package already ([Core API and the hosts](core-api.html#the-hosts)).
   That is the package of the block's class in [`BlockHost`](typescript/Blocks.html#property-blockhostlog), of the board option in [`OptionHost`](typescript/Board-options.html#property-optionhostlog), and of the renderer in [`OutputHost`](typescript/Outputs.html#property-outputhostlog).
   The log of a block class that an app script defines outside a package names no package.
 

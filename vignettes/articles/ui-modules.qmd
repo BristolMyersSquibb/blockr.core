@@ -37,14 +37,15 @@ Core imports the UI module of a block class the first time that it mounts a bloc
 It imports the module of each board option as the page starts, and registers its default export with the store ([Starting the page](starting-the-page.html#the-steps), step 7).
 
 A frontend has core mount a block's UI with [`CoreApi.mountBlock()`](typescript/Core-API.html#coreapimountblock), and a board option's UI with [`CoreApi.mountOption()`](typescript/Core-API.html#coreapimountoption).
-A module needs to know three things about the mount:
+A module needs to know three things about the mount, which the guide [Mounting modules](mounting-modules.html) follows step by step:
 
-1. Before core calls `render()`, it adds to the board the board options that the module reads, each with its default where the board lacks it.
+1. Before core calls `render()`, it adds to the board the board options that the module reads, each with the user's pick or its default where the board lacks it.
 2. Core calls `render()` with the element to draw in, the host and a signal.
    It aborts the signal as the mount ends, as when another board opens, and runs the cleanup that `render()` returned.
 3. Where the module fails to load or throws in `render()`, core leaves the element empty, and raises a notification that names the module.
 
 The source of the mounts is [`srcts/mount/block.ts`][mount-block] and [`srcts/mount/option.ts`][mount-option].
+The guide [Core API and the hosts](core-api.html#the-hosts) gives what each host holds.
 
 ## Core's block UIs
 
@@ -160,7 +161,7 @@ sequenceDiagram
    The number field takes it as its largest value.
 
 The steps are in [`srcts/mount/requests.ts`][mount-requests], and what core keeps of the answers is in [`srcts/mount/answers.ts`][answers-ts].
-The guide [Evaluating a block](evaluating-a-block.html#outputs-and-requests) shows how the scheduler sends each request to R.
+The guide [Core API and the hosts](core-api.html#a-request-of-a-block-class) gives the steps for every request of a block class, and [Evaluating a block](evaluating-a-block.html#outputs-and-requests) shows how the scheduler sends each request to R.
 Where R replies `missing`, as where an input's revision moved on, the host has the inputs evaluated again and asks again.
 
 The hook asks again whenever one of three things changes: the args that the module gives, what it names in `reads`, or the revisions of the block's linked inputs.
@@ -258,7 +259,7 @@ The store checks every value that goes onto the board against the schema.
 
 ### Defaults
 
-Each default is a function of `CoreApi`, which core calls only where something needs the board option and the board lacks its value:
+Each default is a function of `CoreApi`, which core calls only where something needs the board option and the board lacks its value ([Mounting modules](mounting-modules.html#the-board-options-that-a-mount-keeps-on-the-board)):
 
 1. The default asks for the blockr option of the board option's name, through [`CoreApi.blockrOption()`](typescript/Core-API.html#coreapiblockroption).
    So a deployment sets the default, as the environment variable `BLOCKR_N_ROWS=25` does.
@@ -301,7 +302,7 @@ These steps take the mode from the page's start to the user's pick:
    It takes the user's pick from the browser's local storage, or else the blockr option `dark_mode`, or else the mode that the user's system prefers.
 2. As each board opens, core puts the user's pick on the board, or else the default, which reads the blockr option and the system's preference in the same order.
    So the board option and the page agree once the board opens.
-3. Core calls the board option's `onChange()` with the board's value, in [`srcts/core/core.ts`][core-ts].
+3. Core calls the board option's `onChange()` with the board's value, in [`srcts/core/core.ts`][core-ts] ([What a new value of a board option does](core-api.html#what-a-new-value-of-a-board-option-does)).
 4. The function `onChange()` calls `setTheme()`, which sets the attribute `data-bk-mode` of the page's root to the mode.
    The stylesheet of blockr.ui keys the values of the theme variables on that attribute.
    Core measures each output on screen again, so that every plot on screen is drawn again in the colors of the new mode.
@@ -316,6 +317,7 @@ Where anything but core removes the value, core forgets the pick.
 It stores nothing for the default, so that the page follows the system's preference until the user picks a mode.
 Where the browser gives no local storage, or refuses to keep a pick, core keeps the pick for the page alone, and logs a warning.
 The code is in [`srcts/mount/user-picks.ts`][user-picks], which the mounts in [`srcts/mount/block.ts`][mount-block] use.
+The guide [Mounting modules](mounting-modules.html#the-users-picks) gives these rules for every board option that keeps its value with the user.
 
 No file saves the value.
 The store leaves it out of the JSON board that it writes.

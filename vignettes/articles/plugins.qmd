@@ -6,6 +6,7 @@ This guide covers the plugins of core's client: what a plugin class defines, how
 It also covers core's Edit board plugin, which every frontend places as it places any plugin with a UI.
 [The overview of core's client](client.html) lists the other guides.
 Core's storage plugin, and the storage controls that a frontend draws, have a guide of their own, [Storage](storage.html).
+What core gives a plugin, `CoreApi`, has a guide of its own too, [Core API and the hosts](core-api.html).
 
 The design page [Plugins](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12) gives what a plugin is, in R and in the client.
 [Drawing the board](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#cores-basic-frontend) gives what the basic frontend draws.
@@ -145,7 +146,7 @@ The request's span goes under the span that was active as the caller called `Cor
 Core runs the app's plugins afresh on each board that opens ([Running a plugin](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#running-a-plugin)).
 The function `createCore()` of [`core.ts`][core-ts] calls `runPlugins()` of [`plugins.ts`][plugins-ts] for the board, which takes these steps:
 
-1. As the store opens the board, core puts on it the board options that the entry of each plugin names, each with its default where the board lacks it.
+1. As the store opens the board, core puts on it the board options that the entry of each plugin names, each with the user's pick or its default where the board lacks it ([Mounting modules](mounting-modules.html#the-board-options-that-a-mount-keeps-on-the-board)).
    Until the next board opens, it adds again each of them that a delta removes.
 2. Core draws the board with the app's frontend, once the board options that the frontend's class names are on the board ([The frontend](#the-frontend)).
 3. Once the frontend's `render()` has returned, core calls the `start` of each plugin whose class has one, in the order of the app's plugins.
@@ -166,14 +167,11 @@ A frontend and a plugin read the app's plugins through [`CoreApi.plugins`](types
 - Its `storage()` gives the storage of the app's storage plugin, or nothing where the app runs none ([Storage](storage.html)).
 
 A frontend places a plugin's UI with [`CoreApi.mountPlugin()`](typescript/Core-API.html#coreapimountplugin), in an element of its choosing, such as a section of the basic frontend or a panel of the dock.
-Core first puts on the board the board options that the plugin's class names.
-It then calls the `render()` of the class's `ui` with the element, `CoreApi`, the id of the class and a signal.
-The mount lasts until the cleanup that `mountPlugin()` returned runs, or until the next board opens.
-While it lasts, core keeps which plugin's UI the element holds, so that an output inside it is on screen only while the plugin is ([What a frontend offers other plugins](#what-a-frontend-offers-other-plugins)).
+The guide [Mounting modules](mounting-modules.html#mounting-a-plugins-ui) follows how core mounts the UI there, and how long the mount lasts.
 
 ### What fails, and what the user learns
 
-Core draws nothing in the element of a plugin's UI itself, so that the frontend alone says where a failure shows.
+Core draws nothing in the element of a plugin's UI itself, so that the frontend alone says where a failure shows, as for every module that core mounts ([Mounting modules](mounting-modules.html#where-a-module-cannot-draw)).
 It raises a notification about the plugin instead.
 The notification names the package of the plugin's class, and holds until the next board opens.
 Three failures raise one:
@@ -243,7 +241,8 @@ Beside showing a block or a plugin, core holds three things that the frontend dr
 
 Core holds focus and what is on screen outside the board, so nothing saves or undoes them.
 As the next board opens, no block has focus, and `onScreen` goes back to null.
-Once the frontend has set `onScreen`, core asks R for a block's output only while `onScreen` holds the block, or the plugin whose UI holds the output ([`mountOutput()`](typescript/Core-API.html#coreapimountoutput)).
+Core reads `onScreen` too, as it decides whether to ask R for a block's output ([Mounting modules](mounting-modules.html#which-output-is-on-screen)).
+The guide [Core API and the hosts](core-api.html#what-the-frontend-sets-and-the-plugins-read) covers these members of `CoreApi`, and the selection beside them.
 
 ## Core's basic frontend
 
