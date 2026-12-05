@@ -14286,14 +14286,10 @@ function start2(options) {
           cause: error
         })
       );
-      return { plugin, text: void 0, loaded: void 0 };
+      return void 0;
     }
-    if (given === void 0) return { plugin, text: void 0, loaded: void 0 };
-    const kept = {
-      plugin,
-      text: void 0,
-      loaded: isObject(given) && typeof given.loaded === "function" ? given.loaded : void 0
-    };
+    if (given === void 0) return void 0;
+    const kept = isObject(given) && typeof given.loaded === "function" ? { plugin, text: void 0, loaded: given.loaded } : void 0;
     if (!isObject(given) || typeof given.text !== "string") {
       refuse2(
         new Error(
@@ -14302,13 +14298,13 @@ function start2(options) {
       );
       return kept;
     }
-    if (given.loaded !== void 0 && kept.loaded === void 0) {
+    if (given.loaded !== void 0 && kept === void 0) {
       refuse2(
         new Error(
           `The load() of the storage plugin "${idText(plugin)}" resolved with something other than a function in loaded, so core opens the board that R sent.`
         )
       );
-      return kept;
+      return void 0;
     }
     const { text } = given;
     try {
@@ -14319,7 +14315,7 @@ function start2(options) {
       );
       return kept;
     }
-    return { ...kept, text };
+    return { plugin, text, loaded: kept?.loaded };
   }
   function tellOpened(asked, opened, raise) {
     const { plugin } = asked;

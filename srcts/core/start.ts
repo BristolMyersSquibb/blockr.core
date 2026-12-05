@@ -313,14 +313,14 @@ interface Later {
 
 // What the load() of the app's storage plugin gave, once core has asked it
 // for a board as the page starts: the id of the plugin's class, the text of
-// the board that load() named in place of the one that R sent, or undefined
-// if core keeps R's, and the function loaded() that load() resolved with, if
-// it resolved with one.
-interface Asked {
-  readonly plugin: PluginClassId;
-  readonly text: string | undefined;
-  readonly loaded: ((opened: boolean) => void) | undefined;
-}
+// the board that load() named in place of the one that R sent, and the
+// function loaded() that load() resolved with, if it resolved with one.
+// The text is undefined if core refused what load() resolved with and keeps
+// R's board. Core then holds what load() gave only to call its loaded().
+type Asked = { readonly plugin: PluginClassId } & (
+  | { readonly text: string; readonly loaded: ((opened: boolean) => void) | undefined }
+  | { readonly text: undefined; readonly loaded: (opened: boolean) => void }
+);
 
 // The module that R serves for a plugin class or a board option, by the id of
 // the class or the board option, with the entry of the reply that names where
@@ -833,14 +833,16 @@ export function start(options: StartOptions): Started {
 
   // Asks the load() of the app's storage plugin for a board to open in place
   // of the one that R sent, as the page starts. It resolves with the plugin,
-  // the text of that board, which is undefined if core keeps R's board, and
-  // the function loaded() that load() resolved with, if any.
-  // It resolves with undefined, and does not call load(), under the load lock,
-  // which fixes the app to R's board, and if the app's storage plugin has no
-  // load().
+  // the text of that board, and the function loaded() that load() resolved
+  // with, if any.
   // Core keeps R's board if load() rejects or resolves with no JSON board, and
   // raises a notification of why, which concerns the package of the plugin's
-  // class.
+  // class. It then resolves with no text, and with the loaded() that load()
+  // resolved with, so that core can say that the board did not open.
+  // It resolves with undefined if core has no board to open and no loaded()
+  // to call. That is so under the load lock, which fixes the app to R's
+  // board, and if the app's storage plugin has no load(). Core then does not
+  // call load().
   async function askStorage(
     reply: HelloReply,
     store: Store,
@@ -867,16 +869,16 @@ export function start(options: StartOptions): Started {
           cause: error,
         }),
       );
-      return { plugin, text: undefined, loaded: undefined };
+      return undefined;
     }
-    if (given === undefined) return { plugin, text: undefined, loaded: undefined };
-    // If what load() resolved with fails a check below, core still calls its
-    // loaded(), if it has one, to say that the board did not open.
-    const kept: Asked = {
-      plugin,
-      text: undefined,
-      loaded: isObject(given) && typeof given.loaded === "function" ? (given.loaded as (opened: boolean) => void) : undefined,
-    };
+    if (given === undefined) return undefined;
+    // What askStorage resolves with if what load() resolved with fails a check
+    // below: its loaded(), for core to say that the board did not open, or
+    // undefined if it holds none.
+    const kept: Asked | undefined =
+      isObject(given) && typeof given.loaded === "function"
+        ? { plugin, text: undefined, loaded: given.loaded as (opened: boolean) => void }
+        : undefined;
     if (!isObject(given) || typeof given.text !== "string") {
       refuse(
         new Error(
@@ -885,13 +887,13 @@ export function start(options: StartOptions): Started {
       );
       return kept;
     }
-    if (given.loaded !== undefined && kept.loaded === undefined) {
+    if (given.loaded !== undefined && kept === undefined) {
       refuse(
         new Error(
           `The load() of the storage plugin "${idText(plugin)}" resolved with something other than a function in loaded, so core opens the board that R sent.`,
         ),
       );
-      return kept;
+      return undefined;
     }
     const { text } = given;
     try {
@@ -902,7 +904,7 @@ export function start(options: StartOptions): Started {
       );
       return kept;
     }
-    return { ...kept, text };
+    return { plugin, text, loaded: kept?.loaded };
   }
 
   // Tells the app's storage plugin whether the board that its load() named
