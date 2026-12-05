@@ -95,7 +95,7 @@ The comment at the head of each `index.ts` says what the module holds.
 | [`binding/`][binding] | The binding of a control to one value, `@blockr/core/binding`. |
 | [`controls/`][controls] | The inputs for modules written without React, `@blockr/core/controls`. |
 | [`ids/`][ids] | The helpers for the ids of what packages define, `@blockr/core/ids`: how a message names an id, and whether a value holds one. |
-| [`util/`][util] | The general helpers, `@blockr/core/util`: helpers for plain data, for errors and for the text of messages, and two that move a JSON file between the page and the user's disk. Core's own code uses them too. |
+| [`util/`][util] | The general helpers, `@blockr/core/util`: helpers for plain data, for errors and for the text of messages, and two that move a file between the page and the user's disk. Core's own code uses them too. |
 | [`stubs/`][stubs] | A stub of each host and a `CoreApi` for tests, `@blockr/core/stubs`. |
 | [`import-map/`][import-map] | The imports that the page resolves through its import map. |
 | [`build/`][build] | The build of core's client, and what core ships to the builds of packages, `@blockr/core/build`: the build preset and `typeSchemas()`. |

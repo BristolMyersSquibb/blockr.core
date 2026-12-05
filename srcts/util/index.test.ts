@@ -3,7 +3,7 @@
 // The general helpers that core ships as `@blockr/core/util`, for code that
 // gets no `core`: those for plain data, for errors and for the text of
 // messages.
-// The two that move a JSON file need a page, so ./files.test.ts tests them.
+// The two that move a file need a page, so ./files.test.ts tests them.
 
 import { describe, expect, test } from "vitest";
 import { asError, asLogical, asNumber, errorMessage, isObject, jsonEqual, listing, own } from "./index.ts";
