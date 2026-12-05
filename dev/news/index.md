@@ -164,8 +164,7 @@
   a renderer draws its pager. Its family
   [`table_output()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_table_output.md)
   pages a data frame by the board option `n_rows` and sorts it by the
-  renderer’s parameters. A text output holds what
-  [`print()`](https://rdrr.io/r/base/print.html) shows, and
+  renderer’s parameters. A text output holds what `print()` shows, and
   [`text_output()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_text_output.md)
   shows the results of a block class without an `output`. A plot output
   holds a PNG, which
@@ -650,15 +649,13 @@
   board option that R’s reply names, and registers each under its ID,
   with the commands of each plugin class. Where one of those modules
   fails, core opens no board, and the page shows why in its place. It
-  opens the board that R sent, or the one that the
-  [`load()`](https://rdrr.io/r/base/load.html) of the app’s storage
-  plugin names in its place, as the board that the page’s URL names,
-  unless the load lock is on. The
-  [`load()`](https://rdrr.io/r/base/load.html) resolves with an object
-  that holds the board’s text, and may hold a function `loaded()`. Once
-  the board is open, core calls `loaded()` with whether that board is
-  the one that [`load()`](https://rdrr.io/r/base/load.html) named, so
-  that the plugin holds that board as open only if it is
+  opens the board that R sent, or the one that the `load()` of the app’s
+  storage plugin names in its place, as the board that the page’s URL
+  names, unless the load lock is on. The `load()` resolves with an
+  object that holds the board’s text, and may hold a function
+  `loaded()`. Once the board is open, core calls `loaded()` with whether
+  that board is the one that `load()` named, so that the plugin holds
+  that board as open only if it is
   ([\#971](https://github.com/BristolMyersSquibb/blockr.core/issues/971)).
   Before the store opens a board, core imports the UI module of each
   block class of which the board holds an older state, and the store
@@ -722,18 +719,15 @@
   above any that the page has given
   ([\#497](https://github.com/BristolMyersSquibb/blockr.core/issues/497)).
 
-- The store’s [`open()`](https://rdrr.io/r/base/connections.html) opens
-  the board that R sent where it is given no text, so that a plugin
-  opens that board without holding its text, as a storage plugin’s New
-  does once the page has opened another board. Through `CoreApi`, core
-  starts again in place for it, as for a board’s text, opens the board
-  of R’s reply to the new hello, and calls no
-  [`load()`](https://rdrr.io/r/base/load.html) of the storage plugin. It
-  opens that board under the load lock too, since the lock fixes the app
-  to it. Given no text, the store’s `check()` checks that board. The
-  store takes R’s reply to `hello` as it is created, and its
-  [`open()`](https://rdrr.io/r/base/connections.html) no longer takes a
-  reply
+- The store’s `open()` opens the board that R sent where it is given no
+  text, so that a plugin opens that board without holding its text, as a
+  storage plugin’s New does once the page has opened another board.
+  Through `CoreApi`, core starts again in place for it, as for a board’s
+  text, opens the board of R’s reply to the new hello, and calls no
+  `load()` of the storage plugin. It opens that board under the load
+  lock too, since the lock fixes the app to it. Given no text, the
+  store’s `check()` checks that board. The store takes R’s reply to
+  `hello` as it is created, and its `open()` no longer takes a reply
   ([\#925](https://github.com/BristolMyersSquibb/blockr.core/issues/925)).
 
 - While core starts, as the page starts and as another board opens, the
@@ -950,14 +944,13 @@
   draws them with its own components. The `storage` of a storage
   plugin’s class holds `controls()`, which gives the controls in order,
   and `subscribe()`, which calls back whenever they change, in place of
-  [`save()`](https://rdrr.io/r/base/save.html) and
-  [`open()`](https://rdrr.io/r/base/connections.html). A storage control
-  is a button, a menu of further controls or a status. The controls save
-  and open boards themselves, and leave out what a lock fixes. Core’s
-  own storage plugin, whose class, `blockr.core-file_storage_plugin`,
-  core registers as it starts, gives two buttons: Save, which saves the
-  board as a download, and Open, which opens an upload and which it
-  leaves out under the load lock
+  `save()` and `open()`. A storage control is a button, a menu of
+  further controls or a status. The controls save and open boards
+  themselves, and leave out what a lock fixes. Core’s own storage
+  plugin, whose class, `blockr.core-file_storage_plugin`, core registers
+  as it starts, gives two buttons: Save, which saves the board as a
+  download, and Open, which opens an upload and which it leaves out
+  under the load lock
   ([\#567](https://github.com/BristolMyersSquibb/blockr.core/issues/567)).
 
 - Core’s basic frontend draws the storage controls that
@@ -1075,11 +1068,11 @@
   [`..()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
   that holds anything but a single name, such as `.(n + 1L)` or
   data.table’s `.(total = sum(value))`, `.(n = .N)` or `.(x, y)`. Until
-  now, base [`bquote()`](https://rdrr.io/r/base/bquote.html) evaluated
-  the first argument of such a call, so that `.(total = sum(value))`
-  failed with `could not find function "sum"` and `.(n = .N)` silently
-  became `.(.N)`. A class that builds data.table code returns a call or
-  a string instead
+  now, base `bquote()` evaluated the first argument of such a call, so
+  that `.(total = sum(value))` failed with
+  `could not find function "sum"` and `.(n = .N)` silently became
+  `.(.N)`. A class that builds data.table code returns a call or a
+  string instead
   ([\#496](https://github.com/BristolMyersSquibb/blockr.core/issues/496)).
 
 - The constructors
@@ -1126,12 +1119,11 @@
   ([\#510](https://github.com/BristolMyersSquibb/blockr.core/issues/510)).
 
 - The blockr options `attach_default_packages`, `log_time` and `log_mem`
-  read a string, as an environment variable gives, as
-  [`as.logical()`](https://rdrr.io/r/base/logical.html) reads it. Until
-  now, [`isTRUE()`](https://rdrr.io/r/base/Logic.html) read the string
-  as `FALSE`, so that `BLOCKR_LOG_MEM=TRUE`, for one, did nothing. A
-  value that [`as.logical()`](https://rdrr.io/r/base/logical.html) reads
-  as neither `TRUE` nor `FALSE` fails, naming the blockr option
+  read a string, as an environment variable gives, as `as.logical()`
+  reads it. Until now, `isTRUE()` read the string as `FALSE`, so that
+  `BLOCKR_LOG_MEM=TRUE`, for one, did nothing. A value that
+  `as.logical()` reads as neither `TRUE` nor `FALSE` fails, naming the
+  blockr option
   ([\#510](https://github.com/BristolMyersSquibb/blockr.core/issues/510)).
 
 - Core’s client asks R for `rand_id` with the blockr options that its
@@ -1177,13 +1169,13 @@
   change of the origin that asks for it, `"user"` where none is given
   ([\#608](https://github.com/BristolMyersSquibb/blockr.core/issues/608)).
 
-- The store’s [`apply()`](https://rdrr.io/r/base/apply.html) returns
-  whether the step took an undo step, and `commands.run()` resolves with
-  that value, for a command alone and for a batch. So a plugin, such as
-  the assistant’s edit tool, need not work it out from the deltas that
-  it hears. It could not always do so, since a delta can set a board
-  option’s value and give a block’s state the value it holds already:
-  the store keeps no inverse of such a delta, but announces all of it
+- The store’s `apply()` returns whether the step took an undo step, and
+  `commands.run()` resolves with that value, for a command alone and for
+  a batch. So a plugin, such as the assistant’s edit tool, need not work
+  it out from the deltas that it hears. It could not always do so, since
+  a delta can set a board option’s value and give a block’s state the
+  value it holds already: the store keeps no inverse of such a delta,
+  but announces all of it
   ([\#725](https://github.com/BristolMyersSquibb/blockr.core/issues/725)).
 
 - The command registry takes a batch of commands, each as
@@ -1192,21 +1184,21 @@
   plans each command on the board that the deltas of the commands before
   it leave, so that a batch can add a block and then link it. The
   store’s new `dryRun()` gives that board: it expands and checks deltas
-  as [`apply()`](https://rdrr.io/r/base/apply.html) does, but commits
-  nothing. Where the board changes while a command of the batch waits in
-  its `prepare()`, the registry plans the batch again from its first
-  command, on the board as it is then, and no command prepares twice.
-  The registry applies the deltas of every command as one step of the
-  origin, or applies none where one command refuses. It then rejects
-  with a `CommandError` whose `index` gives the command’s place in the
-  batch, counted from 0. The step of a batch is an undo step where a
-  command without `undo: false` changes something besides board options,
-  and its undo takes back only what those commands changed. Where the
-  registry refuses a batch that a plugin runs through `CoreApi`, core
-  raises `board_edit_failed`, as for a command. The client records a
-  batch in one span, `command batch`, which names the ids of its
-  commands in order in `blockr.command.ids`, beside the step’s origin,
-  since the store applies their deltas as one step
+  as `apply()` does, but commits nothing. Where the board changes while
+  a command of the batch waits in its `prepare()`, the registry plans
+  the batch again from its first command, on the board as it is then,
+  and no command prepares twice. The registry applies the deltas of
+  every command as one step of the origin, or applies none where one
+  command refuses. It then rejects with a `CommandError` whose `index`
+  gives the command’s place in the batch, counted from 0. The step of a
+  batch is an undo step where a command without `undo: false` changes
+  something besides board options, and its undo takes back only what
+  those commands changed. Where the registry refuses a batch that a
+  plugin runs through `CoreApi`, core raises `board_edit_failed`, as for
+  a command. The client records a batch in one span, `command batch`,
+  which names the ids of its commands in order in `blockr.command.ids`,
+  beside the step’s origin, since the store applies their deltas as one
+  step
   ([\#619](https://github.com/BristolMyersSquibb/blockr.core/issues/619),
   [\#662](https://github.com/BristolMyersSquibb/blockr.core/issues/662)).
 
@@ -1527,8 +1519,7 @@
   of another package, such as its `blocks.yml`, its modules and its JSON
   Schemas, with
   [`pkg_file()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/set_names.md),
-  which now goes through the package’s own
-  [`system.file()`](https://rdrr.io/r/base/system.file.html) and takes a
+  which now goes through the package’s own `system.file()` and takes a
   package’s name as well as an environment, so that it finds them for a
   package that
   [`pkgload::load_all()`](https://pkgload.r-lib.org/reference/load_all.html)
@@ -1541,23 +1532,22 @@
   condition of each block’s status, one for each condition of R’s reply
   to a request, those that core raises where it fails at something that
   the user asked for or that the board needs, and those that the modules
-  of packages raise. A frontend reads them through
-  [`get()`](https://rdrr.io/r/base/get.html), which returns the same
-  array until one comes or goes, and follows them through `subscribe()`,
-  so that one raised before the frontend draws still reaches it. A
-  `Notification` has an id, a severity and a message, says in `source`
-  who raised it, and names in `about` the board object that it concerns,
-  a block, a link, a stack, a board option or a plugin, or none for the
-  board, so that a frontend places it by either. Its source is R, with
-  the condition’s class and what core asked of R, core, with the code of
-  what failed, or a package’s module, with the package’s own code for
-  it. Each source that involves a module names it in `module`, a
-  `SourceModule`: R’s source names the module that made the request,
-  core’s the module whose code failed, and a module’s source the module
-  that raised it. A `SourceModule` holds the module’s board object, its
-  package, and the renderer’s id where the module is a renderer, so that
-  a frontend tells a renderer from the block’s UI module or from the
-  board option’s own module
+  of packages raise. A frontend reads them through `get()`, which
+  returns the same array until one comes or goes, and follows them
+  through `subscribe()`, so that one raised before the frontend draws
+  still reaches it. A `Notification` has an id, a severity and a
+  message, says in `source` who raised it, and names in `about` the
+  board object that it concerns, a block, a link, a stack, a board
+  option or a plugin, or none for the board, so that a frontend places
+  it by either. Its source is R, with the condition’s class and what
+  core asked of R, core, with the code of what failed, or a package’s
+  module, with the package’s own code for it. Each source that involves
+  a module names it in `module`, a `SourceModule`: R’s source names the
+  module that made the request, core’s the module whose code failed, and
+  a module’s source the module that raised it. A `SourceModule` holds
+  the module’s board object, its package, and the renderer’s id where
+  the module is a renderer, so that a frontend tells a renderer from the
+  block’s UI module or from the board option’s own module
   ([\#605](https://github.com/BristolMyersSquibb/blockr.core/issues/605)).
   A plugin raises one with `notify(plugin, notification)`, a module that
   core mounts with its host’s `notify()`, and a board option’s
@@ -1608,20 +1598,18 @@
   `request()`, takes it beside `progress`, and core hands it the
   notifications of each reply, ok or error, with none for a reply
   without conditions. An edit through `core.commands.run()` or the
-  store’s [`apply()`](https://rdrr.io/r/base/apply.html), `undo()` and
-  `redo()`, an opening through the store’s
-  [`open()`](https://rdrr.io/r/base/connections.html), and a host’s
-  `submit()` take it in an object as their last argument, and core hands
-  it the notification of a refusal before the call rejects or throws.
-  Core then raises none of those notifications and leaves those that
-  earlier calls raised as they are, while the call still rejects or
-  throws with the reason. So the assistant can hand the errors and
-  warnings of the model’s own R code and its refused edits to the model
-  alone, rather than to the user as well. The function `bind()` passes
-  the host’s `submit()` the notifier that its options give, and
-  `useValue()` and core’s controls pass one, since they show the reason
-  below the input. The request option `conditions` is gone, and
-  `notifier` takes its place
+  store’s `apply()`, `undo()` and `redo()`, an opening through the
+  store’s `open()`, and a host’s `submit()` take it in an object as
+  their last argument, and core hands it the notification of a refusal
+  before the call rejects or throws. Core then raises none of those
+  notifications and leaves those that earlier calls raised as they are,
+  while the call still rejects or throws with the reason. So the
+  assistant can hand the errors and warnings of the model’s own R code
+  and its refused edits to the model alone, rather than to the user as
+  well. The function `bind()` passes the host’s `submit()` the notifier
+  that its options give, and `useValue()` and core’s controls pass one,
+  since they show the reason below the input. The request option
+  `conditions` is gone, and `notifier` takes its place
   ([\#644](https://github.com/BristolMyersSquibb/blockr.core/issues/644),
   [\#709](https://github.com/BristolMyersSquibb/blockr.core/issues/709)).
 
@@ -1680,19 +1668,16 @@
   A frontend logs a button whose `run()` rejects
   ([\#549](https://github.com/BristolMyersSquibb/blockr.core/issues/549)).
 
-- The client’s code logs through a `Log`: a plugin through the
-  [`log()`](https://rdrr.io/r/base/Log.html) of `CoreApi`, as
-  `core.log("blockr.dock")`, and every other module through its host’s
-  `log`, which names the module’s package already. A `Log` has
-  `error()`, `warn()`, `info()`,
-  [`debug()`](https://rdrr.io/r/base/debug.html) and
-  [`trace()`](https://rdrr.io/r/base/trace.html), each taking a message
-  and attributes, and `error()` takes an `Error` too, which goes with
-  its stack. The client drops a line below the blockr option
-  `log_level`, as R does. It writes the others to the browser’s console,
-  behind the package’s name, where the blockr option `logger` is
-  `"console"` or `"condition"`. With `"otel"`, it sends each line as a
-  record, in batches, to the OpenTelemetry collector whose URL the
+- The client’s code logs through a `Log`: a plugin through the `log()`
+  of `CoreApi`, as `core.log("blockr.dock")`, and every other module
+  through its host’s `log`, which names the module’s package already. A
+  `Log` has `error()`, `warn()`, `info()`, `debug()` and `trace()`, each
+  taking a message and attributes, and `error()` takes an `Error` too,
+  which goes with its stack. The client drops a line below the blockr
+  option `log_level`, as R does. It writes the others to the browser’s
+  console, behind the package’s name, where the blockr option `logger`
+  is `"console"` or `"condition"`. With `"otel"`, it sends each line as
+  a record, in batches, to the OpenTelemetry collector whose URL the
   blockr option `otel_client_endpoint` gives, at its path `v1/logs`,
   which every user’s browser must reach. Where `logger` is not set, the
   client sends to that collector where `otel_client_endpoint` names one,
@@ -1754,14 +1739,12 @@
   UI module submits through its host’s `submit()`, core raises
   `board_edit_failed` about the block or the board option, and
   `submit()` still rejects. Where the store refuses a board that
-  [`open()`](https://rdrr.io/r/base/connections.html) is given, core
-  raises `board_open_failed`, which concerns the board, and
-  [`open()`](https://rdrr.io/r/base/connections.html) still rejects with
-  the reason. A caller that shows the reason itself takes the
-  notification through the call’s `notifier` instead. Core logs each of
-  these refusals at debug, since the call hands the reason to its
-  caller. Core raises a refusal anew each time it comes again, so that a
-  frontend that has shown it shows it again
+  `open()` is given, core raises `board_open_failed`, which concerns the
+  board, and `open()` still rejects with the reason. A caller that shows
+  the reason itself takes the notification through the call’s `notifier`
+  instead. Core logs each of these refusals at debug, since the call
+  hands the reason to its caller. Core raises a refusal anew each time
+  it comes again, so that a frontend that has shown it shows it again
   ([\#616](https://github.com/BristolMyersSquibb/blockr.core/issues/616),
   [\#709](https://github.com/BristolMyersSquibb/blockr.core/issues/709)).
 
@@ -1861,16 +1844,15 @@
 - The `selection` of `CoreApi` holds the board objects that the user
   selected, such as `[{ block: "a" }, { link: "ab" }]`. Whatever selects
   sets it, as the DAG will as the user selects nodes, links and stacks,
-  while core’s basic frontend selects nothing. Its
-  [`get()`](https://rdrr.io/r/base/get.html) gives the board objects
-  selected, its `set()` selects those given in place of them, and its
-  `subscribe()` calls back whenever they change. Core holds the
-  selection outside the board, as it holds focus, so that nothing saves
-  or undoes it, and nothing is selected as a board opens. The call
-  `set()` refuses a block, a link or a stack that the board does not
-  hold, a board option whose value the board does not hold, and a plugin
-  that the app does not run. A board object given twice is selected
-  once, and one that leaves the board leaves the selection
+  while core’s basic frontend selects nothing. Its `get()` gives the
+  board objects selected, its `set()` selects those given in place of
+  them, and its `subscribe()` calls back whenever they change. Core
+  holds the selection outside the board, as it holds focus, so that
+  nothing saves or undoes it, and nothing is selected as a board opens.
+  The call `set()` refuses a block, a link or a stack that the board
+  does not hold, a board option whose value the board does not hold, and
+  a plugin that the app does not run. A board object given twice is
+  selected once, and one that leaves the board leaves the selection
   ([\#740](https://github.com/BristolMyersSquibb/blockr.core/issues/740)).
 
 - Core’s React SDK offers a text field, `TextField`, and a number field,
@@ -1897,32 +1879,32 @@
   `commitBehavior` `"validate"`, and marks the number with the message
   of the browser’s own number input, in place of messages of core’s own.
   While it is `outdated`, it takes no `maxValue`, as `NumberInput` took
-  no `max`. The [`text()`](https://rdrr.io/r/graphics/text.html) and
-  `number()` of `controls()` take React Aria’s names, such as `minValue`
-  in place of `min`, and the handle that `number()` returns has
-  `setMaxValue()` in place of `setMax()`. Core’s other text fields, in
-  the forms of the Edit board plugin, in renaming a block or the board,
-  and in the search of a table, draw with the `TextField` of the SDK
-  too. The SDK also offers React Aria’s `Button`, with the starter kit’s
-  `variant`, its `Modal`, `Dialog`, `DialogTrigger` and `Heading`, its
-  `MenuTrigger`, `Menu`, `MenuItem` and `MenuSection`, with its
-  `Keyboard` for an item’s shortcut, and its `Popover`, in core’s theme,
-  after the starter kit. Its `Button` takes a ref as well, which holds
-  the button’s element. React Aria draws every overlay of the SDK in a
-  portal at the end of the page’s body. Core’s basic frontend draws its
-  dialogs and its menus with them, in place of native dialogs that
-  `showModal()` opened and lists of its own. An item of a storage
-  control’s menu shows the control’s tooltip below its label and its
-  shortcut at its right. A select in such a dialog opens its list above
-  the dialog, so the select no longer draws its list in a layer of its
-  own where a native dialog or popover holds it. The select draws its
-  rows through React Aria’s `Virtualizer`, which puts on the page only
-  the rows in view. Loading `@blockr/core/stubs` makes `happy-dom`
-  measure and check numbers as these components need it to. The getters
-  of `clientWidth` and `clientHeight` in `happy-dom` move to the
-  prototype of `Element`, so that React Aria’s `Virtualizer` draws every
-  row in a test. Setting the `min`, `max` or `step` of an input to `""`
-  removes the attribute, which `happy-dom` would otherwise read as 0
+  no `max`. The `text()` and `number()` of `controls()` take React
+  Aria’s names, such as `minValue` in place of `min`, and the handle
+  that `number()` returns has `setMaxValue()` in place of `setMax()`.
+  Core’s other text fields, in the forms of the Edit board plugin, in
+  renaming a block or the board, and in the search of a table, draw with
+  the `TextField` of the SDK too. The SDK also offers React Aria’s
+  `Button`, with the starter kit’s `variant`, its `Modal`, `Dialog`,
+  `DialogTrigger` and `Heading`, its `MenuTrigger`, `Menu`, `MenuItem`
+  and `MenuSection`, with its `Keyboard` for an item’s shortcut, and its
+  `Popover`, in core’s theme, after the starter kit. Its `Button` takes
+  a ref as well, which holds the button’s element. React Aria draws
+  every overlay of the SDK in a portal at the end of the page’s body.
+  Core’s basic frontend draws its dialogs and its menus with them, in
+  place of native dialogs that `showModal()` opened and lists of its
+  own. An item of a storage control’s menu shows the control’s tooltip
+  below its label and its shortcut at its right. A select in such a
+  dialog opens its list above the dialog, so the select no longer draws
+  its list in a layer of its own where a native dialog or popover holds
+  it. The select draws its rows through React Aria’s `Virtualizer`,
+  which puts on the page only the rows in view. Loading
+  `@blockr/core/stubs` makes `happy-dom` measure and check numbers as
+  these components need it to. The getters of `clientWidth` and
+  `clientHeight` in `happy-dom` move to the prototype of `Element`, so
+  that React Aria’s `Virtualizer` draws every row in a test. Setting the
+  `min`, `max` or `step` of an input to `""` removes the attribute,
+  which `happy-dom` would otherwise read as 0
   ([\#708](https://github.com/BristolMyersSquibb/blockr.core/issues/708),
   [\#801](https://github.com/BristolMyersSquibb/blockr.core/issues/801),
   [\#810](https://github.com/BristolMyersSquibb/blockr.core/issues/810)).
@@ -1990,16 +1972,14 @@
   `trigger()` takes the element that the user triggered from, `el`, and
   opens the quick action of a board action with `quick` at `anchor`, or
   at the box of `el`. The keyboard’s focus returns to `el` as either
-  menu closes. The `notifier` of
-  [`menu()`](https://rdrr.io/r/utils/menu.html) and of `trigger()` gets
-  the board action with the notifications of a refused batch. Core’s
-  board action Rename renames a block or a stack through a text row that
-  holds the name, and core’s board actions that remove carry a bin as
-  their icon. Core runs each menu by the same rules under the `CoreApi`
-  for tests and draws none there, and the
-  [`menu()`](https://rdrr.io/r/utils/menu.html) of `stubCore()` opens
-  the menu of a target, or gives the menu that is open, whose rows a
-  test picks by their labels
+  menu closes. The `notifier` of `menu()` and of `trigger()` gets the
+  board action with the notifications of a refused batch. Core’s board
+  action Rename renames a block or a stack through a text row that holds
+  the name, and core’s board actions that remove carry a bin as their
+  icon. Core runs each menu by the same rules under the `CoreApi` for
+  tests and draws none there, and the `menu()` of `stubCore()` opens the
+  menu of a target, or gives the menu that is open, whose rows a test
+  picks by their labels
   ([\#743](https://github.com/BristolMyersSquibb/blockr.core/issues/743)).
 
 - Core’s React SDK offers the rest of the form inputs of React Aria’s
@@ -2213,24 +2193,21 @@
   React Aria, the fields and the pickers take the `label`, `description`
   and `errorMessage` that the starter kit adds, and an input takes
   `bound` too. A bound input holds a date as `"2026-11-19"`, which R
-  reads with [`as.Date()`](https://rdrr.io/r/base/as.Date.html), and a
-  date with a time, where its `granularity` takes one, as
-  `"2026-11-19 14:30:00"`, which R reads with
-  [`as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html). It holds a
-  time as `"14:30:00"`, and a range as `{ "start": …, "end": … }` of two
-  such dates, which R reads as a named list. These are R’s own forms, so
-  a block writes them into its code as they are, as
-  `as.Date("2026-11-19")`. The string holds the time as the user picked
-  it, and no time zone, so the block’s code names the zone, such as that
-  of its data. A field submits what the user typed as the user leaves it
-  or presses Enter. It submits a step of a segment by a key, such as the
-  arrow up, at once, as the number field submits a step of its number,
-  and a picker or a calendar submits a pick at once. Each submits only a
-  value in its range. Where the state holds a value that does not read
-  so, as `"2026-11-19T14:30:00"`, which R’s
-  [`as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html) reads as
-  midnight, a bound input marks itself invalid and says below itself
-  that the value is not available
+  reads with `as.Date()`, and a date with a time, where its
+  `granularity` takes one, as `"2026-11-19 14:30:00"`, which R reads
+  with `as.POSIXct()`. It holds a time as `"14:30:00"`, and a range as
+  `{ "start": …, "end": … }` of two such dates, which R reads as a named
+  list. These are R’s own forms, so a block writes them into its code as
+  they are, as `as.Date("2026-11-19")`. The string holds the time as the
+  user picked it, and no time zone, so the block’s code names the zone,
+  such as that of its data. A field submits what the user typed as the
+  user leaves it or presses Enter. It submits a step of a segment by a
+  key, such as the arrow up, at once, as the number field submits a step
+  of its number, and a picker or a calendar submits a pick at once. Each
+  submits only a value in its range. Where the state holds a value that
+  does not read so, as `"2026-11-19T14:30:00"`, which R’s `as.POSIXct()`
+  reads as midnight, a bound input marks itself invalid and says below
+  itself that the value is not available
   ([\#758](https://github.com/BristolMyersSquibb/blockr.core/issues/758)).
 
 - Core’s React SDK offers React Aria’s colors, in core’s theme, after
@@ -2275,14 +2252,13 @@
   tooltip says. The icon hands the advanced action the level’s `picked`
   or the item’s `advanced`, and the text in the level’s filter. Core
   shows the advanced action in the `advanced` that the caller of
-  [`menu()`](https://rdrr.io/r/utils/menu.html) or `trigger()` gives, or
-  else in the frontend’s place, or else in core’s dialog, a modal dialog
-  at least 420 pixels wide. The frontend’s place is the new `advanced`
-  member of a frontend’s module. It gets the board action’s ID, a title,
-  the target, a `mount()` and a
-  [`close()`](https://rdrr.io/r/base/connections.html). It returns the
-  function that core calls with the deltas of the batch once `done()`
-  ends the advanced action. The call
+  `menu()` or `trigger()` gives, or else in the frontend’s place, or
+  else in core’s dialog, a modal dialog at least 420 pixels wide. The
+  frontend’s place is the new `advanced` member of a frontend’s module.
+  It gets the board action’s label as a title, the target, a `mount()`
+  and a `close()`, and mounts the advanced action once. It returns the
+  function that core calls once the advanced action ends. The place then
+  closes. The call
   `core.boardActions.mountAdvanced(el, id, target, picked)` renders an
   advanced action in a plugin’s own room, where `done()` runs the batch
   and core renders the advanced action again. Where a board object that
@@ -2290,7 +2266,8 @@
   `done()` without a batch does. The `advanced()` of `stubCore()` gives
   the advanced action that core’s dialog shows, and `StubMenu` gains
   `openAdvanced()`, which clicks an open icon
-  ([\#744](https://github.com/BristolMyersSquibb/blockr.core/issues/744)).
+  ([\#744](https://github.com/BristolMyersSquibb/blockr.core/issues/744),
+  [\#961](https://github.com/BristolMyersSquibb/blockr.core/issues/961)).
 
 - Core registers its four board actions that add a block: Add block on
   the board, Append block and Prepend block on a block, and Insert block
@@ -2511,18 +2488,16 @@
   and shows why in its place. The module’s default export is a
   `MenuModule`, whose `render({ menu, el, anchor })` draws an open menu
   at the anchor and returns what core calls as the menu closes. The open
-  menu is an `OpenMenu`, whose
-  [`get()`](https://rdrr.io/r/base/get.html) gives the level that the
-  menu shows, a `ShownLevel`, and whose `subscribe()` follows it. Its
+  menu is an `OpenMenu`, whose `get()` gives the level that the menu
+  shows, a `ShownLevel`, and whose `subscribe()` follows it. Its
   `pick()`, `openAdvanced()`, `tick()`, `type()`, `escape()` and
-  [`close()`](https://rdrr.io/r/base/connections.html) pass on what the
-  user does, which core runs by the rules of a quick action. Its members
-  rely on no `this`, and [`get()`](https://rdrr.io/r/base/get.html)
-  returns the same object until the menu changes, so that a module in
-  React reads the menu with `useSyncExternalStore()`. As a menu closes,
-  core gives the keyboard’s focus back to the element that the user
-  triggered the menu from, as core’s menu did itself until now. Where
-  the module throws as it draws a menu, core closes the menu and raises
+  `close()` pass on what the user does, which core runs by the rules of
+  a quick action. Its members rely on no `this`, and `get()` returns the
+  same object until the menu changes, so that a module in React reads
+  the menu with `useSyncExternalStore()`. As a menu closes, core gives
+  the keyboard’s focus back to the element that the user triggered the
+  menu from, as core’s menu did itself until now. Where the module
+  throws as it draws a menu, core closes the menu and raises
   `module_failed`. The types `MenuModule`, `OpenMenu`, `ShownLevel` and
   `ShownRow` come from `@blockr/core`. The stubs, `@blockr/core/stubs`,
   give in `menuModuleTests()` the tests that a package runs against its
@@ -2608,8 +2583,7 @@
   place, the block picker before the block and the form of Create link
   ask for the link’s position among the block’s links beside the name of
   its input, since the block takes its links by their order and by their
-  names, as [`rbind()`](https://rdrr.io/r/base/cbind.html) takes its
-  arguments
+  names, as `rbind()` takes its arguments
   ([\#827](https://github.com/BristolMyersSquibb/blockr.core/issues/827)).
 
 - A plugin class gives `update`, `afterStep` and `migrate` inside its
@@ -2909,12 +2883,12 @@
 
 - Core sends a request of any of the app’s plugins through
   `core.request()`, whether or not a board is open, since R answers it
-  either way. So the [`load()`](https://rdrr.io/r/base/load.html) of the
-  app’s storage plugin can ask R as the page starts, before core opens
-  the board. The storage plugin of blockr.storage asks R there which
-  backend to use. A request sent before the board opens still resolves
-  once the board has opened. While no board is open, core refuses a
-  request that reads blocks, since no board holds them
+  either way. So the `load()` of the app’s storage plugin can ask R as
+  the page starts, before core opens the board. The storage plugin of
+  blockr.storage asks R there which backend to use. A request sent
+  before the board opens still resolves once the board has opened. While
+  no board is open, core refuses a request that reads blocks, since no
+  board holds them
   ([\#923](https://github.com/BristolMyersSquibb/blockr.core/issues/923)).
 
 - Core ships to packages the helpers that the dock and the assistant
@@ -3007,9 +2981,8 @@
 - The `...args` argument of a variadic block’s server is now a
   `reactives::reactive_exprs()` collection rather than an internal
   class. Reading an input with `...args[[1]]` or `...args$x` still
-  returns its data, and [`names()`](https://rdrr.io/r/base/names.html)
-  and [`length()`](https://rdrr.io/r/base/length.html) read as before,
-  while `...args[1]` returns the input’s reactive and
+  returns its data, and `names()` and `length()` read as before, while
+  `...args[1]` returns the input’s reactive and
   `reactives::as_values(...args)` the data of every input. Breaking for
   a block server that calls `as.list(...args)`, which now returns the
   inputs’ reactives rather than their data, or that writes a value into
@@ -3209,8 +3182,7 @@
   mutations) to the supplied board and returns it, and update validation
   now checks that applying the delta yields a valid board instead of
   re-deriving the merged references. Extensions overriding
-  `apply_board_update()` must compose with
-  [`NextMethod()`](https://rdrr.io/r/base/UseMethod.html) to pick up the
+  `apply_board_update()` must compose with `NextMethod()` to pick up the
   core apply before layering their own payload slots (as blockr.dock
   does for views). Breaking for front-ends that override the apply
   generic
@@ -3288,8 +3260,8 @@
   from “built, off screen” on this one channel, so it no longer has to
   reset the slot to unbuilt when a card leaves the screen – which would
   erase the “was built” fact the render gate needs. `is_visible()` is
-  accordingly [`isTRUE()`](https://rdrr.io/r/base/Logic.html) rather
-  than `!is.na()`. Breaking for front-ends that wrote a view id
+  accordingly `isTRUE()` rather than `!is.na()`. Breaking for front-ends
+  that wrote a view id
   ([\#306](https://github.com/BristolMyersSquibb/blockr.core/issues/306)).
 
 - The `visibility` bundle carries a third channel, `frozen`, letting a
@@ -3388,11 +3360,11 @@
 - A `links$mod` board update that changes a link to a different value
   (for example switching a `merge_block`’s input from `x` to `y`) now
   applies instead of being silently discarded. Folding the modified link
-  into the `add` accumulator with base
-  [`c()`](https://rdrr.io/r/base/c.html) dropped the `links` class when
-  the accumulator was empty, so the downstream link setup ran without
-  its `to`/`input` arguments and aborted with `missing subscript`,
-  rolling back the whole update; it now concatenates with `vec_c()`
+  into the `add` accumulator with base `c()` dropped the `links` class
+  when the accumulator was empty, so the downstream link setup ran
+  without its `to`/`input` arguments and aborted with
+  `missing subscript`, rolling back the whole update; it now
+  concatenates with `vec_c()`
   ([\#287](https://github.com/BristolMyersSquibb/blockr.core/issues/287)).
 
 - A `req()` – or any silent flow-control throw with an empty message –
@@ -3577,7 +3549,7 @@ CRAN release: 2026-04-28
 - Add
   [`bbquote()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
   and helpers (`.`, `..`) for cleaner code generation via
-  [`bquote()`](https://rdrr.io/r/base/bquote.html)-based quasiquotation.
+  `bquote()`-based quasiquotation.
 - Export `custom_plugins()` and `custom_options()` for easier board
   customization.
 - Add `block_metadata()` for retrieving per-block metadata and attach

@@ -330,8 +330,8 @@ new_board(options = new_n_rows_option(value = 25, label = "Rows"))
 # blockr.core 0.2
 new_board(options = new_n_rows_option(25))
 #> <board>
-#> ID: "mossy_ferret"
-#> Name: "Mossy ferret"
+#> ID: "bold_lizard"
+#> Name: "Bold lizard"
 #> 
 #> Options:
 #> <board_options[1]>
@@ -650,8 +650,7 @@ board <- new_board(
 )
 ```
 
-A script adds a block or a link the same way, with
-[`c()`](https://rdrr.io/r/base/c.html), as
+A script adds a block or a link the same way, with `c()`, as
 `c(board_blocks(board), d = new_head_block())` adds a head block `d`.
 
 ## Boards that version 0.1 saved

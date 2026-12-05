@@ -304,21 +304,20 @@ A call of `done()` ends the advanced action in these steps:
 
 1.  Where the advanced action hands `done()` no batch, or an empty one,
     core runs nothing.
-2.  Otherwise core plans the batch, and hands its deltas to the caller’s
-    `extend()`.
+2.  Otherwise, if the caller gives `extend()`, core plans the batch and
+    hands `extend()` its deltas.
 3.  Core runs the batch as one step of the user, with the commands that
     `extend()` returns at its end.
 4.  Where the command registry or the store refuses the batch, `done()`
     rejects, and the advanced action stays open, so that it shows why
     close to the button that applied it.
 5.  Otherwise core unmounts the advanced action, and calls the function
-    that the place returned, with the deltas of the batch. The place
-    then closes, or mounts the advanced action again, as a place that
-    the user pinned does.
+    that the place returned. The place then closes.
 
 Core ends an advanced action where a board object that its target names
-leaves the board, as a `done()` without a batch does. A plugin may
-render an advanced action in room of its own, with the method
+leaves the board, as a `done()` without a batch does. An advanced action
+ends once, and a `mount()` of its place after the end renders nothing. A
+plugin may render an advanced action in room of its own, with the method
 `mountAdvanced()` of
 [`CoreApi.boardActions`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiboardactions).
 There `done()` runs the batch, and core renders the advanced action
