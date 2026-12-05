@@ -292,7 +292,7 @@ const reference: Reference = {
         title: "Util",
         description:
           "The general helpers of core: for plain data, for errors and for the text of messages, " +
-          "and two that move a JSON file between the page and the user's disk.",
+          "two that move a JSON file between the page and the user's disk, and one that names a board's file.",
         members: [
           "own",
           "isObject",
