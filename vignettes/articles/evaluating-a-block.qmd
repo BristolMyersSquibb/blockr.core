@@ -212,7 +212,7 @@ Each pass takes four steps:
    It sends one such evaluation at a time, upstream blocks first.
    Once anything else arrives, it stops, and waits the delay again.
 
-Until core calls [`start()`](typescript/Evaluation.html#schedulerstart), a pass does not send anything ([The steps](starting-the-page.html#the-steps), step 16).
+Until core calls [`start()`](typescript/Evaluation.html#schedulerstart), a pass does not send anything ([The steps](starting-the-page.html#the-steps), step 17).
 
 A pass cancels an evaluation through the protocol's client, which sends R a `cancel` ([Cancelling][protocol-cancel]).
 Where R has not started the evaluation, R drops it and replies `cancelled`.

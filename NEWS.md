@@ -314,6 +314,8 @@
   It then imports, once for the page, the module of the class of each of the app's plugins and of each board option that R's reply names, and registers each under its ID, with the commands of each plugin class.
   Where one of those modules fails, core opens no board, and the page shows why in its place.
   It opens the board that R sent, or the one that the `load()` of the app's storage plugin names in its place, as the board that the page's URL names, unless the load lock is on.
+  The `load()` resolves with an object that holds the board's text, and may hold a function `loaded()`.
+  Once the board is open, core calls `loaded()` with whether that board is the one that `load()` named, so that the plugin holds that board as open only if it is (#971).
   Before the store opens a board, core imports the UI module of each block class of which the board holds an older state, and the store migrates the state by the `migrate` that the module exports.
   It draws the board with the app's frontend, and lets the scheduler send once the frontend's `render()` has returned.
   A board opened later is drawn in the same way, and a later session that names a loaded package at another version has the page ask the user to reload it.

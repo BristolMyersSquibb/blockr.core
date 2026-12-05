@@ -189,24 +189,43 @@ export interface Storage {
      */
     subscribe?(listener: () => void): () => void;
     /**
-     * The text of a board to open in place of the one that R sent, such as the
-     * board that the page's URL names for the storage plugin of blockr.storage,
-     * or undefined for R's.
+     * The board to open in place of the one that R sent, such as the board that
+     * the page's URL names for the storage plugin of blockr.storage, or
+     * undefined for R's.
      * Core calls it once, as the page starts, with CoreApi, the id of the
      * plugin's class and a signal that aborts as the page stops, and not under
      * the load lock, which fixes the app to the board that R sent.
      * No board is open yet, but `CoreApi.request()` sends the plugin's requests
      * to R, as the storage plugin of blockr.storage asks R which backend to use.
      * It refuses a request that reads blocks until the board opens.
+     * It resolves with an object that holds the board's text in `text`, and a
+     * function `loaded` if the plugin needs to know whether that board opened.
+     * Core calls `loaded` once the store has opened a board, before the
+     * frontend draws the board and before core calls the start of each plugin.
+     * It passes true if the board that opened is the one that load() gave, and
+     * false if core opened the board that R sent instead.
+     * So the storage plugin of blockr.storage holds the record that the page's
+     * URL names as open only if core passes it true.
+     * The board may still lack board options that the frontend and the plugins
+     * require, since core adds those later, before the frontend draws the board.
      * The guide Starting the page shows the steps that core takes before and
-     * after the call, and what core does where the call fails
+     * after these calls, and what core does if load() fails or `loaded` throws
      * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html).
      */
     load?(args: {
         readonly core: CoreApi;
         readonly plugin: PluginClassId;
         readonly signal: AbortSignal;
-    }): Promise<string | undefined>;
+    }): Promise<{
+        /** The text of the JSON board to open in place of the one that R sent. */
+        readonly text: string;
+        /**
+         * Core calls it once a board has opened as the page starts: with true
+         * if that board is this one, and with false if core opened the board
+         * that R sent instead.
+         */
+        loaded?(opened: boolean): void;
+    } | undefined>;
 }
 /**
  * A storage control: a button, a menu or a status, which a frontend draws each

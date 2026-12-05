@@ -641,12 +641,12 @@ export interface CoreSource {
      * - The plugin class's module, whose start threw, or the run of whose board
      *   action failed.
      * - The storage plugin's module, whose load() failed or named a board that
-     *   does not open.
+     *   does not open, or the loaded() that its load() resolved with threw.
      */
     readonly module?: SourceModule;
 }
 /** What core's own notification is of. */
-export type CoreCode = "module_failed" | "board_option_failed" | "on_change_failed" | "plugin_start_failed" | "board_open_failed" | "board_edit_failed" | "board_action_failed" | "board_objects_dropped" | "page_reload_needed" | "evaluation_unsent" | "output_unanswered" | "copy_failed";
+export type CoreCode = "module_failed" | "board_option_failed" | "on_change_failed" | "plugin_start_failed" | "loaded_failed" | "board_open_failed" | "board_edit_failed" | "board_action_failed" | "board_objects_dropped" | "page_reload_needed" | "evaluation_unsent" | "output_unanswered" | "copy_failed";
 /**
  * Why core could not get or draw a block's output where R gave no error, as
  * the output host's error() gives it in place of R's condition. Its code is
