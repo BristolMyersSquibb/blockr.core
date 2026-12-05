@@ -234,7 +234,7 @@
 <p>The plugin’s <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a> resolves with an object that holds the board’s text, and may hold a function <code>loaded()</code>. Core calls <code>loaded()</code> once a board has opened, in step 13 of <a href="starting-the-page.html#the-steps">Starting the page</a>. It passes whether the board that opened is the one that <a href="typescript/Saving-and-opening.html#storageload"><code>load()</code></a> named. That is false if core opened the board that R sent instead. The storage plugin of blockr.storage holds the record that the page’s URL names as open only if it is true. So when the user next saves, the plugin adds a version to that record only if the board on the page came from it. Core calls <code>loaded()</code> before the frontend draws the board, so that the storage controls show that record from the first draw. The board may still lack board options that the frontend and the plugins require. Core adds them before the frontend draws the board, and before it calls the <code>start</code> of each plugin. So a plugin that keeps the text of the board that it opened takes that text in its <code>start</code>.</p>
 </section><section class="level2"><h2 id="how-the-basic-frontend-draws-the-controls">How the basic frontend draws the controls<a class="anchor" aria-label="anchor" href="#how-the-basic-frontend-draws-the-controls"></a>
 </h2>
-<p>Core’s basic frontend draws the storage controls at the end of its toolbar, after a separator, in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toolbar.tsx" class="external-link"><code>toolbar.tsx</code></a>. Each time that it draws the toolbar, it reads the controls afresh, with <code>drawnControls()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/storage.ts" class="external-link"><code>storage.ts</code></a>:</p>
+<p>Core’s basic frontend draws the storage controls in its toolbar, in <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toolbar.tsx" class="external-link"><code>toolbar.tsx</code></a>. They are the first of its three groups of controls, with a separator between each two: the storage controls, Undo and Redo, and Options. Each time that the frontend draws the toolbar, it reads the controls afresh, with <code>drawnControls()</code> of <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/storage.ts" class="external-link"><code>storage.ts</code></a>:</p>
 <ol type="1">
 <li>It calls <code>controls()</code> with its <code>CoreApi</code> and the id of the storage plugin’s class.</li>
 <li>Of the controls of one list that share an id, it keeps the first, since it keys each control by its id.</li>
@@ -252,7 +252,7 @@
 <ul>
 <li>A key press runs the first button that matches it and is not disabled, in the order in which the toolbar draws the buttons.</li>
 <li>Holding the keys down runs the button once.</li>
-<li>Undo and redo come first, so that no button takes their keys.</li>
+<li>The keys of undo and redo run undo and redo, never a button.</li>
 <li>In a text field, the keys stay the field’s own.</li>
 <li>The frontend binds no shortcut that it cannot read.</li>
 </ul>

@@ -492,10 +492,11 @@ The page holds, top to bottom
 
 - The toolbar
   ([`toolbar.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toolbar.tsx)).
-  It holds the board’s name, which Rename turns into a field, and
-  Options, which opens the dialog of the board options. It also holds
-  Undo and Redo, and at its end the storage controls of the app’s
-  storage plugin, such as Save and Open of core’s own.
+  It holds the board’s name, which Rename turns into a field. The
+  toolbar’s controls follow in three groups: the storage controls of the
+  app’s storage plugin, such as Save and Open of core’s own, then Undo
+  and Redo, and last Options, which opens the dialog of the board
+  options.
 - A section for each plugin whose class has a `ui`, beside the board on
   a wide page and above it on a narrow one
   ([`plugins.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/plugins.tsx)).

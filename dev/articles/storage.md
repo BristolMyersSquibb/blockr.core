@@ -295,11 +295,12 @@ the board that it opened takes that text in its `start`.
 
 ## How the basic frontend draws the controls
 
-Core’s basic frontend draws the storage controls at the end of its
-toolbar, after a separator, in
+Core’s basic frontend draws the storage controls in its toolbar, in
 [`toolbar.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toolbar.tsx).
-Each time that it draws the toolbar, it reads the controls afresh, with
-`drawnControls()` of
+They are the first of its three groups of controls, with a separator
+between each two: the storage controls, Undo and Redo, and Options. Each
+time that the frontend draws the toolbar, it reads the controls afresh,
+with `drawnControls()` of
 [`storage.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/storage.ts):
 
 1.  It calls `controls()` with its `CoreApi` and the id of the storage
@@ -334,7 +335,7 @@ those inside menus too, in
 - A key press runs the first button that matches it and is not disabled,
   in the order in which the toolbar draws the buttons.
 - Holding the keys down runs the button once.
-- Undo and redo come first, so that no button takes their keys.
+- The keys of undo and redo run undo and redo, never a button.
 - In a text field, the keys stay the field’s own.
 - The frontend binds no shortcut that it cannot read.
 

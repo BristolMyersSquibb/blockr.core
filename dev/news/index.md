@@ -961,22 +961,23 @@
   ([\#567](https://github.com/BristolMyersSquibb/blockr.core/issues/567)).
 
 - Core’s basic frontend draws the storage controls that
-  `core.plugins.storage()` gives at the end of its toolbar, and none
-  where the app runs no storage plugin. It draws them again whenever
-  `subscribe()` calls back, binds the `shortcut` of each button, such as
-  `Mod+S`, and tells the user why a button failed. It shows the UI of
-  each plugin whose class has a `ui` in a section of its own, beside the
-  board on a wide page and above it on a narrow one. The user collapses
-  or expands each plugin’s section, and each stack’s group of cards. A
-  card gives its block focus as the user clicks into it or moves the
-  keyboard’s focus into it. Beside the edits that the store refused, the
-  frontend shows the notifications that the modules of packages raise,
-  in the color of their severity, and the one in which core names what
-  the store dropped as a board opened. On a locked board, the toolbar
-  keeps the board options and the storage controls
+  `core.plugins.storage()` gives in its toolbar, before Undo, Redo and
+  Options, and none where the app runs no storage plugin. It draws them
+  again whenever `subscribe()` calls back, binds the `shortcut` of each
+  button, such as `Mod+S`, and tells the user why a button failed. It
+  shows the UI of each plugin whose class has a `ui` in a section of its
+  own, beside the board on a wide page and above it on a narrow one. The
+  user collapses or expands each plugin’s section, and each stack’s
+  group of cards. A card gives its block focus as the user clicks into
+  it or moves the keyboard’s focus into it. Beside the edits that the
+  store refused, the frontend shows the notifications that the modules
+  of packages raise, in the color of their severity, and the one in
+  which core names what the store dropped as a board opened. On a locked
+  board, the toolbar keeps the board options and the storage controls
   ([\#507](https://github.com/BristolMyersSquibb/blockr.core/issues/507),
   [\#558](https://github.com/BristolMyersSquibb/blockr.core/issues/558),
-  [\#567](https://github.com/BristolMyersSquibb/blockr.core/issues/567)).
+  [\#567](https://github.com/BristolMyersSquibb/blockr.core/issues/567),
+  [\#976](https://github.com/BristolMyersSquibb/blockr.core/issues/976)).
 
 - A plugin shows a block or a plugin under every frontend through the
   `show()` of `CoreApi`, which takes `{ block }` or `{ plugin }`, gives
@@ -2180,10 +2181,10 @@
   ([\#756](https://github.com/BristolMyersSquibb/blockr.core/issues/756)).
 
 - Core’s basic frontend draws with the new components of the SDK. Its
-  toolbar is a `Toolbar`, with a `Separator` between the board options,
-  undo and redo, and the storage controls. A storage menu inside another
-  opens beside its row, where the menu showed it as a group of its
-  items. The tooltips of a storage control, of the warning that the
+  toolbar is a `Toolbar`, with a `Separator` between the storage
+  controls, undo and redo, and the board options. A storage menu inside
+  another opens beside its row, where the menu showed it as a group of
+  its items. The tooltips of a storage control, of the warning that the
   storage controls failed, and of the button of the select that clears
   are tooltips of the SDK, which the keyboard reaches too, in place of
   `title` attributes. A disabled storage button shows its tooltip as
@@ -2192,7 +2193,8 @@
   the text whole in a tooltip. The groups of the stacks, the sections of
   the plugins and those of the Edit board plugin are disclosures, and
   the file browser block’s directory is breadcrumbs
-  ([\#756](https://github.com/BristolMyersSquibb/blockr.core/issues/756)).
+  ([\#756](https://github.com/BristolMyersSquibb/blockr.core/issues/756),
+  [\#976](https://github.com/BristolMyersSquibb/blockr.core/issues/976)).
 
 - The toasts of core’s basic frontend are those of the SDK. A modal
   leaves them within reach, so they no longer move into a dialog that is
