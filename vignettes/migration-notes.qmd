@@ -480,7 +480,7 @@ board <- new_board(
 )
 ```
 
-A script adds a block or a link the same way, with `c()`, as `c(board_blocks(board), d = new_head_block())` adds a head block `d`.
+A script adds a block or a link the same way, with `base::c()`, as `c(board_blocks(board), d = new_head_block())` adds a head block `d`.
 
 ## Boards that version 0.1 saved
 
