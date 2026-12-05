@@ -5,7 +5,7 @@
 // Run: npm run docs
 import { execFileSync } from "node:child_process";
 import { typedocOptions } from "@blockr/ui/docs";
-import type { ModulesPage, Reference } from "@blockr/ui/docs";
+import type { Reference, ReferenceOptions } from "@blockr/ui/docs";
 import { OptionDefaults } from "typedoc";
 import type { Application, TypeDocOptions } from "typedoc";
 import type { PluginOptions } from "typedoc-plugin-markdown";
@@ -17,10 +17,9 @@ import type { PluginOptions } from "typedoc-plugin-markdown";
 // documents related functions.
 // The pages of `@blockr/core` fall under topics, so that each list of the
 // index stays short.
-// The topic Writing modules holds what a module exports and what core gives
-// it.
+// The topic Modules holds what a module exports and what core gives it.
 // The pages of core's own modules follow the entries, in the index's section
-// Modules.
+// Core's modules.
 // TypeDoc documents a declaration that two entries export with the first of
 // them that it reads, and the other refers to it.
 // So `@blockr/core/binding` comes before `@blockr/core/controls`, which
@@ -99,7 +98,7 @@ const reference: Reference = {
           members: ["Scheduler", "Demand", "BlockStatus", "Status", "KeptWaiting", "Condition", "Phase"],
         },
       ],
-      "Writing modules": [
+      Modules: [
         {
           title: "Blocks",
           description:
@@ -353,52 +352,58 @@ const reference: Reference = {
   },
 };
 
-// The pages of core's modules, which name each module by its folder in
-// srcts/modules, the name of the file that the build writes for it, as
-// head-block.js.
+// The section of the index that lists the pages of core's modules.
+// Each page names its modules by their folders in srcts/modules, which are the
+// names of the files that the build writes for them, as head-block.js.
 // TypeDoc warns about a module that no page holds.
-const modules: readonly ModulesPage[] = [
-  {
-    title: "Block UIs",
-    description: "The UI modules of core's block classes.",
-    modules: [
-      "dataset-block",
-      "static-block",
-      "filebrowser-block",
-      "upload-block",
-      "csv-block",
-      "head-block",
-      "merge-block",
-      "rbind-block",
-      "subset-block",
-      "fixed-block",
-      "scatter-block",
-      "glue-block",
-    ],
-  },
-  {
-    title: "Board option UIs",
-    description: "The UI modules of core's board options.",
-    modules: ["n-rows-option", "dark-mode-option"],
-  },
-  {
-    title: "Renderers",
-    description: "The renderers of core's output classes.",
-    modules: ["basic-table", "basic-text", "basic-plot"],
-  },
-  {
-    title: "Basic frontend and plugins",
-    description:
-      "The modules of core's plugin classes, its basic frontend among them, " +
-      "and the module that draws the menus of board actions.",
-    modules: ["basic", "board-action-menu", "edit-board", "file-storage"],
-  },
-  {
-    title: "Test mode",
-    description: "What the page gives end-to-end tests in Shiny's test mode.",
-    modules: ["blockr-test"],
-  },
-];
+const modules: ReferenceOptions["modules"] = {
+  title: "Core's modules",
+  description:
+    "The modules of core's block classes, board options, renderers and plugin classes, which core mounts, " +
+    "each with the major of core's JS API that it was built against and its default export.",
+  pages: [
+    {
+      title: "Block UIs",
+      description: "The UI modules of core's block classes.",
+      modules: [
+        "dataset-block",
+        "static-block",
+        "filebrowser-block",
+        "upload-block",
+        "csv-block",
+        "head-block",
+        "merge-block",
+        "rbind-block",
+        "subset-block",
+        "fixed-block",
+        "scatter-block",
+        "glue-block",
+      ],
+    },
+    {
+      title: "Board option UIs",
+      description: "The UI modules of core's board options.",
+      modules: ["n-rows-option", "dark-mode-option"],
+    },
+    {
+      title: "Renderers",
+      description: "The renderers of core's output classes.",
+      modules: ["basic-table", "basic-text", "basic-plot"],
+    },
+    {
+      title: "Basic frontend and plugins",
+      description:
+        "The modules of core's plugin classes, its basic frontend among them, " +
+        "and the module that draws the menus of board actions.",
+      modules: ["basic", "board-action-menu", "edit-board", "file-storage"],
+    },
+    {
+      title: "Test mode",
+      description: "What the page gives end-to-end tests in Shiny's test mode.",
+      modules: ["blockr-test"],
+    },
+  ],
+};
 
 // The types of core's that the pages name, and that another of core's docs
 // documents, which the pages link rather than repeat, as they link the types
