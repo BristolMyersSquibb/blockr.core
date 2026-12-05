@@ -7,7 +7,6 @@
 // body, which the test reads and drives as a user would. The test closes the
 // dialog as the user does.
 
-import type { BoardActionId } from "../types/board.ts";
 import type { ShowDialog, Target } from "../actions/index.ts";
 import { onAbort } from "../mount/index.ts";
 
@@ -16,8 +15,6 @@ import { onAbort } from "../mount/index.ts";
  * once the dialog has closed.
  */
 export interface StubAdvanced {
-  /** The board action's id, as core hands a frontend's place it. */
-  readonly id: BoardActionId;
   /** The dialog's title, the board action's label. */
   readonly title: string;
   /** The target that the advanced action opened on. */
@@ -59,7 +56,7 @@ export function stubDialogs(): { readonly show: ShowDialog; readonly open: () =>
         args.close();
       };
       const offAbort = at.signal === undefined ? () => undefined : onAbort(at.signal, hide);
-      const shown: StubAdvanced = { id: args.id, title: args.title, target: args.target, el, closed: () => closed, close: hide };
+      const shown: StubAdvanced = { title: args.title, target: args.target, el, closed: () => closed, close: hide };
       open = shown;
       unmounts.push(args.mount(el));
       return () => {

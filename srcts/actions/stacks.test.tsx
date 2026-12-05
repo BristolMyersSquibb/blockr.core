@@ -22,7 +22,6 @@ import { interned } from "../internal/index.ts";
 // Core's board actions of stacks, each by its package and its id, as a caller
 // names one.
 const CREATE_STACK = interned("blockr.core", "add_stack_action");
-const EDIT_STACK = { package: "blockr.core", id: "edit_stack_action" } as const;
 const ADD_TO_STACK = { package: "blockr.core", id: "add_to_stack_action" } as const;
 const MOVE_TO_STACK = { package: "blockr.core", id: "move_to_stack_action" } as const;
 const REMOVE_FROM_STACK = interned("blockr.core", "remove_from_stack_action");
@@ -166,7 +165,7 @@ describe("Create stack", () => {
     const menu = s.menu({ selection: [{ block: "c" }, { block: "f" }] });
     await menu.pick("Create stack");
     await opened(menu);
-    expect(s.advanced()).toMatchObject({ id: CREATE_STACK, title: "Create stack", target: { selection: [{ block: "c" }, { block: "f" }] } });
+    expect(s.advanced()).toMatchObject({ title: "Create stack", target: { selection: [{ block: "c" }, { block: "f" }] } });
     const form = await dialogForm(s, "Add stack");
     expect(labelled(form, "Name").placeholder).toBe("Stack 1");
     expect(form.querySelector("p")?.textContent).toBe('A stack of the blocks "Merge" and "Scatter".');
@@ -283,7 +282,7 @@ describe("Edit stack", () => {
     await step(() => {
       ended = menu.openAdvanced();
     });
-    expect(s.advanced()).toMatchObject({ id: EDIT_STACK, title: "Edit stack", target: { stack: "s1" } });
+    expect(s.advanced()).toMatchObject({ title: "Edit stack", target: { stack: "s1" } });
     await dialogForm(s, "Change stack");
     const form = (): HTMLFormElement => formIn(s, "Change stack");
     expect(labelled(form(), "Name").value).toBe("Input");

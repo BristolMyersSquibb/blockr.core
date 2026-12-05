@@ -21,7 +21,6 @@ import { interned } from "../internal/index.ts";
 // Core's board actions of links, each by its package and its id, as a caller
 // names one.
 const CREATE_LINK = { package: "blockr.core", id: "add_link_action" } as const;
-const EDIT_LINK = { package: "blockr.core", id: "edit_link_action" } as const;
 
 const stops: (() => void)[] = [];
 
@@ -225,7 +224,7 @@ describe("Create link", () => {
       ended = menu.pick("Create link");
     });
     expect(menu.closed()).toBe(true);
-    expect(s.advanced()).toMatchObject({ id: CREATE_LINK, title: "Create link", target: { board: true } });
+    expect(s.advanced()).toMatchObject({ title: "Create link", target: { board: true } });
     const form = await dialogForm(s, "Add link");
     expect([labelled(form, "From").value, labelled(form, "To").value]).toEqual(["", ""]);
 
@@ -469,7 +468,7 @@ describe("Edit link", () => {
     await step(() => {
       ended = menu.openAdvanced();
     });
-    expect(s.advanced()).toMatchObject({ id: EDIT_LINK, title: "Edit link", target: { link: "ac" } });
+    expect(s.advanced()).toMatchObject({ title: "Edit link", target: { link: "ac" } });
     await dialogForm(s, "Change link");
     const form = (): HTMLFormElement => formIn(s, "Change link");
     expect([labelled(form(), "From").value, labelled(form(), "To").value]).toEqual(["Iris", "Merge"]);

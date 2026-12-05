@@ -1,12 +1,9 @@
-import type { BoardActionId } from "../types/board.ts";
 import type { ShowDialog, Target } from "../actions/index.ts";
 /**
  * An advanced action that core shows in its dialog. Each member does nothing
  * once the dialog has closed.
  */
 export interface StubAdvanced {
-    /** The board action's id, as core hands a frontend's place it. */
-    readonly id: BoardActionId;
     /** The dialog's title, the board action's label. */
     readonly title: string;
     /** The target that the advanced action opened on. */

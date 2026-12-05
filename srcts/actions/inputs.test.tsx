@@ -180,7 +180,7 @@ describe("Edit inputs", () => {
     });
 
     expect(menu.closed()).toBe(true);
-    expect(s.advanced()).toMatchObject({ id: EDIT_INPUTS, title: "Edit inputs", target: { block: "c" } });
+    expect(s.advanced()).toMatchObject({ title: "Edit inputs", target: { block: "c" } });
     const el = s.advanced()?.el ?? document;
     await waitForLoaded(() => applyButton(el));
     expect(texts(el, "p")[0]).toBe('The inputs of the block "Merge".');

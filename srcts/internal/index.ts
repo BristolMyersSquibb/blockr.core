@@ -50,7 +50,6 @@ export {
   raiseNothing,
   refusedNothing,
   repliedNothing,
-  sameObject,
   sourceModule,
 } from "./notification.ts";
 export type { Concerns, Notify, ObjectIds, Raise, Refused, Replied } from "./notification.ts";
