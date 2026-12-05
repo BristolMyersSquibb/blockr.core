@@ -119,8 +119,8 @@ function place() {
 }
 
 // The ids of the blocks that the deltas add.
-function added(deltas: readonly Delta[] | undefined): string[] {
-  return (deltas ?? []).flatMap((delta) => Object.keys(delta.blocks?.add ?? {}));
+function added(deltas: readonly Delta[]): string[] {
+  return deltas.flatMap((delta) => Object.keys(delta.blocks?.add ?? {}));
 }
 
 describe("opening an advanced action", () => {
@@ -566,16 +566,16 @@ describe("the place of an advanced action", () => {
     const at = document.createElement("div");
 
     void s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
-    const offered = room.last();
+    const hidden = room.last();
     await s.core.commands.run(interned("blockr.core", "change_block"), { id: "b", name: "Hidden" });
-    offered.mount(at);
-    offered.close();
+    hidden.mount(at);
+    hidden.close();
 
     void s.core.boardActions.trigger(ofTest(edit), { block: "d" }, { el, advanced: room.advanced });
-    const held = room.last();
+    const removed = room.last();
     await s.core.commands.run(interned("blockr.core", "remove_block"), { id: "d" });
-    held.mount(at);
-    held.close();
+    removed.mount(at);
+    removed.close();
 
     expect(shown.renders).toEqual([]);
     expect(at.childNodes).toHaveLength(0);
