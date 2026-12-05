@@ -8,8 +8,8 @@
 // - The shortcut of each button among the storage controls, those inside a
 //   menu too (./storage.ts). A key press runs the first button that matches
 //   it and is not disabled, in the order in which the toolbar draws the
-//   buttons. Holding the keys down runs the button once. Undo and redo come
-//   first, so that no button takes their keys.
+//   buttons. Holding the keys down runs the button once.
+//   The keys of undo and redo run undo and redo, never a button.
 // In a text field, the shortcuts stay the field's own, so that they undo
 // typing there.
 //
