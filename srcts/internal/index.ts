@@ -1,5 +1,5 @@
 // What the client's modules share: helpers for plain data, for the text of
-// messages and for errors, two helpers that move a JSON file between the page
+// messages and for errors, two helpers that move a file between the page
 // and the user's disk, what raises the notifications of the board, the
 // keyboard's shortcuts, the validator of a JSON Schema, the board's blocks and
 // the block classes as core's board actions and their forms name, list and

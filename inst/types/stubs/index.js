@@ -51,8 +51,9 @@ function asLogical(text) {
   if (["FALSE", "false", "False", "F"].includes(trimmed)) return false;
   return void 0;
 }
-function download(text, name2, doc = document) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+function download(file, name2, doc = document) {
+  const blob = typeof file === "string" ? new Blob([file], { type: "application/json" }) : file;
+  const url = URL.createObjectURL(blob);
   const link = doc.createElement("a");
   link.href = url;
   link.download = name2;

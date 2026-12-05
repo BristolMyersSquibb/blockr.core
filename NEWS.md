@@ -1156,9 +1156,9 @@
 * The function `reactModule()` makes the `ui` of a plugin class as well, since it hands its component every argument of `render()` but the element: `host` and `signal` for the UIs of block classes and board options and for renderers, and `core`, `plugin` and `signal` for a plugin's `ui`.
   So a plugin's `ui` is `reactModule(Panel)`, as core's Edit board plugin's is, where it wrote the React root by hand (#722).
 * Core's general helpers, `@blockr/core/util`, hold `download()` and `pickFile()` as well, with which the Save and the Open of core's storage plugin move a board's file between the page and the user's disk.
-  The function `download()` has the browser download a text as a JSON file of the name given.
+  The function `download()` has the browser download a text as a JSON file of the name given, or a blob as it is, such as a zip file.
   The function `pickFile()` asks the user for a JSON file, and resolves with its text, or with null where the user picks none.
-  So another storage plugin, such as blockr.storage's, uses core's helpers in place of copies of its own (#957).
+  So another storage plugin, such as blockr.storage's, uses core's helpers in place of copies of its own (#957, #982).
 * R's reply to `hello` says which of the app's plugins R runs as the frontend and which as the storage plugin, as `"frontend": true` and `"storage": true` in the plugin's entry.
   R tells them by whether the plugin's class extends `frontend_plugin` or `storage_plugin` in R.
   Core opens no board where the class of one of the app's plugins has `frontend` or `storage` and R does not run its plugin as such, or the other way around, and the page names the module that defines the class with its package.
