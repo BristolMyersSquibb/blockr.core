@@ -7,6 +7,7 @@
 // Core loads the dialog's code as it first shows the dialog, so each test
 // waits for the dialog to show.
 
+import { interned } from "../internal/index.ts";
 import { act } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -16,6 +17,9 @@ import { waitForLoaded } from "../testing/loading.ts";
 import { logged } from "../testing/logged.ts";
 import { showDialog } from "./advanced.ts";
 import type { PlaceArgs } from "./advanced.ts";
+
+// The board action whose advanced action core's dialog shows.
+const EDIT_FORM = interned("blockr.test", "edit_form_action");
 
 // What core hands its dialog for an advanced action that draws a field,
 // opened from a button that has the keyboard's focus, with a close() that
@@ -70,7 +74,7 @@ async function drawn(signal?: AbortSignal, react = false) {
   const { args, ...made } = opened(react);
   let hide: () => void = () => undefined;
   await step(() => {
-    hide = showDialog(args, { el: made.trigger, ...(signal === undefined ? {} : { signal }) });
+    hide = showDialog(args, { el: made.trigger, id: EDIT_FORM, ...(signal === undefined ? {} : { signal }) });
   });
   hides.push(hide);
   await waitForLoaded(() => openDialog());
@@ -191,7 +195,7 @@ describe("core's dialog", () => {
     const { args, trigger, mounted, closed } = opened();
 
     await step(() => {
-      showDialog(args, { el: trigger })();
+      showDialog(args, { el: trigger, id: EDIT_FORM })();
     });
     await import("./dialog.tsx");
     await settle();
@@ -210,7 +214,7 @@ describe("core's dialog", () => {
     try {
       const { args, trigger, mounted, closed } = opened();
       await step(() => {
-        hides.push(showDialog(args, { el: trigger }));
+        hides.push(showDialog(args, { el: trigger, id: EDIT_FORM }));
       });
       await waitForLoaded(() => {
         expect(closed()).toBe(1);
@@ -220,7 +224,7 @@ describe("core's dialog", () => {
       expect(mounted).toEqual([]);
       expect(document.activeElement).toBe(trigger);
       expect(log.errors().map((line) => line.message)).toEqual([
-        expect.stringContaining('Core\'s dialog failed to load, so it does not show the advanced action "Edit form":'),
+        expect.stringContaining('Core\'s dialog failed to load, so it does not show the advanced action of the board action "edit_form_action of blockr.test":'),
       ]);
     } finally {
       vi.doUnmock("./dialog.tsx");

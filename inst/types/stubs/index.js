@@ -11252,7 +11252,7 @@ function createAdvanced(parts) {
   }
   function showIn(shown2, args) {
     const { action: action3, place } = shown2;
-    const at = { el: shown2.opening.el, ...parts.signal === void 0 ? {} : { signal: parts.signal } };
+    const at = { el: shown2.opening.el, id: interned(action3.package, action3.id), ...parts.signal === void 0 ? {} : { signal: parts.signal } };
     if (place === DIALOG) return parts.dialog(args, at);
     let returned;
     try {
@@ -11369,7 +11369,7 @@ var showDialog = (args, at) => {
       if (open) unmount = drawDialog2(host, args, hide);
     },
     (error) => {
-      log.error(new Error(`Core's dialog failed to load, so it does not show the advanced action "${args.title}": ${errorMessage(error)}`, { cause: error }));
+      log.error(new Error(`Core's dialog failed to load, so it does not show the advanced action of the board action "${idText(at.id)}": ${errorMessage(error)}`, { cause: error }));
       hide();
     }
   );

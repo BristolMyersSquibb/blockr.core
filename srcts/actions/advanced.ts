@@ -62,12 +62,12 @@
 
 import { attempt, onAbort } from "../mount/index.ts";
 import type { Delta, Store } from "../store/index.ts";
-import type { PluginClassId } from "../types/board.ts";
+import type { BoardActionId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, FrontendModule, Notification, Notifier } from "../types/core-api.ts";
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, sourceModule } from "../internal/index.ts";
+import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, interned, sourceModule } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import { isElement } from "./given.ts";
 import { isBatch } from "./quick.ts";
@@ -123,10 +123,11 @@ export type PlaceArgs = Parameters<Place>[0];
 
 // Shows an advanced action in core's dialog, as a place does, until the
 // function that it returns runs, or until the signal aborts. The keyboard's
-// focus returns to `el` as the dialog closes.
+// focus returns to `el` as the dialog closes. The dialog names the board action
+// by `id` in what it logs.
 export type ShowDialog = (
   args: PlaceArgs,
-  at: { readonly el: HTMLElement; readonly signal?: AbortSignal },
+  at: { readonly el: HTMLElement; readonly id: BoardActionId; readonly signal?: AbortSignal },
 ) => () => void;
 
 // How a batch of a done() runs: with the caller's `extend`, named by the call
@@ -416,7 +417,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
   // core logs, and core's dialog shows the advanced action in its place.
   function showIn(shown: Shown, args: PlaceArgs): () => void {
     const { action, place } = shown;
-    const at = { el: shown.opening.el, ...(parts.signal === undefined ? {} : { signal: parts.signal }) };
+    const at = { el: shown.opening.el, id: interned(action.package, action.id), ...(parts.signal === undefined ? {} : { signal: parts.signal }) };
     if (place === DIALOG) return parts.dialog(args, at);
     let returned: unknown;
     try {
@@ -553,7 +554,7 @@ export const showDialog: ShowDialog = (args, at) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
     (error: unknown) => {
-      log.error(new Error(`Core's dialog failed to load, so it does not show the advanced action "${args.title}": ${errorMessage(error)}`, { cause: error }));
+      log.error(new Error(`Core's dialog failed to load, so it does not show the advanced action of the board action "${idText(at.id)}": ${errorMessage(error)}`, { cause: error }));
       hide();
     },
   );

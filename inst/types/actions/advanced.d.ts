@@ -1,5 +1,5 @@
 import type { Delta, Store } from "../store/index.ts";
-import type { PluginClassId } from "../types/board.ts";
+import type { BoardActionId, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Notification, Notifier } from "../types/core-api.ts";
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
@@ -51,6 +51,7 @@ export type Place = NonNullable<FrontendModule["advanced"]>;
 export type PlaceArgs = Parameters<Place>[0];
 export type ShowDialog = (args: PlaceArgs, at: {
     readonly el: HTMLElement;
+    readonly id: BoardActionId;
     readonly signal?: AbortSignal;
 }) => () => void;
 export interface Batching {
