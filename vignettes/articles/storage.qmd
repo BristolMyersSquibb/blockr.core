@@ -90,8 +90,8 @@ A click on Save takes these steps:
 1. The basic frontend calls the button's `run()`.
 2. Core's storage plugin withdraws its notification of the last Save that failed, if there is one.
 3. The plugin asks the store for the text of the board's file, with [`save()`](typescript/Store.html#storesave) ([Saving a board](store.html#saving-a-board)).
-4. The plugin names the file by the board's id and the local time, with [`fileName()`](typescript/Util.html#filename), one of core's [general helpers](react-sdk.html#the-helpers-for-ids-and-the-general-helpers), as `brisk_otter_2026-11-06_14-03-09.json`.
-5. The plugin has the browser download the text, with [`download()`](typescript/Util.html#download), another of core's general helpers.
+4. The plugin names the file by the board's id and the local time, as `brisk_otter_2026-11-06_14-03-09.json`.
+5. The plugin has the browser download the text, with [`download()`](typescript/Util.html#download), one of core's [general helpers](react-sdk.html#the-helpers-for-ids-and-the-general-helpers).
 
 The plugin asks R for nothing, as the store does not, so a board saves through it while R is busy or gone.
 Where the store cannot write the board's text, or the browser cannot start the download, no file downloads.
@@ -213,7 +213,7 @@ The dock draws the same controls in its navbar, with its own components ([The do
 - **Data:** the function that withdraws the plugin's notification of the last Save that failed, which each storage that `coreStorage()` makes holds.
   The plugin keeps no state in the board, and its buttons reach for the page's document only as they run.
 - **Calls:** the store's [`save()`](typescript/Store.html#storesave) and [`open()`](typescript/Store.html#storeopen), `core.notifications.notify()` and the page's log, through `CoreApi`.
-  It names the file with `fileName()` of [`srcts/util`][util], and reaches the browser's download and its file picker through `download()` and `pickFile()` of the same module.
+  It reaches the browser's download and its file picker through `download()` and `pickFile()` of [`srcts/util`][util].
 - **Tests:** [`storage.test.ts`][storage-test] runs the plugin on the `CoreApi` for tests, [`stubCore()`](typescript/Stubs.html#stubcore), and plays the browser's download, with `downloads()` of [`srcts/testing`][testing], and its file picker, with `picking()` of `@blockr/ui/stubs`.
   Its tests sit under `core's own storage plugin`.
 - **Reference:** none.

@@ -13,6 +13,7 @@ import { coreStorage } from "./index.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 // The class of core's own storage plugin, which the app of the fixture hello
@@ -51,15 +52,18 @@ describe("core's own storage plugin", () => {
     expect(await ids({ board: false, load: true })).toEqual(["save"]);
   });
 
-  test("saves the board as a download of the store's text, named by the board's id and the time", async () => {
+  test("saves the board as a download of the store's text, named by the board's id and the local time, as today's stack names it", async () => {
     const { core, stop } = await stubCore();
     const { started } = downloads();
+    const save = button(coreStorage().controls({ core, plugin: FILE_STORAGE }), "save");
 
-    await button(coreStorage().controls({ core, plugin: FILE_STORAGE }), "save").run();
+    vi.setSystemTime(new Date(2026, 10, 6, 14, 3, 9));
+    await save.run();
+    // Each part of the date and the time takes two digits, the year four.
+    vi.setSystemTime(new Date(2027, 0, 2, 3, 4, 5));
+    await save.run();
 
-    expect(started.map(({ link }) => link.download)).toEqual([
-      expect.stringMatching(/^brisk_otter_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/),
-    ]);
+    expect(started.map(({ link }) => link.download)).toEqual(["brisk_otter_2026-11-06_14-03-09.json", "brisk_otter_2027-01-02_03-04-05.json"]);
     expect(await started[0]?.blob?.text()).toBe(core.store.save());
     expect(started[0]?.blob?.type).toBe("application/json");
     stop();
