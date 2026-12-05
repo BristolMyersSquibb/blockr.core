@@ -2,6 +2,9 @@
  * The UI of the fixed block, which draws nothing:
  * an app script gives the block the code it applies,
  * since no UI sets the code a block runs.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

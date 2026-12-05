@@ -6,6 +6,9 @@
  * An app runs it unless its rows leave it out, and every frontend places it as
  * it places any plugin whose class has a `ui`, where core mounts it with
  * mountPlugin().
+ * The guide Plugins and the basic frontend shows what the plugin draws, and
+ * how it runs each edit and says why the store refused one
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
  * @module
  */
 /**

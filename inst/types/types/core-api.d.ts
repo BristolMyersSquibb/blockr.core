@@ -227,6 +227,9 @@ export interface CoreApi {
          * The storage of the app's storage plugin, whose controls a frontend
          * draws, or undefined where the app runs none, where a frontend draws no
          * storage control.
+         * The guide Storage shows which plugin is the app's storage plugin, and how
+         * core's basic frontend draws its controls
+         * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
          */
         storage(): Storage | undefined;
     };
@@ -280,6 +283,9 @@ export interface CoreApi {
      * the browser's console or to an OpenTelemetry collector
      * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#logging).
      * It throws for a package that is no non-empty string.
+     * The guide Logging and tracing shows how core sets the page's logger up
+     * from the blockr options
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/logging-and-tracing.html).
      */
     log(pkg: string): Log;
     /**
@@ -360,6 +366,9 @@ export interface CoreApi {
      * leaves the keyboard's focus where it is, stays within what the frontend
      * shows now and changes nothing that a lock fixes. Once the next board has
      * opened, it shows nothing.
+     * The guide Plugins and the basic frontend follows the steps that core and
+     * the frontend take
+     * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
      */
     show(object: {
         readonly block: BlockId;
@@ -632,12 +641,12 @@ export interface CoreSource {
      * - The plugin class's module, whose start threw, or the run of whose board
      *   action failed.
      * - The storage plugin's module, whose load() failed or named a board that
-     *   does not open.
+     *   does not open, or the loaded() that its load() resolved with threw.
      */
     readonly module?: SourceModule;
 }
 /** What core's own notification is of. */
-export type CoreCode = "module_failed" | "board_option_failed" | "on_change_failed" | "plugin_start_failed" | "board_open_failed" | "board_edit_failed" | "board_action_failed" | "board_objects_dropped" | "page_reload_needed" | "evaluation_unsent" | "output_unanswered" | "copy_failed";
+export type CoreCode = "module_failed" | "board_option_failed" | "on_change_failed" | "plugin_start_failed" | "loaded_failed" | "board_open_failed" | "board_edit_failed" | "board_action_failed" | "board_objects_dropped" | "page_reload_needed" | "evaluation_unsent" | "output_unanswered" | "copy_failed";
 /**
  * Why core could not get or draw a block's output where R gave no error, as
  * the output host's error() gives it in place of R's condition. Its code is
@@ -702,6 +711,9 @@ export interface Raised {
  * The guide Mounting modules follows how core mounts the `ui` of a plugin
  * class, and how long the mount lasts
  * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
+ * The guide Plugins and the basic frontend shows where a frontend places the
+ * plugin, and what the user learns where the module fails
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
  */
 export interface PluginModule {
     /**
@@ -719,6 +731,9 @@ export interface PluginModule {
  * What the module of a frontend exports as its default, the `frontend` of its
  * plugin class, which draws the page
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#the-frontend).
+ * The guide Plugins and the basic frontend shows how core draws the page with
+ * the frontend on each board, and when it calls show() and advanced()
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
  */
 export interface FrontendModule {
     /**

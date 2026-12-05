@@ -314,6 +314,8 @@
   It then imports, once for the page, the module of the class of each of the app's plugins and of each board option that R's reply names, and registers each under its ID, with the commands of each plugin class.
   Where one of those modules fails, core opens no board, and the page shows why in its place.
   It opens the board that R sent, or the one that the `load()` of the app's storage plugin names in its place, as the board that the page's URL names, unless the load lock is on.
+  The `load()` resolves with an object that holds the board's text, and may hold a function `loaded()`.
+  Once the board is open, core calls `loaded()` with whether that board is the one that `load()` named, so that the plugin holds that board as open only if it is (#971).
   Before the store opens a board, core imports the UI module of each block class of which the board holds an older state, and the store migrates the state by the `migrate` that the module exports.
   It draws the board with the app's frontend, and lets the scheduler send once the frontend's `render()` has returned.
   A board opened later is drawn in the same way, and a later session that names a loaded package at another version has the page ask the user to reload it.
@@ -1156,6 +1158,14 @@
   The function `download()` has the browser download a text as a JSON file of the name given.
   The function `pickFile()` asks the user for a JSON file, and resolves with its text, or with null where the user picks none.
   So another storage plugin, such as blockr.storage's, uses core's helpers in place of copies of its own (#957).
+* R's reply to `hello` says which of the app's plugins R runs as the frontend and which as the storage plugin, as `"frontend": true` and `"storage": true` in the plugin's entry.
+  R tells them by whether the plugin's class extends `frontend_plugin` or `storage_plugin` in R.
+  Core opens no board where the class of one of the app's plugins has `frontend` or `storage` and R does not run its plugin as such, or the other way around, and the page names the module that defines the class with its package.
+  Until now, a package whose two sides disagreed got no error: the page drew with whichever of two frontends came first in the app's rows, showed the controls of whichever of two storage plugins came first, or showed no storage controls.
+  The test helper `stubCore()` refuses such a class too, so a test that writes R's reply by hand says `frontend: true` in the entry of a frontend that it puts in place of core's basic frontend, and `storage: true` in that of a storage plugin (#950).
+* Core's general helpers, `@blockr/core/util`, hold `fileName()` as well, which names a board's file by the board's id and the local time, as `brisk_otter_2026-11-06_14-03-09.json`.
+  The Save of core's storage plugin names the file with it.
+  So another storage plugin, such as blockr.storage's, names a board's file as core does, with core's helper in place of a copy of its own (#972).
 
 # blockr.core 0.1.4
 

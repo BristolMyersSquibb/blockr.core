@@ -138,8 +138,8 @@ resolve_schema_ref <- function(schema, root) {
     seen <- c(seen, ref)
     schema <- root
 
-    for (part in strsplit(sub("^#/?", "", ref), "/", fixed = TRUE)[[1L]]) {
-      schema <- if (is.list(schema)) schema[[part]]
+    for (token in ref_tokens(ref)) {
+      schema <- if (is.list(schema)) schema[[token]]
     }
 
     if (is.null(schema)) {
@@ -151,6 +151,21 @@ resolve_schema_ref <- function(schema, root) {
   }
 
   schema
+}
+
+# The reference tokens of the JSON Pointer in the fragment of `ref`, as
+# RFC 6901 reads them.
+# A `$ref` is a URI, which percent-encodes characters such as `<` and `|`.
+# So a package's build refers to `Id<(string|null)>` as
+# `#/definitions/Id%3C(string%7Cnull)%3E`.
+# Within a token, `~1` stands for `/` and `~0` for `~`.
+# The code replaces `~1` first, so that `~01` gives `~1` rather than `/`.
+ref_tokens <- function(ref) {
+
+  pointer <- utils::URLdecode(sub("^#", "", ref))
+  tokens <- strsplit(sub("^/", "", pointer), "/", fixed = TRUE)[[1L]]
+
+  gsub("~0", "~", gsub("~1", "/", tokens, fixed = TRUE), fixed = TRUE)
 }
 
 shape_array <- function(x, schema, root) {

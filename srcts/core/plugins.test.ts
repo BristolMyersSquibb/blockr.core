@@ -104,17 +104,23 @@ describe("the plugins that run", () => {
     const notes: PluginClass = { id: interned("blockr.test", "notes_plugin"), ui: ui.ui };
     // A class whose plugin draws with the ui of the notes' class.
     const report: PluginClass = { id: interned("blockr.test", "report_plugin"), ui: ui.ui };
-    const s = await stubbed([notes, report, saving], {
-      "blockr.test": {
-        notes_plugin: { name: "Notes" },
-        report_plugin: { name: "Report" },
-        session_plugin: { name: "Session" },
+    // The app saves through blockr.test's storage plugin in place of core's.
+    const s = await stubbed(
+      [notes, report, saving],
+      {
+        "blockr.test": {
+          notes_plugin: { name: "Notes" },
+          report_plugin: { name: "Report" },
+          session_plugin: { name: "Session", storage: true },
+        },
       },
-    });
+      {},
+      withoutPlugins(HELLO, FILE),
+    );
     const { core } = s;
 
     // In the order of the reply, core's own first.
-    expect([...core.plugins.appPlugins().keys()]).toEqual([BASIC, FILE, EDIT, notes.id, report.id, saving.id]);
+    expect([...core.plugins.appPlugins().keys()]).toEqual([BASIC, EDIT, notes.id, report.id, saving.id]);
     expect(core.plugins.appPlugins().get(report.id)).toEqual({ name: "Report" });
     expect(core.plugins.appPlugins().get(BASIC)).toEqual({ name: "Basic frontend" });
     expect(core.plugins.appPlugins().get(EDIT)).toEqual({ name: "Edit board" });
@@ -286,7 +292,7 @@ describe("the plugins that run", () => {
     t.stop();
 
     // The storage plugin that takes the place of core's own.
-    const s = await stubbed([saving], { "blockr.test": { session_plugin: { name: "Session" } } }, {}, withoutPlugins(HELLO, FILE));
+    const s = await stubbed([saving], { "blockr.test": { session_plugin: { name: "Session", storage: true } } }, {}, withoutPlugins(HELLO, FILE));
     expect(s.core.plugins.storage()).toBe(saving.storage);
     s.stop();
 
@@ -341,7 +347,7 @@ describe("mounting a plugin's UI", () => {
     };
     const s = await stubbed(
       [saving, broken],
-      { "blockr.test": { session_plugin: { name: "Session" }, broken_plugin: { name: "Broken" } } },
+      { "blockr.test": { session_plugin: { name: "Session", storage: true }, broken_plugin: { name: "Broken" } } },
       {},
       withoutPlugins(HELLO, FILE),
     );
@@ -831,6 +837,24 @@ describe("the board objects that the user selected", () => {
     core.selection.set([{ block: "a" }]);
     const next = await reopen(s);
     expect(next.selection.get()).toEqual([]);
+    s.stop();
+  });
+
+  test("holds a block and a link of the same id as two board objects", async () => {
+    const s = await stubCore();
+    const { core } = s;
+    await core.commands.run(interned("blockr.core", "add_block"), { registry_id: { package: "blockr.core", id: "head_block" }, id: "ab" });
+    const heard: (readonly BoardObject[])[] = [];
+    core.selection.subscribe((objects) => heard.push(objects));
+
+    core.selection.set([{ block: "ab" }, { link: "ab" }, { block: "ab" }]);
+    const both = core.selection.get();
+    expect(both).toEqual([{ block: "ab" }, { link: "ab" }]);
+    core.selection.set([{ link: "ab" }, { block: "ab" }]);
+    expect(core.selection.get()).toBe(both);
+    core.selection.set([{ link: "ab" }]);
+    core.selection.set([{ block: "ab" }]);
+    expect(heard).toEqual([both, [{ link: "ab" }], [{ block: "ab" }]]);
     s.stop();
   });
 

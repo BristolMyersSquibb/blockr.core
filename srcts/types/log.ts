@@ -22,6 +22,10 @@ export type LogLevel = "error" | "warn" | "info" | "debug" | "trace";
  * `blockr.block.id`.
  * Core names the package and the session in the record itself.
  * So it drops an attribute named `blockr.package.name` or `session.id`.
+ * The guide Logging and tracing shows how the page writes the lines out, to
+ * the console or to a collector, and what it does with the lines logged before
+ * it has set its logger up
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/logging-and-tracing.html).
  */
 export interface Log {
   /** An error, which an Error gives with its stack. */

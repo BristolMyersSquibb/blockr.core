@@ -9,6 +9,9 @@
  * The select of the join binds both state args, which a pick sets in one
  * submit, so that it is one edit and one undo step, as from a left join to a
  * right join.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

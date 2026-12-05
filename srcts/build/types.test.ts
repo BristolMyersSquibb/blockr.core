@@ -368,7 +368,17 @@ export default {
       listener();
       return () => undefined;
     },
-    load: ({ core }) => Promise.resolve(core.lock.load ? undefined : '{"format": 1}'),
+    load: ({ core, plugin }) =>
+      Promise.resolve(
+        core.lock.load
+          ? undefined
+          : {
+              text: '{"format": 1}',
+              loaded: (opened: boolean) => {
+                if (!opened) core.notifications.notify(plugin, { severity: "warning", code: "notes_kept", message: "The notes did not open." });
+              },
+            },
+      ),
   },
   start: ({ core, signal }) => {
     const off = core.notifications.subscribe((all: readonly Notification[]) => {

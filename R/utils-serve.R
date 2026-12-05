@@ -476,17 +476,13 @@ frontend_reply <- function(..., plugins) {
 
 # The app's frontend, among the app's plugins, as `app_plugins()` gives them,
 # which hold one frontend.
-# R finds it as `app_plugins()` does, by the R class of the plugin that its
-# class's constructor makes, and gives that plugin.
+# R takes the one that `app_plugins()` says R runs as the frontend, and gives
+# the plugin that the constructor of its class makes.
 app_frontend <- function(plugins) {
 
-  available <- available_plugin_classes()
-  plugins <- lapply(
-    plugins,
-    function(x) plugin_of_class(pkg_id(x[["package"]], x[["id"]]), available)
-  )
+  front <- plugins[lgl_xtr(plugins, "frontend")][[1L]]
 
-  plugins[lgl_ply(plugins, is_frontend_plugin)][[1L]]
+  plugin_of_class(pkg_id(front[["package"]], front[["id"]]))
 }
 
 # The theme of the app's frontend, which R writes into the page's head before
@@ -958,7 +954,7 @@ latest_results <- function(ev, alone = FALSE) {
 # A line in the head sets that attribute before the page first paints, so that
 # the loading note draws in the page's mode too (see `mode_script()`).
 # Its head names the files that the page imports as it starts, the `modules`
-# given among them, for the browser to fetch at once (see `preload_links()`).
+# given among them, for the browser to fetch at once (see `preload_tags()`).
 # R makes the page for each request, so that its URLs name the files that R
 # serves now.
 # In Shiny's test mode, as shinytest2 starts an app, the module script also
@@ -990,7 +986,7 @@ serve_page <- function(alone = FALSE,
       shiny::tags$link(rel = "stylesheet", href = runtime[["css"]]),
       category_head(colors),
       theme_head(themes),
-      preload_links(runtime[["module"]], modules)
+      preload_tags(runtime[["module"]], modules)
     ),
     shiny::tags$div(id = "blockr-page", loading_note()),
     shiny::tags$script(type = "module", shiny::HTML(script))

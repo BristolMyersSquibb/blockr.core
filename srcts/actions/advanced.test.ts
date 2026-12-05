@@ -18,7 +18,7 @@ import type { Notification } from "../types/core-api.ts";
 import { interned, nestedRecord } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import type { AdvancedModule, PlaceArgs } from "./advanced.ts";
-import type { BoardActionId } from "../types/board.ts";
+import type { BoardActionId, OptionId, PluginClassId } from "../types/board.ts";
 
 // The element that the user triggers from, which a trigger() needs.
 const el = document.body;
@@ -527,6 +527,68 @@ describe("the place of an advanced action", () => {
     await opened;
     expect(extended).toEqual([]);
     expect(room.ended.map((deltas) => deltas.map(added))).toEqual([[["n"]]]);
+    s.stop();
+  });
+
+  test("counts a mount on a target equal to the one that the advanced action opened on as a mount on that target, for every kind of target and whatever record names a board option or a plugin, and a mount on any other target as one elsewhere", async () => {
+    const shown = form();
+    const any = asking("Any form", ["board", "block", "input", "link", "stack", "option", "plugin", "selection"], shown.module);
+    const s = await stubbed([listing([any])]);
+    // A block with the id of the link ab.
+    await s.core.commands.run(interned("blockr.core", "add_block"), { registry_id: { package: "blockr.core", id: "head_block" }, id: "ab" });
+    const room = place();
+    const nRows = interned("blockr.core", "n_rows");
+    const edit = interned("blockr.core", "edit_board_plugin");
+    // The board option n_rows and the plugin of blockr.test, each named by a
+    // record of its package and its id, which is no id of core's table, as a
+    // plugin in plain JS may name them.
+    const nRowsRecord = { package: "blockr.core", id: "n_rows" } as OptionId;
+    const formsRecord = { package: "blockr.test", id: "forms_plugin" } as PluginClassId;
+    // The target that the advanced action opens on, the target that the place
+    // mounts it on, and whether the caller's extend takes part in its done().
+    const cases: [Target, Target, boolean][] = [
+      [{ board: true }, { board: true }, true],
+      [{ board: true }, { block: "b" }, false],
+      [{ block: "b" }, { block: "b" }, true],
+      [{ block: "b" }, { block: "d" }, false],
+      [{ block: "b" }, { block: "b", input: "data" }, false],
+      [{ block: "c", input: "x" }, { input: "x", block: "c" }, true],
+      [{ block: "c", input: "x" }, { block: "c", input: "y" }, false],
+      [{ block: "c", input: "x" }, { block: "c" }, false],
+      [{ link: "ab" }, { link: "ab" }, true],
+      [{ link: "ab" }, { link: "bc" }, false],
+      [{ link: "ab" }, { block: "ab" }, false],
+      [{ block: "ab" }, { link: "ab" }, false],
+      [{ stack: "s1" }, { stack: "s1" }, true],
+      [{ stack: "s1" }, { block: "a" }, false],
+      [{ option: nRows }, { option: nRowsRecord }, true],
+      [{ option: nRows }, { plugin: edit }, false],
+      [{ plugin: FORMS }, { plugin: formsRecord }, true],
+      [{ plugin: FORMS }, { plugin: edit }, false],
+      [{ selection: [{ block: "a" }, { plugin: FORMS }] }, { selection: [{ block: "a" }, { plugin: formsRecord }] }, true],
+      [{ selection: [{ block: "a" }, { plugin: FORMS }] }, { selection: [{ block: "a" }] }, false],
+      [{ selection: [{ block: "a" }, { plugin: FORMS }] }, { selection: [{ block: "a" }, { plugin: edit }] }, false],
+      [{ selection: [{ block: "a" }] }, { block: "a" }, false],
+      [{ selection: [{ block: "ab" }] }, { selection: [{ link: "ab" }] }, false],
+    ];
+    const extended: boolean[] = [];
+    for (const [i, [opened, mounted]] of cases.entries()) {
+      let heard = false;
+      const triggered = s.core.boardActions.trigger(ofTest(any), opened, {
+        el,
+        advanced: room.advanced,
+        extend() {
+          heard = true;
+          return [];
+        },
+      });
+      room.last().mount(document.createElement("div"), mounted);
+      expect(shown.renders).toHaveLength(i + 1);
+      await shown.last().done(rename(`Head ${String(i)}`));
+      await triggered;
+      extended.push(heard);
+    }
+    expect(extended).toEqual(cases.map(([, , own]) => own));
     s.stop();
   });
 

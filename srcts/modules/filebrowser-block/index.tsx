@@ -3,6 +3,9 @@
  * block's volumes through the request list_dir, opens a directory the user
  * clicks, and submits the path of a file the user clicks as the state arg
  * file_path.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

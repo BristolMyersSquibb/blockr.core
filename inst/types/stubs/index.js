@@ -14,8 +14,8 @@ var __export = (target2, all) => {
 };
 
 // srcts/util/index.ts
-function own(record, key2) {
-  return Object.hasOwn(record, key2) ? record[key2] : void 0;
+function own(record, key) {
+  return Object.hasOwn(record, key) ? record[key] : void 0;
 }
 function errorMessage(error) {
   return error instanceof Error ? error.message : String(error);
@@ -33,7 +33,7 @@ function jsonEqual(a, b) {
   }
   if (isObject(a) && isObject(b)) {
     const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((key2) => Object.hasOwn(b, key2) && jsonEqual(a[key2], b[key2]));
+    return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && jsonEqual(a[key], b[key]));
   }
   return false;
 }
@@ -92,6 +92,12 @@ function pickFile(doc = document) {
     input2.click();
   });
 }
+function fileName(board, now = /* @__PURE__ */ new Date()) {
+  const two = (n) => String(n).padStart(2, "0");
+  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
+  return `${board.id}_${date}_${time}.json`;
+}
 var init_util = __esm({
   "srcts/util/index.ts"() {
   }
@@ -99,9 +105,9 @@ var init_util = __esm({
 
 // srcts/internal/data.ts
 function without(record, keys) {
-  if (!keys.some((key2) => Object.hasOwn(record, key2))) return record;
+  if (!keys.some((key) => Object.hasOwn(record, key))) return record;
   return Object.fromEntries(
-    Object.entries(record).filter(([key2]) => !keys.includes(key2))
+    Object.entries(record).filter(([key]) => !keys.includes(key))
   );
 }
 function frozenCopy(x) {
@@ -279,6 +285,32 @@ function internedObject(object2) {
   }
   return object2;
 }
+function sameObject(a, b) {
+  if ("block" in a) return "block" in b && a.block === b.block;
+  if ("link" in a) return "link" in b && a.link === b.link;
+  if ("stack" in a) return "stack" in b && a.stack === b.stack;
+  if ("option" in a) return "option" in b && a.option === b.option;
+  return "plugin" in b && a.plugin === b.plugin;
+}
+function objectIds(objects = []) {
+  const ids2 = { blocks: /* @__PURE__ */ new Set(), links: /* @__PURE__ */ new Set(), stacks: /* @__PURE__ */ new Set(), options: /* @__PURE__ */ new Set(), plugins: /* @__PURE__ */ new Set() };
+  for (const object2 of objects) addObject(ids2, object2);
+  return ids2;
+}
+function addObject(ids2, object2) {
+  if ("block" in object2) ids2.blocks.add(object2.block);
+  else if ("link" in object2) ids2.links.add(object2.link);
+  else if ("stack" in object2) ids2.stacks.add(object2.stack);
+  else if ("option" in object2) ids2.options.add(object2.option);
+  else ids2.plugins.add(object2.plugin);
+}
+function hasObject(ids2, object2) {
+  if ("block" in object2) return ids2.blocks.has(object2.block);
+  if ("link" in object2) return ids2.links.has(object2.link);
+  if ("stack" in object2) return ids2.stacks.has(object2.stack);
+  if ("option" in object2) return ids2.options.has(object2.option);
+  return ids2.plugins.has(object2.plugin);
+}
 function holdsObject(board, object2, plugins2) {
   if ("block" in object2) return Object.hasOwn(board.blocks, object2.block);
   if ("link" in object2) return Object.hasOwn(board.links, object2.link);
@@ -329,8 +361,8 @@ var init_notification = __esm({
 // srcts/internal/shortcuts.ts
 function matchesShortcut(text, event) {
   const shortcut = readShortcut(text);
-  const key2 = event.key;
-  if (shortcut === void 0 || typeof key2 !== "string" || key2.toLowerCase() !== shortcut.key.toLowerCase()) {
+  const key = event.key;
+  if (shortcut === void 0 || typeof key !== "string" || key.toLowerCase() !== shortcut.key.toLowerCase()) {
     return false;
   }
   if (event.altKey !== shortcut.alt || event.shiftKey !== shortcut.shift) return false;
@@ -347,7 +379,7 @@ function ariaShortcuts(text) {
 function shortcutLabel(text, mac) {
   const shortcut = text === void 0 ? void 0 : readShortcut(text);
   if (shortcut === void 0) return void 0;
-  const key2 = shortcut.key.length === 1 ? shortcut.key.toUpperCase() : shortcut.key;
+  const key = shortcut.key.length === 1 ? shortcut.key.toUpperCase() : shortcut.key;
   if (mac) {
     const glyphs = [
       ...shortcut.ctrl ? ["\u2303"] : [],
@@ -355,7 +387,7 @@ function shortcutLabel(text, mac) {
       ...shortcut.mod || shortcut.meta ? ["\u2318"] : [],
       ...shortcut.shift ? ["\u21E7"] : []
     ];
-    return [...glyphs, key2].join("");
+    return [...glyphs, key].join("");
   }
   const words = [
     ...shortcut.mod || shortcut.ctrl ? ["Ctrl"] : [],
@@ -363,7 +395,7 @@ function shortcutLabel(text, mac) {
     ...shortcut.shift ? ["Shift"] : [],
     ...shortcut.meta ? ["Meta"] : []
   ];
-  return [...words, key2].join("+");
+  return [...words, key].join("+");
 }
 function onMac(win) {
   const nav = win.navigator;
@@ -371,14 +403,14 @@ function onMac(win) {
 }
 function readShortcut(text) {
   const at = text.length < 2 ? -1 : text.lastIndexOf("+", text.length - 2);
-  const key2 = text.slice(at + 1);
+  const key = text.slice(at + 1);
   const names = at < 0 ? [] : text.slice(0, at).toLowerCase().split("+");
-  if (key2 === "" || new Set(names).size < names.length || !names.every((name2) => MODIFIERS.includes(name2))) {
+  if (key === "" || new Set(names).size < names.length || !names.every((name2) => MODIFIERS.includes(name2))) {
     return void 0;
   }
   const has = (name2) => names.includes(name2);
   if (has("mod") && (has("ctrl") || has("meta"))) return void 0;
-  return { key: key2, mod: has("mod"), ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), meta: has("meta") };
+  return { key, mod: has("mod"), ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), meta: has("meta") };
 }
 var MODIFIERS;
 var init_shortcuts = __esm({
@@ -2464,15 +2496,17 @@ function checkLinks(board, registry, changed, failures) {
       );
       continue;
     }
-    const at = JSON.stringify([link.to, link.input]);
-    fed.set(at, [...fed.get(at) ?? [], id2]);
+    const into = fed.get(link.to) ?? /* @__PURE__ */ new Map();
+    into.set(link.input, [...into.get(link.input) ?? [], id2]);
+    fed.set(link.to, into);
   }
-  for (const [at, links] of fed) {
-    if (links.length < 2) continue;
-    const [to, input2] = JSON.parse(at);
-    failures.push(
-      `The input "${input2}" of block "${to}" takes the links ${quoted(links)}, where it takes one.`
-    );
+  for (const [to, into] of fed) {
+    for (const [input2, links] of into) {
+      if (links.length < 2) continue;
+      failures.push(
+        `The input "${input2}" of block "${to}" takes the links ${quoted(links)}, where it takes one.`
+      );
+    }
   }
   const cycle = createGraph(board).cycle();
   if (cycle !== void 0) {
@@ -2727,12 +2761,12 @@ function step(at, segments, patch2, done, place) {
     }
   }
 }
-function inserted(record, key2, value2, before) {
+function inserted(record, key, value2, before) {
   if (typeof before !== "string" || !Object.hasOwn(record, before)) {
-    return { ...record, [key2]: value2 };
+    return { ...record, [key]: value2 };
   }
   const members = Object.entries(record);
-  members.splice(members.findIndex(([name2]) => name2 === before), 0, [key2, value2]);
+  members.splice(members.findIndex(([name2]) => name2 === before), 0, [key, value2]);
   return Object.fromEntries(members);
 }
 function spliced(items, index, count2, ...added) {
@@ -3956,20 +3990,20 @@ function createStore(options = {}) {
     }
     return { applied, inverses };
   }
-  function exists(next, key2) {
-    return typeof key2 === "string" ? Object.hasOwn(next.blocks, key2) : nestedValue(next.plugins, key2) !== void 0;
+  function exists(next, key) {
+    return typeof key === "string" ? Object.hasOwn(next.blocks, key) : nestedValue(next.plugins, key) !== void 0;
   }
-  function describe2(key2) {
-    return typeof key2 === "string" ? `block "${key2}"` : `the plugin "${idText(key2)}"`;
+  function describe2(key) {
+    return typeof key === "string" ? `block "${key}"` : `the plugin "${idText(key)}"`;
   }
   function named5(deltas) {
     const failures = [];
-    const compare = (key2, edit) => {
+    const compare = (key, edit) => {
       if (edit === void 0) return;
-      const id2 = edits.get(key2);
+      const id2 = edits.get(key);
       if (id2 !== edit) {
         failures.push(
-          id2 === void 0 ? `The delta was built on edit ${String(edit)} of ${describe2(key2)}, which the board lacks.` : `The delta was built on edit ${String(edit)} of ${describe2(key2)}, which another edit has replaced with edit ${String(id2)}.`
+          id2 === void 0 ? `The delta was built on edit ${String(edit)} of ${describe2(key)}, which the board lacks.` : `The delta was built on edit ${String(edit)} of ${describe2(key)}, which another edit has replaced with edit ${String(id2)}.`
         );
       }
     };
@@ -3986,9 +4020,9 @@ function createStore(options = {}) {
   }
   function number(applied, last) {
     const step2 = ++lastStep;
-    for (const key2 of new Set(applied.flatMap(({ changed }) => [...changed.targets]))) {
-      if (exists(last, key2)) edits.set(key2, step2);
-      else edits.delete(key2);
+    for (const key of new Set(applied.flatMap(({ changed }) => [...changed.targets]))) {
+      if (exists(last, key)) edits.set(key, step2);
+      else edits.delete(key);
     }
   }
   function runOnBoard(deltas, how) {
@@ -4108,7 +4142,7 @@ function createStore(options = {}) {
         try {
           board.value = opened.board;
           const step2 = ++lastStep;
-          for (const key2 of everyTarget(opened.board)) edits.set(key2, step2);
+          for (const key of everyTarget(opened.board)) edits.set(key, step2);
           announce2({ opened: opened.board, dropped: opened.dropped }, opened.board);
           return opened.dropped;
         } finally {
@@ -5488,10 +5522,10 @@ var init_targets = __esm({
 });
 
 // srcts/binding/binding.ts
-function bind(host, key2, next, last, given) {
-  const [change, show2, options] = typeof key2 === "function" ? [next, last, given ?? {}] : [void 0, next, last ?? {}];
+function bind(host, key, next, last, given) {
+  const [change, show2, options] = typeof key === "function" ? [next, last, given ?? {}] : [void 0, next, last ?? {}];
   const source = createSource(host);
-  const held4 = source.value(key2, change);
+  const held4 = source.value(key, change);
   const submitting = options.notifier === void 0 ? {} : { notifier: options.notifier };
   let shown2;
   let typed;
@@ -5582,13 +5616,13 @@ function bind(host, key2, next, last, given) {
 function createSource(host) {
   if ("option" in host) {
     return {
-      value(key2) {
+      value(key) {
         const named5 = idText(host.option);
-        if (typeof key2 === "function") {
+        if (typeof key === "function") {
           throw new TypeError(`The value of the board option "${named5}" is bound by its id, not through functions.`);
         }
-        if (!isIdRecord(key2) || key2.package !== host.option.package || key2.id !== host.option.id) {
-          throw new Error(`The host of the board option "${named5}" holds no value ${JSON.stringify(key2)}.`);
+        if (!isIdRecord(key) || key.package !== host.option.package || key.id !== host.option.id) {
+          throw new Error(`The host of the board option "${named5}" holds no value ${JSON.stringify(key)}.`);
         }
         return {
           get: () => host.value(),
@@ -5608,12 +5642,12 @@ function createSource(host) {
     };
   }
   return {
-    value(key2, change) {
-      if (typeof key2 !== "string" && typeof key2 !== "function") {
-        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key2)}.`);
+    value(key, change) {
+      if (typeof key !== "string" && typeof key !== "function") {
+        throw new TypeError(`A block's host holds its state args by name, not under ${JSON.stringify(key)}.`);
       }
-      const read = typeof key2 === "function" ? key2 : (state2) => own(state2, key2);
-      const build = typeof key2 === "function" ? change : (value2) => ({ [key2]: value2 });
+      const read = typeof key === "function" ? key : (state2) => own(state2, key);
+      const build = typeof key === "function" ? change : (value2) => ({ [key]: value2 });
       if (typeof build !== "function") {
         throw new TypeError("A binding made with a function that reads its value takes a second, which builds the change it submits.");
       }
@@ -5652,9 +5686,9 @@ var init_binding2 = __esm({
 
 // srcts/react/hooks.ts
 import { useCallback as useCallback2, useLayoutEffect as useLayoutEffect2, useMemo, useRef as useRef2, useState as useState3, useSyncExternalStore } from "react";
-function useValue(host, key2, change) {
-  const read = typeof key2 === "function" ? key2 : null;
-  const name2 = typeof key2 === "function" ? null : key2 ?? "";
+function useValue(host, key, change) {
+  const read = typeof key === "function" ? key : null;
+  const name2 = typeof key === "function" ? null : key ?? "";
   const given = read === null || change === void 0 ? null : { read, change };
   const [value2, setValue] = useState3(() => held3(host, name2, { current: given }));
   const [error, setError] = useState3(null);
@@ -6180,8 +6214,8 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
             isInvalid: errors.registry !== void 0,
             errorMessage: errors.registry,
             description: entry?.description === "" ? void 0 : entry?.description,
-            onChange: (key2) => {
-              setPicked(key2 === null ? void 0 : Number(key2));
+            onChange: (key) => {
+              setPicked(key === null ? void 0 : Number(key));
               if (takes) setInput(void 0);
               setErrors((now) => without3(now, "registry"));
             },
@@ -6199,8 +6233,8 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
             isRequired: true,
             items: link.inputs.map((input3) => ({ id: input3 })),
             value: chosen ?? null,
-            onChange: (key2) => {
-              if (key2 !== null) setInput(String(key2));
+            onChange: (key) => {
+              if (key !== null) setInput(String(key));
             },
             children: (item2) => /* @__PURE__ */ jsx8(SelectItem, { id: item2.id, children: item2.id })
           }
@@ -6232,8 +6266,8 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
               items: Array.from({ length: places.length + 1 }, (_, i) => ({ id: String(i + 1) })),
               value: position === void 0 ? null : String(position),
               isDisabled: places.length === 0,
-              onChange: (key2) => {
-                if (key2 !== null) setPlace(Number(key2));
+              onChange: (key) => {
+                if (key !== null) setPlace(Number(key));
               },
               children: (item2) => /* @__PURE__ */ jsx8(SelectItem, { id: item2.id, children: item2.id })
             }
@@ -6341,8 +6375,8 @@ function filled(arg, value2) {
   const trimmed = value2.trim();
   return trimmed === "" ? {} : { [arg]: trimmed };
 }
-function optional2(key2, error) {
-  return error === void 0 ? {} : { [key2]: error };
+function optional2(key, error) {
+  return error === void 0 ? {} : { [key]: error };
 }
 function focusFirstInvalid(form) {
   form.querySelector('[aria-invalid="true"]')?.focus();
@@ -6357,8 +6391,8 @@ function idError(value2, what, taken) {
   if (taken(id2)) return `The board holds a ${what} "${id2}" already.`;
   return void 0;
 }
-function without3(errors, key2) {
-  return Object.fromEntries(Object.entries(errors).filter(([field]) => field !== key2));
+function without3(errors, key) {
+  return Object.fromEntries(Object.entries(errors).filter(([field]) => field !== key));
 }
 var BADGE;
 var init_picker = __esm({
@@ -6529,8 +6563,8 @@ function LinkForm({
               placeholder: "Search blocks",
               isInvalid: errors.from !== void 0,
               errorMessage: errors.from,
-              onChange: (key2) => {
-                setFrom(key2 === null ? void 0 : String(key2));
+              onChange: (key) => {
+                setFrom(key === null ? void 0 : String(key));
                 setErrors((now) => without3(now, "from"));
               },
               children: blockRow
@@ -6546,8 +6580,8 @@ function LinkForm({
               isInvalid: errors.to !== void 0,
               errorMessage: errors.to,
               description: toOptions.length === 0 ? "No block takes a link from this block." : void 0,
-              onChange: (key2) => {
-                setTo(key2 === null ? void 0 : String(key2));
+              onChange: (key) => {
+                setTo(key === null ? void 0 : String(key));
                 setInput(void 0);
                 setPlace(void 0);
                 setErrors((now) => without3(without3(now, "to"), "input"));
@@ -6584,8 +6618,8 @@ function LinkForm({
               items: Array.from({ length: among.others.length + 1 }, (_, i) => ({ id: String(i + 1) })),
               value: position === void 0 ? null : String(position),
               isDisabled: among.others.length === 0,
-              onChange: (key2) => {
-                if (key2 !== null) setPlace(Number(key2));
+              onChange: (key) => {
+                if (key !== null) setPlace(Number(key));
               },
               children: (item2) => /* @__PURE__ */ jsx9(SelectItem2, { id: item2.id, children: item2.id })
             }
@@ -6599,8 +6633,8 @@ function LinkForm({
             value: chosen ?? null,
             isDisabled: offered.length < 2,
             description: hint,
-            onChange: (key2) => {
-              if (key2 !== null) setInput(String(key2));
+            onChange: (key) => {
+              if (key !== null) setInput(String(key));
             },
             children: (item2) => /* @__PURE__ */ jsx9(SelectItem2, { id: item2.id, children: item2.id })
           }
@@ -6638,8 +6672,8 @@ function withoutLink(board, id2) {
   const links = Object.fromEntries(Object.entries(board.links).filter(([other]) => other !== id2));
   return { ...board, links };
 }
-function optional3(key2, error) {
-  return error === void 0 ? {} : { [key2]: error };
+function optional3(key, error) {
+  return error === void 0 ? {} : { [key]: error };
 }
 var createLinkForm, editLinkForm;
 var init_link_form = __esm({
@@ -7025,8 +7059,8 @@ function FixedInput({
         placeholder: "Search blocks",
         isRequired: source !== null,
         className: "bc:min-w-0 bc:flex-1",
-        onChange: (key2) => {
-          if (key2 !== null) onChange(String(key2));
+        onChange: (key) => {
+          if (key !== null) onChange(String(key));
         },
         children: blockRow
       }
@@ -7048,11 +7082,11 @@ function VariadicInputs(parts) {
   const [checked4, setChecked] = useState10(/* @__PURE__ */ new Set());
   const shown2 = shownInputs(board, block, changes2);
   const { dragAndDropHooks } = useDragAndDrop({
-    getItems: (keys) => [...keys].map((key2) => ({ "text/plain": String(key2) })),
+    getItems: (keys) => [...keys].map((key) => ({ "text/plain": String(key) })),
     onReorder(event) {
       const [moved] = [...event.keys];
       if (moved === void 0) return;
-      const keys = shown2.map(({ key: key2 }) => key2);
+      const keys = shown2.map(({ key }) => key);
       const order = reordered(keys, String(moved), String(event.target.key), event.target.dropPosition);
       if (order !== null) {
         setChanges((now) => ({ ...now, order }));
@@ -7067,9 +7101,9 @@ function VariadicInputs(parts) {
   }));
   function prepare() {
     flushSync6(() => {
-      setChecked(new Set(shown2.map(({ key: key2 }) => key2)));
+      setChecked(new Set(shown2.map(({ key }) => key)));
     });
-    return shown2.some(({ key: key2 }) => nameError(board, shown2, key2) !== void 0) ? void 0 : variadicBatch(core, board, block, shown2);
+    return shown2.some(({ key }) => nameError(board, shown2, key) !== void 0) ? void 0 : variadicBatch(core, board, block, shown2);
   }
   return /* @__PURE__ */ jsxs9(InputsForm, { ...parts, variadic: true, prepare, children: [
     /* @__PURE__ */ jsx11(
@@ -7125,36 +7159,36 @@ function shownInputs(board, block, changes2) {
   const inputs = [...links, ...changes2.added.filter(({ from }) => held4(from))];
   const { order } = changes2;
   if (order === void 0) return inputs;
-  const place = ({ key: key2 }) => {
-    const at = order.indexOf(key2);
+  const place = ({ key }) => {
+    const at = order.indexOf(key);
     return at === -1 ? order.length : at;
   };
   return inputs.sort((a, b) => place(a) - place(b));
 }
-function withChange(changes2, key2, change) {
-  if (changes2.added.some((input2) => input2.key === key2)) {
-    return { ...changes2, added: changes2.added.map((input2) => input2.key === key2 ? { ...input2, ...change } : input2) };
+function withChange(changes2, key, change) {
+  if (changes2.added.some((input2) => input2.key === key)) {
+    return { ...changes2, added: changes2.added.map((input2) => input2.key === key ? { ...input2, ...change } : input2) };
   }
-  return { ...changes2, links: { ...changes2.links, [key2]: { ...own(changes2.links, key2), ...change } } };
+  return { ...changes2, links: { ...changes2.links, [key]: { ...own(changes2.links, key), ...change } } };
 }
-function withRemoved(changes2, key2) {
-  if (changes2.added.some((input2) => input2.key === key2)) {
-    return { ...changes2, added: changes2.added.filter((input2) => input2.key !== key2) };
+function withRemoved(changes2, key) {
+  if (changes2.added.some((input2) => input2.key === key)) {
+    return { ...changes2, added: changes2.added.filter((input2) => input2.key !== key) };
   }
-  return { ...changes2, removed: [...changes2.removed, key2] };
+  return { ...changes2, removed: [...changes2.removed, key] };
 }
 function reordered(keys, moved, target2, position) {
-  const others = keys.filter((key2) => key2 !== moved);
+  const others = keys.filter((key) => key !== moved);
   const at = others.indexOf(target2);
   if (moved === target2 || position === "on" || at === -1) return null;
   const index = position === "before" ? at : at + 1;
   const next = [...others.slice(0, index), moved, ...others.slice(index)];
-  return next.every((key2, i) => key2 === keys[i]) ? null : next;
+  return next.every((key, i) => key === keys[i]) ? null : next;
 }
-function nameError(board, shown2, key2) {
-  const input2 = shown2.find((other) => other.key === key2);
-  if (input2 === void 0 || input2.input.trim() === own(board.links, key2)?.input) return void 0;
-  const taken = shown2.flatMap((other) => other.key === key2 ? [] : [other.input.trim()]);
+function nameError(board, shown2, key) {
+  const input2 = shown2.find((other) => other.key === key);
+  if (input2 === void 0 || input2.input.trim() === own(board.links, key)?.input) return void 0;
+  const taken = shown2.flatMap((other) => other.key === key ? [] : [other.input.trim()]);
   return inputNameError(input2.input, taken);
 }
 function variadicBatch(core, board, block, shown2) {
@@ -7163,18 +7197,18 @@ function variadicBatch(core, board, block, shown2) {
   const order = [];
   const changes2 = [];
   const adds = [];
-  for (const { key: key2, from, input: input2 } of shown2) {
+  for (const { key, from, input: input2 } of shown2) {
     const name2 = input2.trim();
-    const link = own(board.links, key2);
+    const link = own(board.links, key);
     if (link === void 0) {
       const id2 = mint(core, minted);
       order.push(id2);
       adds.push({ id: core.id(CORE2, "add_link"), args: { id: id2, from, to: block, ...name2 === "" ? {} : { input: name2 } } });
       continue;
     }
-    order.push(key2);
+    order.push(key);
     const args = { ...from === link.from ? {} : { from }, ...name2 === link.input ? {} : { input: name2 } };
-    if (Object.keys(args).length > 0) changes2.push({ id: core.id(CORE2, "change_link"), args: { id: key2, ...args } });
+    if (Object.keys(args).length > 0) changes2.push({ id: core.id(CORE2, "change_link"), args: { id: key, ...args } });
   }
   const kept = into.filter((id2) => order.includes(id2));
   return [
@@ -7214,8 +7248,8 @@ function VariadicInput({
         placeholder: "Search blocks",
         isRequired: true,
         className: "bc:min-w-0 bc:flex-1",
-        onChange: (key2) => {
-          if (key2 !== null && String(key2) !== input2.from) onChange({ from: String(key2) });
+        onChange: (key) => {
+          if (key !== null && String(key) !== input2.from) onChange({ from: String(key) });
         },
         children: blockRow
       }
@@ -7262,8 +7296,8 @@ function AddInput({ sources, onAdd }) {
       ...search,
       value: null,
       placeholder: "Search blocks",
-      onChange: (key2) => {
-        if (key2 !== null) onAdd(String(key2));
+      onChange: (key) => {
+        if (key !== null) onAdd(String(key));
       },
       children: blockRow
     }
@@ -8761,11 +8795,11 @@ function createAnswers(scheduler, signal5) {
     );
   }
   function sweep() {
-    for (const [key2, { request }] of kept) {
-      if (!current2(request)) kept.delete(key2);
+    for (const [key, { request }] of kept) {
+      if (!current2(request)) kept.delete(key);
     }
   }
-  function start3(ask, key2) {
+  function start3(ask, key) {
     const controller = new AbortController();
     const progress = /* @__PURE__ */ new Set();
     const done = scheduler.request(ask.request, {
@@ -8781,19 +8815,19 @@ function createAnswers(scheduler, signal5) {
         }
       }
     }).then((answer2) => {
-      if (key2 !== void 0 && ask.share === "keep" && answer2.reply.status === "ok" && current2(ask.request)) {
-        kept.set(key2, { answer: answer2, request: ask.request });
+      if (key !== void 0 && ask.share === "keep" && answer2.reply.status === "ok" && current2(ask.request)) {
+        kept.set(key, { answer: answer2, request: ask.request });
       }
       return answer2;
     }).finally(() => {
-      if (key2 !== void 0 && flights.get(key2) === flight) flights.delete(key2);
+      if (key !== void 0 && flights.get(key) === flight) flights.delete(key);
     });
     done.catch(() => void 0);
     const flight = { done, controller, progress, callers: 0 };
-    if (key2 !== void 0) flights.set(key2, flight);
+    if (key !== void 0) flights.set(key, flight);
     return flight;
   }
-  function join(flight, key2, signal6, progress) {
+  function join(flight, key, signal6, progress) {
     flight.callers += 1;
     const listener = progress === void 0 ? void 0 : { fn: progress };
     if (listener !== void 0) flight.progress.add(listener);
@@ -8809,7 +8843,7 @@ function createAnswers(scheduler, signal5) {
         leave2();
         reject(asError(signal6?.reason));
         if (flight.callers === 0) {
-          if (key2 !== void 0 && flights.get(key2) === flight) flights.delete(key2);
+          if (key !== void 0 && flights.get(key) === flight) flights.delete(key);
           flight.controller.abort();
         }
       };
@@ -8831,11 +8865,11 @@ function createAnswers(scheduler, signal5) {
   return {
     ask(ask, { signal: signal6, progress } = {}) {
       if (signal6?.aborted === true) return Promise.reject(asError(signal6.reason));
-      const key2 = ask.share === "once" ? void 0 : requestKey(ask.request);
-      const answer2 = key2 === void 0 ? void 0 : kept.get(key2)?.answer;
+      const key = ask.share === "once" ? void 0 : requestKey(ask.request);
+      const answer2 = key === void 0 ? void 0 : kept.get(key)?.answer;
       if (answer2 !== void 0) return Promise.resolve(answer2);
-      const flight = (key2 === void 0 ? void 0 : flights.get(key2)) ?? start3(ask, key2);
-      return join(flight, key2, signal6, progress);
+      const flight = (key === void 0 ? void 0 : flights.get(key)) ?? start3(ask, key);
+      return join(flight, key, signal6, progress);
     },
     size: () => kept.size
   };
@@ -9594,10 +9628,10 @@ function mountOutput(deps, el, block) {
         stopAsking();
         take(shelf.last);
       } else {
-        const key2 = outputRequestKey(want.asked);
-        if (asking?.key !== key2) {
+        const key = outputRequestKey(want.asked);
+        if (asking?.key !== key) {
           stopAsking();
-          asking = join(key2, want.asked);
+          asking = join(key, want.asked);
           announce2();
         }
       }
@@ -9611,8 +9645,8 @@ function mountOutput(deps, el, block) {
     asking = void 0;
     announce2();
   }
-  function join(key2, asked) {
-    let flight = shelf.flights.get(key2);
+  function join(key, asked) {
+    let flight = shelf.flights.get(key);
     if (flight === void 0) {
       const aborted = new AbortController();
       const done = scheduler.request(
@@ -9629,22 +9663,22 @@ function mountOutput(deps, el, block) {
       void done.catch((failure) => {
         if (!aborted.signal.aborted) unanswered(errorMessage(failure));
       }).finally(() => {
-        if (shelf.flights.get(key2) === started) shelf.flights.delete(key2);
+        if (shelf.flights.get(key) === started) shelf.flights.delete(key);
       });
-      shelf.flights.set(key2, started);
+      shelf.flights.set(key, started);
       flight = started;
     }
     const mine = flight;
     mine.callers += 1;
     let left2 = false;
     const ask = {
-      key: key2,
+      key,
       leave() {
         if (left2) return;
         left2 = true;
         mine.callers -= 1;
         if (mine.callers === 0) {
-          if (shelf.flights.get(key2) === mine) shelf.flights.delete(key2);
+          if (shelf.flights.get(key) === mine) shelf.flights.delete(key);
           mine.controller.abort();
         }
       }
@@ -10050,10 +10084,10 @@ function pickKey(id2) {
 }
 function createUserPicks(storage) {
   const made2 = /* @__PURE__ */ new Map();
-  function stored(key2) {
+  function stored(key) {
     let text;
     try {
-      text = storage?.getItem(key2) ?? null;
+      text = storage?.getItem(key) ?? null;
     } catch {
       return void 0;
     }
@@ -10069,15 +10103,15 @@ function createUserPicks(storage) {
   }
   return {
     get(id2) {
-      const key2 = pickKey(id2);
-      return made2.has(key2) ? made2.get(key2) : stored(key2);
+      const key = pickKey(id2);
+      return made2.has(key) ? made2.get(key) : stored(key);
     },
     set(id2, pick2) {
-      const key2 = pickKey(id2);
-      made2.set(key2, pick2);
+      const key = pickKey(id2);
+      made2.set(key, pick2);
       try {
         if (storage === void 0) throw new Error("The browser gives no local storage.");
-        storage.setItem(key2, JSON.stringify({ value: pick2.value, version: pick2.version }));
+        storage.setItem(key, JSON.stringify({ value: pick2.value, version: pick2.version }));
       } catch (error) {
         log.warn(
           `The browser did not keep the pick of the board option "${idText(id2)}", which holds for this page alone: ${errorMessage(error)}`
@@ -10085,10 +10119,10 @@ function createUserPicks(storage) {
       }
     },
     remove(id2) {
-      const key2 = pickKey(id2);
-      made2.delete(key2);
+      const key = pickKey(id2);
+      made2.delete(key);
       try {
-        storage?.removeItem(key2);
+        storage?.removeItem(key);
       } catch {
       }
     }
@@ -10104,12 +10138,12 @@ function pageLocalStorage() {
 function memoryStorage(items = {}) {
   const held4 = new Map(Object.entries(items));
   return {
-    getItem: (key2) => held4.get(key2) ?? null,
-    setItem: (key2, value2) => {
-      held4.set(key2, value2);
+    getItem: (key) => held4.get(key) ?? null,
+    setItem: (key, value2) => {
+      held4.set(key, value2);
     },
-    removeItem: (key2) => {
-      held4.delete(key2);
+    removeItem: (key) => {
+      held4.delete(key);
     }
   };
 }
@@ -11292,13 +11326,13 @@ function createAdvanced(parts) {
         const caller = opening2.place;
         const frontend = caller === void 0 ? parts.frontend() : void 0;
         const place = caller?.show ?? frontend ?? DIALOG;
-        const key2 = caller !== void 0 ? caller.key : frontend !== void 0 ? FRONTEND : DIALOG;
+        const key = caller !== void 0 ? caller.key : frontend !== void 0 ? FRONTEND : DIALOG;
         const shown2 = {
           action: action3,
           target: target2,
           opening: opening2,
           place,
-          key: key2,
+          key,
           mounts: /* @__PURE__ */ new Set(),
           first: true,
           closed: false,
@@ -11390,7 +11424,16 @@ var showDialog = (args, at) => {
   };
 };
 function sameTarget(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b);
+  if ("board" in a) return "board" in b;
+  if ("selection" in a) {
+    if (!("selection" in b) || a.selection.length !== b.selection.length) return false;
+    return a.selection.every((object2, i) => {
+      const other = b.selection[i];
+      return other !== void 0 && sameObject(object2, other);
+    });
+  }
+  if ("input" in a) return "input" in b && a.block === b.block && a.input === b.input;
+  return !("board" in b || "selection" in b || "input" in b) && sameObject(a, b);
 }
 function isThenable2(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
@@ -12541,7 +12584,7 @@ function optionsGiven(opts, call2) {
   };
 }
 function isRect(value2) {
-  return isObject(value2) && ["x", "y", "width", "height"].every((key2) => typeof value2[key2] === "number");
+  return isObject(value2) && ["x", "y", "width", "height"].every((key) => typeof value2[key] === "number");
 }
 function kindOf(target2) {
   if ("board" in target2) return "board";
@@ -12817,6 +12860,20 @@ function runPlugins(deps) {
     return end;
   }
   return { appPlugins: appPlugins2, pluginClass, storage, mountPlugin, frontend, start: start3 };
+}
+var RUN_AS = [
+  { member: "frontend", extended: "frontend_plugin", as: "the app's frontend" },
+  { member: "storage", extended: "storage_plugin", as: "the app's storage plugin" }
+];
+function disagreements(cls, entry) {
+  const named5 = `The plugin class "${idText(cls.id)}"`;
+  return RUN_AS.flatMap(({ member, extended, as }) => {
+    const has = cls[member] !== void 0;
+    if (has === (entry[member] === true)) return [];
+    return [
+      has ? `${named5} has a ${member}, but its entry in R's reply does not say that R runs its plugin as ${as}. R says so only where the class extends ${extended} in R.` : `${named5} has no ${member}, but its entry in R's reply says that R runs its plugin as ${as}. R says so where the class extends ${extended} in R.`
+    ];
+  });
 }
 
 // srcts/core/requests.ts
@@ -13292,7 +13349,7 @@ function createSelection(store, plugins2, signal5) {
       const given = selectionGiven(objects);
       const lacking = given.find((object2) => !store.hasBoard() || !holds2(object2, store.board()));
       if (lacking !== void 0) throw new Error(unheld(lacking));
-      if (sameIds(selected.map(objectKey), given.map(objectKey))) return;
+      if (sameObjects(selected, given)) return;
       selected = given;
       announceTo(listeners, selected);
     },
@@ -13311,16 +13368,19 @@ function selectionGiven(given) {
   if (!Array.isArray(given) || !given.every(isBoardObject)) {
     throw new TypeError(`A selection is an array of board objects, as [{ block: "a" }, { link: "ab" }], not ${JSON.stringify(given)}.`);
   }
-  const copies = /* @__PURE__ */ new Map();
+  const seen = objectIds();
+  const copies = [];
   for (const object2 of given) {
     const copy = Object.freeze(internedObject({ ...object2 }));
-    const key2 = objectKey(copy);
-    if (!copies.has(key2)) copies.set(key2, copy);
+    if (hasObject(seen, copy)) continue;
+    addObject(seen, copy);
+    copies.push(copy);
   }
-  return Object.freeze([...copies.values()]);
+  return Object.freeze(copies);
 }
-function objectKey(object2) {
-  return JSON.stringify(object2);
+function sameObjects(a, b) {
+  const inA = objectIds(a);
+  return a.length === b.length && b.every((object2) => hasObject(inA, object2));
 }
 function unheld(object2) {
   if ("block" in object2) return `The board holds no block ${JSON.stringify(object2.block)} to select.`;
@@ -13519,8 +13579,9 @@ function createNotifications(store, options = {}) {
   const held4 = /* @__PURE__ */ new Map();
   const raised = /* @__PURE__ */ new Map();
   const again = /* @__PURE__ */ new Map();
-  const replacing = /* @__PURE__ */ new Map();
-  const left2 = /* @__PURE__ */ new Set();
+  const statuses = /* @__PURE__ */ new Map();
+  const requests = /* @__PURE__ */ new Map();
+  const left2 = objectIds();
   const listeners = /* @__PURE__ */ new Set();
   let all = NONE2;
   let count2 = 0;
@@ -13548,14 +13609,16 @@ function createNotifications(store, options = {}) {
   }
   const offStore = store.subscribe((change) => {
     if ("opened" in change) return;
-    const gone = /* @__PURE__ */ new Set([
-      ...(change.delta.blocks?.rm ?? []).map((block) => key({ block })),
-      ...(change.delta.links?.rm ?? []).map((link) => key({ link })),
-      ...(change.delta.stacks?.rm ?? []).map((stack) => key({ stack }))
-    ]);
-    if (gone.size === 0) return;
-    for (const object2 of gone) left2.add(object2);
-    const goes = (object2) => object2 !== void 0 && gone.has(key(object2));
+    const { delta } = change;
+    const removed = [
+      ...(delta.blocks?.rm ?? []).map((block) => ({ block })),
+      ...(delta.links?.rm ?? []).map((link) => ({ link })),
+      ...(delta.stacks?.rm ?? []).map((stack) => ({ stack }))
+    ];
+    if (removed.length === 0) return;
+    const gone = objectIds(removed);
+    for (const object2 of removed) addObject(left2, object2);
+    const goes = (object2) => object2 !== void 0 && hasObject(gone, object2);
     let moved = false;
     for (const [id2, notification] of held4) {
       if (!goes(notification.about) && !goes(notification.source.module?.object)) continue;
@@ -13563,8 +13626,9 @@ function createNotifications(store, options = {}) {
       raised.delete(id2);
       moved = true;
     }
-    for (const [what, holding] of replacing) {
-      if (goes(holding.object)) replacing.delete(what);
+    for (const block of gone.blocks) statuses.delete(block);
+    for (const [what, holding] of requests) {
+      if (goes(holding.object)) requests.delete(what);
     }
     if (moved) publish();
   });
@@ -13577,16 +13641,19 @@ function createNotifications(store, options = {}) {
     held4.clear();
     raised.clear();
     again.clear();
-    replacing.clear();
-    left2.clear();
+    statuses.clear();
+    requests.clear();
+    left2.blocks.clear();
+    left2.links.clear();
+    left2.stacks.clear();
     if (had) publish();
     listeners.clear();
   }
   if (signal5?.aborted === true) end();
   else if (signal5 !== void 0) onAbort(signal5, end);
-  function replace(what, object2, next) {
+  function replace(before, next) {
     let moved = false;
-    for (const id2 of replacing.get(what)?.ids ?? []) {
+    for (const id2 of before) {
       if (!next.has(id2) && held4.delete(id2)) moved = true;
     }
     for (const [id2, notification] of next) {
@@ -13595,8 +13662,6 @@ function createNotifications(store, options = {}) {
       held4.set(id2, notification);
       moved = true;
     }
-    if (next.size === 0) replacing.delete(what);
-    else replacing.set(what, { object: object2, ids: [...next.keys()] });
     return moved;
   }
   function fromStatus(block, status) {
@@ -13614,7 +13679,10 @@ function createNotifications(store, options = {}) {
         add({ severity: "error", message: status.unsent, source: { kind: "core", code: "evaluation_unsent" } });
       }
     }
-    return replace(JSON.stringify(["status", block]), about, next);
+    const moved = replace(statuses.get(block) ?? [], next);
+    if (next.size === 0) statuses.delete(block);
+    else statuses.set(block, [...next.keys()]);
+    return moved;
   }
   const replied2 = (module, request, conditions, notifier) => {
     const about = module.object;
@@ -13636,7 +13704,11 @@ function createNotifications(store, options = {}) {
       }
       next.clear();
     }
-    if (replace(JSON.stringify(["request", by, request]), about, next)) publish();
+    const key = JSON.stringify([by, request]);
+    const moved = replace(requests.get(key)?.ids ?? [], next);
+    if (next.size === 0) requests.delete(key);
+    else requests.set(key, { object: about, ids: [...next.keys()] });
+    if (moved) publish();
   };
   const raise = (given) => {
     if (ended) return nothing;
@@ -13675,7 +13747,7 @@ function createNotifications(store, options = {}) {
     if (ended) return nothing;
     const about = given.about === void 0 ? module.object : given.about ?? void 0;
     if (about !== void 0 && !known(about)) {
-      if (left2.has(key(about))) {
+      if (hasObject(left2, about)) {
         log.debug(`Core drops a notification that ${raiser(module.object)} raised about ${named3(about)}, which has left the board.`);
       } else {
         log.error(`Core drops a notification that ${raiser(module.object)} raised about ${named3(about)}, ${unknown(about)}.`);
@@ -13767,9 +13839,6 @@ function statusSource(condition) {
 }
 function isEvaluatePhase(phase) {
   return phase !== void 0 && Object.hasOwn(EVALUATE_PHASES, phase);
-}
-function key(object2) {
-  return JSON.stringify(object2);
 }
 function named3(object2) {
   if ("block" in object2) return `the block "${object2.block}"`;
@@ -14073,27 +14142,31 @@ function start2(options) {
     let dropped = [];
     let failure;
     if (later === void 0) {
-      const instead = alone ? void 0 : await named5(reply, store, core, signal5, raise, opening2);
-      await migrations.prepare(instead?.text ?? reply.board, blockRegistry(reply));
-      if (instead === void 0) {
+      const asked = alone ? void 0 : await askStorage(reply, store, core, signal5, raise, opening2);
+      const text = asked?.text;
+      await migrations.prepare(text ?? reply.board, blockRegistry(reply));
+      let opened = false;
+      if (asked === void 0 || text === void 0) {
         dropped = await opening2.step("store.open", () => store.open());
       } else {
         try {
-          dropped = await opening2.step("store.open", () => store.open(instead.text));
+          dropped = await opening2.step("store.open", () => store.open(text));
+          opened = true;
         } catch (error) {
           log.error(asError(error));
           raise(
             coreNotification(
               "board_open_failed",
               "error",
-              `The board that the storage plugin "${idText(instead.plugin)}" named did not open, so core opens the board that R sent: ${errorMessage(error)}`,
-              { module: sourceModule({ plugin: instead.plugin }, instead.plugin.package) }
+              `The board that the storage plugin "${idText(asked.plugin)}" named did not open, so core opens the board that R sent: ${errorMessage(error)}`,
+              { module: sourceModule({ plugin: asked.plugin }, asked.plugin.package) }
             )
           );
           await migrations.prepare(reply.board, blockRegistry(reply));
           dropped = await opening2.step("store.open", () => store.open());
         }
       }
+      if (asked !== void 0) tellOpened(asked, opened, raise);
     } else {
       try {
         await migrations.prepare(later.text ?? reply.board, blockRegistry(reply));
@@ -14171,14 +14244,17 @@ function start2(options) {
         refuse2(module, "a plugin class", errorMessage(error));
         continue;
       }
-      const refused2 = (cls.commands ?? []).flatMap((command2) => {
-        try {
-          commands.register(id2.package, command2);
-          return [];
-        } catch (error) {
-          return [errorMessage(error)];
-        }
-      });
+      const refused2 = [
+        ...disagreements(cls, module.source),
+        ...(cls.commands ?? []).flatMap((command2) => {
+          try {
+            commands.register(id2.package, command2);
+            return [];
+          } catch (error) {
+            return [errorMessage(error)];
+          }
+        })
+      ];
       if (refused2.length > 0) refuse2(module, "a plugin class", refused2.join(" "));
     }
     if (failures.length > 0) throw new Error([...failures.map(({ message }) => message), noBoard(failures.length)].join("\n"));
@@ -14191,7 +14267,7 @@ function start2(options) {
       return { id: id2, source, pkg, failure: asError(error) };
     }
   }
-  async function named5(reply, store, core, signal5, raise, opening2) {
+  async function askStorage(reply, store, core, signal5, raise, opening2) {
     if (reply.lock.load) return void 0;
     const classes2 = store.plugins.registered();
     const plugin = [...appPlugins(reply).keys()].find((id2) => classes2.get(id2)?.storage !== void 0);
@@ -14201,9 +14277,9 @@ function start2(options) {
       log.error(error);
       raise(coreNotification("board_open_failed", "error", error.message, { module: sourceModule({ plugin }, plugin.package) }));
     };
-    let text;
+    let given;
     try {
-      text = await opening2.step("storage.load", async () => storage.load?.({ core, plugin, signal: signal5 }));
+      given = await opening2.step("storage.load", async () => storage.load?.({ core, plugin, signal: signal5 }));
     } catch (error) {
       refuse2(
         new Error(`The load() of the storage plugin "${idText(plugin)}" failed, so core opens the board that R sent: ${errorMessage(error)}`, {
@@ -14212,24 +14288,46 @@ function start2(options) {
       );
       return void 0;
     }
-    if (text === void 0) return void 0;
-    if (typeof text !== "string") {
+    if (given === void 0) return void 0;
+    const kept = isObject(given) && typeof given.loaded === "function" ? { plugin, text: void 0, loaded: given.loaded } : void 0;
+    if (!isObject(given) || typeof given.text !== "string") {
       refuse2(
         new Error(
-          `The load() of the storage plugin "${idText(plugin)}" resolved with something other than the text of a JSON board, so core opens the board that R sent.`
+          `The load() of the storage plugin "${idText(plugin)}" resolved with something other than an object that holds the text of a JSON board, so core opens the board that R sent.`
+        )
+      );
+      return kept;
+    }
+    if (given.loaded !== void 0 && kept === void 0) {
+      refuse2(
+        new Error(
+          `The load() of the storage plugin "${idText(plugin)}" resolved with something other than a function in loaded, so core opens the board that R sent.`
         )
       );
       return void 0;
     }
+    const { text } = given;
     try {
       JSON.parse(text);
     } catch (error) {
       refuse2(
         new Error(`The storage plugin "${idText(plugin)}" named a board that holds no JSON, so core opens the board that R sent: ${errorMessage(error)}`)
       );
-      return void 0;
+      return kept;
     }
-    return { text, plugin };
+    return { plugin, text, loaded: kept?.loaded };
+  }
+  function tellOpened(asked, opened, raise) {
+    const { plugin } = asked;
+    try {
+      asked.loaded?.(opened);
+    } catch (error) {
+      const why = new Error(`The storage plugin "${idText(plugin)}" failed as core told it through loaded() whether its board opened: ${errorMessage(error)}`, {
+        cause: error
+      });
+      log.error(why);
+      raise(coreNotification("loaded_failed", "error", why.message, { module: sourceModule({ plugin }, plugin.package) }));
+    }
   }
   async function afterMigrations(board, store, run) {
     await migrations.prepare(board, store.blockRegistry());
@@ -14871,10 +14969,10 @@ function createToasts(notifications, sectioned) {
   const gone = /* @__PURE__ */ new Set();
   function update(heard) {
     const holding = new Set(heard.map((notification) => notification.id));
-    for (const [id2, key2] of keys) {
+    for (const [id2, key] of keys) {
       if (holding.has(id2)) continue;
       keys.delete(id2);
-      queue.close(key2);
+      queue.close(key);
     }
     for (const id2 of gone) {
       if (!holding.has(id2)) gone.delete(id2);
@@ -14882,17 +14980,17 @@ function createToasts(notifications, sectioned) {
     for (const notification of heard) {
       const { id: id2 } = notification;
       if (shownElsewhere(notification, sectioned) || gone.has(id2) || keys.has(id2)) continue;
-      const key2 = queue.add(notification, {
+      const key = queue.add(notification, {
         timeout: notification.severity === "message" ? SHOWN_FOR : void 0,
         // A toast that faded or that the user closed, rather than one whose
         // notification core withdrew, which no longer has its key.
         onClose: () => {
-          if (keys.get(id2) !== key2) return;
+          if (keys.get(id2) !== key) return;
           keys.delete(id2);
           gone.add(id2);
         }
       });
-      keys.set(id2, key2);
+      keys.set(id2, key);
     }
   }
   const off = notifications.subscribe(update);
@@ -15374,9 +15472,9 @@ function bindShortcuts(doc, core) {
 }
 function undoOrRedo(event) {
   if (!(event.ctrlKey || event.metaKey) || event.altKey) return void 0;
-  const key2 = event.key.toLowerCase();
-  if (key2 === "z") return event.shiftKey ? "redo" : "undo";
-  if (key2 === "y" && !event.shiftKey) return "redo";
+  const key = event.key.toLowerCase();
+  if (key === "z") return event.shiftKey ? "redo" : "undo";
+  if (key === "y" && !event.shiftKey) return "redo";
   return void 0;
 }
 function editable(target2) {
@@ -15488,27 +15586,27 @@ function useMenus(core) {
       clearTimeout(timer);
     };
   }, [back]);
-  const ended = useCallback7((key2, args) => {
-    setShown((before) => before.get(key2) === args ? without4(before, key2) : before);
-    setBack(key2);
+  const ended = useCallback7((key, args) => {
+    setShown((before) => before.get(key) === args ? without4(before, key) : before);
+    setBack(key);
   }, []);
   const placeOf = useCallback7(
-    (key2) => {
-      const known = places.current.get(key2);
+    (key) => {
+      const known = places.current.get(key);
       if (known !== void 0) return known;
       const place = (args) => {
-        setShown((before) => new Map(before).set(key2, args));
+        setShown((before) => new Map(before).set(key, args));
         return () => {
-          ended(key2, args);
+          ended(key, args);
         };
       };
-      places.current.set(key2, place);
+      places.current.set(key, place);
       return place;
     },
     [ended]
   );
   const open = useCallback7(
-    (target2, key2, button) => {
+    (target2, key, button) => {
       setRefusal(null);
       core.boardActions.menu(target2, {
         el: button,
@@ -15516,15 +15614,15 @@ function useMenus(core) {
         notifier: (notifications, action3) => {
           setRefusal({ title: editTitle(core.store.board(), action3, target2), reasons: notifiedReasons(notifications) });
         },
-        advanced: placeOf(key2)
+        advanced: placeOf(key)
       });
     },
     [core, placeOf]
   );
   const close = useCallback7(
-    (key2, args) => {
+    (key, args) => {
       args.close();
-      ended(key2, args);
+      ended(key, args);
     },
     [ended]
   );
@@ -15631,9 +15729,9 @@ function named4(board, target2) {
   if ("option" in target2) return `the board option "${idText(target2.option)}"`;
   return `the plugin "${idText(target2.plugin)}"`;
 }
-function without4(map, key2) {
+function without4(map, key) {
   const next = new Map(map);
-  next.delete(key2);
+  next.delete(key);
   return next;
 }
 
@@ -16009,8 +16107,7 @@ function offers(core, role, target2) {
   return core.boardActions.on(target2).some((action3) => action3.role === role);
 }
 function Advanced({ core, role, target: target2 }) {
-  const key2 = JSON.stringify(target2);
-  const mount2 = useCallback9((el) => core.boardActions.mountAdvanced(el, role, JSON.parse(key2)), [core, role, key2]);
+  const mount2 = useCallback9((el) => core.boardActions.mountAdvanced(el, role, target2), [core, role, target2]);
   return /* @__PURE__ */ jsx27(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" });
 }
 
@@ -16071,12 +16168,6 @@ async function openBoard(core, plugin, doc) {
     return;
   }
   if (text !== null) await core.store.open(text);
-}
-function fileName(board, now = /* @__PURE__ */ new Date()) {
-  const two = (n) => String(n).padStart(2, "0");
-  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
-  return `${board.id}_${date}_${time}.json`;
 }
 
 // srcts/modules/file-storage/index.ts
@@ -16267,12 +16358,12 @@ function drive(menu) {
   };
 }
 function withoutNumber(level) {
-  return Object.fromEntries(Object.entries(level).filter(([key2]) => key2 !== "id"));
+  return Object.fromEntries(Object.entries(level).filter(([key]) => key !== "id"));
 }
 
 // inst/protocol/fixtures/hello.json
 var hello_default = {
-  description: "The handshake of a core app. The client names every capability, and R, which runs requests in the session's process, names cancel and progress but not interrupt. Its reply carries everything the client needs before it draws the board: the block registry, an array that holds the entry of every class registered, each with the package and the id of its class, the upload block's included, each with the board options that its UI module reads, each by its package and its id, none for core's classes, and those of its outputs, and the renderers of its outputs, each with the package of its module and its name as its id, where the modules that core offers other packages' UIs are served, by package and then by name, the app's plugins, an array in the order of the rows that serve() takes, core's basic frontend, its storage plugin and its Edit board plugin, each with the package and the id of its class, its class's name and version, the board options that it reads, dark_mode of blockr.core for core's basic frontend, and where the module of its class is served, since the script passes serve() no plugins and no other package lists a plugin class, nothing in frontend, since core's basic frontend takes no argument of serve(), core's board options, by package and then by id, each with where its module is served and the version of its shape, since every app uses core, no lock, and the opening board that the app script built, as a JSON board, which holds the value of n_rows under blockr.core and then under its id. R drew the ids that the script left out, that of the link from a to f and the board's, which the script gave a name but no id, so the JSON board holds every id, as one that the client saves does.",
+  description: "The handshake of a core app. The client names every capability, and R, which runs requests in the session's process, names cancel and progress but not interrupt. Its reply carries everything the client needs before it draws the board: the block registry, an array that holds the entry of every class registered, each with the package and the id of its class, the upload block's included, each with the board options that its UI module reads, each by its package and its id, none for core's classes, and those of its outputs, and the renderers of its outputs, each with the package of its module and its name as its id, where the modules that core offers other packages' UIs are served, by package and then by name, the app's plugins, an array in the order of the rows that serve() takes, core's basic frontend, its storage plugin and its Edit board plugin, each with the package and the id of its class, its class's name and version, the board options that it reads, dark_mode of blockr.core for core's basic frontend, whether R runs it as the app's frontend, true in frontend for core's basic frontend, or as its storage plugin, true in storage for core's storage plugin, and where the module of its class is served, since the script passes serve() no plugins and no other package lists a plugin class, nothing in frontend, since core's basic frontend takes no argument of serve(), core's board options, by package and then by id, each with where its module is served and the version of its shape, since every app uses core, no lock, and the opening board that the app script built, as a JSON board, which holds the value of n_rows under blockr.core and then under its id. R drew the ids that the script left out, that of the link from a to f and the board's, which the script gave a name but no id, so the JSON board holds every id, as one that the client saves does.",
   client: [
     {
       id: "1",
@@ -16624,6 +16715,7 @@ var hello_default = {
             name: "Basic frontend",
             version: 1,
             options: [{ package: "blockr.core", id: "dark_mode" }],
+            frontend: true,
             module: "blockr.core/basic.js?v=0f3d8e21",
             css: "blockr.core/basic.css?v=6a9b2c4e"
           },
@@ -16633,6 +16725,7 @@ var hello_default = {
             name: "File storage",
             version: 1,
             options: [],
+            storage: true,
             module: "blockr.core/file-storage.js?v=8e1f0b2d"
           },
           {
@@ -17204,8 +17297,8 @@ async function stubCore(options = {}) {
   );
   for (const [pkg, byId] of Object.entries(offered)) {
     for (const id2 of Object.keys(byId)) {
-      const key2 = interned(pkg, id2);
-      if (plugins2.has(key2) || nestedValue(base.modules, key2) !== void 0 || nestedValue(base.options, key2) !== void 0) {
+      const key = interned(pkg, id2);
+      if (plugins2.has(key) || nestedValue(base.modules, key) !== void 0 || nestedValue(base.options, key) !== void 0) {
         continue;
       }
       (modules[pkg] ??= {})[id2] = { module: moduleUrl(pkg, id2) };
@@ -17219,11 +17312,11 @@ async function stubCore(options = {}) {
       ...nestedEntries(hello.modules).filter(([, source]) => source.module === url).map(([id3]) => id3),
       ...nestedEntries(hello.options).filter(([, entry]) => entry.module === url).map(([id3]) => id3)
     ];
-    const id2 = ids2.find((key2) => nestedValue(offered, key2) !== void 0);
+    const id2 = ids2.find((key) => nestedValue(offered, key) !== void 0);
     if (id2 !== void 0) return nestedValue(offered, id2);
-    const cls = ids2.find((key2) => nestedValue(CORE_CLASSES, key2) !== void 0);
+    const cls = ids2.find((key) => nestedValue(CORE_CLASSES, key) !== void 0);
     if (cls !== void 0) return nestedValue(CORE_CLASSES, cls);
-    const core2 = ids2.find((key2) => key2.package === "blockr.core" && Object.hasOwn(coreOptions, key2.id));
+    const core2 = ids2.find((key) => key.package === "blockr.core" && Object.hasOwn(coreOptions, key.id));
     return core2 === void 0 ? void 0 : { api: 1, default: coreOptions[core2.id] };
   };
   const logged = [];
@@ -17541,12 +17634,12 @@ function tester(module, trigger, menus, lines) {
       });
       await pause();
     },
-    async press(key2, on) {
+    async press(key, on) {
       if (on === void 0) await focusInMenu(trigger);
       const target2 = on ?? document.activeElement ?? document.body;
       await acting(() => {
-        target2.dispatchEvent(new KeyboardEvent("keydown", { key: key2, bubbles: true, cancelable: true, composed: true }));
-        target2.dispatchEvent(new KeyboardEvent("keyup", { key: key2, bubbles: true, cancelable: true, composed: true }));
+        target2.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, composed: true }));
+        target2.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true, cancelable: true, composed: true }));
       });
       await pause();
     },

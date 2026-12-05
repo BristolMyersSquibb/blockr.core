@@ -300,3 +300,31 @@ export function runPlugins(deps: RunningDeps): RunningPlugins {
 
   return { appPlugins, pluginClass, storage, mountPlugin, frontend, start };
 }
+
+// The members by which core tells a frontend and a storage plugin, each with
+// the class in R that the class of such a plugin extends there, and what R
+// runs such a plugin as.
+const RUN_AS = [
+  { member: "frontend", extended: "frontend_plugin", as: "the app's frontend" },
+  { member: "storage", extended: "storage_plugin", as: "the app's storage plugin" },
+] as const;
+
+// Why the class of one of the app's plugins disagrees with the plugin's entry
+// in R's reply to `hello`, or nothing where they agree. R tells a frontend and
+// a storage plugin by the plugin's class in R, and its entry says which R runs
+// the plugin as, in `frontend` and `storage`. Core tells them by the members
+// of the class of the same names. So core refuses a class that has such a
+// member where the entry does not say it, or lacks one where it does
+// (./start.ts). Each reason names the class.
+export function disagreements(cls: PluginClass, entry: Pick<PluginEntry, "frontend" | "storage">): string[] {
+  const named = `The plugin class "${idText(cls.id)}"`;
+  return RUN_AS.flatMap(({ member, extended, as }) => {
+    const has = cls[member] !== undefined;
+    if (has === (entry[member] === true)) return [];
+    return [
+      has
+        ? `${named} has a ${member}, but its entry in R's reply does not say that R runs its plugin as ${as}. R says so only where the class extends ${extended} in R.`
+        : `${named} has no ${member}, but its entry in R's reply says that R runs its plugin as ${as}. R says so where the class extends ${extended} in R.`,
+    ];
+  });
+}

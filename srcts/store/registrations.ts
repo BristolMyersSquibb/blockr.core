@@ -35,6 +35,10 @@ import type { Delta, Patch } from "./delta.ts";
  * The store reads `state`, and core tells a frontend and a storage plugin by
  * `frontend` and `storage`, of which an app runs one and one at most, and
  * reads the rest.
+ * R tells them by the plugin's class in R instead, which extends
+ * `frontend_plugin` or `storage_plugin`, and its reply to `hello` says which
+ * plugin R runs as each. Core opens no board where a class has `frontend` or
+ * `storage` and R does not run its plugin as such, or the other way around.
  * An app runs at most one plugin of each class, so a plugin is named by the id
  * of its class.
  * What sits inside a plugin's state is the class's own design, and the store
@@ -42,6 +46,9 @@ import type { Delta, Patch } from "./delta.ts";
  * A class names no board options: the class's method of R's
  * `plugin_options()` names those that its plugin reads, which R's reply to
  * `hello` carries in the plugin's entry.
+ * The guide Plugins and the basic frontend shows what core does with each
+ * member, and how core runs the app's plugins on each board that opens
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
  */
 export interface PluginClass {
   /** As { package: "blockr.dag", id: "dag_plugin" }. */
@@ -174,6 +181,10 @@ export interface PluginClass {
  * given no text, which needs no text of that board.
  * The controls leave out what a lock fixes, such as opening another board
  * under the load lock, since controls() reads core.lock.
+ * The guide Storage shows which plugin is the app's storage plugin, how core's
+ * basic frontend draws and runs the controls, and what core does as a control
+ * saves or opens a board
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
  */
 export interface Storage {
   /**
@@ -191,20 +202,46 @@ export interface Storage {
    */
   subscribe?(listener: () => void): () => void;
   /**
-   * The text of a board to open in place of the one that R sent, such as the
-   * board that the page's URL names for the storage plugin of blockr.storage,
-   * or undefined for R's.
+   * The board to open in place of the one that R sent, such as the board that
+   * the page's URL names for the storage plugin of blockr.storage, or
+   * undefined for R's.
    * Core calls it once, as the page starts, with CoreApi, the id of the
    * plugin's class and a signal that aborts as the page stops, and not under
    * the load lock, which fixes the app to the board that R sent.
    * No board is open yet, but `CoreApi.request()` sends the plugin's requests
    * to R, as the storage plugin of blockr.storage asks R which backend to use.
    * It refuses a request that reads blocks until the board opens.
+   * It resolves with an object that holds the board's text in `text`, and a
+   * function `loaded` if the plugin needs to know whether that board opened.
+   * Core calls `loaded` once the store has opened a board, before the
+   * frontend draws the board and before core calls the start of each plugin.
+   * It passes true if the board that opened is the one that load() gave, and
+   * false if core opened the board that R sent instead.
+   * So the storage plugin of blockr.storage holds the record that the page's
+   * URL names as open only if core passes it true.
+   * The board may still lack board options that the frontend and the plugins
+   * require, since core adds those later, before the frontend draws the board.
    * The guide Starting the page shows the steps that core takes before and
-   * after the call, and what core does where the call fails
+   * after these calls, and what core does if load() fails or `loaded` throws
    * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html).
    */
-  load?(args: { readonly core: CoreApi; readonly plugin: PluginClassId; readonly signal: AbortSignal }): Promise<string | undefined>;
+  load?(args: {
+    readonly core: CoreApi;
+    readonly plugin: PluginClassId;
+    readonly signal: AbortSignal;
+  }): Promise<
+    | {
+        /** The text of the JSON board to open in place of the one that R sent. */
+        readonly text: string;
+        /**
+         * Core calls it once a board has opened as the page starts: with true
+         * if that board is this one, and with false if core opened the board
+         * that R sent instead.
+         */
+        loaded?(opened: boolean): void;
+      }
+    | undefined
+  >;
 }
 
 /**
@@ -213,6 +250,9 @@ export interface Storage {
  * Its id names it within its list, the controls() or the items of a menu, and
  * a frontend may place a control of the top list by its id apart from the
  * rest.
+ * The guide Storage shows how core's basic frontend draws each kind, and binds
+ * the shortcut of each button
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
  */
 export type StorageControl =
   | {
@@ -259,7 +299,12 @@ export type StorageControl =
       readonly tooltip?: string;
     };
 
-/** The plugin classes that packages define, by id, in the order registered. */
+/**
+ * The plugin classes that packages define, by id, in the order registered.
+ * The guide Plugins and the basic frontend lists what register() refuses, and
+ * what the page shows where core refuses a class
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html).
+ */
 export interface Plugins {
   /**
    * Registers a plugin class, until the function that it returns runs.
@@ -280,6 +325,9 @@ export interface Plugins {
  * with.
  * A board option whose `scope` is "user" keeps its value with the user
  * instead: no file saves it, and the browser keeps the user's pick.
+ * The guide to the UI modules of block classes and board options shows how
+ * core's board options n_rows and dark_mode define these members
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  */
 export interface Option {
   /**

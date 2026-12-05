@@ -304,6 +304,7 @@ const reference: Reference = {
           "asLogical",
           "download",
           "pickFile",
+          "fileName",
         ],
       },
     ],

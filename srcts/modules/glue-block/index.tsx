@@ -1,6 +1,9 @@
 /**
  * The UI of the glue block: a text area for the text that glue::glue() fills
  * in, which refers to each input by the name of its link.
+ * The guide to the UI modules of block classes and board options shows what
+ * core's block UIs draw, what they ask R for and how core tests them
+ * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/ui-modules.html).
  * @module
  */
 

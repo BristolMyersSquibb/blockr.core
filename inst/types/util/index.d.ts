@@ -1,7 +1,8 @@
 /**
  * What core ships to packages as `@blockr/core/util`: its general helpers.
  * They are helpers for plain data, for errors and for the text of messages,
- * and two helpers that move a JSON file between the page and the user's disk.
+ * two helpers that move a JSON file between the page and the user's disk, and
+ * one that names a board's file.
  * Core's own code uses them too.
  *
  * The page's import map serves them, so that every module imports the one
@@ -18,6 +19,7 @@
  * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html).
  * @module
  */
+import type { Board } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
 /**
  * The value that `record` holds under `key` itself, or undefined, so that a
@@ -78,3 +80,11 @@ export declare function download(text: string, name: string, doc?: Document): vo
  * It reaches for `doc`, the page's document unless given, only as it runs.
  */
 export declare function pickFile(doc?: Document): Promise<string | null>;
+/**
+ * The name of a board's file, as today's stack names it: the board's id and
+ * the local time of `now`, as "brisk_otter_2026-11-06_14-03-09.json".
+ * Unless given, `now` is the time of the call.
+ * The Save of core's storage plugin calls it, and another storage plugin may
+ * call it too, so that both name a board's file alike.
+ */
+export declare function fileName(board: Pick<Board, "id">, now?: Date): string;

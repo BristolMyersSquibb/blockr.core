@@ -82,7 +82,7 @@ The registry takes these steps, in `run()` of [`commands.ts`][commands-ts]:
 6. It calls the command's `run()` with the board, the args or what `prepare()` gave, and the context.
 7. Where a delta names no edit id, the registry writes in the edit id of each block and plugin that the delta changes, from the board that `run()` read.
    It sets `undo: false` on each delta where the command has `undo: false`.
-8. It hands the deltas to the store's `apply()` with the origin, as one step.
+8. It hands the deltas to the store's [`apply()`](typescript/Store.html#storeapply) with the origin, as one step.
 9. It resolves with whether the step took an undo step.
 
 A command without `prepare()` runs at once.
@@ -113,20 +113,18 @@ The registry plans a batch in these steps, in `planned()` of [`commands.ts`][com
 4. It plans the next command on the board that the dry run gives, so that `add_link` finds the block that `add_block` adds.
 5. It repeats steps 3 and 4 until it has planned the last command, and then runs a dry run of all the deltas.
    So where the store refuses the deltas of a command, the refusal names that command.
-6. It hands every delta to the store's `apply()` as one step.
+6. It hands every delta to the store's [`apply()`](typescript/Store.html#storeapply) as one step.
 
 A command of a batch that prepares may find the board changed once its `prepare()` resolves.
 The registry then plans the batch again from its first command, on the board as it is then.
 Each command keeps what its `prepare()` gave, so that none prepares twice.
 
-Every delta of a batch names the edit ids of the board that the batch was planned on, since the store checks the edit ids of a step against the board that the step started from.
-So a block that an earlier command of the batch adds gets no edit id.
+Every delta of a batch names the edit ids of the board that the batch was planned on, so a block added by an earlier command of the batch gets no edit id ([Edit ids](store.html#edit-ids)).
 After the dry runs pass, only the `afterStep` of a plugin's class can make the store refuse the batch.
 The refusal then names no command.
 
 The method [`plan()`](typescript/Commands.html#commandsplan) gives the deltas of a command or of a batch without applying them.
-The caller of a board action may give `extend()`, which adds commands of the caller's to the board action's batch.
-Core plans the batch with `plan()`, and hands `extend()` the deltas ([Menus](board-actions.html#menus)).
+The caller of a board action may give `extend()`, and core calls `plan()` to hand `extend()` the deltas that the board action's batch will apply ([Menus](board-actions.html#menus)).
 The method [`preflight()`](typescript/Commands.html#commandspreflight) answers whether a command passes its preflight on the board as it is.
 So Create link lists only the blocks that a new link can join.
 
@@ -148,17 +146,16 @@ The registry logs at error only what the command's own code throws, with its sta
 It logs no refusal, since the call hands the refusal to its caller ([Logging](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#logging)).
 
 Plugins get the command registry through [`CoreApi.commands`](typescript/Core-API.html#property-coreapicommands).
-Where it refuses a command or a batch, of whatever origin, core tells the user why through a notification of the code `board_edit_failed`, and `run()` still rejects ([Edits that the store or the command registry refuses](core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
-A caller that shows the reason itself passes a notifier in the options of `run()`, which takes the notification in place of core.
-A host's `submit()` runs its command through the registry itself, and raises the notification about the host's block or board option ([Where an edit stops](editing-the-board.html#where-an-edit-stops)).
+Core then tells the user why the registry refused a command or a batch, through a notification of the code `board_edit_failed` ([Edits that the store or the command registry refuses](core-api.html#edits-that-the-store-or-the-command-registry-refuses)).
 
 ## Spans
 
 The registry records a span of each command that it runs, from the call of `run()` until the store has announced the deltas, or until the command is refused ([Tracing](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#tracing)).
-The span of a command alone is named `command` and the command's id, as `command remove_block`.
-A batch runs in one span, `command batch`, which names the packages and the ids of its commands in order.
-Each span names the step's origin.
-The span goes under the span that is active as `run()` is called, so a plugin that runs a command within a span of its own holds the command in its trace.
+The span of a command alone is named `command` and the command's id, as `command remove_block`, and names the command by `blockr.command.id` and `blockr.command.package`.
+A batch runs in one span, `command batch`, which names the packages and the ids of its commands in order, by `blockr.command.packages` and `blockr.command.ids`.
+Each span names the step's origin by `blockr.delta.origin`, and where a plugin made the step, the package of the plugin's class by `blockr.delta.package`.
+A command or a batch that is refused or fails marks its span failed.
+The span goes under the span that is active as `run()` is called ([Where a span goes in a trace](logging-and-tracing.html#where-a-span-goes-in-a-trace)).
 The scheduler takes the span as the cause of each revision that the step raises.
 
 ## Core's commands
@@ -201,7 +198,7 @@ Appending, prepending and inserting a block are batches of these commands rather
   Core calls it in `boot()` of [`start.ts`][start-ts] for each board that opens, and the registry ends as the next board opens.
 - **Data:** the registered commands by id, each with the validator of its args and its context.
   Beside them, it holds what the contexts of all commands share: the locks, the shape of new ids and the reader of blockr options.
-- **Calls:** the store, whose board it reads and whose `dryRun()` and `apply()` it calls.
+- **Calls:** the store, whose board it reads and whose `dryRun()` and [`apply()`](typescript/Store.html#storeapply) it calls.
   Core's link commands call the graph in their preflights, and the registry writes to the log and records spans.
 - **Tests:** [`commands.test.ts`][commands-test], under `registering`, `running a command`, `preflight()`, `preparing`, `the context`, `planning`, `running a batch`, `refusing a batch`, `what stopped a command`, `a batch with a command that prepares`, `planning a batch` and `spans`.
   The tests of core's commands are in [`core.test.ts`][core-test], under `blocks`, `appending, prepending and inserting, as batches`, `links`, `stacks`, `the board`, `plugins`, `ids` and `the schemas`.
