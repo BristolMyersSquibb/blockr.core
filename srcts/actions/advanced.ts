@@ -19,42 +19,34 @@
 // 2. The `advanced` member of the module of the frontend that draws the
 //    board.
 // 3. Core's dialog (showDialog(), below).
-// Core calls the place with the board action's id, its label as the title, the
+// Core calls the place with the board action's label as the title, the
 // target, a mount() and a close(). The place renders the advanced action
 // through mount(), and calls close() as the user closes the place. A place
 // shows one advanced action at a time: where core opens another in the same
-// place, the one before ends, as at a close().
+// place, the one before ends, as at a close(). The place mounts the advanced
+// action once, and a second mount() ends the first. Core renders nothing if
+// the board does not hold a board object that the target names, or if a menu
+// of the target no longer offers the board action.
 //
 // The call done() ends the advanced action in these steps:
 // 1. Where the advanced action hands it no batch, or an empty one, core runs
 //    nothing.
-// 2. Otherwise core plans the batch once, as core.commands.plan() does, and
-//    hands its deltas to the caller's `extend`. Then it runs the batch as one
-//    step of the user, with the commands that `extend` returns at its end.
+// 2. Otherwise, if the caller gives `extend`, core plans the batch once, as
+//    core.commands.plan() does, and hands its deltas to `extend`. Then it runs
+//    the batch as one step of the user, with the commands that `extend`
+//    returns at its end.
 // 3. Where the store or the command registry refuses the batch, done()
 //    rejects with the refusal, and the advanced action stays as it is, so that
 //    it shows why close to its submit. The notifier of done() takes the
 //    batch's notifications, or else the caller's notifier, or else core raises
 //    them.
 // 4. Otherwise core unmounts the advanced action, and calls the function that
-//    the place returned, with the deltas of the batch, or with none where it
-//    ran none. The place then closes, or mounts the advanced action again, as
-//    a place that the user pinned does.
+//    the place returned. The place then closes.
 // Where a board object that the target names leaves the board, core ends the
 // advanced action as a done() without a batch does, so that no form edits
 // what the board no longer holds. An input's target names its block.
-// What the user triggered ends with the first end: the promise of the opening
-// resolves then, which is what trigger() waits for. The `picked` and `filter`
-// of the open icon, and the caller's `extend` and notifier, go to the
-// advanced action on the target that it opened on until then. A pinned place
-// that mounts it again, or mounts it on another target, gets it without them,
-// so that no block lands where the user right-clicked for another.
-//
-// A place may pass mount() another target, on which core renders the board
-// action where a menu of the target would offer it, as trigger() checks, and
-// otherwise renders nothing. Each mount renders the module afresh, so that a
-// module never sees its target change. Core renders nothing either where the
-// board does not hold a board object that the target names.
+// An advanced action ends once, and the promise of the opening resolves then,
+// which is what trigger() waits for. A mount() after the end renders nothing.
 //
 // A plugin may render an advanced action in room of its own through
 // mountAdvanced(). There done() runs the batch, without `extend`, and core
@@ -75,9 +67,9 @@ import type { BoardObject, CoreApi, FrontendModule, Notification, Notifier } fro
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, interned, sameObject, sourceModule } from "../internal/index.ts";
+import { asError, coreNotification, errorMessage, givenNotifier, holdsObject, idText, sourceModule } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
-import { isElement, targetGiven } from "./given.ts";
+import { isElement } from "./given.ts";
 import { isBatch } from "./quick.ts";
 
 /**
@@ -135,7 +127,7 @@ export type PlaceArgs = Parameters<Place>[0];
 export type ShowDialog = (
   args: PlaceArgs,
   at: { readonly el: HTMLElement; readonly signal?: AbortSignal },
-) => (deltas?: readonly Delta[]) => void;
+) => () => void;
 
 // How a batch of a done() runs: with the caller's `extend`, named by the call
 // that gave it, and with the notifier that takes the batch's notifications.
@@ -154,9 +146,8 @@ export interface AdvancedParts {
   // Whether a menu of the target offers the board action now.
   readonly applies: (action: BoardAction, target: Target) => boolean;
   // Runs a batch of the board action as one step of the user, as menu() runs
-  // the batch of a row, and resolves with the deltas that it planned for the
-  // batch, as core.commands.plan() returns them.
-  readonly run: (batch: readonly CommandCall[], batching: Batching) => Promise<readonly Delta[]>;
+  // the batch of a row.
+  readonly run: (batch: readonly CommandCall[], batching: Batching) => Promise<void>;
   // The place of the frontend that draws the board, where its module gives
   // `advanced`.
   readonly frontend: () => Place | undefined;
@@ -188,8 +179,8 @@ export interface Opening {
 
 export interface Advanced {
   // Shows the board action's advanced action on the target in its place, and
-  // resolves once it first ends: once done() ends it, its place closes, or
-  // another board opens.
+  // resolves once it ends: once done() ends it, its place closes, or another
+  // board opens.
   open(action: BoardAction, target: Target, opening: Opening): Promise<void>;
   // Renders the board action's advanced action in a plugin's room, as
   // CoreApi's mountAdvanced() does, until the function that it returns runs.
@@ -202,7 +193,7 @@ const DIALOG = Symbol("core's dialog");
 const FRONTEND = Symbol("the frontend's place");
 
 // An advanced action that a place shows, from the call that opened it until
-// the place closes.
+// it ends.
 interface Shown {
   readonly action: BoardAction;
   readonly target: Target;
@@ -210,16 +201,16 @@ interface Shown {
   // What shows it, core's dialog or a place, and what names its place.
   place: Place | typeof DIALOG;
   key: unknown;
-  // What unmounts each module that the place mounted.
-  readonly mounts: Set<() => void>;
-  // Whether it has not ended yet, so that what the user triggered goes to it.
-  first: boolean;
+  // What unmounts the module that the place mounted, while it is mounted.
+  unmount: (() => void) | undefined;
+  // Whether it has ended: done() ended it, its target left the board, its
+  // place closed or shows another, or another board opened.
   closed: boolean;
   // What the place returned, which core calls once done() ends the advanced
-  // action, and what it is to hear where the advanced action ended before
-  // the place returned it.
-  ended: ((deltas?: readonly Delta[]) => void) | undefined;
-  early: { readonly deltas: readonly Delta[] | undefined } | undefined;
+  // action or its target leaves the board, and whether that happened before
+  // the place returned.
+  ended: (() => void) | undefined;
+  early: boolean;
   // Resolves the promise of open().
   readonly settle: () => void;
 }
@@ -357,72 +348,55 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
   }
 
   // The mount() that core hands a place: it renders the advanced action in
-  // the element, on the target that it opened on, or on the one given.
-  function mountIn(shown: Shown, el: unknown, other: unknown): () => void {
+  // the element, in place of where the place mounted it before.
+  function mountIn(shown: Shown, el: unknown): () => void {
     if (!isElement(el)) {
       throw new TypeError("The `el` of mount() is the element in which core renders the advanced action.");
     }
-    const target = other === undefined ? shown.target : targetGiven(other);
-    if (shown.closed || !renders(shown.action, target)) return () => undefined;
-    // What the user triggered goes to the target that it opened on alone.
-    const own = sameTarget(target, shown.target);
+    if (shown.closed || !renders(shown.action, shown.target)) return () => undefined;
+    shown.unmount?.();
     const { picked, filter } = shown.opening;
-    const given = shown.first && own ? { ...(picked === undefined ? {} : { picked }), ...(filter === undefined ? {} : { filter }) } : {};
+    const given = { ...(picked === undefined ? {} : { picked }), ...(filter === undefined ? {} : { filter }) };
     const unmount = render(
       el,
       shown.action,
-      target,
+      shown.target,
       given,
-      (calls, notifier) => finishShown(shown, own, calls, notifier),
+      (calls, notifier) => finishShown(shown, calls, notifier),
       () => {
         end(shown);
       },
     );
-    shown.mounts.add(unmount);
+    shown.unmount = unmount;
     return () => {
-      shown.mounts.delete(unmount);
+      if (shown.unmount === unmount) shown.unmount = undefined;
       unmount();
     };
   }
 
   // A done() of an advanced action that a place shows: it runs the batch, if
-  // any, and then ends the advanced action. The caller's `extend` and
-  // notifier take part until the advanced action first ends, in a mount on
-  // the target that it opened on, which `own` tells.
-  async function finishShown(shown: Shown, own: boolean, calls: readonly CommandCall[] | undefined, notifier: Notifier | undefined): Promise<void> {
-    if (calls === undefined || calls.length === 0) {
-      end(shown);
-      return;
+  // any, with the caller's `extend` and notifier, and then ends the advanced
+  // action.
+  async function finishShown(shown: Shown, calls: readonly CommandCall[] | undefined, notifier: Notifier | undefined): Promise<void> {
+    if (calls !== undefined && calls.length > 0) {
+      const { opening } = shown;
+      await parts.run(calls, {
+        ...(opening.call === undefined ? {} : { call: opening.call }),
+        extend: opening.extend,
+        notifier: notifier ?? opening.notifier,
+      });
     }
-    const { opening } = shown;
-    const triggered = shown.first && own;
-    const deltas = await parts.run(calls, {
-      ...(opening.call === undefined ? {} : { call: opening.call }),
-      extend: triggered ? opening.extend : undefined,
-      notifier: notifier ?? (triggered ? opening.notifier : undefined),
-    });
-    end(shown, deltas);
+    end(shown);
   }
 
   // Ends the advanced action that the place shows, as done() does: core
-  // unmounts it, and tells the place, with the deltas of the batch that ran,
-  // if any.
-  function end(shown: Shown, deltas?: readonly Delta[]): void {
+  // closes it, and then tells the place.
+  function end(shown: Shown): void {
     if (shown.closed) return;
-    unmountAll(shown);
-    if (shown.first) {
-      shown.first = false;
-      shown.settle();
-    }
+    close(shown);
     const { ended } = shown;
-    if (ended === undefined) {
-      shown.early = { deltas };
-      return;
-    }
-    attempt(() => {
-      if (deltas === undefined) ended();
-      else ended(deltas);
-    });
+    if (ended === undefined) shown.early = true;
+    else attempt(ended);
   }
 
   // Ends the advanced action that the place shows, without telling the place,
@@ -430,25 +404,18 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
   function close(shown: Shown): void {
     if (shown.closed) return;
     shown.closed = true;
-    unmountAll(shown);
-    if (shown.first) {
-      shown.first = false;
-      shown.settle();
-    }
+    const { unmount } = shown;
+    shown.unmount = undefined;
+    unmount?.();
+    shown.settle();
     if (places.get(shown.key) === shown) places.delete(shown.key);
-  }
-
-  function unmountAll(shown: Shown): void {
-    const mounts = [...shown.mounts];
-    shown.mounts.clear();
-    for (const unmount of mounts) unmount();
   }
 
   // Hands the place what it shows the advanced action with, and returns what
   // the place returned. A place that throws is a fault of its package, which
   // core logs, and core's dialog shows the advanced action in its place.
-  function showIn(shown: Shown, args: PlaceArgs): (deltas?: readonly Delta[]) => void {
-    const { place } = shown;
+  function showIn(shown: Shown, args: PlaceArgs): () => void {
+    const { action, place } = shown;
     const at = { el: shown.opening.el, ...(parts.signal === undefined ? {} : { signal: parts.signal }) };
     if (place === DIALOG) return parts.dialog(args, at);
     let returned: unknown;
@@ -456,7 +423,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
       returned = place(args);
     } catch (error) {
       log.error(
-        new Error(`The place that was to show the advanced action of the board action "${idText(args.id)}" failed, so core's dialog shows it: ${errorMessage(error)}`, {
+        new Error(`The place that was to show the advanced action of the board action "${idText(action)}" failed, so core's dialog shows it: ${errorMessage(error)}`, {
           cause: error,
         }),
       );
@@ -466,8 +433,8 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
       replace(shown);
       return parts.dialog(args, at);
     }
-    if (typeof returned === "function") return returned as (deltas?: readonly Delta[]) => void;
-    log.error(`The place that shows the advanced action of the board action "${idText(args.id)}" returned no function, which core calls once done() ends it.`);
+    if (typeof returned === "function") return returned as () => void;
+    log.error(`The place that shows the advanced action of the board action "${idText(action)}" returned no function, which core calls once done() ends it.`);
     return () => undefined;
   }
 
@@ -478,11 +445,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
     const before = places.get(shown.key);
     if (before !== undefined) {
       const { ended } = before;
-      if (before.place === DIALOG && ended !== undefined) {
-        attempt(() => {
-          ended();
-        });
-      }
+      if (before.place === DIALOG && ended !== undefined) attempt(ended);
       close(before);
     }
     places.set(shown.key, shown);
@@ -502,33 +465,24 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
           opening,
           place,
           key,
-          mounts: new Set(),
-          first: true,
+          unmount: undefined,
           closed: false,
           ended: undefined,
-          early: undefined,
+          early: false,
           settle: resolve,
         };
         replace(shown);
         const args: PlaceArgs = Object.freeze({
-          id: interned(action.package, action.id),
           title: action.label,
           target,
-          mount: (el: HTMLElement, other?: Target) => mountIn(shown, el, other),
+          mount: (el: HTMLElement) => mountIn(shown, el),
           close: () => {
             close(shown);
           },
         });
-        shown.ended = showIn(shown, args);
-        const { early } = shown;
-        if (early !== undefined && !shown.closed) {
-          shown.early = undefined;
-          const { ended } = shown;
-          attempt(() => {
-            if (early.deltas === undefined) ended();
-            else ended(early.deltas);
-          });
-        }
+        const ended = showIn(shown, args);
+        shown.ended = ended;
+        if (shown.early) attempt(ended);
       });
     },
     mount(el, action, target, picked) {
@@ -599,7 +553,7 @@ export const showDialog: ShowDialog = (args, at) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
     (error: unknown) => {
-      log.error(new Error(`Core's dialog failed to load, so it shows no advanced action of the board action "${idText(args.id)}": ${errorMessage(error)}`, { cause: error }));
+      log.error(new Error(`Core's dialog failed to load, so it does not show the advanced action "${args.title}": ${errorMessage(error)}`, { cause: error }));
       hide();
     },
   );
@@ -607,23 +561,6 @@ export const showDialog: ShowDialog = (args, at) => {
     hide();
   };
 };
-
-// Whether two targets are the same: of one kind, with the same board objects
-// in the same order, or the same input of the same block. Both come through
-// targetGiven(), which names a board option or a plugin by the id that core's
-// table holds, so that === compares it.
-function sameTarget(a: Target, b: Target): boolean {
-  if ("board" in a) return "board" in b;
-  if ("selection" in a) {
-    if (!("selection" in b) || a.selection.length !== b.selection.length) return false;
-    return a.selection.every((object, i) => {
-      const other = b.selection[i];
-      return other !== undefined && sameObject(object, other);
-    });
-  }
-  if ("input" in a) return "input" in b && a.block === b.block && a.input === b.input;
-  return !("board" in b || "selection" in b || "input" in b) && sameObject(a, b);
-}
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
   return (typeof value === "object" || typeof value === "function") && value !== null && typeof (value as { then?: unknown }).then === "function";

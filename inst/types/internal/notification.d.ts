@@ -22,7 +22,6 @@ export interface Concerns {
 export declare function coreNotification(code: CoreCode, severity: "warning" | "error", message: string, concerns?: Concerns): Omit<Notification, "id">;
 export declare function isBoardObject(value: unknown): value is BoardObject;
 export declare function internedObject<T extends BoardObject>(object: T): T;
-export declare function sameObject(a: BoardObject, b: BoardObject): boolean;
 export interface ObjectIds {
     readonly blocks: Set<BlockId>;
     readonly links: Set<LinkId>;

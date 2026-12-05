@@ -893,11 +893,12 @@
   The icon hands the advanced action the level's `picked` or the item's `advanced`, and the text in the level's filter.
   Core shows the advanced action in the `advanced` that the caller of `menu()` or `trigger()` gives, or else in the frontend's place, or else in core's dialog, a modal dialog at least 420 pixels wide.
   The frontend's place is the new `advanced` member of a frontend's module.
-  It gets the board action's ID, a title, the target, a `mount()` and a `close()`.
-  It returns the function that core calls with the deltas of the batch once `done()` ends the advanced action.
+  It gets the board action's label as a title, the target, a `mount()` and a `close()`, and mounts the advanced action once.
+  It returns the function that core calls once the advanced action ends.
+  The place then closes.
   The call `core.boardActions.mountAdvanced(el, id, target, picked)` renders an advanced action in a plugin's own room, where `done()` runs the batch and core renders the advanced action again.
   Where a board object that the target names leaves the board, core ends the advanced action, as a `done()` without a batch does.
-  The `advanced()` of `stubCore()` gives the advanced action that core's dialog shows, and `StubMenu` gains `openAdvanced()`, which clicks an open icon (#744).
+  The `advanced()` of `stubCore()` gives the advanced action that core's dialog shows, and `StubMenu` gains `openAdvanced()`, which clicks an open icon (#744, #961).
 * Core registers its four board actions that add a block: Add block on the board, Append block and Prepend block on a block, and Insert block on a link.
   Prepend block applies only to a block with an input that no link feeds, and under the board lock none of the four applies.
   The quick action of each holds a filter and a row for each block class, under the heading of its category, with the class's icon and its package.

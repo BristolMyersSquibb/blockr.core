@@ -641,25 +641,22 @@ export function boardActionsApi(actions: BoardActions, parts: BoardActionsParts)
 
   // Runs a batch as one step of the user, with the commands that the caller's
   // `extend` returns for the deltas that the batch will apply at its end, and
-  // tells the notifier why the store or the command registry refused it. It
-  // resolves with those deltas, which core plans where `extend` is given or
-  // `planned` asks for them, as for a done(). It runs nothing for an empty
-  // batch.
-  async function runBatch(batch: readonly CommandCall[], batching: Batching, planned = false): Promise<readonly Delta[]> {
-    if (batch.length === 0) return [];
+  // tells the notifier why the store or the command registry refused it. Core
+  // plans the batch for those deltas only if `extend` is given. It runs
+  // nothing for an empty batch.
+  async function runBatch(batch: readonly CommandCall[], batching: Batching): Promise<void> {
+    if (batch.length === 0) return;
     const core = parts.core();
     const { extend, notifier } = batching;
-    let deltas: readonly Delta[] = [];
     let added: readonly CommandCall[] = [];
-    if (extend !== undefined || planned) {
+    if (extend !== undefined) {
+      let deltas: readonly Delta[];
       try {
         deltas = await core.commands.plan(batch);
       } catch (error) {
         refused(error, undefined, notifier);
         throw error;
       }
-    }
-    if (extend !== undefined) {
       const extra: unknown = extend(deltas);
       if (!isBatch(extra)) {
         throw new TypeError(
@@ -669,7 +666,6 @@ export function boardActionsApi(actions: BoardActions, parts: BoardActionsParts)
       added = extra;
     }
     await core.commands.run([...batch, ...added], "user", notifier === undefined ? undefined : { notifier });
-    return deltas;
   }
 
   // How the batch of the board action runs for the caller of menu() or
@@ -690,7 +686,7 @@ export function boardActionsApi(actions: BoardActions, parts: BoardActionsParts)
     store,
     core: parts.core,
     applies: (action, target) => store.hasBoard() && applies(action, store.board(), target),
-    run: (batch, how) => runBatch(batch, how, true),
+    run: runBatch,
     frontend: () => parts.frontend?.(),
     dialog: parts.dialog,
     raise: (notification) => {
@@ -719,9 +715,7 @@ export function boardActionsApi(actions: BoardActions, parts: BoardActionsParts)
       target,
       core: parts.core,
       applies: (action) => store.hasBoard() && applies(action, store.board(), target),
-      run: async (batch, action) => {
-        await runBatch(batch, batching(given, action));
-      },
+      run: (batch, action) => runBatch(batch, batching(given, action)),
       trigger: (action) => runOf(action, target, given),
       advanced: (action, opened) => advanced.open(action, target, openingOf(given, action, opened)),
       failed(action, failure) {

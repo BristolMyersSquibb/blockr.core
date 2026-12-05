@@ -7,13 +7,11 @@
 // Core loads the dialog's code as it first shows the dialog, so each test
 // waits for the dialog to show.
 
-import { interned } from "../internal/index.ts";
 import { act } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { find, inert, openDialog, press, step } from "@blockr/ui/stubs";
-import type { Delta } from "../store/index.ts";
 import { waitForLoaded } from "../testing/loading.ts";
 import { logged } from "../testing/logged.ts";
 import { showDialog } from "./advanced.ts";
@@ -35,7 +33,6 @@ function opened(react = false) {
   let unmounted = 0;
   let closed = 0;
   const args: PlaceArgs = {
-    id: interned("blockr.test", "edit_form_action"),
     title: "Edit form",
     target: { block: "b" },
     mount(el) {
@@ -71,7 +68,7 @@ function opened(react = false) {
 // it, once the dialog shows.
 async function drawn(signal?: AbortSignal, react = false) {
   const { args, ...made } = opened(react);
-  let hide: (deltas?: readonly Delta[]) => void = () => undefined;
+  let hide: () => void = () => undefined;
   await step(() => {
     hide = showDialog(args, { el: made.trigger, ...(signal === undefined ? {} : { signal }) });
   });
@@ -91,7 +88,7 @@ const shown = (): Element | null => document.querySelector('[role="dialog"]');
 // What closes each dialog that a test drew, which closes any that the test
 // left open before the page's body empties, so that React Aria keeps no focus
 // in an element that has left the page.
-const hides: ((deltas?: readonly Delta[]) => void)[] = [];
+const hides: (() => void)[] = [];
 
 afterEach(async () => {
   await step(() => {
@@ -173,7 +170,7 @@ describe("core's dialog", () => {
   test("closes once as the function that it returns runs, and as the signal aborts", async () => {
     const first = await drawn();
     await step(() => {
-      first.hide([]);
+      first.hide();
       first.hide();
     });
     expect(shown()).toBeNull();
@@ -223,7 +220,7 @@ describe("core's dialog", () => {
       expect(mounted).toEqual([]);
       expect(document.activeElement).toBe(trigger);
       expect(log.errors().map((line) => line.message)).toEqual([
-        expect.stringContaining('Core\'s dialog failed to load, so it shows no advanced action of the board action "edit_form_action of blockr.test":'),
+        expect.stringContaining('Core\'s dialog failed to load, so it does not show the advanced action "Edit form":'),
       ]);
     } finally {
       vi.doUnmock("./dialog.tsx");

@@ -52,7 +52,7 @@ export type PlaceArgs = Parameters<Place>[0];
 export type ShowDialog = (args: PlaceArgs, at: {
     readonly el: HTMLElement;
     readonly signal?: AbortSignal;
-}) => (deltas?: readonly Delta[]) => void;
+}) => () => void;
 export interface Batching {
     readonly call?: string;
     readonly extend?: ((deltas: readonly Delta[]) => unknown) | undefined;
@@ -62,7 +62,7 @@ export interface AdvancedParts {
     readonly store: Pick<Store, "board" | "hasBoard" | "subscribe">;
     readonly core: () => CoreApi;
     readonly applies: (action: BoardAction, target: Target) => boolean;
-    readonly run: (batch: readonly CommandCall[], batching: Batching) => Promise<readonly Delta[]>;
+    readonly run: (batch: readonly CommandCall[], batching: Batching) => Promise<void>;
     readonly frontend: () => Place | undefined;
     readonly dialog: ShowDialog;
     readonly raise: (notification: Omit<Notification, "id">) => void;
