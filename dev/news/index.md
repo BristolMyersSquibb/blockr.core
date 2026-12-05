@@ -653,23 +653,30 @@
   opens the board that R sent, or the one that the
   [`load()`](https://rdrr.io/r/base/load.html) of the app’s storage
   plugin names in its place, as the board that the page’s URL names,
-  unless the load lock is on. Before the store opens a board, core
-  imports the UI module of each block class of which the board holds an
-  older state, and the store migrates the state by the `migrate` that
-  the module exports. It draws the board with the app’s frontend, and
-  lets the scheduler send once the frontend’s `render()` has returned. A
-  board opened later is drawn in the same way, and a later session that
-  names a loaded package at another version has the page ask the user to
-  reload it. Frontends and plugins work on the board through `CoreApi`.
-  Its `mountBlock()`, `mountOutput()` and `mountOption()` mount a
-  block’s UI, a block’s output and a board option’s UI, and its
-  `blockrOption()` reads a blockr option once per page. Its `request()`
-  sends a request of one of the app’s plugins, by the id of the plugin’s
-  class, once the blocks that the request reads are evaluated, and keeps
-  none of its answers. Its `mintId()` mints an ID in the shape that the
-  blockr option `rand_id` names, as core’s commands do. A caller that
-  adds a block and links it in one batch mints the block’s ID first,
-  since a batch hands no value from one command to the next
+  unless the load lock is on. The
+  [`load()`](https://rdrr.io/r/base/load.html) resolves with an object
+  that holds the board’s text, and may hold a function `loaded()`. Once
+  the board is open, core calls `loaded()` with whether that board is
+  the one that [`load()`](https://rdrr.io/r/base/load.html) named, so
+  that the plugin holds that board as open only if it is
+  ([\#971](https://github.com/BristolMyersSquibb/blockr.core/issues/971)).
+  Before the store opens a board, core imports the UI module of each
+  block class of which the board holds an older state, and the store
+  migrates the state by the `migrate` that the module exports. It draws
+  the board with the app’s frontend, and lets the scheduler send once
+  the frontend’s `render()` has returned. A board opened later is drawn
+  in the same way, and a later session that names a loaded package at
+  another version has the page ask the user to reload it. Frontends and
+  plugins work on the board through `CoreApi`. Its `mountBlock()`,
+  `mountOutput()` and `mountOption()` mount a block’s UI, a block’s
+  output and a board option’s UI, and its `blockrOption()` reads a
+  blockr option once per page. Its `request()` sends a request of one of
+  the app’s plugins, by the id of the plugin’s class, once the blocks
+  that the request reads are evaluated, and keeps none of its answers.
+  Its `mintId()` mints an ID in the shape that the blockr option
+  `rand_id` names, as core’s commands do. A caller that adds a block and
+  links it in one batch mints the block’s ID first, since a batch hands
+  no value from one command to the next
   ([\#695](https://github.com/BristolMyersSquibb/blockr.core/issues/695)).
   An output is measured, asked of R and drawn by the renderer that R
   names in it, and a renderer calls its output class’s requests and its

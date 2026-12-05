@@ -220,7 +220,7 @@
 <li>A frontend places each plugin whose class has a <code>ui</code>, through <code>CoreApi.mountPlugin()</code>, as it draws the plugin’s place.</li>
 <li>As the next board opens, core aborts the signal of each plugin, and runs the cleanup that its <code>start</code> returned. The same abort ends each mount of a plugin’s UI.</li>
 </ol>
-<p>The guide to starting the page shows where these steps fall among the steps of an opening (<a href="starting-the-page.html#the-steps">steps 12 to 17</a>). No change adds a plugin to the open board or removes one. So what core runs for the plugins ends only as the next board opens, and that board starts them again, with the state that it holds.</p>
+<p>The guide to starting the page shows where these steps fall among the steps of an opening (<a href="starting-the-page.html#the-steps">steps 12 to 18</a>). No change adds a plugin to the open board or removes one. So what core runs for the plugins ends only as the next board opens, and that board starts them again, with the state that it holds.</p>
 <p>A frontend and a plugin read the app’s plugins through <a href="typescript/Core-API.html#property-coreapiplugins"><code>CoreApi.plugins</code></a>:</p>
 <ul>
 <li>Its <code>appPlugins()</code> gives the app’s plugins by the ids of their classes, each a <a href="typescript/Plugins.html#plugin"><code>Plugin</code></a> with its class’s name, in the order of the app’s plugins. It gives an empty map while no board is open.</li>
@@ -279,7 +279,7 @@
 <li>It measures which cards and sections are in view, demands their blocks, and sets <code>onScreen</code>.</li>
 <li>It binds undo, redo and the buttons among the storage controls to their shortcuts (<a href="https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/shortcuts.ts" class="external-link"><code>shortcuts.ts</code></a>).</li>
 </ol>
-<p>The cleanup that <code>render()</code> returns unbinds the shortcuts, stops the toasts, releases both demands and unmounts the page. Core starts the scheduler only once <code>render()</code> has returned (<a href="starting-the-page.html#the-steps">step 16</a>). So the scheduler first evaluates the blocks whose cards the page first shows.</p>
+<p>The cleanup that <code>render()</code> returns unbinds the shortcuts, stops the toasts, releases both demands and unmounts the page. Core starts the scheduler only once <code>render()</code> has returned (<a href="starting-the-page.html#the-steps">step 17</a>). So the scheduler first evaluates the blocks whose cards the page first shows.</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>

@@ -132,9 +132,10 @@ sequenceDiagram
     C->>L: Imports the modules of plugin classes and board options
     L->>C: Their default exports, which core registers
     C->>SP: load()
-    SP->>C: The text of a board, or nothing
+    SP->>C: The text of a board and loaded(), or nothing
     C->>S: open()
     S->>C: What the store dropped
+    C->>SP: loaded()
     C->>F: render()
     F->>Sch: Demands what it first shows
     C->>Sch: start()
@@ -183,7 +184,8 @@ sequenceDiagram
     [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
     of the app’s storage plugin, where the app has one. It may resolve
     with the text of a board to open in place of R’s, such as the board
-    that the page’s URL names. While it runs,
+    that the page’s URL names. It resolves with that text in an object,
+    which may also hold a function `loaded()` (step 13). While it runs,
     [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
     can send R a request through
     [`CoreApi.request()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapirequest),
@@ -200,35 +202,42 @@ sequenceDiagram
     [`onChange()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-options.html#optiononchange)
     of each board option that has one, with the board’s value, so that
     `dark_mode` switches the page to the mode that the user picked.
-13. Where the store dropped anything as the board opened, core raises a
+13. If
+    [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
+    resolved with a function `loaded()` in step 10, core calls it. It
+    passes whether the board that opened is the one that
+    [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
+    named. So the storage plugin of blockr.storage holds the record that
+    the page’s URL names as open only if that record’s board opened.
+14. Where the store dropped anything as the board opened, core raises a
     notification that names it.
-14. Core takes the app’s frontend: the plugin whose class has
+15. Core takes the app’s frontend: the plugin whose class has
     `frontend`, such as core’s basic frontend.
-15. Once the board options that the frontend requires are on the board,
+16. Once the board options that the frontend requires are on the board,
     core calls the frontend’s
     [`render()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#frontendmodulerender)
     ([The
     frontend](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#the-frontend)).
-16. Core starts the scheduler with
+17. Core starts the scheduler with
     [`start()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#schedulerstart),
     once `render()` has returned, or resolved where it is async. So the
     scheduler sends R nothing before that, and the blocks that the
     frontend demanded within `render()` are evaluated first.
-17. Core calls the
+18. Core calls the
     [`start`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#pluginclassstart)
     of each plugin whose class has one, in the order of the app’s
     plugins. So what the frontend first shows comes before what the
     plugins ask for as they start.
-18. The promise `ready` resolves with `CoreApi`, and core records the
+19. The promise `ready` resolves with `CoreApi`, and core records the
     span of the start.
 
-The function `boot()` in `start.ts` takes steps 3 to 17, for the page’s
+The function `boot()` in `start.ts` takes steps 3 to 18, for the page’s
 start and for each board that opens later. Within it, `register()` takes
-steps 6 and 7, and `named()` takes step 10. The app’s plugins run
-through `runPlugins()` of
+steps 6 and 7, `askStorage()` takes step 10, and `tellOpened()` takes
+step 13. The app’s plugins run through `runPlugins()` of
 [`plugins.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts),
 which `createCore()` calls. It adds the board options of step 12, and
-calls the `start` of step 17 ([How core runs the app’s
+calls the `start` of step 18 ([How core runs the app’s
 plugins](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#how-core-runs-the-apps-plugins)).
 
 ### The blockr options that core reads as it starts
@@ -277,12 +286,16 @@ frontend](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.
 
 The storage plugin’s
 [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
-may fail too. It may reject, resolve with something other than the text
-of a JSON board, or name a board that fails to open. Core then opens the
-board that R sent, and raises a notification of why about the storage
-plugin, of the code `board_open_failed`. Where a plugin’s `start`
-throws, the page and the other plugins go on ([What fails, and what the
-user
+may fail too. It may reject, resolve with something other than an object
+that holds the text of a JSON board, or name a board that fails to open.
+Core then opens the board that R sent, and raises a notification of why
+about the storage plugin, of the code `board_open_failed`. If
+[`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
+resolved with a function `loaded()`, core calls it in step 13 to say
+that the board did not open. If `loaded()` throws, core logs why and
+raises a notification of the code `loaded_failed` about the storage
+plugin, and the page goes on. Where a plugin’s `start` throws, the page
+and the other plugins go on ([What fails, and what the user
 learns](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#what-fails-and-what-the-user-learns)).
 
 ## A block that `serve()` serves alone
@@ -306,7 +319,7 @@ was given. Core takes the same steps, with five differences:
   and opens the board that R sent.
 - In step 12, core adds no board options for plugins. The board still
   takes `dark_mode`, as every board does.
-- In steps 14 to 16, core draws no frontend. It draws the block in its
+- In steps 15 to 17, core draws no frontend. It draws the block in its
   card, and the card demands the block. Core starts the scheduler once
   the card has mounted the block.
 
@@ -342,8 +355,8 @@ Core then starts again in place, with no reload, in `reopen()` of
     ([Opening a
     board](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/inst/protocol/README.md#opening-a-board)).
 4.  Once R has answered it, core takes the steps above from step 3 on,
-    but for step 10. It asks R for no blockr option again, since it
-    keeps each for the page, and it keeps the page’s logger. It opens
+    but for steps 10 and 13. It asks R for no blockr option again, since
+    it keeps each for the page, and it keeps the page’s logger. It opens
     the board given, or where
     [`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen)
     was given no text, the board of R’s reply.

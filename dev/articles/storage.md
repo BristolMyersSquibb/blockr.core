@@ -49,7 +49,8 @@ It has three members:
 - The method
   [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload),
   which a class may leave out too, names a board to open in place of the
-  one that R sent, as the page starts (below).
+  one that R sent, as the page starts, and can learn whether that board
+  opened (below).
 
 Each storage control is a
 [`StorageControl`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storagecontrol)
@@ -275,6 +276,25 @@ sent. Core’s own storage plugin has no
 [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload),
 so an app that runs it opens the board that R sent as its page starts.
 
+The plugin’s
+[`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
+resolves with an object that holds the board’s text, and may hold a
+function `loaded()`. Core calls `loaded()` once a board has opened, in
+step 13 of [Starting the
+page](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps).
+It passes whether the board that opened is the one that
+[`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload)
+named. That is false if core opened the board that R sent instead. The
+storage plugin of blockr.storage holds the record that the page’s URL
+names as open only if it is true. So when the user next saves, the
+plugin adds a version to that record only if the board on the page came
+from it. Core calls `loaded()` before the frontend draws the board, so
+that the storage controls show that record from the first draw. The
+board may still lack board options that the frontend and the plugins
+require. Core adds them before the frontend draws the board, and before
+it calls the `start` of each plugin. So a plugin that keeps the text of
+the board that it opened takes that text in its `start`.
+
 ## How the basic frontend draws the controls
 
 Core’s basic frontend draws the storage controls at the end of its
@@ -416,10 +436,12 @@ navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-stor
   which finds the app’s plugins whose class has `storage`. As core
   registers a class, `createRegistrations()` of
   [`srcts/store/registrations.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/registrations.ts)
-  checks its `storage`. As the page starts, `named()` of
+  checks its `storage`. As the page starts, `askStorage()` of
   [`srcts/core/start.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts)
   calls
-  [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload).
+  [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload),
+  and `tellOpened()` calls the `loaded()` that it resolved with, once
+  the board has opened.
 - **Tests:** the tests under `the plugins that run` in
   [`plugins.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts)
   give a frontend core’s storage plugin, another in its place, or none.
@@ -430,7 +452,8 @@ navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-stor
   [`start.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.test.ts)
   call
   [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload),
-  and open the board that it names or keep R’s.
+  and open the board that it names or keep R’s. They also check what
+  `loaded()` learns, and that core calls it once, as the page starts.
 - **Reference:** [Saving and
   opening](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storage),
   with `Storage` and `StorageControl`, and [Core

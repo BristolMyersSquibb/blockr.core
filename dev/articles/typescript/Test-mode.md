@@ -29,7 +29,7 @@ use this module
 ### BlockrTest
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:45](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L45)
+[srcts/modules/blockr-test/index.ts:45](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L45)
 
 What [`blockrTest()`](#blockr-test-blockrtest-1) returns, which the page
 puts on `window` as [`blockrTest`](#blockr-test-blockrtest-1), for
@@ -45,7 +45,7 @@ puts on `window` as [`blockrTest`](#blockr-test-blockrtest-1), for
 > \| `null`
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L49)
+[srcts/modules/blockr-test/index.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L49)
 
 A copy of the board that the store holds now, or null while core starts.
 
@@ -61,7 +61,7 @@ A copy of the board that the store holds now, or null while core starts.
 > [`BlockStatus`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#blockstatus)\>
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L55)
+[srcts/modules/blockr-test/index.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L55)
 
 A copy of each block’s status now, by block id, for the blocks of the
 board that the store holds, as the scheduler gives them. It holds none
@@ -77,7 +77,7 @@ while core starts.
 > **focus**(): `string` \| `null`
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:57](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L57)
+[srcts/modules/blockr-test/index.ts:57](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L57)
 
 The block that has focus now, or null for none, as while core starts.
 
@@ -92,7 +92,7 @@ The block that has focus now, or null for none, as while core starts.
 > } \| `null`
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L62)
+[srcts/modules/blockr-test/index.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L62)
 
 A copy of the blocks and plugins on screen now, as the frontend set
 them, or null where the frontend has set none, as while core starts.
@@ -107,8 +107,8 @@ them, or null where the frontend has set none, as while core starts.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `blocks` | readonly `string`\[\] | The blocks on screen, by their ids. | [srcts/types/core-api.ts:867](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/types/core-api.ts#L867) |
-| `plugins` | readonly [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid)\[\] | The plugins on screen, by the ids of their classes. | [srcts/types/core-api.ts:869](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/types/core-api.ts#L869) |
+| `blocks` | readonly `string`\[\] | The blocks on screen, by their ids. | [srcts/types/core-api.ts:869](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/types/core-api.ts#L869) |
+| `plugins` | readonly [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid)\[\] | The plugins on screen, by the ids of their classes. | [srcts/types/core-api.ts:871](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/types/core-api.ts#L871) |
 
 ------------------------------------------------------------------------
 
@@ -120,7 +120,7 @@ them, or null where the frontend has set none, as while core starts.
 > [`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\[\]
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L67)
+[srcts/modules/blockr-test/index.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L67)
 
 A copy of each notification that holds now, in the order they came. It
 holds none while core starts.
@@ -136,7 +136,7 @@ readonly
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L74)
+[srcts/modules/blockr-test/index.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L74)
 
 Has the frontend show the block or the plugin given, as
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s
@@ -160,7 +160,7 @@ show() refuses the block or the plugin.
 ### BlockrTestCore
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:81](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L81)
+[srcts/modules/blockr-test/index.ts:81](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L81)
 
 What the object reads of the
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)
@@ -170,12 +170,12 @@ of the board that is open, and the show() that it calls.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `store` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"store"\`\$\$, `"board"` \| `"hasBoard"`\> | The store, whose board the object copies. | [srcts/modules/blockr-test/index.ts:83](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L83) |
-|  `scheduler` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"scheduler"\`\$\$, `"status"`\> | The scheduler, whose statuses the object copies. | [srcts/modules/blockr-test/index.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L85) |
-|  `focus` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"focus"\`\$\$, `"get"`\> | Which block has focus. | [srcts/modules/blockr-test/index.ts:87](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L87) |
-|  `onScreen` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`OnScreen`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#onscreen), `"get"`\> | Which blocks and plugins are on screen. | [srcts/modules/blockr-test/index.ts:89](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L89) |
-|  `notifications` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"notifications"\`\$\$, `"get"`\> | The notifications that hold. | [srcts/modules/blockr-test/index.ts:91](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L91) |
-|  `show` | `readonly` | (`object`) =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\> | Has the frontend show a block or a plugin. | [srcts/modules/blockr-test/index.ts:93](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L93) |
+|  `store` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"store"\`\$\$, `"board"` \| `"hasBoard"`\> | The store, whose board the object copies. | [srcts/modules/blockr-test/index.ts:83](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L83) |
+|  `scheduler` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"scheduler"\`\$\$, `"status"`\> | The scheduler, whose statuses the object copies. | [srcts/modules/blockr-test/index.ts:85](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L85) |
+|  `focus` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"focus"\`\$\$, `"get"`\> | Which block has focus. | [srcts/modules/blockr-test/index.ts:87](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L87) |
+|  `onScreen` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`OnScreen`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#onscreen), `"get"`\> | Which blocks and plugins are on screen. | [srcts/modules/blockr-test/index.ts:89](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L89) |
+|  `notifications` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\$\$\`"notifications"\`\$\$, `"get"`\> | The notifications that hold. | [srcts/modules/blockr-test/index.ts:91](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L91) |
+|  `show` | `readonly` | (`object`) =\> [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\> | Has the frontend show a block or a plugin. | [srcts/modules/blockr-test/index.ts:93](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L93) |
 
 ------------------------------------------------------------------------
 
@@ -184,7 +184,7 @@ of the board that is open, and the show() that it calls.
 > **blockrTest**(`core`): [`BlockrTest`](#blockr-test-blockrtest)
 
 Defined in:
-[srcts/modules/blockr-test/index.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/9b2956d195931fe19a43a55fb36a49f5a4d58dbf/srcts/modules/blockr-test/index.ts#L100)
+[srcts/modules/blockr-test/index.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/modules/blockr-test/index.ts#L100)
 
 The object, on the
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)

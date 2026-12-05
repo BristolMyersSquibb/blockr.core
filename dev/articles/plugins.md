@@ -284,7 +284,7 @@ for the board, which takes these steps:
 
 The guide to starting the page shows where these steps fall among the
 steps of an opening ([steps 12 to
-17](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps)).
+18](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps)).
 No change adds a plugin to the open board or removes one. So what core
 runs for the plugins ends only as the next board opens, and that board
 starts them again, with the state that it holds.
@@ -465,7 +465,7 @@ The frontend’s `render()` takes these steps, in
 The cleanup that `render()` returns unbinds the shortcuts, stops the
 toasts, releases both demands and unmounts the page. Core starts the
 scheduler only once `render()` has returned ([step
-16](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps)).
+17](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps)).
 So the scheduler first evaluates the blocks whose cards the page first
 shows.
 

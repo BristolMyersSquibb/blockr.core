@@ -338,7 +338,7 @@ Until core calls
 [`start()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#schedulerstart),
 a pass does not send anything ([The
 steps](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/starting-the-page.html#the-steps),
-step 16).
+step 17).
 
 A pass cancels an evaluation through the protocol’s client, which sends
 R a `cancel`
