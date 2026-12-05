@@ -381,11 +381,7 @@ Two more entries hold helpers that a module may import:
   ([Storage](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html#saving-a-board)),
   and another storage plugin may call them too. Since a browser shows
   its file picker only within the user’s click or key press, a caller
-  calls `pickFile()` before it awaits anything. The function
-  `fileName()` names a board’s file by the board’s id and the local
-  time, as `brisk_otter_2026-11-06_14-03-09.json`. The Save of core’s
-  storage plugin calls it, and another storage plugin may call it too,
-  so that both name a board’s file alike.
+  calls `pickFile()` before it awaits anything.
 
 Neither entry keeps a table of ids, and neither needs `core`. So code
 that gets no `core` uses them too, such as a package’s build script, or

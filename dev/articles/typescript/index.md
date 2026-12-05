@@ -66,7 +66,7 @@ copy.
 | [Controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Controls.md) | Inputs for packages that write their modules without React, which core ships to packages as `@blockr/core/controls`. |
 | [Binding](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Binding.md) | The binding of a control to one value, which core ships to packages as `@blockr/core/binding`, and the requests that follow what they read. |
 | [Ids](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Ids.md) | What core ships for the ids of what packages define, beside [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s id(), which makes one, as `@blockr/core/ids`: how a message names an id, and whether a value holds one as JSON holds one. |
-| [Util](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Util.md) | What core ships to packages as `@blockr/core/util`: its general helpers. They are helpers for plain data, for errors and for the text of messages, two helpers that move a JSON file between the page and the user’s disk, and one that names a board’s file. Core’s own code uses them too. |
+| [Util](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Util.md) | What core ships to packages as `@blockr/core/util`: its general helpers. They are helpers for plain data, for errors and for the text of messages, and two helpers that move a JSON file between the page and the user’s disk. Core’s own code uses them too. |
 
 ## Testing and building
 

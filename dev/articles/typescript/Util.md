@@ -2,9 +2,8 @@
 
 What core ships to packages as `@blockr/core/util`: its general helpers.
 They are helpers for plain data, for errors and for the text of
-messages, two helpers that move a JSON file between the page and the
-user’s disk, and one that names a board’s file. Core’s own code uses
-them too.
+messages, and two helpers that move a JSON file between the page and the
+user’s disk. Core’s own code uses them too.
 
 The page’s import map serves them, so that every module imports the one
 copy, core’s runtime too. None of them needs `core`, so code that gets
@@ -23,7 +22,7 @@ helpers beside the other entries that a module imports
 > **own**\<`T`\>(`record`, `key`): `T` \| `undefined`
 
 Defined in:
-[srcts/util/index.ts:34](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L34)
+[srcts/util/index.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L32)
 
 The value that `record` holds under `key` itself, or undefined, so that
 a key such as “constructor”, as an id may be, is never read off the
@@ -55,7 +54,7 @@ prototype.
 > **isObject**(`x`): `x is Readonly<Record<string, Json>>`
 
 Defined in:
-[srcts/util/index.ts:61](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L61)
+[srcts/util/index.ts:59](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L59)
 
 Whether a JSON value is an object, which an array is not, so that its
 values are JSON values too.
@@ -75,7 +74,7 @@ values are JSON values too.
 > **isObject**(`x`): `x is Readonly<Record<string, unknown>>`
 
 Defined in:
-[srcts/util/index.ts:63](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L63)
+[srcts/util/index.ts:61](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L61)
 
 Whether `x` is an object, which neither an array nor null is.
 
@@ -96,7 +95,7 @@ Whether `x` is an object, which neither an array nor null is.
 > **jsonEqual**(`a`, `b`): `boolean`
 
 Defined in:
-[srcts/util/index.ts:73](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L73)
+[srcts/util/index.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L71)
 
 Whether two values are equal as JSON values are: the same scalar, arrays
 of equal values in the same order, or objects of equal values under the
@@ -120,7 +119,7 @@ same keys, in any order.
 > **errorMessage**(`error`): `string`
 
 Defined in:
-[srcts/util/index.ts:45](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L45)
+[srcts/util/index.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L43)
 
 What an error says, without the name of its class: the message of an
 Error, or a thrown value that is no Error as a string.
@@ -143,7 +142,7 @@ Error, or a thrown value that is no Error as a string.
 > [`Error`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error)
 
 Defined in:
-[srcts/util/index.ts:53](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L53)
+[srcts/util/index.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L51)
 
 What was thrown, as an Error. A value that is no Error, such as a
 string, becomes an Error that says it.
@@ -165,7 +164,7 @@ string, becomes an Error that says it.
 > **listing**(`items`): `string`
 
 Defined in:
-[srcts/util/index.ts:93](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L93)
+[srcts/util/index.ts:91](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L91)
 
 A list in prose: “a”, “a and b”, “a, b and c”.
 
@@ -186,7 +185,7 @@ A list in prose: “a”, “a and b”, “a, b and c”.
 > **asNumber**(`text`): `number`
 
 Defined in:
-[srcts/util/index.ts:103](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L103)
+[srcts/util/index.ts:101](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L101)
 
 The number that text holds, such as an environment variable’s value, or
 NaN where it holds no finite number, as ““,”a” and “Inf” do, while
@@ -209,7 +208,7 @@ Number() reads “” as 0.
 > **asLogical**(`text`): `boolean` \| `undefined`
 
 Defined in:
-[srcts/util/index.ts:113](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L113)
+[srcts/util/index.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L111)
 
 A logical from text, such as an environment variable’s value, as R’s
 as.logical() reads the text without the spaces around it, or undefined
@@ -232,7 +231,7 @@ where R reads NA.
 > **download**(`text`, `name`, `doc?`): `void`
 
 Defined in:
-[srcts/util/index.ts:125](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L125)
+[srcts/util/index.ts:123](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L123)
 
 Has the browser download the text as a JSON file of the name given, as
 the Save of core’s storage plugin downloads a board. It reaches for
@@ -259,7 +258,7 @@ the Save of core’s storage plugin downloads a board. It reaches for
 > \| `null`\>
 
 Defined in:
-[srcts/util/index.ts:149](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L149)
+[srcts/util/index.ts:147](https://github.com/BristolMyersSquibb/blockr.core/blob/c2ee2cf53f6149c3545c381abbe96602b26026be/srcts/util/index.ts#L147)
 
 Asks the user for a JSON file, and resolves with its text, or with null
 where the user picks none. It rejects where the browser cannot read the
@@ -278,29 +277,3 @@ unless given, only as it runs.
 
 [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`string`
 \| `null`\>
-
-------------------------------------------------------------------------
-
-## fileName()
-
-> **fileName**(`board`, `now?`): `string`
-
-Defined in:
-[srcts/util/index.ts:185](https://github.com/BristolMyersSquibb/blockr.core/blob/40a51e704ebde3ec8f5decee33282f02d658cc1a/srcts/util/index.ts#L185)
-
-The name of a board’s file, as today’s stack names it: the board’s id
-and the local time of `now`, as “brisk_otter_2026-11-06_14-03-09.json”.
-Unless given, `now` is the time of the call. The Save of core’s storage
-plugin calls it, and another storage plugin may call it too, so that
-both name a board’s file alike.
-
-### Parameters
-
-| Parameter | Type |
-|----|----|
-| `board` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`Board`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#board), `"id"`\> |
-| `now?` | [`Date`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Date) |
-
-### Returns
-
-`string`

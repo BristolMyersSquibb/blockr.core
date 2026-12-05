@@ -2971,14 +2971,6 @@
   storage plugin
   ([\#950](https://github.com/BristolMyersSquibb/blockr.core/issues/950)).
 
-- Core’s general helpers, `@blockr/core/util`, hold `fileName()` as
-  well, which names a board’s file by the board’s id and the local time,
-  as `brisk_otter_2026-11-06_14-03-09.json`. The Save of core’s storage
-  plugin names the file with it. So another storage plugin, such as
-  blockr.storage’s, names a board’s file as core does, with core’s
-  helper in place of a copy of its own
-  ([\#972](https://github.com/BristolMyersSquibb/blockr.core/issues/972)).
-
 ## blockr.core 0.1.4
 
 - Restoring a board no longer requires each object to come back with

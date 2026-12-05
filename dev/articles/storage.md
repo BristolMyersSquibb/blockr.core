@@ -159,14 +159,12 @@ shortcut. A click on Save takes these steps:
     [`save()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storesave)
     ([Saving a
     board](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/store.html#saving-a-board)).
-4.  The plugin names the file by the board’s id and the local time, with
-    [`fileName()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Util.html#filename),
-    one of core’s [general
-    helpers](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html#the-helpers-for-ids-and-the-general-helpers),
-    as `brisk_otter_2026-11-06_14-03-09.json`.
+4.  The plugin names the file by the board’s id and the local time, as
+    `brisk_otter_2026-11-06_14-03-09.json`.
 5.  The plugin has the browser download the text, with
     [`download()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Util.html#download),
-    another of core’s general helpers.
+    one of core’s [general
+    helpers](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html#the-helpers-for-ids-and-the-general-helpers).
 
 The plugin asks R for nothing, as the store does not, so a board saves
 through it while R is busy or gone. Where the store cannot write the
@@ -380,10 +378,9 @@ navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-stor
   and
   [`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen),
   `core.notifications.notify()` and the page’s log, through `CoreApi`.
-  It names the file with `fileName()` of
-  [`srcts/util`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.ts),
-  and reaches the browser’s download and its file picker through
-  `download()` and `pickFile()` of the same module.
+  It reaches the browser’s download and its file picker through
+  `download()` and `pickFile()` of
+  [`srcts/util`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.ts).
 - **Tests:**
   [`storage.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/storage/storage.test.ts)
   runs the plugin on the `CoreApi` for tests,
