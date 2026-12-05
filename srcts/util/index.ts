@@ -1,8 +1,7 @@
 /**
  * What core ships to packages as `@blockr/core/util`: its general helpers.
  * They are helpers for plain data, for errors and for the text of messages,
- * two helpers that move a JSON file between the page and the user's disk, and
- * one that names a board's file.
+ * and two helpers that move a JSON file between the page and the user's disk.
  * Core's own code uses them too.
  *
  * The page's import map serves them, so that every module imports the one
@@ -23,7 +22,6 @@
 // The helpers that core keeps to itself are in ../internal, its other helpers
 // for plain data in ../internal/data.ts.
 
-import type { Board } from "../types/board.ts";
 import type { Json } from "../types/json.ts";
 
 /**
@@ -173,18 +171,4 @@ export function pickFile(doc: Document = document): Promise<string | null> {
     doc.body.append(input);
     input.click();
   });
-}
-
-/**
- * The name of a board's file, as today's stack names it: the board's id and
- * the local time of `now`, as "brisk_otter_2026-11-06_14-03-09.json".
- * Unless given, `now` is the time of the call.
- * The Save of core's storage plugin calls it, and another storage plugin may
- * call it too, so that both name a board's file alike.
- */
-export function fileName(board: Pick<Board, "id">, now: Date = new Date()): string {
-  const two = (n: number) => String(n).padStart(2, "0");
-  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
-  return `${board.id}_${date}_${time}.json`;
 }

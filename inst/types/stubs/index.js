@@ -92,12 +92,6 @@ function pickFile(doc = document) {
     input2.click();
   });
 }
-function fileName(board, now = /* @__PURE__ */ new Date()) {
-  const two = (n) => String(n).padStart(2, "0");
-  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
-  return `${board.id}_${date}_${time}.json`;
-}
 var init_util = __esm({
   "srcts/util/index.ts"() {
   }
@@ -16168,6 +16162,13 @@ async function openBoard(core, plugin, doc) {
     return;
   }
   if (text !== null) await core.store.open(text);
+}
+function fileName(board) {
+  const now = /* @__PURE__ */ new Date();
+  const two = (n) => String(n).padStart(2, "0");
+  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
+  return `${board.id}_${date}_${time}.json`;
 }
 
 // srcts/modules/file-storage/index.ts
