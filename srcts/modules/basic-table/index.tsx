@@ -12,10 +12,14 @@
 // for. It reads no board option:
 // the output holds the page and the page size, by which it draws its pager,
 // while the table family reads n_rows, by which R pages the table. What it
-// computes is in ./table.ts, and this file only draws. The table takes its colours from the
-// element it draws in, so that it suits a light and a dark frontend alike.
+// computes is in ./table.ts, and this file only draws.
 // It draws only the rows of the page, which are all that R sends.
 // So it needs no Virtualizer of React Aria's.
+// The table draws in the colours of the theme, so that it suits a light and a
+// dark frontend alike.
+// Core's basic frontend and the dock draw the output on the block's card, at a
+// height that bounds the table, so the rows scroll under the table's header.
+// The header paints the card's colour, so that the rows do not show through it.
 
 import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
@@ -82,7 +86,7 @@ function Table({ output, params, error, host }: OutputProps<TableOutput, TablePa
   return (
     <div className="bc:flex bc:min-h-0 bc:flex-col bc:gap-2">
       <SdkTable aria-label="Table" className="bc:min-h-0" sortDescriptor={descriptor(sorted, params.sort)} onSortChange={sortBy}>
-        <TableHeader>
+        <TableHeader className="bc:bg-card">
           {/* Columns and rows go by place, since a name may repeat and a
               page holds other rows as it turns. React Aria keeps the
               columns and the rows in one collection, so their ids differ. */}

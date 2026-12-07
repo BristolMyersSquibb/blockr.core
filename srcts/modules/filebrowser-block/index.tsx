@@ -67,9 +67,10 @@ interface Entry {
 
 // The classes of the frame, of the bar at its top, of the headings of the
 // list's columns, and of the row of the block's file.
+// The frame paints no colour of its own, so that it shows the block's card.
 // The columns of sizes and times keep their widths, so that they stay in
 // place as the user moves from one directory to another.
-const FRAME = "bc:overflow-hidden bc:rounded-md bc:border bc:border-border bc:bg-popover";
+const FRAME = "bc:overflow-hidden bc:rounded-md bc:border bc:border-border";
 const BAR = "bc:flex bc:items-center bc:gap-1 bc:border-b bc:border-border bc:p-1 bc:text-sm";
 const HEAD = "bc:text-xs bc:text-muted-foreground";
 const CHOSEN = "bc:bg-primary/10 bc:font-semibold";
@@ -184,7 +185,9 @@ function FileBrowserBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement
             </Breadcrumbs>
           </nav>
         </div>
-        {/* The frame draws the line below the last row. */}
+        {/* The frame draws the line below the last row.
+            The rows scroll under the header, which paints the colour of the
+            block's card, so that they do not show through it. */}
         <Table
           aria-label="Files"
           className="bc:-mb-px bc:max-h-64"
@@ -192,7 +195,7 @@ function FileBrowserBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement
             entries.find((entry) => entry.id === key)?.open();
           }}
         >
-          <TableHeader>
+          <TableHeader className="bc:bg-card">
             <Column id="name" isRowHeader className={HEAD}>
               Name
             </Column>
