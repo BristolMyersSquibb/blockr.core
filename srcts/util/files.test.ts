@@ -1,4 +1,4 @@
-// The two general helpers that move a JSON file between the page and the
+// The two general helpers that move a file between the page and the
 // user's disk, `download()` and `pickFile()`, with the browser's download and
 // file picker played by the test.
 // They need a page, while ./index.test.ts tests the other general helpers
@@ -28,6 +28,17 @@ describe("download()", () => {
     expect(started[0]?.link.isConnected).toBe(false);
     expect(started[0]?.blob?.type).toBe("application/json");
     expect(await started[0]?.blob?.text()).toBe('{"a":1}');
+  });
+
+  test("has the browser download a Blob as it is, of the name given", () => {
+    const { started } = downloads();
+    const zip = new Blob([new Uint8Array([1, 2, 3])], { type: "application/zip" });
+
+    download(zip, "workflows.zip");
+
+    expect(started).toHaveLength(1);
+    expect(started[0]?.link.download).toBe("workflows.zip");
+    expect(started[0]?.blob).toBe(zip);
   });
 
   test("revokes the URL of the file once the download has started", () => {
