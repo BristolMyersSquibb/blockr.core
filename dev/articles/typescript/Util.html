@@ -11,7 +11,7 @@
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Util">
 <meta name="robots" content="noindex">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.5.0/mermaid.min.js" integrity="sha512-3EZqKCkk3nMLmbrI7mfry81KH7dkzy/BoDfQrodwLQnS/RbsVlERdYP6J0oiJegRUxSOmx7Y35WNbVKSw7mipw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><style>small.dont-index:has(a[href*="/vignettes/articles/typescript/"]) { display: none; }</style>
+<script>if (window.mermaid) mermaid.initialize({ startOnLoad: false, theme: "default" });</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -119,7 +119,7 @@ helpers beside the other entries that a module imports (<a href="https://bristol
 <p><strong>own</strong>&lt;<code>T</code>&gt;(<code>record</code>,
 <code>key</code>): <code>T</code> | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L32" class="external-link">srcts/util/index.ts:32</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L32" class="external-link">srcts/util/index.ts:32</a></p>
 <p>The value that <code>record</code> holds under <code>key</code>
 itself, or undefined, so that a key such as “constructor”, as an id may
 be, is never read off the prototype.</p>
@@ -180,7 +180,7 @@ be, is never read off the prototype.</p>
 <p><strong>isObject</strong>(<code>x</code>):
 <code>x is Readonly&lt;Record&lt;string, Json&gt;&gt;</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L59" class="external-link">srcts/util/index.ts:59</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L59" class="external-link">srcts/util/index.ts:59</a></p>
 <p>Whether a JSON value is an object, which an array is not, so that its
 values are JSON values too.</p>
 <div class="section level4">
@@ -213,7 +213,7 @@ values are JSON values too.</p>
 <p><strong>isObject</strong>(<code>x</code>):
 <code>x is Readonly&lt;Record&lt;string, unknown&gt;&gt;</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L61" class="external-link">srcts/util/index.ts:61</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L61" class="external-link">srcts/util/index.ts:61</a></p>
 <p>Whether <code>x</code> is an object, which neither an array nor null
 is.</p>
 <div class="section level4">
@@ -245,7 +245,7 @@ is.</p>
 <p><strong>jsonEqual</strong>(<code>a</code>, <code>b</code>):
 <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L71" class="external-link">srcts/util/index.ts:71</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L71" class="external-link">srcts/util/index.ts:71</a></p>
 <p>Whether two values are equal as JSON values are: the same scalar,
 arrays of equal values in the same order, or objects of equal values
 under the same keys, in any order.</p>
@@ -283,7 +283,7 @@ under the same keys, in any order.</p>
 <p><strong>errorMessage</strong>(<code>error</code>):
 <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L43" class="external-link">srcts/util/index.ts:43</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L43" class="external-link">srcts/util/index.ts:43</a></p>
 <p>What an error says, without the name of its class: the message of an
 Error, or a thrown value that is no Error as a string.</p>
 <div class="section level3">
@@ -313,7 +313,7 @@ Error, or a thrown value that is no Error as a string.</p>
 <blockquote>
 <p><strong>asError</strong>(<code>error</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error" class="external-link"><code>Error</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L51" class="external-link">srcts/util/index.ts:51</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L51" class="external-link">srcts/util/index.ts:51</a></p>
 <p>What was thrown, as an Error. A value that is no Error, such as a
 string, becomes an Error that says it.</p>
 <div class="section level3">
@@ -343,7 +343,7 @@ string, becomes an Error that says it.</p>
 <blockquote>
 <p><strong>listing</strong>(<code>items</code>): <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L91" class="external-link">srcts/util/index.ts:91</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L91" class="external-link">srcts/util/index.ts:91</a></p>
 <p>A list in prose: “a”, “a and b”, “a, b and c”.</p>
 <div class="section level3">
 <h3 id="parameters-6">Parameters<a class="anchor" aria-label="anchor" href="#parameters-6"></a>
@@ -372,7 +372,7 @@ string, becomes an Error that says it.</p>
 <blockquote>
 <p><strong>asNumber</strong>(<code>text</code>): <code>number</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L101" class="external-link">srcts/util/index.ts:101</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L101" class="external-link">srcts/util/index.ts:101</a></p>
 <p>The number that text holds, such as an environment variable’s value,
 or NaN where it holds no finite number, as ““,”a” and “Inf” do, while
 Number() reads “” as 0.</p>
@@ -404,7 +404,7 @@ Number() reads “” as 0.</p>
 <p><strong>asLogical</strong>(<code>text</code>): <code>boolean</code> |
 <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L111" class="external-link">srcts/util/index.ts:111</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L111" class="external-link">srcts/util/index.ts:111</a></p>
 <p>A logical from text, such as an environment variable’s value, as R’s
 as.logical() reads the text without the spaces around it, or undefined
 where R reads NA.</p>
@@ -436,7 +436,7 @@ where R reads NA.</p>
 <p><strong>download</strong>(<code>text</code>, <code>name</code>,
 <code>doc?</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L123" class="external-link">srcts/util/index.ts:123</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L123" class="external-link">srcts/util/index.ts:123</a></p>
 <p>Has the browser download the text as a JSON file of the name given,
 as the Save of core’s storage plugin downloads a board. It reaches for
 <code>doc</code>, the page’s document unless given, only as it runs.</p>
@@ -487,7 +487,7 @@ as the Save of core’s storage plugin downloads a board. It reaches for
 <p><strong>pickFile</strong>(<code>doc?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>string</code>
 | <code>null</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/util/index.ts#L147" class="external-link">srcts/util/index.ts:147</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L147" class="external-link">srcts/util/index.ts:147</a></p>
 <p>Asks the user for a JSON file, and resolves with its text, or with
 null where the user picks none. It rejects where the browser cannot read
 the file. A browser shows its file picker only within the user’s click

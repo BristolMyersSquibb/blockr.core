@@ -11,7 +11,7 @@
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Store">
 <meta name="robots" content="noindex">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.5.0/mermaid.min.js" integrity="sha512-3EZqKCkk3nMLmbrI7mfry81KH7dkzy/BoDfQrodwLQnS/RbsVlERdYP6J0oiJegRUxSOmx7Y35WNbVKSw7mipw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><style>small.dont-index:has(a[href*="/vignettes/articles/typescript/"]) { display: none; }</style>
+<script>if (window.mermaid) mermaid.initialize({ startOnLoad: false, theme: "default" });</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -104,7 +104,7 @@ change to the board passes through it.</p>
 <div class="section level2">
 <h2 id="store">Store<a class="anchor" aria-label="anchor" href="#store"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L64" class="external-link">srcts/store/store.ts:64</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L64" class="external-link">srcts/store/store.ts:64</a></p>
 <p>The store, which holds a board, and through which every change to it
 passes, as a delta, whoever makes it. There is one per board, which core
 creates and hands to plugins, a frontend among them, and to modules
@@ -139,7 +139,7 @@ checks and undoes a step, and how it opens and saves a board (<a href="https://b
 <td><code>readonly</code></td>
 <td><a href="Plugins.html#plugins"><code>Plugins</code></a></td>
 <td>The plugin classes packages define, by id.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L263" class="external-link">srcts/store/store.ts:263</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L263" class="external-link">srcts/store/store.ts:263</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -148,7 +148,7 @@ checks and undoes a step, and how it opens and saves a board (<a href="https://b
 <td><code>readonly</code></td>
 <td><a href="Board-options.html#options"><code>Options</code></a></td>
 <td>The board options packages define, by id.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L265" class="external-link">srcts/store/store.ts:265</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L265" class="external-link">srcts/store/store.ts:265</a></td>
 </tr>
 </tbody>
 </table>
@@ -162,7 +162,7 @@ checks and undoes a step, and how it opens and saves a board (<a href="https://b
 <blockquote>
 <p><strong>board</strong>(): <a href="Board.html#board"><code>Board</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L69" class="external-link">srcts/store/store.ts:69</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L69" class="external-link">srcts/store/store.ts:69</a></p>
 <p>The current board, whose changes subscribe() announces. The store
 holds none until it opens one, and throws until then.</p>
 <div class="section level5">
@@ -177,7 +177,7 @@ holds none until it opens one, and throws until then.</p>
 <blockquote>
 <p><strong>hasBoard</strong>(): <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L71" class="external-link">srcts/store/store.ts:71</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L71" class="external-link">srcts/store/store.ts:71</a></p>
 <p>Whether the store holds a board. It holds one once it has opened
 one.</p>
 <div class="section level5">
@@ -192,7 +192,7 @@ one.</p>
 <blockquote>
 <p><strong>locked</strong>(<code>block</code>): <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L78" class="external-link">srcts/store/store.ts:78</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L78" class="external-link">srcts/store/store.ts:78</a></p>
 <p>Whether a lock fixes the block’s state: the board lock is on and the
 block’s <code>locked</code> is not false, so that a block whose
 <code>locked</code> is null follows the board lock. A frontend reads it,
@@ -225,7 +225,7 @@ reader may still change.</p>
 <p><strong>subscribe</strong>(<code>fn</code>): () =&gt;
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L83" class="external-link">srcts/store/store.ts:83</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L83" class="external-link">srcts/store/store.ts:83</a></p>
 <p>Calls <code>fn</code> after every commit, once for each delta as
 expanded, and after every opening of a board, with the board as it then
 is.</p>
@@ -258,7 +258,7 @@ is.</p>
 <p><strong>apply</strong>(<code>delta</code>, <code>origin?</code>,
 <code>opts?</code>): <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L116" class="external-link">srcts/store/store.ts:116</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L116" class="external-link">srcts/store/store.ts:116</a></p>
 <p>Expands, checks, commits and announces the deltas as one step of the
 origin, “user” unless given, or throws a <a href="#storeerror">StoreError</a> naming what rejected them, having
 changed nothing. What changes nothing makes no step: a delta that
@@ -340,7 +340,7 @@ redo() and open().</p>
 <blockquote>
 <p><strong>dryRun</strong>(<code>delta</code>): <a href="Board.html#board"><code>Board</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L132" class="external-link">srcts/store/store.ts:132</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L132" class="external-link">srcts/store/store.ts:132</a></p>
 <p>The board that the deltas leave as apply() applies them: it expands
 and checks them as apply() does, or throws the <a href="#storeerror">StoreError</a> that apply() would throw for them, but
 commits nothing, announces nothing and keeps no undo step. So it may run
@@ -376,7 +376,7 @@ between the deltas of the step, where no afterStep has run yet.</p>
 <blockquote>
 <p><strong>open</strong>(<code>text?</code>, <code>opts?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="Saving-and-opening.html#dropped"><code>Dropped</code></a>[]&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L148" class="external-link">srcts/store/store.ts:148</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L148" class="external-link">srcts/store/store.ts:148</a></p>
 <p>Opens a JSON board given as its text, or where no text is given, the
 opening board that R sent with the reply to <code>hello</code> that the
 store was created with. It opens either with that reply’s block
@@ -428,7 +428,7 @@ rejects.</p>
 <blockquote>
 <p><strong>check</strong>(<code>text?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="Saving-and-opening.html#dropped"><code>Dropped</code></a>[]&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L158" class="external-link">srcts/store/store.ts:158</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L158" class="external-link">srcts/store/store.ts:158</a></p>
 <p>Opens a JSON board given as its text, or where no text is given, the
 opening board, as open() would, with what is registered and the store’s
 reply to <code>hello</code>, without holding it: it resolves with what
@@ -464,7 +464,7 @@ checks a board this way before it stops the core on the page for it.</p>
 <code>dropped</code>: <a href="Saving-and-opening.html#dropped"><code>Dropped</code></a>[];
 }&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L178" class="external-link">srcts/store/store.ts:178</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L178" class="external-link">srcts/store/store.ts:178</a></p>
 <p>The board that opening a JSON board given as its text would give, and
 what opening it would drop, as the DAG’s Paste reads a copied board. It
 opens the text as check() does, and holds nothing. The board it resolves
@@ -519,7 +519,7 @@ ignores the notifier, as it does for open().</p>
 <blockquote>
 <p><strong>jsonBoard</strong>(): <a href="Saving-and-opening.html#jsonboard"><code>JsonBoard</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L207" class="external-link">srcts/store/store.ts:207</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L207" class="external-link">srcts/store/store.ts:207</a></p>
 <p>The board as a JSON board, as a file holds it. It records the version
 of each package that the board’s content comes from, as the reply to
 <code>hello</code> gives it: the package of the class of each plugin
@@ -546,7 +546,7 @@ but no file saves, as Board options that stay with the user has it (<a href="htt
 <blockquote>
 <p><strong>save</strong>(): <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L217" class="external-link">srcts/store/store.ts:217</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L217" class="external-link">srcts/store/store.ts:217</a></p>
 <p>The text of the board’s file: its JSON board, written with
 JSON.stringify(), indented by two spaces and ending in a newline, as R
 writes the fixtures of boards. The store opens the text to the same
@@ -567,7 +567,7 @@ gone.</p>
 <p><strong>undo</strong>(<code>origin?</code>, <code>opts?</code>):
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L247" class="external-link">srcts/store/store.ts:247</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L247" class="external-link">srcts/store/store.ts:247</a></p>
 <p>Takes back a step. The store keeps one undo list and one redo list
 for the steps of every origin, in the order the board took them, so that
 the user’s Undo takes back the assistant’s edits as it takes back the
@@ -628,7 +628,7 @@ never changes what the board computes.</p>
 <blockquote>
 <p><strong>redo</strong>(<code>opts?</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L256" class="external-link">srcts/store/store.ts:256</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L256" class="external-link">srcts/store/store.ts:256</a></p>
 <p>Applies again the redo list’s last step, the one that the last undo
 took back, and puts it back onto the end of the undo list. A step keeps
 its origin through undo and redo, so that once redo() has applied the
@@ -670,7 +670,7 @@ is and a step of its own, and it throws as undo() does.</p>
 <p><strong>canUndo</strong>(<code>origin?</code>):
 <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L258" class="external-link">srcts/store/store.ts:258</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L258" class="external-link">srcts/store/store.ts:258</a></p>
 <p>Whether the undo list holds a step, of the origin given if any.</p>
 <div class="section level5">
 <h5 id="parameters-9">Parameters<a class="anchor" aria-label="anchor" href="#parameters-9"></a>
@@ -698,7 +698,7 @@ is and a step of its own, and it throws as undo() does.</p>
 <blockquote>
 <p><strong>canRedo</strong>(): <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L260" class="external-link">srcts/store/store.ts:260</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L260" class="external-link">srcts/store/store.ts:260</a></p>
 <p>Whether the redo list holds a step.</p>
 <div class="section level5">
 <h5 id="returns-14">Returns<a class="anchor" aria-label="anchor" href="#returns-14"></a>
@@ -712,7 +712,7 @@ is and a step of its own, and it throws as undo() does.</p>
 <blockquote>
 <p><strong>blockRegistry</strong>(): <code>ReadonlyMap</code>&lt;<a href="Board.html#registryid"><code>RegistryId</code></a>, <a href="Blocks.html#registryentry"><code>RegistryEntry</code></a>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L270" class="external-link">srcts/store/store.ts:270</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L270" class="external-link">srcts/store/store.ts:270</a></p>
 <p>The block registry’s entries that the store opened the board with,
 from the reply to <code>hello</code>.</p>
 <div class="section level5">
@@ -728,7 +728,7 @@ from the reply to <code>hello</code>.</p>
 <p><strong>packages</strong>(): <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <code>string</code>&gt;&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L275" class="external-link">srcts/store/store.ts:275</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L275" class="external-link">srcts/store/store.ts:275</a></p>
 <p>The versions of the packages that R loaded, by name, from the reply
 to <code>hello</code>.</p>
 <div class="section level5">
@@ -745,7 +745,7 @@ to <code>hello</code>.</p>
 <p><strong>editId</strong>(<code>of</code>): <code>number</code> |
 <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L282" class="external-link">srcts/store/store.ts:282</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L282" class="external-link">srcts/store/store.ts:282</a></p>
 <p>The edit id of a block or of a plugin, by the id of its class, which
 only their own edits change and which a delta names to be refused where
 another edit came first.</p>
@@ -784,7 +784,7 @@ another edit came first.</p>
 <p><strong>Change</strong> = { <code>delta</code>: <a href="#delta"><code>Delta</code></a>; <code>origin</code>: <a href="#origin"><code>Origin</code></a>; } | { <code>opened</code>: <a href="Board.html#board"><code>Board</code></a>; <code>dropped</code>:
 readonly <a href="Saving-and-opening.html#dropped"><code>Dropped</code></a>[]; }</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L39" class="external-link">srcts/store/store.ts:39</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L39" class="external-link">srcts/store/store.ts:39</a></p>
 <p>What subscribe() announces: a delta that the store committed, with
 its origin, or a board that the store opened, with what it dropped.</p>
 <div class="section level3">
@@ -813,13 +813,13 @@ its origin, or a board that the store opened, with what it dropped.</p>
 <td><code>delta</code></td>
 <td><a href="#delta"><code>Delta</code></a></td>
 <td>The delta, as expanded.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L42" class="external-link">srcts/store/store.ts:42</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L42" class="external-link">srcts/store/store.ts:42</a></td>
 </tr>
 <tr class="even">
 <td><code>origin</code></td>
 <td><a href="#origin"><code>Origin</code></a></td>
 <td>Who made the step that the delta is of.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L44" class="external-link">srcts/store/store.ts:44</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L44" class="external-link">srcts/store/store.ts:44</a></td>
 </tr>
 </tbody>
 </table>
@@ -848,13 +848,13 @@ readonly <a href="Saving-and-opening.html#dropped"><code>Dropped</code></a>[]; }
 <td><code>opened</code></td>
 <td><a href="Board.html#board"><code>Board</code></a></td>
 <td>The board that the store opened.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L48" class="external-link">srcts/store/store.ts:48</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L48" class="external-link">srcts/store/store.ts:48</a></td>
 </tr>
 <tr class="even">
 <td><code>dropped</code></td>
 <td>readonly <a href="Saving-and-opening.html#dropped"><code>Dropped</code></a>[]</td>
 <td>What the store dropped as it opened the board.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/store.ts#L50" class="external-link">srcts/store/store.ts:50</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/store.ts#L50" class="external-link">srcts/store/store.ts:50</a></td>
 </tr>
 </tbody>
 </table>
@@ -868,7 +868,7 @@ readonly <a href="Saving-and-opening.html#dropped"><code>Dropped</code></a>[]; }
 <blockquote>
 <p><strong>Origin</strong> = <code>string</code> | <a href="Board.html#pluginclassid"><code>PluginClassId</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L32" class="external-link">srcts/store/delta.ts:32</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L32" class="external-link">srcts/store/delta.ts:32</a></p>
 <p>Who made a change: “user” unless its maker names another. A plugin
 names its own steps by the id of its class, as the dock names the delta
 that it applies as it starts, so that what reads a step finds the plugin
@@ -883,7 +883,7 @@ origin takes back that origin’s last step, as <a href="#storeundo"><code>Store
 <div class="section level2">
 <h2 id="delta">Delta<a class="anchor" aria-label="anchor" href="#delta"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L63" class="external-link">srcts/store/delta.ts:63</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L63" class="external-link">srcts/store/delta.ts:63</a></p>
 <p>A change to the board, the one shape in which every change to the
 board travels, whoever makes it: core’s objects, the board options and
 the board’s name in the <code>add</code>, <code>mod</code> and
@@ -923,7 +923,7 @@ expands, commits and checks it (<a href="https://bristolmyerssquibb.github.io/bl
 <td><code>readonly</code></td>
 <td><code>object</code></td>
 <td>What it changes of the board’s blocks.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L65" class="external-link">srcts/store/delta.ts:65</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L65" class="external-link">srcts/store/delta.ts:65</a></td>
 </tr>
 <tr class="even">
 <td><code>blocks.add?</code></td>
@@ -932,7 +932,7 @@ expands, commits and checks it (<a href="https://bristolmyerssquibb.github.io/bl
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="Board.html#block"><code>Block</code></a>&gt;&gt;</td>
 <td>The blocks that it adds, by their ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L67" class="external-link">srcts/store/delta.ts:67</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L67" class="external-link">srcts/store/delta.ts:67</a></td>
 </tr>
 <tr class="odd">
 <td><code>blocks.mod?</code></td>
@@ -941,14 +941,14 @@ expands, commits and checks it (<a href="https://bristolmyerssquibb.github.io/bl
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="#blockmod"><code>BlockMod</code></a>&gt;&gt;</td>
 <td>What it changes of blocks that the board holds, by their ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L69" class="external-link">srcts/store/delta.ts:69</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L69" class="external-link">srcts/store/delta.ts:69</a></td>
 </tr>
 <tr class="even">
 <td><code>blocks.rm?</code></td>
 <td><code>readonly</code></td>
 <td>readonly <code>string</code>[]</td>
 <td>The blocks that it removes, by their ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L71" class="external-link">srcts/store/delta.ts:71</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L71" class="external-link">srcts/store/delta.ts:71</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -957,7 +957,7 @@ expands, commits and checks it (<a href="https://bristolmyerssquibb.github.io/bl
 <td><code>readonly</code></td>
 <td><code>object</code></td>
 <td>What it changes of the board’s links.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L74" class="external-link">srcts/store/delta.ts:74</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L74" class="external-link">srcts/store/delta.ts:74</a></td>
 </tr>
 <tr class="even">
 <td><code>links.add?</code></td>
@@ -966,7 +966,7 @@ expands, commits and checks it (<a href="https://bristolmyerssquibb.github.io/bl
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="Board.html#link"><code>Link</code></a>&gt;&gt;</td>
 <td>The links that it adds, by their ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L76" class="external-link">srcts/store/delta.ts:76</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L76" class="external-link">srcts/store/delta.ts:76</a></td>
 </tr>
 <tr class="odd">
 <td><code>links.mod?</code></td>
@@ -976,14 +976,14 @@ expands, commits and checks it (<a href="https://bristolmyerssquibb.github.io/bl
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" class="external-link"><code>Partial</code></a>&lt;<a href="Board.html#link"><code>Link</code></a>&gt;&gt;&gt;</td>
 <td>The properties that it sets of links that the board holds, by their
 ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L80" class="external-link">srcts/store/delta.ts:80</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L80" class="external-link">srcts/store/delta.ts:80</a></td>
 </tr>
 <tr class="even">
 <td><code>links.rm?</code></td>
 <td><code>readonly</code></td>
 <td>readonly <code>string</code>[]</td>
 <td>The links that it removes, by their ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L82" class="external-link">srcts/store/delta.ts:82</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L82" class="external-link">srcts/store/delta.ts:82</a></td>
 </tr>
 <tr class="odd">
 <td><code>links.before?</code></td>
@@ -997,7 +997,7 @@ link goes there as the delta adds it. A link that the board holds moves
 there, keeping its id and its ends, in the order that
 <code>before</code> names the links. A link that the delta removes
 leaves its place to the one named to go before it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L92" class="external-link">srcts/store/delta.ts:92</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L92" class="external-link">srcts/store/delta.ts:92</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1006,7 +1006,7 @@ leaves its place to the one named to go before it.</td>
 <td><code>readonly</code></td>
 <td><code>object</code></td>
 <td>What it changes of the board’s stacks.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L95" class="external-link">srcts/store/delta.ts:95</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L95" class="external-link">srcts/store/delta.ts:95</a></td>
 </tr>
 <tr class="odd">
 <td><code>stacks.add?</code></td>
@@ -1015,7 +1015,7 @@ leaves its place to the one named to go before it.</td>
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="Board.html#stack"><code>Stack</code></a>&gt;&gt;</td>
 <td>The stacks that it adds, by their ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L97" class="external-link">srcts/store/delta.ts:97</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L97" class="external-link">srcts/store/delta.ts:97</a></td>
 </tr>
 <tr class="even">
 <td><code>stacks.mod?</code></td>
@@ -1025,14 +1025,14 @@ leaves its place to the one named to go before it.</td>
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" class="external-link"><code>Partial</code></a>&lt;<a href="Board.html#stack"><code>Stack</code></a>&gt;&gt;&gt;</td>
 <td>The properties that it sets of stacks that the board holds, by their
 ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L101" class="external-link">srcts/store/delta.ts:101</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L101" class="external-link">srcts/store/delta.ts:101</a></td>
 </tr>
 <tr class="odd">
 <td><code>stacks.rm?</code></td>
 <td><code>readonly</code></td>
 <td>readonly <code>string</code>[]</td>
 <td>The stacks that it removes, by their ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L103" class="external-link">srcts/store/delta.ts:103</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L103" class="external-link">srcts/store/delta.ts:103</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1042,7 +1042,7 @@ ids.</td>
 <td><a href="#values"><code>Values</code></a></td>
 <td>The values of board options that it sets and removes, by the board
 options’ ids.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L109" class="external-link">srcts/store/delta.ts:109</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L109" class="external-link">srcts/store/delta.ts:109</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1051,7 +1051,7 @@ options’ ids.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The board’s new name.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L111" class="external-link">srcts/store/delta.ts:111</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L111" class="external-link">srcts/store/delta.ts:111</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1061,7 +1061,7 @@ options’ ids.</td>
 <td>readonly <a href="#patch"><code>Patch</code></a>[]</td>
 <td>What it changes of the state of the board’s plugins, in the order
 that they apply.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L116" class="external-link">srcts/store/delta.ts:116</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L116" class="external-link">srcts/store/delta.ts:116</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1073,7 +1073,7 @@ that they apply.</td>
 command registry sets it on each delta of a command with
 <code>undo: false</code>. The store keeps no inverse of such a delta, as
 it keeps no board option values.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L122" class="external-link">srcts/store/delta.ts:122</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L122" class="external-link">srcts/store/delta.ts:122</a></td>
 </tr>
 </tbody>
 </table>
@@ -1083,7 +1083,7 @@ it keeps no board option values.</td>
 <div class="section level2">
 <h2 id="blockmod">BlockMod<a class="anchor" aria-label="anchor" href="#blockmod"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L154" class="external-link">srcts/store/delta.ts:154</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L154" class="external-link">srcts/store/delta.ts:154</a></p>
 <p>What a delta changes of a block that the board holds.</p>
 <div class="section level3">
 <h3 id="properties-2">Properties<a class="anchor" aria-label="anchor" href="#properties-2"></a>
@@ -1112,7 +1112,7 @@ it keeps no board option values.</td>
 <td><code>number</code></td>
 <td>The block’s edit id that the change was built on, which a command
 leaves out and the command registry fills in.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L159" class="external-link">srcts/store/delta.ts:159</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L159" class="external-link">srcts/store/delta.ts:159</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1124,7 +1124,7 @@ leaves out and the command registry fills in.</td>
 <a href="JSON.html#json"><code>Json</code></a>&gt;&gt;</td>
 <td>The state args that it sets, by name, while the block keeps its
 others.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L161" class="external-link">srcts/store/delta.ts:161</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L161" class="external-link">srcts/store/delta.ts:161</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1134,7 +1134,7 @@ others.</td>
 <td>readonly <code>string</code>[]</td>
 <td>State args to remove, since an arg without a default starts unset
 and a null would reach <code>expr</code> as NULL.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L166" class="external-link">srcts/store/delta.ts:166</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L166" class="external-link">srcts/store/delta.ts:166</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1143,7 +1143,7 @@ and a null would reach <code>expr</code> as NULL.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The block’s new name.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L168" class="external-link">srcts/store/delta.ts:168</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L168" class="external-link">srcts/store/delta.ts:168</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1155,7 +1155,7 @@ and a null would reach <code>expr</code> as NULL.</td>
 </td>
 <td>The block’s lock: true, false or null, which follows the board
 lock.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L170" class="external-link">srcts/store/delta.ts:170</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L170" class="external-link">srcts/store/delta.ts:170</a></td>
 </tr>
 </tbody>
 </table>
@@ -1165,7 +1165,7 @@ lock.</td>
 <div class="section level2">
 <h2 id="values">Values<a class="anchor" aria-label="anchor" href="#values"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L138" class="external-link">srcts/store/delta.ts:138</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L138" class="external-link">srcts/store/delta.ts:138</a></p>
 <p>The board option values that a delta sets, each by the board option’s
 id and its value, as
 <code>[{ id: core.id("blockr.core", "n_rows"), value: 50 }]</code>, and
@@ -1198,7 +1198,7 @@ redo leave them as they are.</p>
 <td><code>readonly</code></td>
 <td>readonly <a href="#optionvalue"><code>OptionValue</code></a>[]</td>
 <td>The values that it sets, each with the board option’s id.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L140" class="external-link">srcts/store/delta.ts:140</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L140" class="external-link">srcts/store/delta.ts:140</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1207,7 +1207,7 @@ redo leave them as they are.</p>
 <td><code>readonly</code></td>
 <td>readonly <a href="Board.html#optionid"><code>OptionId</code></a>[]</td>
 <td>The ids of the board options whose values it removes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L142" class="external-link">srcts/store/delta.ts:142</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L142" class="external-link">srcts/store/delta.ts:142</a></td>
 </tr>
 </tbody>
 </table>
@@ -1217,7 +1217,7 @@ redo leave them as they are.</p>
 <div class="section level2">
 <h2 id="optionvalue">OptionValue<a class="anchor" aria-label="anchor" href="#optionvalue"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L146" class="external-link">srcts/store/delta.ts:146</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L146" class="external-link">srcts/store/delta.ts:146</a></p>
 <p>A board option’s value that a delta sets.</p>
 <div class="section level3">
 <h3 id="properties-4">Properties<a class="anchor" aria-label="anchor" href="#properties-4"></a>
@@ -1245,7 +1245,7 @@ redo leave them as they are.</p>
 <td><code>readonly</code></td>
 <td><a href="Board.html#optionid"><code>OptionId</code></a></td>
 <td>The board option’s id.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L148" class="external-link">srcts/store/delta.ts:148</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L148" class="external-link">srcts/store/delta.ts:148</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1254,7 +1254,7 @@ redo leave them as they are.</p>
 <td><code>readonly</code></td>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>The value.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L150" class="external-link">srcts/store/delta.ts:150</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L150" class="external-link">srcts/store/delta.ts:150</a></td>
 </tr>
 </tbody>
 </table>
@@ -1264,7 +1264,7 @@ redo leave them as they are.</p>
 <div class="section level2">
 <h2 id="patch">Patch<a class="anchor" aria-label="anchor" href="#patch"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L183" class="external-link">srcts/store/delta.ts:183</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L183" class="external-link">srcts/store/delta.ts:183</a></p>
 <p>A change to the state of the board’s plugins, in the shape of a JSON
 Patch operation (RFC 6902): its path is a JSON Pointer from the board’s
 root, under “/plugins”, whose second and third segments name the plugin
@@ -1302,7 +1302,7 @@ app sets the plugins that run.</p>
 <code>"replace"</code>
 </td>
 <td>Whether it adds, removes or replaces the value at the path.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L185" class="external-link">srcts/store/delta.ts:185</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L185" class="external-link">srcts/store/delta.ts:185</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1312,7 +1312,7 @@ app sets the plugins that run.</p>
 <td><code>string</code></td>
 <td>The JSON Pointer of the value that it changes, from the board’s
 root.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L187" class="external-link">srcts/store/delta.ts:187</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L187" class="external-link">srcts/store/delta.ts:187</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1322,7 +1322,7 @@ root.</td>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>What an <code>add</code> or a <code>replace</code> puts at the
 path.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L189" class="external-link">srcts/store/delta.ts:189</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L189" class="external-link">srcts/store/delta.ts:189</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1332,7 +1332,7 @@ path.</td>
 <td><code>number</code></td>
 <td>The plugin’s edit id that the patch was built on, which a command
 leaves out and the command registry fills in.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/delta.ts#L194" class="external-link">srcts/store/delta.ts:194</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/delta.ts#L194" class="external-link">srcts/store/delta.ts:194</a></td>
 </tr>
 </tbody>
 </table>
@@ -1342,7 +1342,7 @@ leaves out and the command registry fills in.</td>
 <div class="section level2">
 <h2 id="storeerror">StoreError<a class="anchor" aria-label="anchor" href="#storeerror"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/error.ts#L13" class="external-link">srcts/store/error.ts:13</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/error.ts#L13" class="external-link">srcts/store/error.ts:13</a></p>
 <p>What the store throws where it refuses a delta, an undo or redo, or a
 board to open, with each failure in a sentence.</p>
 <div class="section level3">
@@ -1377,7 +1377,7 @@ board to open, with each failure in a sentence.</p>
 <td><code>readonly</code></td>
 <td>readonly <code>string</code>[]</td>
 <td>Each failure, in a sentence.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/4ee9b0173841f8b226a5fdfc9a3d879450bebfc8/srcts/store/error.ts#L15" class="external-link">srcts/store/error.ts:15</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/store/error.ts#L15" class="external-link">srcts/store/error.ts:15</a></td>
 </tr></tbody>
 </table>
 </div>
