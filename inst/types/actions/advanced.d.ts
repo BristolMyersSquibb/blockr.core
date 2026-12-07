@@ -1,5 +1,5 @@
 import type { Delta, Store } from "../store/index.ts";
-import type { PluginClassId } from "../types/board.ts";
+import type { BoardActionId, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Notification, Notifier } from "../types/core-api.ts";
 import type { Rendered } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
@@ -51,8 +51,9 @@ export type Place = NonNullable<FrontendModule["advanced"]>;
 export type PlaceArgs = Parameters<Place>[0];
 export type ShowDialog = (args: PlaceArgs, at: {
     readonly el: HTMLElement;
+    readonly id: BoardActionId;
     readonly signal?: AbortSignal;
-}) => (deltas?: readonly Delta[]) => void;
+}) => () => void;
 export interface Batching {
     readonly call?: string;
     readonly extend?: ((deltas: readonly Delta[]) => unknown) | undefined;
@@ -62,7 +63,7 @@ export interface AdvancedParts {
     readonly store: Pick<Store, "board" | "hasBoard" | "subscribe">;
     readonly core: () => CoreApi;
     readonly applies: (action: BoardAction, target: Target) => boolean;
-    readonly run: (batch: readonly CommandCall[], batching: Batching) => Promise<readonly Delta[]>;
+    readonly run: (batch: readonly CommandCall[], batching: Batching) => Promise<void>;
     readonly frontend: () => Place | undefined;
     readonly dialog: ShowDialog;
     readonly raise: (notification: Omit<Notification, "id">) => void;

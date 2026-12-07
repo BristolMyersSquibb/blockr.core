@@ -138,18 +138,6 @@ export function internedObject<T extends BoardObject>(object: T): T {
   return object;
 }
 
-// Whether two board objects are the same: of one kind, with ids that ===
-// finds equal. Two board objects that name one board option or one plugin are
-// the same only if both name it by the id that core's table holds, as
-// internedObject() gives them.
-export function sameObject(a: BoardObject, b: BoardObject): boolean {
-  if ("block" in a) return "block" in b && a.block === b.block;
-  if ("link" in a) return "link" in b && a.link === b.link;
-  if ("stack" in a) return "stack" in b && a.stack === b.stack;
-  if ("option" in a) return "option" in b && a.option === b.option;
-  return "plugin" in b && a.plugin === b.plugin;
-}
-
 // Board objects, by their ids, in a set for each kind. A block, a link and a
 // stack may have the same id. A Set finds an id by ===, so it finds a board
 // option or a plugin only by the id that core's table holds, as

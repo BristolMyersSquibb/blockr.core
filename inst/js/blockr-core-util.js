@@ -36,8 +36,9 @@ function asLogical(text) {
   if (["FALSE", "false", "False", "F"].includes(trimmed)) return false;
   return void 0;
 }
-function download(text, name, doc = document) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+function download(file, name, doc = document) {
+  const blob = typeof file === "string" ? new Blob([file], { type: "application/json" }) : file;
+  const url = URL.createObjectURL(blob);
   const link = doc.createElement("a");
   link.href = url;
   link.download = name;
@@ -77,19 +78,12 @@ function pickFile(doc = document) {
     input.click();
   });
 }
-function fileName(board, now = /* @__PURE__ */ new Date()) {
-  const two = (n) => String(n).padStart(2, "0");
-  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
-  return `${board.id}_${date}_${time}.json`;
-}
 export {
   asError,
   asLogical,
   asNumber,
   download,
   errorMessage,
-  fileName,
   isObject,
   jsonEqual,
   listing,

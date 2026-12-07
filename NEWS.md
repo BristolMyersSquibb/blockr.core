@@ -415,13 +415,13 @@
   A storage control is a button, a menu of further controls or a status.
   The controls save and open boards themselves, and leave out what a lock fixes.
   Core's own storage plugin, whose class, `blockr.core-file_storage_plugin`, core registers as it starts, gives two buttons: Save, which saves the board as a download, and Open, which opens an upload and which it leaves out under the load lock (#567).
-* Core's basic frontend draws the storage controls that `core.plugins.storage()` gives at the end of its toolbar, and none where the app runs no storage plugin.
+* Core's basic frontend draws the storage controls that `core.plugins.storage()` gives in its toolbar, before Undo, Redo and Options, and none where the app runs no storage plugin.
   It draws them again whenever `subscribe()` calls back, binds the `shortcut` of each button, such as `Mod+S`, and tells the user why a button failed.
   It shows the UI of each plugin whose class has a `ui` in a section of its own, beside the board on a wide page and above it on a narrow one.
   The user collapses or expands each plugin's section, and each stack's group of cards.
   A card gives its block focus as the user clicks into it or moves the keyboard's focus into it.
   Beside the edits that the store refused, the frontend shows the notifications that the modules of packages raise, in the color of their severity, and the one in which core names what the store dropped as a board opened.
-  On a locked board, the toolbar keeps the board options and the storage controls (#507, #558, #567).
+  On a locked board, the toolbar keeps the board options and the storage controls (#507, #558, #567, #976).
 * A plugin shows a block or a plugin under every frontend through the `show()` of `CoreApi`, which takes `{ block }` or `{ plugin }`, gives a block focus, and calls the `show()` of the frontend's module where it has one.
   It reads which blocks and plugins the user sees in the `onScreen` of `CoreApi`, which the frontend sets, and which is `null` until it does.
   Core's basic frontend opens the group of the block's stack, or the plugin's section, where the user collapsed it, and scrolls the card or the section into view, leaving the keyboard's focus where it is.
@@ -850,12 +850,12 @@
   So a modal opens above the dock's bar, its options sidebar and its toasts, and so does the list of a select in it.
   The modal took a `z-index` of 50 until now, and a popover the 100000 that React Aria writes on it (#756).
 * Core's basic frontend draws with the new components of the SDK.
-  Its toolbar is a `Toolbar`, with a `Separator` between the board options, undo and redo, and the storage controls.
+  Its toolbar is a `Toolbar`, with a `Separator` between the storage controls, undo and redo, and the board options.
   A storage menu inside another opens beside its row, where the menu showed it as a group of its items.
   The tooltips of a storage control, of the warning that the storage controls failed, and of the button of the select that clears are tooltips of the SDK, which the keyboard reaches too, in place of `title` attributes.
   A disabled storage button shows its tooltip as text after it, since React Aria shows no tooltip for a disabled control.
   A chip of the select of several whose text it cuts off shows the text whole in a tooltip.
-  The groups of the stacks, the sections of the plugins and those of the Edit board plugin are disclosures, and the file browser block's directory is breadcrumbs (#756).
+  The groups of the stacks, the sections of the plugins and those of the Edit board plugin are disclosures, and the file browser block's directory is breadcrumbs (#756, #976).
 * The toasts of core's basic frontend are those of the SDK.
   A modal leaves them within reach, so they no longer move into a dialog that is open, and F6 moves the focus to them.
   While the pointer rests on the toasts or the focus is in them, every message's toast waits, where only the toast under the pointer or the focus waited until now (#756).
@@ -893,11 +893,12 @@
   The icon hands the advanced action the level's `picked` or the item's `advanced`, and the text in the level's filter.
   Core shows the advanced action in the `advanced` that the caller of `menu()` or `trigger()` gives, or else in the frontend's place, or else in core's dialog, a modal dialog at least 420 pixels wide.
   The frontend's place is the new `advanced` member of a frontend's module.
-  It gets the board action's ID, a title, the target, a `mount()` and a `close()`.
-  It returns the function that core calls with the deltas of the batch once `done()` ends the advanced action.
+  It gets the board action's label as a title, the target, a `mount()` and a `close()`, and mounts the advanced action once.
+  It returns the function that core calls once the advanced action ends.
+  The place then closes.
   The call `core.boardActions.mountAdvanced(el, id, target, picked)` renders an advanced action in a plugin's own room, where `done()` runs the batch and core renders the advanced action again.
   Where a board object that the target names leaves the board, core ends the advanced action, as a `done()` without a batch does.
-  The `advanced()` of `stubCore()` gives the advanced action that core's dialog shows, and `StubMenu` gains `openAdvanced()`, which clicks an open icon (#744).
+  The `advanced()` of `stubCore()` gives the advanced action that core's dialog shows, and `StubMenu` gains `openAdvanced()`, which clicks an open icon (#744, #961).
 * Core registers its four board actions that add a block: Add block on the board, Append block and Prepend block on a block, and Insert block on a link.
   Prepend block applies only to a block with an input that no link feeds, and under the board lock none of the four applies.
   The quick action of each holds a filter and a row for each block class, under the heading of its category, with the class's icon and its package.
@@ -1155,17 +1156,14 @@
 * The function `reactModule()` makes the `ui` of a plugin class as well, since it hands its component every argument of `render()` but the element: `host` and `signal` for the UIs of block classes and board options and for renderers, and `core`, `plugin` and `signal` for a plugin's `ui`.
   So a plugin's `ui` is `reactModule(Panel)`, as core's Edit board plugin's is, where it wrote the React root by hand (#722).
 * Core's general helpers, `@blockr/core/util`, hold `download()` and `pickFile()` as well, with which the Save and the Open of core's storage plugin move a board's file between the page and the user's disk.
-  The function `download()` has the browser download a text as a JSON file of the name given.
+  The function `download()` has the browser download a text as a JSON file of the name given, or a blob as it is, such as a zip file.
   The function `pickFile()` asks the user for a JSON file, and resolves with its text, or with null where the user picks none.
-  So another storage plugin, such as blockr.storage's, uses core's helpers in place of copies of its own (#957).
+  So another storage plugin, such as blockr.storage's, uses core's helpers in place of copies of its own (#957, #982).
 * R's reply to `hello` says which of the app's plugins R runs as the frontend and which as the storage plugin, as `"frontend": true` and `"storage": true` in the plugin's entry.
   R tells them by whether the plugin's class extends `frontend_plugin` or `storage_plugin` in R.
   Core opens no board where the class of one of the app's plugins has `frontend` or `storage` and R does not run its plugin as such, or the other way around, and the page names the module that defines the class with its package.
   Until now, a package whose two sides disagreed got no error: the page drew with whichever of two frontends came first in the app's rows, showed the controls of whichever of two storage plugins came first, or showed no storage controls.
   The test helper `stubCore()` refuses such a class too, so a test that writes R's reply by hand says `frontend: true` in the entry of a frontend that it puts in place of core's basic frontend, and `storage: true` in that of a storage plugin (#950).
-* Core's general helpers, `@blockr/core/util`, hold `fileName()` as well, which names a board's file by the board's id and the local time, as `brisk_otter_2026-11-06_14-03-09.json`.
-  The Save of core's storage plugin names the file with it.
-  So another storage plugin, such as blockr.storage's, names a board's file as core does, with core's helper in place of a copy of its own (#972).
 
 # blockr.core 0.1.4
 

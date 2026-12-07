@@ -14,9 +14,9 @@
 // file, core tells the user why, and Open rejects, which a frontend logs.
 
 import type { Storage, StorageControl } from "../store/index.ts";
-import type { PluginClassId } from "../types/board.ts";
+import type { Board, PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
-import { asError, download, fileName, pickFile } from "../internal/index.ts";
+import { asError, download, pickFile } from "../internal/index.ts";
 
 const nothing = (): void => undefined;
 
@@ -95,4 +95,14 @@ async function openBoard(core: Pick<CoreApi, "store" | "notifications" | "log">,
     return;
   }
   if (text !== null) await core.store.open(text);
+}
+
+// The name of the board's file, as today's stack names it: the board's id and
+// the local time, as "brisk_otter_2026-11-06_14-03-09.json".
+function fileName(board: Pick<Board, "id">): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, "0");
+  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
+  return `${board.id}_${date}_${time}.json`;
 }

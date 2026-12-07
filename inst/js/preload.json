@@ -26,7 +26,7 @@
     "@blockr/core/ids",
     "@blockr/core/components"
   ],
-  "block-53cd2627.js": [
+  "block-07080dd6.js": [
     "react",
     "react-dom",
     "react-dom/client",
@@ -74,7 +74,7 @@
     "@blockr/core/util",
     "@blockr/core/ids"
   ],
-  "board-4f3e5903.js": [
+  "board-2f89aa4d.js": [
     "react-dom",
     "react-dom/client",
     "@blockr/ui",

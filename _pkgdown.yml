@@ -1,13 +1,8 @@
 url: https://bristolmyerssquibb.github.io/blockr.core/
 template:
+  package: blockr.ui
   bootstrap: 5
   light-switch: true
-  # The style hides the link to the source of each page of the TypeScript
-  # reference, a file that npm run docs writes and git ignores.
-  includes:
-    in_header: >
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.5.0/mermaid.min.js" integrity="sha512-3EZqKCkk3nMLmbrI7mfry81KH7dkzy/BoDfQrodwLQnS/RbsVlERdYP6J0oiJegRUxSOmx7Y35WNbVKSw7mipw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-      <style>small.dont-index:has(a[href*="/vignettes/articles/typescript/"]) { display: none; }</style>
 
 # The TypeScript reference is the pages that npm run docs writes into
 # vignettes/articles/typescript, and the client guides are the Quarto files

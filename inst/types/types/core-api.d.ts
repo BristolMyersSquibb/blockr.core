@@ -100,13 +100,10 @@ export interface CoreApi {
          * the batch, core tells the user why through a notification of the code
          * `board_edit_failed`, and where `run` throws, rejects or returns no
          * batch, through one of the code `board_action_failed`. The notifier takes
-         * either in place of core, with the board action. For an advanced action,
-         * `extend` and the notifier take part until it first ends, and only on the
-         * target that it opened on, so that a place that the user pinned, which
-         * mounts it again or on another target, runs the batches there without
-         * them. It opens no menu where on() gives the target none, or for a block
-         * that serve() serves alone, which shows no menu, and it closes the menu
-         * that is open. The keyboard's focus returns to `el` as the menu closes.
+         * either in place of core, with the board action. It opens no menu where
+         * on() gives the target none, or for a block that serve() serves alone,
+         * which shows no menu, and it closes the menu that is open. The keyboard's
+         * focus returns to `el` as the menu closes.
          * It throws for what is no target, and for options without `el` and
          * `anchor`.
          */
@@ -143,11 +140,10 @@ export interface CoreApi {
          * the failure. For an advanced action, it resolves once the advanced
          * action ends: once its done() has run a batch, or its place has closed
          * without one. A batch that the store refuses there leaves the advanced
-         * action open, whose done() rejects with the refusal. The caller's
-         * `extend` and notifier take part until then, on the target that the
-         * advanced action opened on, as menu() has it. It rejects for an id
-         * that no board action or role has, for what is no target, and for
-         * options without `el`.
+         * action open, whose done() rejects with the refusal. Core runs the batch
+         * of its done() with the caller's `extend` and notifier, as for menu().
+         * It rejects for an id that no board action or role has, for what is no
+         * target, and for options without `el`.
          */
         trigger(id: BoardActionId | string, target: Target, opts: {
             el: HTMLElement;
@@ -311,8 +307,7 @@ export interface CoreApi {
     /**
      * The board objects that the user selected, which whatever selects sets, as
      * the DAG does as the user selects nodes, links and stacks. The DAG opens
-     * the menu of a selection with what it holds, and a frontend that pins its
-     * place for advanced actions may follow it, as the dock's sidebar does
+     * the menu of a selection with what it holds
      * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#the-advanced-action).
      * Core's basic frontend selects nothing. Core holds the selection for the
      * page, outside the board, as it holds focus, so that nothing saves or
@@ -776,30 +771,24 @@ export interface FrontendModule {
      * Shows an advanced action in the frontend's place, as the dock shows one in
      * its sidebar
      * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#what-a-frontend-gives).
-     * Core calls it with the board action's id, as core's table holds it, a
-     * title, the target, a mount() and a close().
+     * Core calls it with the board action's label as the title, the target, a
+     * mount() and a close().
      * The frontend renders the advanced action in its place through mount(),
      * until the cleanup that mount() returns runs, and calls close() as the user
      * closes the place.
-     * It may pass mount() another target, on which core renders the same board
-     * action where a menu of the target offers it, and otherwise renders
-     * nothing, so that a pinned place may move on to a block that a batch added,
-     * or follow core.selection.
-     * Each mount renders the advanced action afresh.
-     * It returns a function, which core calls once done() ends the advanced
-     * action, with the deltas of the batch that done() ran, or with none where
-     * it ran none.
-     * The frontend then closes its place, or keeps it open and mounts the
-     * advanced action again, as a place that the user pinned does.
+     * A second mount() ends the first, and renders the advanced action afresh.
+     * It returns a function, which core calls once the advanced action ends:
+     * when done() ends it, or when its target leaves the board.
+     * The frontend then closes its place.
+     * An advanced action ends once, and a mount() after its end renders nothing.
      * A frontend without it leaves every advanced action to core's dialog.
      */
     advanced?(args: {
-        readonly id: BoardActionId;
         readonly title: string;
         readonly target: Target;
-        readonly mount: (el: HTMLElement, target?: Target) => () => void;
+        readonly mount: (el: HTMLElement) => () => void;
         readonly close: () => void;
-    }): (deltas?: readonly Delta[]) => void;
+    }): () => void;
 }
 /**
  * Which blocks and plugins are on screen, which the frontend sets as what it

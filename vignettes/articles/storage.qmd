@@ -90,8 +90,8 @@ A click on Save takes these steps:
 1. The basic frontend calls the button's `run()`.
 2. Core's storage plugin withdraws its notification of the last Save that failed, if there is one.
 3. The plugin asks the store for the text of the board's file, with [`save()`](typescript/Store.html#storesave) ([Saving a board](store.html#saving-a-board)).
-4. The plugin names the file by the board's id and the local time, with [`fileName()`](typescript/Util.html#filename), one of core's [general helpers](react-sdk.html#the-helpers-for-ids-and-the-general-helpers), as `brisk_otter_2026-11-06_14-03-09.json`.
-5. The plugin has the browser download the text, with [`download()`](typescript/Util.html#download), another of core's general helpers.
+4. The plugin names the file by the board's id and the local time, as `brisk_otter_2026-11-06_14-03-09.json`.
+5. The plugin has the browser download the text, with [`download()`](typescript/Util.html#download), one of core's [general helpers](react-sdk.html#the-helpers-for-ids-and-the-general-helpers).
 
 The plugin asks R for nothing, as the store does not, so a board saves through it while R is busy or gone.
 Where the store cannot write the board's text, or the browser cannot start the download, no file downloads.
@@ -172,8 +172,9 @@ So a plugin that keeps the text of the board that it opened takes that text in i
 
 ## How the basic frontend draws the controls
 
-Core's basic frontend draws the storage controls at the end of its toolbar, after a separator, in [`toolbar.tsx`][toolbar-tsx].
-Each time that it draws the toolbar, it reads the controls afresh, with `drawnControls()` of [`storage.ts`][basic-storage]:
+Core's basic frontend draws the storage controls in its toolbar, in [`toolbar.tsx`][toolbar-tsx].
+They are the first of its three groups of controls, with a separator between each two: the storage controls, Undo and Redo, and Options.
+Each time that the frontend draws the toolbar, it reads the controls afresh, with `drawnControls()` of [`storage.ts`][basic-storage]:
 
 1. It calls `controls()` with its `CoreApi` and the id of the storage plugin's class.
 2. Of the controls of one list that share an id, it keeps the first, since it keys each control by its id.
@@ -198,7 +199,7 @@ The frontend also binds the shortcut of each button among the controls, those in
 
 - A key press runs the first button that matches it and is not disabled, in the order in which the toolbar draws the buttons.
 - Holding the keys down runs the button once.
-- Undo and redo come first, so that no button takes their keys.
+- The keys of undo and redo run undo and redo, never a button.
 - In a text field, the keys stay the field's own.
 - The frontend binds no shortcut that it cannot read.
 
@@ -224,7 +225,7 @@ The dock draws the same controls in its navbar, with its own components ([The do
 - **Data:** the function that withdraws the plugin's notification of the last Save that failed, which each storage that `coreStorage()` makes holds.
   The plugin keeps no state in the board, and its buttons reach for the page's document only as they run.
 - **Calls:** the store's [`save()`](typescript/Store.html#storesave) and [`open()`](typescript/Store.html#storeopen), `core.notifications.notify()` and the page's log, through `CoreApi`.
-  It names the file with `fileName()` of [`srcts/util`][util], and reaches the browser's download and its file picker through `download()` and `pickFile()` of the same module.
+  It reaches the browser's download and its file picker through `download()` and `pickFile()` of [`srcts/util`][util].
 - **Tests:** [`storage.test.ts`][storage-test] runs the plugin on the `CoreApi` for tests, [`stubCore()`](typescript/Stubs.html#stubcore), and plays the browser's download, with `downloads()` of [`srcts/testing`][testing], and its file picker, with `picking()` of `@blockr/ui/stubs`.
   Its tests sit under `core's own storage plugin`.
 - **Reference:** none.

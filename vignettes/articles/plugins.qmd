@@ -272,8 +272,8 @@ sequenceDiagram
 The page holds, top to bottom ([`board.tsx`][basic-board]):
 
 - The toolbar ([`toolbar.tsx`][basic-toolbar]).
-  It holds the board's name, which Rename turns into a field, and Options, which opens the dialog of the board options.
-  It also holds Undo and Redo, and at its end the storage controls of the app's storage plugin, such as Save and Open of core's own.
+  It holds the board's name, which Rename turns into a field.
+  The toolbar's controls follow in three groups: the storage controls of the app's storage plugin, such as Save and Open of core's own, then Undo and Redo, and last Options, which opens the dialog of the board options.
 - A section for each plugin whose class has a `ui`, beside the board on a wide page and above it on a narrow one ([`plugins.tsx`][basic-plugins]).
 - The board's blocks, each on a card, in the board's order ([`card.tsx`][basic-card]).
   Each stack shows as a group of its blocks' cards, at the place of its first block, and a stack without blocks comes last ([`layout.ts`][basic-layout]).

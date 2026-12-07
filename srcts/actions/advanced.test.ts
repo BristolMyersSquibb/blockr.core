@@ -16,9 +16,9 @@ import { classModule, listedModules } from "../testing/plugins.ts";
 import { withPlugins } from "../testing/store.ts";
 import type { Notification } from "../types/core-api.ts";
 import { interned, nestedRecord } from "../internal/index.ts";
-import type { BoardAction, CommandCall, Target } from "./actions.ts";
+import type { BoardAction, CommandCall } from "./actions.ts";
 import type { AdvancedModule, PlaceArgs } from "./advanced.ts";
-import type { BoardActionId, OptionId, PluginClassId } from "../types/board.ts";
+import type { BoardActionId } from "../types/board.ts";
 
 // The element that the user triggers from, which a trigger() needs.
 const el = document.body;
@@ -94,19 +94,19 @@ const rename = (name: string): CommandCall[] => [{ id: interned("blockr.core", "
 const refused: CommandCall[] = [{ id: interned("blockr.core", "remove_link"), args: { id: "nowhere" } }];
 const REFUSAL = 'The batch was refused at command 1, "remove_link of blockr.core"';
 
-// A place of the test's, which records what core hands it and each time core
-// calls what it returned, with the deltas, and mounts the advanced action
-// where the test asks.
+// A place of the test's, which records what core hands it and counts the
+// times that core calls what it returned, and mounts the advanced action where
+// the test asks.
 function place() {
   const shown: PlaceArgs[] = [];
-  const ended: (readonly Delta[] | undefined)[][] = [];
+  let ended = 0;
   return {
     shown,
-    ended,
+    ended: () => ended,
     advanced: (args: PlaceArgs) => {
       shown.push(args);
-      return (...deltas: (readonly Delta[] | undefined)[]) => {
-        ended.push(deltas);
+      return () => {
+        ended++;
       };
     },
     // The args of the latest advanced action that core handed the place.
@@ -119,8 +119,8 @@ function place() {
 }
 
 // The ids of the blocks that the deltas add.
-function added(deltas: readonly Delta[] | undefined): string[] {
-  return (deltas ?? []).flatMap((delta) => Object.keys(delta.blocks?.add ?? {}));
+function added(deltas: readonly Delta[]): string[] {
+  return deltas.flatMap((delta) => Object.keys(delta.blocks?.add ?? {}));
 }
 
 describe("opening an advanced action", () => {
@@ -133,7 +133,7 @@ describe("opening an advanced action", () => {
 
     expect(s.menu()).toBeUndefined();
     const dialog = s.advanced();
-    expect(dialog).toMatchObject({ id: { package: "blockr.test", id: edit.id }, title: "Edit form", target: { block: "b" } });
+    expect(dialog).toMatchObject({ title: "Edit form", target: { block: "b" } });
     expect(dialog?.el.textContent).toBe('The form of {"block":"b"}');
     const args = shown.last();
     expect(args.core).toBe(s.core);
@@ -387,7 +387,7 @@ describe("done()", () => {
 });
 
 describe("the place of an advanced action", () => {
-  test("is the caller's advanced, in place of the frontend's, which core calls with the board action's id, its label, the target, a mount() and a close()", async () => {
+  test("is the caller's advanced, in place of the frontend's, which core calls with the board action's label, the target, a mount() and a close()", async () => {
     const shown = form();
     const edit = asking("Edit form", ["block"], shown.module);
     const s = await stubbed([listing([edit])]);
@@ -397,7 +397,12 @@ describe("the place of an advanced action", () => {
 
     expect(s.advanced()).toBeUndefined();
     const args = room.last();
-    expect(args).toMatchObject({ id: { package: "blockr.test", id: edit.id }, title: "Edit form", target: { block: "b" } });
+    expect(args).toEqual({
+      title: "Edit form",
+      target: { block: "b" },
+      mount: expect.any(Function) as PlaceArgs["mount"],
+      close: expect.any(Function) as PlaceArgs["close"],
+    });
     expect(shown.renders).toEqual([]);
     const at = document.createElement("div");
     const unmount = args.mount(at);
@@ -410,80 +415,51 @@ describe("the place of an advanced action", () => {
     expect(at.childNodes).toHaveLength(0);
     args.mount(at);
     expect(shown.renders).toHaveLength(2);
+    expect(() => args.mount("sidebar" as unknown as HTMLElement)).toThrow(
+      new TypeError("The `el` of mount() is the element in which core renders the advanced action."),
+    );
 
     // The place's close() ends it, and the pick resolves.
     args.close();
     await picked;
     expect(shown.last().signal.aborted).toBe(true);
-    expect(room.ended).toEqual([]);
+    expect(room.ended()).toBe(0);
     s.stop();
   });
 
-  test("hears the deltas of the batch that done() ran once done() ends the advanced action, which core planned once with extend, and none for a done() without a batch", async () => {
+  test("holds one mount, so that a second mount() ends the first and renders the advanced action afresh", async () => {
     const shown = form();
-    const add = asking("Add form", ["board"], shown.module);
-    const s = await stubbed([listing([add])]);
-    const room = place();
-    const extended: string[][] = [];
-
-    const triggered = s.core.boardActions.trigger(ofTest(add), { board: true }, {
-      el,
-      advanced: room.advanced,
-      extend(deltas) {
-        extended.push(added(deltas));
-        return [];
-      },
-    });
-    room.last().mount(document.createElement("div"));
-    await shown.last().done([{ id: interned("blockr.core", "add_block"), args: { registry_id: { package: "blockr.core", id: "head_block" }, id: "n" } }]);
-    await triggered;
-
-    expect(extended).toEqual([["n"]]);
-    expect(room.ended.map((deltas) => deltas.map(added))).toEqual([[["n"]]]);
-    expect(shown.last().signal.aborted).toBe(true);
-
-    // A place that the user pinned mounts the advanced action again, which
-    // gets neither the caller's extend nor what the open icon handed it. It
-    // ends again with its next done().
-    room.last().mount(document.createElement("div"));
-    await shown.last().done([{ id: interned("blockr.core", "add_block"), args: { registry_id: { package: "blockr.core", id: "head_block" }, id: "m" } }]);
-    expect(extended).toHaveLength(1);
-    expect(room.ended.map((deltas) => deltas.map(added))).toEqual([[["n"]], [["m"]]]);
-
-    room.last().mount(document.createElement("div"));
-    await shown.last().done();
-    expect(room.ended.at(-1)).toEqual([]);
-    s.stop();
-  });
-
-  test("renders on another target that mount() is given where a menu of that target offers the board action, and renders nothing otherwise", async () => {
-    const shown = form();
-    const edit = asking("Edit form", ["block"], shown.module, { offers: (_board, target) => !("block" in target) || target.block !== "c" });
+    const edit = asking("Edit form", ["block"], shown.module);
     const s = await stubbed([listing([edit])]);
     const room = place();
 
-    void s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
+    const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
     const args = room.last();
-    const at = document.createElement("div");
-    args.mount(at, { block: "d" });
-    expect(at.textContent).toBe('The form of {"block":"d"}');
-    expect(shown.last().target).toEqual({ block: "d" });
+    const first = document.createElement("div");
+    const second = document.createElement("div");
+    const unmountFirst = args.mount(first);
+    const before = shown.last();
+    args.mount(second);
 
-    const elsewhere = document.createElement("div");
-    args.mount(elsewhere, { block: "c" });
-    args.mount(elsewhere, { link: "ab" });
-    args.mount(elsewhere, { block: "nowhere" });
-    expect(shown.renders).toHaveLength(1);
-    expect(elsewhere.childNodes).toHaveLength(0);
-    expect(() => args.mount(elsewhere, { blok: "c" } as unknown as Target)).toThrow(TypeError);
-    expect(() => args.mount("sidebar" as unknown as HTMLElement)).toThrow(
-      new TypeError("The `el` of mount() is the element in which core renders the advanced action."),
-    );
-    args.close();
+    expect(before.signal.aborted).toBe(true);
+    expect(shown.cleanups()).toBe(1);
+    expect(first.childNodes).toHaveLength(0);
+    expect(second.textContent).toBe('The form of {"block":"b"}');
+
+    // The cleanup of the mount before leaves the mount after it as it is.
+    unmountFirst();
+    expect(shown.last().signal.aborted).toBe(false);
+    expect(second.textContent).toBe('The form of {"block":"b"}');
+
+    await shown.last().done(rename("Second"));
+    await triggered;
+    expect(s.core.store.board().blocks.b?.name).toBe("Second");
+    expect(second.childNodes).toHaveLength(0);
+    expect(room.ended()).toBe(1);
     s.stop();
   });
 
-  test("runs a done() on another target that mount() is given without what the user triggered, the caller's extend and notifier and what the open icon handed it, and ends the advanced action", async () => {
+  test("shows the advanced action with what the open icon handed it, and its done() runs the batch with the caller's extend and notifier", async () => {
     const shown = form();
     const append = asking("Append form", ["block"], shown.module, {
       quick: () => ({ filter: true, picked: { input: "data" }, rows: [{ kind: "item", label: "Head", pick: () => rename("Head") }] }),
@@ -492,7 +468,6 @@ describe("the place of an advanced action", () => {
     const room = place();
     const extended: string[][] = [];
     const caller: string[][] = [];
-    const refusals = () => held(s.core, (n) => notificationCode(n) === "board_edit_failed");
 
     const menu = s.menu(
       { block: "b" },
@@ -510,85 +485,100 @@ describe("the place of an advanced action", () => {
     await menu.pick("Append form");
     menu.type("Hea");
     const opened = menu.openAdvanced();
-
-    // A pinned place that follows the selection moves on to another block
-    // before the user submits.
-    room.last().mount(document.createElement("div"), { block: "d" });
+    room.last().mount(document.createElement("div"));
     const args = shown.last();
-    expect(args.target).toEqual({ block: "d" });
-    expect(args).not.toHaveProperty("picked");
-    expect(args).not.toHaveProperty("filter");
+    expect(args).toMatchObject({ target: { block: "b" }, picked: { input: "data" }, filter: "Hea" });
 
     await expect(args.done(refused)).rejects.toThrow(REFUSAL);
-    expect(caller).toEqual([]);
-    expect(refusals()).toHaveLength(1);
+    expect(caller).toEqual([["board_edit_failed"]]);
 
     await args.done([{ id: interned("blockr.core", "add_block"), args: { registry_id: { package: "blockr.core", id: "head_block" }, id: "n" } }]);
     await opened;
-    expect(extended).toEqual([]);
-    expect(room.ended.map((deltas) => deltas.map(added))).toEqual([[["n"]]]);
+    expect(extended).toEqual([["n"]]);
+    expect(room.ended()).toBe(1);
     s.stop();
   });
 
-  test("counts a mount on a target equal to the one that the advanced action opened on as a mount on that target, for every kind of target and whatever record names a board option or a plugin, and a mount on any other target as one elsewhere", async () => {
+  test("hears once done() ends the advanced action, with a batch or without one, and mounts nothing after its end", async () => {
     const shown = form();
-    const any = asking("Any form", ["board", "block", "input", "link", "stack", "option", "plugin", "selection"], shown.module);
-    const s = await stubbed([listing([any])]);
-    // A block with the id of the link ab.
-    await s.core.commands.run(interned("blockr.core", "add_block"), { registry_id: { package: "blockr.core", id: "head_block" }, id: "ab" });
+    const add = asking("Add form", ["board"], shown.module);
+    const s = await stubbed([listing([add])]);
     const room = place();
-    const nRows = interned("blockr.core", "n_rows");
-    const edit = interned("blockr.core", "edit_board_plugin");
-    // The board option n_rows and the plugin of blockr.test, each named by a
-    // record of its package and its id, which is no id of core's table, as a
-    // plugin in plain JS may name them.
-    const nRowsRecord = { package: "blockr.core", id: "n_rows" } as OptionId;
-    const formsRecord = { package: "blockr.test", id: "forms_plugin" } as PluginClassId;
-    // The target that the advanced action opens on, the target that the place
-    // mounts it on, and whether the caller's extend takes part in its done().
-    const cases: [Target, Target, boolean][] = [
-      [{ board: true }, { board: true }, true],
-      [{ board: true }, { block: "b" }, false],
-      [{ block: "b" }, { block: "b" }, true],
-      [{ block: "b" }, { block: "d" }, false],
-      [{ block: "b" }, { block: "b", input: "data" }, false],
-      [{ block: "c", input: "x" }, { input: "x", block: "c" }, true],
-      [{ block: "c", input: "x" }, { block: "c", input: "y" }, false],
-      [{ block: "c", input: "x" }, { block: "c" }, false],
-      [{ link: "ab" }, { link: "ab" }, true],
-      [{ link: "ab" }, { link: "bc" }, false],
-      [{ link: "ab" }, { block: "ab" }, false],
-      [{ block: "ab" }, { link: "ab" }, false],
-      [{ stack: "s1" }, { stack: "s1" }, true],
-      [{ stack: "s1" }, { block: "a" }, false],
-      [{ option: nRows }, { option: nRowsRecord }, true],
-      [{ option: nRows }, { plugin: edit }, false],
-      [{ plugin: FORMS }, { plugin: formsRecord }, true],
-      [{ plugin: FORMS }, { plugin: edit }, false],
-      [{ selection: [{ block: "a" }, { plugin: FORMS }] }, { selection: [{ block: "a" }, { plugin: formsRecord }] }, true],
-      [{ selection: [{ block: "a" }, { plugin: FORMS }] }, { selection: [{ block: "a" }] }, false],
-      [{ selection: [{ block: "a" }, { plugin: FORMS }] }, { selection: [{ block: "a" }, { plugin: edit }] }, false],
-      [{ selection: [{ block: "a" }] }, { block: "a" }, false],
-      [{ selection: [{ block: "ab" }] }, { selection: [{ link: "ab" }] }, false],
-    ];
-    const extended: boolean[] = [];
-    for (const [i, [opened, mounted]] of cases.entries()) {
-      let heard = false;
-      const triggered = s.core.boardActions.trigger(ofTest(any), opened, {
-        el,
-        advanced: room.advanced,
-        extend() {
-          heard = true;
-          return [];
-        },
-      });
-      room.last().mount(document.createElement("div"), mounted);
-      expect(shown.renders).toHaveLength(i + 1);
-      await shown.last().done(rename(`Head ${String(i)}`));
-      await triggered;
-      extended.push(heard);
-    }
-    expect(extended).toEqual(cases.map(([, , own]) => own));
+
+    const triggered = s.core.boardActions.trigger(ofTest(add), { board: true }, { el, advanced: room.advanced });
+    const args = room.last();
+    args.mount(document.createElement("div"));
+    await shown.last().done([{ id: interned("blockr.core", "add_block"), args: { registry_id: { package: "blockr.core", id: "head_block" }, id: "n" } }]);
+    await triggered;
+
+    expect(s.core.store.board().blocks.n).toBeDefined();
+    expect(room.ended()).toBe(1);
+    expect(shown.last().signal.aborted).toBe(true);
+
+    // The advanced action has ended, so a mount() renders nothing, and a
+    // close() tells the place nothing.
+    const after = document.createElement("div");
+    args.mount(after);
+    expect(shown.renders).toHaveLength(1);
+    expect(after.childNodes).toHaveLength(0);
+    args.close();
+    expect(room.ended()).toBe(1);
+
+    const again = s.core.boardActions.trigger(ofTest(add), { board: true }, { el, advanced: room.advanced });
+    room.last().mount(document.createElement("div"));
+    await shown.last().done();
+    await again;
+    expect(room.ended()).toBe(2);
+    s.stop();
+  });
+
+  test("hears once it has returned if the advanced action ended before, as when the module calls done() as it renders", async () => {
+    const edit = asking("Edit form", ["block"], {
+      render: ({ done }) => {
+        void done();
+      },
+    });
+    const s = await stubbed([listing([edit])]);
+    const heard: string[] = [];
+
+    await s.core.boardActions.trigger(ofTest(edit), { block: "b" }, {
+      el,
+      advanced: (args) => {
+        args.mount(document.createElement("div"));
+        heard.push("returned");
+        return () => {
+          heard.push("ended");
+        };
+      },
+    });
+
+    expect(heard).toEqual(["returned", "ended"]);
+    s.stop();
+  });
+
+  test("mounts nothing if the board no longer holds a board object that the target names, or if a menu of the target no longer offers the board action", async () => {
+    const shown = form();
+    const edit = asking("Edit form", ["block"], shown.module, {
+      offers: (board, target) => !("block" in target) || board.blocks[target.block]?.name !== "Hidden",
+    });
+    const s = await stubbed([listing([edit])]);
+    const room = place();
+    const at = document.createElement("div");
+
+    void s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
+    const hidden = room.last();
+    await s.core.commands.run(interned("blockr.core", "change_block"), { id: "b", name: "Hidden" });
+    hidden.mount(at);
+    hidden.close();
+
+    void s.core.boardActions.trigger(ofTest(edit), { block: "d" }, { el, advanced: room.advanced });
+    const removed = room.last();
+    await s.core.commands.run(interned("blockr.core", "remove_block"), { id: "d" });
+    removed.mount(at);
+    removed.close();
+
+    expect(shown.renders).toEqual([]);
+    expect(at.childNodes).toHaveLength(0);
     s.stop();
   });
 
@@ -610,7 +600,7 @@ describe("the place of an advanced action", () => {
 
     const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el });
     expect(s.advanced()).toBeUndefined();
-    expect(room.last()).toMatchObject({ id: { package: "blockr.test", id: edit.id }, title: "Edit form", target: { block: "b" } });
+    expect(room.last()).toMatchObject({ title: "Edit form", target: { block: "b" } });
     room.last().close();
     await triggered;
     s.stop();
@@ -622,7 +612,7 @@ describe("the place of an advanced action", () => {
       offered: { "blockr.core": { basic_frontend_plugin: classModule({ frontend: { render: () => undefined } }) } },
     });
     void none.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el });
-    expect(none.advanced()?.id).toBe(interned("blockr.test", edit.id));
+    expect(none.advanced()?.title).toBe("Edit form");
     none.stop();
   });
 
@@ -663,12 +653,12 @@ describe("ending an advanced action", () => {
     expect(s.advanced()).toBeUndefined();
     expect(shown.last().signal.aborted).toBe(true);
 
-    // In a caller's place, core calls what the place returned, with no deltas.
+    // In a caller's place, core calls what the place returned.
     const inPlace = s.core.boardActions.trigger(ofTest(edit), { selection: [{ block: "c" }, { link: "ad" }] }, { el, advanced: room.advanced });
     room.last().mount(document.createElement("div"));
     await s.core.commands.run(interned("blockr.core", "remove_link"), { id: "ad" });
     await inPlace;
-    expect(room.ended).toEqual([[]]);
+    expect(room.ended()).toBe(1);
     expect(shown.last().signal.aborted).toBe(true);
     s.stop();
   });
@@ -692,7 +682,7 @@ describe("ending an advanced action", () => {
     s.stop();
   });
 
-  test("leaves it open where a done() runs a batch that removes its target, and tells the place the batch's deltas", async () => {
+  test("ends it once, as done() ends it, if the batch of a done() removes its target", async () => {
     const shown = form();
     const edit = asking("Edit form", ["block"], shown.module);
     const s = await stubbed([listing([edit])]);
@@ -703,8 +693,8 @@ describe("ending an advanced action", () => {
     await shown.last().done([{ id: interned("blockr.core", "remove_block"), args: { id: "f" } }]);
     await triggered;
 
-    expect(room.ended).toHaveLength(1);
-    expect(room.ended[0]?.[0]).toHaveLength(1);
+    expect(s.core.store.board().blocks.f).toBeUndefined();
+    expect(room.ended()).toBe(1);
     s.stop();
   });
 

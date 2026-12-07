@@ -51,8 +51,9 @@ function asLogical(text) {
   if (["FALSE", "false", "False", "F"].includes(trimmed)) return false;
   return void 0;
 }
-function download(text, name2, doc = document) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+function download(file, name2, doc = document) {
+  const blob = typeof file === "string" ? new Blob([file], { type: "application/json" }) : file;
+  const url = URL.createObjectURL(blob);
   const link = doc.createElement("a");
   link.href = url;
   link.download = name2;
@@ -91,12 +92,6 @@ function pickFile(doc = document) {
     doc.body.append(input2);
     input2.click();
   });
-}
-function fileName(board, now = /* @__PURE__ */ new Date()) {
-  const two = (n) => String(n).padStart(2, "0");
-  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
-  return `${board.id}_${date}_${time}.json`;
 }
 var init_util = __esm({
   "srcts/util/index.ts"() {
@@ -284,13 +279,6 @@ function internedObject(object2) {
     return id2 === object2.option ? object2 : { ...object2, option: id2 };
   }
   return object2;
-}
-function sameObject(a, b) {
-  if ("block" in a) return "block" in b && a.block === b.block;
-  if ("link" in a) return "link" in b && a.link === b.link;
-  if ("stack" in a) return "stack" in b && a.stack === b.stack;
-  if ("option" in a) return "option" in b && a.option === b.option;
-  return "plugin" in b && a.plugin === b.plugin;
 }
 function objectIds(objects = []) {
   const ids2 = { blocks: /* @__PURE__ */ new Set(), links: /* @__PURE__ */ new Set(), stacks: /* @__PURE__ */ new Set(), options: /* @__PURE__ */ new Set(), plugins: /* @__PURE__ */ new Set() };
@@ -11212,87 +11200,67 @@ function createAdvanced(parts) {
     const objects = "selection" in target2 ? target2.selection : ["input" in target2 ? { block: target2.block } : target2];
     return objects.every((object2) => holdsObject(board, object2, plugins2));
   }
-  function mountIn(shown2, el, other) {
+  function mountIn(shown2, el) {
     if (!isElement(el)) {
       throw new TypeError("The `el` of mount() is the element in which core renders the advanced action.");
     }
-    const target2 = other === void 0 ? shown2.target : targetGiven(other);
-    if (shown2.closed || !renders(shown2.action, target2)) return () => void 0;
-    const own2 = sameTarget(target2, shown2.target);
+    if (shown2.closed || !renders(shown2.action, shown2.target)) return () => void 0;
+    shown2.unmount?.();
     const { picked, filter } = shown2.opening;
-    const given = shown2.first && own2 ? { ...picked === void 0 ? {} : { picked }, ...filter === void 0 ? {} : { filter } } : {};
+    const given = { ...picked === void 0 ? {} : { picked }, ...filter === void 0 ? {} : { filter } };
     const unmount = render2(
       el,
       shown2.action,
-      target2,
+      shown2.target,
       given,
-      (calls, notifier) => finishShown(shown2, own2, calls, notifier),
+      (calls, notifier) => finishShown(shown2, calls, notifier),
       () => {
         end(shown2);
       }
     );
-    shown2.mounts.add(unmount);
+    shown2.unmount = unmount;
     return () => {
-      shown2.mounts.delete(unmount);
+      if (shown2.unmount === unmount) shown2.unmount = void 0;
       unmount();
     };
   }
-  async function finishShown(shown2, own2, calls, notifier) {
-    if (calls === void 0 || calls.length === 0) {
-      end(shown2);
-      return;
+  async function finishShown(shown2, calls, notifier) {
+    if (calls !== void 0 && calls.length > 0) {
+      const { opening: opening2 } = shown2;
+      await parts.run(calls, {
+        ...opening2.call === void 0 ? {} : { call: opening2.call },
+        extend: opening2.extend,
+        notifier: notifier ?? opening2.notifier
+      });
     }
-    const { opening: opening2 } = shown2;
-    const triggered = shown2.first && own2;
-    const deltas = await parts.run(calls, {
-      ...opening2.call === void 0 ? {} : { call: opening2.call },
-      extend: triggered ? opening2.extend : void 0,
-      notifier: notifier ?? (triggered ? opening2.notifier : void 0)
-    });
-    end(shown2, deltas);
+    end(shown2);
   }
-  function end(shown2, deltas) {
+  function end(shown2) {
     if (shown2.closed) return;
-    unmountAll(shown2);
-    if (shown2.first) {
-      shown2.first = false;
-      shown2.settle();
-    }
+    close(shown2);
     const { ended } = shown2;
-    if (ended === void 0) {
-      shown2.early = { deltas };
-      return;
-    }
-    attempt(() => {
-      if (deltas === void 0) ended();
-      else ended(deltas);
-    });
+    if (ended === void 0) shown2.early = true;
+    else attempt(ended);
   }
   function close(shown2) {
     if (shown2.closed) return;
     shown2.closed = true;
-    unmountAll(shown2);
-    if (shown2.first) {
-      shown2.first = false;
-      shown2.settle();
-    }
+    const { unmount } = shown2;
+    shown2.unmount = void 0;
+    unmount?.();
+    shown2.settle();
     if (places.get(shown2.key) === shown2) places.delete(shown2.key);
   }
-  function unmountAll(shown2) {
-    const mounts = [...shown2.mounts];
-    shown2.mounts.clear();
-    for (const unmount of mounts) unmount();
-  }
   function showIn(shown2, args) {
-    const { place } = shown2;
-    const at = { el: shown2.opening.el, ...parts.signal === void 0 ? {} : { signal: parts.signal } };
+    const { action: action3, place } = shown2;
+    const at = { el: shown2.opening.el, id: interned(action3.package, action3.id), ...parts.signal === void 0 ? {} : { signal: parts.signal } };
     if (place === DIALOG) return parts.dialog(args, at);
     let returned;
     try {
       returned = place(args);
     } catch (error) {
       log.error(
-        new Error(`The place that was to show the advanced action of the board action "${idText(args.id)}" failed, so core's dialog shows it: ${errorMessage(error)}`, {
+        new Error(`The place that was to show the advanced action of the board action "${idText(action3)}" failed, so core's dialog shows it: ${errorMessage(error)}`, {
           cause: error
         })
       );
@@ -11303,18 +11271,14 @@ function createAdvanced(parts) {
       return parts.dialog(args, at);
     }
     if (typeof returned === "function") return returned;
-    log.error(`The place that shows the advanced action of the board action "${idText(args.id)}" returned no function, which core calls once done() ends it.`);
+    log.error(`The place that shows the advanced action of the board action "${idText(action3)}" returned no function, which core calls once done() ends it.`);
     return () => void 0;
   }
   function replace(shown2) {
     const before = places.get(shown2.key);
     if (before !== void 0) {
       const { ended } = before;
-      if (before.place === DIALOG && ended !== void 0) {
-        attempt(() => {
-          ended();
-        });
-      }
+      if (before.place === DIALOG && ended !== void 0) attempt(ended);
       close(before);
     }
     places.set(shown2.key, shown2);
@@ -11333,33 +11297,24 @@ function createAdvanced(parts) {
           opening: opening2,
           place,
           key,
-          mounts: /* @__PURE__ */ new Set(),
-          first: true,
+          unmount: void 0,
           closed: false,
           ended: void 0,
-          early: void 0,
+          early: false,
           settle: resolve
         };
         replace(shown2);
         const args = Object.freeze({
-          id: interned(action3.package, action3.id),
           title: action3.label,
           target: target2,
-          mount: (el, other) => mountIn(shown2, el, other),
+          mount: (el) => mountIn(shown2, el),
           close: () => {
             close(shown2);
           }
         });
-        shown2.ended = showIn(shown2, args);
-        const { early } = shown2;
-        if (early !== void 0 && !shown2.closed) {
-          shown2.early = void 0;
-          const { ended } = shown2;
-          attempt(() => {
-            if (early.deltas === void 0) ended();
-            else ended(early.deltas);
-          });
-        }
+        const ended = showIn(shown2, args);
+        shown2.ended = ended;
+        if (shown2.early) attempt(ended);
       });
     },
     mount(el, action3, target2, picked) {
@@ -11415,7 +11370,7 @@ var showDialog = (args, at) => {
       if (open) unmount = drawDialog2(host, args, hide);
     },
     (error) => {
-      log.error(new Error(`Core's dialog failed to load, so it shows no advanced action of the board action "${idText(args.id)}": ${errorMessage(error)}`, { cause: error }));
+      log.error(new Error(`Core's dialog failed to load, so it does not show the advanced action of the board action "${idText(at.id)}": ${errorMessage(error)}`, { cause: error }));
       hide();
     }
   );
@@ -11423,18 +11378,6 @@ var showDialog = (args, at) => {
     hide();
   };
 };
-function sameTarget(a, b) {
-  if ("board" in a) return "board" in b;
-  if ("selection" in a) {
-    if (!("selection" in b) || a.selection.length !== b.selection.length) return false;
-    return a.selection.every((object2, i) => {
-      const other = b.selection[i];
-      return other !== void 0 && sameObject(object2, other);
-    });
-  }
-  if ("input" in a) return "input" in b && a.block === b.block && a.input === b.input;
-  return !("board" in b || "selection" in b || "input" in b) && sameObject(a, b);
-}
 function isThenable2(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
 }
@@ -12425,21 +12368,19 @@ function boardActionsApi(actions, parts) {
       notifier(notifications, action3);
     };
   }
-  async function runBatch(batch2, batching2, planned = false) {
-    if (batch2.length === 0) return [];
+  async function runBatch(batch2, batching2) {
+    if (batch2.length === 0) return;
     const core = parts.core();
     const { extend, notifier } = batching2;
-    let deltas = [];
     let added = [];
-    if (extend !== void 0 || planned) {
+    if (extend !== void 0) {
+      let deltas;
       try {
         deltas = await core.commands.plan(batch2);
       } catch (error) {
         refused2(error, void 0, notifier);
         throw error;
       }
-    }
-    if (extend !== void 0) {
       const extra = extend(deltas);
       if (!isBatch2(extra)) {
         throw new TypeError(
@@ -12449,7 +12390,6 @@ function boardActionsApi(actions, parts) {
       added = extra;
     }
     await core.commands.run([...batch2, ...added], "user", notifier === void 0 ? void 0 : { notifier });
-    return deltas;
   }
   function batching(given, action3) {
     return { call: given.call, extend: given.extend, notifier: notifierOf(given, action3) };
@@ -12462,7 +12402,7 @@ function boardActionsApi(actions, parts) {
     store,
     core: parts.core,
     applies: (action3, target2) => store.hasBoard() && applies(action3, store.board(), target2),
-    run: (batch2, how) => runBatch(batch2, how, true),
+    run: runBatch,
     frontend: () => parts.frontend?.(),
     dialog: parts.dialog,
     raise: (notification) => {
@@ -12482,9 +12422,7 @@ function boardActionsApi(actions, parts) {
       target: target2,
       core: parts.core,
       applies: (action3) => store.hasBoard() && applies(action3, store.board(), target2),
-      run: async (batch2, action3) => {
-        await runBatch(batch2, batching(given, action3));
-      },
+      run: (batch2, action3) => runBatch(batch2, batching(given, action3)),
       trigger: (action3) => runOf(action3, target2, given),
       advanced: (action3, opened) => advanced.open(action3, target2, openingOf(given, action3, opened)),
       failed(action3, failure) {
@@ -15142,17 +15080,7 @@ function Toolbar({ board, showOptions }) {
       }
     ),
     /* @__PURE__ */ jsxs16(SdkToolbar, { "aria-label": "Board", className: "bc:ml-auto", children: [
-      /* @__PURE__ */ jsx20(
-        SdkButton,
-        {
-          variant: "secondary",
-          onPress: () => {
-            showOptions();
-          },
-          children: "Options"
-        }
-      ),
-      /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" }),
+      /* @__PURE__ */ jsx20(StorageControls, {}),
       /* @__PURE__ */ jsx20(
         SdkButton,
         {
@@ -15177,7 +15105,17 @@ function Toolbar({ board, showOptions }) {
           children: "Redo"
         }
       ),
-      /* @__PURE__ */ jsx20(StorageControls, {})
+      /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" }),
+      /* @__PURE__ */ jsx20(
+        SdkButton,
+        {
+          variant: "secondary",
+          onPress: () => {
+            showOptions();
+          },
+          children: "Options"
+        }
+      )
     ] })
   ] });
 }
@@ -15201,8 +15139,8 @@ function StorageControls() {
   }, [core, problem]);
   if (drawn3 === void 0 || !drawn3.failed && drawn3.controls.length === 0) return null;
   return /* @__PURE__ */ jsxs16(Fragment2, { children: [
-    /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" }),
-    drawn3.failed ? /* @__PURE__ */ jsx20("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx20(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx20(Control, { control }, control.id))
+    drawn3.failed ? /* @__PURE__ */ jsx20("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx20(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx20(Control, { control }, control.id)),
+    /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" })
   ] });
 }
 function Control({ control }) {
@@ -16169,6 +16107,13 @@ async function openBoard(core, plugin, doc) {
   }
   if (text !== null) await core.store.open(text);
 }
+function fileName(board) {
+  const now = /* @__PURE__ */ new Date();
+  const two = (n) => String(n).padStart(2, "0");
+  const date = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  const time = `${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`;
+  return `${board.id}_${date}_${time}.json`;
+}
 
 // srcts/modules/file-storage/index.ts
 var file_storage_default = {
@@ -16277,7 +16222,7 @@ function stubDialogs() {
         args.close();
       };
       const offAbort = at.signal === void 0 ? () => void 0 : onAbort(at.signal, hide);
-      const shown2 = { id: args.id, title: args.title, target: args.target, el, closed: () => closed, close: hide };
+      const shown2 = { title: args.title, target: args.target, el, closed: () => closed, close: hide };
       open = shown2;
       unmounts.push(args.mount(el));
       return () => {

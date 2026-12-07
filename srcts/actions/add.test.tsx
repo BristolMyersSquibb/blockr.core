@@ -368,7 +368,7 @@ describe("the block picker, their advanced action,", () => {
 
     const form = await picker(s, APPEND, { block: "b" }, "mer");
 
-    expect(s.advanced()).toMatchObject({ id: APPEND, title: "Append block", target: { block: "b" } });
+    expect(s.advanced()).toMatchObject({ title: "Append block", target: { block: "b" } });
     const classes = labelled(form, "Block class");
     expect(classes.value).toBe("mer");
     expect(document.activeElement).toBe(classes);
@@ -478,7 +478,7 @@ describe("the block picker, their advanced action,", () => {
     await s.core.commands.run(REMOVE_LINK, { id: "bc" });
 
     let form = await picker(s, PREPEND, { block: "c", input: "y" });
-    expect(s.advanced()).toMatchObject({ id: PREPEND, title: "Prepend block", target: { block: "c", input: "y" } });
+    expect(s.advanced()).toMatchObject({ title: "Prepend block", target: { block: "c", input: "y" } });
     expect(form.textContent).toContain('The new block feeds the input "y" of "Merge".');
     expect(() => selectButton(form, 'Input of "Merge"')).toThrow();
     await chosen(form, "dataset", "dataset block");
