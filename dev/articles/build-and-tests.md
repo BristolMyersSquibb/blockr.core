@@ -613,8 +613,9 @@ runs blockr.ci’s reusable workflow on each pull request to main or to
   tests wrote no coverage, and where the build changed a file in
   `inst/`. Last, it uploads the coverage to Codecov, under the flag
   `ts`.
-- The job `pkgdown-dev` runs `npm run docs`, builds the site, and runs
-  `npm run linkcheck`.
+- The job `pkgdown-dev` runs `npm run docs`, builds the site, runs
+  blockr.ci’s action `remove-help-links` on it ([The documentation
+  build](#the-documentation-build)), and runs `npm run linkcheck`.
 - The job `smoke` runs `R CMD check`. It puts Node on the path, so that
   the R tests that call npm run too.
 - The job `lint` runs lintr, but on `vignettes/articles`, which the
@@ -648,6 +649,15 @@ name. For the same reason, the theme `ReferenceTheme` of
 writes a method’s name without parentheses in the table of an object
 type’s members, as `apply` of a multi in
 [`QuickRow`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#quickrow).
+
+CI runs blockr.ci’s action `remove-help-links` on the site that pkgdown
+built. On every page outside the R reference, the action removes each
+link that downlit put on a code span and that leads to rdrr.io, where
+the help pages of base R are. The span keeps its text. The action keeps
+the links to core’s own reference, and the link of a span that names its
+package, as [`base::bquote()`](https://rdrr.io/r/base/bquote.html) does.
+So a guide names the package of a function of base R, to keep the link
+to the function’s help page.
 
 ## The modules
 

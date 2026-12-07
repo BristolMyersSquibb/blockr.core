@@ -103,9 +103,10 @@ the board lock (see
 So a class has no state arg of either name, and
 [`new_block_class()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_block_class.md)
 refuses one. The constructor calls `expr` with its args, so that the
-checks in `expr`, such as `match.arg()`, run as the constructor runs.
-The block keeps the state that the checks left in the frame where `expr`
-ran:
+checks in `expr`, such as
+[`base::match.arg()`](https://rdrr.io/r/base/match.arg.html), run as the
+constructor runs. The block keeps the state that the checks left in the
+frame where `expr` ran:
 
 ``` r
 
@@ -199,8 +200,8 @@ decodes the state that the client sends into plain values:
 R turns no array into a data frame or a matrix, and nothing it decodes
 becomes code. A selection that a user emptied arrives as an empty array,
 which R decodes as an empty list. So the merge block tests its `by` with
-`length()`, which works for an empty list and an empty character vector
-alike:
+[`base::length()`](https://rdrr.io/r/base/length.html), which works for
+an empty list and an empty character vector alike:
 
 ``` r
 
@@ -294,9 +295,10 @@ do. The reason is part of the block’s status, as a ready block’s summary
 is, so R records it as no condition. The merge block’s message is
 “Choose at least one column to join by.” The merge block gives that
 message for an unset `by` too, since R’s own error for an unset arg does
-not say what to do. So its body tests `by` with `missing()` before it
-uses it. A body that can do without an unset arg tests it with
-`missing()` too.
+not say what to do. So its body tests `by` with
+[`base::missing()`](https://rdrr.io/r/base/missing.html) before it uses
+it. A body that can do without an unset arg tests it with
+[`base::missing()`](https://rdrr.io/r/base/missing.html) too.
 
 A block may parse a string into code, as the subset block does with what
 a user types. So a board can run any R code, and the deployment limits
@@ -444,8 +446,9 @@ output families:
   it.
 - The family
   [`text_output()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_text_output.md)
-  shows any result as `print()` shows it. R shows the results of a class
-  that leaves `output` out through this family.
+  shows any result as
+  [`base::print()`](https://rdrr.io/r/base/print.html) shows it. R shows
+  the results of a class that leaves `output` out through this family.
 
 A family gets the values of the board options in `options`, by package
 and then by ID, as `options$blockr.core$n_rows`. A family is a generic
@@ -1489,7 +1492,7 @@ Each part of it has a new home:
 
 | `new_block()` | A block class |
 |----|----|
-| the constructor’s args and its checks, such as `match.arg()` | the formals of `expr` and the checks in its body |
+| the constructor’s args and its checks, such as [`base::match.arg()`](https://rdrr.io/r/base/match.arg.html) | the formals of `expr` and the checks in its body |
 | the server’s `expr`, a reactive | the value that `expr` returns, from the state args |
 | the server’s `state`, reactives of every constructor arg | the formals of `expr`, which are the state |
 | what the server computes from the data for the UI, such as `updateNumericInput(max = nrow(data()))` | a request, such as `n_max` |

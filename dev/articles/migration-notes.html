@@ -307,8 +307,8 @@
 <code class="sourceCode R"><span><span class="co"># blockr.core 0.2</span></span>
 <span><span class="fu"><a href="../reference/new_board.html">new_board</a></span><span class="op">(</span>options <span class="op">=</span> <span class="fu"><a href="../reference/new_board_options.html">new_n_rows_option</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;board&gt;</span></span>
-<span><span class="co">#&gt; ID: "slick_muskox"</span></span>
-<span><span class="co">#&gt; Name: "Slick muskox"</span></span>
+<span><span class="co">#&gt; ID: "inland_genet"</span></span>
+<span><span class="co">#&gt; Name: "Inland genet"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Options:</span></span>
 <span><span class="co">#&gt; &lt;board_options[1]&gt;</span></span>
@@ -575,7 +575,7 @@
 <span>  name <span class="op">=</span> <span class="st">"Without b"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>A script adds a block or a link the same way, with <code>c()</code>, as <code>c(board_blocks(board), d = new_head_block())</code> adds a head block <code>d</code>.</p>
+<p>A script adds a block or a link the same way, with <code><a href="https://rdrr.io/r/base/c.html" class="external-link">base::c()</a></code>, as <code>c(board_blocks(board), d = new_head_block())</code> adds a head block <code>d</code>.</p>
 </section><section class="level2"><h2 id="boards-that-version-0-1-saved">Boards that version 0.1 saved<a class="anchor" aria-label="anchor" href="#boards-that-version-0-1-saved"></a>
 </h2>
 <p>A board that version 0.1 saved opens in version 0.2 once a conversion has turned the file into a JSON board. The package blockr.convert does that conversion, so that core holds no code that reads the files of version 0.1. Its function <code>convert_file()</code> reads such a file and writes the JSON board, which <code><a href="../reference/serve.html">serve()</a></code> serves by its path, as version 0.1 served the file:</p>

@@ -34,10 +34,13 @@ and passes what it returns to the generic
 together with the IDs of the upstream blocks. What `expr` returns is one
 of four:
 
-- A call, built with any tool, such as `bquote()`,
+- A call, built with any tool, such as
+  [`base::bquote()`](https://rdrr.io/r/base/bquote.html),
   [`rlang::expr()`](https://rlang.r-lib.org/reference/expr.html) or
-  `call()`, which writes the data inputs bare.
-- A string, built such as with `sprintf()` or
+  [`base::call()`](https://rdrr.io/r/base/call.html), which writes the
+  data inputs bare.
+- A string, built such as with
+  [`base::sprintf()`](https://rdrr.io/r/base/sprintf.html) or
   [`glue::glue()`](https://glue.tidyverse.org/reference/glue.html),
   which R parses into such a call.
 - A function whose formals are the data inputs, written bare in its
@@ -104,7 +107,8 @@ in_script(
 #> b <- (function(data) utils::head(data, n = 10L))(data = a)
 ```
 
-In the body of the function, base `bquote()` fills in each
+In the body of the function,
+[`base::bquote()`](https://rdrr.io/r/base/bquote.html) fills in each
 [`.()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
 from the frame that `expr` ran in, which holds the state args.
 
@@ -153,7 +157,8 @@ forms:
 
 - A character vector names them: `"data"`, `c("x", "y")` for a merge, or
   `"..."` for a variadic block, which takes any number of inputs.
-- A list from `alist()` gives them as formals: `alist(x = , y = )`.
+- A list from [`base::alist()`](https://rdrr.io/r/base/list.html) gives
+  them as formals: `alist(x = , y = )`.
 - A function gives them as its formals and checks them in its body.
 
 A class without data inputs, such as a block that reads a file, leaves
@@ -187,7 +192,8 @@ function fills in the values it finds in the frame that `expr` ran in
 and leaves the placeholders for interpolation.
 
 A placeholder keeps an input apart from a column of the same name. Some
-functions evaluate an argument in the data, as `subset()` does, where a
+functions evaluate an argument in the data, as
+[`base::subset()`](https://rdrr.io/r/base/subset.html) does, where a
 bare name can be either. A subset by the column `threshold`, compared
 with the state arg `threshold`, keeps the column:
 
@@ -213,7 +219,10 @@ res$result
 #> 3        10
 ```
 
-Base `bquote()` keeps no placeholder, since it fills in every
+Unlike
+[`bbquote()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md),
+[`base::bquote()`](https://rdrr.io/r/base/bquote.html) keeps no
+placeholder, since it fills in every
 [`.()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
 it finds. It looks the name of a data input up in the frame that `expr`
 ran in and in the environments around it. For `.(data)`, it finds the
@@ -235,7 +244,8 @@ new_block_class(
 ```
 
 For an input that is named like nothing on the search path, such as `x`,
-base `bquote()` fails with `object 'x' not found`.
+[`base::bquote()`](https://rdrr.io/r/base/bquote.html) fails with
+`object 'x' not found`.
 
 In
 [`bbquote()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md),
@@ -291,8 +301,9 @@ in_script(
 ```
 
 Core’s subset block splices its arguments in the same way. It parses
-them with `str2lang()` from the strings that a user types. So a board
-can run any R code, and the deployment limits what the R process may do.
+them with [`base::str2lang()`](https://rdrr.io/r/base/parse.html) from
+the strings that a user types. So a board can run any R code, and the
+deployment limits what the R process may do.
 
 ## Variadic blocks
 
@@ -401,10 +412,12 @@ A body that uses an unset arg makes R run nothing and report the status
 `invalid`. R reports R’s error as the block’s reason rather than as a
 condition. The same holds where
 [`bbquote()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
-fills in an unset arg, such as `.(by)`, and where base `bquote()` does
-so in the body of a function that `expr` returns. R’s error, such as
+fills in an unset arg, such as `.(by)`, and where
+[`base::bquote()`](https://rdrr.io/r/base/bquote.html) does so in the
+body of a function that `expr` returns. R’s error, such as
 `argument "by" is missing, with no default`, does not tell a user what
-to do. So the merge block tests its `by` with `missing()`, and signals
+to do. So the merge block tests its `by` with
+[`base::missing()`](https://rdrr.io/r/base/missing.html), and signals
 [`blockr_invalid()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/blockr_abort.md)
 with a message that does. It reads `invalid` until a user picks its
 columns:
@@ -417,9 +430,9 @@ evaluate_block(merge_block, list(), list(x = "a", y = "b"),
 #> Reason: Choose at least one column to join by.
 ```
 
-A body that can do without an unset arg tests it with `missing()` too.
-This merge joins by the columns its inputs share until a user picks
-some:
+A body that can do without an unset arg tests it with
+[`base::missing()`](https://rdrr.io/r/base/missing.html) too. This merge
+joins by the columns its inputs share until a user picks some:
 
 ``` r
 
@@ -510,8 +523,8 @@ res$result
 
 In data.table,
 [`.()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
-stands for `list()`, as in `dt[, .(total = sum(value)), by = id]`. In
-the code given to
+stands for [`base::list()`](https://rdrr.io/r/base/list.html), as in
+`dt[, .(total = sum(value)), by = id]`. In the code given to
 [`bbquote()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md),
 [`.()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
 is the syntax of
@@ -529,8 +542,8 @@ as its own:
 - Around anything else, such as `.(total = sum(value))`, `.(n = .N)` or
   `.(id, value)`, it throws an error.
 
-A function that `expr` returns does no better, since base `bquote()`
-fills in every
+A function that `expr` returns does no better, since
+[`base::bquote()`](https://rdrr.io/r/base/bquote.html) fills in every
 [`.()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
 in its body. In a call or a string, nothing fills in
 [`.()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md),
@@ -538,7 +551,8 @@ so data.table’s stays as it is. A class that builds data.table code
 therefore returns a call or a string, and puts in the values of its
 state args with a tool that leaves
 [`.()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
-alone, such as `substitute()`. Here
+alone, such as
+[`base::substitute()`](https://rdrr.io/r/base/substitute.html). Here
 [`interpolate()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/interpolate.md)
 makes the block expression from what `expr` returns, without running it:
 

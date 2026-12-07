@@ -118,8 +118,8 @@
 </h2>
 <p>The <code>expr</code> of a class is a function whose formals are the class’s <strong>state args</strong>. Its body checks them and returns what interpolation makes the block expression from. R calls <code>expr</code> with the block’s state and passes what it returns to the generic <code><a href="../reference/interpolate.html">interpolate()</a></code>, together with the IDs of the upstream blocks. What <code>expr</code> returns is one of four:</p>
 <ul>
-<li>A call, built with any tool, such as <code>bquote()</code>, <code><a href="https://rlang.r-lib.org/reference/expr.html" class="external-link">rlang::expr()</a></code> or <code>call()</code>, which writes the data inputs bare.</li>
-<li>A string, built such as with <code>sprintf()</code> or <code><a href="https://glue.tidyverse.org/reference/glue.html" class="external-link">glue::glue()</a></code>, which R parses into such a call.</li>
+<li>A call, built with any tool, such as <code><a href="https://rdrr.io/r/base/bquote.html" class="external-link">base::bquote()</a></code>, <code><a href="https://rlang.r-lib.org/reference/expr.html" class="external-link">rlang::expr()</a></code> or <code><a href="https://rdrr.io/r/base/call.html" class="external-link">base::call()</a></code>, which writes the data inputs bare.</li>
+<li>A string, built such as with <code><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">base::sprintf()</a></code> or <code><a href="https://glue.tidyverse.org/reference/glue.html" class="external-link">glue::glue()</a></code>, which R parses into such a call.</li>
 <li>A function whose formals are the data inputs, written bare in its body, where <code><a href="../reference/bbquote.html">.()</a></code> stands for a value of the block state.</li>
 <li>An object of a class that inherits from <code>blockr_expr</code>, which writes the data inputs as <strong>placeholders</strong>, such as what <code><a href="../reference/bbquote.html">bbquote()</a></code> returns.</li>
 </ul>
@@ -172,7 +172,7 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; b &lt;- (function(data) utils::head(data, n = 10L))(data = a)</span></span></code></pre></div>
 </div>
-<p>In the body of the function, base <code>bquote()</code> fills in each <code><a href="../reference/bbquote.html">.()</a></code> from the frame that <code>expr</code> ran in, which holds the state args.</p>
+<p>In the body of the function, <code><a href="https://rdrr.io/r/base/bquote.html" class="external-link">base::bquote()</a></code> fills in each <code><a href="../reference/bbquote.html">.()</a></code> from the frame that <code>expr</code> ran in, which holds the state args.</p>
 <p>Written with <code><a href="../reference/bbquote.html">bbquote()</a></code>, the data input is a placeholder, <code>.(data)</code>, and interpolation puts the upstream ID in its place. The block expression is then the idiomatic R that a person would write:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
@@ -202,7 +202,7 @@
 <p>The data inputs of a class are the results of the blocks upstream of it, which links bind. A class gives them in its <code>inputs</code>, in one of three forms:</p>
 <ul>
 <li>A character vector names them: <code>"data"</code>, <code>c("x", "y")</code> for a merge, or <code>"..."</code> for a variadic block, which takes any number of inputs.</li>
-<li>A list from <code>alist()</code> gives them as formals: <code>alist(x = , y = )</code>.</li>
+<li>A list from <code><a href="https://rdrr.io/r/base/list.html" class="external-link">base::alist()</a></code> gives them as formals: <code>alist(x = , y = )</code>.</li>
 <li>A function gives them as its formals and checks them in its body.</li>
 </ul>
 <p>A class without data inputs, such as a block that reads a file, leaves <code>inputs</code> out. No input has a default, so every input has to be linked before a block runs.</p>
@@ -220,7 +220,7 @@
 <a class="anchor" aria-label="anchor" href="#placeholders-with-bbquote"></a>
 </h2>
 <p>In the code given to <code><a href="../reference/bbquote.html">bbquote()</a></code>, <code><a href="../reference/bbquote.html">.()</a></code> around the name of a data input is a placeholder, and <code><a href="../reference/bbquote.html">.()</a></code> around the name of a state arg stands for the arg’s value. The <code><a href="../reference/bbquote.html">bbquote()</a></code> function fills in the values it finds in the frame that <code>expr</code> ran in and leaves the placeholders for interpolation.</p>
-<p>A placeholder keeps an input apart from a column of the same name. Some functions evaluate an argument in the data, as <code>subset()</code> does, where a bare name can be either. A subset by the column <code>threshold</code>, compared with the state arg <code>threshold</code>, keeps the column:</p>
+<p>A placeholder keeps an input apart from a column of the same name. Some functions evaluate an argument in the data, as <code><a href="https://rdrr.io/r/base/subset.html" class="external-link">base::subset()</a></code> does, where a bare name can be either. A subset by the column <code>threshold</code>, compared with the state arg <code>threshold</code>, keeps the column:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">over_block</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/new_block_class.html">new_block_class</a></span><span class="op">(</span></span>
@@ -242,7 +242,7 @@
 <span><span class="co">#&gt; 2         5</span></span>
 <span><span class="co">#&gt; 3        10</span></span></code></pre></div>
 </div>
-<p>Base <code>bquote()</code> keeps no placeholder, since it fills in every <code><a href="../reference/bbquote.html">.()</a></code> it finds. It looks the name of a data input up in the frame that <code>expr</code> ran in and in the environments around it. For <code>.(data)</code>, it finds the function <code><a href="https://rdrr.io/r/utils/data.html" class="external-link">utils::data()</a></code> and puts it in the call, which <code><a href="../reference/new_block_class.html">new_block_class()</a></code> refuses:</p>
+<p>Unlike <code><a href="../reference/bbquote.html">bbquote()</a></code>, <code><a href="https://rdrr.io/r/base/bquote.html" class="external-link">base::bquote()</a></code> keeps no placeholder, since it fills in every <code><a href="../reference/bbquote.html">.()</a></code> it finds. It looks the name of a data input up in the frame that <code>expr</code> ran in and in the environments around it. For <code>.(data)</code>, it finds the function <code><a href="https://rdrr.io/r/utils/data.html" class="external-link">utils::data()</a></code> and puts it in the call, which <code><a href="../reference/new_block_class.html">new_block_class()</a></code> refuses:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/new_block_class.html">new_block_class</a></span><span class="op">(</span></span>
@@ -254,7 +254,7 @@
 <span><span class="co">#&gt; Error in `blockr_abort()`:</span></span>
 <span><span class="co">#&gt; ! What `expr()` returns may not hold a function, as base `bquote()` puts in for an input's `.(data)`, which `bbquote()` keeps instead.</span></span></code></pre></div>
 </div>
-<p>For an input that is named like nothing on the search path, such as <code>x</code>, base <code>bquote()</code> fails with <code>object 'x' not found</code>.</p>
+<p>For an input that is named like nothing on the search path, such as <code>x</code>, <code><a href="https://rdrr.io/r/base/bquote.html" class="external-link">base::bquote()</a></code> fails with <code>object 'x' not found</code>.</p>
 <p>In <code><a href="../reference/bbquote.html">bbquote()</a></code>, <code><a href="../reference/bbquote.html">.()</a></code> takes a single name. The <code><a href="../reference/bbquote.html">bbquote()</a></code> function throws an error for any other <code><a href="../reference/bbquote.html">.()</a></code>, such as <code>.(n + 1L)</code>. A value that the block expression needs is worked out in the body of <code>expr</code> first, and then filled in by its name:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
@@ -293,7 +293,7 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; b &lt;- subset(a, select = c(Time, demand))</span></span></code></pre></div>
 </div>
-<p>Core’s subset block splices its arguments in the same way. It parses them with <code>str2lang()</code> from the strings that a user types. So a board can run any R code, and the deployment limits what the R process may do.</p>
+<p>Core’s subset block splices its arguments in the same way. It parses them with <code><a href="https://rdrr.io/r/base/parse.html" class="external-link">base::str2lang()</a></code> from the strings that a user types. So a board can run any R code, and the deployment limits what the R process may do.</p>
 </section><section class="level2"><h2 id="variadic-blocks">Variadic blocks<a class="anchor" aria-label="anchor" href="#variadic-blocks"></a>
 </h2>
 <p>A variadic block names its inputs <code>"..."</code>, and a board links any number of blocks to it. In the code given to <code><a href="../reference/bbquote.html">bbquote()</a></code>, <code>...</code> as an argument of a call stands for those inputs, in link order. An input whose link has a name, such as <code>b2</code>, keeps that name:</p>
@@ -365,7 +365,7 @@
 <span><span class="co">#&gt;  $ all_x: logi FALSE</span></span>
 <span><span class="co">#&gt;  $ all_y: logi FALSE</span></span></code></pre></div>
 </div>
-<p>A body that uses an unset arg makes R run nothing and report the status <code>invalid</code>. R reports R’s error as the block’s reason rather than as a condition. The same holds where <code><a href="../reference/bbquote.html">bbquote()</a></code> fills in an unset arg, such as <code>.(by)</code>, and where base <code>bquote()</code> does so in the body of a function that <code>expr</code> returns. R’s error, such as <code>argument "by" is missing, with no default</code>, does not tell a user what to do. So the merge block tests its <code>by</code> with <code>missing()</code>, and signals <code><a href="../reference/blockr_abort.html">blockr_invalid()</a></code> with a message that does. It reads <code>invalid</code> until a user picks its columns:</p>
+<p>A body that uses an unset arg makes R run nothing and report the status <code>invalid</code>. R reports R’s error as the block’s reason rather than as a condition. The same holds where <code><a href="../reference/bbquote.html">bbquote()</a></code> fills in an unset arg, such as <code>.(by)</code>, and where <code><a href="https://rdrr.io/r/base/bquote.html" class="external-link">base::bquote()</a></code> does so in the body of a function that <code>expr</code> returns. R’s error, such as <code>argument "by" is missing, with no default</code>, does not tell a user what to do. So the merge block tests its <code>by</code> with <code><a href="https://rdrr.io/r/base/missing.html" class="external-link">base::missing()</a></code>, and signals <code><a href="../reference/blockr_abort.html">blockr_invalid()</a></code> with a message that does. It reads <code>invalid</code> until a user picks its columns:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/evaluate_block.html">evaluate_block</a></span><span class="op">(</span><span class="va">merge_block</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"a"</span>, y <span class="op">=</span> <span class="st">"b"</span><span class="op">)</span>,</span>
@@ -373,7 +373,7 @@
 <span><span class="co">#&gt; &lt;block_evaluation&gt; invalid</span></span>
 <span><span class="co">#&gt; Reason: Choose at least one column to join by.</span></span></code></pre></div>
 </div>
-<p>A body that can do without an unset arg tests it with <code>missing()</code> too. This merge joins by the columns its inputs share until a user picks some:</p>
+<p>A body that can do without an unset arg tests it with <code><a href="https://rdrr.io/r/base/missing.html" class="external-link">base::missing()</a></code> too. This merge joins by the columns its inputs share until a user picks some:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shared_merge</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/new_block_class.html">new_block_class</a></span><span class="op">(</span></span>
@@ -442,13 +442,13 @@
 </div>
 </section><section class="level2"><h2 id="the---of-data-table">The <code>.()</code> of data.table<a class="anchor" aria-label="anchor" href="#the---of-data-table"></a>
 </h2>
-<p>In data.table, <code><a href="../reference/bbquote.html">.()</a></code> stands for <code>list()</code>, as in <code>dt[, .(total = sum(value)), by = id]</code>. In the code given to <code><a href="../reference/bbquote.html">bbquote()</a></code>, <code><a href="../reference/bbquote.html">.()</a></code> is the syntax of <code><a href="../reference/bbquote.html">bbquote()</a></code> itself. So <code><a href="../reference/bbquote.html">bbquote()</a></code> reads data.table’s <code><a href="../reference/bbquote.html">.()</a></code> as its own:</p>
+<p>In data.table, <code><a href="../reference/bbquote.html">.()</a></code> stands for <code><a href="https://rdrr.io/r/base/list.html" class="external-link">base::list()</a></code>, as in <code>dt[, .(total = sum(value)), by = id]</code>. In the code given to <code><a href="../reference/bbquote.html">bbquote()</a></code>, <code><a href="../reference/bbquote.html">.()</a></code> is the syntax of <code><a href="../reference/bbquote.html">bbquote()</a></code> itself. So <code><a href="../reference/bbquote.html">bbquote()</a></code> reads data.table’s <code><a href="../reference/bbquote.html">.()</a></code> as its own:</p>
 <ul>
 <li>Around the name of a state arg, such as <code>.(id)</code> with a state arg <code>id</code>, it fills in the arg’s value.</li>
 <li>Around the name of a data input, such as <code>.(x)</code> with an input <code>x</code>, it is a placeholder, which interpolation replaces with an upstream ID.</li>
 <li>Around anything else, such as <code>.(total = sum(value))</code>, <code>.(n = .N)</code> or <code>.(id, value)</code>, it throws an error.</li>
 </ul>
-<p>A function that <code>expr</code> returns does no better, since base <code>bquote()</code> fills in every <code><a href="../reference/bbquote.html">.()</a></code> in its body. In a call or a string, nothing fills in <code><a href="../reference/bbquote.html">.()</a></code>, so data.table’s stays as it is. A class that builds data.table code therefore returns a call or a string, and puts in the values of its state args with a tool that leaves <code><a href="../reference/bbquote.html">.()</a></code> alone, such as <code>substitute()</code>. Here <code><a href="../reference/interpolate.html">interpolate()</a></code> makes the block expression from what <code>expr</code> returns, without running it:</p>
+<p>A function that <code>expr</code> returns does no better, since <code><a href="https://rdrr.io/r/base/bquote.html" class="external-link">base::bquote()</a></code> fills in every <code><a href="../reference/bbquote.html">.()</a></code> in its body. In a call or a string, nothing fills in <code><a href="../reference/bbquote.html">.()</a></code>, so data.table’s stays as it is. A class that builds data.table code therefore returns a call or a string, and puts in the values of its state args with a tool that leaves <code><a href="../reference/bbquote.html">.()</a></code> alone, such as <code><a href="https://rdrr.io/r/base/substitute.html" class="external-link">base::substitute()</a></code>. Here <code><a href="../reference/interpolate.html">interpolate()</a></code> makes the block expression from what <code>expr</code> returns, without running it:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">total_block</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/new_block_class.html">new_block_class</a></span><span class="op">(</span></span>

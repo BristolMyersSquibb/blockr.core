@@ -164,7 +164,8 @@
   a renderer draws its pager. Its family
   [`table_output()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_table_output.md)
   pages a data frame by the board option `n_rows` and sorts it by the
-  renderer’s parameters. A text output holds what `print()` shows, and
+  renderer’s parameters. A text output holds what
+  [`base::print()`](https://rdrr.io/r/base/print.html) shows, and
   [`text_output()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/new_text_output.md)
   shows the results of a block class without an `output`. A plot output
   holds a PNG, which
@@ -1068,11 +1069,11 @@
   [`..()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
   that holds anything but a single name, such as `.(n + 1L)` or
   data.table’s `.(total = sum(value))`, `.(n = .N)` or `.(x, y)`. Until
-  now, base `bquote()` evaluated the first argument of such a call, so
-  that `.(total = sum(value))` failed with
-  `could not find function "sum"` and `.(n = .N)` silently became
-  `.(.N)`. A class that builds data.table code returns a call or a
-  string instead
+  now, [`base::bquote()`](https://rdrr.io/r/base/bquote.html) evaluated
+  the first argument of such a call, so that `.(total = sum(value))`
+  failed with `could not find function "sum"` and `.(n = .N)` silently
+  became `.(.N)`. A class that builds data.table code returns a call or
+  a string instead
   ([\#496](https://github.com/BristolMyersSquibb/blockr.core/issues/496)).
 
 - The constructors
@@ -1119,11 +1120,13 @@
   ([\#510](https://github.com/BristolMyersSquibb/blockr.core/issues/510)).
 
 - The blockr options `attach_default_packages`, `log_time` and `log_mem`
-  read a string, as an environment variable gives, as `as.logical()`
-  reads it. Until now, `isTRUE()` read the string as `FALSE`, so that
-  `BLOCKR_LOG_MEM=TRUE`, for one, did nothing. A value that
-  `as.logical()` reads as neither `TRUE` nor `FALSE` fails, naming the
-  blockr option
+  read a string, as an environment variable gives, as
+  [`base::as.logical()`](https://rdrr.io/r/base/logical.html) reads it.
+  Until now, [`base::isTRUE()`](https://rdrr.io/r/base/Logic.html) read
+  the string as `FALSE`, so that `BLOCKR_LOG_MEM=TRUE`, for one, did
+  nothing. A value that
+  [`base::as.logical()`](https://rdrr.io/r/base/logical.html) reads as
+  neither `TRUE` nor `FALSE` fails, naming the blockr option
   ([\#510](https://github.com/BristolMyersSquibb/blockr.core/issues/510)).
 
 - Core’s client asks R for `rand_id` with the blockr options that its
@@ -2193,9 +2196,11 @@
   React Aria, the fields and the pickers take the `label`, `description`
   and `errorMessage` that the starter kit adds, and an input takes
   `bound` too. A bound input holds a date as `"2026-11-19"`, which R
-  reads with `as.Date()`, and a date with a time, where its
-  `granularity` takes one, as `"2026-11-19 14:30:00"`, which R reads
-  with `as.POSIXct()`. It holds a time as `"14:30:00"`, and a range as
+  reads with [`base::as.Date()`](https://rdrr.io/r/base/as.Date.html),
+  and a date with a time, where its `granularity` takes one, as
+  `"2026-11-19 14:30:00"`, which R reads with
+  [`base::as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html). It
+  holds a time as `"14:30:00"`, and a range as
   `{ "start": …, "end": … }` of two such dates, which R reads as a named
   list. These are R’s own forms, so a block writes them into its code as
   they are, as `as.Date("2026-11-19")`. The string holds the time as the
@@ -2205,9 +2210,10 @@
   key, such as the arrow up, at once, as the number field submits a step
   of its number, and a picker or a calendar submits a pick at once. Each
   submits only a value in its range. Where the state holds a value that
-  does not read so, as `"2026-11-19T14:30:00"`, which R’s `as.POSIXct()`
-  reads as midnight, a bound input marks itself invalid and says below
-  itself that the value is not available
+  does not read so, as `"2026-11-19T14:30:00"`, which
+  [`base::as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html) reads
+  as midnight, a bound input marks itself invalid and says below itself
+  that the value is not available
   ([\#758](https://github.com/BristolMyersSquibb/blockr.core/issues/758)).
 
 - Core’s React SDK offers React Aria’s colors, in core’s theme, after
@@ -2583,7 +2589,8 @@
   place, the block picker before the block and the form of Create link
   ask for the link’s position among the block’s links beside the name of
   its input, since the block takes its links by their order and by their
-  names, as `rbind()` takes its arguments
+  names, as [`base::rbind()`](https://rdrr.io/r/base/cbind.html) takes
+  its arguments
   ([\#827](https://github.com/BristolMyersSquibb/blockr.core/issues/827)).
 
 - A plugin class gives `update`, `afterStep` and `migrate` inside its
@@ -2983,8 +2990,10 @@
 - The `...args` argument of a variadic block’s server is now a
   `reactives::reactive_exprs()` collection rather than an internal
   class. Reading an input with `...args[[1]]` or `...args$x` still
-  returns its data, and `names()` and `length()` read as before, while
-  `...args[1]` returns the input’s reactive and
+  returns its data, and
+  [`base::names()`](https://rdrr.io/r/base/names.html) and
+  [`base::length()`](https://rdrr.io/r/base/length.html) read as before,
+  while `...args[1]` returns the input’s reactive and
   `reactives::as_values(...args)` the data of every input. Breaking for
   a block server that calls `as.list(...args)`, which now returns the
   inputs’ reactives rather than their data, or that writes a value into
@@ -3184,10 +3193,11 @@
   mutations) to the supplied board and returns it, and update validation
   now checks that applying the delta yields a valid board instead of
   re-deriving the merged references. Extensions overriding
-  `apply_board_update()` must compose with `NextMethod()` to pick up the
-  core apply before layering their own payload slots (as blockr.dock
-  does for views). Breaking for front-ends that override the apply
-  generic
+  `apply_board_update()` must compose with
+  [`base::NextMethod()`](https://rdrr.io/r/base/UseMethod.html) to pick
+  up the core apply before layering their own payload slots (as
+  blockr.dock does for views). Breaking for front-ends that override the
+  apply generic
   ([\#311](https://github.com/BristolMyersSquibb/blockr.core/issues/311)).
 
 - Block result previews now dispatch through a *tabular display*: an S3
@@ -3262,8 +3272,8 @@
   from “built, off screen” on this one channel, so it no longer has to
   reset the slot to unbuilt when a card leaves the screen – which would
   erase the “was built” fact the render gate needs. `is_visible()` is
-  accordingly `isTRUE()` rather than `!is.na()`. Breaking for front-ends
-  that wrote a view id
+  accordingly [`base::isTRUE()`](https://rdrr.io/r/base/Logic.html)
+  rather than `!is.na()`. Breaking for front-ends that wrote a view id
   ([\#306](https://github.com/BristolMyersSquibb/blockr.core/issues/306)).
 
 - The `visibility` bundle carries a third channel, `frozen`, letting a
@@ -3362,7 +3372,8 @@
 - A `links$mod` board update that changes a link to a different value
   (for example switching a `merge_block`’s input from `x` to `y`) now
   applies instead of being silently discarded. Folding the modified link
-  into the `add` accumulator with base `c()` dropped the `links` class
+  into the `add` accumulator with
+  [`base::c()`](https://rdrr.io/r/base/c.html) dropped the `links` class
   when the accumulator was empty, so the downstream link setup ran
   without its `to`/`input` arguments and aborted with
   `missing subscript`, rolling back the whole update; it now
@@ -3551,7 +3562,8 @@ CRAN release: 2026-04-28
 - Add
   [`bbquote()`](https://bristolmyerssquibb.github.io/blockr.core/dev/reference/bbquote.md)
   and helpers (`.`, `..`) for cleaner code generation via
-  `bquote()`-based quasiquotation.
+  [`base::bquote()`](https://rdrr.io/r/base/bquote.html)-based
+  quasiquotation.
 - Export `custom_plugins()` and `custom_options()` for easier board
   customization.
 - Add `block_metadata()` for retrieving per-block metadata and attach
