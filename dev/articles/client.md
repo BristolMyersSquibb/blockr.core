@@ -147,7 +147,7 @@ the helpers of core’s own tests. The comment at the head of each
 | [`binding/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/binding) | The binding of a control to one value, `@blockr/core/binding`. |
 | [`controls/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/controls) | The inputs for modules written without React, `@blockr/core/controls`. |
 | [`ids/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/ids) | The helpers for the ids of what packages define, `@blockr/core/ids`: how a message names an id, and whether a value holds one. |
-| [`util/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/util) | The general helpers, `@blockr/core/util`: helpers for plain data, for errors and for the text of messages, and two that move a JSON file between the page and the user’s disk. Core’s own code uses them too. |
+| [`util/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/util) | The general helpers, `@blockr/core/util`: helpers for plain data, for errors and for the text of messages, and two that move a file between the page and the user’s disk. Core’s own code uses them too. |
 | [`stubs/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/stubs) | A stub of each host and a `CoreApi` for tests, `@blockr/core/stubs`. |
 | [`import-map/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/import-map) | The imports that the page resolves through its import map. |
 | [`build/`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/build) | The build of core’s client, and what core ships to the builds of packages, `@blockr/core/build`: the build preset and `typeSchemas()`. |

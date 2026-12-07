@@ -8,7 +8,7 @@ the board through commands, and the menus that offer it.
 ### BoardAction
 
 Defined in:
-[srcts/actions/actions.ts:147](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L147)
+[srcts/actions/actions.ts:147](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L147)
 
 A board action: what a user triggers from a menu, a button or a gesture,
 which may gather input and then runs commands of any package, as one
@@ -22,14 +22,14 @@ menu and runs it
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | `string` | Its id within its package, unique there, and ending in `_action` by convention, so that it does not read as a command’s id, as “remove_block_action”. | [srcts/actions/actions.ts:153](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L153) |
-|  `package` | `readonly` | `string` | Its package: blockr.core for core’s own, and the package of the plugin class that lists it otherwise. Core sets it as it registers the board action, as it sets the id of a plugin class, so that a definition leaves it out, as Omit\<BoardAction, “package”\>. A caller names the board action by its id, of the two, as core.id(“blockr.core”, “remove_block_action”). | [srcts/actions/actions.ts:161](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L161) |
-|  `label` | `readonly` | `string` | What a menu shows, as “Remove block”. | [srcts/actions/actions.ts:163](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L163) |
-|  `icon?` | `readonly` | `string` | SVG markup, as a block class’s icon in the block registry, which a button that offers the board action shows. | [srcts/actions/actions.ts:168](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L168) |
-|  `on` | `readonly` | readonly (`"input"` \| `"link"` \| `"option"` \| `"block"` \| `"plugin"` \| `"board"` \| `"stack"` \| `"selection"`)\[\] | The kinds of target that it applies to, which name the menus that offer it. Core hands it an input’s target only where it names “input”. | [srcts/actions/actions.ts:178](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L178) |
-|  `category` | `readonly` | `string` | What a menu may order and divide its rows by: core’s “add”, “edit”, “clipboard” or “remove”, or one that packages name, as “export”. | [srcts/actions/actions.ts:183](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L183) |
-|  `advanced?` | `readonly` | [`AdvancedModule`](#advancedmodule) | Its advanced action, which holds every option of the board action, and which core shows in a place with enough room. | [srcts/actions/actions.ts:209](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L209) |
-|  `role?` | `readonly` | `string` | The role that it plays, as “append_block_role”: an edit that callers rely on, as [`Role`](#role) has it. It plays the role only where the app picks it for the role, or where it is the role’s default and the app picks none. | [srcts/actions/actions.ts:216](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L216) |
+|  `id` | `readonly` | `string` | Its id within its package, unique there, and ending in `_action` by convention, so that it does not read as a command’s id, as “remove_block_action”. | [srcts/actions/actions.ts:153](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L153) |
+|  `package` | `readonly` | `string` | Its package: blockr.core for core’s own, and the package of the plugin class that lists it otherwise. Core sets it as it registers the board action, as it sets the id of a plugin class, so that a definition leaves it out, as Omit\<BoardAction, “package”\>. A caller names the board action by its id, of the two, as core.id(“blockr.core”, “remove_block_action”). | [srcts/actions/actions.ts:161](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L161) |
+|  `label` | `readonly` | `string` | What a menu shows, as “Remove block”. | [srcts/actions/actions.ts:163](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L163) |
+|  `icon?` | `readonly` | `string` | SVG markup, as a block class’s icon in the block registry, which a button that offers the board action shows. | [srcts/actions/actions.ts:168](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L168) |
+|  `on` | `readonly` | readonly (`"input"` \| `"link"` \| `"option"` \| `"block"` \| `"plugin"` \| `"board"` \| `"stack"` \| `"selection"`)\[\] | The kinds of target that it applies to, which name the menus that offer it. Core hands it an input’s target only where it names “input”. | [srcts/actions/actions.ts:178](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L178) |
+|  `category` | `readonly` | `string` | What a menu may order and divide its rows by: core’s “add”, “edit”, “clipboard” or “remove”, or one that packages name, as “export”. | [srcts/actions/actions.ts:183](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L183) |
+|  `advanced?` | `readonly` | [`AdvancedModule`](#advancedmodule) | Its advanced action, which holds every option of the board action, and which core shows in a place with enough room. | [srcts/actions/actions.ts:209](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L209) |
+|  `role?` | `readonly` | `string` | The role that it plays, as “append_block_role”: an edit that callers rely on, as [`Role`](#role) has it. It plays the role only where the app picks it for the role, or where it is the role’s default and the app picks none. | [srcts/actions/actions.ts:216](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L216) |
 
 #### Methods
 
@@ -38,7 +38,7 @@ menu and runs it
 > `optional` **detail**(`board`, `target`): `string` \| `undefined`
 
 Defined in:
-[srcts/actions/actions.ts:173](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L173)
+[srcts/actions/actions.ts:173](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L173)
 
 What its row in a menu shows beside the label for the target, as Copy
 block ID shows the block’s id.
@@ -59,7 +59,7 @@ block ID shows the block’s id.
 > `optional` **offers**(`board`, `target`, `lock`): `boolean`
 
 Defined in:
-[srcts/actions/actions.ts:189](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L189)
+[srcts/actions/actions.ts:189](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L189)
 
 Whether a menu offers it for the target now, which core asks only for a
 target of a kind that `on` names. A board action without it applies to
@@ -85,7 +85,7 @@ every such target.
 > [`CommandCall`](#commandcall)\[\] \| `undefined`\> \| `undefined`
 
 Defined in:
-[srcts/actions/actions.ts:196](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L196)
+[srcts/actions/actions.ts:196](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L196)
 
 What it does, where it asks the user nothing: the batch to run as one
 step of the user, or a promise of it, as for reading the clipboard
@@ -114,7 +114,7 @@ readonly [`CommandCall`](#commandcall)\[\] \|
 > \| `undefined`\> \| `undefined`
 
 Defined in:
-[srcts/actions/actions.ts:204](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L204)
+[srcts/actions/actions.ts:204](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L204)
 
 Its quick action, where it asks the user: the first level of rows that
 shows at the trigger, which may wait, as for asking R for a block’s
@@ -149,7 +149,7 @@ action has no advanced action, since nothing would open otherwise.
 > }
 
 Defined in:
-[srcts/actions/actions.ts:117](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L117)
+[srcts/actions/actions.ts:117](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L117)
 
 What a board action acts on: the board, as the DAG’s canvas offers it,
 one board object, as a notification names one, an input of a block, as
@@ -170,7 +170,7 @@ block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `board` | `true` | The board as a whole. | [srcts/actions/actions.ts:120](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L120) |
+| `board` | `true` | The board as a whole. | [srcts/actions/actions.ts:120](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L120) |
 
 ------------------------------------------------------------------------
 
@@ -186,8 +186,8 @@ block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `block` | [`BlockId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#blockid) | The block whose input it is. | [srcts/actions/actions.ts:125](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L125) |
-| `input` | `string` | The input’s name, or “” for the next place of a variadic block. | [srcts/actions/actions.ts:127](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L127) |
+| `block` | [`BlockId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#blockid) | The block whose input it is. | [srcts/actions/actions.ts:125](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L125) |
+| `input` | `string` | The input’s name, or “” for the next place of a variadic block. | [srcts/actions/actions.ts:127](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L127) |
 
 ------------------------------------------------------------------------
 
@@ -199,14 +199,14 @@ block.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `selection` | readonly [`BoardObject`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#boardobject)\[\] | Several board objects, as a selection holds them. | [srcts/actions/actions.ts:131](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/actions.ts#L131) |
+| `selection` | readonly [`BoardObject`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#boardobject)\[\] | Several board objects, as a selection holds them. | [srcts/actions/actions.ts:131](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/actions.ts#L131) |
 
 ------------------------------------------------------------------------
 
 ### CommandCall
 
 Defined in:
-[srcts/commands/commands.ts:236](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/commands/commands.ts#L236)
+[srcts/commands/commands.ts:236](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/commands/commands.ts#L236)
 
 A command of any package, by its id, with its args: one entry of a
 batch, as { id: core.id(“blockr.core”, “remove_block”), args: { id: “a”
@@ -216,15 +216,15 @@ batch, as { id: core.id(“blockr.core”, “remove_block”), args: { id: “a
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | [`CommandId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#commandid) | The command’s id. | [srcts/commands/commands.ts:238](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/commands/commands.ts#L238) |
-|  `args?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The command’s args, which its schema checks. | [srcts/commands/commands.ts:240](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/commands/commands.ts#L240) |
+|  `id` | `readonly` | [`CommandId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#commandid) | The command’s id. | [srcts/commands/commands.ts:238](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/commands/commands.ts#L238) |
+|  `args?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The command’s args, which its schema checks. | [srcts/commands/commands.ts:240](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/commands/commands.ts#L240) |
 
 ------------------------------------------------------------------------
 
 ### Role
 
 Defined in:
-[srcts/actions/roles.ts:52](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/roles.ts#L52)
+[srcts/actions/roles.ts:52](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/roles.ts#L52)
 
 A role: an edit that callers rely on, which one board action plays in
 each app, by default the board action that the role names, or one that
@@ -238,17 +238,17 @@ board action that plays each
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | `string` | Global, naming no package, as “append_block_role”. | [srcts/actions/roles.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/roles.ts#L54) |
-|  `on` | `readonly` | readonly (`"input"` \| `"link"` \| `"option"` \| `"block"` \| `"plugin"` \| `"board"` \| `"stack"` \| `"selection"`)\[\] | The targets of the board action that plays it. | [srcts/actions/roles.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/roles.ts#L56) |
-|  `default` | `readonly` | `string` | The board action that plays it where the app picks none, one of the board actions of the role’s class, by its id within the class’s package, as “append_block_action”. | [srcts/actions/roles.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/roles.ts#L62) |
-|  `advanced?` | `readonly` | `true` | Where a caller mounts the advanced action of the board action that plays it, as the Edit board plugin mounts that of Add block. | [srcts/actions/roles.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/roles.ts#L67) |
+|  `id` | `readonly` | `string` | Global, naming no package, as “append_block_role”. | [srcts/actions/roles.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/roles.ts#L54) |
+|  `on` | `readonly` | readonly (`"input"` \| `"link"` \| `"option"` \| `"block"` \| `"plugin"` \| `"board"` \| `"stack"` \| `"selection"`)\[\] | The targets of the board action that plays it. | [srcts/actions/roles.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/roles.ts#L56) |
+|  `default` | `readonly` | `string` | The board action that plays it where the app picks none, one of the board actions of the role’s class, by its id within the class’s package, as “append_block_action”. | [srcts/actions/roles.ts:62](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/roles.ts#L62) |
+|  `advanced?` | `readonly` | `true` | Where a caller mounts the advanced action of the board action that plays it, as the Edit board plugin mounts that of Add block. | [srcts/actions/roles.ts:67](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/roles.ts#L67) |
 
 ## Quick actions
 
 ### QuickLevel
 
 Defined in:
-[srcts/actions/quick.ts:72](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L72)
+[srcts/actions/quick.ts:72](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L72)
 
 A level of a quick action: its rows, under a title.
 
@@ -256,10 +256,10 @@ A level of a quick action: its rows, under a title.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `title?` | `readonly` | `string` | The level’s title. | [srcts/actions/quick.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L74) |
-|  `filter?` | `readonly` | `boolean` | Whether a field narrows the rows as the user types, false unless given. | [srcts/actions/quick.ts:76](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L76) |
-|  `picked?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What was picked so far, which the level’s open icon hands the advanced action. | [srcts/actions/quick.ts:81](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L81) |
-|  `rows` | `readonly` | readonly [`QuickRow`](#quickrow)\[\] | The level’s rows. | [srcts/actions/quick.ts:83](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L83) |
+|  `title?` | `readonly` | `string` | The level’s title. | [srcts/actions/quick.ts:74](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L74) |
+|  `filter?` | `readonly` | `boolean` | Whether a field narrows the rows as the user types, false unless given. | [srcts/actions/quick.ts:76](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L76) |
+|  `picked?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What was picked so far, which the level’s open icon hands the advanced action. | [srcts/actions/quick.ts:81](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L81) |
+|  `rows` | `readonly` | readonly [`QuickRow`](#quickrow)\[\] | The level’s rows. | [srcts/actions/quick.ts:83](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L83) |
 
 ------------------------------------------------------------------------
 
@@ -282,7 +282,7 @@ A level of a quick action: its rows, under a title.
 > [`CommandCall`](#commandcall)\[\]; }
 
 Defined in:
-[srcts/actions/quick.ts:90](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L90)
+[srcts/actions/quick.ts:90](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L90)
 
 A row of a level of a quick action: an item, which the user picks, a
 multi, whose choices the user ticks, or a text row, a field, as for a
@@ -305,15 +305,15 @@ name.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `kind` | `"item"` | That the row is an item, which the user picks. | [srcts/actions/quick.ts:93](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L93) |
-| `label` | `string` | What the row says. | [srcts/actions/quick.ts:95](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L95) |
-| `heading?` | `string` | The heading that the row goes under, as a block class under its category. | [srcts/actions/quick.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L100) |
-| `icon?` | `string` | Its icon, as SVG markup. | [srcts/actions/quick.ts:102](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L102) |
-| `detail?` | `string` | What the row shows at its end. | [srcts/actions/quick.ts:104](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L104) |
-| `category?` | [`BoardAction`](#boardaction)\$\$\`"category"\`\$\$ | Its category, which is that of its board action in the menu of a target. | [srcts/actions/quick.ts:109](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L109) |
-| `checked?` | `boolean` | Whether a tick shows at the item’s start, for an item that offers a pick or a toggle: true for the current pick and for a toggle that is on, and false for another pick and for a toggle that is off. Picking the item runs its pick, as for any item, since the tick only shows what holds. | [srcts/actions/quick.ts:117](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L117) |
-| `pick` | () =\> readonly [`CommandCall`](#commandcall)\[\] \| [`QuickLevel`](#quicklevel) \| [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<readonly [`CommandCall`](#commandcall)\[\] \| [`QuickLevel`](#quicklevel)\> | Returns the batch to run, or the next level, either of which may wait. | [srcts/actions/quick.ts:121](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L121) |
-| `advanced?` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What the item’s open icon hands the advanced action. | [srcts/actions/quick.ts:123](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L123) |
+| `kind` | `"item"` | That the row is an item, which the user picks. | [srcts/actions/quick.ts:93](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L93) |
+| `label` | `string` | What the row says. | [srcts/actions/quick.ts:95](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L95) |
+| `heading?` | `string` | The heading that the row goes under, as a block class under its category. | [srcts/actions/quick.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L100) |
+| `icon?` | `string` | Its icon, as SVG markup. | [srcts/actions/quick.ts:102](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L102) |
+| `detail?` | `string` | What the row shows at its end. | [srcts/actions/quick.ts:104](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L104) |
+| `category?` | [`BoardAction`](#boardaction)\$\$\`"category"\`\$\$ | Its category, which is that of its board action in the menu of a target. | [srcts/actions/quick.ts:109](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L109) |
+| `checked?` | `boolean` | Whether a tick shows at the item’s start, for an item that offers a pick or a toggle: true for the current pick and for a toggle that is on, and false for another pick and for a toggle that is off. Picking the item runs its pick, as for any item, since the tick only shows what holds. | [srcts/actions/quick.ts:117](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L117) |
+| `pick` | () =\> readonly [`CommandCall`](#commandcall)\[\] \| [`QuickLevel`](#quicklevel) \| [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<readonly [`CommandCall`](#commandcall)\[\] \| [`QuickLevel`](#quicklevel)\> | Returns the batch to run, or the next level, either of which may wait. | [srcts/actions/quick.ts:121](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L121) |
+| `advanced?` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What the item’s open icon hands the advanced action. | [srcts/actions/quick.ts:123](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L123) |
 
 ------------------------------------------------------------------------
 
@@ -325,10 +325,10 @@ name.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `kind` | `"multi"` | That the row is a multi, whose choices the user ticks. | [srcts/actions/quick.ts:127](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L127) |
-| `label` | `string` | What the row says. | [srcts/actions/quick.ts:129](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L129) |
-| `choices` | readonly `object`\[\] | The choices. | [srcts/actions/quick.ts:131](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L131) |
-| `apply` | (`picked`) =\> readonly [`CommandCall`](#commandcall)\[\] | Returns the batch that applies the ticks, which core runs as the menu closes, with the ids of the choices ticked then, in their order. | [srcts/actions/quick.ts:143](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L143) |
+| `kind` | `"multi"` | That the row is a multi, whose choices the user ticks. | [srcts/actions/quick.ts:127](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L127) |
+| `label` | `string` | What the row says. | [srcts/actions/quick.ts:129](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L129) |
+| `choices` | readonly `object`\[\] | The choices. | [srcts/actions/quick.ts:131](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L131) |
+| `apply` | (`picked`) =\> readonly [`CommandCall`](#commandcall)\[\] | Returns the batch that applies the ticks, which core runs as the menu closes, with the ids of the choices ticked then, in their order. | [srcts/actions/quick.ts:143](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L143) |
 
 ------------------------------------------------------------------------
 
@@ -340,18 +340,18 @@ name.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `kind` | `"text"` | That the row is a field, as for a name. | [srcts/actions/quick.ts:147](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L147) |
-| `label` | `string` | What the field’s label says. | [srcts/actions/quick.ts:149](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L149) |
-| `value?` | `string` | What the field holds as the level opens. | [srcts/actions/quick.ts:151](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L151) |
-| `check?` | (`value`) =\> `string` \| `undefined` | Says why it refuses a value, or returns undefined for one that it takes. | [srcts/actions/quick.ts:156](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L156) |
-| `submit` | (`value`) =\> readonly [`CommandCall`](#commandcall)\[\] | Returns the batch that the value runs. | [srcts/actions/quick.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L158) |
+| `kind` | `"text"` | That the row is a field, as for a name. | [srcts/actions/quick.ts:147](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L147) |
+| `label` | `string` | What the field’s label says. | [srcts/actions/quick.ts:149](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L149) |
+| `value?` | `string` | What the field holds as the level opens. | [srcts/actions/quick.ts:151](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L151) |
+| `check?` | (`value`) =\> `string` \| `undefined` | Says why it refuses a value, or returns undefined for one that it takes. | [srcts/actions/quick.ts:156](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L156) |
+| `submit` | (`value`) =\> readonly [`CommandCall`](#commandcall)\[\] | Returns the batch that the value runs. | [srcts/actions/quick.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L158) |
 
 ## Menus
 
 ### MenuOpts
 
 Defined in:
-[srcts/types/core-api.ts:883](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/types/core-api.ts#L883)
+[srcts/types/core-api.ts:883](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/types/core-api.ts#L883)
 
 The options of a menu that the menu() of
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s
@@ -362,9 +362,9 @@ batches that it runs.
 
 | Property | Type | Description | Defined in |
 |----|----|----|----|
-|  `el` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element that the user triggered from, to which the keyboard’s focus returns as the menu closes. | [srcts/types/core-api.ts:888](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/types/core-api.ts#L888) |
-|  `anchor` | [`DOMRect`](https://developer.mozilla.org/docs/Web/API/DOMRect) | The box at which the menu opens, such as the pointer of a right click. | [srcts/types/core-api.ts:890](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/types/core-api.ts#L890) |
-|  `advanced?` | (`args`) =\> () =\> `void` | Shows each advanced action that the menu opens in room of the caller’s, in place of the frontend’s place, as the member `advanced` of [`FrontendModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#frontendmodule) does. | [srcts/types/core-api.ts:908](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/types/core-api.ts#L908) |
+|  `el` | [`HTMLElement`](https://developer.mozilla.org/docs/Web/API/HTMLElement) | The element that the user triggered from, to which the keyboard’s focus returns as the menu closes. | [srcts/types/core-api.ts:888](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/types/core-api.ts#L888) |
+|  `anchor` | [`DOMRect`](https://developer.mozilla.org/docs/Web/API/DOMRect) | The box at which the menu opens, such as the pointer of a right click. | [srcts/types/core-api.ts:890](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/types/core-api.ts#L890) |
+|  `advanced?` | (`args`) =\> () =\> `void` | Shows each advanced action that the menu opens in room of the caller’s, in place of the frontend’s place, as the member `advanced` of [`FrontendModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Plugins.html#frontendmodule) does. | [srcts/types/core-api.ts:908](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/types/core-api.ts#L908) |
 
 #### Methods
 
@@ -374,7 +374,7 @@ batches that it runs.
 > [`CommandCall`](#commandcall)\[\]
 
 Defined in:
-[srcts/types/core-api.ts:896](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/types/core-api.ts#L896)
+[srcts/types/core-api.ts:896](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/types/core-api.ts#L896)
 
 The caller’s commands, which run after each batch in the same step, for
 the deltas that the batch will apply, as core.commands.plan() returns
@@ -395,7 +395,7 @@ readonly [`CommandCall`](#commandcall)\[\]
 > `optional` **notifier**(`notifications`, `action`): `void`
 
 Defined in:
-[srcts/types/core-api.ts:902](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/types/core-api.ts#L902)
+[srcts/types/core-api.ts:902](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/types/core-api.ts#L902)
 
 Takes the notification of a batch that the store or the command registry
 refuses, or of a `run` that fails, with the board action, in place of
@@ -417,7 +417,7 @@ core.
 ### MenuModule
 
 Defined in:
-[srcts/actions/module.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/module.ts#L55)
+[srcts/actions/module.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/module.ts#L55)
 
 What a module that draws the menus of board actions exports as its
 default, beside the major of core’s JS API that it was built against, as
@@ -432,7 +432,7 @@ each menu with the module
 > **render**(`args`): () =\> `void`
 
 Defined in:
-[srcts/actions/module.ts:60](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/module.ts#L60)
+[srcts/actions/module.ts:60](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/module.ts#L60)
 
 Draws the open menu at the anchor, and returns what core calls as the
 menu closes.
@@ -455,7 +455,7 @@ menu closes.
 ### OpenMenu
 
 Defined in:
-[srcts/actions/quick.ts:243](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L243)
+[srcts/actions/quick.ts:243](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L243)
 
 A menu that core runs by the rules of a quick action, and that draws
 nothing, as the module that draws the menu, a
@@ -473,21 +473,21 @@ menu changes, so that a module in React reads the menu with
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `get` | `readonly` | () =\> [`ShownLevel`](#shownlevel) | The level that the menu shows now, the same object until it changes. | [srcts/actions/quick.ts:245](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L245) |
-|  `subscribe` | `readonly` | (`fn`) =\> () =\> `void` | Calls fn whenever that changes, and once more as the menu closes. | [srcts/actions/quick.ts:247](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L247) |
-|  `pick` | `readonly` | (`row?`) =\> `void` | A click or Enter on a row: it picks an item and submits a text row. Without a row, it is Enter in the filter, which picks the first row left. | [srcts/actions/quick.ts:252](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L252) |
-|  `openAdvanced` | `readonly` | (`row?`) =\> `void` | A click on the open icon of an item, by the item’s index, or without one, on the level’s, which closes the menu and opens the advanced action. It does nothing where the item or the level shows no open icon. | [srcts/actions/quick.ts:258](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L258) |
-|  `tick` | `readonly` | (`row`, `choice`) =\> `void` | A click on a choice of a multi, by the choice’s id, which ticks or unticks it. | [srcts/actions/quick.ts:263](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L263) |
-|  `type` | `readonly` | (`value`, `row?`) =\> `void` | The filter’s text, or with a row, a text row’s value, as the user types. | [srcts/actions/quick.ts:267](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L267) |
-|  `escape` | `readonly` | () =\> `void` | Escape. | [srcts/actions/quick.ts:269](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L269) |
-|  `close` | `readonly` | () =\> `void` | A click outside the menu, or Tab, which applies the ticks of a multi. | [srcts/actions/quick.ts:271](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L271) |
+|  `get` | `readonly` | () =\> [`ShownLevel`](#shownlevel) | The level that the menu shows now, the same object until it changes. | [srcts/actions/quick.ts:245](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L245) |
+|  `subscribe` | `readonly` | (`fn`) =\> () =\> `void` | Calls fn whenever that changes, and once more as the menu closes. | [srcts/actions/quick.ts:247](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L247) |
+|  `pick` | `readonly` | (`row?`) =\> `void` | A click or Enter on a row: it picks an item and submits a text row. Without a row, it is Enter in the filter, which picks the first row left. | [srcts/actions/quick.ts:252](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L252) |
+|  `openAdvanced` | `readonly` | (`row?`) =\> `void` | A click on the open icon of an item, by the item’s index, or without one, on the level’s, which closes the menu and opens the advanced action. It does nothing where the item or the level shows no open icon. | [srcts/actions/quick.ts:258](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L258) |
+|  `tick` | `readonly` | (`row`, `choice`) =\> `void` | A click on a choice of a multi, by the choice’s id, which ticks or unticks it. | [srcts/actions/quick.ts:263](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L263) |
+|  `type` | `readonly` | (`value`, `row?`) =\> `void` | The filter’s text, or with a row, a text row’s value, as the user types. | [srcts/actions/quick.ts:267](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L267) |
+|  `escape` | `readonly` | () =\> `void` | Escape. | [srcts/actions/quick.ts:269](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L269) |
+|  `close` | `readonly` | () =\> `void` | A click outside the menu, or Tab, which applies the ticks of a multi. | [srcts/actions/quick.ts:271](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L271) |
 
 ------------------------------------------------------------------------
 
 ### ShownLevel
 
 Defined in:
-[srcts/actions/quick.ts:165](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L165)
+[srcts/actions/quick.ts:165](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L165)
 
 A level as the menu shows it now, which the module that draws the menu
 draws.
@@ -496,15 +496,15 @@ draws.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `id` | `readonly` | `number` | A number of its own, which another level that shows in its place does not have, so that a view draws that level afresh. | [srcts/actions/quick.ts:170](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L170) |
-|  `label` | `readonly` | `string` | What names the level to assistive technology: its title, or else the label of the board action whose quick action it is, or “Board actions” for the menu of a target. | [srcts/actions/quick.ts:176](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L176) |
-|  `title?` | `readonly` | `string` | The level’s title. | [srcts/actions/quick.ts:178](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L178) |
-|  `filter?` | `readonly` | `string` | The filter’s text, where the level has a filter. | [srcts/actions/quick.ts:180](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L180) |
-|  `advanced` | `readonly` | `boolean` | Whether the level shows the open icon, as it does where the board action has an advanced action. | [srcts/actions/quick.ts:185](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L185) |
-|  `back` | `readonly` | `boolean` | Whether Escape goes back a level, rather than closing the menu. | [srcts/actions/quick.ts:187](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L187) |
-|  `loading` | `readonly` | `boolean` | Whether a promise of quick, pick or run is pending. | [srcts/actions/quick.ts:189](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L189) |
-|  `error?` | `readonly` | `string` | The message that such a promise rejected with, or that a fault of the board action’s package gave. | [srcts/actions/quick.ts:194](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L194) |
-|  `rows` | `readonly` | readonly [`ShownRow`](#shownrow)\[\] | The rows that the filter leaves, without their functions, and a multi with the choices that it leaves. | [srcts/actions/quick.ts:199](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L199) |
+|  `id` | `readonly` | `number` | A number of its own, which another level that shows in its place does not have, so that a view draws that level afresh. | [srcts/actions/quick.ts:170](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L170) |
+|  `label` | `readonly` | `string` | What names the level to assistive technology: its title, or else the label of the board action whose quick action it is, or “Board actions” for the menu of a target. | [srcts/actions/quick.ts:176](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L176) |
+|  `title?` | `readonly` | `string` | The level’s title. | [srcts/actions/quick.ts:178](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L178) |
+|  `filter?` | `readonly` | `string` | The filter’s text, where the level has a filter. | [srcts/actions/quick.ts:180](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L180) |
+|  `advanced` | `readonly` | `boolean` | Whether the level shows the open icon, as it does where the board action has an advanced action. | [srcts/actions/quick.ts:185](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L185) |
+|  `back` | `readonly` | `boolean` | Whether Escape goes back a level, rather than closing the menu. | [srcts/actions/quick.ts:187](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L187) |
+|  `loading` | `readonly` | `boolean` | Whether a promise of quick, pick or run is pending. | [srcts/actions/quick.ts:189](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L189) |
+|  `error?` | `readonly` | `string` | The message that such a promise rejected with, or that a fault of the board action’s package gave. | [srcts/actions/quick.ts:194](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L194) |
+|  `rows` | `readonly` | readonly [`ShownRow`](#shownrow)\[\] | The rows that the filter leaves, without their functions, and a multi with the choices that it leaves. | [srcts/actions/quick.ts:199](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L199) |
 
 ------------------------------------------------------------------------
 
@@ -520,7 +520,7 @@ draws.
 > `value`: `string`; `refusal?`: `string`; }
 
 Defined in:
-[srcts/actions/quick.ts:207](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L207)
+[srcts/actions/quick.ts:207](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L207)
 
 A row as the menu shows it now: an item without its functions, a multi
 whose choices say whether each is ticked now, and a text row with its
@@ -547,17 +547,17 @@ value now.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `kind` | `"text"` | That the row is a field, as for a name. | [srcts/actions/quick.ts:218](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L218) |
-| `label` | `string` | What the field’s label says. | [srcts/actions/quick.ts:220](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L220) |
-| `value` | `string` | What the field holds now. | [srcts/actions/quick.ts:222](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L222) |
-| `refusal?` | `string` | Why its check refuses the value, once the user has tried to submit it. | [srcts/actions/quick.ts:226](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/quick.ts#L226) |
+| `kind` | `"text"` | That the row is a field, as for a name. | [srcts/actions/quick.ts:218](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L218) |
+| `label` | `string` | What the field’s label says. | [srcts/actions/quick.ts:220](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L220) |
+| `value` | `string` | What the field holds now. | [srcts/actions/quick.ts:222](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L222) |
+| `refusal?` | `string` | Why its check refuses the value, once the user has tried to submit it. | [srcts/actions/quick.ts:226](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/quick.ts#L226) |
 
 ## Advanced actions
 
 ### AdvancedModule
 
 Defined in:
-[srcts/actions/advanced.ts:88](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/advanced.ts#L88)
+[srcts/actions/advanced.ts:88](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/advanced.ts#L88)
 
 What the module of an advanced action exports as its default, beside the
 major of core’s JS API that it was built against, as
@@ -581,7 +581,7 @@ and what done() does
 > [`Rendered`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Blocks.html#rendered)
 
 Defined in:
-[srcts/actions/advanced.ts:97](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/actions/advanced.ts#L97)
+[srcts/actions/advanced.ts:97](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/actions/advanced.ts#L97)
 
 Draws the advanced action in `el`, and returns its cleanup, at once or
 once it resolves. Core calls it with the element,

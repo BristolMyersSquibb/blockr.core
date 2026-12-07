@@ -2,7 +2,7 @@
 
 What core ships to packages as `@blockr/core/util`: its general helpers.
 They are helpers for plain data, for errors and for the text of
-messages, and two helpers that move a JSON file between the page and the
+messages, and two helpers that move a file between the page and the
 user’s disk. Core’s own code uses them too.
 
 The page’s import map serves them, so that every module imports the one
@@ -22,7 +22,7 @@ helpers beside the other entries that a module imports
 > **own**\<`T`\>(`record`, `key`): `T` \| `undefined`
 
 Defined in:
-[srcts/util/index.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L32)
+[srcts/util/index.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L32)
 
 The value that `record` holds under `key` itself, or undefined, so that
 a key such as “constructor”, as an id may be, is never read off the
@@ -54,7 +54,7 @@ prototype.
 > **isObject**(`x`): `x is Readonly<Record<string, Json>>`
 
 Defined in:
-[srcts/util/index.ts:59](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L59)
+[srcts/util/index.ts:59](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L59)
 
 Whether a JSON value is an object, which an array is not, so that its
 values are JSON values too.
@@ -74,7 +74,7 @@ values are JSON values too.
 > **isObject**(`x`): `x is Readonly<Record<string, unknown>>`
 
 Defined in:
-[srcts/util/index.ts:61](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L61)
+[srcts/util/index.ts:61](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L61)
 
 Whether `x` is an object, which neither an array nor null is.
 
@@ -95,7 +95,7 @@ Whether `x` is an object, which neither an array nor null is.
 > **jsonEqual**(`a`, `b`): `boolean`
 
 Defined in:
-[srcts/util/index.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L71)
+[srcts/util/index.ts:71](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L71)
 
 Whether two values are equal as JSON values are: the same scalar, arrays
 of equal values in the same order, or objects of equal values under the
@@ -119,7 +119,7 @@ same keys, in any order.
 > **errorMessage**(`error`): `string`
 
 Defined in:
-[srcts/util/index.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L43)
+[srcts/util/index.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L43)
 
 What an error says, without the name of its class: the message of an
 Error, or a thrown value that is no Error as a string.
@@ -142,7 +142,7 @@ Error, or a thrown value that is no Error as a string.
 > [`Error`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error)
 
 Defined in:
-[srcts/util/index.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L51)
+[srcts/util/index.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L51)
 
 What was thrown, as an Error. A value that is no Error, such as a
 string, becomes an Error that says it.
@@ -164,7 +164,7 @@ string, becomes an Error that says it.
 > **listing**(`items`): `string`
 
 Defined in:
-[srcts/util/index.ts:91](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L91)
+[srcts/util/index.ts:91](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L91)
 
 A list in prose: “a”, “a and b”, “a, b and c”.
 
@@ -185,7 +185,7 @@ A list in prose: “a”, “a and b”, “a, b and c”.
 > **asNumber**(`text`): `number`
 
 Defined in:
-[srcts/util/index.ts:101](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L101)
+[srcts/util/index.ts:101](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L101)
 
 The number that text holds, such as an environment variable’s value, or
 NaN where it holds no finite number, as ““,”a” and “Inf” do, while
@@ -208,7 +208,7 @@ Number() reads “” as 0.
 > **asLogical**(`text`): `boolean` \| `undefined`
 
 Defined in:
-[srcts/util/index.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L111)
+[srcts/util/index.ts:111](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L111)
 
 A logical from text, such as an environment variable’s value, as R’s
 as.logical() reads the text without the spaces around it, or undefined
@@ -228,20 +228,21 @@ where R reads NA.
 
 ## download()
 
-> **download**(`text`, `name`, `doc?`): `void`
+> **download**(`file`, `name`, `doc?`): `void`
 
 Defined in:
-[srcts/util/index.ts:123](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L123)
+[srcts/util/index.ts:125](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L125)
 
-Has the browser download the text as a JSON file of the name given, as
-the Save of core’s storage plugin downloads a board. It reaches for
-`doc`, the page’s document unless given, only as it runs.
+Has the browser download a file of the name given. It downloads text as
+a JSON file, as the Save of core’s storage plugin downloads a board. It
+downloads a Blob as it is, such as a zip file. It reaches for `doc`, the
+page’s document unless given, only as it runs.
 
 ### Parameters
 
 | Parameter | Type | Default value |
 |----|----|----|
-| `text` | `string` | `undefined` |
+| `file` | `string` \| [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) | `undefined` |
 | `name` | `string` | `undefined` |
 | `doc?` | [`Document`](https://developer.mozilla.org/docs/Web/API/Document) | `document` |
 
@@ -258,7 +259,7 @@ the Save of core’s storage plugin downloads a board. It reaches for
 > \| `null`\>
 
 Defined in:
-[srcts/util/index.ts:147](https://github.com/BristolMyersSquibb/blockr.core/blob/a726d6362a33f48f7278b50bf5dc3475cd02786b/srcts/util/index.ts#L147)
+[srcts/util/index.ts:150](https://github.com/BristolMyersSquibb/blockr.core/blob/f497801aea9dedb086d434020f050be51fc9b38f/srcts/util/index.ts#L150)
 
 Asks the user for a JSON file, and resolves with its text, or with null
 where the user picks none. It rejects where the browser cannot read the

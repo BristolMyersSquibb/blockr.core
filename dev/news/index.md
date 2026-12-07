@@ -2924,11 +2924,13 @@
   `pickFile()` as well, with which the Save and the Open of core’s
   storage plugin move a board’s file between the page and the user’s
   disk. The function `download()` has the browser download a text as a
-  JSON file of the name given. The function `pickFile()` asks the user
-  for a JSON file, and resolves with its text, or with null where the
-  user picks none. So another storage plugin, such as blockr.storage’s,
-  uses core’s helpers in place of copies of its own
-  ([\#957](https://github.com/BristolMyersSquibb/blockr.core/issues/957)).
+  JSON file of the name given, or a blob as it is, such as a zip file.
+  The function `pickFile()` asks the user for a JSON file, and resolves
+  with its text, or with null where the user picks none. So another
+  storage plugin, such as blockr.storage’s, uses core’s helpers in place
+  of copies of its own
+  ([\#957](https://github.com/BristolMyersSquibb/blockr.core/issues/957),
+  [\#982](https://github.com/BristolMyersSquibb/blockr.core/issues/982)).
 
 - R’s reply to `hello` says which of the app’s plugins R runs as the
   frontend and which as the storage plugin, as `"frontend": true` and

@@ -366,18 +366,19 @@ Two more entries hold helpers that a module may import:
 - The general helpers, `@blockr/core/util`, in `srcts/util`. The
   functions `own()`, `isObject()`, `jsonEqual()`, `errorMessage()`,
   `asError()`, `listing()`, `asNumber()` and `asLogical()` work on plain
-  data, on errors and on the text of messages. Two more move a JSON file
+  data, on errors and on the text of messages. Two more move a file
   between the page and the user’s disk. The function `download()` has
-  the browser download a text as a JSON file of the name given. It makes
-  a blob of the type `application/json`, and clicks a hidden link to the
-  blob that names the file. It removes the link at once, and frees the
-  blob’s URL once the download has started. The function `pickFile()`
-  asks the user for a JSON file, and resolves with its text, or with
-  null where the user picks none. It adds a hidden file input that takes
-  JSON files to the page, and clicks it, so that the browser shows its
-  file picker. It removes the input once the user has picked a file or
-  none, and rejects where the browser cannot read the file. The Save and
-  the Open of core’s storage plugin call them
+  the browser download a text as a JSON file of the name given, or a
+  blob as it is, such as a zip file. It puts a text in a blob of the
+  type `application/json`, and clicks a hidden link to the blob that
+  names the file. It removes the link at once, and frees the blob’s URL
+  once the download has started. The function `pickFile()` asks the user
+  for a JSON file, and resolves with its text, or with null where the
+  user picks none. It adds a hidden file input that takes JSON files to
+  the page, and clicks it, so that the browser shows its file picker. It
+  removes the input once the user has picked a file or none, and rejects
+  where the browser cannot read the file. The Save and the Open of
+  core’s storage plugin call them
   ([Storage](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html#saving-a-board)),
   and another storage plugin may call them too. Since a browser shows
   its file picker only within the user’s click or key press, a caller
