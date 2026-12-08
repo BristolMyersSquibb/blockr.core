@@ -887,7 +887,7 @@ function ObjectsTable({
         );
       },
       children: [
-        /* @__PURE__ */ jsxs9(TableHeader, { children: [
+        /* @__PURE__ */ jsxs9(TableHeader, { className: "bc:bg-transparent", children: [
           columns.map((column) => /* @__PURE__ */ jsx10(Column, { id: column.id, isRowHeader: column.rowHeader === true, children: column.name }, column.id)),
           actions ? /* @__PURE__ */ jsx10(Column, { id: "actions", textValue: "Actions", className: "bc:w-px", children: /* @__PURE__ */ jsx10("span", { className: "bc:sr-only", children: "Actions" }) }) : null
         ] }),

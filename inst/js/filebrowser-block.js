@@ -66,7 +66,7 @@ function isFileEntry(entry) {
 // srcts/modules/filebrowser-block/index.tsx
 import { jsx, jsxs } from "react/jsx-runtime";
 var api = 1;
-var FRAME = "bc:overflow-hidden bc:rounded-md bc:border bc:border-border bc:bg-popover";
+var FRAME = "bc:overflow-hidden bc:rounded-md bc:border bc:border-border";
 var BAR = "bc:flex bc:items-center bc:gap-1 bc:border-b bc:border-border bc:p-1 bc:text-sm";
 var HEAD = "bc:text-xs bc:text-muted-foreground";
 var CHOSEN = "bc:bg-primary/10 bc:font-semibold";
@@ -169,7 +169,7 @@ function FileBrowserBlock({ host }) {
             entries.find((entry) => entry.id === key)?.open();
           },
           children: [
-            /* @__PURE__ */ jsxs(TableHeader, { children: [
+            /* @__PURE__ */ jsxs(TableHeader, { className: "bc:bg-card", children: [
               /* @__PURE__ */ jsx(Column, { id: "name", isRowHeader: true, className: HEAD, children: "Name" }),
               /* @__PURE__ */ jsx(Column, { id: "size", align: "end", className: `${HEAD} bc:w-24`, children: "Size" }),
               /* @__PURE__ */ jsx(Column, { id: "modified", className: `${HEAD} bc:w-36`, children: "Modified" })
