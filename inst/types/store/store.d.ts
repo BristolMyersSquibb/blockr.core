@@ -220,6 +220,7 @@ export interface Store {
      * back, and puts it back onto the end of the undo list.
      * A step keeps its origin through undo and redo, so that once redo() has
      * applied the assistant's step again, undo("assistant") still takes it back.
+     * The step keeps its number as well, which undoSteps() gives.
      * A redo is a change of the origin that asks for it, a new edit on the board
      * as it is and a step of its own, and it throws as undo() does.
      */
@@ -230,6 +231,25 @@ export interface Store {
     canUndo(origin?: Origin): boolean;
     /** Whether the redo list holds a step. */
     canRedo(): boolean;
+    /**
+     * The numbers of the steps in the undo list, in the list's order: the step
+     * that undo() takes back first comes last.
+     * A step's number is the one that the store gave it when the board first
+     * took the step, and the edit id that the step gave each block and plugin
+     * that it changed.
+     * The step keeps its number when undo() or redo() moves it from one list to
+     * the other, although the undo or the redo takes a number of its own.
+     * So a plugin that keeps drafts of unsaved work can record the numbers when
+     * the board opens and when a save lands, and find unsaved work if the
+     * numbers differ later.
+     * A step that takes no undo step, such as a switch of views, leaves the
+     * numbers as they are.
+     * Given an origin, undo() takes a step out of the middle of the list, and
+     * redo() puts it back at the end, so that the numbers then come in another
+     * order than before the undo.
+     * It returns the same array until a change replaces it, as board() does.
+     */
+    undoSteps(): readonly number[];
     /** The plugin classes packages define, by id. */
     readonly plugins: Plugins;
     /** The board options packages define, by id. */

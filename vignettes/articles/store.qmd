@@ -22,7 +22,7 @@ The store holds:
   Until then it refuses every delta.
 - The undo list and the redo list.
   Each holds steps of every origin, in the order in which the board took them.
-  A step keeps its origin and the inverse of each of its deltas.
+  A step keeps its number, its origin and the inverse of each of its deltas.
 - The edit id of each block and of each plugin.
 - Its subscribers.
 - The plugin classes and the board options that core registers before the board opens, in [`plugins`](typescript/Store.html#property-storeplugins) and [`options`](typescript/Store.html#property-storeoptions) ([`registrations.ts`][registrations-ts]).
@@ -251,6 +251,14 @@ A step keeps its origin through undo and redo, so `undo("assistant")` still take
 An undo changes no value of a board option.
 Where the board that an undo would make fails a check, the store throws a `StoreError` and changes nothing.
 The methods [`canUndo()`](typescript/Store.html#storecanundo) and [`canRedo()`](typescript/Store.html#storecanredo) say whether a list holds a step.
+
+The method [`undoSteps()`](typescript/Store.html#storeundosteps) gives the numbers of the steps in the undo list, in the list's order.
+A step's number is the one that the store's count gave it when the board first took the step ([Edit ids](#edit-ids)).
+The step keeps its number when an undo or a redo moves it from one list to the other, although the undo or the redo takes a number of its own.
+So a plugin that keeps drafts of unsaved work can record the numbers when the board opens and when a save lands, and find unsaved work if the numbers differ later.
+A step that takes no undo step, such as a switch of views, leaves the numbers as they are.
+Given an origin, an undo takes a step out of the middle of the list, and a redo puts the step back at the end.
+The numbers then come in another order than before the undo.
 
 ## Opening a board
 

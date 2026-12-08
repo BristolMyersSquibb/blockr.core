@@ -3894,7 +3894,7 @@ var init_registrations = __esm({
 });
 
 // srcts/store/store.ts
-import { signal as signal3 } from "@preact/signals-core";
+import { computed as computed3, signal as signal3 } from "@preact/signals-core";
 function createStore(options = {}) {
   const registrations = createRegistrations(options.migration);
   const board = signal3(void 0);
@@ -3902,6 +3902,7 @@ function createStore(options = {}) {
   const registry = hello === void 0 ? /* @__PURE__ */ new Map() : blockRegistry(hello);
   const packages = hello?.packages ?? {};
   const history = signal3({ undo: [], redo: [] });
+  const undoSteps = computed3(() => history.value.undo.map((step2) => step2.number));
   const subscribers = /* @__PURE__ */ new Set();
   let opening2 = false;
   const ended = () => options.signal?.aborted === true;
@@ -4012,6 +4013,7 @@ function createStore(options = {}) {
       if (exists(last, key)) edits.set(key, step2);
       else edits.delete(key);
     }
+    return step2;
   }
   function runOnBoard(deltas, how) {
     const refused2 = "The store rejected the delta";
@@ -4030,10 +4032,10 @@ function createStore(options = {}) {
     try {
       const { start: start3, applied, inverses } = runOnBoard(deltas, { afterStep: true });
       if (applied.length === 0) return false;
-      number(applied, applied.at(-1)?.board ?? start3);
+      const step2 = number(applied, applied.at(-1)?.board ?? start3);
       const undoStep = inverses.length > 0;
       if (undoStep) {
-        history.value = { undo: [...history.value.undo, { origin, inverses }], redo: [] };
+        history.value = { undo: [...history.value.undo, { number: step2, origin, inverses }], redo: [] };
       }
       for (const { delta: delta2, board: next } of applied) {
         board.value = next;
@@ -4073,7 +4075,7 @@ function createStore(options = {}) {
         refused2
       );
       number(applied, applied.at(-1)?.board ?? start3);
-      const kept = { origin: step2.origin, inverses };
+      const kept = { number: step2.number, origin: step2.origin, inverses };
       history.value = back ? { undo: [...undo.slice(0, at), ...undo.slice(at + 1)], redo: [...redo, kept] } : { undo: [...undo, kept], redo: redo.slice(0, -1) };
       const asking = origin ?? "user";
       for (const { delta, board: next } of applied) {
@@ -4239,6 +4241,7 @@ function createStore(options = {}) {
     },
     canUndo: (origin) => lastStepIndex(history.value.undo, originOf(origin)) >= 0,
     canRedo: () => history.value.redo.length > 0,
+    undoSteps: () => undoSteps.value,
     plugins: registrations.plugins,
     options: registrations.options,
     jsonBoard,
@@ -4813,7 +4816,7 @@ var init_core = __esm({
 
 // srcts/commands/commands.ts
 import { context as otelContext, trace as trace3 } from "@opentelemetry/api";
-import { computed as computed3, signal as signal4 } from "@preact/signals-core";
+import { computed as computed4, signal as signal4 } from "@preact/signals-core";
 function firstLine({ command: command2, by, index }) {
   if (command2 === void 0) {
     return by === "store" ? "The store refused the batch as a whole, after the deltas of each command had passed" : "The command registry refused a command that it cannot name";
@@ -4829,7 +4832,7 @@ function refusal(id2, failures, by = "command") {
 }
 function createCommands(store, options = {}) {
   const commands = signal4(/* @__PURE__ */ new Map());
-  const registered = computed3(
+  const registered = computed4(
     () => new Map([...commands.value].map(([id2, { command: command2 }]) => [id2, command2]))
   );
   const ended = () => options.signal?.aborted === true;
