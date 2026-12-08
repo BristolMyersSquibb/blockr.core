@@ -67,7 +67,8 @@ interface Entry {
 
 // The classes of the frame, of the bar at its top, of the headings of the
 // list's columns, and of the row of the block's file.
-// The frame paints no colour of its own, so that it shows the block's card.
+// The frame does not paint a colour of its own, so that it shows the block's
+// card.
 // The columns of sizes and times keep their widths, so that they stay in
 // place as the user moves from one directory to another.
 const FRAME = "bc:overflow-hidden bc:rounded-md bc:border bc:border-border";
@@ -186,8 +187,9 @@ function FileBrowserBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement
           </nav>
         </div>
         {/* The frame draws the line below the last row.
-            The rows scroll under the header, which paints the colour of the
-            block's card, so that they do not show through it. */}
+            The rows of a long list scroll under the header.
+            The header paints the colour of the block's card, so that the rows
+            do not show through it. */}
         <Table
           aria-label="Files"
           className="bc:-mb-px bc:max-h-64"

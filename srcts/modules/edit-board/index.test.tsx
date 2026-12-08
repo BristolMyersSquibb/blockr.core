@@ -1046,7 +1046,7 @@ describe("the stacks", () => {
 });
 
 describe("the tables of the blocks, the links and the stacks", () => {
-  test("paint no colour on their headers, since no row scrolls under them, so that each header shows the colour behind the plugin", async () => {
+  test("do not paint their headers, since their rows never scroll under them, so that each header shows the colour behind the plugin", async () => {
     const { el } = await mounted();
 
     const headers = (["Blocks", "Links", "Stacks"] as const).map((title) => find(section(el, title), "thead"));

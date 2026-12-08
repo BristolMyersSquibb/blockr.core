@@ -18,7 +18,9 @@
 // The table draws in the colours of the theme, so that it suits a light and a
 // dark frontend alike.
 // Core's basic frontend and the dock draw the output on the block's card, at a
-// height that bounds the table, so the rows scroll under the table's header.
+// height that bounds the table.
+// If a page holds more rows than that height fits, the rows scroll under the
+// table's header.
 // The header paints the card's colour, so that the rows do not show through it.
 
 import { useEffect, useRef } from "react";

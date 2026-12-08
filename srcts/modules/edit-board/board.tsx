@@ -188,9 +188,11 @@ export const WRAP = "bc:whitespace-normal! bc:break-words";
 // A row whose menu opened an advanced action turns into the form, in a cell
 // across the row, which keeps the row's checkbox.
 // The checkbox in the header ticks every row of the page, or unticks them.
-// Nothing bounds the table's height, so its rows never scroll under its header.
-// The header paints no colour of its own, so that it shows the colour behind
-// the plugin, which differs from one frontend to another.
+// The plugin does not bound the table's height, so its rows never scroll under
+// its header.
+// The header does not paint a colour of its own, so that it shows the colour
+// behind the plugin.
+// That colour differs from one frontend to another.
 export function ObjectsTable({
   core,
   menus,
