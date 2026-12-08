@@ -242,8 +242,8 @@ export interface Store {
      * So a plugin that keeps drafts of unsaved work can record the numbers when
      * the board opens and when a save lands, and find unsaved work if the
      * numbers differ later.
-     * A step that takes no undo step, such as a switch of views, leaves the
-     * numbers as they are.
+     * A step that does not take an undo step, such as one that switches views,
+     * leaves the numbers as they are.
      * Given an origin, undo() takes a step out of the middle of the list, and
      * redo() puts it back at the end, so that the numbers then come in another
      * order than before the undo.

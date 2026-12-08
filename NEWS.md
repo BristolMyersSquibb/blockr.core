@@ -493,7 +493,7 @@
   Its `undoSteps()` gives the numbers of the steps in the undo list, in the list's order.
   A step's number is the one that the store gave it when the board first took the step, and the step keeps it through undo and redo.
   So a plugin that records the numbers when the board opens and when a save lands finds unsaved work if the numbers differ later.
-  A step that takes no undo step, such as a switch of views, leaves the numbers as they are (#608, #989).
+  A step that does not take an undo step, such as one that switches views, leaves the numbers as they are (#608, #989).
 * The store's `apply()` returns whether the step took an undo step, and `commands.run()` resolves with that value, for a command alone and for a batch.
   So a plugin, such as the assistant's edit tool, need not work it out from the deltas that it hears.
   It could not always do so, since a delta can set a board option's value and give a block's state the value it holds already: the store keeps no inverse of such a delta, but announces all of it (#725).

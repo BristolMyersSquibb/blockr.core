@@ -256,8 +256,8 @@ The method [`undoSteps()`](typescript/Store.html#storeundosteps) gives the numbe
 A step's number is the one that the store's count gave it when the board first took the step ([Edit ids](#edit-ids)).
 The step keeps its number when an undo or a redo moves it from one list to the other, although the undo or the redo takes a number of its own.
 So a plugin that keeps drafts of unsaved work can record the numbers when the board opens and when a save lands, and find unsaved work if the numbers differ later.
-A step that takes no undo step, such as a switch of views, leaves the numbers as they are.
-Given an origin, an undo takes a step out of the middle of the list, and a redo puts the step back at the end.
+A step that does not take an undo step, such as one that switches views, leaves the numbers as they are.
+Given an origin, [`undo()`](typescript/Store.html#storeundo) takes a step out of the middle of the list, and [`redo()`](typescript/Store.html#storeredo) puts the step back at the end.
 The numbers then come in another order than before the undo.
 
 ## Opening a board

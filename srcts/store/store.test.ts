@@ -3407,12 +3407,12 @@ describe("the numbers of the steps in the undo list", () => {
     expect(store.undoSteps()).toEqual(saved);
   });
 
-  test("leave out a step that takes no undo step, so that undoing the steps before it gives the numbers of the board as it opened", async () => {
+  test("leave out a step that does not take an undo step, so that undoing the steps before it gives the numbers of the board as it opened", async () => {
     const store = await opened();
     const opening = store.undoSteps();
 
-    // The assistant edits a block, then adds its reply, a step that takes no
-    // undo step, as a block's name here.
+    // The assistant edits a block. Then it adds its reply, which does not take
+    // an undo step. A change of a block's name stands in for the reply here.
     store.apply({ blocks: { mod: { b: { state: { n: 7 } } } } }, "assistant");
     const edited = store.undoSteps();
     store.apply({ blocks: { mod: { c: { name: "Reply" } } } }, "assistant", { undo: false });
@@ -3443,8 +3443,8 @@ describe("the numbers of the steps in the undo list", () => {
     const empty = store.undoSteps();
     expect(store.undoSteps()).toBe(empty);
 
-    // Neither a step that takes no undo step nor an undo and a redo of
-    // nothing changes the undo list.
+    // A step that does not take an undo step leaves the undo list as it is.
+    // So do an undo and a redo while both lists are empty.
     store.apply({ options: { set: [{ id: DARK_MODE, value: "dark" }] } });
     store.undo();
     store.redo();
