@@ -16018,7 +16018,7 @@ function ObjectsTable({
         );
       },
       children: [
-        /* @__PURE__ */ jsxs22(TableHeader, { children: [
+        /* @__PURE__ */ jsxs22(TableHeader, { className: "bc:bg-transparent", children: [
           columns.map((column) => /* @__PURE__ */ jsx27(Column, { id: column.id, isRowHeader: column.rowHeader === true, children: column.name }, column.id)),
           actions ? /* @__PURE__ */ jsx27(Column, { id: "actions", textValue: "Actions", className: "bc:w-px", children: /* @__PURE__ */ jsx27("span", { className: "bc:sr-only", children: "Actions" }) }) : null
         ] }),

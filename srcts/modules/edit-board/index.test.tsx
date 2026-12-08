@@ -1045,6 +1045,15 @@ describe("the stacks", () => {
   });
 });
 
+describe("the tables of the blocks, the links and the stacks", () => {
+  test("do not paint their headers, since their rows never scroll under them, so that each header shows the colour behind the plugin", async () => {
+    const { el } = await mounted();
+
+    const headers = (["Blocks", "Links", "Stacks"] as const).map((title) => find(section(el, title), "thead"));
+    expect(headers.map((header) => header.classList.contains("bc:bg-transparent"))).toEqual([true, true, true]);
+  });
+});
+
 describe("the forms that add a block, a link and a stack", () => {
   // The forms of core's Add block, Create link and Create stack.
   const CORE_FORMS = { Blocks: "Add block", Links: "Add link", Stacks: "Add stack" } as const;

@@ -91,7 +91,7 @@ function Table({ output, params, error, host }) {
   };
   return /* @__PURE__ */ jsxs("div", { className: "bc:flex bc:min-h-0 bc:flex-col bc:gap-2", children: [
     /* @__PURE__ */ jsxs(SdkTable, { "aria-label": "Table", className: "bc:min-h-0", sortDescriptor: descriptor(sorted, params.sort), onSortChange: sortBy, children: [
-      /* @__PURE__ */ jsx(TableHeader, { children: output.columns.map((column, j) => /* @__PURE__ */ jsx(Column, { id: columnId(j), textValue: column.name, align: isNumber(column) ? "end" : "start", allowsSorting: true, isRowHeader: j === 0, children: /* @__PURE__ */ jsx(Heading, { column }) }, j)) }),
+      /* @__PURE__ */ jsx(TableHeader, { className: "bc:bg-card", children: output.columns.map((column, j) => /* @__PURE__ */ jsx(Column, { id: columnId(j), textValue: column.name, align: isNumber(column) ? "end" : "start", allowsSorting: true, isRowHeader: j === 0, children: /* @__PURE__ */ jsx(Heading, { column }) }, j)) }),
       /* @__PURE__ */ jsx(TableBody, { children: output.rows.map((row, i) => /* @__PURE__ */ jsx(Row, { id: `row ${String(i)}`, children: output.columns.map((column, j) => {
         const text = cellText(row[j] ?? null);
         return /* @__PURE__ */ jsx(Cell, { textValue: text ?? "NA", className: isNumber(column) ? "bc:text-right bc:tabular-nums" : "", children: text ?? /* @__PURE__ */ jsx("span", { className: "bc:italic bc:text-muted-foreground", children: "NA" }) }, j);
