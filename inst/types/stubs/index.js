@@ -6029,7 +6029,7 @@ var init_table = __esm({
 });
 
 // srcts/ui/ui.tsx
-import { useState as useState7 } from "react";
+import { useRef as useRef3, useState as useState7 } from "react";
 import { flushSync as flushSync3 } from "react-dom";
 import { createRoot as createRoot3 } from "react-dom/client";
 import { Button as Button3, Icon as Icon2 } from "@blockr/ui";
@@ -6039,17 +6039,19 @@ function ActionsButton({
   label,
   open
 }) {
+  const own2 = useRef3(null);
+  const button = ref ?? own2;
   const [expanded, setExpanded] = useState7(false);
   return /* @__PURE__ */ jsx7(
     Button3,
     {
-      ref,
+      ref: button,
       variant: "quiet",
       "aria-label": label,
       "aria-haspopup": "menu",
       "aria-expanded": expanded,
       onPress: () => {
-        const el = ref.current;
+        const el = button.current;
         if (el === null) return;
         let closedAlready = false;
         open(el, () => {
@@ -14489,7 +14491,7 @@ import { Button as Button9, Icon as Icon5, Text as Text4, Toast, ToastContent, T
 
 // srcts/modules/basic/card.tsx
 init_card();
-import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect3, useRef as useRef4, useSyncExternalStore as useSyncExternalStore2 } from "react";
+import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect3, useRef as useRef5, useSyncExternalStore as useSyncExternalStore2 } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 
 // srcts/components/notifications.tsx
@@ -14594,13 +14596,13 @@ var FILLED = "bc:bg-current";
 var RING = "bc:bg-card bc:inset-ring-[1.5px] bc:inset-ring-current";
 
 // srcts/components/name-field.tsx
-import { useRef as useRef3, useState as useState12 } from "react";
+import { useRef as useRef4, useState as useState12 } from "react";
 import { TextField as TextField5 } from "@blockr/ui";
 import { jsx as jsx15 } from "react/jsx-runtime";
 function NameField({ label, name: name2, className, onSubmit, onDone }) {
   const [text, setText] = useState12(name2);
   const [refused2, setRefused] = useState12(false);
-  const done = useRef3(false);
+  const done = useRef4(false);
   function finish(submit, keyboard) {
     if (done.current) return;
     done.current = true;
@@ -14666,8 +14668,7 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
   const notified = useNotified(core, { block: id2 });
   const footer = useFooter(status, notified);
   const sized = useSized(status);
-  const ref = useRef4(null);
-  const actions = useRef4(null);
+  const ref = useRef5(null);
   useLayoutEffect3(() => {
     const el = ref.current;
     return el === null ? void 0 : inView2.watch({ block: id2 }, el);
@@ -14700,7 +14701,6 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
           offered ? /* @__PURE__ */ jsx16("div", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: /* @__PURE__ */ jsx16(
             ActionsButton,
             {
-              ref: actions,
               label: `Actions of ${block.name}`,
               open: (el, closed) => {
                 core.boardActions.menu({ block: id2 }, { el, anchor: el.getBoundingClientRect(), closed });
@@ -14849,7 +14849,7 @@ init_card();
 init_react();
 init_ui2();
 init_internal();
-import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect4, useRef as useRef5, useSyncExternalStore as useSyncExternalStore3 } from "react";
+import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect4, useRef as useRef6, useSyncExternalStore as useSyncExternalStore3 } from "react";
 import { Disclosure as Disclosure2, DisclosureHeader as DisclosureHeader2, DisclosurePanel as DisclosurePanel2 } from "@blockr/ui";
 import { jsx as jsx19, jsxs as jsxs15 } from "react/jsx-runtime";
 function createSections() {
@@ -14898,7 +14898,7 @@ function PluginSection({ id: id2, plugin }) {
   const notified = useNotified(core, { plugin: id2 });
   const pills = usePills(notified);
   const collapsed = useSyncExternalStore3(sections.subscribe, () => sections.collapsed(id2));
-  const ref = useRef5(null);
+  const ref = useRef6(null);
   useLayoutEffect4(() => {
     const el = ref.current;
     return el === null ? void 0 : inView2.watch({ plugin: id2 }, el);
@@ -14998,7 +14998,7 @@ function isReload(notification) {
 }
 
 // srcts/modules/basic/toolbar.tsx
-import { useEffect, useId as useId2, useReducer, useRef as useRef6, useState as useState13 } from "react";
+import { useEffect, useId as useId2, useReducer, useRef as useRef7, useState as useState13 } from "react";
 import {
   Button as SdkButton,
   Focusable as Focusable3,
@@ -15072,8 +15072,8 @@ function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
   const [renaming, setRenaming] = useState13(false);
-  const renameButton = useRef6(null);
-  const refocus = useRef6(false);
+  const renameButton = useRef7(null);
+  const refocus = useRef7(false);
   const locked2 = core.lock.board;
   useEffect(() => {
     if (renaming || !refocus.current) return;
@@ -15528,7 +15528,7 @@ init_internal();
 init_card();
 init_ui2();
 init_internal();
-import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect2, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef7, useState as useState15 } from "react";
+import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect2, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef8, useState as useState15 } from "react";
 import { Button as Button10 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
 import { jsx as jsx23, jsxs as jsxs18 } from "react/jsx-runtime";
@@ -15536,8 +15536,8 @@ function useMenus(core) {
   const [refusal2, setRefusal] = useState15(null);
   const [shown2, setShown] = useState15(() => /* @__PURE__ */ new Map());
   const [back, setBack] = useState15(null);
-  const places = useRef7(/* @__PURE__ */ new Map());
-  const latest = useRef7(shown2);
+  const places = useRef8(/* @__PURE__ */ new Map());
+  const latest = useRef8(shown2);
   useEffect2(() => {
     latest.current = shown2;
   }, [shown2]);
@@ -15603,7 +15603,7 @@ function useMenus(core) {
   return useMemo5(() => ({ refusal: refusal2, shown: shown2, open, close, back }), [refusal2, shown2, open, close, back]);
 }
 function MenuButton({ menus, target: target2, place, label }) {
-  const ref = useRef7(null);
+  const ref = useRef8(null);
   const back = menus.back === place;
   useLayoutEffect5(() => {
     if (back) ref.current?.focus();
@@ -15620,7 +15620,7 @@ function MenuButton({ menus, target: target2, place, label }) {
   );
 }
 function PlaceForm({ args, onClose }) {
-  const box = useRef7(null);
+  const box = useRef8(null);
   const mount2 = useCallback7((el) => args.mount(el), [args]);
   useEffect2(() => {
     const el = box.current;

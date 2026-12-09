@@ -83,7 +83,7 @@
     "./vendor-7a7e87af.js",
     "react/jsx-runtime"
   ],
-  "board-f5911c7f.js": [
+  "board-b6d9db32.js": [
     "react-dom",
     "react-dom/client",
     "@blockr/ui",

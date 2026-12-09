@@ -199,7 +199,7 @@ function Pager({ label, view }) {
 }
 
 // srcts/ui/ui.tsx
-import { useState as useState6 } from "react";
+import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
@@ -233,17 +233,19 @@ function ActionsButton({
   label,
   open
 }) {
+  const own3 = useRef2(null);
+  const button = ref ?? own3;
   const [expanded, setExpanded] = useState6(false);
   return /* @__PURE__ */ jsx5(
     Button2,
     {
-      ref,
+      ref: button,
       variant: "quiet",
       "aria-label": label,
       "aria-haspopup": "menu",
       "aria-expanded": expanded,
       onPress: () => {
-        const el = ref.current;
+        const el = button.current;
         if (el === null) return;
         let closedAlready = false;
         open(el, () => {
@@ -280,7 +282,7 @@ function Refusal({ refusal }) {
 import { useBoard } from "@blockr/core/react";
 
 // srcts/modules/edit-board/menus.tsx
-import { useCallback as useCallback2, useContext, useEffect, useLayoutEffect as useLayoutEffect2, useMemo as useMemo2, useRef as useRef2, useState as useState7 } from "react";
+import { useCallback as useCallback2, useContext, useEffect, useLayoutEffect as useLayoutEffect2, useMemo as useMemo2, useRef as useRef3, useState as useState7 } from "react";
 import { Button as Button3 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
 import { jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
@@ -288,8 +290,8 @@ function useMenus(core) {
   const [refusal, setRefusal] = useState7(null);
   const [shown, setShown] = useState7(() => /* @__PURE__ */ new Map());
   const [back, setBack] = useState7(null);
-  const places = useRef2(/* @__PURE__ */ new Map());
-  const latest = useRef2(shown);
+  const places = useRef3(/* @__PURE__ */ new Map());
+  const latest = useRef3(shown);
   useEffect(() => {
     latest.current = shown;
   }, [shown]);
@@ -355,7 +357,7 @@ function useMenus(core) {
   return useMemo2(() => ({ refusal, shown, open, close, back }), [refusal, shown, open, close, back]);
 }
 function MenuButton({ menus, target, place, label }) {
-  const ref = useRef2(null);
+  const ref = useRef3(null);
   const back = menus.back === place;
   useLayoutEffect2(() => {
     if (back) ref.current?.focus();
@@ -372,7 +374,7 @@ function MenuButton({ menus, target, place, label }) {
   );
 }
 function PlaceForm({ args, onClose }) {
-  const box = useRef2(null);
+  const box = useRef3(null);
   const mount = useCallback2((el) => args.mount(el), [args]);
   useEffect(() => {
     const el = box.current;

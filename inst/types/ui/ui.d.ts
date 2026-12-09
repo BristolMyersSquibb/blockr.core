@@ -12,7 +12,7 @@ export declare const classes: {
     readonly legend: "bc:mb-1 bc:p-0 bc:text-sm bc:font-medium";
 };
 export declare function ActionsButton({ ref, label, open, }: {
-    ref: RefObject<HTMLButtonElement | null>;
+    ref?: RefObject<HTMLButtonElement | null>;
     label: string;
     open: (el: HTMLButtonElement, closed: () => void) => void;
 }): ReactElement;

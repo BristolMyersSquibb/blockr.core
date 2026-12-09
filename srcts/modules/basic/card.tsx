@@ -81,7 +81,6 @@ export const BlockCard = memo(function BlockCard({ id, block }: CardProps): Reac
   const footer = useFooter(status, notified);
   const sized = useSized(status);
   const ref = useRef<HTMLElement>(null);
-  const actions = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -117,7 +116,6 @@ export const BlockCard = memo(function BlockCard({ id, block }: CardProps): Reac
         {offered ? (
           <div className="bc:ml-auto bc:flex bc:items-center bc:gap-1">
             <ActionsButton
-              ref={actions}
               label={`Actions of ${block.name}`}
               open={(el, closed) => {
                 core.boardActions.menu({ block: id }, { el, anchor: el.getBoundingClientRect(), closed });
