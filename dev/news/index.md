@@ -1169,8 +1169,19 @@
   after it. Its `redo()` applies again the step that the last undo took
   back, and neither it nor `canRedo()` takes an origin. A new step
   empties the redo steps, whoever takes it. An undo or a redo is a
-  change of the origin that asks for it, `"user"` where none is given
-  ([\#608](https://github.com/BristolMyersSquibb/blockr.core/issues/608)).
+  change of the origin that asks for it, `"user"` where none is given.
+  The undo list keeps the last 1,000 steps: once it holds that many, the
+  store drops the oldest step whenever the board takes a new one. Its
+  `lastUndoStep()` gives the number of the last step in the undo list,
+  which the store gave the step when the board took it. When `undo()`
+  takes back the last step, the number goes back to what it was before
+  that step. When `redo()` applies the step again, the step gets its
+  number back. So a plugin that records the number when the board opens
+  and when a save lands finds unsaved work if the number differs later.
+  A step that does not take an undo step, such as one that switches
+  views, leaves the number as it is
+  ([\#608](https://github.com/BristolMyersSquibb/blockr.core/issues/608),
+  [\#989](https://github.com/BristolMyersSquibb/blockr.core/issues/989)).
 
 - The store’s `apply()` returns whether the step took an undo step, and
   `commands.run()` resolves with that value, for a command alone and for

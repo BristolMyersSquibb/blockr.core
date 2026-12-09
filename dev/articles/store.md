@@ -30,8 +30,9 @@ The store holds:
 
 - The board, once it has opened one. Until then it refuses every delta.
 - The undo list and the redo list. Each holds steps of every origin, in
-  the order in which the board took them. A step keeps its origin and
-  the inverse of each of its deltas.
+  the order in which the board took them. The undo list keeps the last
+  1,000 steps. A step holds its number, its origin and the inverse of
+  each of its deltas.
 - The edit id of each block and of each plugin.
 - Its subscribers.
 - The plugin classes and the board options that core registers before
@@ -135,8 +136,10 @@ The store takes these steps in [`apply()` of
     the step.
 5.  The store gives a new edit id to each block and plugin that the step
     added or changed.
-6.  Where the store kept the inverse of a delta, the step goes onto the
-    end of the undo list with its origin, and the redo list empties.
+6.  If the store kept the inverse of a delta, the step goes onto the end
+    of the undo list with its number and origin, and the redo list
+    empties. If the undo list then holds more than 1,000 steps, the
+    store drops the oldest.
 7.  The store holds the board of each delta in turn, and announces the
     delta to its subscribers.
 8.  The store returns whether the step took an undo step.
@@ -277,11 +280,15 @@ others return, so that every step ends.
 ### Edit ids
 
 One count numbers the steps of the store, the opening of its board, its
-undos and its redos included. After each step, each block and plugin
-that the step added or changed takes the step’s number as its edit id. A
-block or a plugin that the step removed loses its edit id. So only an
-edit of a block changes the block’s edit id, and the store never gives
-out one number twice.
+undos and its redos included. The count also gives the new numbers of
+the steps above a step that
+[`undo()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeundo)
+takes out of the middle of the undo list ([Undo and
+redo](#undo-and-redo)). After each step, each block and plugin that the
+step added or changed takes the step’s number as its edit id. A block or
+a plugin that the step removed loses its edit id. So only an edit of a
+block changes the block’s edit id, and the store never gives out one
+number twice.
 
 The command registry writes into each delta the edit ids of the board
 that the command read ([The command
@@ -381,6 +388,47 @@ The methods
 and
 [`canRedo()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storecanredo)
 say whether a list holds a step.
+
+The method
+[`lastUndoStep()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storelastundostep)
+gives the number of the last step in the undo list, the one that an undo
+takes back first. Equal numbers mean that the undo list holds the same
+steps, in the same order. So a plugin that keeps drafts of unsaved work
+can record the number when the board opens and when a save lands, and
+find unsaved work if the number differs later.
+
+A step’s number is the one that the store’s count gave it when the board
+took the step ([Edit ids](#edit-ids)). When
+[`undo()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeundo)
+takes back the last step, the number goes back to what it was before
+that step. When
+[`redo()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeredo)
+applies the step again, the step gets its number back, although the undo
+and the redo each take a number of their own. A step that does not take
+an undo step, such as one that switches views, leaves the number as it
+is.
+
+Given an origin,
+[`undo()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeundo)
+can take a step out of the middle of the list. A step’s number stands
+for the list up to that step. Each step above the one taken out then has
+other steps below it, so the store gives each of them a new number from
+its count. A redo puts the step back onto the end of the list. The step
+gets its own number back if the list is as it was when the undo took the
+step back, and the number of the redo otherwise. While every undo that
+takes a step out of the middle names the same origin, the same steps
+always have the same number. After undos of two different origins have
+taken steps out of the middle, the list can hold the same steps that it
+held at an earlier time, but under another number. A plugin that
+compares the numbers then finds unsaved work that is not there, which
+errs toward keeping work.
+
+The undo list keeps the last 1,000 steps. Once it holds that many, the
+store drops the oldest step whenever the board takes a new one, and the
+number of the last step stays as it is. The method returns 0 while the
+list is empty, unless the store has dropped steps from it. It then
+returns the number of the newest step that the store dropped, since the
+board still holds what that step changed.
 
 ## Opening a board
 
