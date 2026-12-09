@@ -199,6 +199,7 @@ function Pager({ label, view }) {
 }
 
 // srcts/ui/ui.tsx
+import { useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
@@ -230,9 +231,30 @@ var classes = {
 function ActionsButton({
   ref,
   label,
-  onPress
+  open
 }) {
-  return /* @__PURE__ */ jsx5(Button2, { ref, variant: "quiet", "aria-label": label, "aria-haspopup": "menu", onPress, children: /* @__PURE__ */ jsx5(Icon2, { icon: Ellipsis }) });
+  const [expanded, setExpanded] = useState6(false);
+  return /* @__PURE__ */ jsx5(
+    Button2,
+    {
+      ref,
+      variant: "quiet",
+      "aria-label": label,
+      "aria-haspopup": "menu",
+      "aria-expanded": expanded,
+      onPress: () => {
+        const el = ref.current;
+        if (el === null) return;
+        let closedAlready = false;
+        open(el, () => {
+          closedAlready = true;
+          setExpanded(false);
+        });
+        setExpanded(!closedAlready);
+      },
+      children: /* @__PURE__ */ jsx5(Icon2, { icon: Ellipsis })
+    }
+  );
 }
 function Refusal({ refusal }) {
   if (refusal === null) return null;
@@ -258,14 +280,14 @@ function Refusal({ refusal }) {
 import { useBoard } from "@blockr/core/react";
 
 // srcts/modules/edit-board/menus.tsx
-import { useCallback as useCallback2, useContext, useEffect, useLayoutEffect as useLayoutEffect2, useMemo as useMemo2, useRef as useRef2, useState as useState6 } from "react";
+import { useCallback as useCallback2, useContext, useEffect, useLayoutEffect as useLayoutEffect2, useMemo as useMemo2, useRef as useRef2, useState as useState7 } from "react";
 import { Button as Button3 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
 import { jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
 function useMenus(core) {
-  const [refusal, setRefusal] = useState6(null);
-  const [shown, setShown] = useState6(() => /* @__PURE__ */ new Map());
-  const [back, setBack] = useState6(null);
+  const [refusal, setRefusal] = useState7(null);
+  const [shown, setShown] = useState7(() => /* @__PURE__ */ new Map());
+  const [back, setBack] = useState7(null);
   const places = useRef2(/* @__PURE__ */ new Map());
   const latest = useRef2(shown);
   useEffect(() => {
@@ -309,7 +331,7 @@ function useMenus(core) {
     [ended]
   );
   const open = useCallback2(
-    (target, key, button) => {
+    (target, key, button, closed) => {
       setRefusal(null);
       core.boardActions.menu(target, {
         el: button,
@@ -317,7 +339,8 @@ function useMenus(core) {
         notifier: (notifications, action) => {
           setRefusal({ title: editTitle(core.store.board(), action, target), reasons: notifiedReasons(notifications) });
         },
-        advanced: placeOf(key)
+        advanced: placeOf(key),
+        closed
       });
     },
     [core, placeOf]
@@ -342,9 +365,8 @@ function MenuButton({ menus, target, place, label }) {
     {
       ref,
       label,
-      onPress: () => {
-        const el = ref.current;
-        if (el !== null) menus.open(target, place, el);
+      open: (el, closed) => {
+        menus.open(target, place, el, closed);
       }
     }
   );

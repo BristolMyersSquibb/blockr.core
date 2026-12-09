@@ -119,9 +119,8 @@ export const BlockCard = memo(function BlockCard({ id, block }: CardProps): Reac
             <ActionsButton
               ref={actions}
               label={`Actions of ${block.name}`}
-              onPress={() => {
-                const el = actions.current;
-                if (el !== null) core.boardActions.menu({ block: id }, { el, anchor: el.getBoundingClientRect() });
+              open={(el, closed) => {
+                core.boardActions.menu({ block: id }, { el, anchor: el.getBoundingClientRect(), closed });
               }}
             />
           </div>

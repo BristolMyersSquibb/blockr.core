@@ -11,10 +11,10 @@ export declare const classes: {
     readonly fieldset: "bc:m-0 bc:grid bc:min-w-0 bc:gap-1 bc:border-0 bc:p-0 bc:font-sans";
     readonly legend: "bc:mb-1 bc:p-0 bc:text-sm bc:font-medium";
 };
-export declare function ActionsButton({ ref, label, onPress, }: {
+export declare function ActionsButton({ ref, label, open, }: {
     ref: RefObject<HTMLButtonElement | null>;
     label: string;
-    onPress: () => void;
+    open: (el: HTMLButtonElement, closed: () => void) => void;
 }): ReactElement;
 export declare function drawForm(el: HTMLElement, form: ReactNode): () => void;
 export declare const identifier: {

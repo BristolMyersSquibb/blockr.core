@@ -103,7 +103,8 @@ export interface CoreApi {
          * either in place of core, with the board action. It opens no menu where
          * on() gives the target none, or for a block that serve() serves alone,
          * which shows no menu, and it closes the menu that is open. The keyboard's
-         * focus returns to `el` as the menu closes.
+         * focus returns to `el` as the menu closes, and core then calls the
+         * caller's closed(). If menu() opens no menu, core calls closed() at once.
          * It throws for what is no target, and for options without `el` and
          * `anchor`.
          */
@@ -830,7 +831,8 @@ export interface OnScreen {
 export type BlockRegistry = ReadonlyMap<RegistryId, RegistryEntry>;
 /**
  * The options of a menu that the menu() of CoreApi's `boardActions` opens:
- * where it opens, and what the caller adds to the batches that it runs.
+ * where it opens, what the caller adds to the batches that it runs, and what
+ * core calls when it closes.
  */
 export interface MenuOpts {
     /**
@@ -858,6 +860,18 @@ export interface MenuOpts {
      * `FrontendModule` does.
      */
     advanced?: FrontendModule["advanced"];
+    /**
+     * Core calls it once when the menu closes, whatever closed it: a pick,
+     * Escape, a click outside the menu, Tab, or another menu that opens. If
+     * menu() opens no menu, as for a target to which no board action applies,
+     * core calls it at once. So the button that opened the menu says in
+     * `aria-expanded` that the menu is open from its call of menu() until
+     * closed(), as the WAI-ARIA menu button has it
+     * (https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+     * Core logs what closed() throws, and goes on with what closed the menu,
+     * such as opening another menu.
+     */
+    closed?(): void;
 }
 /**
  * The options of a request that a plugin makes of R, through CoreApi's

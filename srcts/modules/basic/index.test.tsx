@@ -586,7 +586,10 @@ describe("a card", () => {
 
     const head = await menu(page, "Head");
     const actions = find(card(page.el, "Head"), 'button[aria-label="Actions of Head"]');
-    expect(opening).toHaveBeenCalledWith({ block: "b" }, { el: actions, anchor: actions.getBoundingClientRect() });
+    expect(opening).toHaveBeenCalledWith(
+      { block: "b" },
+      { el: actions, anchor: actions.getBoundingClientRect(), closed: expect.any(Function) as () => void },
+    );
     expect(actions.getAttribute("aria-haspopup")).toBe("menu");
     // The button shows Lucide's ellipsis.
     expect(shownIcon(actions)).toEqual(Ellipsis);
@@ -602,7 +605,9 @@ describe("a card", () => {
       "Copy block ID",
       "Remove block",
     ]);
-    head.escape();
+    await inMenu(() => {
+      head.escape();
+    });
     // The bind block is variadic, so it takes one more link, and no stack
     // holds it, as the stack Input holds the head block, so it joins one.
     expect(labels(await menu(page, "Bind"))).toEqual([
@@ -616,6 +621,42 @@ describe("a card", () => {
       "Copy block ID",
       "Remove block",
     ]);
+  });
+
+  test("says in its button's aria-expanded whether its menu is open, from the press until the menu closes, in any order of presses, Escape and clicks outside the menu", async () => {
+    const page = await drawn();
+    const names = ["Iris", "Head", "Bind"];
+    const button = (name: string): HTMLElement => find(card(page.el, name), `button[aria-label="Actions of ${name}"]`);
+    // The card whose menu the user opened last, while the menu is open.
+    let open: string | undefined;
+    const says = (): void => {
+      expect(names.map((name) => [name, button(name).getAttribute("aria-expanded")])).toEqual(names.map((name) => [name, String(name === open)]));
+      expect(page.menu() === undefined).toBe(open === undefined);
+    };
+    says();
+
+    // Presses on the buttons, Escape and clicks outside the menu, in an order
+    // that a seed draws, so that every run takes the same walk. The menus of
+    // the CoreApi for tests let a press through to the button. So a press
+    // while a menu is open opens the pressed card's menu in its place, even
+    // while that card's own menu is open.
+    let seed = 960;
+    const draw = (n: number): number => {
+      seed = (seed * 16807) % 2147483647;
+      return seed % n;
+    };
+    for (let step = 0; step < 40; step++) {
+      const move = draw(names.length + 2);
+      const name = names[move];
+      if (name === undefined) {
+        await inMenu(() => (move === names.length ? page.menu()?.escape() : page.menu()?.close()));
+        open = undefined;
+      } else {
+        await click(button(name));
+        open = name;
+      }
+      says();
+    }
   });
 
   test("renames and removes its block through its menu, each in one step of the user", async () => {

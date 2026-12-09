@@ -14,7 +14,7 @@ import { held, notificationCode } from "../testing/notifications.ts";
 import { listedModules, noBoard, refusedClass } from "../testing/plugins.ts";
 import { withPlugins } from "../testing/store.ts";
 import type { Board, BoardActionId } from "../types/board.ts";
-import type { CoreApi, Notification } from "../types/core-api.ts";
+import type { CoreApi, MenuOpts, Notification } from "../types/core-api.ts";
 import { interned, nestedRecord } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import type { QuickLevel } from "./quick.ts";
@@ -483,7 +483,106 @@ describe("menu()", () => {
     expect(() => {
       menu({ block: "b" }, { ...at, extend: "more" });
     }).toThrow(new TypeError("The `extend` of menu() is a function."));
+    expect(() => {
+      menu({ block: "b" }, { ...at, closed: "later" });
+    }).toThrow(new TypeError("The `closed` of menu() is a function, which core calls when the menu closes."));
     expect(s.menu()).toBeUndefined();
+    s.stop();
+  });
+
+  test("calls closed() once when the menu closes, whatever closed it: a pick, Escape, a click outside the menu or Tab, the open icon, another menu that opens, or the next board, once the menu is off the page", async () => {
+    const renames = action("Rename to First", ["block"], { run: () => [{ id: interned("blockr.core", "change_block"), args: { id: "b", name: "First" } }] });
+    const s = await stubbed([listing("test", [renames])]);
+    // The menu whose closed() core called, by the name that the test gives
+    // it, and whether the menu was off the page by then.
+    const calls: [string, boolean][] = [];
+    const closing = (name: string): Pick<MenuOpts, "closed"> => ({
+      closed() {
+        calls.push([name, s.menu() === undefined]);
+      },
+    });
+
+    // A pick of a row that runs a batch.
+    await s.menu({ block: "b" }, closing("pick")).pick("Rename to First");
+    // A pick of a row that opens its quick action, and Escape from there,
+    // leave the menu open. Escape from the first level closes it.
+    const escaped = s.menu({ block: "b" }, closing("escape"));
+    await escaped.pick("Rename");
+    escaped.escape();
+    expect(calls).toEqual([["pick", true]]);
+    escaped.escape();
+    // A click outside the menu, or Tab.
+    await s.menu({ block: "b" }, closing("outside")).close();
+    // The open icon of a quick action, and the row of Edit inputs, which has
+    // an advanced action alone, close the menu and open the advanced action.
+    const appending = s.menu({ block: "b" }, closing("icon"));
+    await appending.pick("Append block");
+    const appended = appending.openAdvanced();
+    s.advanced()?.close();
+    await appended;
+    const editing = s.menu({ block: "b" }, closing("advanced")).pick("Edit inputs");
+    s.advanced()?.close();
+    await editing;
+    // Another menu that opens, and the next board.
+    s.menu({ block: "b" }, closing("first"));
+    const next = s.menu({ block: "a" }, closing("next"));
+    expect(next.closed()).toBe(false);
+    await s.core.store.open(JSON.stringify(HELLO.board));
+    await s.settled();
+
+    expect(calls).toEqual([
+      ["pick", true],
+      ["escape", true],
+      ["outside", true],
+      ["icon", true],
+      ["advanced", true],
+      ["first", true],
+      ["next", true],
+    ]);
+    s.stop();
+  });
+
+  test("calls closed() at once if it opens no menu: for a target to which no board action applies, and on the CoreApi of a board that the next has replaced", async () => {
+    const s = await stubCore();
+    let calls = 0;
+    const opts = {
+      ...at,
+      closed() {
+        calls++;
+      },
+    };
+
+    s.core.boardActions.menu({ option: interned("blockr.core", "n_rows") }, opts);
+    expect(calls).toBe(1);
+    const replaced = s.core;
+    await s.core.store.open(JSON.stringify(HELLO.board));
+    await s.settled();
+    expect(s.core).not.toBe(replaced);
+    replaced.boardActions.menu({ block: "b" }, opts);
+    expect(calls).toBe(2);
+    expect(s.menu()).toBeUndefined();
+    s.stop();
+  });
+
+  test("logs what closed() throws, as a fault of the caller's package, and goes on with what closed the menu, so that the next menu opens", async () => {
+    const s = await stubCore();
+    const throwing = {
+      closed() {
+        throw new Error("The button is gone.");
+      },
+    };
+
+    const reported = logged();
+    const first = s.menu({ block: "b" }, throwing);
+    const next = s.menu({ block: "a" });
+    s.core.boardActions.menu({ option: interned("blockr.core", "n_rows") }, { ...at, ...throwing });
+    reported.restore();
+
+    expect(first.closed()).toBe(true);
+    expect(s.menu()).toBe(next);
+    const message = "The `closed` of menu() failed: The button is gone.";
+    expect(reported.errors().map((line) => line.message)).toEqual([message, message]);
+    next.escape();
     s.stop();
   });
 

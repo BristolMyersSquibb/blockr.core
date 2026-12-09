@@ -6029,6 +6029,7 @@ var init_table = __esm({
 });
 
 // srcts/ui/ui.tsx
+import { useState as useState7 } from "react";
 import { flushSync as flushSync3 } from "react-dom";
 import { createRoot as createRoot3 } from "react-dom/client";
 import { Button as Button3, Icon as Icon2 } from "@blockr/ui";
@@ -6036,9 +6037,30 @@ import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 function ActionsButton({
   ref,
   label,
-  onPress
+  open
 }) {
-  return /* @__PURE__ */ jsx7(Button3, { ref, variant: "quiet", "aria-label": label, "aria-haspopup": "menu", onPress, children: /* @__PURE__ */ jsx7(Icon2, { icon: Ellipsis }) });
+  const [expanded, setExpanded] = useState7(false);
+  return /* @__PURE__ */ jsx7(
+    Button3,
+    {
+      ref,
+      variant: "quiet",
+      "aria-label": label,
+      "aria-haspopup": "menu",
+      "aria-expanded": expanded,
+      onPress: () => {
+        const el = ref.current;
+        if (el === null) return;
+        let closedAlready = false;
+        open(el, () => {
+          closedAlready = true;
+          setExpanded(false);
+        });
+        setExpanded(!closedAlready);
+      },
+      children: /* @__PURE__ */ jsx7(Icon2, { icon: Ellipsis })
+    }
+  );
 }
 function drawForm(el, form) {
   const root = createRoot3(el);
@@ -6112,7 +6134,7 @@ var init_ui2 = __esm({
 });
 
 // srcts/picker/picker.tsx
-import { useMemo as useMemo3, useState as useState7 } from "react";
+import { useMemo as useMemo3, useState as useState8 } from "react";
 import { flushSync as flushSync4 } from "react-dom";
 import { Button as Button4, ComboBox, ComboBoxItem as ComboBoxItem2, ComboBoxSection, Form, Select, SelectItem, Text as Text2, TextField } from "@blockr/ui";
 import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
@@ -6122,14 +6144,14 @@ function drawPicker(el, props) {
 function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const registry = core.blockRegistry();
   const edits = useEdits(core);
-  const [picked, setPicked] = useState7(void 0);
-  const [input2, setInput] = useState7(void 0);
-  const [inputName, setInputName] = useState7("");
-  const [place, setPlace] = useState7(void 0);
-  const [id2, setId] = useState7("");
-  const [name2, setName] = useState7("");
-  const [errors, setErrors] = useState7({});
-  const [busy, setBusy] = useState7(false);
+  const [picked, setPicked] = useState8(void 0);
+  const [input2, setInput] = useState8(void 0);
+  const [inputName, setInputName] = useState8("");
+  const [place, setPlace] = useState8(void 0);
+  const [id2, setId] = useState8("");
+  const [name2, setName] = useState8("");
+  const [errors, setErrors] = useState8({});
+  const [busy, setBusy] = useState8(false);
   const takes = mode.kind === "after" || mode.kind === "on";
   const options = useMemo3(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
   const search = useSearch(
@@ -6415,7 +6437,7 @@ __export(link_form_exports, {
   createLinkForm: () => createLinkForm,
   editLinkForm: () => editLinkForm
 });
-import { useState as useState8 } from "react";
+import { useState as useState9 } from "react";
 import { flushSync as flushSync5 } from "react-dom";
 import { Button as Button5, ComboBox as ComboBox2, Form as Form2, Select as Select2, SelectItem as SelectItem2, TextField as TextField2 } from "@blockr/ui";
 import { jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
@@ -6446,15 +6468,15 @@ function LinkForm({
   done
 }) {
   const except = editing?.id;
-  const [from, setFrom] = useState8(editing?.link.from ?? start3.from);
-  const [to, setTo] = useState8(editing?.link.to ?? start3.to);
-  const [input2, setInput] = useState8(editing?.link.input ?? start3.input);
-  const [name2, setName] = useState8(
+  const [from, setFrom] = useState9(editing?.link.from ?? start3.from);
+  const [to, setTo] = useState9(editing?.link.to ?? start3.to);
+  const [input2, setInput] = useState9(editing?.link.input ?? start3.input);
+  const [name2, setName] = useState9(
     () => editing !== void 0 && isVariadicBlock(core.store.board(), core.blockRegistry(), editing.link.to) ? editing.link.input : ""
   );
-  const [place, setPlace] = useState8(void 0);
-  const [errors, setErrors] = useState8({});
-  const [busy, setBusy] = useState8(false);
+  const [place, setPlace] = useState9(void 0);
+  const [errors, setErrors] = useState9({});
+  const [busy, setBusy] = useState9(false);
   const edits = useEdits(core);
   const { source, target: target2, fromOptions, toOptions, variadic: variadic2, offered, chosen, hint, taken, among, fixedLine, targetName, few } = useBoard(
     core,
@@ -6714,7 +6736,7 @@ __export(stack_form_exports, {
   createStackForm: () => createStackForm,
   editStackForm: () => editStackForm
 });
-import { useState as useState9 } from "react";
+import { useState as useState10 } from "react";
 import {
   Button as Button6,
   Checkbox,
@@ -6746,13 +6768,13 @@ function StackForm({
   editing,
   done
 }) {
-  const [name2, setName] = useState9(editing?.stack.name ?? "");
-  const [color2, setColor] = useState9(
+  const [name2, setName] = useState10(editing?.stack.name ?? "");
+  const [color2, setColor] = useState10(
     () => editing === void 0 ? suggestedColor(Object.values(core.store.board().stacks)) : editing.stack.color
   );
-  const [blocks, setBlocks] = useState9(editing?.stack.blocks ?? given);
+  const [blocks, setBlocks] = useState10(editing?.stack.blocks ?? given);
   const fixed2 = editing === void 0 && given.length > 0;
-  const [busy, setBusy] = useState9(false);
+  const [busy, setBusy] = useState10(false);
   const edits = useEdits(core);
   const { options, kept, fallbackName, line } = useBoard(core, (board) => {
     const registry = core.blockRegistry();
@@ -6853,7 +6875,7 @@ function StackForm({
   );
 }
 function StackColor({ color: color2, onChange }) {
-  const [last, setLast] = useState9(color2 ?? PALETTE[0]);
+  const [last, setLast] = useState10(color2 ?? PALETTE[0]);
   const shown2 = color2 ?? last;
   return /* @__PURE__ */ jsxs8("fieldset", { className: classes.fieldset, children: [
     /* @__PURE__ */ jsx10("legend", { className: classes.legend, children: "Colour" }),
@@ -6924,7 +6946,7 @@ var inputs_exports = {};
 __export(inputs_exports, {
   editInputs: () => editInputs
 });
-import { useState as useState10 } from "react";
+import { useState as useState11 } from "react";
 import { flushSync as flushSync6 } from "react-dom";
 import { Button as Button7, ComboBox as ComboBox4, Form as Form4, GridList, GridListItem, Icon as Icon3, TextField as TextField4, useDragAndDrop } from "@blockr/ui";
 import { jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
@@ -6949,7 +6971,7 @@ function InputsForm({
   children
 }) {
   const edits = useEdits(core);
-  const [busy, setBusy] = useState10(false);
+  const [busy, setBusy] = useState11(false);
   const name2 = blockName(board, block);
   async function submit(event) {
     event.preventDefault();
@@ -6985,7 +7007,7 @@ function InputsForm({
 }
 function FixedInputs(parts) {
   const { core, board, registry, block, sources } = parts;
-  const [given, setGiven] = useState10({});
+  const [given, setGiven] = useState11({});
   const inputs = classInputs(board, registry, block);
   return /* @__PURE__ */ jsx11(InputsForm, { ...parts, variadic: false, prepare: () => fixedBatch(core, board, registry, block, given), children: /* @__PURE__ */ jsx11("div", { className: "bc:grid bc:gap-2", children: inputs.map((input2) => /* @__PURE__ */ jsx11(
     FixedInput,
@@ -7066,8 +7088,8 @@ function FixedInput({
 }
 function VariadicInputs(parts) {
   const { core, board, block, sources } = parts;
-  const [changes2, setChanges] = useState10(UNCHANGED);
-  const [checked4, setChecked] = useState10(/* @__PURE__ */ new Set());
+  const [changes2, setChanges] = useState11(UNCHANGED);
+  const [checked4, setChecked] = useState11(/* @__PURE__ */ new Set());
   const shown2 = shownInputs(board, block, changes2);
   const { dragAndDropHooks } = useDragAndDrop({
     getItems: (keys) => [...keys].map((key) => ({ "text/plain": String(key) })),
@@ -12450,9 +12472,9 @@ function boardActionsApi(actions, parts) {
     menu(target2, opts) {
       const checked4 = targetGiven(target2);
       const given = optionsGiven(opts, "menu()");
-      if (signal5?.aborted === true) return;
-      const offered = on(checked4);
-      if (offered.length > 0) open({ actions: offered }, checked4, given);
+      const offered = signal5?.aborted === true ? [] : on(checked4);
+      if (offered.length > 0) open({ actions: offered }, checked4, given, given.closed);
+      else given.closed?.();
     },
     async trigger(id2, target2, opts) {
       const checked4 = targetGiven(target2);
@@ -12494,6 +12516,7 @@ function boardActionsApi(actions, parts) {
 function optionsGiven(opts, call2) {
   const given = isObject(opts) ? opts : {};
   const { el, anchor, extend, notifier, advanced } = given;
+  const closed = call2 === "menu()" ? given.closed : void 0;
   if (!isElement(el)) {
     throw new TypeError(`The \`el\` of ${call2} is the element that the user triggered from, to which the keyboard's focus returns.`);
   }
@@ -12509,6 +12532,9 @@ function optionsGiven(opts, call2) {
   if (advanced !== void 0 && typeof advanced !== "function") {
     throw new TypeError(`The \`advanced\` of ${call2} is a function, which shows an advanced action in a place of the caller's.`);
   }
+  if (closed !== void 0 && typeof closed !== "function") {
+    throw new TypeError(`The \`closed\` of ${call2} is a function, which core calls when the menu closes.`);
+  }
   return {
     call: call2,
     el,
@@ -12518,7 +12544,17 @@ function optionsGiven(opts, call2) {
     notifier: notifier === void 0 ? void 0 : (notifications, action3) => {
       notifier.call(given, notifications, action3);
     },
-    advanced: advanced === void 0 ? void 0 : { show: (args) => advanced.call(given, args), key: advanced }
+    advanced: advanced === void 0 ? void 0 : { show: (args) => advanced.call(given, args), key: advanced },
+    // A closed() that throws is a fault of the caller's package, which core
+    // logs. Core then goes on with what closed the menu, so that another
+    // call of menu(), for example, still opens its menu.
+    closed: closed === void 0 ? void 0 : () => {
+      try {
+        closed.call(given);
+      } catch (error) {
+        log.error(new Error(`The \`closed\` of ${call2} failed: ${errorMessage(error)}`, { cause: error }));
+      }
+    }
   };
 }
 function isRect(value2) {
@@ -14448,7 +14484,7 @@ init_card();
 init_icons();
 init_react();
 init_ui2();
-import { useCallback as useCallback6, useMemo as useMemo4, useState as useState13 } from "react";
+import { useCallback as useCallback6, useMemo as useMemo4, useState as useState14 } from "react";
 import { Button as Button9, Icon as Icon5, Text as Text4, Toast, ToastContent, ToastRegion } from "@blockr/ui";
 
 // srcts/modules/basic/card.tsx
@@ -14558,12 +14594,12 @@ var FILLED = "bc:bg-current";
 var RING = "bc:bg-card bc:inset-ring-[1.5px] bc:inset-ring-current";
 
 // srcts/components/name-field.tsx
-import { useRef as useRef3, useState as useState11 } from "react";
+import { useRef as useRef3, useState as useState12 } from "react";
 import { TextField as TextField5 } from "@blockr/ui";
 import { jsx as jsx15 } from "react/jsx-runtime";
 function NameField({ label, name: name2, className, onSubmit, onDone }) {
-  const [text, setText] = useState11(name2);
-  const [refused2, setRefused] = useState11(false);
+  const [text, setText] = useState12(name2);
+  const [refused2, setRefused] = useState12(false);
   const done = useRef3(false);
   function finish(submit, keyboard) {
     if (done.current) return;
@@ -14666,9 +14702,8 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
             {
               ref: actions,
               label: `Actions of ${block.name}`,
-              onPress: () => {
-                const el = actions.current;
-                if (el !== null) core.boardActions.menu({ block: id2 }, { el, anchor: el.getBoundingClientRect() });
+              open: (el, closed) => {
+                core.boardActions.menu({ block: id2 }, { el, anchor: el.getBoundingClientRect(), closed });
               }
             }
           ) }) : null
@@ -14963,7 +14998,7 @@ function isReload(notification) {
 }
 
 // srcts/modules/basic/toolbar.tsx
-import { useEffect, useId as useId2, useReducer, useRef as useRef6, useState as useState12 } from "react";
+import { useEffect, useId as useId2, useReducer, useRef as useRef6, useState as useState13 } from "react";
 import {
   Button as SdkButton,
   Focusable as Focusable3,
@@ -15036,7 +15071,7 @@ import { Fragment as Fragment2, jsx as jsx20, jsxs as jsxs16 } from "react/jsx-r
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
-  const [renaming, setRenaming] = useState12(false);
+  const [renaming, setRenaming] = useState13(false);
   const renameButton = useRef6(null);
   const refocus = useRef6(false);
   const locked2 = core.lock.board;
@@ -15239,7 +15274,7 @@ function Page() {
   const { core } = useFrontEnd();
   const board = useBoard(core);
   const items = useMemo4(() => layoutItems(board), [board]);
-  const [options, setOptions] = useState13(false);
+  const [options, setOptions] = useState14(false);
   const close = useCallback6(() => {
     setOptions(false);
   }, []);
@@ -15493,14 +15528,14 @@ init_internal();
 init_card();
 init_ui2();
 init_internal();
-import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect2, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef7, useState as useState14 } from "react";
+import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect2, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef7, useState as useState15 } from "react";
 import { Button as Button10 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
 import { jsx as jsx23, jsxs as jsxs18 } from "react/jsx-runtime";
 function useMenus(core) {
-  const [refusal2, setRefusal] = useState14(null);
-  const [shown2, setShown] = useState14(() => /* @__PURE__ */ new Map());
-  const [back, setBack] = useState14(null);
+  const [refusal2, setRefusal] = useState15(null);
+  const [shown2, setShown] = useState15(() => /* @__PURE__ */ new Map());
+  const [back, setBack] = useState15(null);
   const places = useRef7(/* @__PURE__ */ new Map());
   const latest = useRef7(shown2);
   useEffect2(() => {
@@ -15544,7 +15579,7 @@ function useMenus(core) {
     [ended]
   );
   const open = useCallback7(
-    (target2, key, button) => {
+    (target2, key, button, closed) => {
       setRefusal(null);
       core.boardActions.menu(target2, {
         el: button,
@@ -15552,7 +15587,8 @@ function useMenus(core) {
         notifier: (notifications, action3) => {
           setRefusal({ title: editTitle(core.store.board(), action3, target2), reasons: notifiedReasons(notifications) });
         },
-        advanced: placeOf(key)
+        advanced: placeOf(key),
+        closed
       });
     },
     [core, placeOf]
@@ -15577,9 +15613,8 @@ function MenuButton({ menus, target: target2, place, label }) {
     {
       ref,
       label,
-      onPress: () => {
-        const el = ref.current;
-        if (el !== null) menus.open(target2, place, el);
+      open: (el, closed) => {
+        menus.open(target2, place, el, closed);
       }
     }
   );

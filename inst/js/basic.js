@@ -3,7 +3,7 @@ import { flushSync as flushSync2 } from "react-dom";
 import { createRoot as createRoot2 } from "react-dom/client";
 
 // srcts/modules/basic/board.tsx
-import { useCallback as useCallback5, useMemo as useMemo2, useState as useState7 } from "react";
+import { useCallback as useCallback5, useMemo as useMemo2, useState as useState8 } from "react";
 import { Button as Button4, Icon as Icon4, Text as Text3, Toast, ToastContent, ToastRegion } from "@blockr/ui";
 
 // srcts/card/footer.tsx
@@ -317,6 +317,7 @@ import { Button, SearchField } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 
 // srcts/ui/ui.tsx
+import { useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
@@ -348,9 +349,30 @@ var classes = {
 function ActionsButton({
   ref,
   label,
-  onPress
+  open
 }) {
-  return /* @__PURE__ */ jsx5(Button2, { ref, variant: "quiet", "aria-label": label, "aria-haspopup": "menu", onPress, children: /* @__PURE__ */ jsx5(Icon2, { icon: Ellipsis }) });
+  const [expanded, setExpanded] = useState6(false);
+  return /* @__PURE__ */ jsx5(
+    Button2,
+    {
+      ref,
+      variant: "quiet",
+      "aria-label": label,
+      "aria-haspopup": "menu",
+      "aria-expanded": expanded,
+      onPress: () => {
+        const el = ref.current;
+        if (el === null) return;
+        let closedAlready = false;
+        open(el, () => {
+          closedAlready = true;
+          setExpanded(false);
+        });
+        setExpanded(!closedAlready);
+      },
+      children: /* @__PURE__ */ jsx5(Icon2, { icon: Ellipsis })
+    }
+  );
 }
 
 // srcts/modules/basic/card.tsx
@@ -413,9 +435,8 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
             {
               ref: actions,
               label: `Actions of ${block.name}`,
-              onPress: () => {
-                const el = actions.current;
-                if (el !== null) core.boardActions.menu({ block: id }, { el, anchor: el.getBoundingClientRect() });
+              open: (el, closed) => {
+                core.boardActions.menu({ block: id }, { el, anchor: el.getBoundingClientRect(), closed });
               }
             }
           ) }) : null
@@ -702,7 +723,7 @@ function isReload(notification) {
 }
 
 // srcts/modules/basic/toolbar.tsx
-import { useEffect, useId as useId2, useReducer, useRef as useRef4, useState as useState6 } from "react";
+import { useEffect, useId as useId2, useReducer, useRef as useRef4, useState as useState7 } from "react";
 import {
   Button as SdkButton,
   Focusable,
@@ -774,7 +795,7 @@ import { Fragment, jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
-  const [renaming, setRenaming] = useState6(false);
+  const [renaming, setRenaming] = useState7(false);
   const renameButton = useRef4(null);
   const refocus = useRef4(false);
   const locked = core.lock.board;
@@ -977,7 +998,7 @@ function Page() {
   const { core } = useFrontEnd();
   const board = useBoard2(core);
   const items = useMemo2(() => layoutItems(board), [board]);
-  const [options, setOptions] = useState7(false);
+  const [options, setOptions] = useState8(false);
   const close = useCallback5(() => {
     setOptions(false);
   }, []);

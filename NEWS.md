@@ -778,9 +778,11 @@
   Core runs the batch of a row with the caller's `extend`, as one step.
   The call `trigger()` takes the element that the user triggered from, `el`, and opens the quick action of a board action with `quick` at `anchor`, or at the box of `el`.
   The keyboard's focus returns to `el` as either menu closes.
+  The caller of `menu()` may give `closed()`, which core calls once when the menu closes, whatever closed it, and at once if `menu()` opens no menu.
+  So the "…" buttons of the cards of core's basic frontend, and of the rows and the selection bar of the Edit board plugin, say in `aria-expanded` whether their menu is open.
   The `notifier` of `menu()` and of `trigger()` gets the board action with the notifications of a refused batch.
   Core's board action Rename renames a block or a stack through a text row that holds the name, and core's board actions that remove carry a bin as their icon.
-  Core runs each menu by the same rules under the `CoreApi` for tests and draws none there, and the `menu()` of `stubCore()` opens the menu of a target, or gives the menu that is open, whose rows a test picks by their labels (#743).
+  Core runs each menu by the same rules under the `CoreApi` for tests and draws none there, and the `menu()` of `stubCore()` opens the menu of a target, or gives the menu that is open, whose rows a test picks by their labels (#743, #960).
 * Core's React SDK offers the rest of the form inputs of React Aria's Tailwind starter kit, each in core's theme, after its file in the starter kit, with the props of its part of React Aria and those that the starter kit adds.
   These are the checkbox group `CheckboxGroup`, the radios `RadioGroup` and `Radio`, the switch `Switch`, the toggle buttons `ToggleButton` and `ToggleButtonGroup`, the slider `Slider`, the select `Select`, which has no field to type into, with `SelectItem` and `SelectSection`, the search field `SearchField`, the tags `TagGroup` and `Tag`, the field of tokens `TokenField` with `Token`, the list box `ListBox` with `ListBoxItem`, the form `Form`, the button inside a field `FieldButton`, the drop zone `DropZone` and the command palette `CommandPalette`.
   The SDK also offers React Aria's `FileTrigger`, `Autocomplete` and `useFilter()`, which draw nothing of their own, for a caller to compose with the others, as an `Autocomplete` with a `SearchField` narrows a `ListBox` or a `Menu`.
