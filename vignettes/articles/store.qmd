@@ -271,12 +271,12 @@ A redo puts the step back onto the end of the list.
 The step gets its own number back if the list is as it was when the undo took the step back, and the number of the redo otherwise.
 Once undos given two different origins have taken steps out of the middle, the list can come to hold the same steps as at an earlier time under another number.
 A plugin that compares the numbers then finds unsaved work that is not there, which errs toward keeping work.
-Undos given one origin alone never bring that about.
+Undos given one origin alone never bring the same steps back under another number.
 
 The undo list keeps the last 1,000 steps.
 Once it holds that many, the store drops the oldest step whenever the board takes a new one, and the number of the last step stays as it is.
 The method returns 0 while the list is empty, unless the store has dropped steps from it.
-It then returns the number of the newest step that the store dropped, since the board still holds that step.
+It then returns the number of the newest step that the store dropped, since the board still holds what that step changed.
 
 ## Opening a board
 

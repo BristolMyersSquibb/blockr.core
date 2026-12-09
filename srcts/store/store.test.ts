@@ -3472,8 +3472,8 @@ describe("the number of the undo list's last step", () => {
     expect(store.lastUndoStep()).toBe(saved);
 
     // The list holds the 999 steps after the oldest. Once undo() has taken
-    // them back, the list is empty, but the board still holds the oldest step,
-    // so the number is that step's rather than 0.
+    // them back, the list is empty, but the board still holds what the oldest
+    // step changed, so the number is that step's rather than 0.
     for (let i = 0; i < 999; i++) store.undo();
     expect(store.canUndo()).toBe(false);
     expect(store.board().blocks.b?.state).toMatchObject({ n: 7 });

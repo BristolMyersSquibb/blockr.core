@@ -264,14 +264,16 @@ export interface Store {
      * middle, the list can come to hold the same steps as at an earlier time
      * under another number. A plugin that compares the numbers then finds
      * unsaved work that is not there, which errs toward keeping work.
-     * Undos given one origin alone never bring that about.
+     * Undos given one origin alone never bring the same steps back under
+     * another number.
      *
      * It returns 0 while the list is empty, unless the store has dropped steps
      * from it: the list keeps the last 1,000 steps, and once it holds that many,
      * the store drops the oldest step whenever the board takes a new one.
      * Dropping a step leaves the number of the last step as it is.
      * If undo() then empties the list, it returns the number of the newest step
-     * that the store dropped, since the board still holds that step.
+     * that the store dropped, since the board still holds what that step
+     * changed.
      */
     lastUndoStep(): number;
     /** The plugin classes packages define, by id. */
