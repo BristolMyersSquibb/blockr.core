@@ -3,11 +3,11 @@
 // The frontend runs its edits with runCommand() of core's React SDK.
 
 import { createContext, useContext } from "react";
+import type { Toasts } from "../../components/index.ts";
 import type { PluginClassId } from "../../types/board.ts";
 import type { CoreApi } from "../../types/core-api.ts";
 import type { InView } from "./demand.ts";
 import type { Sections } from "./plugins.tsx";
-import type { Toasts } from "./toasts.ts";
 
 export interface FrontEnd {
   readonly core: CoreApi;

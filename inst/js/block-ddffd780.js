@@ -199,6 +199,7 @@ import { useNotified, useStatus } from "@blockr/core/react";
 
 // srcts/internal/index.ts
 import {
+  ariaShortcuts,
   asError,
   asLogical,
   asNumber,
@@ -207,8 +208,11 @@ import {
   isObject,
   jsonEqual,
   listing,
+  matchesShortcut,
+  onMac,
   own,
-  pickFile
+  pickFile,
+  shortcutLabel
 } from "@blockr/core/util";
 
 // srcts/page/card.tsx

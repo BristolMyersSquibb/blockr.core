@@ -26,15 +26,16 @@
 // 2. It shows as a toast each notification of the board that concerns neither
 //    a block nor a plugin that it shows in a section, whoever raised it, such
 //    as the one in which core names what the store dropped as the board
-//    opened (./toasts.ts). Each block's card shows those about the block, and
-//    each plugin's section those about the plugin (./plugins.tsx). The
-//    frontend raises none of its own: core tells the user why the store or
-//    the command registry refused one of its edits, and a storage plugin why
-//    one of its buttons failed.
+//    opened, with createToasts() of `@blockr/core/components` (./board.tsx).
+//    Each block's card shows those about the block, and each plugin's section
+//    those about the plugin (./plugins.tsx). The frontend raises none of its
+//    own: core tells the user why the store or the command registry refused
+//    one of its edits, and a storage plugin why one of its buttons failed.
 // 3. It draws the board that the store holds, and then demands the blocks in
 //    view as the page lays out their cards.
 // 4. It binds undo, redo and the buttons among the storage controls to their
-//    shortcuts.
+//    shortcuts, with bindShortcuts() of core's React SDK, which reads the
+//    controls afresh as the user presses a key.
 // The cleanup that render() returns undoes all four.
 //
 // As a plugin asks it to show a block or a plugin, show() opens the group of
@@ -45,16 +46,16 @@
 
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { createToasts } from "../../components/index.ts";
+import { bindShortcuts, buttonsFromControls, drawnControls } from "../../react/index.ts";
 import type { PluginClass } from "../../store/index.ts";
 import type { PluginClassId } from "../../types/board.ts";
-import type { CoreApi } from "../../types/core-api.ts";
+import type { CoreApi, Notification } from "../../types/core-api.ts";
 import { BasicBoard } from "./board.tsx";
 import type { FrontEnd } from "./context.ts";
 import { demandShown } from "./demand.ts";
 import type { Watched } from "./demand.ts";
 import { createSections, hasSection } from "./plugins.tsx";
-import { bindShortcuts } from "./shortcuts.ts";
-import { createToasts } from "./toasts.ts";
 
 /**
  * The major of core's JS API that the module was built against, which core
@@ -86,7 +87,7 @@ const drawn = new WeakMap<HTMLElement, FrontEnd>();
 function render({ el, core }: { el: HTMLElement; core: CoreApi; plugin: PluginClassId; signal: AbortSignal }): () => void {
   const doc = el.ownerDocument;
   const shown = demandShown(core, doc.defaultView ?? window);
-  const toasts = createToasts(core.notifications, (plugin) => hasSection(core, plugin));
+  const toasts = createToasts(core.notifications, (notification) => toasted(notification, core));
   const front: FrontEnd = { core, toasts, inView: shown, sections: createSections(), groups: createSections() };
   const root = createRoot(el);
   flushSync(() => {
@@ -94,7 +95,7 @@ function render({ el, core }: { el: HTMLElement; core: CoreApi; plugin: PluginCl
   });
   shown.measure();
 
-  const unbind = bindShortcuts(doc, core);
+  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(drawnControls(core)?.controls ?? []));
   drawn.set(el, front);
   return () => {
     if (drawn.get(el) === front) drawn.delete(el);
@@ -103,6 +104,16 @@ function render({ el, core }: { el: HTMLElement; core: CoreApi; plugin: PluginCl
     shown.release();
     root.unmount();
   };
+}
+
+// Whether the frontend shows the notification as a toast: it concerns neither
+// a block, whose card shows it, nor a plugin that the frontend shows in a
+// section, which shows it. So the toasts show those about the board, a link,
+// a stack, a board option, and a plugin without a section, such as a storage
+// plugin.
+function toasted({ about }: Notification, core: CoreApi): boolean {
+  if (about === undefined) return true;
+  return !("block" in about) && !("plugin" in about && hasSection(core, about.plugin));
 }
 
 function show({ object, el }: { object: Watched; el: HTMLElement }): void {

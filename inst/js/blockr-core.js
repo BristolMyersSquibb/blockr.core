@@ -119,6 +119,7 @@ import { context as context3, SpanKind, SpanStatusCode as SpanStatusCode2 } from
 
 // srcts/internal/index.ts
 import {
+  ariaShortcuts,
   asError,
   asLogical,
   asNumber,
@@ -127,8 +128,11 @@ import {
   isObject as isObject2,
   jsonEqual,
   listing as listing2,
+  matchesShortcut,
+  onMac,
   own as own2,
-  pickFile
+  pickFile,
+  shortcutLabel
 } from "@blockr/core/util";
 
 // srcts/internal/data.ts
@@ -8473,7 +8477,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-b6d9db32.js").then(
+  import("./board-f2979824.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8663,7 +8667,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-b6d9db32.js");
+      const { drawPicker } = await import("./board-f2979824.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8753,7 +8757,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-f2979824.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8783,7 +8787,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-f2979824.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8906,7 +8910,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-f2979824.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8928,7 +8932,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-f2979824.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9084,7 +9088,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-f2979824.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -9831,9 +9835,13 @@ function runPlugins(deps) {
     if (def === void 0) throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board.`);
     return def;
   }
+  let storagePlugin;
   function storage() {
     const [id2] = inRole(appPlugins2().keys(), registeredClass, "storage");
-    return id2 === void 0 ? void 0 : pluginClass(id2).storage;
+    const given = id2 === void 0 ? void 0 : pluginClass(id2).storage;
+    if (id2 === void 0 || given === void 0) return void 0;
+    if (storagePlugin?.plugin !== id2 || storagePlugin.storage !== given) storagePlugin = Object.freeze({ plugin: id2, storage: given });
+    return storagePlugin;
   }
   function frontend() {
     const [id2] = inRole(appPlugins2().keys(), registeredClass, "frontend");
@@ -11338,7 +11346,7 @@ function start(options) {
   async function askStorage(reply, store, core, signal5, raise, opening2) {
     if (reply.lock.load) return void 0;
     const classes = store.plugins.registered();
-    const plugin = [...appPlugins(reply).keys()].find((id2) => classes.get(id2)?.storage !== void 0);
+    const [plugin] = inRole(appPlugins(reply).keys(), (id2) => classes.get(id2), "storage");
     const storage = plugin === void 0 ? void 0 : classes.get(plugin)?.storage;
     if (plugin === void 0 || storage?.load === void 0) return void 0;
     const refuse2 = (error) => {
@@ -11587,7 +11595,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./block-07080dd6.js").then(
+  await import("./block-ddffd780.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();

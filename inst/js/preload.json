@@ -17,16 +17,16 @@
   "basic.js": [
     "react-dom",
     "react-dom/client",
+    "@blockr/core/components",
+    "@blockr/core/react",
     "react",
     "@blockr/ui",
     "./vendor-7a7e87af.js",
     "react/jsx-runtime",
-    "@blockr/core/react",
     "@blockr/core/util",
-    "@blockr/core/ids",
-    "@blockr/core/components"
+    "@blockr/core/ids"
   ],
-  "block-07080dd6.js": [
+  "block-ddffd780.js": [
     "react",
     "react-dom",
     "react-dom/client",
@@ -44,7 +44,9 @@
     "react/jsx-runtime",
     "@blockr/ui",
     "@blockr/core/react",
-    "react"
+    "react",
+    "@blockr/core/util",
+    "@blockr/core/ids"
   ],
   "blockr-core-controls.js": [
     "react",
@@ -64,6 +66,7 @@
     "react",
     "@blockr/core/binding",
     "@blockr/core/util",
+    "@blockr/core/ids",
     "react-dom",
     "react-dom/client",
     "react/jsx-runtime"
@@ -81,9 +84,10 @@
     "@blockr/ui",
     "react-aria-components",
     "./vendor-7a7e87af.js",
+    "@blockr/core/util",
     "react/jsx-runtime"
   ],
-  "board-b6d9db32.js": [
+  "board-f2979824.js": [
     "react-dom",
     "react-dom/client",
     "@blockr/ui",
