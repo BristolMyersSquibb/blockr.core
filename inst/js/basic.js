@@ -1,6 +1,8 @@
 // srcts/modules/basic/index.tsx
 import { flushSync as flushSync2 } from "react-dom";
 import { createRoot as createRoot2 } from "react-dom/client";
+import { createToasts } from "@blockr/core/components";
+import { bindShortcuts, buttonsFromControls, storageControls } from "@blockr/core/react";
 
 // srcts/modules/basic/board.tsx
 import { useCallback as useCallback5, useMemo as useMemo2, useState as useState7 } from "react";
@@ -203,6 +205,7 @@ function useSized(status) {
 }
 
 // srcts/modules/basic/board.tsx
+import { concerned, isReload } from "@blockr/core/components";
 import { X } from "./vendor-7a7e87af.js";
 import { useBoard as useBoard2 } from "@blockr/core/react";
 
@@ -211,6 +214,7 @@ import { ComboBoxItem, Text } from "@blockr/ui";
 
 // srcts/internal/index.ts
 import {
+  ariaShortcuts,
   asError,
   asLogical,
   asNumber,
@@ -218,16 +222,13 @@ import {
   errorMessage,
   isObject,
   jsonEqual,
-  listing as listing2,
+  listing,
+  matchesShortcut,
+  onMac,
   own,
-  pickFile
+  pickFile,
+  shortcutLabel
 } from "@blockr/core/util";
-
-// srcts/internal/data.ts
-import { listing } from "@blockr/core/util";
-function quoted(items) {
-  return listing(items.map((item) => `"${item}"`));
-}
 
 // srcts/internal/ids.ts
 import { idText, isIdRecord } from "@blockr/core/ids";
@@ -243,62 +244,6 @@ function idNumber(x) {
 function nestedValue(record, id) {
   const byId = Object.hasOwn(record, id.package) ? record[id.package] : void 0;
   return byId !== void 0 && Object.hasOwn(byId, id.id) ? byId[id.id] : void 0;
-}
-
-// srcts/internal/shortcuts.ts
-function matchesShortcut(text, event) {
-  const shortcut = readShortcut(text);
-  const key = event.key;
-  if (shortcut === void 0 || typeof key !== "string" || key.toLowerCase() !== shortcut.key.toLowerCase()) {
-    return false;
-  }
-  if (event.altKey !== shortcut.alt || event.shiftKey !== shortcut.shift) return false;
-  if (shortcut.mod) return event.ctrlKey || event.metaKey;
-  return event.ctrlKey === shortcut.ctrl && event.metaKey === shortcut.meta;
-}
-function ariaShortcuts(text) {
-  const shortcut = text === void 0 ? void 0 : readShortcut(text);
-  if (shortcut === void 0) return void 0;
-  const rest = [...shortcut.alt ? ["Alt"] : [], ...shortcut.shift ? ["Shift"] : [], shortcut.key];
-  const firsts = shortcut.mod ? [["Control"], ["Meta"]] : [[...shortcut.ctrl ? ["Control"] : [], ...shortcut.meta ? ["Meta"] : []]];
-  return firsts.map((first) => [...first, ...rest].join("+")).join(" ");
-}
-function shortcutLabel(text, mac) {
-  const shortcut = text === void 0 ? void 0 : readShortcut(text);
-  if (shortcut === void 0) return void 0;
-  const key = shortcut.key.length === 1 ? shortcut.key.toUpperCase() : shortcut.key;
-  if (mac) {
-    const glyphs = [
-      ...shortcut.ctrl ? ["\u2303"] : [],
-      ...shortcut.alt ? ["\u2325"] : [],
-      ...shortcut.mod || shortcut.meta ? ["\u2318"] : [],
-      ...shortcut.shift ? ["\u21E7"] : []
-    ];
-    return [...glyphs, key].join("");
-  }
-  const words = [
-    ...shortcut.mod || shortcut.ctrl ? ["Ctrl"] : [],
-    ...shortcut.alt ? ["Alt"] : [],
-    ...shortcut.shift ? ["Shift"] : [],
-    ...shortcut.meta ? ["Meta"] : []
-  ];
-  return [...words, key].join("+");
-}
-function onMac(win) {
-  const nav = win.navigator;
-  return /mac|iphone|ipad/i.test(nav.userAgentData?.platform ?? nav.platform);
-}
-var MODIFIERS = ["mod", "ctrl", "alt", "shift", "meta"];
-function readShortcut(text) {
-  const at = text.length < 2 ? -1 : text.lastIndexOf("+", text.length - 2);
-  const key = text.slice(at + 1);
-  const names = at < 0 ? [] : text.slice(0, at).toLowerCase().split("+");
-  if (key === "" || new Set(names).size < names.length || !names.every((name) => MODIFIERS.includes(name))) {
-    return void 0;
-  }
-  const has = (name) => names.includes(name);
-  if (has("mod") && (has("ctrl") || has("meta"))) return void 0;
-  return { key, mod: has("mod"), ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), meta: has("meta") };
 }
 
 // srcts/ui/blocks.tsx
@@ -637,72 +582,8 @@ function PluginSection({ id, plugin }) {
   );
 }
 
-// srcts/modules/basic/toasts.ts
-import { ToastQueue } from "@blockr/ui";
-var SHOWN_FOR = 5e3;
-function createToasts(notifications, sectioned) {
-  const queue = new ToastQueue();
-  const keys = /* @__PURE__ */ new Map();
-  const gone = /* @__PURE__ */ new Set();
-  function update(heard) {
-    const holding = new Set(heard.map((notification) => notification.id));
-    for (const [id, key] of keys) {
-      if (holding.has(id)) continue;
-      keys.delete(id);
-      queue.close(key);
-    }
-    for (const id of gone) {
-      if (!holding.has(id)) gone.delete(id);
-    }
-    for (const notification of heard) {
-      const { id } = notification;
-      if (shownElsewhere(notification, sectioned) || gone.has(id) || keys.has(id)) continue;
-      const key = queue.add(notification, {
-        timeout: notification.severity === "message" ? SHOWN_FOR : void 0,
-        // A toast that faded or that the user closed, rather than one whose
-        // notification core withdrew, which no longer has its key.
-        onClose: () => {
-          if (keys.get(id) !== key) return;
-          keys.delete(id);
-          gone.add(id);
-        }
-      });
-      keys.set(id, key);
-    }
-  }
-  const off = notifications.subscribe(update);
-  update(notifications.get());
-  return {
-    queue,
-    stop() {
-      off();
-    }
-  };
-}
-function shownElsewhere(notification, sectioned) {
-  const { about } = notification;
-  if (about === void 0) return false;
-  return "block" in about || "plugin" in about && sectioned(about.plugin);
-}
-function concerned(about, core, board) {
-  if (about === void 0) return "Board";
-  if ("option" in about) return `Board option "${core.options.registered().get(about.option)?.label ?? idText(about.option)}"`;
-  if ("plugin" in about) return `Plugin "${core.plugins.appPlugins().get(about.plugin)?.name ?? idText(about.plugin)}"`;
-  if ("stack" in about) return `Stack "${own(board.stacks, about.stack)?.name ?? about.stack}"`;
-  const block = (id) => `"${own(board.blocks, id)?.name ?? id}"`;
-  if ("block" in about) return `Block ${block(about.block)}`;
-  const link = own(board.links, about.link);
-  return link === void 0 ? `Link "${about.link}"` : `Link from ${block(link.from)} to ${block(link.to)}`;
-}
-function sourcePackage(notification) {
-  return notification.source.module?.package;
-}
-function isReload(notification) {
-  return notification.source.kind === "core" && notification.source.code === "page_reload_needed";
-}
-
 // srcts/modules/basic/toolbar.tsx
-import { useEffect, useId as useId2, useReducer, useRef as useRef4, useState as useState6 } from "react";
+import { useEffect, useId as useId2, useRef as useRef4, useState as useState6 } from "react";
 import {
   Button as SdkButton,
   Focusable,
@@ -720,56 +601,7 @@ import {
 } from "@blockr/ui";
 import { NameField } from "@blockr/core/components";
 import { ChevronDown } from "./vendor-7a7e87af.js";
-import { runCommand, useHistory } from "@blockr/core/react";
-
-// srcts/modules/basic/storage.ts
-var KINDS = /* @__PURE__ */ new Set(["button", "menu", "status"]);
-function drawnControls(core) {
-  const storage = core.plugins.storage();
-  const plugin = storage === void 0 ? void 0 : [...core.plugins.appPlugins().keys()].find((id) => core.plugins.pluginClass(id).storage === storage);
-  if (storage === void 0 || plugin === void 0) return void 0;
-  try {
-    const twice = /* @__PURE__ */ new Set();
-    const controls = distinct(storage.controls({ core, plugin }), twice);
-    return {
-      controls,
-      failed: false,
-      ...twice.size === 0 ? {} : { problem: `Storage controls of one list share the ids ${quoted([...twice])}, so only the first of each draws.` }
-    };
-  } catch (error) {
-    return { controls: [], failed: true, problem: `The storage controls failed: ${errorMessage(error)}` };
-  }
-}
-function buttonsFromControls(controls) {
-  return controls.flatMap((control) => {
-    if (control.kind === "button") return [control];
-    if (control.kind === "menu") return buttonsFromControls(control.items);
-    return [];
-  });
-}
-async function runButton(core, button) {
-  try {
-    await button.run();
-  } catch (error) {
-    core.log("blockr.core").error(asError(error));
-  }
-}
-function distinct(list, twice) {
-  const seen = /* @__PURE__ */ new Set();
-  const kept = [];
-  for (const control of list) {
-    if (!KINDS.has(control.kind)) continue;
-    if (seen.has(control.id)) {
-      twice.add(control.id);
-      continue;
-    }
-    seen.add(control.id);
-    kept.push(control.kind === "menu" ? { ...control, items: distinct(control.items, twice) } : control);
-  }
-  return kept;
-}
-
-// srcts/modules/basic/toolbar.tsx
+import { REDO_SHORTCUTS, runButton, runCommand, UNDO_SHORTCUTS, useHistory, useStorageControls } from "@blockr/core/react";
 import { Fragment, jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
@@ -824,7 +656,7 @@ function Toolbar({ board, showOptions }) {
         {
           variant: "secondary",
           isDisabled: !canUndo,
-          "aria-keyshortcuts": "Control+Z Meta+Z",
+          "aria-keyshortcuts": ariaShortcuts(UNDO_SHORTCUTS),
           onPress: () => {
             step(true);
           },
@@ -836,7 +668,7 @@ function Toolbar({ board, showOptions }) {
         {
           variant: "secondary",
           isDisabled: !canRedo,
-          "aria-keyshortcuts": "Control+Shift+Z Meta+Shift+Z Control+Y",
+          "aria-keyshortcuts": ariaShortcuts(REDO_SHORTCUTS),
           onPress: () => {
             step(false);
           },
@@ -859,25 +691,11 @@ function Toolbar({ board, showOptions }) {
 }
 function StorageControls() {
   const { core } = useFrontEnd();
-  const storage = core.plugins.storage();
-  const [, redraw] = useReducer((n) => n + 1, 0);
-  useEffect(() => {
-    if (storage?.subscribe === void 0) return void 0;
-    try {
-      return storage.subscribe(redraw);
-    } catch (error) {
-      core.log("blockr.core").error(asError(error));
-      return void 0;
-    }
-  }, [core, storage]);
-  const drawn2 = drawnControls(core);
-  const problem = drawn2?.problem;
-  useEffect(() => {
-    if (problem !== void 0) core.log("blockr.core").error(problem);
-  }, [core, problem]);
-  if (drawn2 === void 0 || !drawn2.failed && drawn2.controls.length === 0) return null;
+  const drawn2 = useStorageControls(core);
+  const failure = drawn2?.failure;
+  if (drawn2 === void 0 || failure === void 0 && drawn2.controls.length === 0) return null;
   return /* @__PURE__ */ jsxs9(Fragment, { children: [
-    drawn2.failed ? /* @__PURE__ */ jsx10("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx10(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn2.controls.map((control) => /* @__PURE__ */ jsx10(Control, { control }, control.id)),
+    failure !== void 0 ? /* @__PURE__ */ jsx10("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx10(Tipped, { tooltip: failure.message, children: "Storage failed" }) }) : drawn2.controls.map((control) => /* @__PURE__ */ jsx10(Control, { control }, control.id)),
     /* @__PURE__ */ jsx10(Separator, { orientation: "vertical" })
   ] });
 }
@@ -1021,7 +839,7 @@ function ToastItem({ toast, title }) {
   const notification = toast.content;
   const { severity } = notification;
   const mark = MARKS[severity];
-  const pkg = sourcePackage(notification);
+  const pkg = notification.source.module?.package;
   return /* @__PURE__ */ jsxs10(Toast, { toast, "data-severity": severity, className: `bc:border-l-4 ${LEFT[severity]}`, children: [
     /* @__PURE__ */ jsx11("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx11(SeverityIcon, { severity }) }),
     /* @__PURE__ */ jsxs10(ToastContent, { role: severity === "message" ? "status" : void 0, className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-1", children: [
@@ -1119,44 +937,6 @@ function inView(el, view) {
   return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < view.innerHeight && rect.left < view.innerWidth;
 }
 
-// srcts/modules/basic/shortcuts.ts
-function bindShortcuts(doc, core) {
-  function onKey(event) {
-    if (event.defaultPrevented || editable(event.target)) return;
-    const step = undoOrRedo(event);
-    if (step !== void 0) {
-      event.preventDefault();
-      try {
-        if (step === "undo") core.store.undo();
-        else core.store.redo();
-      } catch {
-      }
-      return;
-    }
-    const button = buttonsFromControls(drawnControls(core)?.controls ?? []).find(
-      (b) => b.disabled !== true && b.shortcut !== void 0 && matchesShortcut(b.shortcut, event)
-    );
-    if (button === void 0) return;
-    event.preventDefault();
-    if (!event.repeat) void runButton(core, button);
-  }
-  doc.addEventListener("keydown", onKey);
-  return () => {
-    doc.removeEventListener("keydown", onKey);
-  };
-}
-function undoOrRedo(event) {
-  if (!(event.ctrlKey || event.metaKey) || event.altKey) return void 0;
-  const key = event.key.toLowerCase();
-  if (key === "z") return event.shiftKey ? "redo" : "undo";
-  if (key === "y" && !event.shiftKey) return "redo";
-  return void 0;
-}
-function editable(target) {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
-}
-
 // srcts/modules/basic/index.tsx
 import { jsx as jsx12 } from "react/jsx-runtime";
 var api = 1;
@@ -1179,14 +959,14 @@ var drawn = /* @__PURE__ */ new WeakMap();
 function render({ el, core }) {
   const doc = el.ownerDocument;
   const shown = demandShown(core, doc.defaultView ?? window);
-  const toasts = createToasts(core.notifications, (plugin) => hasSection(core, plugin));
+  const toasts = createToasts(core.notifications, (notification) => toasted(notification, core));
   const front = { core, toasts, inView: shown, sections: createSections(), groups: createSections() };
   const root = createRoot2(el);
   flushSync2(() => {
     root.render(/* @__PURE__ */ jsx12(BasicBoard, { front }));
   });
   shown.measure();
-  const unbind = bindShortcuts(doc, core);
+  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(storageControls(core)?.controls ?? []));
   drawn.set(el, front);
   return () => {
     if (drawn.get(el) === front) drawn.delete(el);
@@ -1195,6 +975,10 @@ function render({ el, core }) {
     shown.release();
     root.unmount();
   };
+}
+function toasted({ about }, core) {
+  if (about === void 0) return true;
+  return !("block" in about) && !("plugin" in about && hasSection(core, about.plugin));
 }
 function show({ object, el }) {
   const front = drawn.get(el);

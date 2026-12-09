@@ -161,7 +161,7 @@ import { appPlugins, blockRegistry, createClient, PROTOCOL_VERSION, sameMajor } 
 import type { Capability, HelloReply, Reply, Transport } from "../protocol/index.ts";
 import { counter, createScheduler } from "../scheduler/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
-import { createStore, StoreError } from "../store/index.ts";
+import { createStore, inRole, StoreError } from "../store/index.ts";
 import type { Dropped, Option, PluginClass, Store } from "../store/index.ts";
 import type { JsonBoard, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Notification, Notifier } from "../types/core-api.ts";
@@ -853,7 +853,9 @@ export function start(options: StartOptions): Started {
   ): Promise<Asked | undefined> {
     if (reply.lock.load) return undefined;
     const classes = store.plugins.registered();
-    const plugin = [...appPlugins(reply).keys()].find((id) => classes.get(id)?.storage !== undefined);
+    // The app's storage plugin, which core.plugins.storage() gives once the
+    // store holds a board, found by the same rule (./plugins.ts).
+    const [plugin] = inRole(appPlugins(reply).keys(), (id) => classes.get(id), "storage");
     const storage = plugin === undefined ? undefined : classes.get(plugin)?.storage;
     if (plugin === undefined || storage?.load === undefined) return undefined;
     const refuse = (error: Error): void => {

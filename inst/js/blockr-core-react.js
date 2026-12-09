@@ -4,6 +4,7 @@ import { bind, follow } from "@blockr/core/binding";
 
 // srcts/internal/index.ts
 import {
+  ariaShortcuts,
   asError,
   asLogical,
   asNumber,
@@ -11,10 +12,26 @@ import {
   errorMessage,
   isObject,
   jsonEqual,
-  listing,
+  listing as listing2,
+  matchesShortcut,
+  onMac,
   own,
-  pickFile
+  pickFile,
+  shortcutLabel
 } from "@blockr/core/util";
+
+// srcts/internal/data.ts
+import { listing } from "@blockr/core/util";
+function quoted(items) {
+  return listing(items.map((item) => `"${item}"`));
+}
+
+// srcts/internal/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+function idAttributes(of, x) {
+  const pkg = of.replace(/\.[a-z_]+$/, ".package");
+  return { [of]: x.id, ...x.package === null ? {} : { [pkg]: x.package } };
+}
 
 // srcts/react/hooks.ts
 var snapshots = /* @__PURE__ */ new WeakMap();
@@ -202,6 +219,125 @@ function isBatch(target) {
   return Array.isArray(target);
 }
 
+// srcts/react/storage.ts
+import { useEffect, useMemo as useMemo2, useRef as useRef2, useSyncExternalStore as useSyncExternalStore2 } from "react";
+var KINDS = /* @__PURE__ */ new Set(["button", "menu", "status"]);
+function storageControls(core) {
+  const found = core.plugins.storage();
+  if (found === void 0) return void 0;
+  const { plugin, storage } = found;
+  const shared = /* @__PURE__ */ new Set();
+  try {
+    const controls = distinct(storage.controls({ core, plugin }), shared);
+    return { plugin, controls, sharedIds: [...shared] };
+  } catch (error) {
+    return { plugin, controls: [], failure: controlsFailure(core, plugin, error), sharedIds: [] };
+  }
+}
+function useStorageControls(core) {
+  const storage = core.plugins.storage();
+  const followed = useMemo2(() => followStorage(core, storage), [core, storage]);
+  const changes = useSyncExternalStore2(followed.subscribe, followed.snapshot);
+  useBoard(core);
+  const drawn = storage !== void 0 && changes instanceof Error ? { plugin: storage.plugin, controls: [], failure: changes, sharedIds: [] } : storageControls(core);
+  const logged = useRef2({});
+  useEffect(() => {
+    const failure = drawn?.failure;
+    const shared = drawn === void 0 || drawn.sharedIds.length === 0 ? void 0 : `Storage controls of one list of the plugin "${idText(drawn.plugin)}" share the ids ${quoted(drawn.sharedIds)}, so only the first of each draws.`;
+    const last = logged.current;
+    logged.current = { failure: failure?.message, shared };
+    if (drawn === void 0) return;
+    const attributes = idAttributes("blockr.plugin.class_id", drawn.plugin);
+    if (failure !== void 0 && failure.message !== last.failure) core.log("blockr.core").error(failure, attributes);
+    if (shared !== void 0 && shared !== last.shared) core.log("blockr.core").error(shared, attributes);
+  });
+  return drawn;
+}
+function buttonsFromControls(controls) {
+  return controls.flatMap((control) => {
+    if (control.kind === "button") return [control];
+    if (control.kind === "menu") return buttonsFromControls(control.items);
+    return [];
+  });
+}
+async function runButton(core, button) {
+  try {
+    await button.run();
+  } catch (error) {
+    core.log("blockr.core").error(asError(error));
+  }
+}
+function followStorage(core, found) {
+  let changes = 0;
+  let failure;
+  return {
+    subscribe: (changed) => {
+      if (found?.storage.subscribe === void 0) return () => void 0;
+      try {
+        return found.storage.subscribe(() => {
+          changes++;
+          changed();
+        });
+      } catch (error) {
+        failure = controlsFailure(core, found.plugin, error);
+        return () => void 0;
+      }
+    },
+    snapshot: () => failure ?? changes
+  };
+}
+function controlsFailure(core, plugin, error) {
+  const name = core.plugins.appPlugins().get(plugin)?.name ?? idText(plugin);
+  return new Error(`The storage controls of the plugin "${name}" failed: ${errorMessage(error)}`, { cause: error });
+}
+function distinct(list, shared) {
+  const seen = /* @__PURE__ */ new Set();
+  const kept = [];
+  for (const control of list) {
+    if (!KINDS.has(control.kind)) continue;
+    if (seen.has(control.id)) {
+      shared.add(control.id);
+      continue;
+    }
+    seen.add(control.id);
+    kept.push(control.kind === "menu" ? { ...control, items: distinct(control.items, shared) } : control);
+  }
+  return kept;
+}
+
+// srcts/react/shortcuts.ts
+var UNDO_SHORTCUTS = ["Mod+Z"];
+var REDO_SHORTCUTS = ["Mod+Shift+Z", "Mod+Y"];
+function bindShortcuts(doc, core, buttons) {
+  function onKey(event) {
+    if (event.defaultPrevented || editable(event.target)) return;
+    const undo = UNDO_SHORTCUTS.some((shortcut) => matchesShortcut(shortcut, event));
+    if (undo || REDO_SHORTCUTS.some((shortcut) => matchesShortcut(shortcut, event))) {
+      event.preventDefault();
+      try {
+        if (undo) core.store.undo();
+        else core.store.redo();
+      } catch {
+      }
+      return;
+    }
+    const button = buttons().find(
+      (b) => b.disabled !== true && b.shortcut !== void 0 && matchesShortcut(b.shortcut, event)
+    );
+    if (button === void 0) return;
+    event.preventDefault();
+    if (!event.repeat) void runButton(core, button);
+  }
+  doc.addEventListener("keydown", onKey);
+  return () => {
+    doc.removeEventListener("keydown", onKey);
+  };
+}
+function editable(target) {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+}
+
 // srcts/react/module.tsx
 import { Component } from "react";
 import { flushSync } from "react-dom";
@@ -276,14 +412,21 @@ var Boundary = class extends Component {
   }
 };
 export {
+  REDO_SHORTCUTS,
+  UNDO_SHORTCUTS,
+  bindShortcuts,
+  buttonsFromControls,
   outputRenderer,
   reactModule,
+  runButton,
   runCommand,
+  storageControls,
   useBoard,
   useHistory,
   useNotified,
   useOutput,
   useRequest,
   useStatus,
+  useStorageControls,
   useValue
 };

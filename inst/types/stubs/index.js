@@ -13,6 +13,71 @@ var __export = (target2, all) => {
     __defProp(target2, name2, { get: all[name2], enumerable: true });
 };
 
+// srcts/util/shortcuts.ts
+function matchesShortcut(text, event) {
+  const shortcut = readShortcut(text);
+  const key = event.key;
+  if (shortcut === void 0 || typeof key !== "string" || key.toLowerCase() !== shortcut.key.toLowerCase()) {
+    return false;
+  }
+  if (event.altKey !== shortcut.alt || event.shiftKey !== shortcut.shift) return false;
+  if (shortcut.mod) return event.ctrlKey || event.metaKey;
+  return event.ctrlKey === shortcut.ctrl && event.metaKey === shortcut.meta;
+}
+function ariaShortcuts(texts) {
+  const given = texts === void 0 ? [] : typeof texts === "string" ? [texts] : texts;
+  const written = given.flatMap((text) => {
+    const shortcut = readShortcut(text);
+    if (shortcut === void 0) return [];
+    const rest = [...shortcut.alt ? ["Alt"] : [], ...shortcut.shift ? ["Shift"] : [], shortcut.key];
+    const firsts = shortcut.mod ? [["Control"], ["Meta"]] : [[...shortcut.ctrl ? ["Control"] : [], ...shortcut.meta ? ["Meta"] : []]];
+    return firsts.map((first) => [...first, ...rest].join("+"));
+  });
+  return written.length === 0 ? void 0 : written.join(" ");
+}
+function shortcutLabel(text, mac) {
+  const shortcut = text === void 0 ? void 0 : readShortcut(text);
+  if (shortcut === void 0) return void 0;
+  const key = shortcut.key.length === 1 ? shortcut.key.toUpperCase() : shortcut.key;
+  if (mac) {
+    const glyphs = [
+      ...shortcut.ctrl ? ["\u2303"] : [],
+      ...shortcut.alt ? ["\u2325"] : [],
+      ...shortcut.mod || shortcut.meta ? ["\u2318"] : [],
+      ...shortcut.shift ? ["\u21E7"] : []
+    ];
+    return [...glyphs, key].join("");
+  }
+  const words = [
+    ...shortcut.mod || shortcut.ctrl ? ["Ctrl"] : [],
+    ...shortcut.alt ? ["Alt"] : [],
+    ...shortcut.shift ? ["Shift"] : [],
+    ...shortcut.meta ? ["Meta"] : []
+  ];
+  return [...words, key].join("+");
+}
+function onMac(win) {
+  const nav = win.navigator;
+  return /mac|iphone|ipad/i.test(nav.userAgentData?.platform ?? nav.platform);
+}
+function readShortcut(text) {
+  const at = text.length < 2 ? -1 : text.lastIndexOf("+", text.length - 2);
+  const key = text.slice(at + 1);
+  const names = at < 0 ? [] : text.slice(0, at).toLowerCase().split("+");
+  if (key === "" || new Set(names).size < names.length || !names.every((name2) => MODIFIERS.includes(name2))) {
+    return void 0;
+  }
+  const has = (name2) => names.includes(name2);
+  if (has("mod") && (has("ctrl") || has("meta"))) return void 0;
+  return { key, mod: has("mod"), ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), meta: has("meta") };
+}
+var MODIFIERS;
+var init_shortcuts = __esm({
+  "srcts/util/shortcuts.ts"() {
+    MODIFIERS = ["mod", "ctrl", "alt", "shift", "meta"];
+  }
+});
+
 // srcts/util/index.ts
 function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
@@ -95,6 +160,7 @@ function pickFile(doc = document) {
 }
 var init_util = __esm({
   "srcts/util/index.ts"() {
+    init_shortcuts();
   }
 });
 
@@ -346,67 +412,6 @@ var init_notification = __esm({
   }
 });
 
-// srcts/internal/shortcuts.ts
-function matchesShortcut(text, event) {
-  const shortcut = readShortcut(text);
-  const key = event.key;
-  if (shortcut === void 0 || typeof key !== "string" || key.toLowerCase() !== shortcut.key.toLowerCase()) {
-    return false;
-  }
-  if (event.altKey !== shortcut.alt || event.shiftKey !== shortcut.shift) return false;
-  if (shortcut.mod) return event.ctrlKey || event.metaKey;
-  return event.ctrlKey === shortcut.ctrl && event.metaKey === shortcut.meta;
-}
-function ariaShortcuts(text) {
-  const shortcut = text === void 0 ? void 0 : readShortcut(text);
-  if (shortcut === void 0) return void 0;
-  const rest = [...shortcut.alt ? ["Alt"] : [], ...shortcut.shift ? ["Shift"] : [], shortcut.key];
-  const firsts = shortcut.mod ? [["Control"], ["Meta"]] : [[...shortcut.ctrl ? ["Control"] : [], ...shortcut.meta ? ["Meta"] : []]];
-  return firsts.map((first) => [...first, ...rest].join("+")).join(" ");
-}
-function shortcutLabel(text, mac) {
-  const shortcut = text === void 0 ? void 0 : readShortcut(text);
-  if (shortcut === void 0) return void 0;
-  const key = shortcut.key.length === 1 ? shortcut.key.toUpperCase() : shortcut.key;
-  if (mac) {
-    const glyphs = [
-      ...shortcut.ctrl ? ["\u2303"] : [],
-      ...shortcut.alt ? ["\u2325"] : [],
-      ...shortcut.mod || shortcut.meta ? ["\u2318"] : [],
-      ...shortcut.shift ? ["\u21E7"] : []
-    ];
-    return [...glyphs, key].join("");
-  }
-  const words = [
-    ...shortcut.mod || shortcut.ctrl ? ["Ctrl"] : [],
-    ...shortcut.alt ? ["Alt"] : [],
-    ...shortcut.shift ? ["Shift"] : [],
-    ...shortcut.meta ? ["Meta"] : []
-  ];
-  return [...words, key].join("+");
-}
-function onMac(win) {
-  const nav = win.navigator;
-  return /mac|iphone|ipad/i.test(nav.userAgentData?.platform ?? nav.platform);
-}
-function readShortcut(text) {
-  const at = text.length < 2 ? -1 : text.lastIndexOf("+", text.length - 2);
-  const key = text.slice(at + 1);
-  const names = at < 0 ? [] : text.slice(0, at).toLowerCase().split("+");
-  if (key === "" || new Set(names).size < names.length || !names.every((name2) => MODIFIERS.includes(name2))) {
-    return void 0;
-  }
-  const has = (name2) => names.includes(name2);
-  if (has("mod") && (has("ctrl") || has("meta"))) return void 0;
-  return { key, mod: has("mod"), ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), meta: has("meta") };
-}
-var MODIFIERS;
-var init_shortcuts = __esm({
-  "srcts/internal/shortcuts.ts"() {
-    MODIFIERS = ["mod", "ctrl", "alt", "shift", "meta"];
-  }
-});
-
 // srcts/internal/blocks.ts
 function blockName(board, block) {
   return own(board.blocks, block)?.name ?? block;
@@ -525,7 +530,6 @@ var init_internal = __esm({
     init_ids2();
     init_interned();
     init_notification();
-    init_shortcuts();
     init_blocks();
     init_modules();
     init_validate();
@@ -5824,6 +5828,139 @@ var init_edits = __esm({
   }
 });
 
+// srcts/react/storage.ts
+import { useEffect, useMemo as useMemo2, useRef as useRef3, useSyncExternalStore as useSyncExternalStore2 } from "react";
+function storageControls(core) {
+  const found = core.plugins.storage();
+  if (found === void 0) return void 0;
+  const { plugin, storage } = found;
+  const shared = /* @__PURE__ */ new Set();
+  try {
+    const controls = distinct(storage.controls({ core, plugin }), shared);
+    return { plugin, controls, sharedIds: [...shared] };
+  } catch (error) {
+    return { plugin, controls: [], failure: controlsFailure(core, plugin, error), sharedIds: [] };
+  }
+}
+function useStorageControls(core) {
+  const storage = core.plugins.storage();
+  const followed = useMemo2(() => followStorage(core, storage), [core, storage]);
+  const changes2 = useSyncExternalStore2(followed.subscribe, followed.snapshot);
+  useBoard(core);
+  const drawn3 = storage !== void 0 && changes2 instanceof Error ? { plugin: storage.plugin, controls: [], failure: changes2, sharedIds: [] } : storageControls(core);
+  const logged = useRef3({});
+  useEffect(() => {
+    const failure = drawn3?.failure;
+    const shared = drawn3 === void 0 || drawn3.sharedIds.length === 0 ? void 0 : `Storage controls of one list of the plugin "${idText(drawn3.plugin)}" share the ids ${quoted(drawn3.sharedIds)}, so only the first of each draws.`;
+    const last = logged.current;
+    logged.current = { failure: failure?.message, shared };
+    if (drawn3 === void 0) return;
+    const attributes = idAttributes("blockr.plugin.class_id", drawn3.plugin);
+    if (failure !== void 0 && failure.message !== last.failure) core.log("blockr.core").error(failure, attributes);
+    if (shared !== void 0 && shared !== last.shared) core.log("blockr.core").error(shared, attributes);
+  });
+  return drawn3;
+}
+function buttonsFromControls(controls) {
+  return controls.flatMap((control) => {
+    if (control.kind === "button") return [control];
+    if (control.kind === "menu") return buttonsFromControls(control.items);
+    return [];
+  });
+}
+async function runButton(core, button) {
+  try {
+    await button.run();
+  } catch (error) {
+    core.log("blockr.core").error(asError(error));
+  }
+}
+function followStorage(core, found) {
+  let changes2 = 0;
+  let failure;
+  return {
+    subscribe: (changed) => {
+      if (found?.storage.subscribe === void 0) return () => void 0;
+      try {
+        return found.storage.subscribe(() => {
+          changes2++;
+          changed();
+        });
+      } catch (error) {
+        failure = controlsFailure(core, found.plugin, error);
+        return () => void 0;
+      }
+    },
+    snapshot: () => failure ?? changes2
+  };
+}
+function controlsFailure(core, plugin, error) {
+  const name2 = core.plugins.appPlugins().get(plugin)?.name ?? idText(plugin);
+  return new Error(`The storage controls of the plugin "${name2}" failed: ${errorMessage(error)}`, { cause: error });
+}
+function distinct(list, shared) {
+  const seen = /* @__PURE__ */ new Set();
+  const kept = [];
+  for (const control of list) {
+    if (!KINDS3.has(control.kind)) continue;
+    if (seen.has(control.id)) {
+      shared.add(control.id);
+      continue;
+    }
+    seen.add(control.id);
+    kept.push(control.kind === "menu" ? { ...control, items: distinct(control.items, shared) } : control);
+  }
+  return kept;
+}
+var KINDS3;
+var init_storage = __esm({
+  "srcts/react/storage.ts"() {
+    init_internal();
+    init_hooks();
+    KINDS3 = /* @__PURE__ */ new Set(["button", "menu", "status"]);
+  }
+});
+
+// srcts/react/shortcuts.ts
+function bindShortcuts(doc, core, buttons) {
+  function onKey(event) {
+    if (event.defaultPrevented || editable(event.target)) return;
+    const undo = UNDO_SHORTCUTS.some((shortcut) => matchesShortcut(shortcut, event));
+    if (undo || REDO_SHORTCUTS.some((shortcut) => matchesShortcut(shortcut, event))) {
+      event.preventDefault();
+      try {
+        if (undo) core.store.undo();
+        else core.store.redo();
+      } catch {
+      }
+      return;
+    }
+    const button = buttons().find(
+      (b) => b.disabled !== true && b.shortcut !== void 0 && matchesShortcut(b.shortcut, event)
+    );
+    if (button === void 0) return;
+    event.preventDefault();
+    if (!event.repeat) void runButton(core, button);
+  }
+  doc.addEventListener("keydown", onKey);
+  return () => {
+    doc.removeEventListener("keydown", onKey);
+  };
+}
+function editable(target2) {
+  if (!(target2 instanceof HTMLElement)) return false;
+  return target2.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target2.tagName);
+}
+var UNDO_SHORTCUTS, REDO_SHORTCUTS;
+var init_shortcuts2 = __esm({
+  "srcts/react/shortcuts.ts"() {
+    init_internal();
+    init_storage();
+    UNDO_SHORTCUTS = ["Mod+Z"];
+    REDO_SHORTCUTS = ["Mod+Shift+Z", "Mod+Y"];
+  }
+});
+
 // srcts/react/module.tsx
 import { Component } from "react";
 import { flushSync as flushSync2 } from "react-dom";
@@ -5854,6 +5991,8 @@ var init_react = __esm({
   "srcts/react/index.ts"() {
     init_hooks();
     init_edits();
+    init_shortcuts2();
+    init_storage();
     init_module();
   }
 });
@@ -5882,10 +6021,10 @@ var init_blocks2 = __esm({
 });
 
 // srcts/ui/edits.ts
-import { useMemo as useMemo2, useState as useState4 } from "react";
+import { useMemo as useMemo3, useState as useState4 } from "react";
 function useEdits(core) {
   const [refusal2, setRefusal] = useState4(null);
-  return useMemo2(() => {
+  return useMemo3(() => {
     const opts = { notifier: () => void 0 };
     function run(title, target2, given) {
       setRefusal(null);
@@ -6112,7 +6251,7 @@ var init_ui2 = __esm({
 });
 
 // srcts/picker/picker.tsx
-import { useMemo as useMemo3, useState as useState7 } from "react";
+import { useMemo as useMemo4, useState as useState7 } from "react";
 import { flushSync as flushSync4 } from "react-dom";
 import { Button as Button4, ComboBox, ComboBoxItem as ComboBoxItem2, ComboBoxSection, Form, Select, SelectItem, Text as Text2, TextField } from "@blockr/ui";
 import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
@@ -6131,7 +6270,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const [errors, setErrors] = useState7({});
   const [busy, setBusy] = useState7(false);
   const takes = mode.kind === "after" || mode.kind === "on";
-  const options = useMemo3(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
+  const options = useMemo4(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
   const search = useSearch(
     options,
     (item2) => [item2.name, item2.description, item2.registryId.id, item2.category, item2.pkg ?? "", ...item2.keywords],
@@ -12685,9 +12824,13 @@ function runPlugins(deps) {
     if (def === void 0) throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board.`);
     return def;
   }
+  let storagePlugin;
   function storage() {
     const [id2] = inRole(appPlugins2().keys(), registeredClass, "storage");
-    return id2 === void 0 ? void 0 : pluginClass(id2).storage;
+    const given = id2 === void 0 ? void 0 : pluginClass(id2).storage;
+    if (id2 === void 0 || given === void 0) return void 0;
+    if (storagePlugin?.plugin !== id2 || storagePlugin.storage !== given) storagePlugin = Object.freeze({ plugin: id2, storage: given });
+    return storagePlugin;
   }
   function frontend() {
     const [id2] = inRole(appPlugins2().keys(), registeredClass, "frontend");
@@ -14208,7 +14351,7 @@ function start2(options) {
   async function askStorage(reply, store, core, signal5, raise, opening2) {
     if (reply.lock.load) return void 0;
     const classes2 = store.plugins.registered();
-    const plugin = [...appPlugins(reply).keys()].find((id2) => classes2.get(id2)?.storage !== void 0);
+    const [plugin] = inRole(appPlugins(reply).keys(), (id2) => classes2.get(id2), "storage");
     const storage = plugin === void 0 ? void 0 : classes2.get(plugin)?.storage;
     if (plugin === void 0 || storage?.load === void 0) return void 0;
     const refuse2 = (error) => {
@@ -14443,19 +14586,6 @@ init_log2();
 import { flushSync as flushSync7 } from "react-dom";
 import { createRoot as createRoot4 } from "react-dom/client";
 
-// srcts/modules/basic/board.tsx
-init_card();
-init_icons();
-init_react();
-init_ui2();
-import { useCallback as useCallback6, useMemo as useMemo4, useState as useState13 } from "react";
-import { Button as Button9, Icon as Icon5, Text as Text4, Toast, ToastContent, ToastRegion } from "@blockr/ui";
-
-// srcts/modules/basic/card.tsx
-init_card();
-import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect3, useRef as useRef4, useSyncExternalStore as useSyncExternalStore2 } from "react";
-import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
-
 // srcts/components/notifications.tsx
 import { jsx as jsx12 } from "react/jsx-runtime";
 
@@ -14558,13 +14688,13 @@ var FILLED = "bc:bg-current";
 var RING = "bc:bg-card bc:inset-ring-[1.5px] bc:inset-ring-current";
 
 // srcts/components/name-field.tsx
-import { useRef as useRef3, useState as useState11 } from "react";
+import { useRef as useRef4, useState as useState11 } from "react";
 import { TextField as TextField5 } from "@blockr/ui";
 import { jsx as jsx15 } from "react/jsx-runtime";
 function NameField({ label, name: name2, className, onSubmit, onDone }) {
   const [text, setText] = useState11(name2);
   const [refused2, setRefused] = useState11(false);
-  const done = useRef3(false);
+  const done = useRef4(false);
   function finish(submit, keyboard) {
     if (done.current) return;
     done.current = true;
@@ -14607,7 +14737,83 @@ function NameField({ label, name: name2, className, onSubmit, onDone }) {
   );
 }
 
+// srcts/components/toasts.ts
+init_internal();
+import { ToastQueue } from "@blockr/ui";
+var SHOWN_FOR = 5e3;
+function createToasts(notifications, toasted2) {
+  const queue = new ToastQueue();
+  const keys = /* @__PURE__ */ new Map();
+  const gone = /* @__PURE__ */ new Set();
+  function update() {
+    const heard = notifications.get();
+    const shown2 = new Set(heard.filter(toasted2).map((notification) => notification.id));
+    for (const [id2, key] of keys) {
+      if (shown2.has(id2)) continue;
+      keys.delete(id2);
+      queue.close(key);
+    }
+    const holding = new Set(heard.map((notification) => notification.id));
+    for (const id2 of gone) {
+      if (!holding.has(id2)) gone.delete(id2);
+    }
+    for (const notification of heard) {
+      const { id: id2 } = notification;
+      if (!shown2.has(id2) || gone.has(id2) || keys.has(id2)) continue;
+      const key = queue.add(notification, {
+        timeout: notification.severity === "message" ? SHOWN_FOR : void 0,
+        // A toast that faded or that the user closed, rather than one that the
+        // store closed, which no longer has its key.
+        onClose: () => {
+          if (keys.get(id2) !== key) return;
+          keys.delete(id2);
+          gone.add(id2);
+        }
+      });
+      keys.set(id2, key);
+    }
+  }
+  const off = notifications.subscribe(() => {
+    update();
+  });
+  update();
+  return {
+    queue,
+    update,
+    stop() {
+      off();
+    }
+  };
+}
+function concerned(about, core, board) {
+  if (about === void 0) return "Board";
+  if ("option" in about) return `Board option "${core.options.registered().get(about.option)?.label ?? idText(about.option)}"`;
+  if ("plugin" in about) return `Plugin "${core.plugins.appPlugins().get(about.plugin)?.name ?? idText(about.plugin)}"`;
+  if ("stack" in about) return `Stack "${own(board.stacks, about.stack)?.name ?? about.stack}"`;
+  const block = (id2) => `"${own(board.blocks, id2)?.name ?? id2}"`;
+  if ("block" in about) return `Block ${block(about.block)}`;
+  const link = own(board.links, about.link);
+  return link === void 0 ? `Link "${about.link}"` : `Link from ${block(link.from)} to ${block(link.to)}`;
+}
+function isReload(notification) {
+  return notification.source.kind === "core" && notification.source.code === "page_reload_needed";
+}
+
+// srcts/modules/basic/index.tsx
+init_react();
+
+// srcts/modules/basic/board.tsx
+init_card();
+import { useCallback as useCallback6, useMemo as useMemo5, useState as useState13 } from "react";
+import { Button as Button9, Icon as Icon5, Text as Text4, Toast, ToastContent, ToastRegion } from "@blockr/ui";
+init_icons();
+init_react();
+init_ui2();
+
 // srcts/modules/basic/card.tsx
+init_card();
+import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect3, useRef as useRef5, useSyncExternalStore as useSyncExternalStore3 } from "react";
+import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 init_react();
 init_ui2();
 init_internal();
@@ -14630,8 +14836,8 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
   const notified = useNotified(core, { block: id2 });
   const footer = useFooter(status, notified);
   const sized = useSized(status);
-  const ref = useRef4(null);
-  const actions = useRef4(null);
+  const ref = useRef5(null);
+  const actions = useRef5(null);
   useLayoutEffect3(() => {
     const el = ref.current;
     return el === null ? void 0 : inView2.watch({ block: id2 }, el);
@@ -14700,7 +14906,7 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
 });
 function StackGroup({ id: id2, stack, children }) {
   const { groups } = useFrontEnd();
-  const collapsed = useSyncExternalStore2(groups.subscribe, () => groups.collapsed(id2));
+  const collapsed = useSyncExternalStore3(groups.subscribe, () => groups.collapsed(id2));
   const color2 = stack.color ?? void 0;
   return /* @__PURE__ */ jsx16(
     "section",
@@ -14814,7 +15020,7 @@ init_card();
 init_react();
 init_ui2();
 init_internal();
-import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect4, useRef as useRef5, useSyncExternalStore as useSyncExternalStore3 } from "react";
+import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect4, useRef as useRef6, useSyncExternalStore as useSyncExternalStore4 } from "react";
 import { Disclosure as Disclosure2, DisclosureHeader as DisclosureHeader2, DisclosurePanel as DisclosurePanel2 } from "@blockr/ui";
 import { jsx as jsx19, jsxs as jsxs15 } from "react/jsx-runtime";
 function createSections() {
@@ -14862,8 +15068,8 @@ function PluginSection({ id: id2, plugin }) {
   const { core, inView: inView2, sections } = useFrontEnd();
   const notified = useNotified(core, { plugin: id2 });
   const pills = usePills(notified);
-  const collapsed = useSyncExternalStore3(sections.subscribe, () => sections.collapsed(id2));
-  const ref = useRef5(null);
+  const collapsed = useSyncExternalStore4(sections.subscribe, () => sections.collapsed(id2));
+  const ref = useRef6(null);
   useLayoutEffect4(() => {
     const el = ref.current;
     return el === null ? void 0 : inView2.watch({ plugin: id2 }, el);
@@ -14897,73 +15103,8 @@ function PluginSection({ id: id2, plugin }) {
   );
 }
 
-// srcts/modules/basic/toasts.ts
-init_internal();
-import { ToastQueue } from "@blockr/ui";
-var SHOWN_FOR = 5e3;
-function createToasts(notifications, sectioned) {
-  const queue = new ToastQueue();
-  const keys = /* @__PURE__ */ new Map();
-  const gone = /* @__PURE__ */ new Set();
-  function update(heard) {
-    const holding = new Set(heard.map((notification) => notification.id));
-    for (const [id2, key] of keys) {
-      if (holding.has(id2)) continue;
-      keys.delete(id2);
-      queue.close(key);
-    }
-    for (const id2 of gone) {
-      if (!holding.has(id2)) gone.delete(id2);
-    }
-    for (const notification of heard) {
-      const { id: id2 } = notification;
-      if (shownElsewhere(notification, sectioned) || gone.has(id2) || keys.has(id2)) continue;
-      const key = queue.add(notification, {
-        timeout: notification.severity === "message" ? SHOWN_FOR : void 0,
-        // A toast that faded or that the user closed, rather than one whose
-        // notification core withdrew, which no longer has its key.
-        onClose: () => {
-          if (keys.get(id2) !== key) return;
-          keys.delete(id2);
-          gone.add(id2);
-        }
-      });
-      keys.set(id2, key);
-    }
-  }
-  const off = notifications.subscribe(update);
-  update(notifications.get());
-  return {
-    queue,
-    stop() {
-      off();
-    }
-  };
-}
-function shownElsewhere(notification, sectioned) {
-  const { about } = notification;
-  if (about === void 0) return false;
-  return "block" in about || "plugin" in about && sectioned(about.plugin);
-}
-function concerned(about, core, board) {
-  if (about === void 0) return "Board";
-  if ("option" in about) return `Board option "${core.options.registered().get(about.option)?.label ?? idText(about.option)}"`;
-  if ("plugin" in about) return `Plugin "${core.plugins.appPlugins().get(about.plugin)?.name ?? idText(about.plugin)}"`;
-  if ("stack" in about) return `Stack "${own(board.stacks, about.stack)?.name ?? about.stack}"`;
-  const block = (id2) => `"${own(board.blocks, id2)?.name ?? id2}"`;
-  if ("block" in about) return `Block ${block(about.block)}`;
-  const link = own(board.links, about.link);
-  return link === void 0 ? `Link "${about.link}"` : `Link from ${block(link.from)} to ${block(link.to)}`;
-}
-function sourcePackage(notification) {
-  return notification.source.module?.package;
-}
-function isReload(notification) {
-  return notification.source.kind === "core" && notification.source.code === "page_reload_needed";
-}
-
 // srcts/modules/basic/toolbar.tsx
-import { useEffect, useId as useId2, useReducer, useRef as useRef6, useState as useState12 } from "react";
+import { useEffect as useEffect2, useId as useId2, useRef as useRef7, useState as useState12 } from "react";
 import {
   Button as SdkButton,
   Focusable as Focusable3,
@@ -14982,65 +15123,15 @@ import {
 init_icons();
 init_react();
 init_internal();
-
-// srcts/modules/basic/storage.ts
-init_internal();
-var KINDS3 = /* @__PURE__ */ new Set(["button", "menu", "status"]);
-function drawnControls(core) {
-  const storage = core.plugins.storage();
-  const plugin = storage === void 0 ? void 0 : [...core.plugins.appPlugins().keys()].find((id2) => core.plugins.pluginClass(id2).storage === storage);
-  if (storage === void 0 || plugin === void 0) return void 0;
-  try {
-    const twice = /* @__PURE__ */ new Set();
-    const controls = distinct(storage.controls({ core, plugin }), twice);
-    return {
-      controls,
-      failed: false,
-      ...twice.size === 0 ? {} : { problem: `Storage controls of one list share the ids ${quoted([...twice])}, so only the first of each draws.` }
-    };
-  } catch (error) {
-    return { controls: [], failed: true, problem: `The storage controls failed: ${errorMessage(error)}` };
-  }
-}
-function buttonsFromControls(controls) {
-  return controls.flatMap((control) => {
-    if (control.kind === "button") return [control];
-    if (control.kind === "menu") return buttonsFromControls(control.items);
-    return [];
-  });
-}
-async function runButton(core, button) {
-  try {
-    await button.run();
-  } catch (error) {
-    core.log("blockr.core").error(asError(error));
-  }
-}
-function distinct(list, twice) {
-  const seen = /* @__PURE__ */ new Set();
-  const kept = [];
-  for (const control of list) {
-    if (!KINDS3.has(control.kind)) continue;
-    if (seen.has(control.id)) {
-      twice.add(control.id);
-      continue;
-    }
-    seen.add(control.id);
-    kept.push(control.kind === "menu" ? { ...control, items: distinct(control.items, twice) } : control);
-  }
-  return kept;
-}
-
-// srcts/modules/basic/toolbar.tsx
 import { Fragment as Fragment2, jsx as jsx20, jsxs as jsxs16 } from "react/jsx-runtime";
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
   const [renaming, setRenaming] = useState12(false);
-  const renameButton = useRef6(null);
-  const refocus = useRef6(false);
+  const renameButton = useRef7(null);
+  const refocus = useRef7(false);
   const locked2 = core.lock.board;
-  useEffect(() => {
+  useEffect2(() => {
     if (renaming || !refocus.current) return;
     refocus.current = false;
     renameButton.current?.focus({ preventScroll: true });
@@ -15086,7 +15177,7 @@ function Toolbar({ board, showOptions }) {
         {
           variant: "secondary",
           isDisabled: !canUndo,
-          "aria-keyshortcuts": "Control+Z Meta+Z",
+          "aria-keyshortcuts": ariaShortcuts(UNDO_SHORTCUTS),
           onPress: () => {
             step2(true);
           },
@@ -15098,7 +15189,7 @@ function Toolbar({ board, showOptions }) {
         {
           variant: "secondary",
           isDisabled: !canRedo,
-          "aria-keyshortcuts": "Control+Shift+Z Meta+Shift+Z Control+Y",
+          "aria-keyshortcuts": ariaShortcuts(REDO_SHORTCUTS),
           onPress: () => {
             step2(false);
           },
@@ -15121,25 +15212,11 @@ function Toolbar({ board, showOptions }) {
 }
 function StorageControls() {
   const { core } = useFrontEnd();
-  const storage = core.plugins.storage();
-  const [, redraw] = useReducer((n) => n + 1, 0);
-  useEffect(() => {
-    if (storage?.subscribe === void 0) return void 0;
-    try {
-      return storage.subscribe(redraw);
-    } catch (error) {
-      core.log("blockr.core").error(asError(error));
-      return void 0;
-    }
-  }, [core, storage]);
-  const drawn3 = drawnControls(core);
-  const problem = drawn3?.problem;
-  useEffect(() => {
-    if (problem !== void 0) core.log("blockr.core").error(problem);
-  }, [core, problem]);
-  if (drawn3 === void 0 || !drawn3.failed && drawn3.controls.length === 0) return null;
+  const drawn3 = useStorageControls(core);
+  const failure = drawn3?.failure;
+  if (drawn3 === void 0 || failure === void 0 && drawn3.controls.length === 0) return null;
   return /* @__PURE__ */ jsxs16(Fragment2, { children: [
-    drawn3.failed ? /* @__PURE__ */ jsx20("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx20(Tipped, { tooltip: problem, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx20(Control, { control }, control.id)),
+    failure !== void 0 ? /* @__PURE__ */ jsx20("span", { role: "alert", className: "bc:font-sans bc:text-sm bc:text-destructive-text", children: /* @__PURE__ */ jsx20(Tipped, { tooltip: failure.message, children: "Storage failed" }) }) : drawn3.controls.map((control) => /* @__PURE__ */ jsx20(Control, { control }, control.id)),
     /* @__PURE__ */ jsx20(Separator, { orientation: "vertical" })
   ] });
 }
@@ -15238,7 +15315,7 @@ function BasicBoard({ front }) {
 function Page() {
   const { core } = useFrontEnd();
   const board = useBoard(core);
-  const items = useMemo4(() => layoutItems(board), [board]);
+  const items = useMemo5(() => layoutItems(board), [board]);
   const [options, setOptions] = useState13(false);
   const close = useCallback6(() => {
     setOptions(false);
@@ -15283,7 +15360,7 @@ function ToastItem({ toast, title }) {
   const notification = toast.content;
   const { severity } = notification;
   const mark = MARKS[severity];
-  const pkg = sourcePackage(notification);
+  const pkg = notification.source.module?.package;
   return /* @__PURE__ */ jsxs17(Toast, { toast, "data-severity": severity, className: `bc:border-l-4 ${LEFT[severity]}`, children: [
     /* @__PURE__ */ jsx21("span", { className: `bc:mt-0.5 ${mark.text}`, children: /* @__PURE__ */ jsx21(SeverityIcon, { severity }) }),
     /* @__PURE__ */ jsxs17(ToastContent, { role: severity === "message" ? "status" : void 0, className: "bc:grid bc:min-w-0 bc:flex-1 bc:gap-1", children: [
@@ -15381,45 +15458,6 @@ function inView(el, view) {
   return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < view.innerHeight && rect.left < view.innerWidth;
 }
 
-// srcts/modules/basic/shortcuts.ts
-init_internal();
-function bindShortcuts(doc, core) {
-  function onKey(event) {
-    if (event.defaultPrevented || editable(event.target)) return;
-    const step2 = undoOrRedo(event);
-    if (step2 !== void 0) {
-      event.preventDefault();
-      try {
-        if (step2 === "undo") core.store.undo();
-        else core.store.redo();
-      } catch {
-      }
-      return;
-    }
-    const button = buttonsFromControls(drawnControls(core)?.controls ?? []).find(
-      (b) => b.disabled !== true && b.shortcut !== void 0 && matchesShortcut(b.shortcut, event)
-    );
-    if (button === void 0) return;
-    event.preventDefault();
-    if (!event.repeat) void runButton(core, button);
-  }
-  doc.addEventListener("keydown", onKey);
-  return () => {
-    doc.removeEventListener("keydown", onKey);
-  };
-}
-function undoOrRedo(event) {
-  if (!(event.ctrlKey || event.metaKey) || event.altKey) return void 0;
-  const key = event.key.toLowerCase();
-  if (key === "z") return event.shiftKey ? "redo" : "undo";
-  if (key === "y" && !event.shiftKey) return "redo";
-  return void 0;
-}
-function editable(target2) {
-  if (!(target2 instanceof HTMLElement)) return false;
-  return target2.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target2.tagName);
-}
-
 // srcts/modules/basic/index.tsx
 import { jsx as jsx22 } from "react/jsx-runtime";
 var basic_default = {
@@ -15441,14 +15479,14 @@ var drawn2 = /* @__PURE__ */ new WeakMap();
 function render({ el, core }) {
   const doc = el.ownerDocument;
   const shown2 = demandShown(core, doc.defaultView ?? window);
-  const toasts = createToasts(core.notifications, (plugin) => hasSection(core, plugin));
+  const toasts = createToasts(core.notifications, (notification) => toasted(notification, core));
   const front = { core, toasts, inView: shown2, sections: createSections(), groups: createSections() };
   const root = createRoot4(el);
   flushSync7(() => {
     root.render(/* @__PURE__ */ jsx22(BasicBoard, { front }));
   });
   shown2.measure();
-  const unbind = bindShortcuts(doc, core);
+  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(storageControls(core)?.controls ?? []));
   drawn2.set(el, front);
   return () => {
     if (drawn2.get(el) === front) drawn2.delete(el);
@@ -15457,6 +15495,10 @@ function render({ el, core }) {
     shown2.release();
     root.unmount();
   };
+}
+function toasted({ about }, core) {
+  if (about === void 0) return true;
+  return !("block" in about) && !("plugin" in about && hasSection(core, about.plugin));
 }
 function show({ object: object2, el }) {
   const front = drawn2.get(el);
@@ -15481,7 +15523,7 @@ init_react();
 init_card();
 init_react();
 init_ui2();
-import { useCallback as useCallback9, useMemo as useMemo6 } from "react";
+import { useCallback as useCallback9, useMemo as useMemo7 } from "react";
 import { Button as Button11, Cell, Column, Disclosure as Disclosure3, DisclosureHeader as DisclosureHeader3, DisclosurePanel as DisclosurePanel3, Row, Table, TableBody, TableHeader } from "@blockr/ui";
 
 // srcts/modules/edit-board/blocks.tsx
@@ -15493,7 +15535,7 @@ init_internal();
 init_card();
 init_ui2();
 init_internal();
-import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect2, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef7, useState as useState14 } from "react";
+import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect3, useLayoutEffect as useLayoutEffect5, useMemo as useMemo6, useRef as useRef8, useState as useState14 } from "react";
 import { Button as Button10 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
 import { jsx as jsx23, jsxs as jsxs18 } from "react/jsx-runtime";
@@ -15501,12 +15543,12 @@ function useMenus(core) {
   const [refusal2, setRefusal] = useState14(null);
   const [shown2, setShown] = useState14(() => /* @__PURE__ */ new Map());
   const [back, setBack] = useState14(null);
-  const places = useRef7(/* @__PURE__ */ new Map());
-  const latest = useRef7(shown2);
-  useEffect2(() => {
+  const places = useRef8(/* @__PURE__ */ new Map());
+  const latest = useRef8(shown2);
+  useEffect3(() => {
     latest.current = shown2;
   }, [shown2]);
-  useEffect2(
+  useEffect3(
     () => () => {
       const open2 = [...latest.current.values()];
       queueMicrotask(() => {
@@ -15515,7 +15557,7 @@ function useMenus(core) {
     },
     []
   );
-  useEffect2(() => {
+  useEffect3(() => {
     if (back === null) return void 0;
     const timer = setTimeout(() => {
       setBack(null);
@@ -15564,10 +15606,10 @@ function useMenus(core) {
     },
     [ended]
   );
-  return useMemo5(() => ({ refusal: refusal2, shown: shown2, open, close, back }), [refusal2, shown2, open, close, back]);
+  return useMemo6(() => ({ refusal: refusal2, shown: shown2, open, close, back }), [refusal2, shown2, open, close, back]);
 }
 function MenuButton({ menus, target: target2, place, label }) {
-  const ref = useRef7(null);
+  const ref = useRef8(null);
   const back = menus.back === place;
   useLayoutEffect5(() => {
     if (back) ref.current?.focus();
@@ -15585,9 +15627,9 @@ function MenuButton({ menus, target: target2, place, label }) {
   );
 }
 function PlaceForm({ args, onClose }) {
-  const box = useRef7(null);
+  const box = useRef8(null);
   const mount2 = useCallback7((el) => args.mount(el), [args]);
-  useEffect2(() => {
+  useEffect3(() => {
     const el = box.current;
     if (el === null) return void 0;
     let listOpen = false;
@@ -15621,7 +15663,7 @@ var KEPT = Object.fromEntries(
 var taking = /* @__PURE__ */ new WeakMap();
 function TakesKeys() {
   const disable = useContext2(TableStateContext)?.setKeyboardNavigationDisabled;
-  useEffect2(() => {
+  useEffect3(() => {
     if (disable === void 0) return void 0;
     taking.set(disable, (taking.get(disable) ?? 0) + 1);
     disable(true);
@@ -15803,7 +15845,7 @@ function VariadicInput2({ input: input2, place }) {
 }
 
 // srcts/modules/edit-board/selection.ts
-import { useCallback as useCallback8, useSyncExternalStore as useSyncExternalStore4 } from "react";
+import { useCallback as useCallback8, useSyncExternalStore as useSyncExternalStore5 } from "react";
 function useSelected(core) {
   const subscribe = useCallback8(
     (notify) => core.selection.subscribe(() => {
@@ -15811,7 +15853,7 @@ function useSelected(core) {
     }),
     [core]
   );
-  return useSyncExternalStore4(subscribe, () => core.selection.get());
+  return useSyncExternalStore5(subscribe, () => core.selection.get());
 }
 function selectedIds(selected, kind) {
   return new Set(selected.flatMap((object2) => idOf2(object2, kind) ?? []));
@@ -15996,7 +16038,7 @@ function ObjectsTable({
   rows
 }) {
   const selected = useSelected(core);
-  const keys = useMemo6(() => selectedIds(selected, kind), [selected, kind]);
+  const keys = useMemo7(() => selectedIds(selected, kind), [selected, kind]);
   const offered = useBoard(core, () => rows.flatMap(({ id: id2 }) => core.boardActions.on(objectOf(kind, id2)).length > 0 ? [id2] : []));
   const actions = offered.length > 0;
   const span = columns.length + (actions ? 1 : 0);

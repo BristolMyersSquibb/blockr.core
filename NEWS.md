@@ -407,9 +407,9 @@
   Once the frontend's `render()` has returned, core calls the `start` of each plugin's class, in the order of the app's plugins, and as the next board opens it aborts the plugin's signal and runs the cleanup that `start` returned.
   As a board opens, core adds to it the board options that the classes of the app's plugins name through their methods of `plugin_options()`, core's basic frontend's among them, each with its default where the board lacks it, so that the store no longer writes `dark_mode` into every board.
   Where such a board option does not go onto the board, nothing that requires it draws or runs: the element of the frontend or of the plugin's UI shows why, and core calls no `start` of the plugin and reports why.
-  The `plugins` of `CoreApi` gain `appPlugins()`, the app's plugins whose classes are registered, by the IDs of their classes, each with its class's name, `pluginClass()`, the class of one of them, and `storage()`, the storage of the app's storage plugin, or `undefined` where the app runs none.
+  The `plugins` of `CoreApi` gain `appPlugins()`, the app's plugins whose classes are registered, by the IDs of their classes, each with its class's name, `pluginClass()`, the class of one of them, and `storage()`, the app's storage plugin as the id of its class beside its storage, `{ plugin, storage }`, or `undefined` where the app runs none.
   Beside them, `CoreApi` gains `notifications`, which hold the notifications of the board, and `focus`, the block that has focus, which goes back to none where that block leaves the board.
-  The `CoreApi` for tests runs the app's plugins as the page does, and serves a module that a test gives by its id, such as a plugin's UI (#506, #558).
+  The `CoreApi` for tests runs the app's plugins as the page does, and serves a module that a test gives by its id, such as a plugin's UI (#506, #558, #717).
 * A storage plugin describes its storage controls, and every frontend draws them with its own components.
   The `storage` of a storage plugin's class holds `controls()`, which gives the controls in order, and `subscribe()`, which calls back whenever they change, in place of `save()` and `open()`.
   A storage control is a button, a menu of further controls or a status.
@@ -1164,6 +1164,16 @@
   Core opens no board where the class of one of the app's plugins has `frontend` or `storage` and R does not run its plugin as such, or the other way around, and the page names the module that defines the class with its package.
   Until now, a package whose two sides disagreed got no error: the page drew with whichever of two frontends came first in the app's rows, showed the controls of whichever of two storage plugins came first, or showed no storage controls.
   The test helper `stubCore()` refuses such a class too, so a test that writes R's reply by hand says `frontend: true` in the entry of a frontend that it puts in place of core's basic frontend, and `storage: true` in that of a storage plugin (#950).
+* Every frontend draws the storage controls, binds its shortcuts and shows its toasts in one way, through what core ships to packages, where only core's basic frontend held that code until now.
+  Core's React SDK exports `useStorageControls()`, which gives the storage controls of the app's storage plugin, and draws its component again whenever `subscribe()` calls back or the board changes.
+  Beside it come `storageControls()`, which reads the controls afresh, `buttonsFromControls()` and `runButton()`.
+  The React SDK also exports `bindShortcuts()`, which binds undo, redo and each button that a frontend gives it to their shortcuts, `UNDO_SHORTCUTS`, `REDO_SHORTCUTS` and the button's `shortcut`.
+  Core's components export `createToasts()`, which makes a toast of each notification that a frontend's rule picks, in blockr.ui's queue of toasts, and closes the toast as core withdraws its notification or the rule stops picking it.
+  With it come `concerned()`, which names what a toast's notification concerns, and `isReload()`, which says whether the toast offers to reload the page.
+  Core's general helpers export `matchesShortcut()`, `ariaShortcuts()`, `shortcutLabel()` and `onMac()`, which read a shortcut as core writes one, such as `Mod+S`.
+  If a storage plugin's `controls()` or `subscribe()` throws, `useStorageControls()` gives why as `failure`: an error that names the plugin and keeps what the plugin's code threw as its cause.
+  The page's log gets the error once, and core's basic frontend shows it in place of the controls.
+  Until now, the controls stayed on the page if `subscribe()` threw, and no longer followed the plugin (#717).
 
 # blockr.core 0.1.4
 
