@@ -3,7 +3,7 @@ import { flushSync as flushSync2 } from "react-dom";
 import { createRoot as createRoot2 } from "react-dom/client";
 
 // srcts/modules/basic/board.tsx
-import { useCallback as useCallback5, useMemo as useMemo2, useState as useState7 } from "react";
+import { useCallback as useCallback5, useMemo as useMemo2, useState as useState8 } from "react";
 import { Button as Button4, Icon as Icon4, Text as Text3, Toast, ToastContent, ToastRegion } from "@blockr/ui";
 
 // srcts/card/footer.tsx
@@ -317,6 +317,7 @@ import { Button, SearchField } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 
 // srcts/ui/ui.tsx
+import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
@@ -348,13 +349,36 @@ var classes = {
 function ActionsButton({
   ref,
   label,
-  onPress
+  open
 }) {
-  return /* @__PURE__ */ jsx5(Button2, { ref, variant: "quiet", "aria-label": label, "aria-haspopup": "menu", onPress, children: /* @__PURE__ */ jsx5(Icon2, { icon: Ellipsis }) });
+  const own2 = useRef2(null);
+  const button = ref ?? own2;
+  const [expanded, setExpanded] = useState6(false);
+  return /* @__PURE__ */ jsx5(
+    Button2,
+    {
+      ref: button,
+      variant: "quiet",
+      "aria-label": label,
+      "aria-haspopup": "menu",
+      "aria-expanded": expanded,
+      onPress: () => {
+        const el = button.current;
+        if (el === null) return;
+        let closedAlready = false;
+        open(el, () => {
+          closedAlready = true;
+          setExpanded(false);
+        });
+        setExpanded(!closedAlready);
+      },
+      children: /* @__PURE__ */ jsx5(Icon2, { icon: Ellipsis })
+    }
+  );
 }
 
 // srcts/modules/basic/card.tsx
-import { memo, useCallback as useCallback2, useLayoutEffect as useLayoutEffect2, useRef as useRef2, useSyncExternalStore } from "react";
+import { memo, useCallback as useCallback2, useLayoutEffect as useLayoutEffect2, useRef as useRef3, useSyncExternalStore } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 import { BlockIcon, StatusDot } from "@blockr/core/components";
 import { useNotified, useStatus } from "@blockr/core/react";
@@ -377,8 +401,7 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
   const notified = useNotified(core, { block: id });
   const footer = useFooter(status, notified);
   const sized = useSized(status);
-  const ref = useRef2(null);
-  const actions = useRef2(null);
+  const ref = useRef3(null);
   useLayoutEffect2(() => {
     const el = ref.current;
     return el === null ? void 0 : inView2.watch({ block: id }, el);
@@ -411,11 +434,9 @@ var BlockCard = memo(function BlockCard2({ id, block }) {
           offered ? /* @__PURE__ */ jsx6("div", { className: "bc:ml-auto bc:flex bc:items-center bc:gap-1", children: /* @__PURE__ */ jsx6(
             ActionsButton,
             {
-              ref: actions,
               label: `Actions of ${block.name}`,
-              onPress: () => {
-                const el = actions.current;
-                if (el !== null) core.boardActions.menu({ block: id }, { el, anchor: el.getBoundingClientRect() });
+              open: (el, closed) => {
+                core.boardActions.menu({ block: id }, { el, anchor: el.getBoundingClientRect(), closed });
               }
             }
           ) }) : null
@@ -553,7 +574,7 @@ function OptionUi({ id }) {
 }
 
 // srcts/modules/basic/plugins.tsx
-import { useCallback as useCallback4, useLayoutEffect as useLayoutEffect3, useRef as useRef3, useSyncExternalStore as useSyncExternalStore2 } from "react";
+import { useCallback as useCallback4, useLayoutEffect as useLayoutEffect3, useRef as useRef4, useSyncExternalStore as useSyncExternalStore2 } from "react";
 import { Disclosure as Disclosure2, DisclosureHeader as DisclosureHeader2, DisclosurePanel as DisclosurePanel2 } from "@blockr/ui";
 import { useNotified as useNotified2 } from "@blockr/core/react";
 import { jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
@@ -603,7 +624,7 @@ function PluginSection({ id, plugin }) {
   const notified = useNotified2(core, { plugin: id });
   const pills = usePills(notified);
   const collapsed = useSyncExternalStore2(sections.subscribe, () => sections.collapsed(id));
-  const ref = useRef3(null);
+  const ref = useRef4(null);
   useLayoutEffect3(() => {
     const el = ref.current;
     return el === null ? void 0 : inView2.watch({ plugin: id }, el);
@@ -702,7 +723,7 @@ function isReload(notification) {
 }
 
 // srcts/modules/basic/toolbar.tsx
-import { useEffect, useId as useId2, useReducer, useRef as useRef4, useState as useState6 } from "react";
+import { useEffect, useId as useId2, useReducer, useRef as useRef5, useState as useState7 } from "react";
 import {
   Button as SdkButton,
   Focusable,
@@ -774,9 +795,9 @@ import { Fragment, jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
 function Toolbar({ board, showOptions }) {
   const { core } = useFrontEnd();
   const { canUndo, canRedo } = useHistory(core);
-  const [renaming, setRenaming] = useState6(false);
-  const renameButton = useRef4(null);
-  const refocus = useRef4(false);
+  const [renaming, setRenaming] = useState7(false);
+  const renameButton = useRef5(null);
+  const refocus = useRef5(false);
   const locked = core.lock.board;
   useEffect(() => {
     if (renaming || !refocus.current) return;
@@ -977,7 +998,7 @@ function Page() {
   const { core } = useFrontEnd();
   const board = useBoard2(core);
   const items = useMemo2(() => layoutItems(board), [board]);
-  const [options, setOptions] = useState7(false);
+  const [options, setOptions] = useState8(false);
   const close = useCallback5(() => {
     setOptions(false);
   }, []);

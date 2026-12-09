@@ -344,6 +344,15 @@ async function pick(menu: StubMenu, label?: string): Promise<void> {
   await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 
+// Presses Escape in the menu, which closes it from its first level, and lets
+// the plugin draw what that changes, such as the aria-expanded of the button
+// that opened the menu.
+async function escape(menu: StubMenu): Promise<void> {
+  await acting(() => {
+    menu.escape();
+  });
+}
+
 // Clicks the open icon of the menu's level, which opens the board action's
 // advanced action where the plugin gives it room, and resolves once the
 // plugin has drawn it, while the advanced action runs on.
@@ -1181,12 +1190,29 @@ describe("the selection", () => {
     // Create stack.
     const menu = await openMenu(m, "Actions of the selection");
     expect(menuLabels(menu)).toEqual(["Create stack", "Add to stack", "Remove"]);
-    menu.escape();
+    await escape(menu);
 
     await click(button(bar(el) ?? el, "Clear selection"));
     expect(core.selection.get()).toEqual([]);
     expect(bar(el)).toBeNull();
     expect(ticked(el, "Blocks")).toEqual([]);
+  });
+
+  test("says in the aria-expanded of the bar's … button whether the menu of the selection is open, as the … button of a row does for the menu of its object", async () => {
+    const m = await mounted();
+    const { el } = m;
+    await click(rowCheckbox(row(section(el, "Blocks"), "c")));
+    const buttons = [button(bar(el) ?? el, "Actions of the selection"), button(el, "Actions of the block Head")];
+    const says = (): (string | null)[] => buttons.map((each) => each.getAttribute("aria-expanded"));
+    expect(says()).toEqual(["false", "false"]);
+
+    await openMenu(m, "Actions of the selection");
+    expect(says()).toEqual(["true", "false"]);
+    // The menu of a row closes the menu of the selection when it opens.
+    await openMenu(m, "Actions of the block Head");
+    expect(says()).toEqual(["false", "true"]);
+    await escape(m.menu());
+    expect(says()).toEqual(["false", "false"]);
   });
 
   test("is removed through the bar's menu, in one step that undo takes back", async () => {
@@ -1339,11 +1365,11 @@ describe("each edit", () => {
     expect(notes).toEqual([]);
 
     // The menu of a row of another table leaves the banner.
-    (await openMenu(m, "Actions of the block Head")).escape();
+    await escape(await openMenu(m, "Actions of the block Head"));
     expect(belowTable(links)).toHaveLength(1);
     // The menu of a row of this table takes it down as it opens, even where
     // the user then picks nothing.
-    (await openMenu(m, "Actions of the link from Iris to Head")).escape();
+    await escape(await openMenu(m, "Actions of the link from Iris to Head"));
     expect(belowTable(links)).toEqual([]);
   });
 
@@ -1377,7 +1403,7 @@ describe("each edit", () => {
     expect(held(core)).toEqual([]);
 
     // The menu of the selection takes the banner down as it opens again.
-    (await openMenu(m, "Actions of the selection")).escape();
+    await escape(await openMenu(m, "Actions of the selection"));
     expect(refusals(bar(el) ?? el)).toEqual([]);
   });
 

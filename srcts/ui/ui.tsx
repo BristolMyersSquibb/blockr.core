@@ -9,6 +9,7 @@
 // out Tailwind's reset of the page, and a browser passes its font and colour
 // on to no button, so each piece sets them itself.
 
+import { useRef, useState } from "react";
 import type { ReactElement, ReactNode, RefObject } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -46,17 +47,48 @@ export const classes = {
 // Lucide's ellipsis as its icon, and named by the label given, as "Actions of
 // Head". It is a Button of blockr.ui, which a row of React Aria's Table hears
 // no press of, so that pressing it in a row does not tick the row.
+// It says in aria-haspopup that it opens a menu, and in aria-expanded whether
+// the menu is open, as the WAI-ARIA menu button has it
+// (https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+// A press calls `open` with the button and a closed(), for `open` to hand to
+// core.boardActions.menu(). Core calls closed() when the menu closes.
+// A caller that needs the button too, such as to give it the keyboard's
+// focus, passes `ref`. Otherwise the button keeps a ref of its own.
 export function ActionsButton({
   ref,
   label,
-  onPress,
+  open,
 }: {
-  ref: RefObject<HTMLButtonElement | null>;
+  ref?: RefObject<HTMLButtonElement | null>;
   label: string;
-  onPress: () => void;
+  open: (el: HTMLButtonElement, closed: () => void) => void;
 }): ReactElement {
+  const own = useRef<HTMLButtonElement>(null);
+  const button = ref ?? own;
+  const [expanded, setExpanded] = useState(false);
   return (
-    <Button ref={ref} variant="quiet" aria-label={label} aria-haspopup="menu" onPress={onPress}>
+    <Button
+      ref={button}
+      variant="quiet"
+      aria-label={label}
+      aria-haspopup="menu"
+      aria-expanded={expanded}
+      onPress={() => {
+        const el = button.current;
+        if (el === null) return;
+        // Core calls closed() within menu() if menu() opens no menu. If the
+        // button's menu is open already, core closes that menu within menu()
+        // too, and calls the closed() of the press that opened it. So the
+        // button says that its menu is open once `open` has returned, unless
+        // the closed() of this press has run by then.
+        let closedAlready = false;
+        open(el, () => {
+          closedAlready = true;
+          setExpanded(false);
+        });
+        setExpanded(!closedAlready);
+      }}
+    >
       <Icon icon={Ellipsis} />
     </Button>
   );

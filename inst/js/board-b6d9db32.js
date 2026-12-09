@@ -108,7 +108,7 @@ function CoreDialog({ args, onClose }) {
 var WIDTH = "bc:min-w-[min(420px,100%)]";
 
 // srcts/actions/inputs.tsx
-import { useState as useState7 } from "react";
+import { useState as useState8 } from "react";
 import { flushSync as flushSync4 } from "react-dom";
 import { Button as Button5, ComboBox as ComboBox2, Form as Form2, GridList, GridListItem, Icon as Icon3, TextField as TextField2, useDragAndDrop } from "@blockr/ui";
 
@@ -415,7 +415,7 @@ function suggestedName(stacks) {
 import { X } from "./vendor-7a7e87af.js";
 
 // srcts/picker/picker.tsx
-import { useMemo as useMemo2, useState as useState6 } from "react";
+import { useMemo as useMemo2, useState as useState7 } from "react";
 import { flushSync as flushSync3 } from "react-dom";
 import { Button as Button4, ComboBox, ComboBoxItem as ComboBoxItem2, ComboBoxSection, Form, Select, SelectItem, Text as Text2, TextField } from "@blockr/ui";
 import { useBoard } from "@blockr/core/react";
@@ -501,6 +501,7 @@ import { Button as Button2, SearchField } from "@blockr/ui";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 
 // srcts/ui/ui.tsx
+import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync as flushSync2 } from "react-dom";
 import { createRoot as createRoot2 } from "react-dom/client";
 import { Button as Button3, Icon as Icon2 } from "@blockr/ui";
@@ -566,14 +567,14 @@ function drawPicker(el, props) {
 function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const registry = core.blockRegistry();
   const edits = useEdits(core);
-  const [picked, setPicked] = useState6(void 0);
-  const [input2, setInput] = useState6(void 0);
-  const [inputName, setInputName] = useState6("");
-  const [place, setPlace] = useState6(void 0);
-  const [id2, setId] = useState6("");
-  const [name2, setName] = useState6("");
-  const [errors, setErrors] = useState6({});
-  const [busy, setBusy] = useState6(false);
+  const [picked, setPicked] = useState7(void 0);
+  const [input2, setInput] = useState7(void 0);
+  const [inputName, setInputName] = useState7("");
+  const [place, setPlace] = useState7(void 0);
+  const [id2, setId] = useState7("");
+  const [name2, setName] = useState7("");
+  const [errors, setErrors] = useState7({});
+  const [busy, setBusy] = useState7(false);
   const takes = mode.kind === "after" || mode.kind === "on";
   const options = useMemo2(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
   const search = useSearch(
@@ -858,7 +859,7 @@ function InputsForm({
   children
 }) {
   const edits = useEdits(core);
-  const [busy, setBusy] = useState7(false);
+  const [busy, setBusy] = useState8(false);
   const name2 = blockName(board, block);
   async function submit(event) {
     event.preventDefault();
@@ -894,7 +895,7 @@ function InputsForm({
 }
 function FixedInputs(parts) {
   const { core, board, registry, block, sources } = parts;
-  const [given, setGiven] = useState7({});
+  const [given, setGiven] = useState8({});
   const inputs = classInputs(board, registry, block);
   return /* @__PURE__ */ jsx8(InputsForm, { ...parts, variadic: false, prepare: () => fixedBatch(core, board, registry, block, given), children: /* @__PURE__ */ jsx8("div", { className: "bc:grid bc:gap-2", children: inputs.map((input2) => /* @__PURE__ */ jsx8(
     FixedInput,
@@ -976,8 +977,8 @@ function FixedInput({
 var UNCHANGED = { links: {}, removed: [], added: [], next: 1 };
 function VariadicInputs(parts) {
   const { core, board, block, sources } = parts;
-  const [changes, setChanges] = useState7(UNCHANGED);
-  const [checked, setChecked] = useState7(/* @__PURE__ */ new Set());
+  const [changes, setChanges] = useState8(UNCHANGED);
+  const [checked, setChecked] = useState8(/* @__PURE__ */ new Set());
   const shown = shownInputs(board, block, changes);
   const { dragAndDropHooks } = useDragAndDrop({
     getItems: (keys) => [...keys].map((key) => ({ "text/plain": String(key) })),
@@ -1207,7 +1208,7 @@ function RemoveButton({ label, onPress }) {
 var ROW = "bc:rounded-md bc:border bc:border-border bc:bg-muted bc:py-1 bc:data-dragging:opacity-60";
 
 // srcts/actions/link-form.tsx
-import { useState as useState8 } from "react";
+import { useState as useState9 } from "react";
 import { flushSync as flushSync5 } from "react-dom";
 import { Button as Button6, ComboBox as ComboBox3, Form as Form3, Select as Select2, SelectItem as SelectItem2, TextField as TextField3 } from "@blockr/ui";
 import { useBoard as useBoard3 } from "@blockr/core/react";
@@ -1260,15 +1261,15 @@ function LinkForm({
   done
 }) {
   const except = editing?.id;
-  const [from, setFrom] = useState8(editing?.link.from ?? start.from);
-  const [to, setTo] = useState8(editing?.link.to ?? start.to);
-  const [input2, setInput] = useState8(editing?.link.input ?? start.input);
-  const [name2, setName] = useState8(
+  const [from, setFrom] = useState9(editing?.link.from ?? start.from);
+  const [to, setTo] = useState9(editing?.link.to ?? start.to);
+  const [input2, setInput] = useState9(editing?.link.input ?? start.input);
+  const [name2, setName] = useState9(
     () => editing !== void 0 && isVariadicBlock(core.store.board(), core.blockRegistry(), editing.link.to) ? editing.link.input : ""
   );
-  const [place, setPlace] = useState8(void 0);
-  const [errors, setErrors] = useState8({});
-  const [busy, setBusy] = useState8(false);
+  const [place, setPlace] = useState9(void 0);
+  const [errors, setErrors] = useState9({});
+  const [busy, setBusy] = useState9(false);
   const edits = useEdits(core);
   const { source, target: target2, fromOptions, toOptions, variadic, offered, chosen, hint, taken, among, fixedLine, targetName, few } = useBoard3(
     core,
@@ -1479,7 +1480,7 @@ function optional2(key, error) {
 }
 
 // srcts/actions/stack-form.tsx
-import { useState as useState9 } from "react";
+import { useState as useState10 } from "react";
 import {
   Button as Button7,
   Checkbox,
@@ -1551,13 +1552,13 @@ function StackForm({
   editing,
   done
 }) {
-  const [name2, setName] = useState9(editing?.stack.name ?? "");
-  const [color2, setColor] = useState9(
+  const [name2, setName] = useState10(editing?.stack.name ?? "");
+  const [color2, setColor] = useState10(
     () => editing === void 0 ? suggestedColor(Object.values(core.store.board().stacks)) : editing.stack.color
   );
-  const [blocks, setBlocks] = useState9(editing?.stack.blocks ?? given);
+  const [blocks, setBlocks] = useState10(editing?.stack.blocks ?? given);
   const fixed = editing === void 0 && given.length > 0;
-  const [busy, setBusy] = useState9(false);
+  const [busy, setBusy] = useState10(false);
   const edits = useEdits(core);
   const { options, kept, fallbackName, line } = useBoard4(core, (board) => {
     const registry = core.blockRegistry();
@@ -1658,7 +1659,7 @@ function StackForm({
   );
 }
 function StackColor({ color: color2, onChange }) {
-  const [last, setLast] = useState9(color2 ?? PALETTE[0]);
+  const [last, setLast] = useState10(color2 ?? PALETTE[0]);
   const shown = color2 ?? last;
   return /* @__PURE__ */ jsxs9("fieldset", { className: classes.fieldset, children: [
     /* @__PURE__ */ jsx10("legend", { className: classes.legend, children: "Colour" }),

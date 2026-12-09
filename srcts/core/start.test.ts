@@ -2847,7 +2847,7 @@ describe("the menus of board actions", () => {
     expect(basic.renders).toHaveLength(0);
   });
 
-  test("closes the menu where the module throws as it draws one, which core logs and tells the user of, so that trigger() resolves", async () => {
+  test("closes the menu where the module throws as it draws one, which core logs and tells the user of, so that the caller's closed() runs and trigger() resolves", async () => {
     const basic = frontEnd();
     const failing: MenuModule = {
       render() {
@@ -2862,9 +2862,21 @@ describe("the menus of board actions", () => {
 
     const reported = logged();
     const trigger = triggerOnPage();
+    let closed = 0;
     expect(() => {
-      core.boardActions.menu({ block: "a" }, { el: trigger, anchor: new DOMRect(0, 0, 0, 0) });
+      core.boardActions.menu(
+        { block: "a" },
+        {
+          el: trigger,
+          anchor: new DOMRect(0, 0, 0, 0),
+          closed() {
+            closed++;
+          },
+        },
+      );
     }).not.toThrow();
+    // The menu closed at once, so core called the caller's closed().
+    expect(closed).toBe(1);
     // Rename has a quick action, which trigger() opens as a menu.
     await core.boardActions.trigger(interned("blockr.core", "rename_action"), { block: "a" }, { el: trigger });
     reported.restore();
@@ -2991,7 +3003,7 @@ describe("a block that serve() serves alone", () => {
     expect(offered.map(({ package: pkg, id }) => ({ package: pkg, id }))).toContainEqual({ package: "blockr.core", id: "append_block_action" });
   });
 
-  test("opens where board_action_menu names a module that no package offers, since it draws no menu, and closes each menu that a module opens at once", async () => {
+  test("opens where board_action_menu names a module that no package offers, since it draws no menu, and closes each menu that a module opens at once, calling the caller's closed()", async () => {
     const s = setup(
       {},
       {
@@ -3013,7 +3025,19 @@ describe("a block that serve() serves alone", () => {
 
     const trigger = document.createElement("button");
     document.body.append(trigger);
-    core.boardActions.menu({ block }, { el: trigger, anchor: new DOMRect(0, 0, 0, 0) });
+    let closed = 0;
+    core.boardActions.menu(
+      { block },
+      {
+        el: trigger,
+        anchor: new DOMRect(0, 0, 0, 0),
+        closed() {
+          closed++;
+        },
+      },
+    );
+    // The menu closed as it opened, so core called the caller's closed().
+    expect(closed).toBe(1);
     // Rename has a quick action, which trigger() opens as a menu, so that it
     // resolves once the menu has closed.
     await core.boardActions.trigger(core.id("blockr.core", "rename_action"), { block }, { el: trigger });

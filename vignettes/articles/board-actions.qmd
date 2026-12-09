@@ -83,13 +83,16 @@ A package that opens a menu names only the target, and core decides which board 
 So a board action that one package registers shows in the menus that every package opens.
 A click on the menu button of block `a`'s card, in core's basic frontend, opens the block's menu in these steps:
 
-1. The card calls `core.boardActions.menu({ block: "a" }, { el, anchor })`, with the button as `el` and the button's box as `anchor`.
+1. The card calls `core.boardActions.menu({ block: "a" }, { el, anchor, closed })`, with the button as `el`, the button's box as `anchor`, and a `closed()` of its own.
 2. Core keeps each board action whose `on` names blocks, and whose `offers()` passes for block `a` or which has none.
-3. Core closes the menu that is open, if any, since it shows one menu at a time.
+3. Core closes the menu that is open, if any, since it shows one menu at a time, and calls the `closed()` that the caller of that menu gave.
 4. Core opens a menu at the anchor, with a row for each board action that it kept, and the module that draws menus draws it ([The module that draws menus](#the-module-that-draws-menus)).
+   The card's button then says in `aria-expanded` that the menu is open.
 5. The user picks a row.
    Core runs the board action's `run()`, or shows its quick action as the menu's next level.
    Where the board action has no quick action for the target, core opens its advanced action.
+6. When the menu closes, by a pick, Escape, a click outside the menu or Tab, core calls the card's `closed()`.
+   The button then says in `aria-expanded` that the menu is closed.
 
 The method `on()` of [`CoreApi.boardActions`](typescript/Core-API.html#property-coreapiboardactions) gives the board actions that a menu of a target offers.
 It gives core's first, in the order of their table, then each package's, in the order of the app's plugins and as its class lists them.
@@ -107,6 +110,7 @@ The caller of [`menu()`](typescript/Core-API.html#property-coreapiboardactions) 
 | `extend()` | Adds the caller's commands to the batch that the user picks. Core hands it the deltas that the batch will apply, as `core.commands.plan()` gives them, and runs what it returns at the end of the batch, in the same step. |
 | `notifier()` | Takes the notification of a batch that is refused, or of a `run()` that fails, with the board action, in place of core. |
 | `advanced()` | Shows the advanced actions that the menu opens in room of the caller's, in place of the frontend's place. |
+| `closed()` | Only `menu()` takes it. Core calls it once when the menu closes, whatever closed it, and at once if `menu()` opens no menu. So the button that opened the menu says in `aria-expanded` whether the menu is open, as the [WAI-ARIA menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) has it. |
 
 The menus of the Edit board plugin give a notifier and a place of their own, so that the plugin says why an edit was refused below the table or the bar whose menu ran it, and shows the advanced action that a row's menu opens in the row ([Core's Edit board plugin](plugins.html#cores-edit-board-plugin)).
 The DAG gives `extend()`, so that what a board action adds starts at the point where the user opened the menu.

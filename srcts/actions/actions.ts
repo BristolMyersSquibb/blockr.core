@@ -33,6 +33,9 @@
 // A call of menu() opens the menu of a target, with a row for each board
 // action that on() gives the target, which core runs by the rules of a quick
 // action (./quick.ts).
+// Core calls the caller's closed() once when the menu closes, whatever closed
+// it, and at once if menu() opens no menu. So the button that opened the menu
+// says in aria-expanded whether the menu is open.
 // The module that the blockr option board_action_menu names draws the menu at
 // the anchor (./module.ts).
 // Where that module fails to draw it, core closes the menu, logs why, and
@@ -509,8 +512,8 @@ export interface BoardActionsParts {
 // The options of a call of menu() or trigger(), checked: where the menu opens,
 // with the anchor that trigger() takes from the box of `el` where it is given
 // none, the caller's `extend`, its notifier, which takes the board action
-// whose batch was refused with the notifications, and its place for advanced
-// actions.
+// whose batch was refused with the notifications, its place for advanced
+// actions, and the closed() that menu() alone takes.
 interface Given {
   readonly call: "menu()" | "trigger()";
   readonly el: HTMLElement;
@@ -521,6 +524,7 @@ interface Given {
   // that the caller gave, which names the place, so that a caller that gives
   // the same function again shows one advanced action there at a time.
   readonly advanced: { readonly show: Place; readonly key: unknown } | undefined;
+  readonly closed: (() => void) | undefined;
 }
 
 // CoreApi's `boardActions`, over the board actions registered for the open
@@ -707,8 +711,15 @@ export function boardActionsApi(actions: BoardActions, parts: BoardActionsParts)
   // with the promise of the batch that it ran, if any, as it closes. A menu
   // that closes as it opens, as a quick action that gives no level and opens
   // the advanced action at once, does not show.
+  // If the caller of the menu that was open opens another menu from its
+  // closed(), that menu stays open. This menu then does not open, and core
+  // calls `closed` at once. So core shows one menu at a time, and closes each.
   function open(start: MenuStart, target: Target, given: Given, closed?: (ran: Promise<void> | undefined) => void): void {
     void shown?.close().catch(() => undefined);
+    if (shown !== undefined) {
+      closed?.(undefined);
+      return;
+    }
     let hide: (() => void) | undefined;
     const menu = openMenu(start, {
       board: () => store.board(),
@@ -750,9 +761,9 @@ export function boardActionsApi(actions: BoardActions, parts: BoardActionsParts)
     menu(target, opts) {
       const checked = targetGiven(target);
       const given = optionsGiven(opts, "menu()");
-      if (signal?.aborted === true) return;
-      const offered = on(checked);
-      if (offered.length > 0) open({ actions: offered }, checked, given);
+      const offered = signal?.aborted === true ? [] : on(checked);
+      if (offered.length > 0) open({ actions: offered }, checked, given, given.closed);
+      else given.closed?.();
     },
     async trigger(id, target, opts) {
       const checked = targetGiven(target);
@@ -795,11 +806,13 @@ export function boardActionsApi(actions: BoardActions, parts: BoardActionsParts)
 // The options that a caller gives menu() or trigger(), checked, as a plugin in
 // plain JS may give others: the element that the user triggered from, the
 // anchor, which menu() needs and trigger() takes from the box of the element
-// where it is given none, and the caller's `extend`, notifier and place for
-// advanced actions. It throws a TypeError for options that are none of these.
+// where it is given none, the caller's `extend`, notifier and place for
+// advanced actions, and the closed() that menu() alone takes. It throws a
+// TypeError for options that are none of these.
 function optionsGiven(opts: unknown, call: Given["call"]): Given {
   const given = isObject(opts) ? opts : {};
   const { el, anchor, extend, notifier, advanced } = given;
+  const closed = call === "menu()" ? given.closed : undefined;
   if (!isElement(el)) {
     throw new TypeError(`The \`el\` of ${call} is the element that the user triggered from, to which the keyboard's focus returns.`);
   }
@@ -815,6 +828,9 @@ function optionsGiven(opts: unknown, call: Given["call"]): Given {
   if (advanced !== undefined && typeof advanced !== "function") {
     throw new TypeError(`The \`advanced\` of ${call} is a function, which shows an advanced action in a place of the caller's.`);
   }
+  if (closed !== undefined && typeof closed !== "function") {
+    throw new TypeError(`The \`closed\` of ${call} is a function, which core calls when the menu closes.`);
+  }
   return {
     call,
     el,
@@ -829,6 +845,19 @@ function optionsGiven(opts: unknown, call: Given["call"]): Given {
           },
     advanced:
       advanced === undefined ? undefined : { show: (args) => (advanced as Method).call(given, args) as ReturnType<Place>, key: advanced },
+    // A closed() that throws is a fault of the caller's package, which core
+    // logs. Core then goes on with what closed the menu, so that another
+    // call of menu(), for example, still opens its menu.
+    closed:
+      closed === undefined
+        ? undefined
+        : () => {
+            try {
+              (closed as Method).call(given);
+            } catch (error) {
+              log.error(new Error(`The \`closed\` of ${call} failed: ${errorMessage(error)}`, { cause: error }));
+            }
+          },
   };
 }
 

@@ -8457,7 +8457,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-2f89aa4d.js").then(
+  import("./board-b6d9db32.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8647,7 +8647,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-2f89aa4d.js");
+      const { drawPicker } = await import("./board-b6d9db32.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8737,7 +8737,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8767,7 +8767,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8890,7 +8890,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8912,7 +8912,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9068,7 +9068,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-b6d9db32.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -9539,6 +9539,10 @@ function boardActionsApi(actions, parts) {
   }
   function open(start2, target2, given, closed) {
     void shown2?.close().catch(() => void 0);
+    if (shown2 !== void 0) {
+      closed?.(void 0);
+      return;
+    }
     let hide;
     const menu = openMenu(start2, {
       board: () => store.board(),
@@ -9573,9 +9577,9 @@ function boardActionsApi(actions, parts) {
     menu(target2, opts) {
       const checked3 = targetGiven(target2);
       const given = optionsGiven(opts, "menu()");
-      if (signal5?.aborted === true) return;
-      const offered = on(checked3);
-      if (offered.length > 0) open({ actions: offered }, checked3, given);
+      const offered = signal5?.aborted === true ? [] : on(checked3);
+      if (offered.length > 0) open({ actions: offered }, checked3, given, given.closed);
+      else given.closed?.();
     },
     async trigger(id2, target2, opts) {
       const checked3 = targetGiven(target2);
@@ -9617,6 +9621,7 @@ function boardActionsApi(actions, parts) {
 function optionsGiven(opts, call) {
   const given = isObject2(opts) ? opts : {};
   const { el, anchor, extend, notifier, advanced } = given;
+  const closed = call === "menu()" ? given.closed : void 0;
   if (!isElement(el)) {
     throw new TypeError(`The \`el\` of ${call} is the element that the user triggered from, to which the keyboard's focus returns.`);
   }
@@ -9632,6 +9637,9 @@ function optionsGiven(opts, call) {
   if (advanced !== void 0 && typeof advanced !== "function") {
     throw new TypeError(`The \`advanced\` of ${call} is a function, which shows an advanced action in a place of the caller's.`);
   }
+  if (closed !== void 0 && typeof closed !== "function") {
+    throw new TypeError(`The \`closed\` of ${call} is a function, which core calls when the menu closes.`);
+  }
   return {
     call,
     el,
@@ -9641,7 +9649,17 @@ function optionsGiven(opts, call) {
     notifier: notifier === void 0 ? void 0 : (notifications, action2) => {
       notifier.call(given, notifications, action2);
     },
-    advanced: advanced === void 0 ? void 0 : { show: (args) => advanced.call(given, args), key: advanced }
+    advanced: advanced === void 0 ? void 0 : { show: (args) => advanced.call(given, args), key: advanced },
+    // A closed() that throws is a fault of the caller's package, which core
+    // logs. Core then goes on with what closed the menu, so that another
+    // call of menu(), for example, still opens its menu.
+    closed: closed === void 0 ? void 0 : () => {
+      try {
+        closed.call(given);
+      } catch (error) {
+        log.error(new Error(`The \`closed\` of ${call} failed: ${errorMessage2(error)}`, { cause: error }));
+      }
+    }
   };
 }
 function isRect(value2) {
