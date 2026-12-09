@@ -9,7 +9,7 @@
 // same object until the change that replaces it is announced, as React's
 // `useSyncExternalStore` needs.
 
-import { computed, signal } from "@preact/signals-core";
+import { signal } from "@preact/signals-core";
 import { appPlugins, blockRegistry } from "../protocol/index.ts";
 import type { HelloReply, PluginEntry } from "../protocol/index.ts";
 import type { BlockId, Board, JsonBoard, PluginClassId, RegistryId } from "../types/board.ts";
@@ -89,7 +89,8 @@ export interface Store {
    * that changes nothing is no delta, and a step keeps of the others only what
    * they change.
    * The step goes onto the end of the undo list with its origin, and empties
-   * the redo list, whoever took the steps there.
+   * the redo list, whoever took the steps there. Once the undo list holds
+   * more steps than it keeps, the store drops the oldest (undo()).
    * The store keeps no inverse of board option values, nor of a delta with
    * `undo: false`, which the command registry sets on each delta of a command
    * with `undo: false`. It applies and announces such a delta as any other.
@@ -222,6 +223,8 @@ export interface Store {
    * origin, in the order the board took them, so that the user's Undo takes
    * back the assistant's edits as it takes back the user's own
    * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.2#undo).
+   * The undo list keeps the board's last 1,000 undo steps: once it holds that
+   * many, the store drops the oldest step whenever the board takes a new one.
    * With no origin, undo() takes back the undo list's last step,
    * whoever took it.
    * Given an origin, it takes back that origin's last step instead, past the
@@ -250,7 +253,8 @@ export interface Store {
    * back, and puts it back onto the end of the undo list.
    * A step keeps its origin through undo and redo, so that once redo() has
    * applied the assistant's step again, undo("assistant") still takes it back.
-   * The step keeps its number as well, which undoSteps() gives.
+   * It gets its number back as well, which lastUndoStep() gives, if the undo
+   * list is as it was when undo() took the step back.
    * A redo is a change of the origin that asks for it, a new edit on the board
    * as it is and a step of its own, and it throws as undo() does.
    */
@@ -260,24 +264,42 @@ export interface Store {
   /** Whether the redo list holds a step. */
   canRedo(): boolean;
   /**
-   * The numbers of the steps in the undo list, in the list's order: the step
-   * that undo() takes back first comes last.
-   * A step's number is the one that the store gave it when the board first
+   * The number of the undo list's last step, the one that undo() takes back
+   * first.
+   * Equal numbers mean that the undo list holds the same steps, in the same
+   * order, apart from the oldest steps that the store dropped (below).
+   * So a plugin that keeps drafts of unsaved work can record the number when
+   * the board opens and when a save lands, and find unsaved work if the number
+   * differs later.
+   *
+   * A step's number is the one that the store's count gave it when the board
    * took the step, and the edit id that the step gave each block and plugin
    * that it added or changed.
-   * The step keeps its number when undo() or redo() moves it from one list to
-   * the other, although the undo or the redo takes a number of its own.
-   * So a plugin that keeps drafts of unsaved work can record the numbers when
-   * the board opens and when a save lands, and find unsaved work if the
-   * numbers differ later.
+   * When undo() takes back the last step, the number goes back to what it was
+   * before that step, and when redo() applies the step again, the step gets
+   * its number back, although the undo and the redo each take a number of
+   * their own.
    * A step that does not take an undo step, such as one that switches views,
-   * leaves the numbers as they are.
-   * Given an origin, undo() takes a step out of the middle of the list, and
-   * redo() puts it back at the end, so that the numbers then come in another
-   * order than before the undo.
-   * It returns the same array until a change replaces it, as board() does.
+   * leaves the number as it is.
+   * Given an origin, undo() can take a step out of the middle of the list.
+   * The list below each step above it has then changed, so the store gives
+   * each of those steps a new number from its count.
+   * A redo puts a step back onto the end of the list. The step gets its own
+   * number back if the list is as it was when undo() took the step back, and
+   * the number of the redo otherwise.
+   * So after an undo out of the middle and a redo, the list can come to hold
+   * the same steps as at an earlier time under another number. A plugin that
+   * compares the numbers then finds unsaved work that is not there, which
+   * errs toward keeping work.
+   *
+   * It returns 0 while the list is empty, unless the store has dropped steps
+   * from it: the list keeps the last 1,000 steps, and once it holds that many,
+   * the store drops the oldest step whenever the board takes a new one.
+   * Dropping a step leaves the number of the last step as it is.
+   * If undo() then empties the list, it returns the number of the newest step
+   * that the store dropped, since the board still holds that step.
    */
-  undoSteps(): readonly number[];
+  lastUndoStep(): number;
 
   /** The plugin classes packages define, by id. */
   readonly plugins: Plugins;
@@ -328,10 +350,9 @@ const ENDED = "Another board opened in a new store, so this store changes its bo
 // list: the step's number, the origin that took the step, and the deltas to
 // apply, each with where what it adds back goes, taken from the board the step
 // replaced, so that applying them sets back what the step changed.
-// The number is the one that the store's count gave the step when the board
-// first took it.
-// The step keeps it through undo and redo, so that undoSteps() gives the same
-// number for the step throughout.
+// The number stands for the undo list up to the step, as lastUndoStep() gives
+// it: the number that the store's count gave the step when the board took it,
+// or a new one once the list below the step has changed.
 // The deltas hold no board option values (./commit.ts), and none is the
 // inverse of a delta with `undo: false`.
 interface Step {
@@ -340,11 +361,24 @@ interface Step {
   readonly inverses: readonly Inverse[];
 }
 
-// The steps of every origin, in the order the board took them.
+// A step on the redo list, with the number of the undo list below it when the
+// undo took it back, so that a redo onto that same list gives the step its
+// number back.
+interface Undone extends Step {
+  readonly below: number;
+}
+
+// The steps of every origin, in the order the board took them, and the number
+// of the newest step that the store dropped from the undo list, 0 until it
+// drops one.
 interface History {
   readonly undo: readonly Step[];
-  readonly redo: readonly Step[];
+  readonly redo: readonly Undone[];
+  readonly dropped: number;
 }
+
+// The most steps that the undo list keeps.
+const KEPT_UNDO_STEPS = 1000;
 
 interface Applied {
   readonly delta: Delta;
@@ -363,10 +397,7 @@ export function createStore(options: StoreOptions = {}): Store {
   const hello = options.hello;
   const registry: ReadonlyMap<RegistryId, RegistryEntry> = hello === undefined ? new Map() : blockRegistry(hello);
   const packages: Readonly<Record<string, string>> = hello?.packages ?? {};
-  const history = signal<History>({ undo: [], redo: [] });
-  // The numbers of the steps in the undo list, as undoSteps() gives them: the
-  // same array until the undo list changes.
-  const undoSteps = computed((): readonly number[] => history.value.undo.map((step) => step.number));
+  const history = signal<History>({ undo: [], redo: [], dropped: 0 });
   const subscribers = new Set<(change: Change, board: Board) => void>();
   // Whether the store opens a board, or has opened one, which it does once.
   let opening = false;
@@ -384,6 +415,8 @@ export function createStore(options: StoreOptions = {}): Store {
   // One count numbers the steps, the opening of a board,
   // an undo and a redo included, and the edit id of a block or of a plugin is
   // the number of the step that last changed it.
+  // The count also numbers anew the steps above a step that undo() takes out
+  // of the middle of the undo list (revert()).
   // No number is given out twice, so an id names one version of what it
   // belongs to.
   const edits = new Map<TargetKey, number>();
@@ -578,7 +611,14 @@ export function createStore(options: StoreOptions = {}): Store {
       const step = number(applied, applied.at(-1)?.board ?? start);
       const undoStep = inverses.length > 0;
       if (undoStep) {
-        history.value = { undo: [...history.value.undo, { number: step, origin, inverses }], redo: [] };
+        const undo = [...history.value.undo, { number: step, origin, inverses }];
+        // The oldest steps beyond those that the list keeps, which the store
+        // drops.
+        const over = undo.length - KEPT_UNDO_STEPS;
+        history.value =
+          over > 0
+            ? { undo: undo.slice(over), redo: [], dropped: undo[over - 1]?.number ?? history.value.dropped }
+            : { undo, redo: [], dropped: history.value.dropped };
       }
 
       for (const { delta, board: next } of applied) {
@@ -611,14 +651,18 @@ export function createStore(options: StoreOptions = {}): Store {
   // undo names one, or applies again the redo list's last step, as a new edit
   // on the board as it is.
   // It keeps what would take that edit back on the other list, with the
-  // step's number and origin, so that undoing and redoing leaves the board as
-  // it was, whatever another origin changed in between.
+  // step's origin, so that undoing and redoing leaves the board as it was,
+  // whatever another origin changed in between.
+  // When it undoes a step, it gives each step above that one a new number,
+  // since the list below those steps changes. When it redoes a step, it gives
+  // the step its number back if the undo list is as it was when the step was
+  // undone, and the number of the redo otherwise.
   // It announces the edit as a change of the origin that asks for it, "user"
   // where none is given.
   function revert(back: boolean, by?: Origin): void {
     guard();
     const origin = originOf(by);
-    const { undo, redo } = history.value;
+    const { undo, redo, dropped } = history.value;
     const at = back ? lastStepIndex(undo, origin) : redo.length - 1;
     const step = (back ? undo : redo)[at];
     if (step === undefined) return;
@@ -633,11 +677,17 @@ export function createStore(options: StoreOptions = {}): Store {
         { fit: true, places: step.inverses.map(({ places }) => places), afterStep: true },
         refused,
       );
-      number(applied, applied.at(-1)?.board ?? start);
-      const kept: Step = { number: step.number, origin: step.origin, inverses };
-      history.value = back
-        ? { undo: [...undo.slice(0, at), ...undo.slice(at + 1)], redo: [...redo, kept] }
-        : { undo: [...undo, kept], redo: redo.slice(0, -1) };
+      const own = number(applied, applied.at(-1)?.board ?? start);
+      if (back) {
+        const below = undo[at - 1]?.number ?? dropped;
+        const above = undo.slice(at + 1).map((each): Step => ({ ...each, number: ++lastStep }));
+        const kept: Undone = { number: step.number, origin: step.origin, inverses, below };
+        history.value = { undo: [...undo.slice(0, at), ...above], redo: [...redo, kept], dropped };
+      } else {
+        const same = redo[at]?.below === (undo.at(-1)?.number ?? dropped);
+        const kept: Step = { number: same ? step.number : own, origin: step.origin, inverses };
+        history.value = { undo: [...undo, kept], redo: redo.slice(0, -1), dropped };
+      }
 
       const asking = origin ?? "user";
       for (const { delta, board: next } of applied) {
@@ -826,7 +876,10 @@ export function createStore(options: StoreOptions = {}): Store {
     },
     canUndo: (origin) => lastStepIndex(history.value.undo, originOf(origin)) >= 0,
     canRedo: () => history.value.redo.length > 0,
-    undoSteps: () => undoSteps.value,
+    lastUndoStep: () => {
+      const { undo, dropped } = history.value;
+      return undo.at(-1)?.number ?? dropped;
+    },
     plugins: registrations.plugins,
     options: registrations.options,
     jsonBoard,

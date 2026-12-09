@@ -3894,15 +3894,14 @@ var init_registrations = __esm({
 });
 
 // srcts/store/store.ts
-import { computed as computed3, signal as signal3 } from "@preact/signals-core";
+import { signal as signal3 } from "@preact/signals-core";
 function createStore(options = {}) {
   const registrations = createRegistrations(options.migration);
   const board = signal3(void 0);
   const hello = options.hello;
   const registry = hello === void 0 ? /* @__PURE__ */ new Map() : blockRegistry(hello);
   const packages = hello?.packages ?? {};
-  const history = signal3({ undo: [], redo: [] });
-  const undoSteps = computed3(() => history.value.undo.map((step2) => step2.number));
+  const history = signal3({ undo: [], redo: [], dropped: 0 });
   const subscribers = /* @__PURE__ */ new Set();
   let opening2 = false;
   const ended = () => options.signal?.aborted === true;
@@ -4035,7 +4034,9 @@ function createStore(options = {}) {
       const step2 = number(applied, applied.at(-1)?.board ?? start3);
       const undoStep = inverses.length > 0;
       if (undoStep) {
-        history.value = { undo: [...history.value.undo, { number: step2, origin, inverses }], redo: [] };
+        const undo = [...history.value.undo, { number: step2, origin, inverses }];
+        const over2 = undo.length - KEPT_UNDO_STEPS;
+        history.value = over2 > 0 ? { undo: undo.slice(over2), redo: [], dropped: undo[over2 - 1]?.number ?? history.value.dropped } : { undo, redo: [], dropped: history.value.dropped };
       }
       for (const { delta: delta2, board: next } of applied) {
         board.value = next;
@@ -4060,7 +4061,7 @@ function createStore(options = {}) {
   function revert(back, by) {
     guard2();
     const origin = originOf(by);
-    const { undo, redo } = history.value;
+    const { undo, redo, dropped } = history.value;
     const at = back ? lastStepIndex(undo, origin) : redo.length - 1;
     const step2 = (back ? undo : redo)[at];
     if (step2 === void 0) return;
@@ -4074,9 +4075,17 @@ function createStore(options = {}) {
         { fit: true, places: step2.inverses.map(({ places }) => places), afterStep: true },
         refused2
       );
-      number(applied, applied.at(-1)?.board ?? start3);
-      const kept = { number: step2.number, origin: step2.origin, inverses };
-      history.value = back ? { undo: [...undo.slice(0, at), ...undo.slice(at + 1)], redo: [...redo, kept] } : { undo: [...undo, kept], redo: redo.slice(0, -1) };
+      const own2 = number(applied, applied.at(-1)?.board ?? start3);
+      if (back) {
+        const below = undo[at - 1]?.number ?? dropped;
+        const above = undo.slice(at + 1).map((each) => ({ ...each, number: ++lastStep }));
+        const kept = { number: step2.number, origin: step2.origin, inverses, below };
+        history.value = { undo: [...undo.slice(0, at), ...above], redo: [...redo, kept], dropped };
+      } else {
+        const same2 = redo[at]?.below === (undo.at(-1)?.number ?? dropped);
+        const kept = { number: same2 ? step2.number : own2, origin: step2.origin, inverses };
+        history.value = { undo: [...undo, kept], redo: redo.slice(0, -1), dropped };
+      }
       const asking = origin ?? "user";
       for (const { delta, board: next } of applied) {
         board.value = next;
@@ -4241,7 +4250,10 @@ function createStore(options = {}) {
     },
     canUndo: (origin) => lastStepIndex(history.value.undo, originOf(origin)) >= 0,
     canRedo: () => history.value.redo.length > 0,
-    undoSteps: () => undoSteps.value,
+    lastUndoStep: () => {
+      const { undo, dropped } = history.value;
+      return undo.at(-1)?.number ?? dropped;
+    },
     plugins: registrations.plugins,
     options: registrations.options,
     jsonBoard,
@@ -4261,7 +4273,7 @@ function settled(fn) {
     return Promise.reject(asError(error));
   }
 }
-var ENDED;
+var ENDED, KEPT_UNDO_STEPS;
 var init_store = __esm({
   "srcts/store/store.ts"() {
     init_protocol();
@@ -4278,6 +4290,7 @@ var init_store = __esm({
     init_open();
     init_registrations();
     ENDED = "Another board opened in a new store, so this store changes its board no more.";
+    KEPT_UNDO_STEPS = 1e3;
   }
 });
 
@@ -4816,7 +4829,7 @@ var init_core = __esm({
 
 // srcts/commands/commands.ts
 import { context as otelContext, trace as trace3 } from "@opentelemetry/api";
-import { computed as computed4, signal as signal4 } from "@preact/signals-core";
+import { computed as computed3, signal as signal4 } from "@preact/signals-core";
 function firstLine({ command: command2, by, index }) {
   if (command2 === void 0) {
     return by === "store" ? "The store refused the batch as a whole, after the deltas of each command had passed" : "The command registry refused a command that it cannot name";
@@ -4832,7 +4845,7 @@ function refusal(id2, failures, by = "command") {
 }
 function createCommands(store, options = {}) {
   const commands = signal4(/* @__PURE__ */ new Map());
-  const registered = computed4(
+  const registered = computed3(
     () => new Map([...commands.value].map(([id2, { command: command2 }]) => [id2, command2]))
   );
   const ended = () => options.signal?.aborted === true;

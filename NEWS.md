@@ -490,10 +490,12 @@
   Its `redo()` applies again the step that the last undo took back, and neither it nor `canRedo()` takes an origin.
   A new step empties the redo steps, whoever takes it.
   An undo or a redo is a change of the origin that asks for it, `"user"` where none is given.
-  Its `undoSteps()` gives the numbers of the steps in the undo list, in the list's order.
-  A step's number is the one that the store gave it when the board first took the step, and the step keeps it through undo and redo.
-  So a plugin that records the numbers when the board opens and when a save lands finds unsaved work if the numbers differ later.
-  A step that does not take an undo step, such as one that switches views, leaves the numbers as they are (#608, #989).
+  The undo list keeps the last 1,000 steps: once it holds that many, the store drops the oldest step whenever the board takes a new one.
+  Its `lastUndoStep()` gives the number of the last step in the undo list, which the store gave the step when the board took it.
+  When `undo()` takes back the last step, the number goes back to what it was before that step.
+  When `redo()` applies the step again, the step gets its number back.
+  So a plugin that records the number when the board opens and when a save lands finds unsaved work if the number differs later.
+  A step that does not take an undo step, such as one that switches views, leaves the number as it is (#608, #989).
 * The store's `apply()` returns whether the step took an undo step, and `commands.run()` resolves with that value, for a command alone and for a batch.
   So a plugin, such as the assistant's edit tool, need not work it out from the deltas that it hears.
   It could not always do so, since a delta can set a board option's value and give a block's state the value it holds already: the store keeps no inverse of such a delta, but announces all of it (#725).
