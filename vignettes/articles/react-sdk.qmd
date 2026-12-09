@@ -176,7 +176,7 @@ So a block's UI follows the status of another block with `useStatus(host.core, i
 The React SDK also holds what every frontend reads to draw the storage controls and to bind its shortcuts.
 These draw nothing, so each frontend draws the controls with its own components.
 
-- The hook `useStorageControls()` gives the storage controls of the app's storage plugin, as `drawnControls()` reads them afresh.
+- The hook `useStorageControls()` gives the storage controls of the app's storage plugin, as `storageControls()` reads them afresh.
   It draws its component again whenever the storage's `subscribe()` calls back, and whenever the board changes.
   Unlike the hooks above, it gives a new object each time that the component draws.
 - The functions `buttonsFromControls()` and `runButton()` find the buttons among the controls, and run one on a click or on its shortcut.

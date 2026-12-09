@@ -26,5 +26,5 @@ export { StatusDot } from "./status-dot.tsx";
 export type { StatusDotProps } from "./status-dot.tsx";
 export { NameField } from "./name-field.tsx";
 export type { NameFieldProps } from "./name-field.tsx";
-export { concerned, createToasts, isReload, SHOWN_FOR } from "./toasts.ts";
+export { concerned, createToasts, isReload } from "./toasts.ts";
 export type { Toasts } from "./toasts.ts";

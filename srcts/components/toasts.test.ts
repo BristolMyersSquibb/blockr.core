@@ -8,8 +8,12 @@ import type { Board } from "../types/board.ts";
 import type { CoreApi, Notification } from "../types/core-api.ts";
 import { holding } from "../testing/notifications.ts";
 import { interned } from "../internal/index.ts";
-import { concerned, createToasts, isReload, SHOWN_FOR } from "./index.ts";
+import { concerned, createToasts, isReload } from "./index.ts";
 import type { Toasts } from "./index.ts";
+
+// The five seconds for which the guides promise that a message's toast
+// shows, in milliseconds.
+const SHOWN_FOR = 5000;
 
 // The classes of core's storage plugin and of its Edit board plugin.
 const STORAGE = interned("blockr.core", "file_storage_plugin");
