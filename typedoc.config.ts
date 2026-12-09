@@ -263,8 +263,8 @@ const reference: Record<string, Section> = {
           Edits: ["runCommand"],
           "Storage controls": [
             "useStorageControls",
-            "drawnControls",
-            "DrawnControls",
+            "storageControls",
+            "DrawnStorageControls",
             "buttonsFromControls",
             "StorageButton",
             "runButton",
@@ -280,7 +280,6 @@ const reference: Record<string, Section> = {
           "NotificationListProps",
           "createToasts",
           "Toasts",
-          "SHOWN_FOR",
           "concerned",
           "isReload",
           "BlockIcon",

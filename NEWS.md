@@ -1166,12 +1166,14 @@
   The test helper `stubCore()` refuses such a class too, so a test that writes R's reply by hand says `frontend: true` in the entry of a frontend that it puts in place of core's basic frontend, and `storage: true` in that of a storage plugin (#950).
 * Every frontend draws the storage controls, binds its shortcuts and shows its toasts in one way, through what core ships to packages, where only core's basic frontend held that code until now.
   Core's React SDK exports `useStorageControls()`, which gives the storage controls of the app's storage plugin, and draws its component again whenever `subscribe()` calls back or the board changes.
-  Beside it come `drawnControls()`, which reads the controls afresh, `buttonsFromControls()` and `runButton()`.
+  Beside it come `storageControls()`, which reads the controls afresh, `buttonsFromControls()` and `runButton()`.
   The React SDK also exports `bindShortcuts()`, which binds undo, redo and each button that a frontend gives it to their shortcuts, `UNDO_SHORTCUTS`, `REDO_SHORTCUTS` and the button's `shortcut`.
   Core's components export `createToasts()`, which makes a toast of each notification that a frontend's rule picks, in blockr.ui's queue of toasts, and closes the toast as core withdraws its notification or the rule stops picking it.
   With it come `concerned()`, which names what a toast's notification concerns, and `isReload()`, which says whether the toast offers to reload the page.
   Core's general helpers export `matchesShortcut()`, `ariaShortcuts()`, `shortcutLabel()` and `onMac()`, which read a shortcut as core writes one, such as `Mod+S`.
-  Where a storage plugin's `controls()` throws, the error in the page's log names the plugin's class, and keeps what `controls()` threw as its cause (#717).
+  If a storage plugin's `controls()` or `subscribe()` throws, `useStorageControls()` gives why as `failure`: an error that names the plugin and keeps what the plugin's code threw as its cause.
+  The page's log gets the error once, and core's basic frontend shows it in place of the controls.
+  Until now, the controls stayed on the page if `subscribe()` threw, and no longer followed the plugin (#717).
 
 # blockr.core 0.1.4
 

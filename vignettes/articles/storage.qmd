@@ -177,24 +177,25 @@ So a plugin that keeps the text of the board that it opened takes that text in i
 
 Core's React SDK, `@blockr/core/react`, holds what every frontend reads to draw the storage controls and to bind their shortcuts ([React SDK](react-sdk.html)).
 So the basic frontend and the dock read and run the controls in one way, and each draws them with its own components.
-Each time that a frontend draws the controls, it reads them afresh with [`drawnControls()`](typescript/React-SDK.html#drawncontrols):
+Each time that a frontend draws the controls, it reads them afresh with [`storageControls()`](typescript/React-SDK.html#storagecontrols):
 
 1. It calls `controls()` with its `CoreApi` and the id of the storage plugin's class, which `core.plugins.storage()` gives.
 2. Of the controls of one list that share an id, it keeps the first, since a frontend keys each control by its id.
 3. It leaves out a control of a kind that it does not know.
 4. It keeps the controls that are left, in the order in which `controls()` gives them, and does the same in each menu.
 
-Where `controls()` throws, or gives what a frontend cannot read, `drawnControls()` gives no control, and gives why as `failure`.
-That is an Error that names the storage plugin's class, and whose cause is what `controls()` threw.
+If `controls()` throws, or gives what a frontend cannot read, `storageControls()` gives no control, and gives why as `failure`.
+That is an Error that names the storage plugin by its name among the app's plugins, as the page names it, and whose cause is what `controls()` threw.
 
-The hook [`useStorageControls()`](typescript/React-SDK.html#usestoragecontrols) gives what `drawnControls()` gives to a component that draws the controls.
+The hook [`useStorageControls()`](typescript/React-SDK.html#usestoragecontrols) gives what `storageControls()` gives to a component that draws the controls.
 It draws the component again whenever `subscribe()` calls back, and whenever the board changes.
 It stops listening as the component goes.
-The hook writes each problem that it finds to the page's log once, as a line of blockr.core that names the storage plugin's class:
+If `subscribe()` throws, the hook gives no control, and gives why as `failure`, as for a `controls()` that throws, since the controls would no longer follow the plugin.
+The failure holds until the hook gets the `CoreApi` of the next board, for which it calls `subscribe()` again.
+The hook writes each problem that it finds to the page's log once, as a line of blockr.core whose attributes name the storage plugin's class:
 
-- Why `controls()` failed, with the stack of what it threw.
+- Why the controls failed, with the stack of what `controls()` or `subscribe()` threw.
 - Which ids two controls of one list share.
-- Why `subscribe()` failed.
 
 The function [`buttonsFromControls()`](typescript/React-SDK.html#buttonsfromcontrols) gives the buttons among the controls, those inside menus too.
 On a click and on its shortcut alike, a frontend runs a button with [`runButton()`](typescript/React-SDK.html#runbutton).
@@ -227,11 +228,11 @@ Each kind has its own look, drawn with the components of blockr.ui:
   In a list, a status is an item that the user cannot pick.
 
 The frontend binds the shortcuts of the buttons among the controls, those inside menus too, with `bindShortcuts()`.
-It reads the buttons afresh as the user presses a key, with `buttonsFromControls()` of what `drawnControls()` gives.
+It reads the buttons afresh as the user presses a key, with `buttonsFromControls()` of what `storageControls()` gives.
 
 If the plugin's class has no `ui`, the basic frontend shows the plugin's own notifications as toasts, since the frontend then does not draw a section for the plugin ([Where each notification shows](plugins.html#where-each-notification-shows)).
 
-Where `controls()` fails, the toolbar draws no control.
+If `useStorageControls()` gives a `failure`, the toolbar draws no control.
 It shows "Storage failed" in their place, with why in its tooltip.
 
 Under the board lock, the toolbar keeps the storage controls, since the controls themselves leave out what a lock fixes.
@@ -280,16 +281,17 @@ The dock draws the same controls in its navbar, with the same functions of the R
 
 ### The storage controls of the React SDK
 
-- **Entry point:** the functions `drawnControls()`, `useStorageControls()`, `buttonsFromControls()` and `runButton()` of [`srcts/react/storage.ts`][react-storage].
+- **Entry point:** the functions `storageControls()`, `useStorageControls()`, `buttonsFromControls()` and `runButton()` of [`srcts/react/storage.ts`][react-storage].
   With them comes `bindShortcuts()` of [`srcts/react/shortcuts.ts`][react-shortcuts], with `UNDO_SHORTCUTS` and `REDO_SHORTCUTS`.
   The entry point `@blockr/core/react` exports them all.
 - **Data:** no copy of the controls.
   The functions read them afresh, as a frontend draws them and as the user presses a key.
-  The hook keeps the problems that the page's log got last, so that the log gets each once.
-- **Calls:** the method `storage()` of `core.plugins`, the store's `board()`, `subscribe()`, `undo()` and `redo()`, and the page's log, through `core.log()`.
+  The hook keeps how often `subscribe()` called back, or why it threw, as the snapshot that React's `useSyncExternalStore()` reads.
+  It also keeps the problems that the page's log got last, so that the log gets each once.
+- **Calls:** the methods `storage()` and `appPlugins()` of `core.plugins`, the store's `board()`, `subscribe()`, `undo()` and `redo()`, and the page's log, through `core.log()`.
   The shortcuts read a key press with `matchesShortcut()` of `@blockr/core/util`, in [`srcts/util/shortcuts.ts`][util-shortcuts].
 - **Tests:** [`storage.test.tsx`][react-storage-test] reads the controls of a storage plugin that each test sets, on the `CoreApi` for tests, [`stubCore()`](typescript/Stubs.html#stubcore).
-  Its tests sit under `drawnControls()`, `buttonsFromControls()`, `runButton()` and `useStorageControls()`.
+  Its tests sit under `storageControls()`, `buttonsFromControls()`, `runButton()` and `useStorageControls()`.
   The tests in [`shortcuts.test.ts`][react-shortcuts-test] press the keys of undo, of redo and of a button, with every set of modifiers.
 - **Reference:** the sections Storage controls and Shortcuts of the page [React SDK](typescript/React-SDK.html).
 
@@ -302,7 +304,7 @@ The dock draws the same controls in its navbar, with the same functions of the R
   The toolbar reads them afresh as it draws, and the shortcuts as the user presses a key.
 - **Calls:** the storage controls of the React SDK.
   The toolbar draws them with `useStorageControls()`, and runs a button on a click with `runButton()`.
-  The frontend gives `bindShortcuts()` the buttons that `buttonsFromControls()` takes from what `drawnControls()` gives.
+  The frontend gives `bindShortcuts()` the buttons that `buttonsFromControls()` takes from what `storageControls()` gives.
 - **Tests:** the tests under `the storage controls` in [`index.test.tsx`][basic-test] draw the controls of a storage plugin that each test sets.
   Those under `the toolbar` save and open a board through core's storage plugin, and those under `a locked board` draw the controls under each lock.
 - **Reference:** the section [basic](typescript/Basic-frontend-and-plugins.html#basic) of the page Basic frontend and plugins.

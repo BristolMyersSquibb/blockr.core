@@ -31,11 +31,9 @@ import type { Board } from "../types/board.ts";
 import type { BoardObject, CoreApi, Notification } from "../types/core-api.ts";
 import { idText, own } from "../internal/index.ts";
 
-/**
- * How long a message's toast shows before it goes, in milliseconds, its fade
- * included.
- */
-export const SHOWN_FOR = 5000;
+// How long a message's toast shows before it goes, in milliseconds, its fade
+// included.
+const SHOWN_FOR = 5000;
 
 /** The toasts of a frontend, which createToasts() gives. */
 export interface Toasts {
@@ -61,8 +59,8 @@ export interface Toasts {
  * comes or goes.
  * A rule that reads more than the notification, such as the view that the
  * page shows, has the frontend call update() as what it reads changes.
- * - A message's toast fades after SHOWN_FOR milliseconds, while a warning's or
- *   an error's toast stays until the user closes it.
+ * - A message's toast fades after five seconds, while a warning's or an
+ *   error's toast stays until the user closes it.
  * - A toast goes as soon as core withdraws its notification, or the rule no
  *   longer holds for it, and comes back, as the latest toast, where the rule
  *   holds for it again.

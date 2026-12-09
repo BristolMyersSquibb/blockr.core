@@ -51,7 +51,7 @@ export const REDO_SHORTCUTS = ["Mod+Shift+Z", "Mod+Y"] as const;
  * The function `buttons` gives the buttons as the user presses a key, so that
  * a key press runs what the frontend draws at that moment, as the buttons
  * among the storage controls that buttonsFromControls() gives of
- * drawnControls().
+ * storageControls().
  * In a text field, and in a control whose keys are its own, such as a select,
  * the shortcuts stay the field's own, so that they undo typing there.
  */

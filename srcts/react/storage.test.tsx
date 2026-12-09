@@ -6,23 +6,25 @@
 // A test fails where it logs an error that it does not capture with logged(),
 // so a test that captures none checks that nothing logged an error.
 
+import { act } from "react";
 import type { ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, test } from "vitest";
 import { step } from "@blockr/ui/stubs";
-import type { PluginClass, Storage, StorageControl } from "../store/index.ts";
+import type { Storage, StorageControl } from "../store/index.ts";
 import { HELLO, stubCore } from "../stubs/index.ts";
 import type { StubCore } from "../stubs/index.ts";
 import { createLog } from "../log/index.ts";
 import { logged } from "../testing/logged.ts";
-import { listedModules } from "../testing/plugins.ts";
-import { withoutPlugins, withPlugins } from "../testing/store.ts";
+import { storagePlugin } from "../testing/storage.ts";
+import type { Controls } from "../testing/storage.ts";
+import { withoutPlugins } from "../testing/store.ts";
 import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { LogLine } from "../types/log.ts";
 import { interned } from "../internal/index.ts";
-import { buttonsFromControls, drawnControls, runButton, useStorageControls } from "./index.ts";
-import type { DrawnControls, StorageButton } from "./index.ts";
+import { buttonsFromControls, runButton, storageControls, useStorageControls } from "./index.ts";
+import type { DrawnStorageControls, StorageButton } from "./index.ts";
 
 // The class of core's own storage plugin, which the app of the fixture hello
 // runs.
@@ -34,8 +36,6 @@ const SESSION = interned("blockr.test", "session_plugin");
 // The attributes of a line of the page's log about the storage plugin of
 // blockr.test.
 const ABOUT_SESSION = { "blockr.plugin.class_id": "session_plugin", "blockr.plugin.package": "blockr.test" };
-
-type Controls = (args: { core: CoreApi; plugin: PluginClassId }) => readonly StorageControl[];
 
 const stops: (() => void)[] = [];
 
@@ -50,38 +50,21 @@ async function stubbed(...args: Parameters<typeof stubCore>): Promise<StubCore> 
   return stub;
 }
 
-// A CoreApi for tests whose app runs the storage plugin of blockr.test in
-// place of core's own. The plugin's controls() gives what the test sets, and
-// its subscribe() calls back whenever the test sets them, unless the test
-// gives a subscribe() of its own.
+// A CoreApi for tests whose app runs the storage plugin of blockr.test,
+// "Session", in place of core's own, with what sets its controls and how many
+// listen to them, as storagePlugin() gives them.
 async function withStorage(controls: Controls, subscribe?: Storage["subscribe"]) {
-  let current = controls;
-  const listeners = new Set<() => void>();
-  const cls: PluginClass = {
-    id: SESSION,
-    storage: {
-      controls: (args) => current(args),
-      subscribe:
-        subscribe ??
-        ((listener) => {
-          listeners.add(listener);
-          return () => {
-            listeners.delete(listener);
-          };
-        }),
-    },
-  };
-  const stub = await stubbed({
-    hello: withPlugins({ "blockr.test": { session_plugin: { name: "Session", storage: true } } }, withoutPlugins(HELLO, FILE)),
-    ...listedModules([cls]),
-  });
+  const plugin = storagePlugin(controls, subscribe);
+  const stub = await stubbed(plugin.options);
   return {
-    ...stub,
-    set(next: Controls): void {
-      current = next;
-      for (const listener of [...listeners]) listener();
+    // The CoreApi of the board that is open, which core makes anew for each
+    // board that opens.
+    get core(): CoreApi {
+      return stub.core;
     },
-    listening: () => listeners.size,
+    settled: stub.settled,
+    set: plugin.set,
+    listening: plugin.listening,
   };
 }
 
@@ -106,22 +89,27 @@ function described(lines: readonly LogLine[]): unknown[] {
 }
 
 // Draws a component that shows the storage controls that useStorageControls()
-// gives, and keeps what it gave on each drawing.
+// gives for a CoreApi, and keeps what it gave on each drawing. Through
+// redraw(), the component draws again with another CoreApi, as React draws a
+// component whose props change.
 async function drawn(core: CoreApi) {
-  const given: (DrawnControls | undefined)[] = [];
-  function Controls(): ReactElement {
-    const controls = useStorageControls(core);
+  const given: (DrawnStorageControls | undefined)[] = [];
+  function Controls(props: { core: CoreApi }): ReactElement {
+    const controls = useStorageControls(props.core);
     given.push(controls);
     return <p>{controls === undefined ? "none" : JSON.stringify(shown(controls.controls))}</p>;
   }
   const el = document.createElement("div");
   const root = createRoot(el);
-  await step(() => {
-    root.render(<Controls />);
-  });
+  const redraw = (next: CoreApi): Promise<void> =>
+    step(() => {
+      root.render(<Controls core={next} />);
+    });
+  await redraw(core);
   return {
     given,
     text: () => el.textContent,
+    redraw,
     unmount: () =>
       step(() => {
         root.unmount();
@@ -129,13 +117,13 @@ async function drawn(core: CoreApi) {
   };
 }
 
-describe("drawnControls()", () => {
+describe("storageControls()", () => {
   test("gives undefined where the app runs no storage plugin, and core's own storage plugin by its class where the app runs no other", async () => {
     const none = await stubbed({ hello: withoutPlugins(HELLO, FILE) });
-    expect(drawnControls(none.core)).toBeUndefined();
+    expect(storageControls(none.core)).toBeUndefined();
 
     const own = await stubbed();
-    const controls = drawnControls(own.core);
+    const controls = storageControls(own.core);
     expect(controls?.plugin).toBe(FILE);
     expect(controls?.failure).toBeUndefined();
   });
@@ -161,7 +149,7 @@ describe("drawnControls()", () => {
     });
     calls.length = 0;
 
-    const controls = drawnControls(s.core);
+    const controls = storageControls(s.core);
     expect(calls).toHaveLength(1);
     expect(calls[0]?.core).toBe(s.core);
     expect(calls[0]?.plugin).toBe(SESSION);
@@ -173,25 +161,25 @@ describe("drawnControls()", () => {
     expect(controls?.failure).toBeUndefined();
   });
 
-  test("gives no control and why, naming the storage plugin's class, with what controls() threw as the cause, where controls() throws or gives what a frontend cannot read", async () => {
+  test("gives no control and why, naming the storage plugin by its name, with what controls() threw as the cause, where controls() throws or gives what a frontend cannot read", async () => {
     const down = new Error("No session.");
     const s = await withStorage(() => {
       throw down;
     });
 
-    const failed = drawnControls(s.core);
+    const failed = storageControls(s.core);
     expect(failed?.plugin).toBe(SESSION);
     expect([failed?.controls, failed?.sharedIds]).toEqual([[], []]);
-    expect(failed?.failure?.message).toBe('The storage controls of the plugin "session_plugin of blockr.test" failed: No session.');
+    expect(failed?.failure?.message).toBe('The storage controls of the plugin "Session" failed: No session.');
     expect(failed?.failure?.cause).toBe(down);
 
     // No list, a control that is no object, and a menu whose items are no
     // list.
     for (const given of [undefined, [null], [{ kind: "menu", id: "versions", label: "Versions", items: 3 }]]) {
       s.set(() => given as unknown as readonly StorageControl[]);
-      const unread = drawnControls(s.core);
+      const unread = storageControls(s.core);
       expect(unread?.controls, JSON.stringify(given)).toEqual([]);
-      expect(unread?.failure?.message).toMatch(/^The storage controls of the plugin "session_plugin of blockr\.test" failed: /);
+      expect(unread?.failure?.message).toMatch(/^The storage controls of the plugin "Session" failed: /);
       expect(unread?.failure?.cause).toBeInstanceOf(TypeError);
     }
   });
@@ -266,12 +254,12 @@ describe("useStorageControls()", () => {
     await page.unmount();
   });
 
-  test("gives what drawnControls() gives, and draws again as the storage's subscribe() calls back and as the board changes, until the component goes", async () => {
+  test("gives what storageControls() gives, and draws again as the storage's subscribe() calls back and as the board changes, until the component goes", async () => {
     const named: Controls = ({ core }) => [{ kind: "status", id: "board", text: core.store.board().name }];
     const s = await withStorage(named);
     const page = await drawn(s.core);
     expect(page.text()).toBe(JSON.stringify([s.core.store.board().name]));
-    expect(page.given.at(-1)).toEqual(drawnControls(s.core));
+    expect(page.given.at(-1)).toEqual(storageControls(s.core));
     expect(s.listening()).toBe(1);
 
     await step(() => {
@@ -291,7 +279,7 @@ describe("useStorageControls()", () => {
     expect(s.listening()).toBe(0);
   });
 
-  test("logs each problem once as it comes, as a line of blockr.core that names the storage plugin's class, and again only after it went", async () => {
+  test("logs each problem once as it comes, as a line of blockr.core whose attributes name the storage plugin's class, and again only after it went", async () => {
     const down = new Error("No session.");
     const throwing: Controls = () => {
       throw down;
@@ -337,7 +325,7 @@ describe("useStorageControls()", () => {
     } finally {
       reported.restore();
     }
-    const failed = ["blockr.core", 'The storage controls of the plugin "session_plugin of blockr.test" failed: No session.', ABOUT_SESSION, down];
+    const failed = ["blockr.core", 'The storage controls of the plugin "Session" failed: No session.', ABOUT_SESSION, down];
     const shared = [
       "blockr.core",
       'Storage controls of one list of the plugin "session_plugin of blockr.test" share the ids "save", so only the first of each draws.',
@@ -347,7 +335,7 @@ describe("useStorageControls()", () => {
     expect(seen).toEqual([[failed], [failed], [failed, shared], [failed, shared, failed]]);
   });
 
-  test("logs why subscribe() failed as a line of blockr.core that names the storage plugin's class, and still draws the controls", async () => {
+  test("gives no control and why where subscribe() throws, naming the storage plugin by its name, and logs why once, with what subscribe() threw as the cause", async () => {
     const closed = new Error("No channel.");
     const s = await withStorage(
       () => [button("save", "Save")],
@@ -359,13 +347,73 @@ describe("useStorageControls()", () => {
     let lines: readonly LogLine[];
     try {
       const page = await drawn(s.core);
-      expect(page.text()).toBe(JSON.stringify(["Save"]));
+      expect(page.text()).toBe(JSON.stringify([]));
+      const failed = page.given.at(-1);
+      expect(failed?.plugin).toBe(SESSION);
+      expect(failed?.failure?.message).toBe('The storage controls of the plugin "Session" failed: No channel.');
+      expect(failed?.failure?.cause).toBe(closed);
+
+      // The component draws again as the board changes, with the same failure.
+      await step(() => {
+        s.core.store.apply({ name: "Renamed" });
+      });
+      expect(page.text()).toBe(JSON.stringify([]));
+      expect(page.given.at(-1)?.failure).toBe(failed?.failure);
       await page.unmount();
     } finally {
       reported.restore();
       lines = reported.errors();
     }
-    expect(lines.map((line) => [line.package, line.message, line.attributes])).toEqual([["blockr.core", "No channel.", ABOUT_SESSION]]);
-    expect(lines[0]?.error).toBe(closed);
+    expect(described(lines)).toEqual([["blockr.core", 'The storage controls of the plugin "Session" failed: No channel.', ABOUT_SESSION, closed]]);
+  });
+
+  test("calls subscribe() again as it gets the CoreApi of the next board, so that a failure of subscribe() holds while its board is open", async () => {
+    const closed = new Error("No channel.");
+    // Who listens to the storage, whose subscribe() throws as it is first
+    // called.
+    const listeners = new Set<() => void>();
+    let refusals = 1;
+    const s = await withStorage(
+      () => [button("save", "Save")],
+      (listener) => {
+        if (refusals > 0) {
+          refusals--;
+          throw closed;
+        }
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    );
+    const reported = logged();
+    let lines: readonly LogLine[];
+    try {
+      const page = await drawn(s.core);
+      expect(page.given.at(-1)?.failure?.cause).toBe(closed);
+
+      // The next board opens, under another name, which starts core again.
+      await act(async () => {
+        await s.core.store.open(JSON.stringify({ ...HELLO.board, board: { ...HELLO.board.board, name: "Next" } }));
+        await s.settled();
+      });
+      await page.redraw(s.core);
+      expect(page.given.at(-1)?.failure).toBeUndefined();
+      expect(page.text()).toBe(JSON.stringify(["Save"]));
+      expect(listeners.size).toBe(1);
+
+      await step(() => {
+        s.set(() => [{ kind: "status", id: "saved", text: "Saved" }]);
+        for (const listener of [...listeners]) listener();
+      });
+      expect(page.text()).toBe(JSON.stringify(["Saved"]));
+
+      await page.unmount();
+      expect(listeners.size).toBe(0);
+    } finally {
+      reported.restore();
+      lines = reported.errors();
+    }
+    expect(described(lines)).toEqual([["blockr.core", 'The storage controls of the plugin "Session" failed: No channel.', ABOUT_SESSION, closed]]);
   });
 });

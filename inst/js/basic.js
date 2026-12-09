@@ -2,7 +2,7 @@
 import { flushSync as flushSync2 } from "react-dom";
 import { createRoot as createRoot2 } from "react-dom/client";
 import { createToasts } from "@blockr/core/components";
-import { bindShortcuts, buttonsFromControls, drawnControls } from "@blockr/core/react";
+import { bindShortcuts, buttonsFromControls, storageControls } from "@blockr/core/react";
 
 // srcts/modules/basic/board.tsx
 import { useCallback as useCallback5, useMemo as useMemo2, useState as useState7 } from "react";
@@ -966,7 +966,7 @@ function render({ el, core }) {
     root.render(/* @__PURE__ */ jsx12(BasicBoard, { front }));
   });
   shown.measure();
-  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(drawnControls(core)?.controls ?? []));
+  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(storageControls(core)?.controls ?? []));
   drawn.set(el, front);
   return () => {
     if (drawn.get(el) === front) drawn.delete(el);

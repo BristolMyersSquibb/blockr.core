@@ -246,7 +246,6 @@ export {
   BlockIcon,
   NameField,
   NotificationList,
-  SHOWN_FOR,
   StatusDot,
   concerned,
   createToasts,

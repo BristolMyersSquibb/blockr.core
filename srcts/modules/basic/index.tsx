@@ -47,7 +47,7 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { createToasts } from "../../components/index.ts";
-import { bindShortcuts, buttonsFromControls, drawnControls } from "../../react/index.ts";
+import { bindShortcuts, buttonsFromControls, storageControls } from "../../react/index.ts";
 import type { PluginClass } from "../../store/index.ts";
 import type { PluginClassId } from "../../types/board.ts";
 import type { CoreApi, Notification } from "../../types/core-api.ts";
@@ -95,7 +95,7 @@ function render({ el, core }: { el: HTMLElement; core: CoreApi; plugin: PluginCl
   });
   shown.measure();
 
-  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(drawnControls(core)?.controls ?? []));
+  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(storageControls(core)?.controls ?? []));
   drawn.set(el, front);
   return () => {
     if (drawn.get(el) === front) drawn.delete(el);

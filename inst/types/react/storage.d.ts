@@ -7,20 +7,22 @@ export type StorageButton = Extract<StorageControl, {
     readonly kind: "button";
 }>;
 /** The storage controls of the app's storage plugin, as a frontend draws them. */
-export interface DrawnControls {
+export interface DrawnStorageControls {
     /** The id of the storage plugin's class, which controls() was given. */
     readonly plugin: PluginClassId;
     /**
      * The controls, in the order in which controls() gave them: the first of
      * those of one list that share an id, of the kinds that a frontend knows,
      * and each menu with the same of its items.
-     * It holds none where controls() failed.
+     * It holds none if the controls failed.
      */
     readonly controls: readonly StorageControl[];
     /**
-     * Why controls() failed, where it threw or gave what a frontend cannot
-     * read, so that no control draws: an Error that names the storage plugin's
-     * class, whose cause is what controls() threw.
+     * Why the controls failed, so that no control draws: controls() threw or
+     * gave what a frontend cannot read, or, as useStorageControls() gives it,
+     * the storage's subscribe() threw.
+     * It is an Error that names the storage plugin by its name among the app's
+     * plugins, and whose cause is what the plugin's code threw.
      */
     readonly failure?: Error;
     /**
@@ -31,7 +33,7 @@ export interface DrawnControls {
 }
 /**
  * The storage controls of the app's storage plugin as a frontend draws them,
- * or undefined where the app runs no storage plugin.
+ * or undefined if the app runs no storage plugin.
  * It calls the storage's controls() with `core` and the id of the storage
  * plugin's class, and keeps of what it gives the controls that a frontend
  * draws, as `controls` says.
@@ -39,19 +41,24 @@ export interface DrawnControls {
  * a key, so that it draws and runs what controls() gives at that moment.
  * The hook useStorageControls() calls it as a component draws.
  */
-export declare function drawnControls(core: CoreApi): DrawnControls | undefined;
+export declare function storageControls(core: CoreApi): DrawnStorageControls | undefined;
 /**
- * The storage controls of the app's storage plugin as drawnControls() gives
- * them, or undefined where the app runs no storage plugin, for a component
- * that draws them.
+ * The storage controls of the app's storage plugin as storageControls() gives
+ * them, or undefined if the app runs no storage plugin, for a component that
+ * draws them.
  * The component draws again whenever the storage's subscribe() calls back,
  * and as the board changes.
+ * If subscribe() throws, the hook gives no control, and gives why as
+ * `failure`, as for a controls() that throws, since the controls would no
+ * longer follow the plugin.
+ * The failure holds until the hook gets the CoreApi of the next board, for
+ * which it calls subscribe() again.
  * The page's log gets each problem that the hook finds once, rather than as
- * each drawing finds it again, as a line of blockr.core that names the storage
- * plugin's class: why controls() failed, with its stack, which ids two
- * controls of one list share, and why subscribe() failed.
+ * each drawing finds it again, as a line of blockr.core whose attributes name
+ * the storage plugin's class: why the controls failed, with the stack of what
+ * the plugin's code threw, and which ids two controls of one list share.
  */
-export declare function useStorageControls(core: CoreApi): DrawnControls | undefined;
+export declare function useStorageControls(core: CoreApi): DrawnStorageControls | undefined;
 /**
  * The buttons among the storage controls, those inside menus too, in the
  * order in which a frontend draws them.

@@ -5829,8 +5829,8 @@ var init_edits = __esm({
 });
 
 // srcts/react/storage.ts
-import { useEffect, useReducer, useRef as useRef3 } from "react";
-function drawnControls(core) {
+import { useEffect, useMemo as useMemo2, useRef as useRef3, useSyncExternalStore as useSyncExternalStore2 } from "react";
+function storageControls(core) {
   const found = core.plugins.storage();
   if (found === void 0) return void 0;
   const { plugin, storage } = found;
@@ -5839,28 +5839,19 @@ function drawnControls(core) {
     const controls = distinct(storage.controls({ core, plugin }), shared);
     return { plugin, controls, sharedIds: [...shared] };
   } catch (error) {
-    const failure = new Error(`The storage controls of the plugin "${idText(plugin)}" failed: ${errorMessage(error)}`, { cause: error });
-    return { plugin, controls: [], failure, sharedIds: [] };
+    return { plugin, controls: [], failure: controlsFailure(core, plugin, error), sharedIds: [] };
   }
 }
 function useStorageControls(core) {
   const storage = core.plugins.storage();
-  const [, redraw] = useReducer((n) => n + 1, 0);
-  useEffect(() => {
-    if (storage?.storage.subscribe === void 0) return void 0;
-    try {
-      return storage.storage.subscribe(redraw);
-    } catch (error) {
-      core.log("blockr.core").error(asError(error), idAttributes("blockr.plugin.class_id", storage.plugin));
-      return void 0;
-    }
-  }, [core, storage]);
+  const followed = useMemo2(() => followStorage(core, storage), [core, storage]);
+  const changes2 = useSyncExternalStore2(followed.subscribe, followed.snapshot);
   useBoard(core);
-  const drawn3 = drawnControls(core);
+  const drawn3 = storage !== void 0 && changes2 instanceof Error ? { plugin: storage.plugin, controls: [], failure: changes2, sharedIds: [] } : storageControls(core);
   const logged = useRef3({});
   useEffect(() => {
     const failure = drawn3?.failure;
-    const shared = drawn3 === void 0 || drawn3.sharedIds.length === 0 ? void 0 : sharedMessage(drawn3);
+    const shared = drawn3 === void 0 || drawn3.sharedIds.length === 0 ? void 0 : `Storage controls of one list of the plugin "${idText(drawn3.plugin)}" share the ids ${quoted(drawn3.sharedIds)}, so only the first of each draws.`;
     const last = logged.current;
     logged.current = { failure: failure?.message, shared };
     if (drawn3 === void 0) return;
@@ -5884,8 +5875,28 @@ async function runButton(core, button) {
     core.log("blockr.core").error(asError(error));
   }
 }
-function sharedMessage({ plugin, sharedIds }) {
-  return `Storage controls of one list of the plugin "${idText(plugin)}" share the ids ${quoted(sharedIds)}, so only the first of each draws.`;
+function followStorage(core, found) {
+  let changes2 = 0;
+  let failure;
+  return {
+    subscribe: (changed) => {
+      if (found?.storage.subscribe === void 0) return () => void 0;
+      try {
+        return found.storage.subscribe(() => {
+          changes2++;
+          changed();
+        });
+      } catch (error) {
+        failure = controlsFailure(core, found.plugin, error);
+        return () => void 0;
+      }
+    },
+    snapshot: () => failure ?? changes2
+  };
+}
+function controlsFailure(core, plugin, error) {
+  const name2 = core.plugins.appPlugins().get(plugin)?.name ?? idText(plugin);
+  return new Error(`The storage controls of the plugin "${name2}" failed: ${errorMessage(error)}`, { cause: error });
 }
 function distinct(list, shared) {
   const seen = /* @__PURE__ */ new Set();
@@ -6010,10 +6021,10 @@ var init_blocks2 = __esm({
 });
 
 // srcts/ui/edits.ts
-import { useMemo as useMemo2, useState as useState4 } from "react";
+import { useMemo as useMemo3, useState as useState4 } from "react";
 function useEdits(core) {
   const [refusal2, setRefusal] = useState4(null);
-  return useMemo2(() => {
+  return useMemo3(() => {
     const opts = { notifier: () => void 0 };
     function run(title, target2, given) {
       setRefusal(null);
@@ -6240,7 +6251,7 @@ var init_ui2 = __esm({
 });
 
 // srcts/picker/picker.tsx
-import { useMemo as useMemo3, useState as useState7 } from "react";
+import { useMemo as useMemo4, useState as useState7 } from "react";
 import { flushSync as flushSync4 } from "react-dom";
 import { Button as Button4, ComboBox, ComboBoxItem as ComboBoxItem2, ComboBoxSection, Form, Select, SelectItem, Text as Text2, TextField } from "@blockr/ui";
 import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
@@ -6259,7 +6270,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const [errors, setErrors] = useState7({});
   const [busy, setBusy] = useState7(false);
   const takes = mode.kind === "after" || mode.kind === "on";
-  const options = useMemo3(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
+  const options = useMemo4(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
   const search = useSearch(
     options,
     (item2) => [item2.name, item2.description, item2.registryId.id, item2.category, item2.pkg ?? "", ...item2.keywords],
@@ -14793,7 +14804,7 @@ init_react();
 
 // srcts/modules/basic/board.tsx
 init_card();
-import { useCallback as useCallback6, useMemo as useMemo4, useState as useState13 } from "react";
+import { useCallback as useCallback6, useMemo as useMemo5, useState as useState13 } from "react";
 import { Button as Button9, Icon as Icon5, Text as Text4, Toast, ToastContent, ToastRegion } from "@blockr/ui";
 init_icons();
 init_react();
@@ -14801,7 +14812,7 @@ init_ui2();
 
 // srcts/modules/basic/card.tsx
 init_card();
-import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect3, useRef as useRef5, useSyncExternalStore as useSyncExternalStore2 } from "react";
+import { memo, useCallback as useCallback3, useLayoutEffect as useLayoutEffect3, useRef as useRef5, useSyncExternalStore as useSyncExternalStore3 } from "react";
 import { Disclosure, DisclosureHeader, DisclosurePanel } from "@blockr/ui";
 init_react();
 init_ui2();
@@ -14895,7 +14906,7 @@ var BlockCard = memo(function BlockCard2({ id: id2, block }) {
 });
 function StackGroup({ id: id2, stack, children }) {
   const { groups } = useFrontEnd();
-  const collapsed = useSyncExternalStore2(groups.subscribe, () => groups.collapsed(id2));
+  const collapsed = useSyncExternalStore3(groups.subscribe, () => groups.collapsed(id2));
   const color2 = stack.color ?? void 0;
   return /* @__PURE__ */ jsx16(
     "section",
@@ -15009,7 +15020,7 @@ init_card();
 init_react();
 init_ui2();
 init_internal();
-import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect4, useRef as useRef6, useSyncExternalStore as useSyncExternalStore3 } from "react";
+import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect4, useRef as useRef6, useSyncExternalStore as useSyncExternalStore4 } from "react";
 import { Disclosure as Disclosure2, DisclosureHeader as DisclosureHeader2, DisclosurePanel as DisclosurePanel2 } from "@blockr/ui";
 import { jsx as jsx19, jsxs as jsxs15 } from "react/jsx-runtime";
 function createSections() {
@@ -15057,7 +15068,7 @@ function PluginSection({ id: id2, plugin }) {
   const { core, inView: inView2, sections } = useFrontEnd();
   const notified = useNotified(core, { plugin: id2 });
   const pills = usePills(notified);
-  const collapsed = useSyncExternalStore3(sections.subscribe, () => sections.collapsed(id2));
+  const collapsed = useSyncExternalStore4(sections.subscribe, () => sections.collapsed(id2));
   const ref = useRef6(null);
   useLayoutEffect4(() => {
     const el = ref.current;
@@ -15304,7 +15315,7 @@ function BasicBoard({ front }) {
 function Page() {
   const { core } = useFrontEnd();
   const board = useBoard(core);
-  const items = useMemo4(() => layoutItems(board), [board]);
+  const items = useMemo5(() => layoutItems(board), [board]);
   const [options, setOptions] = useState13(false);
   const close = useCallback6(() => {
     setOptions(false);
@@ -15475,7 +15486,7 @@ function render({ el, core }) {
     root.render(/* @__PURE__ */ jsx22(BasicBoard, { front }));
   });
   shown2.measure();
-  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(drawnControls(core)?.controls ?? []));
+  const unbind = bindShortcuts(doc, core, () => buttonsFromControls(storageControls(core)?.controls ?? []));
   drawn2.set(el, front);
   return () => {
     if (drawn2.get(el) === front) drawn2.delete(el);
@@ -15512,7 +15523,7 @@ init_react();
 init_card();
 init_react();
 init_ui2();
-import { useCallback as useCallback9, useMemo as useMemo6 } from "react";
+import { useCallback as useCallback9, useMemo as useMemo7 } from "react";
 import { Button as Button11, Cell, Column, Disclosure as Disclosure3, DisclosureHeader as DisclosureHeader3, DisclosurePanel as DisclosurePanel3, Row, Table, TableBody, TableHeader } from "@blockr/ui";
 
 // srcts/modules/edit-board/blocks.tsx
@@ -15524,7 +15535,7 @@ init_internal();
 init_card();
 init_ui2();
 init_internal();
-import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect3, useLayoutEffect as useLayoutEffect5, useMemo as useMemo5, useRef as useRef8, useState as useState14 } from "react";
+import { useCallback as useCallback7, useContext as useContext2, useEffect as useEffect3, useLayoutEffect as useLayoutEffect5, useMemo as useMemo6, useRef as useRef8, useState as useState14 } from "react";
 import { Button as Button10 } from "@blockr/ui";
 import { TableStateContext } from "react-aria-components";
 import { jsx as jsx23, jsxs as jsxs18 } from "react/jsx-runtime";
@@ -15595,7 +15606,7 @@ function useMenus(core) {
     },
     [ended]
   );
-  return useMemo5(() => ({ refusal: refusal2, shown: shown2, open, close, back }), [refusal2, shown2, open, close, back]);
+  return useMemo6(() => ({ refusal: refusal2, shown: shown2, open, close, back }), [refusal2, shown2, open, close, back]);
 }
 function MenuButton({ menus, target: target2, place, label }) {
   const ref = useRef8(null);
@@ -15834,7 +15845,7 @@ function VariadicInput2({ input: input2, place }) {
 }
 
 // srcts/modules/edit-board/selection.ts
-import { useCallback as useCallback8, useSyncExternalStore as useSyncExternalStore4 } from "react";
+import { useCallback as useCallback8, useSyncExternalStore as useSyncExternalStore5 } from "react";
 function useSelected(core) {
   const subscribe = useCallback8(
     (notify) => core.selection.subscribe(() => {
@@ -15842,7 +15853,7 @@ function useSelected(core) {
     }),
     [core]
   );
-  return useSyncExternalStore4(subscribe, () => core.selection.get());
+  return useSyncExternalStore5(subscribe, () => core.selection.get());
 }
 function selectedIds(selected, kind) {
   return new Set(selected.flatMap((object2) => idOf2(object2, kind) ?? []));
@@ -16027,7 +16038,7 @@ function ObjectsTable({
   rows
 }) {
   const selected = useSelected(core);
-  const keys = useMemo6(() => selectedIds(selected, kind), [selected, kind]);
+  const keys = useMemo7(() => selectedIds(selected, kind), [selected, kind]);
   const offered = useBoard(core, () => rows.flatMap(({ id: id2 }) => core.boardActions.on(objectOf(kind, id2)).length > 0 ? [id2] : []));
   const actions = offered.length > 0;
   const span = columns.length + (actions ? 1 : 0);

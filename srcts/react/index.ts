@@ -30,7 +30,7 @@ export { useBoard, useHistory, useNotified, useOutput, useRequest, useStatus, us
 export type { Answered, OutputSnapshot, RequestOptions } from "./hooks.ts";
 export { runCommand } from "./edits.ts";
 export { bindShortcuts, REDO_SHORTCUTS, UNDO_SHORTCUTS } from "./shortcuts.ts";
-export { buttonsFromControls, drawnControls, runButton, useStorageControls } from "./storage.ts";
-export type { DrawnControls, StorageButton } from "./storage.ts";
+export { buttonsFromControls, runButton, storageControls, useStorageControls } from "./storage.ts";
+export type { DrawnStorageControls, StorageButton } from "./storage.ts";
 export { outputRenderer, reactModule } from "./module.tsx";
 export type { ModuleProps, OutputProps } from "./module.tsx";

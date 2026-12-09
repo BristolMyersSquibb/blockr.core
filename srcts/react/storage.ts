@@ -11,16 +11,17 @@
 // 3. It leaves out a control of a kind that it does not know.
 // 4. It draws the controls that are left in the order in which controls()
 //    gives them.
-// Where controls() throws, or gives what the frontend cannot read, no control
-// draws, and the frontend shows a warning in their place. Core's basic
-// frontend draws them in its toolbar (../modules/basic/toolbar.tsx), and the
-// dock in its navbar
+// If controls() throws, or gives what the frontend cannot read, no control
+// draws, and the frontend shows a warning in their place. The same holds if
+// the storage's subscribe() throws, since the controls would then no longer
+// follow the plugin. Core's basic frontend draws them in its toolbar
+// (../modules/basic/toolbar.tsx), and the dock in its navbar
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-storage-plugins-controls).
-// The storage plugin's controls() returns the controls at once, so where it
-// throws, its code failed: the page's log gets the error with its stack, under
-// an Error that names the plugin's class.
+// The storage plugin's controls() and subscribe() return at once, so if one of
+// them throws, the plugin's code failed: the page's log gets the error with its
+// stack, under an Error that names the plugin as the page names it.
 
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { StorageControl } from "../store/index.ts";
 import type { PluginClassId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
@@ -37,20 +38,22 @@ export type StorageButton = Extract<
 >;
 
 /** The storage controls of the app's storage plugin, as a frontend draws them. */
-export interface DrawnControls {
+export interface DrawnStorageControls {
   /** The id of the storage plugin's class, which controls() was given. */
   readonly plugin: PluginClassId;
   /**
    * The controls, in the order in which controls() gave them: the first of
    * those of one list that share an id, of the kinds that a frontend knows,
    * and each menu with the same of its items.
-   * It holds none where controls() failed.
+   * It holds none if the controls failed.
    */
   readonly controls: readonly StorageControl[];
   /**
-   * Why controls() failed, where it threw or gave what a frontend cannot
-   * read, so that no control draws: an Error that names the storage plugin's
-   * class, whose cause is what controls() threw.
+   * Why the controls failed, so that no control draws: controls() threw or
+   * gave what a frontend cannot read, or, as useStorageControls() gives it,
+   * the storage's subscribe() threw.
+   * It is an Error that names the storage plugin by its name among the app's
+   * plugins, and whose cause is what the plugin's code threw.
    */
   readonly failure?: Error;
   /**
@@ -64,7 +67,7 @@ const KINDS: ReadonlySet<string> = new Set(["button", "menu", "status"]);
 
 /**
  * The storage controls of the app's storage plugin as a frontend draws them,
- * or undefined where the app runs no storage plugin.
+ * or undefined if the app runs no storage plugin.
  * It calls the storage's controls() with `core` and the id of the storage
  * plugin's class, and keeps of what it gives the controls that a frontend
  * draws, as `controls` says.
@@ -72,7 +75,7 @@ const KINDS: ReadonlySet<string> = new Set(["button", "menu", "status"]);
  * a key, so that it draws and runs what controls() gives at that moment.
  * The hook useStorageControls() calls it as a component draws.
  */
-export function drawnControls(core: CoreApi): DrawnControls | undefined {
+export function storageControls(core: CoreApi): DrawnStorageControls | undefined {
   const found = core.plugins.storage();
   if (found === undefined) return undefined;
   const { plugin, storage } = found;
@@ -81,42 +84,45 @@ export function drawnControls(core: CoreApi): DrawnControls | undefined {
     const controls = distinct(storage.controls({ core, plugin }), shared);
     return { plugin, controls, sharedIds: [...shared] };
   } catch (error) {
-    const failure = new Error(`The storage controls of the plugin "${idText(plugin)}" failed: ${errorMessage(error)}`, { cause: error });
-    return { plugin, controls: [], failure, sharedIds: [] };
+    return { plugin, controls: [], failure: controlsFailure(core, plugin, error), sharedIds: [] };
   }
 }
 
 /**
- * The storage controls of the app's storage plugin as drawnControls() gives
- * them, or undefined where the app runs no storage plugin, for a component
- * that draws them.
+ * The storage controls of the app's storage plugin as storageControls() gives
+ * them, or undefined if the app runs no storage plugin, for a component that
+ * draws them.
  * The component draws again whenever the storage's subscribe() calls back,
  * and as the board changes.
+ * If subscribe() throws, the hook gives no control, and gives why as
+ * `failure`, as for a controls() that throws, since the controls would no
+ * longer follow the plugin.
+ * The failure holds until the hook gets the CoreApi of the next board, for
+ * which it calls subscribe() again.
  * The page's log gets each problem that the hook finds once, rather than as
- * each drawing finds it again, as a line of blockr.core that names the storage
- * plugin's class: why controls() failed, with its stack, which ids two
- * controls of one list share, and why subscribe() failed.
+ * each drawing finds it again, as a line of blockr.core whose attributes name
+ * the storage plugin's class: why the controls failed, with the stack of what
+ * the plugin's code threw, and which ids two controls of one list share.
  */
-export function useStorageControls(core: CoreApi): DrawnControls | undefined {
+export function useStorageControls(core: CoreApi): DrawnStorageControls | undefined {
   const storage = core.plugins.storage();
-  const [, redraw] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => {
-    if (storage?.storage.subscribe === undefined) return undefined;
-    try {
-      return storage.storage.subscribe(redraw);
-    } catch (error) {
-      core.log("blockr.core").error(asError(error), idAttributes("blockr.plugin.class_id", storage.plugin));
-      return undefined;
-    }
-  }, [core, storage]);
+  // The same object while the board is open, so that React subscribes once.
+  const followed = useMemo(() => followStorage(core, storage), [core, storage]);
+  const changes = useSyncExternalStore(followed.subscribe, followed.snapshot);
   useBoard(core);
-  const drawn = drawnControls(core);
+  const drawn =
+    storage !== undefined && changes instanceof Error
+      ? { plugin: storage.plugin, controls: [], failure: changes, sharedIds: [] }
+      : storageControls(core);
 
   // The problems that the page's log got last, by their messages.
   const logged = useRef<{ failure?: string; shared?: string }>({});
   useEffect(() => {
     const failure = drawn?.failure;
-    const shared = drawn === undefined || drawn.sharedIds.length === 0 ? undefined : sharedMessage(drawn);
+    const shared =
+      drawn === undefined || drawn.sharedIds.length === 0
+        ? undefined
+        : `Storage controls of one list of the plugin "${idText(drawn.plugin)}" share the ids ${quoted(drawn.sharedIds)}, so only the first of each draws.`;
     const last = logged.current;
     logged.current = { failure: failure?.message, shared };
     if (drawn === undefined) return;
@@ -157,10 +163,36 @@ export async function runButton(core: Pick<CoreApi, "log">, button: StorageButto
   }
 }
 
-// The line of the page's log that names the ids that two controls of one list
-// share.
-function sharedMessage({ plugin, sharedIds }: DrawnControls): string {
-  return `Storage controls of one list of the plugin "${idText(plugin)}" share the ids ${quoted(sharedIds)}, so only the first of each draws.`;
+// The storage's subscribe() as useSyncExternalStore() follows a store: each
+// call back counts as a change, and the snapshot is the count of changes. If
+// subscribe() throws, the snapshot is why, as an Error, which React reads as it
+// checks the snapshot once it has subscribed, and so draws the component again.
+function followStorage(core: CoreApi, found: ReturnType<CoreApi["plugins"]["storage"]>) {
+  let changes = 0;
+  let failure: Error | undefined;
+  return {
+    subscribe: (changed: () => void): (() => void) => {
+      if (found?.storage.subscribe === undefined) return () => undefined;
+      try {
+        return found.storage.subscribe(() => {
+          changes++;
+          changed();
+        });
+      } catch (error) {
+        failure = controlsFailure(core, found.plugin, error);
+        return () => undefined;
+      }
+    },
+    snapshot: (): number | Error => failure ?? changes,
+  };
+}
+
+// Why the storage controls failed: an Error that names the storage plugin by
+// its name among the app's plugins, as the page names it, and whose cause is
+// what the plugin's code threw.
+function controlsFailure(core: CoreApi, plugin: PluginClassId, error: unknown): Error {
+  const name = core.plugins.appPlugins().get(plugin)?.name ?? idText(plugin);
+  return new Error(`The storage controls of the plugin "${name}" failed: ${errorMessage(error)}`, { cause: error });
 }
 
 // The controls of a list that a frontend draws: the first of those that share

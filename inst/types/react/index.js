@@ -460,9 +460,9 @@ function isBatch(target) {
 }
 
 // srcts/react/storage.ts
-import { useEffect, useReducer, useRef as useRef2 } from "react";
+import { useEffect, useMemo as useMemo2, useRef as useRef2, useSyncExternalStore as useSyncExternalStore2 } from "react";
 var KINDS = /* @__PURE__ */ new Set(["button", "menu", "status"]);
-function drawnControls(core) {
+function storageControls(core) {
   const found = core.plugins.storage();
   if (found === void 0) return void 0;
   const { plugin, storage } = found;
@@ -471,28 +471,19 @@ function drawnControls(core) {
     const controls = distinct(storage.controls({ core, plugin }), shared);
     return { plugin, controls, sharedIds: [...shared] };
   } catch (error) {
-    const failure = new Error(`The storage controls of the plugin "${idText(plugin)}" failed: ${errorMessage(error)}`, { cause: error });
-    return { plugin, controls: [], failure, sharedIds: [] };
+    return { plugin, controls: [], failure: controlsFailure(core, plugin, error), sharedIds: [] };
   }
 }
 function useStorageControls(core) {
   const storage = core.plugins.storage();
-  const [, redraw] = useReducer((n) => n + 1, 0);
-  useEffect(() => {
-    if (storage?.storage.subscribe === void 0) return void 0;
-    try {
-      return storage.storage.subscribe(redraw);
-    } catch (error) {
-      core.log("blockr.core").error(asError(error), idAttributes("blockr.plugin.class_id", storage.plugin));
-      return void 0;
-    }
-  }, [core, storage]);
+  const followed = useMemo2(() => followStorage(core, storage), [core, storage]);
+  const changes = useSyncExternalStore2(followed.subscribe, followed.snapshot);
   useBoard(core);
-  const drawn = drawnControls(core);
+  const drawn = storage !== void 0 && changes instanceof Error ? { plugin: storage.plugin, controls: [], failure: changes, sharedIds: [] } : storageControls(core);
   const logged = useRef2({});
   useEffect(() => {
     const failure = drawn?.failure;
-    const shared = drawn === void 0 || drawn.sharedIds.length === 0 ? void 0 : sharedMessage(drawn);
+    const shared = drawn === void 0 || drawn.sharedIds.length === 0 ? void 0 : `Storage controls of one list of the plugin "${idText(drawn.plugin)}" share the ids ${quoted(drawn.sharedIds)}, so only the first of each draws.`;
     const last = logged.current;
     logged.current = { failure: failure?.message, shared };
     if (drawn === void 0) return;
@@ -516,8 +507,28 @@ async function runButton(core, button) {
     core.log("blockr.core").error(asError(error));
   }
 }
-function sharedMessage({ plugin, sharedIds }) {
-  return `Storage controls of one list of the plugin "${idText(plugin)}" share the ids ${quoted(sharedIds)}, so only the first of each draws.`;
+function followStorage(core, found) {
+  let changes = 0;
+  let failure;
+  return {
+    subscribe: (changed) => {
+      if (found?.storage.subscribe === void 0) return () => void 0;
+      try {
+        return found.storage.subscribe(() => {
+          changes++;
+          changed();
+        });
+      } catch (error) {
+        failure = controlsFailure(core, found.plugin, error);
+        return () => void 0;
+      }
+    },
+    snapshot: () => failure ?? changes
+  };
+}
+function controlsFailure(core, plugin, error) {
+  const name = core.plugins.appPlugins().get(plugin)?.name ?? idText(plugin);
+  return new Error(`The storage controls of the plugin "${name}" failed: ${errorMessage(error)}`, { cause: error });
 }
 function distinct(list, shared) {
   const seen = /* @__PURE__ */ new Set();
@@ -645,11 +656,11 @@ export {
   UNDO_SHORTCUTS,
   bindShortcuts,
   buttonsFromControls,
-  drawnControls,
   outputRenderer,
   reactModule,
   runButton,
   runCommand,
+  storageControls,
   useBoard,
   useHistory,
   useNotified,
