@@ -378,7 +378,7 @@ interface Undone extends Step {
 interface History {
   readonly undo: readonly Step[];
   readonly redo: readonly Undone[];
-  readonly dropped: number;
+  readonly lastDropped: number;
 }
 
 // The most steps that the undo list keeps.
@@ -401,7 +401,7 @@ export function createStore(options: StoreOptions = {}): Store {
   const hello = options.hello;
   const registry: ReadonlyMap<RegistryId, RegistryEntry> = hello === undefined ? new Map() : blockRegistry(hello);
   const packages: Readonly<Record<string, string>> = hello?.packages ?? {};
-  const history = signal<History>({ undo: [], redo: [], dropped: 0 });
+  const history = signal<History>({ undo: [], redo: [], lastDropped: 0 });
   const subscribers = new Set<(change: Change, board: Board) => void>();
   // Whether the store opens a board, or has opened one, which it does once.
   let opening = false;
@@ -621,8 +621,8 @@ export function createStore(options: StoreOptions = {}): Store {
         const over = undo.length - KEPT_UNDO_STEPS;
         history.value =
           over > 0
-            ? { undo: undo.slice(over), redo: [], dropped: undo[over - 1]?.number ?? history.value.dropped }
-            : { undo, redo: [], dropped: history.value.dropped };
+            ? { undo: undo.slice(over), redo: [], lastDropped: undo[over - 1]?.number ?? history.value.lastDropped }
+            : { undo, redo: [], lastDropped: history.value.lastDropped };
       }
 
       for (const { delta, board: next } of applied) {
@@ -666,7 +666,7 @@ export function createStore(options: StoreOptions = {}): Store {
   function revert(back: boolean, by?: Origin): void {
     guard();
     const origin = originOf(by);
-    const { undo, redo, dropped } = history.value;
+    const { undo, redo, lastDropped } = history.value;
     const at = back ? lastStepIndex(undo, origin) : redo.length - 1;
     const step = (back ? undo : redo)[at];
     if (step === undefined) return;
@@ -681,16 +681,16 @@ export function createStore(options: StoreOptions = {}): Store {
         { fit: true, places: step.inverses.map(({ places }) => places), afterStep: true },
         refused,
       );
-      const own = number(applied, applied.at(-1)?.board ?? start);
+      const fresh = number(applied, applied.at(-1)?.board ?? start);
       if (back) {
-        const below = undo[at - 1]?.number ?? dropped;
+        const below = undo[at - 1]?.number ?? lastDropped;
         const above = undo.slice(at + 1).map((each): Step => ({ ...each, number: ++lastStep }));
         const kept: Undone = { number: step.number, origin: step.origin, inverses, below };
-        history.value = { undo: [...undo.slice(0, at), ...above], redo: [...redo, kept], dropped };
+        history.value = { undo: [...undo.slice(0, at), ...above], redo: [...redo, kept], lastDropped };
       } else {
-        const same = redo[at]?.below === (undo.at(-1)?.number ?? dropped);
-        const kept: Step = { number: same ? step.number : own, origin: step.origin, inverses };
-        history.value = { undo: [...undo, kept], redo: redo.slice(0, -1), dropped };
+        const same = redo[at]?.below === (undo.at(-1)?.number ?? lastDropped);
+        const kept: Step = { number: same ? step.number : fresh, origin: step.origin, inverses };
+        history.value = { undo: [...undo, kept], redo: redo.slice(0, -1), lastDropped };
       }
 
       const asking = origin ?? "user";
@@ -881,8 +881,8 @@ export function createStore(options: StoreOptions = {}): Store {
     canUndo: (origin) => lastStepIndex(history.value.undo, originOf(origin)) >= 0,
     canRedo: () => history.value.redo.length > 0,
     lastUndoStep: () => {
-      const { undo, dropped } = history.value;
-      return undo.at(-1)?.number ?? dropped;
+      const { undo, lastDropped } = history.value;
+      return undo.at(-1)?.number ?? lastDropped;
     },
     plugins: registrations.plugins,
     options: registrations.options,

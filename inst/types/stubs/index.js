@@ -3901,7 +3901,7 @@ function createStore(options = {}) {
   const hello = options.hello;
   const registry = hello === void 0 ? /* @__PURE__ */ new Map() : blockRegistry(hello);
   const packages = hello?.packages ?? {};
-  const history = signal3({ undo: [], redo: [], dropped: 0 });
+  const history = signal3({ undo: [], redo: [], lastDropped: 0 });
   const subscribers = /* @__PURE__ */ new Set();
   let opening2 = false;
   const ended = () => options.signal?.aborted === true;
@@ -4036,7 +4036,7 @@ function createStore(options = {}) {
       if (undoStep) {
         const undo = [...history.value.undo, { number: step2, origin, inverses }];
         const over2 = undo.length - KEPT_UNDO_STEPS;
-        history.value = over2 > 0 ? { undo: undo.slice(over2), redo: [], dropped: undo[over2 - 1]?.number ?? history.value.dropped } : { undo, redo: [], dropped: history.value.dropped };
+        history.value = over2 > 0 ? { undo: undo.slice(over2), redo: [], lastDropped: undo[over2 - 1]?.number ?? history.value.lastDropped } : { undo, redo: [], lastDropped: history.value.lastDropped };
       }
       for (const { delta: delta2, board: next } of applied) {
         board.value = next;
@@ -4061,7 +4061,7 @@ function createStore(options = {}) {
   function revert(back, by) {
     guard2();
     const origin = originOf(by);
-    const { undo, redo, dropped } = history.value;
+    const { undo, redo, lastDropped } = history.value;
     const at = back ? lastStepIndex(undo, origin) : redo.length - 1;
     const step2 = (back ? undo : redo)[at];
     if (step2 === void 0) return;
@@ -4075,16 +4075,16 @@ function createStore(options = {}) {
         { fit: true, places: step2.inverses.map(({ places }) => places), afterStep: true },
         refused2
       );
-      const own2 = number(applied, applied.at(-1)?.board ?? start3);
+      const fresh = number(applied, applied.at(-1)?.board ?? start3);
       if (back) {
-        const below = undo[at - 1]?.number ?? dropped;
+        const below = undo[at - 1]?.number ?? lastDropped;
         const above = undo.slice(at + 1).map((each) => ({ ...each, number: ++lastStep }));
         const kept = { number: step2.number, origin: step2.origin, inverses, below };
-        history.value = { undo: [...undo.slice(0, at), ...above], redo: [...redo, kept], dropped };
+        history.value = { undo: [...undo.slice(0, at), ...above], redo: [...redo, kept], lastDropped };
       } else {
-        const same2 = redo[at]?.below === (undo.at(-1)?.number ?? dropped);
-        const kept = { number: same2 ? step2.number : own2, origin: step2.origin, inverses };
-        history.value = { undo: [...undo, kept], redo: redo.slice(0, -1), dropped };
+        const same2 = redo[at]?.below === (undo.at(-1)?.number ?? lastDropped);
+        const kept = { number: same2 ? step2.number : fresh, origin: step2.origin, inverses };
+        history.value = { undo: [...undo, kept], redo: redo.slice(0, -1), lastDropped };
       }
       const asking = origin ?? "user";
       for (const { delta, board: next } of applied) {
@@ -4251,8 +4251,8 @@ function createStore(options = {}) {
     canUndo: (origin) => lastStepIndex(history.value.undo, originOf(origin)) >= 0,
     canRedo: () => history.value.redo.length > 0,
     lastUndoStep: () => {
-      const { undo, dropped } = history.value;
-      return undo.at(-1)?.number ?? dropped;
+      const { undo, lastDropped } = history.value;
+      return undo.at(-1)?.number ?? lastDropped;
     },
     plugins: registrations.plugins,
     options: registrations.options,
