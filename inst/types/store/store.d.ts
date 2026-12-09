@@ -236,7 +236,7 @@ export interface Store {
      * that undo() takes back first comes last.
      * A step's number is the one that the store gave it when the board first
      * took the step, and the edit id that the step gave each block and plugin
-     * that it changed.
+     * that it added or changed.
      * The step keeps its number when undo() or redo() moves it from one list to
      * the other, although the undo or the redo takes a number of its own.
      * So a plugin that keeps drafts of unsaved work can record the numbers when
