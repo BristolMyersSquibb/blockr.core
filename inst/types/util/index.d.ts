@@ -1,7 +1,8 @@
 /**
  * What core ships to packages as `@blockr/core/util`: its general helpers.
  * They are helpers for plain data, for errors and for the text of messages,
- * and two helpers that move a file between the page and the user's disk.
+ * helpers for keyboard shortcuts as core writes them, such as "Mod+S", and two
+ * helpers that move a file between the page and the user's disk.
  * Core's own code uses them too.
  *
  * The page's import map serves them, so that every module imports the one
@@ -12,6 +13,7 @@
  * Two of them need a page: `download()` and `pickFile()`.
  * They reach for its document only as they run, so a build script, which runs
  * in Node, may still import this entry.
+ * The helper `onMac()` reads the window that it is given.
  *
  * The guide to the React SDK, the binding and the controls covers these
  * helpers beside the other entries that a module imports
@@ -19,6 +21,7 @@
  * @module
  */
 import type { Json } from "../types/json.ts";
+export { ariaShortcuts, matchesShortcut, onMac, shortcutLabel } from "./shortcuts.ts";
 /**
  * The value that `record` holds under `key` itself, or undefined, so that a
  * key such as "constructor", as an id may be, is never read off the

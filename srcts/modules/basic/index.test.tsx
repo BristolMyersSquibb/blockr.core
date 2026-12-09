@@ -1144,13 +1144,14 @@ describe("the storage controls", () => {
     expect(toasts(el)).toEqual([]);
   });
 
-  test("draw the first of the controls of one list that share an id, and a warning in their place where controls() fails, of which the page hears once", async () => {
+  test("draw the first of the controls of one list that share an id, and a warning in their place where controls() fails, of which the page's log hears once, with the error that controls() threw and the plugin's class", async () => {
     const { runs, ran } = running();
     const storage = storagePlugin(() => [
       { kind: "button", id: "save", label: "Save", shortcut: "Mod+S", run: ran("save") },
       { kind: "button", id: "save", label: "Save again", shortcut: "Mod+E", run: ran("again") },
       { kind: "menu", id: "more", label: "More", items: [{ kind: "status", id: "a", text: "A" }, { kind: "status", id: "a", text: "B" }] },
     ]);
+    const down = new Error("No session.");
     const reported = logged();
     let errors: readonly LogLine[];
     try {
@@ -1165,12 +1166,14 @@ describe("the storage controls", () => {
 
       await step(() => {
         storage.set(() => {
-          throw new Error("No session.");
+          throw down;
         });
       });
       const warning = find(toolbar(page.el), '[role="alert"]');
       expect(warning.textContent).toBe("Storage failed");
-      expect(await tipOnFocus(find(warning, '[role="button"]'))).toBe("The storage controls failed: No session.");
+      expect(await tipOnFocus(find(warning, '[role="button"]'))).toBe(
+        'The storage controls of the plugin "session_plugin of blockr.test" failed: No session.',
+      );
       expect(parts(page.el)).toEqual(["Storage failed", "|", "Undo", "Redo", "|", "Options"]);
       // It draws again with the same failure, which the page has heard of.
       await act(() => page.core.commands.run(interned("blockr.core", "change_board"), { name: "Sepals" }));
@@ -1182,9 +1185,15 @@ describe("the storage controls", () => {
       reported.restore();
       errors = reported.errors();
     }
-    expect(errors.map((line) => [line.package, line.message])).toEqual([
-      ["blockr.core", 'Storage controls of one list share the ids "save" and "a", so only the first of each draws.'],
-      ["blockr.core", "The storage controls failed: No session."],
+    const plugin = { "blockr.plugin.class_id": "session_plugin", "blockr.plugin.package": "blockr.test" };
+    expect(errors.map((line) => [line.package, line.message, line.attributes, line.error?.cause])).toEqual([
+      [
+        "blockr.core",
+        'Storage controls of one list of the plugin "session_plugin of blockr.test" share the ids "save" and "a", so only the first of each draws.',
+        plugin,
+        undefined,
+      ],
+      ["blockr.core", 'The storage controls of the plugin "session_plugin of blockr.test" failed: No session.', plugin, down],
     ]);
   });
 });

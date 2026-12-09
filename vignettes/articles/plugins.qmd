@@ -241,11 +241,11 @@ It is written in React, on the one copy of React that core puts on the page, and
 The frontend's `render()` takes these steps, in [`index.tsx`][basic-index]:
 
 1. It demands every block from the scheduler, at the evaluation priority 1, and the blocks whose cards are in view at 2 ([`demand.ts`][basic-demand]).
-2. It starts the toasts, which follow the notifications of the board ([`toasts.ts`][basic-toasts]).
+2. It starts the toasts, which follow the notifications of the board, with `createToasts()` of `@blockr/core/components` ([`toasts.ts`][components-toasts]).
 3. It draws the page in a React root of its own, at once.
    As React commits each card and section, core mounts the block's UI and output, and the plugin's UI, in it.
 4. It measures which cards and sections are in view, demands their blocks, and sets `onScreen`.
-5. It binds undo, redo and the buttons among the storage controls to their shortcuts ([`shortcuts.ts`][basic-shortcuts]).
+5. It binds undo, redo and the buttons among the storage controls to their shortcuts, with `bindShortcuts()` of core's React SDK ([`shortcuts.ts`][react-shortcuts]).
 
 The cleanup that `render()` returns unbinds the shortcuts, stops the toasts, releases both demands and unmounts the page.
 Core starts the scheduler only once `render()` has returned ([step 17](starting-the-page.html#the-steps)).
@@ -282,7 +282,7 @@ The page holds, top to bottom ([`board.tsx`][basic-board]):
 The page follows the board through `useBoard()` of core's React SDK.
 So a block's card goes as the block leaves the board, whoever removed it.
 Rename runs core's command `change_board`, and Undo and Redo call the store's `undo()` and `redo()`.
-The toolbar draws the storage controls that `CoreApi.plugins.storage()` gives, and none where the app runs no storage plugin, as the guide [Storage](storage.html) describes.
+The toolbar draws the storage controls with `useStorageControls()` of core's React SDK, and none if the app runs no storage plugin, as the guide [Storage](storage.html) describes.
 The dialog of the board options lists the board options that the board holds, by category ([`options.tsx`][basic-options]).
 Core mounts the UI of each with `CoreApi.mountOption()` ([The UI modules of block classes and board options](ui-modules.html)).
 
@@ -323,6 +323,8 @@ The basic frontend shows every notification of the board, whoever raised it, and
 - Every other notification shows as a toast.
   That holds for one about the board, a link, a stack or a board option, and for one about a plugin without a section, such as a storage plugin.
 
+The frontend makes its toasts with `createToasts()` of `@blockr/core/components`, which any frontend can use, with a rule of its own for which notifications show as toasts.
+The toasts that it makes behave as follows.
 A toast's first line names what its notification concerns, and the package of the module behind the notification.
 A message's toast fades after five seconds, while a warning's or an error's toast stays until the user closes it.
 A toast goes as soon as core withdraws its notification.
@@ -342,11 +344,11 @@ It then scrolls the section or the card into view, and leaves the keyboard's foc
 
 ### Shortcuts
 
-The frontend listens for its shortcuts on the page's document ([`shortcuts.ts`][basic-shortcuts]):
+The frontend listens for its shortcuts on the page's document, with `bindShortcuts()` of core's React SDK, which any frontend can use ([`shortcuts.ts`][react-shortcuts]):
 
 - Mod+Z takes back the board's last step, whoever took it, with Mod either Ctrl or Cmd.
 - Mod+Shift+Z or Mod+Y applies again the step that the last undo took back.
-- The shortcut of a button among the storage controls runs the button ([How the basic frontend draws the controls](storage.html#how-the-basic-frontend-draws-the-controls)).
+- The shortcut of a button among the storage controls runs the button ([How a frontend reads the controls](storage.html#how-a-frontend-reads-the-controls)).
 
 In a text field, the keys stay the field's own, so that they undo typing there.
 
@@ -444,7 +446,8 @@ It then lists only the board's links and stacks, since the frontend draws the bl
 - **Tests:** [`index.test.tsx`][basic-test] draws the frontend on the `CoreApi` for tests, from the module of its class, with R played from the protocol's fixtures.
   Its tests sit under `the page`, `a card`, `the toolbar`, `the storage controls`, `a plugin`, `which block has focus`, `what is on screen`, `showing a block or a plugin`, `what the user learns`, `undo and redo`, `a locked board` and `the cleanup that render() returns`.
   The tests in [`parts.test.ts`][basic-parts-test] sit under `where each block goes`, `what the frontend demands`, `what the frontend has on screen` and `a shortcut as a menu shows it`.
-  Those in [`toasts.test.ts`][basic-toasts-test] sit under `the toasts` and `what a toast names`.
+  The tests of its toasts are in [`toasts.test.ts`][components-toasts-test] of `srcts/components`, under `the toasts` and `what a toast names`.
+  The tests of its shortcuts are in [`shortcuts.test.ts`][react-shortcuts-test] of `srcts/react`.
 - **Reference:** [Basic frontend and plugins](typescript/Basic-frontend-and-plugins.html#basic), and [`FrontendModule`](typescript/Plugins.html#frontendmodule), which its `frontend` meets.
 
 ### The Edit board plugin
@@ -475,12 +478,13 @@ It then lists only the board's links and stacks, since the frontend draws the bl
 [basic-layout]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/layout.ts
 [basic-options]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/options.tsx
 [basic-plugins]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/plugins.tsx
-[basic-shortcuts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/shortcuts.ts
-[basic-toasts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toasts.ts
 [basic-toolbar]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toolbar.tsx
 [basic-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/index.test.tsx
 [basic-parts-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/parts.test.ts
-[basic-toasts-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toasts.test.ts
+[components-toasts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/toasts.ts
+[components-toasts-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/toasts.test.ts
+[react-shortcuts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.ts
+[react-shortcuts-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.test.ts
 [edit-board-index]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/edit-board/index.tsx
 [edit-board-tsx]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/edit-board/board.tsx
 [edit-blocks]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/edit-board/blocks.tsx

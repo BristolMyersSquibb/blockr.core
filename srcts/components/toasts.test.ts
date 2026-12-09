@@ -1,14 +1,15 @@
-// The toasts of core's basic frontend, followed from notifications that the
-// test sets, as CoreApi's would hold them. React Aria's queue holds them,
-// and its region, which the page tests draw, times them (./index.test.tsx).
+// The toasts of a frontend, followed from notifications that the test sets, as
+// CoreApi's would hold them, by a rule that the test gives. React Aria's queue
+// holds them, and its region, which the page tests of core's basic frontend
+// draw, times them (../modules/basic/index.test.tsx).
 
 import { afterEach, describe, expect, test } from "vitest";
-import type { Board, PluginClassId } from "../../types/board.ts";
-import type { CoreApi, Notification } from "../../types/core-api.ts";
-import { holding } from "../../testing/notifications.ts";
-import { interned } from "../../internal/index.ts";
-import { concerned, createToasts, isReload, SHOWN_FOR, sourcePackage } from "./toasts.ts";
-import type { Toasts } from "./toasts.ts";
+import type { Board } from "../types/board.ts";
+import type { CoreApi, Notification } from "../types/core-api.ts";
+import { holding } from "../testing/notifications.ts";
+import { interned } from "../internal/index.ts";
+import { concerned, createToasts, isReload, SHOWN_FOR } from "./index.ts";
+import type { Toasts } from "./index.ts";
 
 // The classes of core's storage plugin and of its Edit board plugin.
 const STORAGE = interned("blockr.core", "file_storage_plugin");
@@ -36,16 +37,23 @@ function close(toasts: Toasts, id: string): void {
   toasts.queue.close(toast.key);
 }
 
-// The toasts of the notifications, where the frontend shows the plugins for
-// which `sectioned` holds in a section of their own, and no other.
+// The toasts of the notifications for which the rule holds, every one unless
+// given.
 const made: Toasts[] = [];
 function toastsFromNotifications(
   notifications: Pick<CoreApi["notifications"], "get" | "subscribe">,
-  sectioned: (plugin: PluginClassId) => boolean = () => false,
+  toasted: (notification: Notification) => boolean = () => true,
 ): Toasts {
-  const toasts = createToasts(notifications, sectioned);
+  const toasts = createToasts(notifications, toasted);
   made.push(toasts);
   return toasts;
+}
+
+// The rule of core's basic frontend, which shows the Edit board plugin in a
+// section of its own: a toast for each notification that concerns neither a
+// block nor that plugin.
+function basicRule({ about }: Notification): boolean {
+  return about === undefined || !("block" in about || ("plugin" in about && about.plugin === EDIT));
 }
 
 afterEach(() => {
@@ -53,9 +61,9 @@ afterEach(() => {
 });
 
 describe("the toasts", () => {
-  test("show each notification that concerns neither a block nor a plugin with a section, whatever its severity, in the order they came, and leave those to the block's card and the plugin's section", () => {
+  test("show each notification for which the frontend's rule holds, whatever its severity, in the order they came", () => {
     const given = holding([raised("a", "error"), raised("b", "message", { block: "b" }), raised("c", "warning", { stack: "s" })]);
-    const toasts = toastsFromNotifications(given.notifications, (plugin) => plugin === EDIT);
+    const toasts = toastsFromNotifications(given.notifications, basicRule);
 
     expect(ids(toasts)).toEqual(["a", "c"]);
     const [shown] = toasts.queue.visibleToasts;
@@ -95,6 +103,43 @@ describe("the toasts", () => {
     // same id, as one of core's own, shows again.
     given.set([raised("m", "message"), raised("e", "error")]);
     expect(ids(toasts)).toEqual(["m", "e"]);
+  });
+
+  test("follow the rule again on update(), as what it reads changes: a toast goes where the rule no longer holds, and comes back as the latest where it holds again, unless the user closed it", () => {
+    // The rule reads a plugin that the frontend shows, as the dock's reads
+    // the panels of the view that it shows.
+    let shown: string | undefined;
+    const rule = ({ about }: Notification): boolean => about === undefined || !("plugin" in about && about.plugin.id === shown);
+    const session = interned("blockr.test", "session_plugin");
+    const given = holding([
+      raised("a", "error", { plugin: session }),
+      raised("b", "warning"),
+      raised("c", "message", { plugin: session }),
+    ]);
+    const toasts = toastsFromNotifications(given.notifications, rule);
+    expect(ids(toasts)).toEqual(["a", "b", "c"]);
+
+    // The frontend shows the plugin, without a change to the notifications.
+    shown = "session_plugin";
+    expect(ids(toasts)).toEqual(["a", "b", "c"]);
+    toasts.update();
+    expect(ids(toasts)).toEqual(["b"]);
+
+    // The plugin goes, and its toasts come back as the latest, a message's
+    // with its five seconds anew.
+    shown = undefined;
+    toasts.update();
+    expect(ids(toasts)).toEqual(["b", "a", "c"]);
+    expect(toasts.queue.visibleToasts.find((toast) => toast.content.id === "c")?.timeout).toBe(SHOWN_FOR);
+
+    // A toast that the user closed stays closed as the rule changes back and
+    // forth, while its notification holds.
+    close(toasts, "a");
+    shown = "session_plugin";
+    toasts.update();
+    shown = undefined;
+    toasts.update();
+    expect(ids(toasts)).toEqual(["b", "c"]);
   });
 
   test("stop following the notifications once stopped", () => {
@@ -156,50 +201,6 @@ describe("what a toast names", () => {
       'Link from "Iris" to "Head"',
       'Link "gone"',
       'Block "Head"',
-    ]);
-  });
-
-  test("beside it, is the package that the notification's source names: the package of the module that made the request, failed or raised it", () => {
-    // The plugin raised one about itself, one about the board, and one about
-    // another plugin.
-    const own = raised("own", "error", { plugin: STORAGE });
-    const theBoard = raised("board", "error");
-    const other = raised("other", "error", { plugin: interned("blockr.test", "session_plugin") });
-    const dag = interned("blockr.dag", "dag_plugin");
-    const failed: Notification = {
-      id: "failed",
-      severity: "error",
-      message: "No module.",
-      source: { kind: "core", code: "module_failed", module: { object: { plugin: dag }, package: "blockr.dag" } },
-      about: { plugin: dag },
-    };
-    const fromR: Notification = {
-      id: "r",
-      severity: "error",
-      message: "No data.",
-      source: {
-        kind: "r",
-        class: ["simpleError", "error", "condition"],
-        request: { type: "plugin", name: "list" },
-        module: { object: { plugin: dag }, package: "blockr.dag" },
-      },
-      about: { plugin: dag },
-    };
-    // R's notification of an evaluation, which no module asked for.
-    const evaluated: Notification = {
-      id: "e",
-      severity: "error",
-      message: "No rows.",
-      source: { kind: "r", class: ["simpleError", "error", "condition"], request: { type: "evaluate", phase: "block_eval" } },
-    };
-
-    expect([own, theBoard, other, failed, fromR, evaluated].map(sourcePackage)).toEqual([
-      "blockr.core",
-      "blockr.core",
-      "blockr.core",
-      "blockr.dag",
-      "blockr.dag",
-      undefined,
     ]);
   });
 

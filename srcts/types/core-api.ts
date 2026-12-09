@@ -229,14 +229,21 @@ export interface CoreApi {
      */
     pluginClass(plugin: PluginClassId): PluginClass;
     /**
-     * The storage of the app's storage plugin, whose controls a frontend
-     * draws, or undefined where the app runs none, where a frontend draws no
-     * storage control.
+     * The app's storage plugin, whose controls a frontend draws, or undefined
+     * where the app runs none, where a frontend draws no storage control.
+     * It gives the id of the plugin's class, which the storage's controls()
+     * takes, beside the class's `storage`, and the same object while the board
+     * is open.
      * The guide Storage shows which plugin is the app's storage plugin, and how
      * core's basic frontend draws its controls
      * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
      */
-    storage(): Storage | undefined;
+    storage(): {
+      /** The id of the storage plugin's class. */
+      readonly plugin: PluginClassId;
+      /** The `storage` of the plugin's class. */
+      readonly storage: Storage;
+    } | undefined;
   };
   /**
    * The locks that the app sets, from R's reply to `hello`: whether the board

@@ -19,8 +19,8 @@
 // The dock's default bar orders these three groups the same way.
 // Tab moves the focus into the toolbar and out of it again, and the arrow keys
 // move it between the controls.
-// The toolbar draws the storage controls that core.plugins.storage() gives
-// (./storage.ts), and none where the app runs no storage plugin, each kind in
+// The toolbar draws the storage controls that useStorageControls() of core's
+// React SDK gives, and none where the app runs no storage plugin, each kind in
 // its own look:
 // - A button is one of the toolbar's buttons, greyed out while it is disabled.
 // - A menu is a button that opens a list of what the menu holds, blockr.ui's
@@ -41,11 +41,14 @@
 // the muted colour after it, which describes the button.
 // A button's shortcut is named to assistive technology in the toolbar, and in
 // a menu shows at the item's right, which React Aria names as well.
+// Undo and Redo name theirs to assistive technology too, from the same texts
+// that bindShortcuts() binds, UNDO_SHORTCUTS and REDO_SHORTCUTS.
 // The toolbar draws the controls again whenever the storage's subscribe()
 // calls back, and as the board changes. Where a button's run() rejects, the
-// frontend logs it, since the storage plugin or core tells the user why.
+// frontend logs it with runButton(), since the storage plugin or core tells
+// the user why.
 
-import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import {
   Button as SdkButton,
@@ -64,14 +67,13 @@ import {
 } from "@blockr/ui";
 import { NameField } from "../../components/index.ts";
 import { ChevronDown } from "../../icons/index.ts";
-import { runCommand, useHistory } from "../../react/index.ts";
+import { REDO_SHORTCUTS, runButton, runCommand, UNDO_SHORTCUTS, useHistory, useStorageControls } from "../../react/index.ts";
+import type { StorageButton as Button } from "../../react/index.ts";
 import type { StorageControl } from "../../store/index.ts";
 import type { Board } from "../../types/board.ts";
 import type { CoreApi } from "../../types/core-api.ts";
-import { ariaShortcuts, asError, onMac, shortcutLabel } from "../../internal/index.ts";
+import { ariaShortcuts, onMac, shortcutLabel } from "../../internal/index.ts";
 import { useFrontEnd } from "./context.ts";
-import { drawnControls, runButton } from "./storage.ts";
-import type { Button } from "./storage.ts";
 
 export interface ToolbarProps {
   readonly board: Board;
@@ -137,7 +139,7 @@ export function Toolbar({ board, showOptions }: ToolbarProps): ReactElement {
         <SdkButton
           variant="secondary"
           isDisabled={!canUndo}
-          aria-keyshortcuts="Control+Z Meta+Z"
+          aria-keyshortcuts={ariaShortcuts(UNDO_SHORTCUTS)}
           onPress={() => {
             step(true);
           }}
@@ -147,7 +149,7 @@ export function Toolbar({ board, showOptions }: ToolbarProps): ReactElement {
         <SdkButton
           variant="secondary"
           isDisabled={!canRedo}
-          aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+          aria-keyshortcuts={ariaShortcuts(REDO_SHORTCUTS)}
           onPress={() => {
             step(false);
           }}
@@ -172,32 +174,14 @@ export function Toolbar({ board, showOptions }: ToolbarProps): ReactElement {
 // controls() failed, which tells why in its tooltip.
 function StorageControls(): ReactElement | null {
   const { core } = useFrontEnd();
-  const storage = core.plugins.storage();
-  const [, redraw] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => {
-    if (storage?.subscribe === undefined) return undefined;
-    try {
-      return storage.subscribe(redraw);
-    } catch (error) {
-      core.log("blockr.core").error(asError(error));
-      return undefined;
-    }
-  }, [core, storage]);
-
-  const drawn = drawnControls(core);
-  // Core's log gets each problem once, rather than as each drawing finds it
-  // again.
-  const problem = drawn?.problem;
-  useEffect(() => {
-    if (problem !== undefined) core.log("blockr.core").error(problem);
-  }, [core, problem]);
-
-  if (drawn === undefined || (!drawn.failed && drawn.controls.length === 0)) return null;
+  const drawn = useStorageControls(core);
+  const failure = drawn?.failure;
+  if (drawn === undefined || (failure === undefined && drawn.controls.length === 0)) return null;
   return (
     <>
-      {drawn.failed ? (
+      {failure !== undefined ? (
         <span role="alert" className="bc:font-sans bc:text-sm bc:text-destructive-text">
-          <Tipped tooltip={problem}>Storage failed</Tipped>
+          <Tipped tooltip={failure.message}>Storage failed</Tipped>
         </span>
       ) : (
         drawn.controls.map((control) => <Control key={control.id} control={control} />)
