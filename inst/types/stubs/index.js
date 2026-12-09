@@ -12440,6 +12440,10 @@ function boardActionsApi(actions, parts) {
   }
   function open(start3, target2, given, closed) {
     void shown2?.close().catch(() => void 0);
+    if (shown2 !== void 0) {
+      closed?.(void 0);
+      return;
+    }
     let hide;
     const menu = openMenu(start3, {
       board: () => store.board(),

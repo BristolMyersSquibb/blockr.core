@@ -870,6 +870,9 @@ export interface MenuOpts {
      * (https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
      * Core logs what closed() throws, and goes on with what closed the menu,
      * such as opening another menu.
+     * Another call of menu() or trigger() may close the caller's menu, and
+     * closed() may open a menu in turn. That menu then stays open, and the
+     * other call opens no menu.
      */
     closed?(): void;
 }

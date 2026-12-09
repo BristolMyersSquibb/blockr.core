@@ -9,6 +9,7 @@ import { describe, expect, test } from "vitest";
 import type { HelloReply } from "../protocol/index.ts";
 import type { Delta, PluginClass } from "../store/index.ts";
 import { HELLO, stubCore } from "../stubs/index.ts";
+import type { StubMenu } from "../stubs/index.ts";
 import { logged } from "../testing/logged.ts";
 import { held, notificationCode } from "../testing/notifications.ts";
 import { listedModules, noBoard, refusedClass } from "../testing/plugins.ts";
@@ -582,6 +583,37 @@ describe("menu()", () => {
     expect(s.menu()).toBe(next);
     const message = "The `closed` of menu() failed: The button is gone.";
     expect(reported.errors().map((line) => line.message)).toEqual([message, message]);
+    next.escape();
+    s.stop();
+  });
+
+  test("keeps open the menu that a caller's closed() opens when menu() or trigger() closes the caller's menu, and opens none for that call, so that core shows one menu at a time and closes each", async () => {
+    const s = await stubCore();
+    // The menus that closed() opened, in the order it opened them.
+    const reopened: StubMenu[] = [];
+    const reopening = {
+      closed() {
+        reopened.push(s.menu({ block: "b" }));
+      },
+    };
+    let calls = 0;
+
+    s.menu({ block: "b" }, reopening);
+    s.core.boardActions.menu({ block: "a" }, {
+      ...at,
+      closed() {
+        calls++;
+      },
+    });
+    expect(calls).toBe(1);
+    expect(s.menu()).toBe(reopened[0]);
+    s.menu({ block: "b" }, reopening);
+    await s.core.boardActions.trigger(interned("blockr.core", "rename_action"), { block: "a" }, at);
+    expect(s.menu()).toBe(reopened[1]);
+    // Core closes that menu when the next opens.
+    const next = s.menu({ block: "a" });
+
+    expect(reopened.map((menu) => menu.closed())).toEqual([true, true]);
     next.escape();
     s.stop();
   });

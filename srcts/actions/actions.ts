@@ -711,8 +711,15 @@ export function boardActionsApi(actions: BoardActions, parts: BoardActionsParts)
   // with the promise of the batch that it ran, if any, as it closes. A menu
   // that closes as it opens, as a quick action that gives no level and opens
   // the advanced action at once, does not show.
+  // If the caller of the menu that was open opens another menu from its
+  // closed(), that menu stays open. This menu then does not open, and core
+  // calls `closed` at once. So core shows one menu at a time, and closes each.
   function open(start: MenuStart, target: Target, given: Given, closed?: (ran: Promise<void> | undefined) => void): void {
     void shown?.close().catch(() => undefined);
+    if (shown !== undefined) {
+      closed?.(undefined);
+      return;
+    }
     let hide: (() => void) | undefined;
     const menu = openMenu(start, {
       board: () => store.board(),
