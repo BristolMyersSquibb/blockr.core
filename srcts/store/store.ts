@@ -288,12 +288,12 @@ export interface Store {
    * A redo puts a step back onto the end of the list. The step gets its own
    * number back if the list is as it was when undo() took the step back, and
    * the number of the redo otherwise.
-   * Once undos given two different origins have taken steps out of the
-   * middle, the list can come to hold the same steps as at an earlier time
-   * under another number. A plugin that compares the numbers then finds
-   * unsaved work that is not there, which errs toward keeping work.
-   * Undos given one origin alone never bring the same steps back under
-   * another number.
+   * While every undo that takes a step out of the middle names the same
+   * origin, the same steps always have the same number. After undos of two
+   * different origins have taken steps out of the middle, the list can hold
+   * the same steps that it held at an earlier time, but under another number.
+   * A plugin that compares the numbers then finds unsaved work that is not
+   * there, which errs toward keeping work.
    *
    * It returns 0 while the list is empty, unless the store has dropped steps
    * from it: the list keeps the last 1,000 steps, and once it holds that many,
