@@ -282,15 +282,17 @@ export interface Store {
    * A step that does not take an undo step, such as one that switches views,
    * leaves the number as it is.
    * Given an origin, undo() can take a step out of the middle of the list.
-   * The list below each step above it has then changed, so the store gives
-   * each of those steps a new number from its count.
+   * A step's number stands for the list up to that step. Each step above the
+   * one taken out then has other steps below it, so the store gives each of
+   * them a new number from its count.
    * A redo puts a step back onto the end of the list. The step gets its own
    * number back if the list is as it was when undo() took the step back, and
    * the number of the redo otherwise.
-   * So after an undo out of the middle and a redo, the list can come to hold
-   * the same steps as at an earlier time under another number. A plugin that
-   * compares the numbers then finds unsaved work that is not there, which
-   * errs toward keeping work.
+   * Once undos given two different origins have taken steps out of the
+   * middle, the list can come to hold the same steps as at an earlier time
+   * under another number. A plugin that compares the numbers then finds
+   * unsaved work that is not there, which errs toward keeping work.
+   * Undos given one origin alone never bring that about.
    *
    * It returns 0 while the list is empty, unless the store has dropped steps
    * from it: the list keeps the last 1,000 steps, and once it holds that many,

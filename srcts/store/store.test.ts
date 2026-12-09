@@ -3492,14 +3492,19 @@ describe("the number of the undo list's last step", () => {
     expect(heard).toEqual([renamed, 0]);
   });
 
-  test("is the same at two times only if the board took the same undo steps, and the same for the same steps but after an undo out of the middle of the list, through steps of two origins, with and without an undo step, undos and redos, in random orders", async () => {
-    // Runs of 40 operations on the board as it opened, and runs that fill the
-    // undo list first, so that the store drops steps.
-    const runs = [
-      ...Array.from({ length: 40 }, (_, i) => ({ seed: i + 1, fill: 0, operations: 40 })),
-      ...Array.from({ length: 4 }, (_, i) => ({ seed: i + 41, fill: 1000, operations: 80 })),
+  test("is the same at two times only if the board took the same undo steps, and the same for the same steps unless undos given two origins took steps out of the middle of the list, through steps of two origins, with and without an undo step, undos and redos, in random orders", async () => {
+    // Runs of 40 operations on the board as it opened, with undos given either
+    // origin or the assistant's alone, and runs that fill the undo list first,
+    // so that the store drops steps.
+    type Origins = readonly [string, ...string[]];
+    const both: Origins = ["user", "assistant"];
+    const assistant: Origins = ["assistant"];
+    const runs: readonly { seed: number; fill: number; operations: number; given: Origins }[] = [
+      ...Array.from({ length: 40 }, (_, i) => ({ seed: i + 1, fill: 0, operations: 40, given: both })),
+      ...Array.from({ length: 40 }, (_, i) => ({ seed: i + 1, fill: 0, operations: 40, given: assistant })),
+      ...Array.from({ length: 4 }, (_, i) => ({ seed: i + 41, fill: 1000, operations: 80, given: both })),
     ];
-    for (const { seed, fill, operations } of runs) {
+    for (const { seed, fill, operations, given: origins } of runs) {
       const draw = seeded(seed);
       const store = await opened();
       // The steps that the store dropped, and the steps of the undo list and of
@@ -3510,12 +3515,14 @@ describe("the number of the undo list's last step", () => {
       let redo: Kept = [];
       // The steps that the board took, those that the store dropped first, as
       // a key, by the number that lastUndoStep() gave for them, and that
-      // number by the steps since an undo last took a step out of the middle
-      // of the list. Such an undo gives the steps above it new numbers, so
-      // that a list that holds the same steps as earlier may have another
-      // number.
+      // number by the steps. Once undos given two origins have taken steps out
+      // of the middle of the list, a list that holds the same steps as earlier
+      // may have another number, so the test then forgets the numbers at each
+      // such undo.
       const keys = new Map<number, string>();
       const numbers = new Map<string, number>();
+      // The origins of the undos that took a step out of the middle.
+      const named = new Set<string>();
       const record = (where: string): void => {
         const key = [...dropped, ...undo.map((step) => step.id)].join(",");
         const number = store.lastUndoStep();
@@ -3534,12 +3541,13 @@ describe("the number of the undo list's last step", () => {
         }
       };
 
-      for (let i = 0; i < fill; i++) take(pick(draw, ["user", "assistant"]), 7 + (i % 2));
+      for (let i = 0; i < fill; i++) take(pick(draw, both), 7 + (i % 2));
       record(`seed ${String(seed)}, filled`);
 
       for (let i = 0; i < operations; i++) {
-        const origin = pick(draw, ["user", "assistant"]);
         const op = pick(draw, ["step", "step", "step without undo", "options", "undo", "undo of the origin", "redo"]);
+        // An undo given an origin names one of the origins that the run gives.
+        const origin = pick(draw, op === "undo of the origin" ? origins : both);
         if (op === "step" || op === "step without undo") {
           // A value of n that b holds already makes no step.
           const n = 1 + Math.floor(draw() * 3);
@@ -3560,7 +3568,10 @@ describe("the number of the undo list's last step", () => {
           const at = given === undefined ? undo.length - 1 : undo.map((step) => step.origin).lastIndexOf(given);
           const taken = undo[at];
           if (taken !== undefined) {
-            if (at < undo.length - 1) numbers.clear();
+            if (given !== undefined && at < undo.length - 1) {
+              named.add(given);
+              if (named.size > 1) numbers.clear();
+            }
             undo = undo.filter((_, j) => j !== at);
             redo = [...redo, taken];
           }
