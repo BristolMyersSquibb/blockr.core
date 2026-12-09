@@ -3901,7 +3901,7 @@ function createStore(options = {}) {
   const hello = options.hello;
   const registry = hello === void 0 ? /* @__PURE__ */ new Map() : blockRegistry(hello);
   const packages = hello?.packages ?? {};
-  const history = signal3({ undo: [], redo: [] });
+  const history = signal3({ undo: [], redo: [], lastDropped: 0 });
   const subscribers = /* @__PURE__ */ new Set();
   let opening2 = false;
   const ended = () => options.signal?.aborted === true;
@@ -4012,6 +4012,7 @@ function createStore(options = {}) {
       if (exists(last, key)) edits.set(key, step2);
       else edits.delete(key);
     }
+    return step2;
   }
   function runOnBoard(deltas, how) {
     const refused2 = "The store rejected the delta";
@@ -4030,10 +4031,12 @@ function createStore(options = {}) {
     try {
       const { start: start3, applied, inverses } = runOnBoard(deltas, { afterStep: true });
       if (applied.length === 0) return false;
-      number(applied, applied.at(-1)?.board ?? start3);
+      const step2 = number(applied, applied.at(-1)?.board ?? start3);
       const undoStep = inverses.length > 0;
       if (undoStep) {
-        history.value = { undo: [...history.value.undo, { origin, inverses }], redo: [] };
+        const undo = [...history.value.undo, { number: step2, origin, inverses }];
+        const over2 = undo.length - KEPT_UNDO_STEPS;
+        history.value = over2 > 0 ? { undo: undo.slice(over2), redo: [], lastDropped: undo[over2 - 1]?.number ?? history.value.lastDropped } : { undo, redo: [], lastDropped: history.value.lastDropped };
       }
       for (const { delta: delta2, board: next } of applied) {
         board.value = next;
@@ -4058,7 +4061,7 @@ function createStore(options = {}) {
   function revert(back, by) {
     guard2();
     const origin = originOf(by);
-    const { undo, redo } = history.value;
+    const { undo, redo, lastDropped } = history.value;
     const at = back ? lastStepIndex(undo, origin) : redo.length - 1;
     const step2 = (back ? undo : redo)[at];
     if (step2 === void 0) return;
@@ -4072,9 +4075,17 @@ function createStore(options = {}) {
         { fit: true, places: step2.inverses.map(({ places }) => places), afterStep: true },
         refused2
       );
-      number(applied, applied.at(-1)?.board ?? start3);
-      const kept = { origin: step2.origin, inverses };
-      history.value = back ? { undo: [...undo.slice(0, at), ...undo.slice(at + 1)], redo: [...redo, kept] } : { undo: [...undo, kept], redo: redo.slice(0, -1) };
+      const fresh = number(applied, applied.at(-1)?.board ?? start3);
+      if (back) {
+        const below = undo[at - 1]?.number ?? lastDropped;
+        const above = undo.slice(at + 1).map((each) => ({ ...each, number: ++lastStep }));
+        const kept = { number: step2.number, origin: step2.origin, inverses, below };
+        history.value = { undo: [...undo.slice(0, at), ...above], redo: [...redo, kept], lastDropped };
+      } else {
+        const same2 = redo[at]?.below === (undo.at(-1)?.number ?? lastDropped);
+        const kept = { number: same2 ? step2.number : fresh, origin: step2.origin, inverses };
+        history.value = { undo: [...undo, kept], redo: redo.slice(0, -1), lastDropped };
+      }
       const asking = origin ?? "user";
       for (const { delta, board: next } of applied) {
         board.value = next;
@@ -4239,6 +4250,10 @@ function createStore(options = {}) {
     },
     canUndo: (origin) => lastStepIndex(history.value.undo, originOf(origin)) >= 0,
     canRedo: () => history.value.redo.length > 0,
+    lastUndoStep: () => {
+      const { undo, lastDropped } = history.value;
+      return undo.at(-1)?.number ?? lastDropped;
+    },
     plugins: registrations.plugins,
     options: registrations.options,
     jsonBoard,
@@ -4258,7 +4273,7 @@ function settled(fn) {
     return Promise.reject(asError(error));
   }
 }
-var ENDED;
+var ENDED, KEPT_UNDO_STEPS;
 var init_store = __esm({
   "srcts/store/store.ts"() {
     init_protocol();
@@ -4275,6 +4290,7 @@ var init_store = __esm({
     init_open();
     init_registrations();
     ENDED = "Another board opened in a new store, so this store changes its board no more.";
+    KEPT_UNDO_STEPS = 1e3;
   }
 });
 
