@@ -2030,25 +2030,33 @@ test_that("the page names what the runtime and the modules import up front", {
   # answered.
   # The controls import React, blockr.ui's components and core's binding,
   # which come at a low priority too, since the runtime imports none of them.
-  # So does React's file, which React's entry points import, as blockr.ui's
-  # build lists it in the preload.json beside them, and which comes without a
-  # hash.
+  # So do the files that React's entry point imports, as blockr.ui's build
+  # lists them in the preload.json beside it.
+  # They come without a hash.
+  # The test finds them as core does.
+  # So the test does not depend on the names or the number of the files that
+  # blockr.ui's build writes for React.
   # The runtime loads each UI that it draws as it first draws it, so no file
   # on the page imports core's React SDK up front.
-  react <- yyjsonr::read_json_file(
-    system.file("js", "preload.json", package = "blockr.ui")
-  )[["react.js"]]
+  ui_js <- system.file("js", package = "blockr.ui")
+  entry <- yyjsonr::read_json_file(
+    file.path(ui_js, "import-map.json")
+  )[["imports"]][["react"]]
+  listed <- yyjsonr::read_json_file(file.path(ui_js, "preload.json"))[[entry]]
+  react <- sub("^[.]/", "", grep("^[.]/", unlist(listed), value = TRUE))
 
   low <- " fetchpriority=\"low\"/>"
   for (name in c("@blockr/core/controls", "react", "@blockr/ui",
                  "@blockr/core/binding")) {
     expect_match(page$head, paste0(by_name(name), low), fixed = TRUE)
   }
-  expect_match(
-    page$head,
-    tag_start(paste0("blockr.ui/js/", sub("^[.]/", "", react), "\"", low)),
-    fixed = TRUE
-  )
+  for (file in react) {
+    expect_match(
+      page$head,
+      tag_start(paste0("blockr.ui/js/", file, "\"", low)),
+      fixed = TRUE
+    )
+  }
   expect_no_match(page$head, by_name("@blockr/core/react"), fixed = TRUE)
   expect_match(page$head, tag_start("blockr.fake/js/fake.js?v="), fixed = TRUE)
   expect_match(

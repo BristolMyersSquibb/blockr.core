@@ -364,15 +364,15 @@ test_that("the import map names the URL at which R serves each import", {
   expect_length(bundles, 2L)
   expect_true(all(file.exists(served_copy("blockr.core", "js", bundles))))
 
-  # React's file, which React's entry points import, beside them in blockr.ui.
-  # The test takes the file's name from blockr.ui's preload.json, which lists
-  # the file as what `react.js` imports.
-  # So the test does not depend on how blockr.ui's build names the file.
-  imports <- yyjsonr::read_json_file(
+  # The files that React's entry point imports, beside it in blockr.ui.
+  # The test finds them as core finds the files that the page preloads.
+  # So the test does not depend on the names or the number of the files that
+  # blockr.ui's build writes for React.
+  preload <- yyjsonr::read_json_file(
     system.file("js", "preload.json", package = "blockr.ui")
-  )[["react.js"]]
-  react <- sub("^[.]/", "", imports)
+  )
+  imports <- unlist(preload[[shipped("blockr.ui")[["react"]]]])
+  react <- sub("^[.]/", "", grep("^[.]/", imports, value = TRUE))
 
-  expect_length(react, 1L)
-  expect_true(file.exists(served_copy("blockr.ui", "js", react)))
+  expect_true(all(file.exists(served_copy("blockr.ui", "js", react))))
 })
