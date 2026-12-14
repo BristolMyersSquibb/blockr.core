@@ -229,19 +229,16 @@
 </h2>
 <p>A package that opens a menu names only the target, and core decides which board actions the menu offers (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#the-menus-of-board-objects" class="external-link">The menus of board objects</a>). So a board action that one package registers shows in the menus that every package opens. A click on the menu button of block <code>a</code>’s card, in core’s basic frontend, opens the block’s menu in these steps:</p>
 <ol type="1">
-<li>The card calls <code>core.boardActions.menu({ block: "a" }, { el, anchor })</code>, with the button as <code>el</code> and the button’s box as <code>anchor</code>.</li>
+<li>The card calls <code>core.boardActions.menu({ block: "a" }, { el, anchor, closed })</code>, with the button as <code>el</code>, the button’s box as <code>anchor</code>, and a <code>closed()</code> of its own.</li>
 <li>Core keeps each board action whose <code>on</code> names blocks, and whose <code>offers()</code> passes for block <code>a</code> or which has none.</li>
-<li>Core closes the menu that is open, if any, since it shows one menu at a time.</li>
-<li>Core opens a menu at the anchor, with a row for each board action that it kept, and the module that draws menus draws it (<a href="#the-module-that-draws-menus">The module that draws menus</a>).</li>
+<li>Core closes the menu that is open, if any, since it shows one menu at a time, and calls the <code>closed()</code> that the caller of that menu gave.</li>
+<li>Core opens a menu at the anchor, with a row for each board action that it kept, and the module that draws menus draws it (<a href="#the-module-that-draws-menus">The module that draws menus</a>). The card’s button then says in <code>aria-expanded</code> that the menu is open.</li>
 <li>The user picks a row. Core runs the board action’s <code>run()</code>, or shows its quick action as the menu’s next level. Where the board action has no quick action for the target, core opens its advanced action.</li>
+<li>When the menu closes, by a pick, Escape, a click outside the menu or Tab, core calls the card’s <code>closed()</code>. The button then says in <code>aria-expanded</code> that the menu is closed.</li>
 </ol>
 <p>The method <code>on()</code> of <a href="typescript/Core-API.html#property-coreapiboardactions"><code>CoreApi.boardActions</code></a> gives the board actions that a menu of a target offers. It gives core’s first, in the order of their table, then each package’s, in the order of the app’s plugins and as its class lists them. Of the board actions that name a role, it gives only the one that plays the role, in the place of the role’s default. A menu leaves out a board action whose <code>offers()</code> fails, rather than greying it out. Under the board lock, every one of core’s board actions but Copy block ID fails its <code>offers()</code>. Where no board action applies to the target, <a href="typescript/Core-API.html#property-coreapiboardactions"><code>menu()</code></a> opens nothing.</p>
 <p>The caller of <a href="typescript/Core-API.html#property-coreapiboardactions"><code>menu()</code></a> and <code>trigger()</code> gives these options (<a href="typescript/Board-actions.html#menuopts"><code>MenuOpts</code></a>):</p>
 <table class="table caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead><tr class="header">
 <th>Option</th>
 <th>What it does</th>
@@ -266,6 +263,10 @@
 <tr class="odd">
 <td><code>advanced()</code></td>
 <td>Shows the advanced actions that the menu opens in room of the caller’s, in place of the frontend’s place.</td>
+</tr>
+<tr class="even">
+<td><code>closed()</code></td>
+<td>Only <code>menu()</code> takes it. Core calls it once when the menu closes, whatever closed it, and at once if <code>menu()</code> opens no menu. So the button that opened the menu says in <code>aria-expanded</code> whether the menu is open, as the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/" class="external-link">WAI-ARIA menu button</a> has it.</td>
 </tr>
 </tbody>
 </table>

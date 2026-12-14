@@ -526,7 +526,10 @@ A block’s card shows, top to bottom:
 - The block icon with the block’s status dot on its lower right corner,
   the block’s name, and the name of its class. A “…” button opens the
   block’s menu of board actions, through `CoreApi.boardActions.menu()`,
-  and shows only where a board action applies to the block.
+  and shows only where a board action applies to the block. The button
+  says in `aria-expanded` whether the menu is open: it gives `menu()` a
+  `closed()`, which core calls when the menu closes
+  ([Menus](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/board-actions.html#menus)).
 - The block’s UI and its output, which core mounts with
   `CoreApi.mountBlock()` and `CoreApi.mountOutput()`.
 - The footer, the last line of the output’s box, which shows a ready
@@ -678,7 +681,9 @@ Each row ends in a “…” button, which opens the menu of the row’s block,
 link or stack, through `CoreApi.boardActions.menu()`
 ([`menus.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/edit-board/menus.tsx)).
 So a row offers every board action that applies to its object, those of
-other packages among them. An advanced action that a row’s menu opens,
+other packages among them. Each “…” button, a row’s or the bar’s, says
+in `aria-expanded` whether its menu is open, as the button of a card of
+the basic frontend does. An advanced action that a row’s menu opens,
 such as the form of Edit link, shows in the row.
 
 ### Each edit at once
