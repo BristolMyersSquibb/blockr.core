@@ -51,9 +51,10 @@ export interface Menus {
   // the id of a row's object.
   readonly shown: ReadonlyMap<string, PlaceArgs>;
   // Opens the menu of the target at the button given, to which the keyboard's
-  // focus returns as the menu closes. The advanced actions that the menu
-  // opens show in the place of the key.
-  open(target: Target, key: string, button: HTMLElement): void;
+  // focus returns as the menu closes. Core calls closed() when the menu
+  // closes. The advanced actions that the menu opens show in the place of the
+  // key.
+  open(target: Target, key: string, button: HTMLElement, closed: () => void): void;
   // Closes the advanced action that the place of the key shows, as the user
   // does.
   close(key: string, args: PlaceArgs): void;
@@ -129,7 +130,7 @@ export function useMenus(core: CoreApi): Menus {
   );
 
   const open = useCallback(
-    (target: Target, key: string, button: HTMLElement) => {
+    (target: Target, key: string, button: HTMLElement, closed: () => void) => {
       setRefusal(null);
       core.boardActions.menu(target, {
         el: button,
@@ -138,6 +139,7 @@ export function useMenus(core: CoreApi): Menus {
           setRefusal({ title: editTitle(core.store.board(), action, target), reasons: notifiedReasons(notifications) });
         },
         advanced: placeOf(key),
+        closed,
       });
     },
     [core, placeOf],
@@ -167,9 +169,8 @@ export function MenuButton({ menus, target, place, label }: { menus: Menus; targ
     <ActionsButton
       ref={ref}
       label={label}
-      onPress={() => {
-        const el = ref.current;
-        if (el !== null) menus.open(target, place, el);
+      open={(el, closed) => {
+        menus.open(target, place, el, closed);
       }}
     />
   );
