@@ -21,17 +21,18 @@ export interface Page {
   readonly first: number;
   // How many rows the page holds.
   readonly rows: number;
-  // How many rows the table holds, or null where that is unknown.
+  // How many rows the table holds, or null if that is unknown.
   readonly total: number | null;
-  // The last page, or null where the total is unknown.
+  // The last page, or null if the total is unknown.
   readonly last: number | null;
   // Whether a page follows.
   readonly more: boolean;
 }
 
 // Where a page sits, by its number, the most rows that a page holds, the rows
-// that the page holds and the rows that the table holds, if known. Where the
-// total is unknown, a page with fewer rows than a page holds is the last.
+// that the page holds and the rows that the table holds, if known.
+// If the total is unknown, a page with fewer rows than a page holds is the
+// last.
 export function pageOf(page: number, size: number, rows: number, total: number | null): Page {
   const last = total === null ? null : Math.max(1, Math.ceil(total / size));
   return {
@@ -58,9 +59,9 @@ export interface TableView<T> {
 }
 
 // The page of the rows that the search finds by the texts of each row, by the
-// rule of core's searches, matchesSearch() of core's util. A new search shows
-// the first page again, and a page past the last, as where rows have gone,
-// gives way to the last.
+// rule of core's searches, matchesSearch() of core's util.
+// A new search shows the first page again.
+// A page past the last, as when rows have gone, gives way to the last.
 export function useTableView<T>(rows: readonly T[], texts: (row: T) => readonly string[], size = PAGE_SIZE): TableView<T> {
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(1);
@@ -94,14 +95,16 @@ export function TableSearch({ label, view }: { label: string; view: TableView<un
 }
 
 // The pager under a table, in a navigation landmark of the name given:
-// - It says which rows the page holds of how many, as "Rows 11–20 of 1,234",
-//   or how many rows the table holds where one page holds them all, as
-//   "7 rows".
+// - It says which rows the page holds of how many, as "Rows 11–20 of 1,234".
+//   If the total is unknown, as for a lazy table, it says only which rows the
+//   page holds, as "Rows 11–20".
+//   If the total is known and one page holds every row, it says how many rows
+//   there are, as "7 rows".
 //   That text is a polite live region, so that a screen reader reads it out
 //   once the user has moved to another page.
-// - Where the table has more than one page, it draws the buttons to the page
+// - If the table has more than one page, it draws the buttons to the page
 //   before and the page after, with the page's number between them, and the
-//   number of pages where the total is known, as "Page 2 of 124".
+//   number of pages if the total is known, as "Page 2 of 124".
 // A few pixels above the pager set it off from the table's last row.
 export function Pager({ label, page, onPage }: { label: string; page: Page; onPage: (page: number) => void }): ReactElement {
   return (

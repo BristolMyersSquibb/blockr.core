@@ -134,7 +134,8 @@ describe("where a page sits", () => {
 });
 
 describe("the pager", () => {
-  // The pager of a page, with the pages that it asks for.
+  // Draws the pager of a page, and records each page that a press of its
+  // buttons asks for.
   function pager(page: Page): { el: HTMLElement; asked: number[] } {
     const asked: number[] = [];
     const el = drawn(

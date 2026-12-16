@@ -205,7 +205,7 @@ test_that("the user edits the stacks of a board", {
 
   # The select of blocks names each block by its name, and finds it by its
   # ID too, which tells apart the two dataset blocks.
-  # The search finds an option where each word sits in one of its texts, so
+  # The search finds an option if each word sits in one of its texts, so
   # the IDs here are words that no other option's texts hold: a search for
   # "b" would find every block, by "block" in its class.
   labels <- c(bod = "Dataset", chicks = "Dataset", merged = "Merge")
