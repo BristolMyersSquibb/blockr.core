@@ -7,6 +7,7 @@
 
 import { describe, expect, test } from "vitest";
 import { logged } from "../testing/logged.ts";
+import { turn } from "../testing/turn.ts";
 import type { Board } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
@@ -85,9 +86,6 @@ function opened(start: MenuStart, more: Partial<MenuParts> = {}) {
 function labels(menu: ReturnType<typeof openMenu>): string[] {
   return menu.get().rows.map((row) => row.label);
 }
-
-// Waits for the promises that are pending to settle.
-const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("the menu of a target", () => {
   test("lists the board actions of each category together: add, edit, clipboard, the categories of packages as they first come, and remove, each in the order of on()", () => {
@@ -282,7 +280,7 @@ describe("a quick action", () => {
     expect(labels(menu)).toEqual(["slow"]);
     resolve(rename("Never"));
     await picked;
-    await settled();
+    await turn();
     expect(ran).toEqual([]);
     expect(labels(menu)).toEqual(["slow"]);
 
@@ -525,7 +523,7 @@ describe("the advanced action that a menu opens", () => {
     for (const each of [alone, none, later]) {
       const { menu, advanced, closings } = opened({ actions: [each] });
       const picked = menu.pick(0);
-      await settled();
+      await turn();
 
       expect(menu.closed()).toBe(true);
       expect(advanced.map(({ id, opened: given }) => [id, given])).toEqual([[each.id, {}]]);
@@ -535,7 +533,7 @@ describe("the advanced action that a menu opens", () => {
       void closings[0]?.then(() => {
         ended = true;
       });
-      await settled();
+      await turn();
       expect(ended).toBe(false);
       advanced[0]?.end();
       await picked;

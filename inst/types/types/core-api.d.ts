@@ -174,8 +174,9 @@ export interface CoreApi {
          * advanced action, for what is no target or no element, and once the
          * next board has opened.
          * Core renders the advanced action once the work in which the plugin
-         * called mountAdvanced() is done, and unmounts it once the work in which
-         * the plugin called the function that it returned is done.
+         * called mountAdvanced() is done.
+         * It unmounts the advanced action once the work is done in which the
+         * plugin called the function that mountAdvanced() returned.
          * So a plugin may call both from a React effect.
          * If a board object that the target names has left the board by the time
          * core comes to render the advanced action, core renders nothing.
@@ -796,10 +797,10 @@ export interface FrontendModule {
      * The frontend then closes its place.
      * An advanced action ends once, and a mount() after its end renders nothing.
      * Core renders the advanced action once the work in which the frontend
-     * called mount() is done, and unmounts it once the work in which the
-     * frontend called the cleanup or close() is done.
-     * So the frontend may call them wherever it draws, a React effect among
-     * them.
+     * called mount() is done.
+     * It unmounts the advanced action once the work is done in which the
+     * frontend called close() or the cleanup that mount() returned.
+     * So the frontend may call them wherever it draws, from a React effect too.
      * Core renders nothing for a mount() that the frontend has ended by then,
      * through its cleanup or a later mount().
      * If the target has left the board by the time core comes to render the

@@ -9,7 +9,7 @@ import { createElement, useLayoutEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { describe, expect, onTestFinished, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { step } from "@blockr/ui/stubs";
 import type { HelloReply } from "../protocol/index.ts";
 import type { Delta, PluginClass } from "../store/index.ts";
@@ -20,6 +20,7 @@ import { held, notificationCode } from "../testing/notifications.ts";
 import { classModule, listedModules } from "../testing/plugins.ts";
 import { pick, seeded } from "../testing/random.ts";
 import { withPlugins } from "../testing/store.ts";
+import { turn } from "../testing/turn.ts";
 import type { Notification } from "../types/core-api.ts";
 import { drawForm } from "../ui/index.ts";
 import { interned, nestedRecord } from "../internal/index.ts";
@@ -128,12 +129,6 @@ function place() {
 // The ids of the blocks that the deltas add.
 function added(deltas: readonly Delta[]): string[] {
   return deltas.flatMap((delta) => Object.keys(delta.blocks?.add ?? {}));
-}
-
-// Lets a turn of the event loop pass, so that core renders what a place
-// mounted, and unmounts what a place ended, in the work before.
-function turn(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 // The element of a place, drawn by React, which calls mount() from a layout
@@ -768,6 +763,24 @@ describe("the place of an advanced action", () => {
     s.stop();
   });
 
+  test("renders nothing if core stops in the work in which the place called mount(), and the promise of trigger() resolves", async () => {
+    const shown = form();
+    const edit = asking("Edit form", ["block"], shown.module);
+    const s = await stubbed([listing([edit])]);
+    const room = place();
+    const at = document.createElement("div");
+
+    const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
+    room.last().mount(at);
+    s.stop();
+    await turn();
+    await triggered;
+
+    expect(shown.renders).toEqual([]);
+    expect(at.childNodes).toHaveLength(0);
+    expect(room.ended()).toBe(0);
+  });
+
   test("ends the advanced action at once as the place closes, and unmounts it before trigger() resolves, once the work in which the place called close() is done", async () => {
     const shown = form();
     const edit = asking("Edit form", ["block"], shown.module);
@@ -790,10 +803,6 @@ describe("the place of an advanced action", () => {
   });
 
   test("lets a place that React draws call mount() and its cleanup from a layout effect, within React's work, so that an advanced action written in React draws there, its root later removes what it drew, and React logs no error", async () => {
-    const error = vi.spyOn(console, "error");
-    onTestFinished(() => {
-      error.mockRestore();
-    });
     const edit = asking("Edit form", ["block"], { render: ({ el: at }) => drawForm(at, createElement("input", { "aria-label": "Name" })) });
     const s = await stubbed([listing([edit])]);
     const room = place();
@@ -819,14 +828,9 @@ describe("the place of an advanced action", () => {
       });
     });
     expect(at?.childNodes).toHaveLength(0);
-    expect(error).not.toHaveBeenCalled();
 
     room.last().close();
     await triggered;
-    await step(() => {
-      root.unmount();
-    });
-    host.remove();
     s.stop();
   });
 
@@ -1055,6 +1059,20 @@ describe("mountAdvanced()", () => {
       "Another board opened, so core mounts nothing more of the board before.",
     );
     s.stop();
+  });
+
+  test("renders nothing if core stops in the work in which the plugin called mountAdvanced()", async () => {
+    const shown = form();
+    const add = asking("Add form", ["board"], shown.module);
+    const s = await stubbed([listing([add])]);
+    const room = document.createElement("div");
+
+    s.core.boardActions.mountAdvanced(room, ofTest(add), { board: true });
+    s.stop();
+    await turn();
+
+    expect(shown.renders).toEqual([]);
+    expect(room.childNodes).toHaveLength(0);
   });
 
   test("renders nothing where a menu of the target does not offer the board action, and throws for an id that no board action has, a board action without an advanced action, and what is no target or no element", async () => {

@@ -300,12 +300,14 @@ export function offers(core: CoreApi, role: string, target: Target): boolean {
 // adds is ready for the next edit, and leaves the element empty once the board
 // no longer holds what the target names.
 // The plugin calls mountAdvanced() and its cleanup straight from a layout
-// effect, rather than through Mounted, since core waits for React to finish
-// its work before it renders or unmounts the advanced action.
-// The calls then keep the order of the effects.
-// Mounted would call the cleanup only after its own wait, so the cleanup of
-// the form on the target before would come after core had rendered the form
-// on the next target, and empty the element that both share.
+// effect, rather than through Mounted.
+// Core waits for React to finish its work before it renders or unmounts the
+// advanced action, and the calls keep the order of the effects.
+// Mounted waits before it calls a cleanup, so the calls would come in the
+// wrong order as the target changes:
+// 1. Mounted puts off the cleanup of the form on the target before.
+// 2. Core renders the form on the next target.
+// 3. Core runs the cleanup, which empties the element that both forms share.
 export function Advanced({ core, role, target }: { core: CoreApi; role: string; target: Target }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

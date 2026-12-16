@@ -11358,9 +11358,6 @@ function createAdvanced(parts) {
       coreNotification("module_failed", "error", why.message, plugin === void 0 ? {} : { module: sourceModule({ plugin }, plugin.package) })
     );
   }
-  function renders(action3, target2) {
-    return parts.signal?.aborted !== true && held4(target2) && parts.applies(action3, target2);
-  }
   function held4(target2) {
     if (!store.hasBoard()) return false;
     if ("board" in target2) return true;
@@ -11491,8 +11488,9 @@ function createAdvanced(parts) {
           title: action3.label,
           target: target2,
           mount: (el) => mountIn(shown2, el),
-          // It ends the advanced action at once, and unmounts it once the
-          // work in which the place called it is done.
+          // The call close() ends the advanced action at once.
+          // Core unmounts the advanced action once the work in which the
+          // place called close() is done.
           // Core queues the unmount before the promise of open() resolves, so
           // that what waits for the promise finds the advanced action
           // unmounted.
@@ -11507,7 +11505,7 @@ function createAdvanced(parts) {
       });
     },
     mount(el, action3, target2, picked) {
-      if (!renders(action3, target2)) return () => void 0;
+      if (parts.signal?.aborted === true || !held4(target2) || !parts.applies(action3, target2)) return () => void 0;
       const given = picked === void 0 ? {} : { picked };
       let stopped = false;
       let current2;

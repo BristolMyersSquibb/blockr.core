@@ -26,16 +26,17 @@
 // place, the one before ends, as at a close(). The place mounts the advanced
 // action once, and a second mount() ends the first.
 // Core renders the advanced action once the work in which the place called
-// mount() is done, and renders nothing if the place has ended that mount by
-// then, through its cleanup or a later mount().
-// Core unmounts it once the work in which the place called the cleanup that
-// mount() returned, or close(), is done.
-// So a place calls them wherever it draws, a React effect among them.
-// Within React's work, flushSync() flushes nothing, so React would log an
-// error and draw a form of core's only once drawForm() had returned
-// (../ui/ui.tsx).
-// React would also put off the unmount of a module written in React until
-// after core had emptied the element, and then fail to remove what it drew.
+// mount() is done.
+// It renders nothing if the place has ended that mount by then, through its
+// cleanup or a later mount().
+// Core unmounts the advanced action once the work is done in which the place
+// called close() or the cleanup that mount() returned.
+// So a place may call them wherever it draws, from a React effect too.
+// Within React's work, flushSync() does not flush.
+// React would then log an error, and draw a form of core's only once
+// drawForm() had returned (../ui/ui.tsx).
+// React would also put off unmounting a module written in React until core
+// had emptied the element, and then fail to remove what the module drew.
 // If the board no longer holds a board object that the target names by the
 // time core comes to render the advanced action, core ends it instead, as a
 // done() without a batch does.
@@ -66,8 +67,9 @@
 // the next block. Where the target leaves the board, core unmounts it and
 // renders it no more.
 // Core renders it first once the work in which the plugin called
-// mountAdvanced() is done, and unmounts it once the work in which the plugin
-// called the cleanup is done, as for a place.
+// mountAdvanced() is done.
+// Core unmounts it once the work in which the plugin called the cleanup is
+// done, as for a place.
 //
 // Every mount ends as the next board opens, and so does core's dialog.
 // Where an advanced action throws in render(), core logs that as a fault of
@@ -346,13 +348,6 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
     );
   }
 
-  // Whether mountAdvanced() renders the advanced action of the board action
-  // on the target: the board holds every board object that the target names,
-  // and a menu of the target offers the board action, as trigger() checks.
-  function renders(action: BoardAction, target: Target): boolean {
-    return parts.signal?.aborted !== true && held(target) && parts.applies(action, target);
-  }
-
   // Whether the board holds every board object that the target names, the
   // board as a whole too, and the block of an input.
   function held(target: Target): boolean {
@@ -370,8 +365,8 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
   // The cleanup that it returns unmounts the advanced action once the work in
   // which the place called the cleanup is done.
   // The latest mount() ends those before it.
-  // So core renders nothing for a mount() that a later one follows in the
-  // same work.
+  // So if the place calls mount() twice in the same work, core renders the
+  // advanced action only for the second call.
   // If an earlier mount() has rendered the advanced action, core unmounts it
   // as it comes to render the latest, even if the place has ended the latest
   // by then.
@@ -522,8 +517,9 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
           title: action.label,
           target,
           mount: (el: HTMLElement) => mountIn(shown, el),
-          // It ends the advanced action at once, and unmounts it once the
-          // work in which the place called it is done.
+          // The call close() ends the advanced action at once.
+          // Core unmounts the advanced action once the work in which the
+          // place called close() is done.
           // Core queues the unmount before the promise of open() resolves, so
           // that what waits for the promise finds the advanced action
           // unmounted.
@@ -538,7 +534,10 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
       });
     },
     mount(el, action, target, picked) {
-      if (!renders(action, target)) return () => undefined;
+      // As trigger() does, core renders nothing unless the board holds every
+      // board object that the target names, and a menu of the target offers
+      // the board action.
+      if (parts.signal?.aborted === true || !held(target) || !parts.applies(action, target)) return () => undefined;
       const given = picked === undefined ? {} : { picked };
       let stopped = false;
       let current: (() => void) | undefined;

@@ -18,6 +18,7 @@ import { waitForLoaded } from "../testing/loading.ts";
 import { logged } from "../testing/logged.ts";
 import { listedModules, noBoard, refusedClass } from "../testing/plugins.ts";
 import { withPlugins } from "../testing/store.ts";
+import { turn } from "../testing/turn.ts";
 import type { Json } from "../types/json.ts";
 import { interned, nestedRecord } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
@@ -90,12 +91,6 @@ function ofCore(...given: readonly string[]): { package: string; id: string }[] 
 // as it registers the class that lists it.
 function ofTest(action: Pick<Definition, "id">): BoardActionId {
   return interned("blockr.test", action.id);
-}
-
-// Lets a turn of the event loop pass, so that core renders what a plugin
-// mounted, and unmounts what a plugin ended, in the work before.
-function turn(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 // The batch that adds the block n, a Head, after the block that the target
@@ -313,8 +308,10 @@ describe("the board action that plays a role", () => {
     await s.core.boardActions.trigger(interned("blockr.core", "append_block_action"), { block: "b" }, { el });
     expect(s.menu()).toBeUndefined();
 
-    // Core renders an advanced action that mountAdvanced() mounts, and
-    // unmounts it, once the work in which the plugin called it is done.
+    // Core renders the advanced action once the work in which the plugin
+    // called mountAdvanced() is done.
+    // It unmounts the advanced action once the work in which the plugin
+    // called the cleanup is done.
     const room = document.createElement("div");
     const unmount = s.core.boardActions.mountAdvanced(room, "add_block_role", { board: true });
     s.core.boardActions.mountAdvanced(room, interned("blockr.core", "add_block_action"), { board: true })();

@@ -904,7 +904,8 @@
   It gets the board action's label as a title, the target, a `mount()` and a `close()`, and mounts the advanced action once.
   It returns the function that core calls once the advanced action ends.
   The place then closes.
-  Core renders the advanced action once the work in which the place called `mount()` is done, and unmounts it once the work in which the place called the cleanup or `close()` is done.
+  Core renders the advanced action once the work in which the place called `mount()` is done.
+  It unmounts the advanced action once the work is done in which the place called `close()` or the cleanup that `mount()` returned.
   So a place may call them from a React effect.
   The call `core.boardActions.mountAdvanced(el, id, target, picked)` renders an advanced action in a plugin's own room, where `done()` runs the batch and core renders the advanced action again.
   Core waits in the same way before it renders or unmounts what `mountAdvanced()` mounts.
