@@ -992,10 +992,6 @@
   outline-style: none;
 }
 
-.bc\:\[font\:inherit\] {
-  font: inherit;
-}
-
 :is(.bc\:\*\:size-\[1em\] > *) {
   width: 1em;
   height: 1em;

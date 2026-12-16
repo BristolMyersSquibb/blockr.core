@@ -80,7 +80,9 @@ async function mounted(i: number, options: StubOutputHostOptions & { waiting?: b
     texts: (selector: string) => [...el.querySelectorAll(selector)].map((node) => words(node.textContent)),
     rows: () =>
       [...el.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent)),
-    counts: () => el.querySelector("table")?.parentElement?.nextElementSibling?.firstElementChild?.textContent,
+    // What the pager says of the rows, in its live region, which a screen
+    // reader reads out as the page changes.
+    counts: () => el.querySelector('nav[aria-label="Pages of the table"] [aria-live="polite"]')?.textContent,
     page: () => button("Previous").nextElementSibling?.textContent,
     // Whether the pager draws its buttons, which it does where the table has
     // more than one page.
@@ -162,7 +164,7 @@ describe("drawing a page", () => {
     expect(table.paged()).toBe(false);
   });
 
-  test("says that a table without rows has none, with no pager", async () => {
+  test("says that a table without rows has none, with no buttons to other pages", async () => {
     const table = await mounted(3);
     expect(table.texts("th")).toHaveLength(5);
     expect(table.rows()).toEqual([]);

@@ -88,7 +88,7 @@ export function BlocksSection({ core }: { core: CoreApi }): ReactElement {
               />
             )}
             <Refusal refusal={menus.refusal} />
-            <Pager label="Pages of blocks" view={view} />
+            {view.found > 0 && <Pager label="Pages of blocks" page={view.page} onPage={view.setPage} />}
           </>
         )}
       </Part>

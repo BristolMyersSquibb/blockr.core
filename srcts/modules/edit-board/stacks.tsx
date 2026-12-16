@@ -93,7 +93,7 @@ export function StacksSection({ core, locked }: { core: CoreApi; locked: boolean
               />
             )}
             <Refusal refusal={menus.refusal} />
-            <Pager label="Pages of stacks" view={view} />
+            {view.found > 0 && <Pager label="Pages of stacks" page={view.page} onPage={view.setPage} />}
           </>
         )}
       </Part>

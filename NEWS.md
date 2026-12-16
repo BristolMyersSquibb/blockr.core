@@ -1187,6 +1187,12 @@
   The rule compares the words without regard to case or accents.
   The selects of the advanced actions of core's board actions, such as the block picker, keep their options by it, the tables of the Edit board plugin their rows, and the filter of a quick action its rows.
   Until now, each of them kept an option or a row where one of its texts held the whole query, and the tables of the Edit board plugin compared the query without regard to case alone (#718).
+* The table renderer and the tables of the Edit board plugin draw one pager under a table.
+  The pager sits in a navigation landmark, and says which rows the page holds of how many, as "Rows 11–20 of 1,234".
+  That text is a polite live region, so a screen reader reads it out once the user has moved to another page.
+  Where the table has more than one page, the pager draws the buttons to the page before and the page after, with the page's number between them, as "Page 2 of 124".
+  Where one page holds every row, it says how many rows there are, as "7 rows".
+  Until now, the pager of the Edit board plugin's tables drew nothing for a single page, wrote its counts without separators and named no page, while the renderer's pager sat in no landmark and in no live region (#718).
 
 # blockr.core 0.1.4
 

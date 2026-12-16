@@ -820,9 +820,9 @@ function topological(blocks, sources, targets) {
   const order = blocks.filter((id2) => left2.get(id2) === 0);
   for (const id2 of order) {
     for (const next of targets.get(id2) ?? []) {
-      const count2 = (left2.get(next) ?? 0) - 1;
-      left2.set(next, count2);
-      if (count2 === 0) order.push(next);
+      const count3 = (left2.get(next) ?? 0) - 1;
+      left2.set(next, count3);
+      if (count3 === 0) order.push(next);
     }
   }
   const placed2 = new Set(order);
@@ -2776,9 +2776,9 @@ function inserted(record, key, value2, before) {
   members.splice(members.findIndex(([name2]) => name2 === before), 0, [key, value2]);
   return Object.fromEntries(members);
 }
-function spliced(items, index, count2, ...added) {
+function spliced(items, index, count3, ...added) {
   const copy = [...items];
-  copy.splice(index, count2, ...added);
+  copy.splice(index, count3, ...added);
   return copy;
 }
 function arrayIndex(segment) {
@@ -6127,67 +6127,82 @@ var init_search2 = __esm({
 import { useState as useState6 } from "react";
 import { Button as Button2, SearchField } from "@blockr/ui";
 import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
+function pageOf(page, size, rows, total) {
+  const last = total === null ? null : Math.max(1, Math.ceil(total / size));
+  return {
+    page,
+    first: (page - 1) * size + 1,
+    rows,
+    total,
+    last,
+    more: last === null ? rows > 0 && rows >= size : page < last
+  };
+}
 function useTableView(rows, texts, size = PAGE_SIZE) {
   const [query, setQueryState] = useState6("");
-  const [page, setPage] = useState6(0);
+  const [page, setPage] = useState6(1);
   const matching = rows.filter((row) => matchesSearch(query, texts(row)));
-  const pages = Math.max(1, Math.ceil(matching.length / size));
-  const shown2 = Math.min(page, pages - 1);
-  const first = shown2 * size;
+  const shown2 = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
+  const first = (shown2 - 1) * size;
+  const onPage = matching.slice(first, first + size);
   return {
-    rows: matching.slice(first, first + size),
+    rows: onPage,
     query,
     setQuery: (next) => {
       setQueryState(next);
-      setPage(0);
+      setPage(1);
     },
-    page: shown2,
-    pages,
-    setPage,
     found: matching.length,
-    first
+    page: pageOf(shown2, size, onPage.length, matching.length),
+    setPage
   };
 }
 function TableSearch({ label, view }) {
   return /* @__PURE__ */ jsx6("search", { children: /* @__PURE__ */ jsx6(SearchField, { label, spellCheck: "false", autoComplete: "off", value: view.query, onChange: view.setQuery }) });
 }
-function Pager({ label, view }) {
-  const { page, pages, found, first, rows } = view;
-  if (pages < 2) return null;
-  return /* @__PURE__ */ jsxs4("nav", { "aria-label": label, className: "bc:flex bc:items-center bc:justify-between bc:gap-2 bc:text-xs bc:text-muted-foreground", children: [
-    /* @__PURE__ */ jsxs4("span", { "aria-live": "polite", children: [
-      "Rows ",
-      first + 1,
-      "\u2013",
-      first + rows.length,
-      " of ",
-      found
-    ] }),
-    /* @__PURE__ */ jsxs4("span", { className: "bc:flex bc:gap-1", children: [
+function Pager({ label, page, onPage }) {
+  return /* @__PURE__ */ jsxs4("nav", { "aria-label": label, className: "bc:flex bc:items-center bc:justify-between bc:gap-2 bc:pt-1 bc:text-xs bc:text-muted-foreground", children: [
+    /* @__PURE__ */ jsx6("span", { "aria-live": "polite", children: rowsText(page) }),
+    (page.page > 1 || page.more) && /* @__PURE__ */ jsxs4("span", { className: "bc:flex bc:items-center bc:gap-2", children: [
       /* @__PURE__ */ jsx6(
         Button2,
         {
           variant: "secondary",
-          isDisabled: page === 0,
+          isDisabled: page.page <= 1,
           onPress: () => {
-            view.setPage(page - 1);
+            onPage(page.page - 1);
           },
           children: "Previous"
         }
       ),
+      /* @__PURE__ */ jsx6("span", { children: pageText(page) }),
       /* @__PURE__ */ jsx6(
         Button2,
         {
           variant: "secondary",
-          isDisabled: page >= pages - 1,
+          isDisabled: !page.more,
           onPress: () => {
-            view.setPage(page + 1);
+            onPage(page.page + 1);
           },
           children: "Next"
         }
       )
     ] })
   ] });
+}
+function rowsText(page) {
+  if (page.rows === 0) return "No rows";
+  if (page.total !== null && page.last === 1) {
+    return `${count(page.total)} ${page.total === 1 ? "row" : "rows"}`;
+  }
+  const of = page.total === null ? "" : ` of ${count(page.total)}`;
+  return `Rows ${count(page.first)}\u2013${count(page.first + page.rows - 1)}${of}`;
+}
+function pageText(page) {
+  return page.last === null ? `Page ${String(page.page)}` : `Page ${String(page.page)} of ${String(page.last)}`;
+}
+function count(n) {
+  return n.toLocaleString("en-US");
 }
 var PAGE_SIZE;
 var init_table = __esm({
@@ -8499,7 +8514,7 @@ function createScheduler(options) {
   const subscribers = /* @__PURE__ */ new Set();
   const causes = /* @__PURE__ */ new Map();
   let ids2 = 0;
-  const count2 = options.nextRevision ?? counter();
+  const count3 = options.nextRevision ?? counter();
   let stopped;
   const ended = () => options.signal?.aborted === true;
   const endedError = () => new Error("Another board opened.");
@@ -8509,7 +8524,7 @@ function createScheduler(options) {
   let wakeTimer;
   function revision() {
     try {
-      return count2();
+      return count3();
     } catch (error) {
       stopped = error;
       throw error;
@@ -12046,7 +12061,7 @@ function joinLevel(board, target2, stacked) {
         kind: "item",
         label: stack.name,
         icon: swatch(stack.color),
-        detail: count(stack.blocks.length),
+        detail: count2(stack.blocks.length),
         pick: () => [{ id: CHANGE_STACK, args: { id: id2, blocks: [...stack.blocks, ...blocks.filter((block) => !stack.blocks.includes(block))] } }]
       })
     )
@@ -12086,12 +12101,12 @@ function blocksRow(board, id2, stack) {
     apply: (picked) => [{ id: CHANGE_STACK, args: { id: id2, blocks: [...picked] } }]
   };
 }
-function count(blocks) {
+function count2(blocks) {
   return blocks === 1 ? "1 block" : `${String(blocks)} blocks`;
 }
 function blocksLabel(board, blocks) {
   const [only] = blocks;
-  return blocks.length === 1 && only !== void 0 ? blockName(board, only) : count(blocks.length);
+  return blocks.length === 1 && only !== void 0 ? blockName(board, only) : count2(blocks.length);
 }
 function heldStack(board, target2) {
   if (!("stack" in target2)) return void 0;
@@ -13734,7 +13749,7 @@ function createNotifications(store, options = {}) {
   const left2 = objectIds();
   const listeners = /* @__PURE__ */ new Set();
   let all = NONE2;
-  let count2 = 0;
+  let count3 = 0;
   let ended = false;
   const stops = [];
   function publish() {
@@ -13904,7 +13919,7 @@ function createNotifications(store, options = {}) {
       }
       return nothing;
     }
-    const id2 = `module-${String(++count2)}`;
+    const id2 = `module-${String(++count3)}`;
     held4.set(
       id2,
       frozen(id2, {
@@ -15793,11 +15808,11 @@ function BlocksSection({ core }) {
   const blocks = useBoard(core, (board) => blockRows(board, core.blockRegistry()));
   const adds = useBoard(core, () => offers(core, ROLE, BOARD));
   const view = useTableView(blocks, (block) => [block.name, block.id, block.cls]);
-  const count2 = blocks.length;
+  const count3 = blocks.length;
   const menus = useMenus(core);
-  return /* @__PURE__ */ jsxs19(Section, { title: "Blocks", count: count2, children: [
+  return /* @__PURE__ */ jsxs19(Section, { title: "Blocks", count: count3, children: [
     adds ? /* @__PURE__ */ jsx24(Part, { title: "Add a block", children: /* @__PURE__ */ jsx24(Advanced, { core, role: ROLE, target: BOARD }) }) : null,
-    /* @__PURE__ */ jsx24(Part, { title: "Blocks on the board", children: count2 === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs19(Fragment3, { children: [
+    /* @__PURE__ */ jsx24(Part, { title: "Blocks on the board", children: count3 === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs19(Fragment3, { children: [
       /* @__PURE__ */ jsx24(TableSearch, { label: "Search blocks", view }),
       view.found === 0 ? /* @__PURE__ */ jsx24("p", { className: classes.hint, children: "No block matches the search." }) : /* @__PURE__ */ jsx24(
         ObjectsTable,
@@ -15820,7 +15835,7 @@ function BlocksSection({ core }) {
         }
       ),
       /* @__PURE__ */ jsx24(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx24(Pager, { label: "Pages of blocks", view })
+      view.found > 0 && /* @__PURE__ */ jsx24(Pager, { label: "Pages of blocks", page: view.page, onPage: view.setPage })
     ] }) })
   ] });
 }
@@ -15878,7 +15893,7 @@ function LinksSection({ core, locked: locked2 }) {
         }
       ),
       /* @__PURE__ */ jsx25(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx25(Pager, { label: "Pages of links", view })
+      view.found > 0 && /* @__PURE__ */ jsx25(Pager, { label: "Pages of links", page: view.page, onPage: view.setPage })
     ] }) })
   ] });
 }
@@ -15993,7 +16008,7 @@ function StacksSection({ core, locked: locked2 }) {
         }
       ),
       /* @__PURE__ */ jsx26(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx26(Pager, { label: "Pages of stacks", view })
+      view.found > 0 && /* @__PURE__ */ jsx26(Pager, { label: "Pages of stacks", page: view.page, onPage: view.setPage })
     ] }) })
   ] });
 }
@@ -16079,11 +16094,11 @@ function SelectionBar({ core }) {
     /* @__PURE__ */ jsx27(Refusal, { refusal: menus.refusal })
   ] });
 }
-function Section({ title, count: count2, children }) {
+function Section({ title, count: count3, children }) {
   return /* @__PURE__ */ jsx27("section", { "aria-label": title, className: "bc:rounded-md bc:border bc:border-border", children: /* @__PURE__ */ jsxs22(Disclosure3, { defaultExpanded: true, children: [
     /* @__PURE__ */ jsxs22(DisclosureHeader3, { className: "bc:text-sm bc:font-semibold bc:[&>button]:gap-2 bc:[&>button]:px-3 bc:[&>button]:py-2", children: [
       title,
-      /* @__PURE__ */ jsx27("span", { className: "bc:rounded-full bc:border bc:border-border bc:px-1.5 bc:text-xs bc:font-normal bc:text-muted-foreground", children: count2 })
+      /* @__PURE__ */ jsx27("span", { className: "bc:rounded-full bc:border bc:border-border bc:px-1.5 bc:text-xs bc:font-normal bc:text-muted-foreground", children: count3 })
     ] }),
     /* @__PURE__ */ jsx27(DisclosurePanel3, { children: /* @__PURE__ */ jsx27("div", { className: "bc:grid bc:gap-4 bc:border-t bc:border-border bc:p-3", children }) })
   ] }) });

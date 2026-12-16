@@ -104,7 +104,7 @@ export function LinksSection({ core, locked }: { core: CoreApi; locked: boolean 
               />
             )}
             <Refusal refusal={menus.refusal} />
-            <Pager label="Pages of links" view={view} />
+            {view.found > 0 && <Pager label="Pages of links" page={view.page} onPage={view.setPage} />}
           </>
         )}
       </Part>

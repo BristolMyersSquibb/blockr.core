@@ -1,9 +1,10 @@
-// What the plain table renderer computes: where a page sits, what the pager
-// says, which parameters it asks for and what it asks for again.
+// What the plain table renderer computes: which parameters it asks for and
+// what it asks for again. Where a page sits and what the pager says are the
+// pager's, which ../../ui/ui.test.tsx tests.
 
 import { describe, expect, test } from "vitest";
 import type { TableOutput } from "../../types/outputs.ts";
-import { cellText, nextSort, pageText, paramsFor, retry, rowsText, sortedColumn, tablePage } from "./table.ts";
+import { cellText, nextSort, paramsFor, retry, sortedColumn } from "./table.ts";
 
 // A table of `total` rows, holding page `page` of `rows` rows, where a page
 // holds `size` rows, by default one page of every row.
@@ -17,33 +18,6 @@ function table(rows: number, total: number | null, page = 1, size = Math.max(row
     page_size: size,
   };
 }
-
-describe("where a page sits", () => {
-  test("takes the page and the rows of a page from the output", () => {
-    expect(tablePage(table(3, 7, 2, 3))).toEqual({ page: 2, first: 4, rows: 3, last: 3, more: true });
-    expect(tablePage(table(2, 7, 2, 2))).toEqual({ page: 2, first: 3, rows: 2, last: 4, more: true });
-    expect(tablePage(table(1, 7, 3, 3))).toEqual({ page: 3, first: 7, rows: 1, last: 3, more: false });
-    expect(tablePage(table(7, 7))).toMatchObject({ rows: 7, last: 1, more: false });
-  });
-
-  test("takes a page with fewer rows than a page holds for the last where the total is unknown", () => {
-    expect(tablePage(table(3, null, 1, 3))).toMatchObject({ last: null, more: true });
-    expect(tablePage(table(2, null, 2, 3))).toMatchObject({ first: 4, last: null, more: false });
-    expect(tablePage(table(0, null, 2, 3))).toMatchObject({ rows: 0, more: false });
-  });
-
-  test("says how many rows the page holds and which page it is", () => {
-    const of = (t: TableOutput): string => rowsText(t, tablePage(t));
-    expect(of(table(3, 7, 2, 3))).toBe("Rows 4–6 of 7");
-    expect(of(table(5, 5, 1, 50))).toBe("5 rows");
-    expect(of(table(1, 1, 1, 50))).toBe("1 row");
-    expect(of(table(0, 0, 1, 50))).toBe("No rows");
-    expect(of(table(3, null, 1, 3))).toBe("Rows 1–3");
-    expect(of(table(50, 1532000, 3, 50))).toBe("Rows 101–150 of 1,532,000");
-    expect(pageText(tablePage(table(3, 7, 2, 3)))).toBe("Page 2 of 3");
-    expect(pageText(tablePage(table(3, null, 2, 3)))).toBe("Page 2");
-  });
-});
 
 describe("what it asks for", () => {
   test("asks for a page, sorted as given, keeping the rows of a page that the parameters give", () => {

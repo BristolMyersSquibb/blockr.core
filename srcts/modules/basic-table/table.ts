@@ -1,62 +1,19 @@
 // What the plain table renderer computes from what its host holds, as pure
-// functions: where the page sits in the table, which parameters to ask for,
-// and what to ask for again once an ask failed.
+// functions: which parameters to ask for, and what to ask for again once an
+// ask failed.
+// Where the page sits in the table, the pager of core's tables computes
+// (../../ui/table.tsx).
 
 import type { Json } from "../../types/json.ts";
 import type { TableColumn, TableOutput, TableParams } from "../../types/outputs.ts";
 
 export type Sort = NonNullable<TableParams["sort"]>;
 
-// Where a page sits in its table.
-export interface Page {
-  // The page, counted from 1.
-  readonly page: number;
-  // The number of the page's first row, counted from 1.
-  readonly first: number;
-  // How many rows the page holds.
-  readonly rows: number;
-  // The last page, or null where the total row count is unknown.
-  readonly last: number | null;
-  // Whether a page follows.
-  readonly more: boolean;
-}
-
 // The column classes whose values are numbers, which line up on the right.
 const NUMBERS = new Set(["numeric", "integer"]);
 
 export function isNumber(column: TableColumn): boolean {
   return NUMBERS.has(column.class);
-}
-
-// Where the page that the output holds sits, by the page and the page size
-// that R made it with. Where the total is unknown, a page with fewer rows than
-// a page holds is the last.
-export function tablePage(table: TableOutput): Page {
-  const rows = table.rows.length;
-  const size = table.page_size;
-  const page = table.page;
-  const last = table.total === null ? null : Math.max(1, Math.ceil(table.total / size));
-  return {
-    page,
-    first: (page - 1) * size + 1,
-    rows,
-    last,
-    more: last === null ? rows > 0 && rows >= size : page < last,
-  };
-}
-
-// What the pager says of the rows on the page, as "Rows 4–6 of 7".
-export function rowsText(table: TableOutput, page: Page): string {
-  if (page.rows === 0) return "No rows";
-  if (table.total !== null && page.last === 1) {
-    return `${count(table.total)} ${table.total === 1 ? "row" : "rows"}`;
-  }
-  const of = table.total === null ? "" : ` of ${count(table.total)}`;
-  return `Rows ${count(page.first)}–${count(page.first + page.rows - 1)}${of}`;
-}
-
-export function pageText(page: Page): string {
-  return page.last === null ? `Page ${String(page.page)}` : `Page ${String(page.page)} of ${String(page.last)}`;
 }
 
 // The parameters that ask for a page, sorted as given, by the rows of a page
@@ -103,9 +60,5 @@ export function cellText(value: Json): string | null {
 
 function createSort(column: string, desc: boolean): Sort {
   return desc ? { column, desc: true } : { column };
-}
-
-function count(n: number): string {
-  return n.toLocaleString("en-US");
 }
 

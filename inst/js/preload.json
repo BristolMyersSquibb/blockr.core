@@ -8,7 +8,9 @@
     "react",
     "@blockr/ui",
     "@blockr/core/react",
-    "react/jsx-runtime"
+    "react/jsx-runtime",
+    "react-dom",
+    "react-dom/client"
   ],
   "basic-text.js": [
     "@blockr/core/react",
