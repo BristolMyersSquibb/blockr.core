@@ -158,9 +158,96 @@ function NameField({ label, name, className, onSubmit, onDone }) {
     }
   );
 }
+
+// srcts/components/toasts.ts
+import { ToastQueue } from "@blockr/ui";
+
+// srcts/internal/index.ts
+import {
+  ariaShortcuts,
+  asError,
+  asLogical,
+  asNumber,
+  download,
+  errorMessage,
+  isObject,
+  jsonEqual,
+  listing,
+  matchesShortcut,
+  onMac,
+  own,
+  pickFile,
+  shortcutLabel
+} from "@blockr/core/util";
+
+// srcts/internal/ids.ts
+import { idText, isIdRecord } from "@blockr/core/ids";
+
+// srcts/components/toasts.ts
+var SHOWN_FOR = 5e3;
+function createToasts(notifications, toasted) {
+  const queue = new ToastQueue();
+  const keys = /* @__PURE__ */ new Map();
+  const gone = /* @__PURE__ */ new Set();
+  function update() {
+    const heard = notifications.get();
+    const shown = new Set(heard.filter(toasted).map((notification) => notification.id));
+    for (const [id, key] of keys) {
+      if (shown.has(id)) continue;
+      keys.delete(id);
+      queue.close(key);
+    }
+    const holding = new Set(heard.map((notification) => notification.id));
+    for (const id of gone) {
+      if (!holding.has(id)) gone.delete(id);
+    }
+    for (const notification of heard) {
+      const { id } = notification;
+      if (!shown.has(id) || gone.has(id) || keys.has(id)) continue;
+      const key = queue.add(notification, {
+        timeout: notification.severity === "message" ? SHOWN_FOR : void 0,
+        // A toast that faded or that the user closed, rather than one that the
+        // store closed, which no longer has its key.
+        onClose: () => {
+          if (keys.get(id) !== key) return;
+          keys.delete(id);
+          gone.add(id);
+        }
+      });
+      keys.set(id, key);
+    }
+  }
+  const off = notifications.subscribe(() => {
+    update();
+  });
+  update();
+  return {
+    queue,
+    update,
+    stop() {
+      off();
+    }
+  };
+}
+function concerned(about, core, board) {
+  if (about === void 0) return "Board";
+  if ("option" in about) return `Board option "${core.options.registered().get(about.option)?.label ?? idText(about.option)}"`;
+  if ("plugin" in about) return `Plugin "${core.plugins.appPlugins().get(about.plugin)?.name ?? idText(about.plugin)}"`;
+  if ("stack" in about) return `Stack "${own(board.stacks, about.stack)?.name ?? about.stack}"`;
+  const block = (id) => `"${own(board.blocks, id)?.name ?? id}"`;
+  if ("block" in about) return `Block ${block(about.block)}`;
+  const link = own(board.links, about.link);
+  return link === void 0 ? `Link "${about.link}"` : `Link from ${block(link.from)} to ${block(link.to)}`;
+}
+function isReload(notification) {
+  return notification.source.kind === "core" && notification.source.code === "page_reload_needed";
+}
 export {
   BlockIcon,
   NameField,
   NotificationList,
-  StatusDot
+  StatusDot,
+  concerned,
+  createToasts,
+  isReload
 };

@@ -87,7 +87,7 @@
   and the total row count, which may be unknown, as for a lazy table, with the page it shows and how many rows a page holds, by which a renderer draws its pager. Its
   family `table_output()` pages a data frame by the board option
   `n_rows` and sorts it by the renderer's parameters. A text output holds what
-  `print()` shows, and `text_output()` shows the results of a block class
+  `base::print()` shows, and `text_output()` shows the results of a block class
   without an `output`. A plot output holds a PNG, which `plot_output()`
   draws at the size and in the colors that the client gives. A block class
   that draws a base plot captures it with `capture_plot()` in its
@@ -407,9 +407,9 @@
   Once the frontend's `render()` has returned, core calls the `start` of each plugin's class, in the order of the app's plugins, and as the next board opens it aborts the plugin's signal and runs the cleanup that `start` returned.
   As a board opens, core adds to it the board options that the classes of the app's plugins name through their methods of `plugin_options()`, core's basic frontend's among them, each with its default where the board lacks it, so that the store no longer writes `dark_mode` into every board.
   Where such a board option does not go onto the board, nothing that requires it draws or runs: the element of the frontend or of the plugin's UI shows why, and core calls no `start` of the plugin and reports why.
-  The `plugins` of `CoreApi` gain `appPlugins()`, the app's plugins whose classes are registered, by the IDs of their classes, each with its class's name, `pluginClass()`, the class of one of them, and `storage()`, the storage of the app's storage plugin, or `undefined` where the app runs none.
+  The `plugins` of `CoreApi` gain `appPlugins()`, the app's plugins whose classes are registered, by the IDs of their classes, each with its class's name, `pluginClass()`, the class of one of them, and `storage()`, the app's storage plugin as the id of its class beside its storage, `{ plugin, storage }`, or `undefined` where the app runs none.
   Beside them, `CoreApi` gains `notifications`, which hold the notifications of the board, and `focus`, the block that has focus, which goes back to none where that block leaves the board.
-  The `CoreApi` for tests runs the app's plugins as the page does, and serves a module that a test gives by its id, such as a plugin's UI (#506, #558).
+  The `CoreApi` for tests runs the app's plugins as the page does, and serves a module that a test gives by its id, such as a plugin's UI (#506, #558, #717).
 * A storage plugin describes its storage controls, and every frontend draws them with its own components.
   The `storage` of a storage plugin's class holds `controls()`, which gives the controls in order, and `subscribe()`, which calls back whenever they change, in place of `save()` and `open()`.
   A storage control is a button, a menu of further controls or a status.
@@ -458,7 +458,7 @@
   For any other ID, a misspelled one included, `option()` throws an error that names the component and the ID.
   So a block class's UI module no longer repeats the board options that its requests read, and core no longer checks that it does (#704, #771).
 * The `bbquote()` function throws an error for a call to `.()` or `..()` that holds anything but a single name, such as `.(n + 1L)` or data.table's `.(total = sum(value))`, `.(n = .N)` or `.(x, y)`.
-  Until now, base `bquote()` evaluated the first argument of such a call, so that `.(total = sum(value))` failed with `could not find function "sum"` and `.(n = .N)` silently became `.(.N)`.
+  Until now, `base::bquote()` evaluated the first argument of such a call, so that `.(total = sum(value))` failed with `could not find function "sum"` and `.(n = .N)` silently became `.(.N)`.
   A class that builds data.table code returns a call or a string instead (#496).
 * The constructors `new_link()` and `new_stack()` lose `...` and `class`, so that a link and a stack hold core's properties and nothing else.
   A script that passes another argument to either constructor fails at that call, as a block constructor fails for a misspelled state arg.
@@ -471,9 +471,9 @@
   Core's code reads a string, as an environment variable gives, as the number or the logical that it holds, and fails on an `evaluation_queue` that is then no whole number of 0 or more nor -1, a `background_evaluation_delay` that is no number of 0 or more nor -1, a `gate_visibility` that is neither `TRUE` nor `FALSE`, a `rand_id` that names no shape, and a value of `n_rows` or `dark_mode` that the board option's schema refuses.
   Where core reads the blockr option as it starts, core does not start, and the page shows why (#510).
 * The blockr options `evaluation_queue` and `background_evaluation_delay` take -1 in place of `Inf`, for no limit and for no evaluation in the background, since JSON holds no infinite number and R writes `Inf` as `null`, which they refuse (#510).
-* The blockr options `attach_default_packages`, `log_time` and `log_mem` read a string, as an environment variable gives, as `as.logical()` reads it.
-  Until now, `isTRUE()` read the string as `FALSE`, so that `BLOCKR_LOG_MEM=TRUE`, for one, did nothing.
-  A value that `as.logical()` reads as neither `TRUE` nor `FALSE` fails, naming the blockr option (#510).
+* The blockr options `attach_default_packages`, `log_time` and `log_mem` read a string, as an environment variable gives, as `base::as.logical()` reads it.
+  Until now, `base::isTRUE()` read the string as `FALSE`, so that `BLOCKR_LOG_MEM=TRUE`, for one, did nothing.
+  A value that `base::as.logical()` reads as neither `TRUE` nor `FALSE` fails, naming the blockr option (#510).
 * Core's client asks R for `rand_id` with the blockr options that its scheduler reads, as soon as R has answered its hello, and core's commands mint ids in the shape that `rand_id` names, as `rand_names()` draws them in R (#510).
 * The command registry hands every command its context, beside the board and its args, as the third argument of its `preflight()`, `prepare()` and `run()`.
   The context holds the locks of R's reply to `hello` in `lock`, a function `mintId()` that mints an ID in the shape that `rand_id` names, the function `blockrOption()`, which reads a blockr option as `CoreApi.blockrOption()` does, and the function `refusal()`, which takes a sentence for each failure and makes a `CommandError` that names the command.
@@ -489,7 +489,13 @@
   Its `undo()` takes back the history's last step, whoever took it, or, given an origin, that origin's last step, past the steps of others after it.
   Its `redo()` applies again the step that the last undo took back, and neither it nor `canRedo()` takes an origin.
   A new step empties the redo steps, whoever takes it.
-  An undo or a redo is a change of the origin that asks for it, `"user"` where none is given (#608).
+  An undo or a redo is a change of the origin that asks for it, `"user"` where none is given.
+  The undo list keeps the last 1,000 steps: once it holds that many, the store drops the oldest step whenever the board takes a new one.
+  Its `lastUndoStep()` gives the number of the last step in the undo list, which the store gave the step when the board took it.
+  When `undo()` takes back the last step, the number goes back to what it was before that step.
+  When `redo()` applies the step again, the step gets its number back.
+  So a plugin that records the number when the board opens and when a save lands finds unsaved work if the number differs later.
+  A step that does not take an undo step, such as one that switches views, leaves the number as it is (#608, #989).
 * The store's `apply()` returns whether the step took an undo step, and `commands.run()` resolves with that value, for a command alone and for a batch.
   So a plugin, such as the assistant's edit tool, need not work it out from the deltas that it hears.
   It could not always do so, since a delta can set a board option's value and give a block's state the value it holds already: the store keeps no inverse of such a delta, but announces all of it (#725).
@@ -778,9 +784,11 @@
   Core runs the batch of a row with the caller's `extend`, as one step.
   The call `trigger()` takes the element that the user triggered from, `el`, and opens the quick action of a board action with `quick` at `anchor`, or at the box of `el`.
   The keyboard's focus returns to `el` as either menu closes.
+  The caller of `menu()` may give `closed()`, which core calls once when the menu closes, whatever closed it, and at once if `menu()` opens no menu.
+  So the "…" buttons of the cards of core's basic frontend, and of the rows and the selection bar of the Edit board plugin, say in `aria-expanded` whether their menu is open.
   The `notifier` of `menu()` and of `trigger()` gets the board action with the notifications of a refused batch.
   Core's board action Rename renames a block or a stack through a text row that holds the name, and core's board actions that remove carry a bin as their icon.
-  Core runs each menu by the same rules under the `CoreApi` for tests and draws none there, and the `menu()` of `stubCore()` opens the menu of a target, or gives the menu that is open, whose rows a test picks by their labels (#743).
+  Core runs each menu by the same rules under the `CoreApi` for tests and draws none there, and the `menu()` of `stubCore()` opens the menu of a target, or gives the menu that is open, whose rows a test picks by their labels (#743, #960).
 * Core's React SDK offers the rest of the form inputs of React Aria's Tailwind starter kit, each in core's theme, after its file in the starter kit, with the props of its part of React Aria and those that the starter kit adds.
   These are the checkbox group `CheckboxGroup`, the radios `RadioGroup` and `Radio`, the switch `Switch`, the toggle buttons `ToggleButton` and `ToggleButtonGroup`, the slider `Slider`, the select `Select`, which has no field to type into, with `SelectItem` and `SelectSection`, the search field `SearchField`, the tags `TagGroup` and `Tag`, the field of tokens `TokenField` with `Token`, the list box `ListBox` with `ListBoxItem`, the form `Form`, the button inside a field `FieldButton`, the drop zone `DropZone` and the command palette `CommandPalette`.
   The SDK also offers React Aria's `FileTrigger`, `Autocomplete` and `useFilter()`, which draw nothing of their own, for a caller to compose with the others, as an `Autocomplete` with a `SearchField` narrows a `ListBox` or a `Menu`.
@@ -863,14 +871,14 @@
 * Core's React SDK offers React Aria's dates and times in core's theme, after those of React Aria's Tailwind starter kit: the date field `DateField`, the time field `TimeField`, the date picker `DatePicker`, the date range picker `DateRangePicker`, the calendar `Calendar` and the range calendar `RangeCalendar`.
   Their parts of React Aria load with the others, in core's vendor file, which holds every part of React Aria that the SDK offers.
   Each takes the props of its part of React Aria, the fields and the pickers take the `label`, `description` and `errorMessage` that the starter kit adds, and an input takes `bound` too.
-  A bound input holds a date as `"2026-11-19"`, which R reads with `as.Date()`, and a date with a time, where its `granularity` takes one, as `"2026-11-19 14:30:00"`, which R reads with `as.POSIXct()`.
+  A bound input holds a date as `"2026-11-19"`, which R reads with `base::as.Date()`, and a date with a time, where its `granularity` takes one, as `"2026-11-19 14:30:00"`, which R reads with `base::as.POSIXct()`.
   It holds a time as `"14:30:00"`, and a range as `{ "start": …, "end": … }` of two such dates, which R reads as a named list.
   These are R's own forms, so a block writes them into its code as they are, as `as.Date("2026-11-19")`.
   The string holds the time as the user picked it, and no time zone, so the block's code names the zone, such as that of its data.
   A field submits what the user typed as the user leaves it or presses Enter.
   It submits a step of a segment by a key, such as the arrow up, at once, as the number field submits a step of its number, and a picker or a calendar submits a pick at once.
   Each submits only a value in its range.
-  Where the state holds a value that does not read so, as `"2026-11-19T14:30:00"`, which R's `as.POSIXct()` reads as midnight, a bound input marks itself invalid and says below itself that the value is not available (#758).
+  Where the state holds a value that does not read so, as `"2026-11-19T14:30:00"`, which `base::as.POSIXct()` reads as midnight, a bound input marks itself invalid and says below itself that the value is not available (#758).
 * Core's React SDK offers React Aria's colors, in core's theme, after React Aria's Tailwind starter kit: a field and a picker, `ColorField` and `ColorPicker`, the swatches, `ColorSwatch` and `ColorSwatchPicker` with `ColorSwatchPickerItem`, and the parts of a picker, `ColorArea`, `ColorSlider`, `ColorWheel` and `ColorThumb`.
   Each takes the props of its part of React Aria and those that the starter kit adds, such as `label`.
   The picker takes `isDisabled` too, which disables its button.
@@ -1036,7 +1044,7 @@
   Create link applies to such an input too, and its quick action lists the blocks that can feed the input without closing a cycle.
   So `prepend_block_role` and `add_link_role` take inputs among their targets, and a board action that an app picks to play one of them names inputs in its `on` too.
   Opened on an input, the block picker and the form of Create link name the input in a line, as `The new block feeds the input "y" of "Merge".` and `A link into the input "y" of "Merge".`, in place of the field of the input.
-  Where a new link goes into a variadic block, as on its next place, the block picker before the block and the form of Create link ask for the link's position among the block's links beside the name of its input, since the block takes its links by their order and by their names, as `rbind()` takes its arguments (#827).
+  Where a new link goes into a variadic block, as on its next place, the block picker before the block and the form of Create link ask for the link's position among the block's links beside the name of its input, since the block takes its links by their order and by their names, as `base::rbind()` takes its arguments (#827).
 * A plugin class gives `update`, `afterStep` and `migrate` inside its `state`, beside the schema and the default of the plugin's state, as in `state: { schema, default, update }`.
   The store calls them only for a plugin whose state the board holds.
   Until now a class gave them beside `state`, so a class without state could give them too, and the store never called them.
@@ -1164,6 +1172,16 @@
   Core opens no board where the class of one of the app's plugins has `frontend` or `storage` and R does not run its plugin as such, or the other way around, and the page names the module that defines the class with its package.
   Until now, a package whose two sides disagreed got no error: the page drew with whichever of two frontends came first in the app's rows, showed the controls of whichever of two storage plugins came first, or showed no storage controls.
   The test helper `stubCore()` refuses such a class too, so a test that writes R's reply by hand says `frontend: true` in the entry of a frontend that it puts in place of core's basic frontend, and `storage: true` in that of a storage plugin (#950).
+* Every frontend draws the storage controls, binds its shortcuts and shows its toasts in one way, through what core ships to packages, where only core's basic frontend held that code until now.
+  Core's React SDK exports `useStorageControls()`, which gives the storage controls of the app's storage plugin, and draws its component again whenever `subscribe()` calls back or the board changes.
+  Beside it come `storageControls()`, which reads the controls afresh, `buttonsFromControls()` and `runButton()`.
+  The React SDK also exports `bindShortcuts()`, which binds undo, redo and each button that a frontend gives it to their shortcuts, `UNDO_SHORTCUTS`, `REDO_SHORTCUTS` and the button's `shortcut`.
+  Core's components export `createToasts()`, which makes a toast of each notification that a frontend's rule picks, in blockr.ui's queue of toasts, and closes the toast as core withdraws its notification or the rule stops picking it.
+  With it come `concerned()`, which names what a toast's notification concerns, and `isReload()`, which says whether the toast offers to reload the page.
+  Core's general helpers export `matchesShortcut()`, `ariaShortcuts()`, `shortcutLabel()` and `onMac()`, which read a shortcut as core writes one, such as `Mod+S`.
+  If a storage plugin's `controls()` or `subscribe()` throws, `useStorageControls()` gives why as `failure`: an error that names the plugin and keeps what the plugin's code threw as its cause.
+  The page's log gets the error once, and core's basic frontend shows it in place of the controls.
+  Until now, the controls stayed on the page if `subscribe()` threw, and no longer followed the plugin (#717).
 
 # blockr.core 0.1.4
 
@@ -1189,7 +1207,7 @@
 * The `...args` argument of a variadic block's server is now a
   `reactives::reactive_exprs()` collection rather than an internal class.
   Reading an input with `...args[[1]]` or `...args$x` still returns its data,
-  and `names()` and `length()` read as before, while `...args[1]` returns the
+  and `base::names()` and `base::length()` read as before, while `...args[1]` returns the
   input's reactive and `reactives::as_values(...args)` the data of every input.
   Breaking for a block server that calls `as.list(...args)`, which now returns
   the inputs' reactives rather than their data, or that writes a value into
@@ -1347,7 +1365,7 @@
   mutations) to the supplied board and returns it, and update validation
   now checks that applying the delta yields a valid board instead of
   re-deriving the merged references. Extensions overriding
-  `apply_board_update()` must compose with `NextMethod()` to pick up the
+  `apply_board_update()` must compose with `base::NextMethod()` to pick up the
   core apply before layering their own payload slots (as blockr.dock does
   for views). Breaking for front-ends that override the apply generic
   (#311).
@@ -1405,7 +1423,7 @@
   front-end distinguish "never built" from "built, off screen" on this one
   channel, so it no longer has to reset the slot to unbuilt when a card
   leaves the screen -- which would erase the "was built" fact the render gate
-  needs. `is_visible()` is accordingly `isTRUE()` rather than `!is.na()`.
+  needs. `is_visible()` is accordingly `base::isTRUE()` rather than `!is.na()`.
   Breaking for front-ends that wrote a view id (#306).
 * The `visibility` bundle carries a third channel, `frozen`, letting a
   front-end freeze a block's inputs server-side: setting
@@ -1476,7 +1494,7 @@
 * A `links$mod` board update that changes a link to a different value (for
   example switching a `merge_block`'s input from `x` to `y`) now applies
   instead of being silently discarded. Folding the modified link into the
-  `add` accumulator with base `c()` dropped the `links` class when the
+  `add` accumulator with `base::c()` dropped the `links` class when the
   accumulator was empty, so the downstream link setup ran without its
   `to`/`input` arguments and aborted with `missing subscript`, rolling back
   the whole update; it now concatenates with `vec_c()` (#287).
@@ -1625,7 +1643,7 @@
   driven programmatically from outside the standard block UI.
 * Add `clear_board()` for removing all blocks/stacks from a board.
 * Add `bbquote()` and helpers (`.`, `..`) for cleaner code generation via
-  `bquote()`-based quasiquotation.
+  `base::bquote()`-based quasiquotation.
 * Export `custom_plugins()` and `custom_options()` for easier board
   customization.
 * Add `block_metadata()` for retrieving per-block metadata and attach block

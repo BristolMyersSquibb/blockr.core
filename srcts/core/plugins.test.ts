@@ -281,19 +281,25 @@ describe("the plugins that run", () => {
     s.stop();
   });
 
-  test("give a frontend the storage whose controls it draws: the app's storage plugin's, or none where the app runs none", async () => {
+  test("give a frontend the storage plugin whose controls it draws, by the id of its class beside its storage: the app's storage plugin, or none where the app runs none", async () => {
     // Core's own storage plugin, whose buttons save a download and open an
     // upload, where the app runs no other.
     const t = await stubCore();
     const own = t.core.plugins.storage();
-    expect(own?.controls({ core: t.core, plugin: FILE }).map((control) => control.id)).toEqual(["save", "open"]);
+    expect(own?.plugin).toBe(FILE);
+    expect(own?.storage.controls({ core: t.core, plugin: FILE }).map((control) => control.id)).toEqual(["save", "open"]);
+    // It gives the same object while the board is open, and an equal one
+    // as the next board opens.
     expect(t.core.plugins.storage()).toBe(own);
+    expect(Object.isFrozen(own)).toBe(true);
+    expect((await reopen(t)).plugins.storage()).toEqual(own);
     expect([...t.core.plugins.appPlugins().keys()]).toEqual([BASIC, FILE, EDIT]);
     t.stop();
 
     // The storage plugin that takes the place of core's own.
     const s = await stubbed([saving], { "blockr.test": { session_plugin: { name: "Session", storage: true } } }, {}, withoutPlugins(HELLO, FILE));
-    expect(s.core.plugins.storage()).toBe(saving.storage);
+    expect(s.core.plugins.storage()).toEqual({ plugin: saving.id, storage: saving.storage });
+    expect(s.core.plugins.storage()?.storage).toBe(saving.storage);
     s.stop();
 
     const u = await stubCore({ hello: withoutPlugins(HELLO, FILE) });

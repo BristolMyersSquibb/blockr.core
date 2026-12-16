@@ -58,7 +58,8 @@ export interface Store {
      * that changes nothing is no delta, and a step keeps of the others only what
      * they change.
      * The step goes onto the end of the undo list with its origin, and empties
-     * the redo list, whoever took the steps there.
+     * the redo list, whoever took the steps there. Once the undo list holds
+     * more steps than it keeps, the store drops the oldest (undo()).
      * The store keeps no inverse of board option values, nor of a delta with
      * `undo: false`, which the command registry sets on each delta of a command
      * with `undo: false`. It applies and announces such a delta as any other.
@@ -190,6 +191,8 @@ export interface Store {
      * origin, in the order the board took them, so that the user's Undo takes
      * back the assistant's edits as it takes back the user's own
      * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.2#undo).
+     * The undo list keeps the board's last 1,000 undo steps: once it holds that
+     * many, the store drops the oldest step whenever the board takes a new one.
      * With no origin, undo() takes back the undo list's last step,
      * whoever took it.
      * Given an origin, it takes back that origin's last step instead, past the
@@ -220,6 +223,8 @@ export interface Store {
      * back, and puts it back onto the end of the undo list.
      * A step keeps its origin through undo and redo, so that once redo() has
      * applied the assistant's step again, undo("assistant") still takes it back.
+     * It gets its number back as well, which lastUndoStep() gives, if the undo
+     * list is as it was when undo() took the step back.
      * A redo is a change of the origin that asks for it, a new edit on the board
      * as it is and a step of its own, and it throws as undo() does.
      */
@@ -230,6 +235,47 @@ export interface Store {
     canUndo(origin?: Origin): boolean;
     /** Whether the redo list holds a step. */
     canRedo(): boolean;
+    /**
+     * The number of the undo list's last step, the one that undo() takes back
+     * first.
+     * Equal numbers mean that the undo list holds the same steps, in the same
+     * order, apart from the oldest steps that the store dropped (below).
+     * So a plugin that keeps drafts of unsaved work can record the number when
+     * the board opens and when a save lands, and find unsaved work if the number
+     * differs later.
+     *
+     * A step's number is the one that the store's count gave it when the board
+     * took the step, and the edit id that the step gave each block and plugin
+     * that it added or changed.
+     * When undo() takes back the last step, the number goes back to what it was
+     * before that step, and when redo() applies the step again, the step gets
+     * its number back, although the undo and the redo each take a number of
+     * their own.
+     * A step that does not take an undo step, such as one that switches views,
+     * leaves the number as it is.
+     * Given an origin, undo() can take a step out of the middle of the list.
+     * A step's number stands for the list up to that step. Each step above the
+     * one taken out then has other steps below it, so the store gives each of
+     * them a new number from its count.
+     * A redo puts a step back onto the end of the list. The step gets its own
+     * number back if the list is as it was when undo() took the step back, and
+     * the number of the redo otherwise.
+     * While every undo that takes a step out of the middle names the same
+     * origin, the same steps always have the same number. After undos of two
+     * different origins have taken steps out of the middle, the list can hold
+     * the same steps that it held at an earlier time, but under another number.
+     * A plugin that compares the numbers then finds unsaved work that is not
+     * there, which errs toward keeping work.
+     *
+     * It returns 0 while the list is empty, unless the store has dropped steps
+     * from it: the list keeps the last 1,000 steps, and once it holds that many,
+     * the store drops the oldest step whenever the board takes a new one.
+     * Dropping a step leaves the number of the last step as it is.
+     * If undo() then empties the list, it returns the number of the newest step
+     * that the store dropped, since the board still holds what that step
+     * changed.
+     */
+    lastUndoStep(): number;
     /** The plugin classes packages define, by id. */
     readonly plugins: Plugins;
     /** The board options packages define, by id. */

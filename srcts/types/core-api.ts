@@ -108,7 +108,8 @@ export interface CoreApi {
      * either in place of core, with the board action. It opens no menu where
      * on() gives the target none, or for a block that serve() serves alone,
      * which shows no menu, and it closes the menu that is open. The keyboard's
-     * focus returns to `el` as the menu closes.
+     * focus returns to `el` as the menu closes, and core then calls the
+     * caller's closed(). If menu() opens no menu, core calls closed() at once.
      * It throws for what is no target, and for options without `el` and
      * `anchor`.
      */
@@ -229,14 +230,21 @@ export interface CoreApi {
      */
     pluginClass(plugin: PluginClassId): PluginClass;
     /**
-     * The storage of the app's storage plugin, whose controls a frontend
-     * draws, or undefined where the app runs none, where a frontend draws no
-     * storage control.
+     * The app's storage plugin, whose controls a frontend draws, or undefined
+     * where the app runs none, where a frontend draws no storage control.
+     * It gives the id of the plugin's class, which the storage's controls()
+     * takes, beside the class's `storage`, and the same object while the board
+     * is open.
      * The guide Storage shows which plugin is the app's storage plugin, and how
      * core's basic frontend draws its controls
      * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html).
      */
-    storage(): Storage | undefined;
+    storage(): {
+      /** The id of the storage plugin's class. */
+      readonly plugin: PluginClassId;
+      /** The `storage` of the plugin's class. */
+      readonly storage: Storage;
+    } | undefined;
   };
   /**
    * The locks that the app sets, from R's reply to `hello`: whether the board
@@ -878,7 +886,8 @@ export type BlockRegistry = ReadonlyMap<RegistryId, RegistryEntry>;
 
 /**
  * The options of a menu that the menu() of CoreApi's `boardActions` opens:
- * where it opens, and what the caller adds to the batches that it runs.
+ * where it opens, what the caller adds to the batches that it runs, and what
+ * core calls when it closes.
  */
 export interface MenuOpts {
   /**
@@ -906,6 +915,21 @@ export interface MenuOpts {
    * `FrontendModule` does.
    */
   advanced?: FrontendModule["advanced"];
+  /**
+   * Core calls it once when the menu closes, whatever closed it: a pick,
+   * Escape, a click outside the menu, Tab, or another menu that opens. If
+   * menu() opens no menu, as for a target to which no board action applies,
+   * core calls it at once. So the button that opened the menu says in
+   * `aria-expanded` that the menu is open from its call of menu() until
+   * closed(), as the WAI-ARIA menu button has it
+   * (https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+   * Core logs what closed() throws, and goes on with what closed the menu,
+   * such as opening another menu.
+   * Another call of menu() or trigger() may close the caller's menu, and
+   * closed() may open a menu in turn. That menu then stays open, and the
+   * other call opens no menu.
+   */
+  closed?(): void;
 }
 
 /**

@@ -325,6 +325,24 @@ function head(n = 6, name = "Head"): Block {
   };
 }
 
+// A source of numbers from 0 up to 1 that the seed fixes, mulberry32, so that
+// a test that draws its steps at random draws the same steps again for the
+// seed that a failure names.
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// One of the items, which the source draws.
+function pick<T>(draw: () => number, items: readonly [T, ...T[]]): T {
+  return items[Math.floor(draw() * items.length)] ?? items[0];
+}
+
 // The version that a JSON board records of each plugin's state, by the
 // package and then by the id of the plugin's class.
 function recordedVersions(json: JsonBoard): Readonly<Record<string, Readonly<Record<string, number>>>> {
@@ -3358,6 +3376,257 @@ describe("undo", () => {
       ["blocks"],
       ["links"],
     ]);
+  });
+});
+
+describe("the number of the undo list's last step", () => {
+  test("is 0 until the board takes an undo step, and then the number that the store's count gave the last step", async () => {
+    const store = await opened();
+    expect(store.lastUndoStep()).toBe(0);
+
+    store.apply({ blocks: { mod: { b: { state: { n: 7 } } } } });
+    expect(store.lastUndoStep()).toBe(store.editId({ block: "b" }));
+    store.apply({ blocks: { mod: { a: { name: "Data" } } } }, "assistant");
+    expect(store.lastUndoStep()).toBe(store.editId({ block: "a" }));
+  });
+
+  test("goes back to the number from before a step when undo() takes the step back, and redo() gives the step its number back, although each takes a number of its own", async () => {
+    const store = await opened();
+    store.apply({ blocks: { mod: { b: { state: { n: 7 } } } } });
+    const first = store.lastUndoStep();
+    store.apply({ blocks: { mod: { b: { state: { n: 8 } } } } });
+    const saved = store.lastUndoStep();
+
+    store.undo();
+    expect(store.lastUndoStep()).toBe(first);
+    expect(store.editId({ block: "b" })).toBeGreaterThan(saved);
+
+    // The board is back as it was at the save, and so is the number.
+    store.redo();
+    expect(store.lastUndoStep()).toBe(saved);
+  });
+
+  test("stays as it is for a step that does not take an undo step, so that undoing the steps before it gives the number of the board as it opened", async () => {
+    const store = await opened();
+
+    // The assistant edits a block. Then it adds its reply, which does not take
+    // an undo step. A change of a block's name stands in for the reply here.
+    store.apply({ blocks: { mod: { b: { state: { n: 7 } } } } }, "assistant");
+    const edited = store.lastUndoStep();
+    store.apply({ blocks: { mod: { c: { name: "Reply" } } } }, "assistant", { undo: false });
+    store.apply({ options: { set: [{ id: DARK_MODE, value: "dark" }] } });
+    expect(store.lastUndoStep()).toBe(edited);
+
+    // The user undoes the edit. The board keeps the reply.
+    store.undo();
+    expect(store.board().blocks.c?.name).toBe("Reply");
+    expect(store.lastUndoStep()).toBe(0);
+  });
+
+  test("changes when an undo given an origin takes a step out of the middle of the list, and stays new once undo() takes back the steps that were above it", async () => {
+    const store = await opened();
+    store.apply({ stacks: { mod: { s1: { name: "Inputs" } } } }, "assistant");
+    const assistant = store.lastUndoStep();
+    store.apply({ name: "Renamed" });
+    const renamed = store.lastUndoStep();
+    store.apply({ blocks: { mod: { b: { state: { n: 7 } } } } });
+    const saved = store.lastUndoStep();
+    const before = [0, assistant, renamed, saved];
+
+    // The assistant takes its step back, from below the user's two steps.
+    store.undo("assistant");
+    const without = store.lastUndoStep();
+    expect(before).not.toContain(without);
+
+    // The user takes back the last step. The list then holds the user's first
+    // step alone, as no list before the assistant's undo did.
+    store.undo();
+    const alone = store.lastUndoStep();
+    expect([...before, without]).not.toContain(alone);
+
+    // A redo onto the list as it was when the user's undo took the step back
+    // gives the step its number back.
+    store.redo();
+    expect(store.lastUndoStep()).toBe(without);
+
+    // A redo puts the assistant's step onto the end of the list, which no list
+    // held before.
+    store.redo();
+    expect([...before, without, alone]).not.toContain(store.lastUndoStep());
+  });
+
+  test("stays as it is when the undo list, full at 1,000 steps, drops its oldest step for a new one", async () => {
+    const store = await opened();
+    // Each step sets n of block b to the value that it does not hold.
+    const step = (i: number): boolean => store.apply({ blocks: { mod: { b: { state: { n: 7 + (i % 2) } } } } });
+    step(0);
+    const oldest = store.lastUndoStep();
+    for (let i = 1; i < 1000; i++) step(i);
+    const saved = store.lastUndoStep();
+
+    // The user changes the block and undoes the change. The store dropped the
+    // oldest step when the board took the change, but the number is back as
+    // it was at the save.
+    step(1000);
+    store.undo();
+    expect(store.lastUndoStep()).toBe(saved);
+
+    // The list holds the 999 steps after the oldest. Once undo() has taken
+    // them back, the list is empty, but the board still holds what the oldest
+    // step changed, so the number is that step's rather than 0.
+    for (let i = 0; i < 999; i++) store.undo();
+    expect(store.canUndo()).toBe(false);
+    expect(store.board().blocks.b?.state).toMatchObject({ n: 7 });
+    expect(store.lastUndoStep()).toBe(oldest);
+  });
+
+  test("is the new number when a subscriber hears the step", async () => {
+    const store = await opened();
+    const heard: number[] = [];
+    store.subscribe(() => {
+      heard.push(store.lastUndoStep());
+    });
+    store.apply({ name: "Renamed" });
+    const renamed = store.lastUndoStep();
+    store.undo();
+    expect(heard).toEqual([renamed, 0]);
+  });
+
+  test("is the same at two times only if the board took the same undo steps, and the same for the same steps unless undos given two origins took steps out of the middle of the list, through steps of two origins, with and without an undo step, undos and redos, in random orders", async () => {
+    // Runs of 40 operations on the board as it opened, with undos given either
+    // origin or the assistant's alone, and runs that fill the undo list first,
+    // so that the store drops steps.
+    type Origins = readonly [string, ...string[]];
+    const both: Origins = ["user", "assistant"];
+    const assistant: Origins = ["assistant"];
+    const runs: readonly { seed: number; fill: number; operations: number; given: Origins }[] = [
+      ...Array.from({ length: 40 }, (_, i) => ({ seed: i + 1, fill: 0, operations: 40, given: both })),
+      ...Array.from({ length: 40 }, (_, i) => ({ seed: i + 1, fill: 0, operations: 40, given: assistant })),
+      ...Array.from({ length: 4 }, (_, i) => ({ seed: i + 41, fill: 1000, operations: 80, given: both })),
+    ];
+    for (const { seed, fill, operations, given: origins } of runs) {
+      const draw = seeded(seed);
+      const store = await opened();
+      // The steps that the store dropped, and the steps of the undo list and of
+      // the redo list, by the edit ids that they gave block b, and by origin.
+      type Kept = readonly { readonly id: number; readonly origin: string }[];
+      let dropped: readonly number[] = [];
+      let undo: Kept = [];
+      let redo: Kept = [];
+      // The steps that the board took, those that the store dropped first, as
+      // a key, by the number that lastUndoStep() gave for them, and that
+      // number by the steps. Once undos given two origins have taken steps out
+      // of the middle of the list, a list that holds the same steps as earlier
+      // may have another number, so the test then forgets the numbers at each
+      // such undo.
+      const keys = new Map<number, string>();
+      const numbers = new Map<string, number>();
+      // The origins of the undos that took a step out of the middle.
+      const named = new Set<string>();
+      const record = (where: string): void => {
+        const key = [...dropped, ...undo.map((step) => step.id)].join(",");
+        const number = store.lastUndoStep();
+        expect(keys.get(number) ?? key, where).toBe(key);
+        expect(numbers.get(key) ?? number, where).toBe(number);
+        keys.set(number, key);
+        numbers.set(key, number);
+      };
+      const take = (origin: string, n: number, opts: { undo?: false } = {}): void => {
+        if (!store.apply({ blocks: { mod: { b: { state: { n } } } } }, origin, opts)) return;
+        undo = [...undo, { id: store.editId({ block: "b" }) ?? 0, origin }];
+        redo = [];
+        if (undo.length > 1000) {
+          dropped = [...dropped, ...undo.slice(0, undo.length - 1000).map((step) => step.id)];
+          undo = undo.slice(undo.length - 1000);
+        }
+      };
+
+      for (let i = 0; i < fill; i++) take(pick(draw, both), 7 + (i % 2));
+      record(`seed ${String(seed)}, filled`);
+
+      for (let i = 0; i < operations; i++) {
+        const op = pick(draw, ["step", "step", "step without undo", "options", "undo", "undo of the origin", "redo"]);
+        // An undo given an origin names one of the origins that the run gives.
+        const origin = pick(draw, op === "undo of the origin" ? origins : both);
+        if (op === "step" || op === "step without undo") {
+          // A value of n that b holds already makes no step.
+          const n = 1 + Math.floor(draw() * 3);
+          if (op === "step") take(origin, n);
+          else store.apply({ blocks: { mod: { b: { state: { n } } } } }, origin, { undo: false });
+        } else if (op === "options") {
+          store.apply({ options: { set: [{ id: N_ROWS, value: 1 + Math.floor(draw() * 50) }] } }, origin);
+        } else if (op === "redo") {
+          store.redo();
+          const last = redo.at(-1);
+          if (last !== undefined) {
+            undo = [...undo, last];
+            redo = redo.slice(0, -1);
+          }
+        } else {
+          const given = op === "undo" ? undefined : origin;
+          store.undo(given);
+          const at = given === undefined ? undo.length - 1 : undo.map((step) => step.origin).lastIndexOf(given);
+          const taken = undo[at];
+          if (taken !== undefined) {
+            if (given !== undefined && at < undo.length - 1) {
+              named.add(given);
+              if (named.size > 1) numbers.clear();
+            }
+            undo = undo.filter((_, j) => j !== at);
+            redo = [...redo, taken];
+          }
+        }
+
+        const where = `seed ${String(seed)}, operation ${String(i)}, ${op} of ${origin}`;
+        record(where);
+        expect([store.canUndo(), store.canRedo(), store.canUndo("assistant")], where).toEqual([
+          undo.length > 0,
+          redo.length > 0,
+          undo.some((step) => step.origin === "assistant"),
+        ]);
+      }
+    }
+  });
+
+  test("is the same only if the board is the same, but for what steps without an undo step changed, as long as undo() takes back the steps in order", async () => {
+    // The board without the name of block c, which only steps without an undo
+    // step change here.
+    const kept = (board: Board): Board => {
+      const c = board.blocks.c;
+      return c === undefined ? board : { ...board, blocks: { ...board.blocks, c: { ...c, name: "" } } };
+    };
+
+    // Runs on the board as it opened, and runs that fill the undo list first,
+    // so that the store drops steps.
+    const runs = [
+      ...Array.from({ length: 40 }, (_, i) => ({ seed: i + 1, fill: 0 })),
+      ...Array.from({ length: 2 }, (_, i) => ({ seed: i + 41, fill: 1000 })),
+    ];
+    for (const { seed, fill } of runs) {
+      const draw = seeded(seed);
+      const store = await opened();
+      for (let i = 0; i < fill; i++) store.apply({ blocks: { mod: { a: { name: `Fill ${String(i % 2)}` } } } });
+      // The board, as kept() gives it, by the number that lastUndoStep() gave
+      // the first time it gave it.
+      const boards = new Map([[store.lastUndoStep(), kept(store.board())]]);
+
+      for (let i = 0; i < 40; i++) {
+        const origin = pick(draw, ["user", "assistant"]);
+        const op = pick(draw, ["state", "name", "step without undo", "undo", "redo"]);
+        const value = 1 + Math.floor(draw() * 3);
+        if (op === "state") store.apply({ blocks: { mod: { b: { state: { n: value } } } } }, origin);
+        else if (op === "name") store.apply({ blocks: { mod: { a: { name: `Data ${String(value)}` } } } }, origin);
+        else if (op === "step without undo") {
+          store.apply({ blocks: { mod: { c: { name: `Reply ${String(value)}` } } } }, origin, { undo: false });
+        } else if (op === "undo") store.undo();
+        else store.redo();
+
+        const key = store.lastUndoStep();
+        const seen = boards.get(key);
+        if (seen === undefined) boards.set(key, kept(store.board()));
+        else expect(kept(store.board()), `seed ${String(seed)}, operation ${String(i)}, ${op} of ${origin}`).toEqual(seen);
+      }
+    }
   });
 });
 

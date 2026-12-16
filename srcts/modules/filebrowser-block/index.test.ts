@@ -106,6 +106,15 @@ test("lists the directories first, then the files, each with its size where it i
   expect(shownIcon(up(view.el))).toEqual(ArrowUp);
 });
 
+test("lets its frame show the block's card, and paints the header of the list in the card's colour, so that the rows that scroll under the header do not show through it", async () => {
+  const { view } = await mounted({ volumes });
+
+  // The frame holds the bar, which holds the path of the directory.
+  const frame = find(view.el, 'nav[aria-label="Directory"]').parentElement?.parentElement;
+  expect(frame?.getAttribute("class")).not.toMatch(/\bbc:bg-/);
+  expect(find(view.el, "thead").classList.contains("bc:bg-card")).toBe(true);
+});
+
 test("draws a picker of the volumes where there are several, and lists the root of the volume the user picks", async () => {
   const { host, view } = await mounted({ volumes: { here: ".", srv: "/srv" } });
   const volume = selectButton(view.el, "Volume");

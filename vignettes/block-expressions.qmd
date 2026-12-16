@@ -39,8 +39,8 @@ Its body checks them and returns what interpolation makes the block expression f
 R calls `expr` with the block's state and passes what it returns to the generic `interpolate()`, together with the IDs of the upstream blocks.
 What `expr` returns is one of four:
 
-- A call, built with any tool, such as `bquote()`, `rlang::expr()` or `call()`, which writes the data inputs bare.
-- A string, built such as with `sprintf()` or `glue::glue()`, which R parses into such a call.
+- A call, built with any tool, such as `base::bquote()`, `rlang::expr()` or `base::call()`, which writes the data inputs bare.
+- A string, built such as with `base::sprintf()` or `glue::glue()`, which R parses into such a call.
 - A function whose formals are the data inputs, written bare in its body, where `.()` stands for a value of the block state.
 - An object of a class that inherits from `blockr_expr`, which writes the data inputs as __placeholders__, such as what `bbquote()` returns.
 
@@ -90,7 +90,7 @@ in_script(
 )
 ```
 
-In the body of the function, base `bquote()` fills in each `.()` from the frame that `expr` ran in, which holds the state args.
+In the body of the function, `base::bquote()` fills in each `.()` from the frame that `expr` ran in, which holds the state args.
 
 Written with `bbquote()`, the data input is a placeholder, `.(data)`, and interpolation puts the upstream ID in its place.
 The block expression is then the idiomatic R that a person would write:
@@ -127,7 +127,7 @@ The data inputs of a class are the results of the blocks upstream of it, which l
 A class gives them in its `inputs`, in one of three forms:
 
 - A character vector names them: `"data"`, `c("x", "y")` for a merge, or `"..."` for a variadic block, which takes any number of inputs.
-- A list from `alist()` gives them as formals: `alist(x = , y = )`.
+- A list from `base::alist()` gives them as formals: `alist(x = , y = )`.
 - A function gives them as its formals and checks them in its body.
 
 A class without data inputs, such as a block that reads a file, leaves `inputs` out.
@@ -148,7 +148,7 @@ In the code given to `bbquote()`, `.()` around the name of a data input is a pla
 The `bbquote()` function fills in the values it finds in the frame that `expr` ran in and leaves the placeholders for interpolation.
 
 A placeholder keeps an input apart from a column of the same name.
-Some functions evaluate an argument in the data, as `subset()` does, where a bare name can be either.
+Some functions evaluate an argument in the data, as `base::subset()` does, where a bare name can be either.
 A subset by the column `threshold`, compared with the state arg `threshold`, keeps the column:
 
 ```{r}
@@ -168,7 +168,7 @@ in_script(res)
 res$result
 ```
 
-Base `bquote()` keeps no placeholder, since it fills in every `.()` it finds.
+Unlike `bbquote()`, `base::bquote()` keeps no placeholder, since it fills in every `.()` it finds.
 It looks the name of a data input up in the frame that `expr` ran in and in the environments around it.
 For `.(data)`, it finds the function `utils::data()` and puts it in the call, which `new_block_class()` refuses:
 
@@ -181,7 +181,7 @@ new_block_class(
 )
 ```
 
-For an input that is named like nothing on the search path, such as `x`, base `bquote()` fails with `object 'x' not found`.
+For an input that is named like nothing on the search path, such as `x`, `base::bquote()` fails with `object 'x' not found`.
 
 In `bbquote()`, `.()` takes a single name.
 The `bbquote()` function throws an error for any other `.()`, such as `.(n + 1L)`.
@@ -225,7 +225,7 @@ in_script(
 ```
 
 Core's subset block splices its arguments in the same way.
-It parses them with `str2lang()` from the strings that a user types.
+It parses them with `base::str2lang()` from the strings that a user types.
 So a board can run any R code, and the deployment limits what the R process may do.
 
 ## Variadic blocks
@@ -305,9 +305,9 @@ new_merge_block()
 
 A body that uses an unset arg makes R run nothing and report the status `invalid`.
 R reports R's error as the block's reason rather than as a condition.
-The same holds where `bbquote()` fills in an unset arg, such as `.(by)`, and where base `bquote()` does so in the body of a function that `expr` returns.
+The same holds where `bbquote()` fills in an unset arg, such as `.(by)`, and where `base::bquote()` does so in the body of a function that `expr` returns.
 R's error, such as `argument "by" is missing, with no default`, does not tell a user what to do.
-So the merge block tests its `by` with `missing()`, and signals `blockr_invalid()` with a message that does.
+So the merge block tests its `by` with `base::missing()`, and signals `blockr_invalid()` with a message that does.
 It reads `invalid` until a user picks its columns:
 
 ```{r}
@@ -315,7 +315,7 @@ evaluate_block(merge_block, list(), list(x = "a", y = "b"),
                list(a = datasets::BOD, b = datasets::BOD))
 ```
 
-A body that can do without an unset arg tests it with `missing()` too.
+A body that can do without an unset arg tests it with `base::missing()` too.
 This merge joins by the columns its inputs share until a user picks some:
 
 ```{r}
@@ -384,7 +384,7 @@ res$result
 
 ## The `.()` of data.table
 
-In data.table, `.()` stands for `list()`, as in `dt[, .(total = sum(value)), by = id]`.
+In data.table, `.()` stands for `base::list()`, as in `dt[, .(total = sum(value)), by = id]`.
 In the code given to `bbquote()`, `.()` is the syntax of `bbquote()` itself.
 So `bbquote()` reads data.table's `.()` as its own:
 
@@ -392,9 +392,9 @@ So `bbquote()` reads data.table's `.()` as its own:
 - Around the name of a data input, such as `.(x)` with an input `x`, it is a placeholder, which interpolation replaces with an upstream ID.
 - Around anything else, such as `.(total = sum(value))`, `.(n = .N)` or `.(id, value)`, it throws an error.
 
-A function that `expr` returns does no better, since base `bquote()` fills in every `.()` in its body.
+A function that `expr` returns does no better, since `base::bquote()` fills in every `.()` in its body.
 In a call or a string, nothing fills in `.()`, so data.table's stays as it is.
-A class that builds data.table code therefore returns a call or a string, and puts in the values of its state args with a tool that leaves `.()` alone, such as `substitute()`.
+A class that builds data.table code therefore returns a call or a string, and puts in the values of its state args with a tool that leaves `.()` alone, such as `base::substitute()`.
 Here `interpolate()` makes the block expression from what `expr` returns, without running it:
 
 ```{r}

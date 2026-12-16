@@ -129,6 +129,12 @@ describe("drawing a page", () => {
     expect(table.header("Species").querySelector(NAME)?.parentElement?.className).not.toContain("bc:items-end");
   });
 
+  test("paints the header in the colour of the block's card, so that the rows that scroll under the header do not show through it", async () => {
+    const table = await mounted(0);
+
+    expect(table.el.querySelector("thead")?.classList.contains("bc:bg-card")).toBe(true);
+  });
+
   test("shows cells of every kind as R sends them, a missing value as NA, and keeps names that repeat", async () => {
     const table = await mounted(2);
 

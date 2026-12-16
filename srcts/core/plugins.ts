@@ -42,7 +42,7 @@ import { attempt, onAbort, REPLACED, withoutOptions } from "../mount/index.ts";
 import type { Mounts } from "../mount/index.ts";
 import type { PluginEntry } from "../protocol/index.ts";
 import { inRole } from "../store/index.ts";
-import type { PluginClass, Storage, Store } from "../store/index.ts";
+import type { PluginClass, Store } from "../store/index.ts";
 import type { OptionId, PluginClassId } from "../types/board.ts";
 import type { CoreApi, FrontendModule, Plugin, PluginModule } from "../types/core-api.ts";
 import { log } from "../log/index.ts";
@@ -69,7 +69,7 @@ export interface Frontend {
 export interface RunningPlugins {
   appPlugins(): ReadonlyMap<PluginClassId, Plugin>;
   pluginClass(plugin: PluginClassId): PluginClass;
-  storage(): Storage | undefined;
+  storage(): ReturnType<CoreApi["plugins"]["storage"]>;
   mountPlugin(el: HTMLElement, plugin: PluginClassId): () => void;
   // The frontend that draws the open board, or undefined where no plugin that
   // runs is one, as for a block that serve() serves alone.
@@ -159,9 +159,15 @@ export function runPlugins(deps: RunningDeps): RunningPlugins {
     return def;
   }
 
-  function storage(): Storage | undefined {
+  // The app's storage plugin, the same object while what it holds stays the
+  // same, as while the board is open.
+  let storagePlugin: ReturnType<CoreApi["plugins"]["storage"]>;
+  function storage(): ReturnType<CoreApi["plugins"]["storage"]> {
     const [id] = inRole(appPlugins().keys(), registeredClass, "storage");
-    return id === undefined ? undefined : pluginClass(id).storage;
+    const given = id === undefined ? undefined : pluginClass(id).storage;
+    if (id === undefined || given === undefined) return undefined;
+    if (storagePlugin?.plugin !== id || storagePlugin.storage !== given) storagePlugin = Object.freeze({ plugin: id, storage: given });
+    return storagePlugin;
   }
 
   function frontend(): Frontend | undefined {

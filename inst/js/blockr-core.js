@@ -119,6 +119,7 @@ import { context as context3, SpanKind, SpanStatusCode as SpanStatusCode2 } from
 
 // srcts/internal/index.ts
 import {
+  ariaShortcuts,
   asError,
   asLogical,
   asNumber,
@@ -127,8 +128,11 @@ import {
   isObject as isObject2,
   jsonEqual,
   listing as listing2,
+  matchesShortcut,
+  onMac,
   own as own2,
-  pickFile
+  pickFile,
+  shortcutLabel
 } from "@blockr/core/util";
 
 // srcts/internal/data.ts
@@ -4530,13 +4534,14 @@ function isPluginClassId(id2) {
 
 // srcts/store/store.ts
 var ENDED = "Another board opened in a new store, so this store changes its board no more.";
+var KEPT_UNDO_STEPS = 1e3;
 function createStore(options = {}) {
   const registrations = createRegistrations(options.migration);
   const board = signal3(void 0);
   const hello = options.hello;
   const registry = hello === void 0 ? /* @__PURE__ */ new Map() : blockRegistry(hello);
   const packages = hello?.packages ?? {};
-  const history = signal3({ undo: [], redo: [] });
+  const history = signal3({ undo: [], redo: [], lastDropped: 0 });
   const subscribers = /* @__PURE__ */ new Set();
   let opening2 = false;
   const ended = () => options.signal?.aborted === true;
@@ -4647,6 +4652,7 @@ function createStore(options = {}) {
       if (exists(last, key)) edits.set(key, step2);
       else edits.delete(key);
     }
+    return step2;
   }
   function runOnBoard(deltas, how) {
     const refused2 = "The store rejected the delta";
@@ -4665,10 +4671,12 @@ function createStore(options = {}) {
     try {
       const { start: start2, applied, inverses } = runOnBoard(deltas, { afterStep: true });
       if (applied.length === 0) return false;
-      number(applied, applied.at(-1)?.board ?? start2);
+      const step2 = number(applied, applied.at(-1)?.board ?? start2);
       const undoStep = inverses.length > 0;
       if (undoStep) {
-        history.value = { undo: [...history.value.undo, { origin, inverses }], redo: [] };
+        const undo = [...history.value.undo, { number: step2, origin, inverses }];
+        const over2 = undo.length - KEPT_UNDO_STEPS;
+        history.value = over2 > 0 ? { undo: undo.slice(over2), redo: [], lastDropped: undo[over2 - 1]?.number ?? history.value.lastDropped } : { undo, redo: [], lastDropped: history.value.lastDropped };
       }
       for (const { delta: delta2, board: next } of applied) {
         board.value = next;
@@ -4693,7 +4701,7 @@ function createStore(options = {}) {
   function revert(back, by) {
     guard2();
     const origin = originOf(by);
-    const { undo, redo } = history.value;
+    const { undo, redo, lastDropped } = history.value;
     const at = back ? lastStepIndex(undo, origin) : redo.length - 1;
     const step2 = (back ? undo : redo)[at];
     if (step2 === void 0) return;
@@ -4707,9 +4715,17 @@ function createStore(options = {}) {
         { fit: true, places: step2.inverses.map(({ places }) => places), afterStep: true },
         refused2
       );
-      number(applied, applied.at(-1)?.board ?? start2);
-      const kept = { origin: step2.origin, inverses };
-      history.value = back ? { undo: [...undo.slice(0, at), ...undo.slice(at + 1)], redo: [...redo, kept] } : { undo: [...undo, kept], redo: redo.slice(0, -1) };
+      const fresh = number(applied, applied.at(-1)?.board ?? start2);
+      if (back) {
+        const below = undo[at - 1]?.number ?? lastDropped;
+        const above = undo.slice(at + 1).map((each) => ({ ...each, number: ++lastStep }));
+        const kept = { number: step2.number, origin: step2.origin, inverses, below };
+        history.value = { undo: [...undo.slice(0, at), ...above], redo: [...redo, kept], lastDropped };
+      } else {
+        const same2 = redo[at]?.below === (undo.at(-1)?.number ?? lastDropped);
+        const kept = { number: same2 ? step2.number : fresh, origin: step2.origin, inverses };
+        history.value = { undo: [...undo, kept], redo: redo.slice(0, -1), lastDropped };
+      }
       const asking = origin ?? "user";
       for (const { delta, board: next } of applied) {
         board.value = next;
@@ -4874,6 +4890,10 @@ function createStore(options = {}) {
     },
     canUndo: (origin) => lastStepIndex(history.value.undo, originOf(origin)) >= 0,
     canRedo: () => history.value.redo.length > 0,
+    lastUndoStep: () => {
+      const { undo, lastDropped } = history.value;
+      return undo.at(-1)?.number ?? lastDropped;
+    },
     plugins: registrations.plugins,
     options: registrations.options,
     jsonBoard,
@@ -8457,7 +8477,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-2f89aa4d.js").then(
+  import("./board-f2979824.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8647,7 +8667,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-2f89aa4d.js");
+      const { drawPicker } = await import("./board-f2979824.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8737,7 +8757,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-f2979824.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8767,7 +8787,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-f2979824.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8890,7 +8910,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-f2979824.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8912,7 +8932,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-f2979824.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9068,7 +9088,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-2f89aa4d.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-f2979824.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -9539,6 +9559,10 @@ function boardActionsApi(actions, parts) {
   }
   function open(start2, target2, given, closed) {
     void shown2?.close().catch(() => void 0);
+    if (shown2 !== void 0) {
+      closed?.(void 0);
+      return;
+    }
     let hide;
     const menu = openMenu(start2, {
       board: () => store.board(),
@@ -9573,9 +9597,9 @@ function boardActionsApi(actions, parts) {
     menu(target2, opts) {
       const checked3 = targetGiven(target2);
       const given = optionsGiven(opts, "menu()");
-      if (signal5?.aborted === true) return;
-      const offered = on(checked3);
-      if (offered.length > 0) open({ actions: offered }, checked3, given);
+      const offered = signal5?.aborted === true ? [] : on(checked3);
+      if (offered.length > 0) open({ actions: offered }, checked3, given, given.closed);
+      else given.closed?.();
     },
     async trigger(id2, target2, opts) {
       const checked3 = targetGiven(target2);
@@ -9617,6 +9641,7 @@ function boardActionsApi(actions, parts) {
 function optionsGiven(opts, call) {
   const given = isObject2(opts) ? opts : {};
   const { el, anchor, extend, notifier, advanced } = given;
+  const closed = call === "menu()" ? given.closed : void 0;
   if (!isElement(el)) {
     throw new TypeError(`The \`el\` of ${call} is the element that the user triggered from, to which the keyboard's focus returns.`);
   }
@@ -9632,6 +9657,9 @@ function optionsGiven(opts, call) {
   if (advanced !== void 0 && typeof advanced !== "function") {
     throw new TypeError(`The \`advanced\` of ${call} is a function, which shows an advanced action in a place of the caller's.`);
   }
+  if (closed !== void 0 && typeof closed !== "function") {
+    throw new TypeError(`The \`closed\` of ${call} is a function, which core calls when the menu closes.`);
+  }
   return {
     call,
     el,
@@ -9641,7 +9669,17 @@ function optionsGiven(opts, call) {
     notifier: notifier === void 0 ? void 0 : (notifications, action2) => {
       notifier.call(given, notifications, action2);
     },
-    advanced: advanced === void 0 ? void 0 : { show: (args) => advanced.call(given, args), key: advanced }
+    advanced: advanced === void 0 ? void 0 : { show: (args) => advanced.call(given, args), key: advanced },
+    // A closed() that throws is a fault of the caller's package, which core
+    // logs. Core then goes on with what closed the menu, so that another
+    // call of menu(), for example, still opens its menu.
+    closed: closed === void 0 ? void 0 : () => {
+      try {
+        closed.call(given);
+      } catch (error) {
+        log.error(new Error(`The \`closed\` of ${call} failed: ${errorMessage2(error)}`, { cause: error }));
+      }
+    }
   };
 }
 function isRect(value2) {
@@ -9797,9 +9835,13 @@ function runPlugins(deps) {
     if (def === void 0) throw new Error(`The app runs no plugin "${idText(plugin)}" on the open board.`);
     return def;
   }
+  let storagePlugin;
   function storage() {
     const [id2] = inRole(appPlugins2().keys(), registeredClass, "storage");
-    return id2 === void 0 ? void 0 : pluginClass(id2).storage;
+    const given = id2 === void 0 ? void 0 : pluginClass(id2).storage;
+    if (id2 === void 0 || given === void 0) return void 0;
+    if (storagePlugin?.plugin !== id2 || storagePlugin.storage !== given) storagePlugin = Object.freeze({ plugin: id2, storage: given });
+    return storagePlugin;
   }
   function frontend() {
     const [id2] = inRole(appPlugins2().keys(), registeredClass, "frontend");
@@ -11304,7 +11346,7 @@ function start(options) {
   async function askStorage(reply, store, core, signal5, raise, opening2) {
     if (reply.lock.load) return void 0;
     const classes = store.plugins.registered();
-    const plugin = [...appPlugins(reply).keys()].find((id2) => classes.get(id2)?.storage !== void 0);
+    const [plugin] = inRole(appPlugins(reply).keys(), (id2) => classes.get(id2), "storage");
     const storage = plugin === void 0 ? void 0 : classes.get(plugin)?.storage;
     if (plugin === void 0 || storage?.load === void 0) return void 0;
     const refuse2 = (error) => {
@@ -11553,7 +11595,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./block-07080dd6.js").then(
+  await import("./block-ddffd780.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();

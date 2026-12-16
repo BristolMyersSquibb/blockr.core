@@ -6,7 +6,8 @@ This guide covers what core gives the UIs of modules to draw with and to bind th
 Core ships it to packages as four entries:
 
 - Its React SDK, `@blockr/core/react`: the hooks through which a component follows its host or `CoreApi`, and the helpers that make a module from a component.
-- Its components, `@blockr/core/components`: the block icon, the status dot, the field that renames in place and the list of notifications.
+  It also holds what every frontend reads to draw the storage controls, and to bind the shortcuts of undo, redo and the buttons among those controls.
+- Its components, `@blockr/core/components`: the block icon, the status dot, the field that renames in place, the list of notifications and a frontend's toasts.
 - Its binding, `@blockr/core/binding`: the binding of a control to one value that its host holds, and the requests that a module follows.
 - Its controls, `@blockr/core/controls`: blockr.ui's inputs, each bound to one value, for a module written without React.
 
@@ -170,6 +171,21 @@ The last four take `CoreApi`, or the part of it that they read.
 The UI of a plugin gets `CoreApi`, and every other module that core mounts reaches it through its host's `core`.
 So a block's UI follows the status of another block with `useStatus(host.core, id)`.
 
+## What a frontend reads
+
+The React SDK also holds what every frontend reads to draw the storage controls and to bind its shortcuts.
+These draw nothing, so each frontend draws the controls with its own components.
+
+- The hook `useStorageControls()` gives the storage controls of the app's storage plugin, as `storageControls()` reads them afresh.
+  It draws its component again whenever the storage's `subscribe()` calls back, and whenever the board changes.
+  Unlike the hooks above, it gives a new object each time that the component draws.
+- The functions `buttonsFromControls()` and `runButton()` find the buttons among the controls, and run one on a click or on its shortcut.
+- The function `bindShortcuts()` listens on the page's document for the shortcuts of undo and redo, `UNDO_SHORTCUTS` and `REDO_SHORTCUTS`, and for the shortcut of each button that the frontend gives it.
+
+The guide [Storage](storage.html#how-a-frontend-reads-the-controls) covers how they read the controls and the key presses.
+The toasts of a frontend draw with blockr.ui's queue of toasts, so `createToasts()` sits among the components instead.
+It makes a toast of each notification that the frontend's rule picks, and closes the toast as core withdraws the notification ([Where each notification shows](plugins.html#where-each-notification-shows)).
+
 ### How `useValue()` binds
 
 1. As the component first draws, the hook reads the value from the host itself.
@@ -285,11 +301,15 @@ Two more entries hold helpers that a module may import:
   It removes the input once the user has picked a file or none, and rejects where the browser cannot read the file.
   The Save and the Open of core's storage plugin call them ([Storage](storage.html#saving-a-board)), and another storage plugin may call them too.
   Since a browser shows its file picker only within the user's click or key press, a caller calls `pickFile()` before it awaits anything.
+  The helpers for keyboard shortcuts read a shortcut as core writes one, such as "Mod+S", with Mod either Ctrl or Cmd.
+  The function `matchesShortcut()` says whether a key press matches a shortcut, and `ariaShortcuts()` names shortcuts as `aria-keyshortcuts` takes them.
+  The function `shortcutLabel()` names a shortcut as a tooltip or a menu shows it, as "⌘S" on a Mac and "Ctrl+S" elsewhere, and `onMac()` says whether the window that it is given runs on a Mac.
 
 Neither entry keeps a table of ids, and neither needs `core`.
 So code that gets no `core` uses them too, such as a package's build script, or the code of a plugin's class that reads the plugin's state.
 Only `download()` and `pickFile()` need a page.
 They reach for its document only as they run, so a build script, which runs in Node, may still import `@blockr/core/util`.
+The function `onMac()` reads only the window that it is given.
 
 Core's own code uses them as well.
 It imports them through `srcts/internal`, the module of the helpers that core keeps to itself.
@@ -314,21 +334,26 @@ Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in cor
 ### The React SDK
 
 - **Entry point:** [`srcts/react/index.ts`][react], which offers the hooks of [`hooks.ts`][hooks-ts], `reactModule()` and `outputRenderer()` of [`module.tsx`][module-tsx], and `runCommand()` of [`edits.ts`][edits-ts].
+  It also offers the storage controls of [`storage.ts`][react-storage-ts], and `bindShortcuts()` of [`shortcuts.ts`][react-shortcuts-ts].
 - **Data:** the hooks keep what they give in React's state.
-  The hook `useOutput()` keeps the last snapshot of each host as well.
-- **Calls:** the binding, the hosts, and the store, the scheduler, the notifications and the command registry, through `CoreApi`.
+  The hook `useOutput()` keeps the last snapshot of each host as well, and `useStorageControls()` the problems that the page's log got last.
+- **Calls:** the binding, the hosts, and the store, the scheduler, the notifications, the command registry, the app's storage plugin and the page's log, through `CoreApi`.
+  The shortcuts read a key press with `matchesShortcut()` of `srcts/util`.
 - **Tests:** the tests in [`binding.test.tsx`][react-binding-test] bind blockr.ui's inputs with `useValue()`, with a key and with two functions, and follow a request with `useRequest()`.
   The tests in [`hooks.test.tsx`][hooks-test] cover `useNotified()`, `useHistory()` and `useBoard()`, those in [`module.test.tsx`][module-test] cover `reactModule()` and `outputRenderer()`, and those in [`edits.test.ts`][edits-test] cover `runCommand()`.
+  The tests in [`storage.test.tsx`][react-storage-test] cover the storage controls, and those in [`shortcuts.test.ts`][react-shortcuts-test] cover `bindShortcuts()`.
   A test of the CoreApi for tests has a block's UI follow another block through its host's `core` ([`core.test.ts`][stubs-core-test]).
 - **Reference:** [React SDK](typescript/React-SDK.html).
 
 ### The components
 
-- **Entry point:** [`srcts/components/index.ts`][components], which offers a component from each file beside it.
-- **Data:** none of their own, but the name field.
-  It holds what the user typed until the edit ends, and whether it refused an empty name.
-- **Calls:** blockr.ui's `Tooltip`, `TooltipTrigger`, `Focusable` and `TextField`, and the hooks `useStatus()` and `useNotified()`.
+- **Entry point:** [`srcts/components/index.ts`][components], which offers a component from each file beside it, and the toasts of [`toasts.ts`][toasts-ts].
+- **Data:** none of their own, but the name field and the toasts.
+  The name field holds what the user typed until the edit ends, and whether it refused an empty name.
+  The toasts hold the key of each toast by the id of its notification, and the notifications whose toast faded or that the user closed.
+- **Calls:** blockr.ui's `Tooltip`, `TooltipTrigger`, `Focusable`, `TextField` and `ToastQueue`, the hooks `useStatus()` and `useNotified()`, and the notifications of `CoreApi`.
 - **Tests:** a test file beside each component: [`block-icon.test.tsx`][block-icon-test], [`status-dot.test.tsx`][status-dot-test], [`name-field.test.tsx`][name-field-test] and [`notifications.test.tsx`][notifications-test].
+  The tests of the toasts are in [`toasts.test.ts`][toasts-test].
 - **Reference:** [Components](typescript/Components.html).
 
 ### The controls
@@ -345,7 +370,7 @@ Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in cor
 - **Entry points:** [`srcts/ids/index.ts`][ids] and [`srcts/util/index.ts`][util].
 - **Data:** none.
 - **Calls:** nothing, but `isIdRecord()`, which checks the name of a package with `isPackageName()` of `srcts/internal`.
-- **Tests:** [`srcts/ids/index.test.ts`][ids-test], [`srcts/util/index.test.ts`][util-test] and, for `download()` and `pickFile()`, [`srcts/util/files.test.ts`][util-files-test].
+- **Tests:** [`srcts/ids/index.test.ts`][ids-test], [`srcts/util/index.test.ts`][util-test], for `download()` and `pickFile()` [`srcts/util/files.test.ts`][util-files-test], and for the shortcuts [`srcts/util/shortcuts.test.ts`][util-shortcuts-test].
 - **Reference:** [Ids](typescript/Ids.html) and [Util](typescript/Util.html).
 
 [binding]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/binding/index.ts
@@ -359,12 +384,18 @@ Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in cor
 [hooks-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/hooks.test.tsx
 [module-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/module.test.tsx
 [edits-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/edits.test.ts
+[react-storage-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/storage.ts
+[react-storage-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/storage.test.tsx
+[react-shortcuts-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.ts
+[react-shortcuts-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.test.ts
 [stubs-core-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/core.test.ts
 [components]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/index.ts
 [block-icon-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/block-icon.test.tsx
 [status-dot-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/status-dot.test.tsx
 [name-field-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/name-field.test.tsx
 [notifications-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/notifications.test.tsx
+[toasts-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/toasts.ts
+[toasts-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/toasts.test.ts
 [controls]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/controls/index.ts
 [controls-tsx]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/controls/controls.tsx
 [controls-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/controls/controls.test.ts
@@ -374,3 +405,4 @@ Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in cor
 [util]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.ts
 [util-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.test.ts
 [util-files-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/files.test.ts
+[util-shortcuts-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/shortcuts.test.ts

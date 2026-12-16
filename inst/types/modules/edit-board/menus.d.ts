@@ -6,7 +6,7 @@ import type { Refused } from "../../ui/index.ts";
 export interface Menus {
     readonly refusal: Refused | null;
     readonly shown: ReadonlyMap<string, PlaceArgs>;
-    open(target: Target, key: string, button: HTMLElement): void;
+    open(target: Target, key: string, button: HTMLElement, closed: () => void): void;
     close(key: string, args: PlaceArgs): void;
     readonly back: string | null;
 }
