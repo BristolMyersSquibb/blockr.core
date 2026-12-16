@@ -26,7 +26,7 @@
     "@blockr/core/util",
     "@blockr/core/ids"
   ],
-  "block-ddffd780.js": [
+  "block-aecef5b6.js": [
     "react",
     "react-dom",
     "react-dom/client",
@@ -77,17 +77,7 @@
     "@blockr/core/util",
     "@blockr/core/ids"
   ],
-  "board-action-menu.js": [
-    "react",
-    "react-dom",
-    "react-dom/client",
-    "@blockr/ui",
-    "react-aria-components",
-    "./vendor-7a7e87af.js",
-    "@blockr/core/util",
-    "react/jsx-runtime"
-  ],
-  "board-f2979824.js": [
+  "board-8210b8af.js": [
     "react-dom",
     "react-dom/client",
     "@blockr/ui",
@@ -97,6 +87,16 @@
     "@blockr/core/util",
     "@blockr/core/ids",
     "@blockr/core/react"
+  ],
+  "board-action-menu.js": [
+    "react",
+    "react-dom",
+    "react-dom/client",
+    "@blockr/ui",
+    "react-aria-components",
+    "./vendor-7a7e87af.js",
+    "@blockr/core/util",
+    "react/jsx-runtime"
   ],
   "csv-block.js": [
     "@blockr/ui",
@@ -116,12 +116,12 @@
     "@blockr/core/react",
     "react",
     "@blockr/ui",
-    "./vendor-7a7e87af.js",
-    "react/jsx-runtime",
     "@blockr/core/util",
     "@blockr/core/ids",
+    "react/jsx-runtime",
     "react-dom",
     "react-dom/client",
+    "./vendor-7a7e87af.js",
     "react-aria-components"
   ],
   "file-storage.js": [

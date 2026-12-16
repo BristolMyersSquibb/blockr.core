@@ -9,9 +9,7 @@
 
 import { interned } from "../internal/index.ts";
 import { act } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { find, inert, openDialog, press, step } from "@blockr/ui/stubs";
 import { waitForLoaded } from "../testing/loading.ts";
 import { logged } from "../testing/logged.ts";
@@ -23,17 +21,17 @@ const EDIT_FORM = interned("blockr.test", "edit_form_action");
 
 // What core hands its dialog for an advanced action that draws a field,
 // opened from a button that has the keyboard's focus, with a close() that
-// counts its calls. Where `react` is true, the advanced action draws the field
-// in a React root of its own with flushSync(), as core's forms of a link and
-// of a stack do. Its `flushed` says, for each mount, whether the field was
-// drawn once flushSync() returned.
-function opened(react = false) {
+// counts its calls.
+// Its mount() draws at once, whereas the mount() that core hands a place
+// waits for React to finish its work (./advanced.ts).
+// The tests of ./advanced.ts show that an advanced action written in React
+// draws and unmounts in a place that React draws.
+function opened() {
   const trigger = document.createElement("button");
   trigger.textContent = "Open";
   document.body.append(trigger);
   trigger.focus();
   const mounted: HTMLElement[] = [];
-  const flushed: boolean[] = [];
   let unmounted = 0;
   let closed = 0;
   const args: PlaceArgs = {
@@ -41,18 +39,6 @@ function opened(react = false) {
     target: { block: "b" },
     mount(el) {
       mounted.push(el);
-      if (react) {
-        const root = createRoot(el);
-        flushSync(() => {
-          root.render(<input aria-label="Name" />);
-        });
-        flushed.push(el.querySelector("input") !== null);
-        return () => {
-          unmounted++;
-          root.unmount();
-          el.replaceChildren();
-        };
-      }
       const input = document.createElement("input");
       input.setAttribute("aria-label", "Name");
       el.append(input);
@@ -65,13 +51,13 @@ function opened(react = false) {
       closed++;
     },
   };
-  return { args, trigger, mounted, flushed, unmounted: () => unmounted, closed: () => closed };
+  return { args, trigger, mounted, unmounted: () => unmounted, closed: () => closed };
 }
 
 // Core's dialog for an advanced action that draws a field, as opened() makes
 // it, once the dialog shows.
-async function drawn(signal?: AbortSignal, react = false) {
-  const { args, ...made } = opened(react);
+async function drawn(signal?: AbortSignal) {
+  const { args, ...made } = opened();
   let hide: () => void = () => undefined;
   await step(() => {
     hide = showDialog(args, { el: made.trigger, id: EDIT_FORM, ...(signal === undefined ? {} : { signal }) });
@@ -129,33 +115,6 @@ describe("core's dialog", () => {
     expect(unmounted()).toBe(1);
     expect(closed()).toBe(1);
     expect(document.activeElement).toBe(trigger);
-  });
-
-  test("renders the advanced action once React has drawn the dialog, so that an advanced action written in React draws within its flushSync(), and React logs no error", async () => {
-    const error = vi.spyOn(console, "error");
-    onTestFinished(() => {
-      error.mockRestore();
-    });
-    const { flushed } = await drawn(undefined, true);
-
-    expect(flushed).toEqual([true]);
-    expect(find(openDialog(), 'input[aria-label="Name"]')).toBeTruthy();
-    expect(error).not.toHaveBeenCalledWith(expect.stringMatching(/^flushSync was called/));
-  });
-
-  test("unmounts an advanced action written in React once React has closed the dialog, so that the advanced action's root removes what it drew", async () => {
-    const { mounted, unmounted, closed } = await drawn(undefined, true);
-    expect(find(openDialog(), 'input[aria-label="Name"]')).toBeTruthy();
-
-    const close = [...openDialog().querySelectorAll("button")].find((button) => button.textContent.trim() === "Close");
-    await step(() => {
-      close?.click();
-    });
-    await settle();
-
-    expect(shown()).toBeNull();
-    expect([unmounted(), closed()]).toEqual([1, 1]);
-    expect(mounted[0]?.childNodes).toHaveLength(0);
   });
 
   test("closes on Escape, which React Aria hears where the focus is", async () => {

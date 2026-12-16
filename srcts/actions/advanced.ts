@@ -24,9 +24,21 @@
 // through mount(), and calls close() as the user closes the place. A place
 // shows one advanced action at a time: where core opens another in the same
 // place, the one before ends, as at a close(). The place mounts the advanced
-// action once, and a second mount() ends the first. Core renders nothing if
-// the board does not hold a board object that the target names, or if a menu
-// of the target no longer offers the board action.
+// action once, and a second mount() ends the first.
+// Core renders the advanced action once the work in which the place called
+// mount() is done, and renders nothing if the place has ended that mount by
+// then, through its cleanup or a later mount().
+// Core unmounts it once the work in which the place called the cleanup that
+// mount() returned, or close(), is done.
+// So a place calls them wherever it draws, a React effect among them.
+// Within React's work, flushSync() flushes nothing, so React would log an
+// error and draw a form of core's only once drawForm() had returned
+// (../ui/ui.tsx).
+// React would also put off the unmount of a module written in React until
+// after core had emptied the element, and then fail to remove what it drew.
+// If the board no longer holds a board object that the target names by the
+// time core comes to render the advanced action, core ends it instead, as a
+// done() without a batch does.
 //
 // The call done() ends the advanced action in these steps:
 // 1. Where the advanced action hands it no batch, or an empty one, core runs
@@ -53,6 +65,9 @@
 // renders the advanced action again, so that the plugin's picker is ready for
 // the next block. Where the target leaves the board, core unmounts it and
 // renders it no more.
+// Core renders it first once the work in which the plugin called
+// mountAdvanced() is done, and unmounts it once the work in which the plugin
+// called the cleanup is done, as for a place.
 //
 // Every mount ends as the next board opens, and so does core's dialog.
 // Where an advanced action throws in render(), core logs that as a fault of
@@ -204,14 +219,16 @@ interface Shown {
   key: unknown;
   // What unmounts the module that the place mounted, while it is mounted.
   unmount: (() => void) | undefined;
+  // What names the latest mount() of the place, which ends those before it.
+  latest: object | undefined;
   // Whether it has ended: done() ended it, its target left the board, its
   // place closed or shows another, or another board opened.
   closed: boolean;
   // What the place returned, which core calls once done() ends the advanced
-  // action or its target leaves the board, and whether that happened before
-  // the place returned.
-  ended: (() => void) | undefined;
-  early: boolean;
+  // action or its target leaves the board.
+  // Core renders the advanced action only once the place has returned, so
+  // nothing ends it before.
+  ended: () => void;
   // Resolves the promise of open().
   readonly settle: () => void;
 }
@@ -329,9 +346,9 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
     );
   }
 
-  // Whether the board action renders on the target now: the board holds every
-  // board object that the target names, and a menu of the target offers the
-  // board action.
+  // Whether mountAdvanced() renders the advanced action of the board action
+  // on the target: the board holds every board object that the target names,
+  // and a menu of the target offers the board action, as trigger() checks.
   function renders(action: BoardAction, target: Target): boolean {
     return parts.signal?.aborted !== true && held(target) && parts.applies(action, target);
   }
@@ -349,29 +366,60 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
   }
 
   // The mount() that core hands a place: it renders the advanced action in
-  // the element, in place of where the place mounted it before.
+  // the element once the work in which the place called it is done.
+  // The cleanup that it returns unmounts the advanced action once the work in
+  // which the place called the cleanup is done.
+  // The latest mount() ends those before it.
+  // So core renders nothing for a mount() that a later one follows in the
+  // same work.
+  // If an earlier mount() has rendered the advanced action, core unmounts it
+  // as it comes to render the latest, even if the place has ended the latest
+  // by then.
+  // Core checks the target only for whether the board still holds it.
+  // It does not check again whether a menu offers the board action, which
+  // trigger() and the menu checked as they opened the advanced action.
+  // If the batch no longer fits the board when the user applies it, the
+  // command registry or the store refuses it, as for a board that changes
+  // after the render.
   function mountIn(shown: Shown, el: unknown): () => void {
     if (!isElement(el)) {
       throw new TypeError("The `el` of mount() is the element in which core renders the advanced action.");
     }
-    if (shown.closed || !renders(shown.action, shown.target)) return () => undefined;
-    shown.unmount?.();
-    const { picked, filter } = shown.opening;
-    const given = { ...(picked === undefined ? {} : { picked }), ...(filter === undefined ? {} : { filter }) };
-    const unmount = render(
-      el,
-      shown.action,
-      shown.target,
-      given,
-      (calls, notifier) => finishShown(shown, calls, notifier),
-      () => {
+    const mounting = {};
+    shown.latest = mounting;
+    let unmount: (() => void) | undefined;
+    let stopped = false;
+    queueMicrotask(() => {
+      if (shown.closed || shown.latest !== mounting) return;
+      const before = shown.unmount;
+      shown.unmount = undefined;
+      before?.();
+      if (stopped) return;
+      if (!held(shown.target)) {
         end(shown);
-      },
-    );
-    shown.unmount = unmount;
+        return;
+      }
+      const { picked, filter } = shown.opening;
+      const given = { ...(picked === undefined ? {} : { picked }), ...(filter === undefined ? {} : { filter }) };
+      unmount = render(
+        el,
+        shown.action,
+        shown.target,
+        given,
+        (calls, notifier) => finishShown(shown, calls, notifier),
+        () => {
+          end(shown);
+        },
+      );
+      shown.unmount = unmount;
+    });
     return () => {
-      if (shown.unmount === unmount) shown.unmount = undefined;
-      unmount();
+      stopped = true;
+      queueMicrotask(() => {
+        if (unmount === undefined) return;
+        if (shown.unmount === unmount) shown.unmount = undefined;
+        unmount();
+      });
     };
   }
 
@@ -395,9 +443,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
   function end(shown: Shown): void {
     if (shown.closed) return;
     close(shown);
-    const { ended } = shown;
-    if (ended === undefined) shown.early = true;
-    else attempt(ended);
+    attempt(shown.ended);
   }
 
   // Ends the advanced action that the place shows, without telling the place,
@@ -445,8 +491,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
   function replace(shown: Shown): void {
     const before = places.get(shown.key);
     if (before !== undefined) {
-      const { ended } = before;
-      if (before.place === DIALOG && ended !== undefined) attempt(ended);
+      if (before.place === DIALOG) attempt(before.ended);
       close(before);
     }
     places.set(shown.key, shown);
@@ -467,9 +512,9 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
           place,
           key,
           unmount: undefined,
+          latest: undefined,
           closed: false,
-          ended: undefined,
-          early: false,
+          ended: () => undefined,
           settle: resolve,
         };
         replace(shown);
@@ -477,13 +522,19 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
           title: action.label,
           target,
           mount: (el: HTMLElement) => mountIn(shown, el),
+          // It ends the advanced action at once, and unmounts it once the
+          // work in which the place called it is done.
+          // Core queues the unmount before the promise of open() resolves, so
+          // that what waits for the promise finds the advanced action
+          // unmounted.
           close: () => {
+            const { unmount } = shown;
+            shown.unmount = undefined;
+            if (unmount !== undefined) queueMicrotask(unmount);
             close(shown);
           },
         });
-        const ended = showIn(shown, args);
-        shown.ended = ended;
-        if (shown.early) attempt(ended);
+        shown.ended = showIn(shown, args);
       });
     },
     mount(el, action, target, picked) {
@@ -499,7 +550,7 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
       const again = (): void => {
         current?.();
         current = undefined;
-        if (stopped) return;
+        if (stopped || parts.signal?.aborted === true) return;
         if (!held(target)) {
           stop();
           return;
@@ -512,8 +563,11 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
         }
         again();
       };
-      again();
-      return stop;
+      queueMicrotask(again);
+      return () => {
+        stopped = true;
+        queueMicrotask(stop);
+      };
     },
   };
 }

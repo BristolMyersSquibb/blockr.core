@@ -202,7 +202,9 @@ describe("Create stack", () => {
     const form = await waitForLoaded(() => find(room, 'form[aria-label="Add stack"]', HTMLFormElement));
     expect(form.querySelector("p")).toBeNull();
     expect(chipLabels(labelled(form, "Blocks"))).toEqual([]);
-    act(unmount);
+    // Core unmounts the advanced action once the work in which the cleanup
+    // was called is done, so React's act() waits for that work.
+    await step(unmount);
   });
 });
 

@@ -92,6 +92,12 @@ function ofTest(action: Pick<Definition, "id">): BoardActionId {
   return interned("blockr.test", action.id);
 }
 
+// Lets a turn of the event loop pass, so that core renders what a plugin
+// mounted, and unmounts what a plugin ended, in the work before.
+function turn(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 // The batch that adds the block n, a Head, after the block that the target
 // names, as Append block's does.
 function appending(target: Target, from?: string): CommandCall[] {
@@ -307,10 +313,15 @@ describe("the board action that plays a role", () => {
     await s.core.boardActions.trigger(interned("blockr.core", "append_block_action"), { block: "b" }, { el });
     expect(s.menu()).toBeUndefined();
 
+    // Core renders an advanced action that mountAdvanced() mounts, and
+    // unmounts it, once the work in which the plugin called it is done.
     const room = document.createElement("div");
-    s.core.boardActions.mountAdvanced(room, "add_block_role", { board: true })();
+    const unmount = s.core.boardActions.mountAdvanced(room, "add_block_role", { board: true });
     s.core.boardActions.mountAdvanced(room, interned("blockr.core", "add_block_action"), { board: true })();
+    await turn();
     expect(renders).toEqual([{ board: true }]);
+    unmount();
+    await turn();
     expect(room.childElementCount).toBe(0);
     s.stop();
   });

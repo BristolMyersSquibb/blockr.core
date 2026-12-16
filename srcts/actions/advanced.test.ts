@@ -5,7 +5,12 @@
 // the frontend's, ending one as its target leaves the board or the next board
 // opens, and mounting one in a plugin's room.
 
-import { describe, expect, test } from "vitest";
+import { createElement, useLayoutEffect, useState } from "react";
+import type { ReactElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
+import { step } from "@blockr/ui/stubs";
 import type { HelloReply } from "../protocol/index.ts";
 import type { Delta, PluginClass } from "../store/index.ts";
 import { HELLO, stubCore } from "../stubs/index.ts";
@@ -13,8 +18,10 @@ import type { StubCoreOptions } from "../stubs/index.ts";
 import { logged } from "../testing/logged.ts";
 import { held, notificationCode } from "../testing/notifications.ts";
 import { classModule, listedModules } from "../testing/plugins.ts";
+import { pick, seeded } from "../testing/random.ts";
 import { withPlugins } from "../testing/store.ts";
 import type { Notification } from "../types/core-api.ts";
+import { drawForm } from "../ui/index.ts";
 import { interned, nestedRecord } from "../internal/index.ts";
 import type { BoardAction, CommandCall } from "./actions.ts";
 import type { AdvancedModule, PlaceArgs } from "./advanced.ts";
@@ -123,6 +130,23 @@ function added(deltas: readonly Delta[]): string[] {
   return deltas.flatMap((delta) => Object.keys(delta.blocks?.add ?? {}));
 }
 
+// Lets a turn of the event loop pass, so that core renders what a place
+// mounted, and unmounts what a place ended, in the work before.
+function turn(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+// The element of a place, drawn by React, which calls mount() from a layout
+// effect once React has committed the element, and the cleanup as the element
+// goes, both within React's work.
+// React hands the element to the component's state as it commits it, and
+// commits again at once.
+function InEffect({ mount }: { readonly mount: PlaceArgs["mount"] }): ReactElement {
+  const [at, setAt] = useState<HTMLDivElement | null>(null);
+  useLayoutEffect(() => (at === null ? undefined : mount(at)), [at, mount]);
+  return createElement("div", { ref: setAt });
+}
+
 describe("opening an advanced action", () => {
   test("opens it in core's dialog as the user picks the row of a board action with an advanced action alone, titled with its label, and renders it with CoreApi, the target and a signal", async () => {
     const shown = form();
@@ -134,6 +158,7 @@ describe("opening an advanced action", () => {
     expect(s.menu()).toBeUndefined();
     const dialog = s.advanced();
     expect(dialog).toMatchObject({ title: "Edit form", target: { block: "b" } });
+    await turn();
     expect(dialog?.el.textContent).toBe('The form of {"block":"b"}');
     const args = shown.last();
     expect(args.core).toBe(s.core);
@@ -198,6 +223,7 @@ describe("opening an advanced action", () => {
     menu.type("Hea");
     const fromLevel = menu.openAdvanced();
     expect(menu.closed()).toBe(true);
+    await turn();
     expect(shown.last()).toMatchObject({ picked: { input: "data" }, filter: "Hea", target: { block: "b" } });
     s.advanced()?.close();
     await fromLevel;
@@ -206,6 +232,7 @@ describe("opening an advanced action", () => {
     const opened = s.menu();
     expect(() => opened?.openAdvanced("Sort")).toThrow('The item "Sort" shows no open icon.');
     void opened?.openAdvanced("Head");
+    await turn();
     expect(shown.last()).toMatchObject({ picked: { class: "head" }, filter: "" });
     s.advanced()?.close();
     await triggered;
@@ -220,6 +247,7 @@ describe("opening an advanced action", () => {
 
     const first = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el });
     const dialog = s.advanced();
+    await turn();
     const second = s.core.boardActions.trigger(ofTest(edit), { block: "c" }, { el });
 
     await first;
@@ -281,6 +309,7 @@ describe("done()", () => {
       .then(() => {
         ended = true;
       });
+    await turn();
     const args = shown.last();
     await args.done([{ id: interned("blockr.core", "add_block"), args: { registry_id: { package: "blockr.core", id: "head_block" }, id: "n" } }]);
 
@@ -304,6 +333,7 @@ describe("done()", () => {
 
     for (const batch of [undefined, []]) {
       const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el });
+      await turn();
       await shown.last().done(batch);
       await triggered;
       expect(s.advanced()).toBeUndefined();
@@ -328,6 +358,7 @@ describe("done()", () => {
         caller.push([notifications.map(notificationCode), { package: action.package, id: action.id }]);
       },
     });
+    await turn();
     const args = shown.last();
     await expect(
       args.done(refused, {
@@ -351,6 +382,7 @@ describe("done()", () => {
 
     // Without either, core raises them.
     const again = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el });
+    await turn();
     await expect(shown.last().done(refused)).rejects.toThrow(REFUSAL);
     expect(refusals()).toHaveLength(1);
     expect(s.advanced()?.closed()).toBe(false);
@@ -365,6 +397,7 @@ describe("done()", () => {
     const s = await stubbed([listing([edit])]);
 
     const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el });
+    await turn();
     const args = shown.last();
     const done = args.done as (...given: unknown[]) => Promise<void>;
     await expect(done("rename")).rejects.toThrow(
@@ -406,14 +439,22 @@ describe("the place of an advanced action", () => {
     expect(shown.renders).toEqual([]);
     const at = document.createElement("div");
     const unmount = args.mount(at);
+    // Core renders it once the work in which the place called mount() is
+    // done.
+    expect(at.childNodes).toHaveLength(0);
+    await turn();
     expect(at.textContent).toBe('The form of {"block":"b"}');
 
     // The cleanup that mount() returns unmounts it and empties the element,
-    // and a mount afresh renders it again.
+    // once the work in which the place called the cleanup is done, and a
+    // mount afresh renders it again.
     unmount();
+    expect(shown.cleanups()).toBe(0);
+    await turn();
     expect(shown.cleanups()).toBe(1);
     expect(at.childNodes).toHaveLength(0);
     args.mount(at);
+    await turn();
     expect(shown.renders).toHaveLength(2);
     expect(() => args.mount("sidebar" as unknown as HTMLElement)).toThrow(
       new TypeError("The `el` of mount() is the element in which core renders the advanced action."),
@@ -438,8 +479,10 @@ describe("the place of an advanced action", () => {
     const first = document.createElement("div");
     const second = document.createElement("div");
     const unmountFirst = args.mount(first);
+    await turn();
     const before = shown.last();
     args.mount(second);
+    await turn();
 
     expect(before.signal.aborted).toBe(true);
     expect(shown.cleanups()).toBe(1);
@@ -448,6 +491,7 @@ describe("the place of an advanced action", () => {
 
     // The cleanup of the mount before leaves the mount after it as it is.
     unmountFirst();
+    await turn();
     expect(shown.last().signal.aborted).toBe(false);
     expect(second.textContent).toBe('The form of {"block":"b"}');
 
@@ -456,6 +500,106 @@ describe("the place of an advanced action", () => {
     expect(s.core.store.board().blocks.b?.name).toBe("Second");
     expect(second.childNodes).toHaveLength(0);
     expect(room.ended()).toBe(1);
+    s.stop();
+  });
+
+  test("renders nothing for a mount() that a later one follows in the same work, and has the later mount() end the one before even if the place ends the later one in the same work", async () => {
+    const shown = form();
+    const edit = asking("Edit form", ["block"], shown.module);
+    const s = await stubbed([listing([edit])]);
+    const room = place();
+    const first = document.createElement("div");
+    const second = document.createElement("div");
+
+    const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
+    const args = room.last();
+    args.mount(first);
+    args.mount(second);
+    await turn();
+    expect(shown.renders).toHaveLength(1);
+    expect(shown.last().el).toBe(second);
+    expect(first.childNodes).toHaveLength(0);
+
+    args.mount(first)();
+    await turn();
+    expect(shown.renders).toHaveLength(1);
+    expect(shown.last().signal.aborted).toBe(true);
+    expect(second.childNodes).toHaveLength(0);
+    expect(first.childNodes).toHaveLength(0);
+
+    args.close();
+    await triggered;
+    expect(room.ended()).toBe(0);
+    s.stop();
+  });
+
+  test("renders the advanced action in the element of the place's latest mount() and nowhere else once a turn has passed, unless the place has ended that mount or closed, and renders and unmounts nothing within the place's calls, through mounts, cleanups and a close in random orders", async () => {
+    const shown = form();
+    const edit = asking("Edit form", ["block"], shown.module);
+    const s = await stubbed([listing([edit])]);
+    const live = (): number => shown.renders.length - shown.cleanups();
+
+    for (let seed = 1; seed <= 100; seed++) {
+      const draw = seeded(seed);
+      const room = place();
+      const elements: [HTMLElement, ...HTMLElement[]] = [document.createElement("div"), document.createElement("div"), document.createElement("div")];
+      const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
+      const args = room.last();
+      // Each mount() that the place called: the element, the cleanup, and
+      // whether the place has called the cleanup.
+      const mounts: { readonly at: HTMLElement; readonly cleanup: () => void; ended: boolean }[] = [];
+      let closed = false;
+      const steps: string[] = [];
+      // The renders and cleanups of the module at the last turn.
+      let settled = [shown.renders.length, shown.cleanups()];
+      const check = (): void => {
+        const where = `seed ${String(seed)}: ${steps.join(", ")}`;
+        const latest = mounts.at(-1);
+        const at = closed || latest === undefined || latest.ended ? undefined : latest.at;
+        expect(
+          elements.map((each) => each.textContent),
+          where,
+        ).toEqual(elements.map((each) => (each === at ? 'The form of {"block":"b"}' : "")));
+        expect(live(), where).toBe(at === undefined ? 0 : 1);
+        if (at !== undefined) expect(shown.last().el, where).toBe(at);
+        settled = [shown.renders.length, shown.cleanups()];
+      };
+
+      for (let i = 0; i < 30; i++) {
+        const op = draw() < 0.03 ? "close" : pick(draw, ["mount", "mount", "cleanup", "cleanup", "turn"] as const);
+        if (op === "turn") {
+          await turn();
+          steps.push("turn");
+          check();
+          continue;
+        }
+        if (op === "mount") {
+          const at = pick(draw, elements);
+          mounts.push({ at, cleanup: args.mount(at), ended: false });
+          steps.push(`mount in ${String(elements.indexOf(at))}`);
+        } else if (op === "cleanup") {
+          const [one, ...more] = mounts.filter((each) => !each.ended);
+          if (one === undefined) continue;
+          const which = pick(draw, [one, ...more]);
+          which.ended = true;
+          which.cleanup();
+          steps.push(`cleanup of mount ${String(mounts.indexOf(which))}`);
+        } else {
+          closed = true;
+          args.close();
+          steps.push("close");
+        }
+        expect([shown.renders.length, shown.cleanups()], `seed ${String(seed)}: ${steps.join(", ")}`).toEqual(settled);
+      }
+
+      closed = true;
+      args.close();
+      steps.push("close");
+      await turn();
+      check();
+      await triggered;
+      expect(room.ended()).toBe(0);
+    }
     s.stop();
   });
 
@@ -486,6 +630,7 @@ describe("the place of an advanced action", () => {
     menu.type("Hea");
     const opened = menu.openAdvanced();
     room.last().mount(document.createElement("div"));
+    await turn();
     const args = shown.last();
     expect(args).toMatchObject({ target: { block: "b" }, picked: { input: "data" }, filter: "Hea" });
 
@@ -508,6 +653,7 @@ describe("the place of an advanced action", () => {
     const triggered = s.core.boardActions.trigger(ofTest(add), { board: true }, { el, advanced: room.advanced });
     const args = room.last();
     args.mount(document.createElement("div"));
+    await turn();
     await shown.last().done([{ id: interned("blockr.core", "add_block"), args: { registry_id: { package: "blockr.core", id: "head_block" }, id: "n" } }]);
     await triggered;
 
@@ -519,6 +665,7 @@ describe("the place of an advanced action", () => {
     // close() tells the place nothing.
     const after = document.createElement("div");
     args.mount(after);
+    await turn();
     expect(shown.renders).toHaveLength(1);
     expect(after.childNodes).toHaveLength(0);
     args.close();
@@ -526,13 +673,14 @@ describe("the place of an advanced action", () => {
 
     const again = s.core.boardActions.trigger(ofTest(add), { board: true }, { el, advanced: room.advanced });
     room.last().mount(document.createElement("div"));
+    await turn();
     await shown.last().done();
     await again;
     expect(room.ended()).toBe(2);
     s.stop();
   });
 
-  test("hears once it has returned if the advanced action ended before, as when the module calls done() as it renders", async () => {
+  test("hears that the advanced action ended only once it has returned, since core renders the advanced action only then, even if the place mounts it at once and the module calls done() as it renders", async () => {
     const edit = asking("Edit form", ["block"], {
       render: ({ done }) => {
         void done();
@@ -556,7 +704,7 @@ describe("the place of an advanced action", () => {
     s.stop();
   });
 
-  test("mounts nothing if the board no longer holds a board object that the target names, or if a menu of the target no longer offers the board action", async () => {
+  test("renders the advanced action even if a menu of the target no longer offers the board action by the time core renders it, since the opening checked that", async () => {
     const shown = form();
     const edit = asking("Edit form", ["block"], shown.module, {
       offers: (board, target) => !("block" in target) || board.blocks[target.block]?.name !== "Hidden",
@@ -565,20 +713,120 @@ describe("the place of an advanced action", () => {
     const room = place();
     const at = document.createElement("div");
 
-    void s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
-    const hidden = room.last();
+    const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
     await s.core.commands.run(interned("blockr.core", "change_block"), { id: "b", name: "Hidden" });
-    hidden.mount(at);
-    hidden.close();
+    expect(s.core.boardActions.on({ block: "b" }).map((action) => action.id)).not.toContain(edit.id);
+    room.last().mount(at);
+    await turn();
 
-    void s.core.boardActions.trigger(ofTest(edit), { block: "d" }, { el, advanced: room.advanced });
-    const removed = room.last();
+    expect(at.textContent).toBe('The form of {"block":"b"}');
+    expect(room.ended()).toBe(0);
+    room.last().close();
+    await triggered;
+    s.stop();
+  });
+
+  test("ends the advanced action, as a done() without a batch does, if the board no longer holds a board object that the target names by the time core comes to render it", async () => {
+    const shown = form();
+    const edit = asking("Edit form", ["block"], shown.module);
+    const s = await stubbed([listing([edit])]);
+    const room = place();
+    const at = document.createElement("div");
+
+    const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "d" }, { el, advanced: room.advanced });
     await s.core.commands.run(interned("blockr.core", "remove_block"), { id: "d" });
-    removed.mount(at);
-    removed.close();
+    // Core watches the target from the render on, which waits for the mount.
+    expect(room.ended()).toBe(0);
+    room.last().mount(at);
+    await triggered;
 
     expect(shown.renders).toEqual([]);
     expect(at.childNodes).toHaveLength(0);
+    expect(room.ended()).toBe(1);
+    s.stop();
+  });
+
+  test("renders nothing if the place ends the mount, or closes, in the work in which it called mount(), and tells the place nothing", async () => {
+    const shown = form();
+    const edit = asking("Edit form", ["block"], shown.module);
+    const s = await stubbed([listing([edit])]);
+    const room = place();
+    const at = document.createElement("div");
+
+    const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
+    room.last().mount(at)();
+    await turn();
+    expect(shown.renders).toEqual([]);
+
+    room.last().mount(at);
+    room.last().close();
+    await triggered;
+    await turn();
+    expect(shown.renders).toEqual([]);
+    expect(at.childNodes).toHaveLength(0);
+    expect(room.ended()).toBe(0);
+    s.stop();
+  });
+
+  test("ends the advanced action at once as the place closes, and unmounts it before trigger() resolves, once the work in which the place called close() is done", async () => {
+    const shown = form();
+    const edit = asking("Edit form", ["block"], shown.module);
+    const s = await stubbed([listing([edit])]);
+    const room = place();
+    const at = document.createElement("div");
+
+    const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
+    room.last().mount(at);
+    await turn();
+    const args = shown.last();
+    room.last().close();
+    expect(args.signal.aborted).toBe(false);
+    await triggered;
+
+    expect(args.signal.aborted).toBe(true);
+    expect(shown.cleanups()).toBe(1);
+    expect(at.childNodes).toHaveLength(0);
+    s.stop();
+  });
+
+  test("lets a place that React draws call mount() and its cleanup from a layout effect, within React's work, so that an advanced action written in React draws there, its root later removes what it drew, and React logs no error", async () => {
+    const error = vi.spyOn(console, "error");
+    onTestFinished(() => {
+      error.mockRestore();
+    });
+    const edit = asking("Edit form", ["block"], { render: ({ el: at }) => drawForm(at, createElement("input", { "aria-label": "Name" })) });
+    const s = await stubbed([listing([edit])]);
+    const room = place();
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    let triggered: Promise<void> = Promise.resolve();
+
+    // React commits the place's element, and calls mount() as it does.
+    await step(() => {
+      triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el, advanced: room.advanced });
+      flushSync(() => {
+        root.render(createElement(InEffect, { mount: room.last().mount }));
+      });
+    });
+    const at = host.firstElementChild;
+    expect(at?.querySelector('input[aria-label="Name"]')).not.toBeNull();
+
+    // React takes the element off the page, and calls the cleanup as it does.
+    await step(() => {
+      flushSync(() => {
+        root.render(null);
+      });
+    });
+    expect(at?.childNodes).toHaveLength(0);
+    expect(error).not.toHaveBeenCalled();
+
+    room.last().close();
+    await triggered;
+    await step(() => {
+      root.unmount();
+    });
+    host.remove();
     s.stop();
   });
 
@@ -629,6 +877,7 @@ describe("the place of an advanced action", () => {
       },
     });
     reported.restore();
+    await turn();
 
     expect(reported.errors().map((line) => line.message)).toEqual([
       `The place that was to show the advanced action of the board action "edit_form_action of blockr.test" failed, so core's dialog shows it: No sidebar.`,
@@ -648,6 +897,7 @@ describe("ending an advanced action", () => {
     const room = place();
 
     const inDialog = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el });
+    await turn();
     await s.core.commands.run(interned("blockr.core", "remove_block"), { id: "b" });
     await inDialog;
     expect(s.advanced()).toBeUndefined();
@@ -656,6 +906,7 @@ describe("ending an advanced action", () => {
     // In a caller's place, core calls what the place returned.
     const inPlace = s.core.boardActions.trigger(ofTest(edit), { selection: [{ block: "c" }, { link: "ad" }] }, { el, advanced: room.advanced });
     room.last().mount(document.createElement("div"));
+    await turn();
     await s.core.commands.run(interned("blockr.core", "remove_link"), { id: "ad" });
     await inPlace;
     expect(room.ended()).toBe(1);
@@ -670,6 +921,7 @@ describe("ending an advanced action", () => {
 
     await s.core.commands.run(interned("blockr.core", "remove_link"), { id: "ac" });
     const opened = s.core.boardActions.trigger(ofTest(edit), { block: "c", input: "x" }, { el });
+    await turn();
     expect(shown.last().target).toEqual({ block: "c", input: "x" });
     // The board still holds the block, so the advanced action stays open, as
     // a form says itself that a link feeds the input now.
@@ -690,6 +942,7 @@ describe("ending an advanced action", () => {
 
     const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "f" }, { el, advanced: room.advanced });
     room.last().mount(document.createElement("div"));
+    await turn();
     await shown.last().done([{ id: interned("blockr.core", "remove_block"), args: { id: "f" } }]);
     await triggered;
 
@@ -705,6 +958,7 @@ describe("ending an advanced action", () => {
 
     const triggered = s.core.boardActions.trigger(ofTest(edit), { block: "b" }, { el });
     const dialog = s.advanced();
+    await turn();
     const args = shown.last();
     await s.core.store.open(JSON.stringify(HELLO.board));
     await s.settled();
@@ -724,6 +978,10 @@ describe("mountAdvanced()", () => {
     const room = document.createElement("div");
 
     const unmount = s.core.boardActions.mountAdvanced(room, ofTest(add), { board: true }, { class: "head" });
+    // Core renders it once the work in which the plugin called
+    // mountAdvanced() is done.
+    expect(room.childNodes).toHaveLength(0);
+    await turn();
     expect(room.textContent).toBe('The form of {"board":true}');
     expect(shown.last()).toMatchObject({ picked: { class: "head" }, target: { board: true } });
     expect(shown.last()).not.toHaveProperty("filter");
@@ -739,7 +997,11 @@ describe("mountAdvanced()", () => {
     expect(shown.renders).toHaveLength(3);
     expect(room.textContent).toBe('The form of {"board":true}');
 
+    // The cleanup unmounts it once the work in which the plugin called the
+    // cleanup is done.
     unmount();
+    expect(shown.last().signal.aborted).toBe(false);
+    await turn();
     expect(shown.last().signal.aborted).toBe(true);
     expect(shown.cleanups()).toBe(3);
     expect(room.childNodes).toHaveLength(0);
@@ -753,6 +1015,7 @@ describe("mountAdvanced()", () => {
     const handed: (readonly Notification[])[] = [];
 
     s.core.boardActions.mountAdvanced(document.createElement("div"), ofTest(add), { board: true });
+    await turn();
     const args = shown.last();
     await expect(
       args.done(refused, {
@@ -775,12 +1038,14 @@ describe("mountAdvanced()", () => {
     const room = document.createElement("div");
 
     s.core.boardActions.mountAdvanced(room, ofTest(edit), { block: "b" });
+    await turn();
     await s.core.commands.run(interned("blockr.core", "remove_block"), { id: "b" });
     expect(shown.last().signal.aborted).toBe(true);
     expect(room.childNodes).toHaveLength(0);
     expect(shown.renders).toHaveLength(1);
 
     s.core.boardActions.mountAdvanced(room, ofTest(edit), { block: "c" });
+    await turn();
     const args = shown.last();
     const before = s.core;
     await s.core.store.open(JSON.stringify(HELLO.board));
@@ -799,8 +1064,10 @@ describe("mountAdvanced()", () => {
     const room = document.createElement("div");
     const mount = (...args: unknown[]) => (s.core.boardActions.mountAdvanced as (...given: unknown[]) => () => void)(...args);
 
-    mount(room, ofTest(edit), { block: "b" })();
+    const unmount = mount(room, ofTest(edit), { block: "b" });
+    await turn();
     expect(shown.renders).toEqual([]);
+    unmount();
     expect(() => mount(room, { package: "blockr.test", id: "nowhere_action" }, { block: "b" })).toThrow(
       'No board action "nowhere_action of blockr.test" is registered.',
     );
@@ -811,6 +1078,64 @@ describe("mountAdvanced()", () => {
     expect(() => mount("room", ofTest(edit), { block: "b" })).toThrow(
       new TypeError("The `el` of mountAdvanced() is the element in which core renders the advanced action."),
     );
+    s.stop();
+  });
+
+  test("renders the advanced action once in each element in which the plugin has mounted it and not yet called the cleanup, and leaves every other element empty once a turn has passed, and renders and unmounts nothing within the plugin's calls, through mounts and cleanups in random orders", async () => {
+    const shown = form();
+    const add = asking("Add form", ["board"], shown.module);
+    const s = await stubbed([listing([add])]);
+
+    for (let seed = 1; seed <= 100; seed++) {
+      const draw = seeded(seed);
+      const elements: [HTMLElement, ...HTMLElement[]] = [document.createElement("div"), document.createElement("div"), document.createElement("div")];
+      // The cleanup of each mount that the plugin has not ended, by its
+      // element.
+      // A plugin mounts in an element only once it has ended the mount there
+      // before, as the effects of a component that React draws do.
+      const live = new Map<HTMLElement, () => void>();
+      const steps: string[] = [];
+      // The renders and cleanups of the module at the last turn.
+      let settled = [shown.renders.length, shown.cleanups()];
+      const check = (): void => {
+        const where = `seed ${String(seed)}: ${steps.join(", ")}`;
+        expect(
+          elements.map((each) => each.textContent),
+          where,
+        ).toEqual(elements.map((each) => (live.has(each) ? 'The form of {"board":true}' : "")));
+        expect(shown.renders.length - shown.cleanups(), where).toBe(live.size);
+        settled = [shown.renders.length, shown.cleanups()];
+      };
+
+      for (let i = 0; i < 30; i++) {
+        const op = pick(draw, ["mount", "cleanup", "turn"] as const);
+        if (op === "turn") {
+          await turn();
+          steps.push("turn");
+          check();
+          continue;
+        }
+        const at = pick(draw, elements);
+        if (op === "mount") {
+          if (live.has(at)) continue;
+          live.set(at, s.core.boardActions.mountAdvanced(at, ofTest(add), { board: true }));
+          steps.push(`mount in ${String(elements.indexOf(at))}`);
+        } else {
+          const cleanup = live.get(at);
+          if (cleanup === undefined) continue;
+          live.delete(at);
+          cleanup();
+          steps.push(`cleanup in ${String(elements.indexOf(at))}`);
+        }
+        expect([shown.renders.length, shown.cleanups()], `seed ${String(seed)}: ${steps.join(", ")}`).toEqual(settled);
+      }
+
+      for (const cleanup of live.values()) cleanup();
+      live.clear();
+      steps.push("cleanup of every mount");
+      await turn();
+      check();
+    }
     s.stop();
   });
 });
