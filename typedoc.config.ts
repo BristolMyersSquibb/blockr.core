@@ -188,7 +188,8 @@ const reference: Reference = {
         title: "React SDK",
         description:
           "The helpers that make a module or a renderer from a component, the hooks through which a component " +
-          "follows its host or `CoreApi`, and `runCommand()`, through which a UI runs an edit.",
+          "follows its host or `CoreApi`, `runCommand()`, through which a UI runs an edit, " +
+          "and what a frontend reads to draw the storage controls and to bind the shortcuts.",
         members: {
           Modules: ["reactModule", "ModuleProps", "outputRenderer", "OutputProps"],
           Hooks: [
@@ -224,7 +225,7 @@ const reference: Reference = {
         title: "Components",
         description:
           "The list in which a UI shows notifications, the block icon of a block class, the status dot of a block " +
-          "and the field that renames in place, each with its props.",
+          "and the field that renames in place, each with its props, and the toasts of a frontend.",
         members: [
           "NotificationList",
           "NotificationListProps",
@@ -303,8 +304,8 @@ const reference: Reference = {
       {
         title: "Util",
         description:
-          "The general helpers of core: for plain data, for errors and for the text of messages, " +
-          "and two that move a file between the page and the user's disk.",
+          "The general helpers of core: for plain data, for errors, for the text of messages and for keyboard " +
+          "shortcuts, and two that move a file between the page and the user's disk.",
         members: [
           "own",
           "isObject",
