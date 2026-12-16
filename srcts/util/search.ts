@@ -28,12 +28,20 @@ export function matchesSearch(query: string, texts: readonly string[]): boolean 
   const words = folded(query)
     .split(/\s+/)
     .filter((word) => word !== "");
+  // A query of no words matches every item, so the texts need not be folded.
+  if (words.length === 0) return true;
   const folds = texts.map(folded);
   return words.every((word) => folds.some((text) => text.includes(word)));
 }
 
-// Text as the search compares it: in lower case, and without the marks that
-// Unicode counts as diacritics, such as accents and the dot in "b · head".
+// Text as the search compares it: in lower case, by the same rules in every
+// locale, and without accents.
+// An accent is a mark that Unicode counts as a diacritic and that combines
+// with the letter before it, such as the acute accent that NFD splits off "é".
+// A diacritic that stands on its own, such as "^" or "·", stays.
 function folded(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/(?=\p{M})\p{Diacritic}/gu, "")
+    .toLowerCase();
 }

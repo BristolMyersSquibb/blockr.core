@@ -7,11 +7,12 @@ import * as inputs from "@blockr/ui";
 // srcts/util/search.ts
 function matchesSearch(query, texts) {
   const words = folded(query).split(/\s+/).filter((word) => word !== "");
+  if (words.length === 0) return true;
   const folds = texts.map(folded);
   return words.every((word) => folds.some((text) => text.includes(word)));
 }
 function folded(text) {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
+  return text.normalize("NFD").replace(/(?=\p{M})\p{Diacritic}/gu, "").toLowerCase();
 }
 
 // srcts/util/index.ts

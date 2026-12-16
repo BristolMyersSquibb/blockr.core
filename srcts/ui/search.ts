@@ -3,8 +3,7 @@
 // It keeps the items that match what the user typed into the select's field,
 // by the rule of core's searches, matchesSearch() of core's util: each word
 // typed sits in one of the item's texts. So "data head" finds the block class
-// head/tail block by its description, "Data head/tail", and "b ·" keeps what
-// "b" keeps.
+// head/tail block by its description, "Data head/tail".
 // The select takes them as its `items`, which React Aria leaves to its caller
 // to filter, with the handlers below: the field's text, as the user types,
 // and the list's opening by a press, which shows all items again, where the

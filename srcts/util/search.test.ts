@@ -3,6 +3,7 @@
 // generate, with properties fixed before the run.
 
 import { describe, expect, test } from "vitest";
+import { pick, seeded } from "../testing/random.ts";
 import { matchesSearch } from "./index.ts";
 
 // The texts by which core's block picker finds the block class head/tail
@@ -21,6 +22,12 @@ describe("matchesSearch()", () => {
     expect(matchesSearch("cafe", ["Café"])).toBe(true);
     expect(matchesSearch("CAFÉ", ["cafe"])).toBe(true);
     expect(matchesSearch("Naïve DATA", ["naive", "data"])).toBe(true);
+    expect(matchesSearch("istanbul", ["İstanbul"])).toBe(true);
+  });
+
+  test("keeps a diacritic that stands on its own, rather than an accent on a letter", () => {
+    expect([matchesSearch("x^2", ["X^2"]), matchesSearch("x^2", ["x2"])]).toEqual([true, false]);
+    expect([matchesSearch("·", ["b · head"]), matchesSearch("·", ["head"])]).toEqual([true, false]);
   });
 
   test("keeps with a phrase what its words keep, as the options of a select of blocks show", () => {
@@ -47,30 +54,14 @@ describe("matchesSearch()", () => {
 });
 
 describe("matchesSearch() on generated texts and queries", () => {
-  // A generator of pseudo-random numbers in [0, 1), seeded so that a run
-  // gives the same inputs each time (mulberry32).
-  function random(seed: number): () => number {
-    let a = seed;
-    return () => {
-      a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  // Letters in both cases, some with accents, digits, marks and spaces.
+  // Letters in both cases, some with accents, digits and marks.
   // "q" is left out, so that a word of it sits in no text.
-  const LETTERS = "abcdeéèfghiïjklmnoöprstuüvwxyzABCDEÉFGHIJKLMNOÖPRSTUVWXYZ0123456789/_.·-";
+  const LETTERS = Array.from("abcdeéèfghiïjklmnoöprstuüvwxyzABCDEÉFGHIJKLMNOÖPRSTUVWXYZ0123456789/_.·^-");
 
-  const draws = (seed: number, n: number): (() => number)[] => Array.from({ length: n }, (_, i) => random(seed + i));
-
-  function pick<T>(next: () => number, from: readonly T[] | string): T {
-    return from[Math.floor(next() * from.length)] as T;
-  }
+  const draws = (seed: number, n: number): (() => number)[] => Array.from({ length: n }, (_, i) => seeded(seed + i));
 
   function word(next: () => number, length = 1 + Math.floor(next() * 6)): string {
-    return Array.from({ length }, () => pick<string>(next, LETTERS)).join("");
+    return Array.from({ length }, () => pick(next, LETTERS)).join("");
   }
 
   // A text of one to four words, as a name or a description is.
@@ -86,7 +77,7 @@ describe("matchesSearch() on generated texts and queries", () => {
   function query(next: () => number, texts: readonly string[]): string {
     return Array.from({ length: 1 + Math.floor(next() * 3) }, () => {
       if (next() < 0.3) return word(next);
-      const from = pick<string>(next, texts).replace(/\s+/g, "");
+      const from = pick(next, texts).replace(/\s+/g, "");
       const start = Math.floor(next() * from.length);
       return from.slice(start, start + 1 + Math.floor(next() * 4)) || "a";
     }).join(" ");
@@ -95,7 +86,7 @@ describe("matchesSearch() on generated texts and queries", () => {
   test("keeps every item that the whole query keeps, as a part of one of its texts", () => {
     for (const next of draws(1, 500)) {
       const texts = textsOf(next);
-      const from = pick<string>(next, texts);
+      const from = pick(next, texts);
       const start = Math.floor(next() * from.length);
       const part = from.slice(start, start + 1 + Math.floor(next() * 12));
       expect([texts, part, matchesSearch(part, texts)]).toEqual([texts, part, true]);
@@ -108,6 +99,16 @@ describe("matchesSearch() on generated texts and queries", () => {
       const words = query(next, texts).split(" ");
       const turned = [...words].reverse().join(" ");
       expect([texts, turned, matchesSearch(turned, texts)]).toEqual([texts, turned, matchesSearch(words.join(" "), texts)]);
+    }
+  });
+
+  test("gives the same answer whatever whitespace separates the words of a query and surrounds them", () => {
+    const SPACES = [" ", "  ", "\t", "\n", "\u00a0", " \t "];
+    for (const next of draws(1500, 500)) {
+      const texts = textsOf(next);
+      const q = query(next, texts);
+      const spaced = pick(next, SPACES) + q.split(" ").join(pick(next, SPACES)) + pick(next, SPACES);
+      expect([texts, spaced, matchesSearch(spaced, texts)]).toEqual([texts, spaced, matchesSearch(q, texts)]);
     }
   });
 
@@ -135,7 +136,8 @@ describe("matchesSearch() on generated texts and queries", () => {
     for (const next of draws(4000, 500)) {
       const [x, y] = [word(next, 3 + Math.floor(next() * 4)), word(next, 3 + Math.floor(next() * 4))];
       const across = x.slice(-1 - Math.floor(next() * 2)) + y.slice(0, 1 + Math.floor(next() * 2));
-      // Skip a word that one text holds on its own.
+      // A word that x or y holds alone matches through that one text, so only
+      // the other words can show that the rule does not join two texts.
       if (matchesSearch(across, [x]) || matchesSearch(across, [y])) continue;
       tried++;
       expect([x, y, across, matchesSearch(across, [x, y]), matchesSearch(across, [x + y])]).toEqual([x, y, across, false, true]);
