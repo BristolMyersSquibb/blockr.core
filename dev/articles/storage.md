@@ -21,9 +21,11 @@ and its tests are in
 [`srcts/storage/storage.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/storage/storage.test.ts).
 Its module is
 [`srcts/modules/file-storage`](https://github.com/BristolMyersSquibb/blockr.core/tree/js-state/srcts/modules/file-storage).
-The basic frontend draws the controls through
-[`srcts/modules/basic/storage.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/storage.ts),
-and its tests of them are in
+Every frontend reads the controls through core’s React SDK, in
+[`srcts/react/storage.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/storage.ts),
+and binds their shortcuts through
+[`srcts/react/shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.ts).
+The basic frontend’s tests of the controls are in
 [`srcts/modules/basic/index.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/index.test.tsx).
 The guide [Plugins and the basic
 frontend](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.md)
@@ -137,8 +139,11 @@ So a package keeps the two sides in step: its class extends
 `storage_plugin` in R if its module gives `storage`, and only then. The
 method `storage()` of
 [`CoreApi.plugins`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#property-coreapiplugins)
-gives the `storage` of the app’s storage plugin, or undefined where the
-app runs none. Core makes the method in `runPlugins()` of
+gives the app’s storage plugin: the id of its class, as `plugin`, beside
+its `storage`. It gives undefined if the app runs no storage plugin. It
+gives the same object while the board is open, so that a hook may list
+it among the dependencies of an effect. Core makes the method in
+`runPlugins()` of
 [`srcts/core/plugins.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts).
 The method finds the plugin whose class has `storage` with `inRole()` of
 [`srcts/store/plugins.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/plugins.ts).
@@ -293,23 +298,77 @@ require. Core adds them before the frontend draws the board, and before
 it calls the `start` of each plugin. So a plugin that keeps the text of
 the board that it opened takes that text in its `start`.
 
+## How a frontend reads the controls
+
+Core’s React SDK, `@blockr/core/react`, holds what every frontend reads
+to draw the storage controls and to bind their shortcuts ([React
+SDK](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.md)).
+So the basic frontend and the dock read and run the controls in one way,
+and each draws them with its own components. Each time that a frontend
+draws the controls, it reads them afresh with
+[`storageControls()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/React-SDK.html#storagecontrols):
+
+1.  It calls `controls()` with its `CoreApi` and the id of the storage
+    plugin’s class, which `core.plugins.storage()` gives.
+2.  Of the controls of one list that share an id, it keeps the first,
+    since a frontend keys each control by its id.
+3.  It leaves out a control of a kind that it does not know.
+4.  It keeps the controls that are left, in the order in which
+    `controls()` gives them, and does the same in each menu.
+
+If `controls()` throws, or gives what a frontend cannot read,
+`storageControls()` gives no control, and gives why as `failure`. That
+is an Error that names the storage plugin by its name among the app’s
+plugins, as the page names it, and whose cause is what `controls()`
+threw.
+
+The hook
+[`useStorageControls()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/React-SDK.html#usestoragecontrols)
+gives what `storageControls()` gives to a component that draws the
+controls. It draws the component again whenever `subscribe()` calls
+back, and whenever the board changes. It stops listening as the
+component goes. If `subscribe()` throws, the hook gives no control, and
+gives why as `failure`, as for a `controls()` that throws, since the
+controls would no longer follow the plugin. The failure holds until the
+hook gets the `CoreApi` of the next board, for which it calls
+`subscribe()` again. The hook writes each problem that it finds to the
+page’s log once, as a line of blockr.core whose attributes name the
+storage plugin’s class:
+
+- Why the controls failed, with the stack of what `controls()` or
+  `subscribe()` threw.
+- Which ids two controls of one list share.
+
+The function
+[`buttonsFromControls()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/React-SDK.html#buttonsfromcontrols)
+gives the buttons among the controls, those inside menus too. On a click
+and on its shortcut alike, a frontend runs a button with
+[`runButton()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/React-SDK.html#runbutton).
+That function calls `run()` before it awaits anything, so that `run()`
+still acts within the user’s click or key press. If `run()` rejects, the
+function writes the error to the page’s log, as a line of blockr.core.
+It raises no notification, since the plugin or core has told the user
+why.
+
+The function
+[`bindShortcuts()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/React-SDK.html#bindshortcuts)
+binds the shortcut of each button that a frontend gives it, with the
+shortcuts of undo and redo:
+
+- A key press runs the first button that matches it and is not disabled,
+  in the order given.
+- Holding the keys down runs the button once.
+- The keys of undo and redo run undo and redo, never a button.
+- In a text field, the keys stay the field’s own.
+- It binds no shortcut that it cannot read.
+
 ## How the basic frontend draws the controls
 
 Core’s basic frontend draws the storage controls in its toolbar, in
-[`toolbar.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toolbar.tsx).
-They are the first of its three groups of controls, with a separator
-between each two: the storage controls, Undo and Redo, and Options. Each
-time that the frontend draws the toolbar, it reads the controls afresh,
-with `drawnControls()` of
-[`storage.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/storage.ts):
-
-1.  It calls `controls()` with its `CoreApi` and the id of the storage
-    plugin’s class.
-2.  Of the controls of one list that share an id, it keeps the first,
-    since it keys each control by its id.
-3.  It leaves out a control of a kind that it does not know.
-4.  It draws the controls that are left, in the order in which
-    `controls()` gives them.
+[`toolbar.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toolbar.tsx),
+with `useStorageControls()`. They are the first of its three groups of
+controls, with a separator between each two: the storage controls, Undo
+and Redo, and Options.
 
 Each kind has its own look, drawn with the components of blockr.ui:
 
@@ -325,40 +384,24 @@ Each kind has its own look, drawn with the components of blockr.ui:
 - A status is text in the muted color, with its tooltip. In a list, a
   status is an item that the user cannot pick.
 
-The toolbar draws the controls again whenever `subscribe()` calls back,
-and whenever the board changes. It stops listening as the frontend ends.
-
-The frontend also binds the shortcut of each button among the controls,
-those inside menus too, in
-[`shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/shortcuts.ts):
-
-- A key press runs the first button that matches it and is not disabled,
-  in the order in which the toolbar draws the buttons.
-- Holding the keys down runs the button once.
-- The keys of undo and redo run undo and redo, never a button.
-- In a text field, the keys stay the field’s own.
-- The frontend binds no shortcut that it cannot read.
-
-On a click and on its shortcut alike, the frontend runs a button with
-`runButton()`. That function calls `run()` before it awaits anything, so
-that `run()` still acts within the user’s click or key press. Where
-`run()` rejects, the frontend writes the error to the page’s log, as a
-line of blockr.core. It raises no notification, since the plugin or core
-has told the user why.
+The frontend binds the shortcuts of the buttons among the controls,
+those inside menus too, with `bindShortcuts()`. It reads the buttons
+afresh as the user presses a key, with `buttonsFromControls()` of what
+`storageControls()` gives.
 
 If the plugin’s class has no `ui`, the basic frontend shows the plugin’s
 own notifications as toasts, since the frontend then does not draw a
 section for the plugin ([Where each notification
 shows](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#where-each-notification-shows)).
 
-Where `controls()` throws, or gives what the frontend cannot read, the
-toolbar draws no control. It shows “Storage failed” in their place, with
-why in its tooltip. The page’s log gets that error once, and so does a
-list in which two controls share an id.
+If `useStorageControls()` gives a `failure`, the toolbar draws no
+control. It shows “Storage failed” in their place, with why in its
+tooltip.
 
 Under the board lock, the toolbar keeps the storage controls, since the
 controls themselves leave out what a lock fixes. The dock draws the same
-controls in its navbar, with its own components ([The dock’s
+controls in its navbar, with the same functions of the React SDK and its
+own components ([The dock’s
 navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-storage-plugins-controls)).
 
 ## The modules
@@ -427,8 +470,10 @@ navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-stor
   which `runPlugins()` of
   [`srcts/core/plugins.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.ts)
   gives.
-- **Data:** none of its own. It reads the plugin classes that the store
-  holds registered, and the app’s plugins from R’s reply to `hello`.
+- **Data:** the object that it gave last, which it gives again until the
+  storage plugin’s class or its storage changes. It reads the plugin
+  classes that the store holds registered, and the app’s plugins from
+  R’s reply to `hello`.
 - **Calls:** the function `inRole()` of
   [`srcts/store/plugins.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/plugins.ts),
   which finds the app’s plugins whose class has `storage`. As core
@@ -436,9 +481,9 @@ navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-stor
   [`srcts/store/registrations.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/store/registrations.ts)
   checks its `storage`. As the page starts, `askStorage()` of
   [`srcts/core/start.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/start.ts)
-  calls
-  [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload),
-  and `tellOpened()` calls the `loaded()` that it resolved with, once
+  finds the storage plugin with `inRole()` too, and calls
+  [`load()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storageload).
+  Then `tellOpened()` calls the `loaded()` that it resolved with, once
   the board has opened.
 - **Tests:** the tests under `the plugins that run` in
   [`plugins.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/core/plugins.test.ts)
@@ -457,25 +502,55 @@ navbar](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.2.5#the-stor
   with `Storage` and `StorageControl`, and [Core
   API](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi).
 
+### The storage controls of the React SDK
+
+- **Entry point:** the functions `storageControls()`,
+  `useStorageControls()`, `buttonsFromControls()` and `runButton()` of
+  [`srcts/react/storage.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/storage.ts).
+  With them comes `bindShortcuts()` of
+  [`srcts/react/shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.ts),
+  with `UNDO_SHORTCUTS` and `REDO_SHORTCUTS`. The entry point
+  `@blockr/core/react` exports them all.
+- **Data:** no copy of the controls. The functions read them afresh, as
+  a frontend draws them and as the user presses a key. The hook keeps
+  how often `subscribe()` called back, or why it threw, as the snapshot
+  that React’s `useSyncExternalStore()` reads. It also keeps the
+  problems that the page’s log got last, so that the log gets each once.
+- **Calls:** the methods `storage()` and `appPlugins()` of
+  `core.plugins`, the store’s `board()`, `subscribe()`, `undo()` and
+  `redo()`, and the page’s log, through `core.log()`. The shortcuts read
+  a key press with `matchesShortcut()` of `@blockr/core/util`, in
+  [`srcts/util/shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/shortcuts.ts).
+- **Tests:**
+  [`storage.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/storage.test.tsx)
+  reads the controls of a storage plugin that each test sets, on the
+  `CoreApi` for tests,
+  [`stubCore()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Stubs.html#stubcore).
+  Its tests sit under `storageControls()`, `buttonsFromControls()`,
+  `runButton()` and `useStorageControls()`. The tests in
+  [`shortcuts.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.test.ts)
+  press the keys of undo, of redo and of a button, with every set of
+  modifiers.
+- **Reference:** the sections Storage controls and Shortcuts of the page
+  [React
+  SDK](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/React-SDK.md).
+
 ### The storage controls of the basic frontend
 
 - **Entry point:** the `render()` of the basic frontend, in
   [`srcts/modules/basic/index.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/index.tsx).
   It draws the toolbar with
   [`toolbar.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toolbar.tsx),
-  and binds the shortcuts with
-  [`shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/shortcuts.ts).
-  The guide [Plugins and the basic
+  and binds the shortcuts with `bindShortcuts()`. The guide [Plugins and
+  the basic
   frontend](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.md)
   covers the rest of the frontend.
 - **Data:** no copy of the controls. The toolbar reads them afresh as it
   draws, and the shortcuts as the user presses a key.
-- **Calls:** the methods `storage()`, `appPlugins()` and `pluginClass()`
-  of `core.plugins`, to find the storage and the id of the storage
-  plugin’s class, and the page’s log, through `core.log()`. The toolbar
-  and the shortcuts share `drawnControls()`, `buttonsFromControls()` and
-  `runButton()` of
-  [`storage.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/storage.ts).
+- **Calls:** the storage controls of the React SDK. The toolbar draws
+  them with `useStorageControls()`, and runs a button on a click with
+  `runButton()`. The frontend gives `bindShortcuts()` the buttons that
+  `buttonsFromControls()` takes from what `storageControls()` gives.
 - **Tests:** the tests under `the storage controls` in
   [`index.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/index.test.tsx)
   draw the controls of a storage plugin that each test sets. Those under

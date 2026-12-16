@@ -5,9 +5,12 @@ bind their inputs with. Core ships it to packages as four entries:
 
 - Its React SDK, `@blockr/core/react`: the hooks through which a
   component follows its host or `CoreApi`, and the helpers that make a
-  module from a component.
+  module from a component. It also holds what every frontend reads to
+  draw the storage controls, and to bind the shortcuts of undo, redo and
+  the buttons among those controls.
 - Its components, `@blockr/core/components`: the block icon, the status
-  dot, the field that renames in place and the list of notifications.
+  dot, the field that renames in place, the list of notifications and a
+  frontend’s toasts.
 - Its binding, `@blockr/core/binding`: the binding of a control to one
   value that its host holds, and the requests that a module follows.
 - Its controls, `@blockr/core/controls`: blockr.ui’s inputs, each bound
@@ -221,6 +224,32 @@ module that core mounts reaches it through its host’s `core`. So a
 block’s UI follows the status of another block with
 `useStatus(host.core, id)`.
 
+## What a frontend reads
+
+The React SDK also holds what every frontend reads to draw the storage
+controls and to bind its shortcuts. These draw nothing, so each frontend
+draws the controls with its own components.
+
+- The hook `useStorageControls()` gives the storage controls of the
+  app’s storage plugin, as `storageControls()` reads them afresh. It
+  draws its component again whenever the storage’s `subscribe()` calls
+  back, and whenever the board changes. Unlike the hooks above, it gives
+  a new object each time that the component draws.
+- The functions `buttonsFromControls()` and `runButton()` find the
+  buttons among the controls, and run one on a click or on its shortcut.
+- The function `bindShortcuts()` listens on the page’s document for the
+  shortcuts of undo and redo, `UNDO_SHORTCUTS` and `REDO_SHORTCUTS`, and
+  for the shortcut of each button that the frontend gives it.
+
+The guide
+[Storage](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html#how-a-frontend-reads-the-controls)
+covers how they read the controls and the key presses. The toasts of a
+frontend draw with blockr.ui’s queue of toasts, so `createToasts()` sits
+among the components instead. It makes a toast of each notification that
+the frontend’s rule picks, and closes the toast as core withdraws the
+notification ([Where each notification
+shows](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/plugins.html#where-each-notification-shows)).
+
 ### How `useValue()` binds
 
 1.  As the component first draws, the hook reads the value from the host
@@ -382,14 +411,22 @@ Two more entries hold helpers that a module may import:
   ([Storage](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html#saving-a-board)),
   and another storage plugin may call them too. Since a browser shows
   its file picker only within the user’s click or key press, a caller
-  calls `pickFile()` before it awaits anything.
+  calls `pickFile()` before it awaits anything. The helpers for keyboard
+  shortcuts read a shortcut as core writes one, such as “Mod+S”, with
+  Mod either Ctrl or Cmd. The function `matchesShortcut()` says whether
+  a key press matches a shortcut, and `ariaShortcuts()` names shortcuts
+  as `aria-keyshortcuts` takes them. The function `shortcutLabel()`
+  names a shortcut as a tooltip or a menu shows it, as “⌘S” on a Mac and
+  “Ctrl+S” elsewhere, and `onMac()` says whether the window that it is
+  given runs on a Mac.
 
 Neither entry keeps a table of ids, and neither needs `core`. So code
 that gets no `core` uses them too, such as a package’s build script, or
 the code of a plugin’s class that reads the plugin’s state. Only
 `download()` and `pickFile()` need a page. They reach for its document
 only as they run, so a build script, which runs in Node, may still
-import `@blockr/core/util`.
+import `@blockr/core/util`. The function `onMac()` reads only the window
+that it is given.
 
 Core’s own code uses them as well. It imports them through
 `srcts/internal`, the module of the helpers that core keeps to itself.
@@ -436,10 +473,17 @@ build](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-t
   [`module.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/module.tsx),
   and `runCommand()` of
   [`edits.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/edits.ts).
+  It also offers the storage controls of
+  [`storage.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/storage.ts),
+  and `bindShortcuts()` of
+  [`shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.ts).
 - **Data:** the hooks keep what they give in React’s state. The hook
-  `useOutput()` keeps the last snapshot of each host as well.
+  `useOutput()` keeps the last snapshot of each host as well, and
+  `useStorageControls()` the problems that the page’s log got last.
 - **Calls:** the binding, the hosts, and the store, the scheduler, the
-  notifications and the command registry, through `CoreApi`.
+  notifications, the command registry, the app’s storage plugin and the
+  page’s log, through `CoreApi`. The shortcuts read a key press with
+  `matchesShortcut()` of `srcts/util`.
 - **Tests:** the tests in
   [`binding.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/binding.test.tsx)
   bind blockr.ui’s inputs with `useValue()`, with a key and with two
@@ -449,8 +493,12 @@ build](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-t
   [`module.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/module.test.tsx)
   cover `reactModule()` and `outputRenderer()`, and those in
   [`edits.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/edits.test.ts)
-  cover `runCommand()`. A test of the CoreApi for tests has a block’s UI
-  follow another block through its host’s `core`
+  cover `runCommand()`. The tests in
+  [`storage.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/storage.test.tsx)
+  cover the storage controls, and those in
+  [`shortcuts.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.test.ts)
+  cover `bindShortcuts()`. A test of the CoreApi for tests has a block’s
+  UI follow another block through its host’s `core`
   ([`core.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/stubs/core.test.ts)).
 - **Reference:** [React
   SDK](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/React-SDK.md).
@@ -459,17 +507,24 @@ build](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-t
 
 - **Entry point:**
   [`srcts/components/index.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/index.ts),
-  which offers a component from each file beside it.
-- **Data:** none of their own, but the name field. It holds what the
-  user typed until the edit ends, and whether it refused an empty name.
-- **Calls:** blockr.ui’s `Tooltip`, `TooltipTrigger`, `Focusable` and
-  `TextField`, and the hooks `useStatus()` and `useNotified()`.
+  which offers a component from each file beside it, and the toasts of
+  [`toasts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/toasts.ts).
+- **Data:** none of their own, but the name field and the toasts. The
+  name field holds what the user typed until the edit ends, and whether
+  it refused an empty name. The toasts hold the key of each toast by the
+  id of its notification, and the notifications whose toast faded or
+  that the user closed.
+- **Calls:** blockr.ui’s `Tooltip`, `TooltipTrigger`, `Focusable`,
+  `TextField` and `ToastQueue`, the hooks `useStatus()` and
+  `useNotified()`, and the notifications of `CoreApi`.
 - **Tests:** a test file beside each component:
   [`block-icon.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/block-icon.test.tsx),
   [`status-dot.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/status-dot.test.tsx),
   [`name-field.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/name-field.test.tsx)
   and
   [`notifications.test.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/notifications.test.tsx).
+  The tests of the toasts are in
+  [`toasts.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/toasts.test.ts).
 - **Reference:**
   [Components](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Components.md).
 
@@ -507,9 +562,11 @@ build](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-t
   package with `isPackageName()` of `srcts/internal`.
 - **Tests:**
   [`srcts/ids/index.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/ids/index.test.ts),
-  [`srcts/util/index.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.test.ts)
-  and, for `download()` and `pickFile()`,
-  [`srcts/util/files.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/files.test.ts).
+  [`srcts/util/index.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.test.ts),
+  for `download()` and `pickFile()`
+  [`srcts/util/files.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/files.test.ts),
+  and for the shortcuts
+  [`srcts/util/shortcuts.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/shortcuts.test.ts).
 - **Reference:**
   [Ids](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Ids.md)
   and

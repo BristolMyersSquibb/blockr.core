@@ -101,7 +101,8 @@
     
 <p>What core ships to packages as <code>@blockr/core/util</code>: its
 general helpers. They are helpers for plain data, for errors and for the
-text of messages, and two helpers that move a file between the page and
+text of messages, helpers for keyboard shortcuts as core writes them,
+such as “Mod+S”, and two helpers that move a file between the page and
 the user’s disk. Core’s own code uses them too.</p>
 <p>The page’s import map serves them, so that every module imports the
 one copy, core’s runtime too. None of them needs <code>core</code>, so
@@ -109,7 +110,8 @@ code that gets no <code>core</code> uses them as well, such as a
 package’s build script, or the code of a plugin’s class that reads the
 plugin’s state. Two of them need a page: <a href="#download"><code>download()</code></a> and <a href="#pickfile"><code>pickFile()</code></a>. They reach for its
 document only as they run, so a build script, which runs in Node, may
-still import this entry.</p>
+still import this entry. The helper <a href="#onmac"><code>onMac()</code></a> reads the window that it is
+given.</p>
 <p>The guide to the React SDK, the binding and the controls covers these
 helpers beside the other entries that a module imports (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
 <div class="section level2">
@@ -119,7 +121,7 @@ helpers beside the other entries that a module imports (<a href="https://bristol
 <p><strong>own</strong>&lt;<code>T</code>&gt;(<code>record</code>,
 <code>key</code>): <code>T</code> | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L32" class="external-link">srcts/util/index.ts:32</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L36" class="external-link">srcts/util/index.ts:36</a></p>
 <p>The value that <code>record</code> holds under <code>key</code>
 itself, or undefined, so that a key such as “constructor”, as an id may
 be, is never read off the prototype.</p>
@@ -180,7 +182,7 @@ be, is never read off the prototype.</p>
 <p><strong>isObject</strong>(<code>x</code>):
 <code>x is Readonly&lt;Record&lt;string, Json&gt;&gt;</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L59" class="external-link">srcts/util/index.ts:59</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L63" class="external-link">srcts/util/index.ts:63</a></p>
 <p>Whether a JSON value is an object, which an array is not, so that its
 values are JSON values too.</p>
 <div class="section level4">
@@ -213,7 +215,7 @@ values are JSON values too.</p>
 <p><strong>isObject</strong>(<code>x</code>):
 <code>x is Readonly&lt;Record&lt;string, unknown&gt;&gt;</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L61" class="external-link">srcts/util/index.ts:61</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L65" class="external-link">srcts/util/index.ts:65</a></p>
 <p>Whether <code>x</code> is an object, which neither an array nor null
 is.</p>
 <div class="section level4">
@@ -245,7 +247,7 @@ is.</p>
 <p><strong>jsonEqual</strong>(<code>a</code>, <code>b</code>):
 <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L71" class="external-link">srcts/util/index.ts:71</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L75" class="external-link">srcts/util/index.ts:75</a></p>
 <p>Whether two values are equal as JSON values are: the same scalar,
 arrays of equal values in the same order, or objects of equal values
 under the same keys, in any order.</p>
@@ -283,7 +285,7 @@ under the same keys, in any order.</p>
 <p><strong>errorMessage</strong>(<code>error</code>):
 <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L43" class="external-link">srcts/util/index.ts:43</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L47" class="external-link">srcts/util/index.ts:47</a></p>
 <p>What an error says, without the name of its class: the message of an
 Error, or a thrown value that is no Error as a string.</p>
 <div class="section level3">
@@ -313,7 +315,7 @@ Error, or a thrown value that is no Error as a string.</p>
 <blockquote>
 <p><strong>asError</strong>(<code>error</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error" class="external-link"><code>Error</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L51" class="external-link">srcts/util/index.ts:51</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L55" class="external-link">srcts/util/index.ts:55</a></p>
 <p>What was thrown, as an Error. A value that is no Error, such as a
 string, becomes an Error that says it.</p>
 <div class="section level3">
@@ -343,7 +345,7 @@ string, becomes an Error that says it.</p>
 <blockquote>
 <p><strong>listing</strong>(<code>items</code>): <code>string</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L91" class="external-link">srcts/util/index.ts:91</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L95" class="external-link">srcts/util/index.ts:95</a></p>
 <p>A list in prose: “a”, “a and b”, “a, b and c”.</p>
 <div class="section level3">
 <h3 id="parameters-6">Parameters<a class="anchor" aria-label="anchor" href="#parameters-6"></a>
@@ -372,7 +374,7 @@ string, becomes an Error that says it.</p>
 <blockquote>
 <p><strong>asNumber</strong>(<code>text</code>): <code>number</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L101" class="external-link">srcts/util/index.ts:101</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L105" class="external-link">srcts/util/index.ts:105</a></p>
 <p>The number that text holds, such as an environment variable’s value,
 or NaN where it holds no finite number, as ““,”a” and “Inf” do, while
 Number() reads “” as 0.</p>
@@ -404,7 +406,7 @@ Number() reads “” as 0.</p>
 <p><strong>asLogical</strong>(<code>text</code>): <code>boolean</code> |
 <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L111" class="external-link">srcts/util/index.ts:111</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L115" class="external-link">srcts/util/index.ts:115</a></p>
 <p>A logical from text, such as an environment variable’s value, as R’s
 as.logical() reads the text without the spaces around it, or undefined
 where R reads NA.</p>
@@ -436,7 +438,7 @@ where R reads NA.</p>
 <p><strong>download</strong>(<code>file</code>, <code>name</code>,
 <code>doc?</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L125" class="external-link">srcts/util/index.ts:125</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L129" class="external-link">srcts/util/index.ts:129</a></p>
 <p>Has the browser download a file of the name given. It downloads text
 as a JSON file, as the Save of core’s storage plugin downloads a board.
 It downloads a Blob as it is, such as a zip file. It reaches for
@@ -490,7 +492,7 @@ It downloads a Blob as it is, such as a zip file. It reaches for
 <p><strong>pickFile</strong>(<code>doc?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>string</code>
 | <code>null</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/util/index.ts#L150" class="external-link">srcts/util/index.ts:150</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/index.ts#L154" class="external-link">srcts/util/index.ts:154</a></p>
 <p>Asks the user for a JSON file, and resolves with its text, or with
 null where the user picks none. It rejects where the browser cannot read
 the file. A browser shows its file picker only within the user’s click
@@ -523,6 +525,171 @@ page’s document unless given, only as it runs.</p>
 </h3>
 <p><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>string</code>
 | <code>null</code>&gt;</p>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="matchesshortcut">matchesShortcut()<a class="anchor" aria-label="anchor" href="#matchesshortcut"></a>
+</h2>
+<blockquote>
+<p><strong>matchesShortcut</strong>(<code>text</code>,
+<code>event</code>): <code>boolean</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/shortcuts.ts#L33" class="external-link">srcts/util/shortcuts.ts:33</a></p>
+<p>Whether the key press is the one that the shortcut names, as “Mod+S”
+names Ctrl+S and Cmd+S. A shortcut is written as a command’s is: the
+names of its modifiers, then the name of its key, joined by “+”. The
+modifiers are Mod, which is Ctrl or Cmd, Ctrl, Alt, Shift and Meta,
+which is Cmd on a Mac. The key is named as the <code>key</code> of a key
+press names it, as “S”, “Backspace” or “+”. Case does not matter in
+either. A shortcut names each modifier once, and names neither Ctrl nor
+Meta beside Mod. It gives false for a shortcut that breaks these rules,
+so that a UI binds no such shortcut, and for a key press that names no
+key, as one of the browser’s autofill.</p>
+<div class="section level3">
+<h3 id="parameters-11">Parameters<a class="anchor" aria-label="anchor" href="#parameters-11"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>text</code></td>
+<td><code>string</code></td>
+</tr>
+<tr class="even">
+<td><code>event</code></td>
+<td><a href="https://developer.mozilla.org/docs/Web/API/KeyboardEvent" class="external-link"><code>KeyboardEvent</code></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a>
+</h3>
+<p><code>boolean</code></p>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="ariashortcuts">ariaShortcuts()<a class="anchor" aria-label="anchor" href="#ariashortcuts"></a>
+</h2>
+<blockquote>
+<p><strong>ariaShortcuts</strong>(<code>texts</code>):
+<code>string</code> | <code>undefined</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/shortcuts.ts#L54" class="external-link">srcts/util/shortcuts.ts:54</a></p>
+<p>The shortcuts as <code>aria-keyshortcuts</code> writes them, a
+shortcut or a list of them, written as matchesShortcut() reads them. It
+gives “Control+S Meta+S” for “Mod+S”, and “Control+Shift+Z Meta+Shift+Z
+Control+Y Meta+Y” for “Mod+Shift+Z” and “Mod+Y”. It leaves out a
+shortcut that matchesShortcut() cannot read, and gives undefined where
+none is left, so that a button without a shortcut has no
+<code>aria-keyshortcuts</code>.</p>
+<div class="section level3">
+<h3 id="parameters-12">Parameters<a class="anchor" aria-label="anchor" href="#parameters-12"></a>
+</h3>
+<table class="table">
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><code>texts</code></td>
+<td>
+<code>string</code> | readonly <code>string</code>[] |
+<code>undefined</code>
+</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a>
+</h3>
+<p><code>string</code> | <code>undefined</code></p>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="shortcutlabel">shortcutLabel()<a class="anchor" aria-label="anchor" href="#shortcutlabel"></a>
+</h2>
+<blockquote>
+<p><strong>shortcutLabel</strong>(<code>text</code>, <code>mac</code>):
+<code>string</code> | <code>undefined</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/shortcuts.ts#L77" class="external-link">srcts/util/shortcuts.ts:77</a></p>
+<p>The shortcut as a menu or a tooltip shows it, in the notation of
+blockr.ui’s design system: glyphs run together on a Mac, as “⌘⇧Z”, and
+words joined by “+” elsewhere, as “Ctrl+Shift+Z”, where Mod is Command
+on a Mac and Ctrl elsewhere. It gives undefined for no shortcut, and for
+one that matchesShortcut() cannot read, since a UI binds no such
+shortcut. Where the page runs, onMac() says.</p>
+<div class="section level3">
+<h3 id="parameters-13">Parameters<a class="anchor" aria-label="anchor" href="#parameters-13"></a>
+</h3>
+<table class="table">
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>text</code></td>
+<td>
+<code>string</code> | <code>undefined</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>mac</code></td>
+<td><code>boolean</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="returns-13">Returns<a class="anchor" aria-label="anchor" href="#returns-13"></a>
+</h3>
+<p><code>string</code> | <code>undefined</code></p>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="onmac">onMac()<a class="anchor" aria-label="anchor" href="#onmac"></a>
+</h2>
+<blockquote>
+<p><strong>onMac</strong>(<code>win</code>): <code>boolean</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/util/shortcuts.ts#L103" class="external-link">srcts/util/shortcuts.ts:103</a></p>
+<p>Whether the page in the window runs on a Mac, where Mod is Command,
+as its navigator’s platform says.</p>
+<div class="section level3">
+<h3 id="parameters-14">Parameters<a class="anchor" aria-label="anchor" href="#parameters-14"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><code>win</code></td>
+<td><a href="https://developer.mozilla.org/docs/Web/API/Window" class="external-link"><code>Window</code></a></td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="returns-14">Returns<a class="anchor" aria-label="anchor" href="#returns-14"></a>
+</h3>
+<p><code>boolean</code></p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

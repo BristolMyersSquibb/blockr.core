@@ -451,16 +451,17 @@ The frontend’s `render()` takes these steps, in
 1.  It demands every block from the scheduler, at the evaluation
     priority 1, and the blocks whose cards are in view at 2
     ([`demand.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/demand.ts)).
-2.  It starts the toasts, which follow the notifications of the board
-    ([`toasts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toasts.ts)).
+2.  It starts the toasts, which follow the notifications of the board,
+    with `createToasts()` of `@blockr/core/components`
+    ([`toasts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/toasts.ts)).
 3.  It draws the page in a React root of its own, at once. As React
     commits each card and section, core mounts the block’s UI and
     output, and the plugin’s UI, in it.
 4.  It measures which cards and sections are in view, demands their
     blocks, and sets `onScreen`.
 5.  It binds undo, redo and the buttons among the storage controls to
-    their shortcuts
-    ([`shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/shortcuts.ts)).
+    their shortcuts, with `bindShortcuts()` of core’s React SDK
+    ([`shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.ts)).
 
 The cleanup that `render()` returns unbinds the shortcuts, stops the
 toasts, releases both demands and unmounts the page. Core starts the
@@ -511,8 +512,8 @@ The page follows the board through `useBoard()` of core’s React SDK. So
 a block’s card goes as the block leaves the board, whoever removed it.
 Rename runs core’s command `change_board`, and Undo and Redo call the
 store’s `undo()` and `redo()`. The toolbar draws the storage controls
-that `CoreApi.plugins.storage()` gives, and none where the app runs no
-storage plugin, as the guide
+with `useStorageControls()` of core’s React SDK, and none if the app
+runs no storage plugin, as the guide
 [Storage](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.md)
 describes. The dialog of the board options lists the board options that
 the board holds, by category
@@ -583,13 +584,16 @@ frontend](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.14#cores
   the board, a link, a stack or a board option, and for one about a
   plugin without a section, such as a storage plugin.
 
-A toast’s first line names what its notification concerns, and the
-package of the module behind the notification. A message’s toast fades
-after five seconds, while a warning’s or an error’s toast stays until
-the user closes it. A toast goes as soon as core withdraws its
-notification. A toast that faded, or that the user closed, does not come
-back while its notification holds. Where core asks for the page to be
-reloaded, the toast offers a button that reloads it.
+The frontend makes its toasts with `createToasts()` of
+`@blockr/core/components`, which any frontend can use, with a rule of
+its own for which notifications show as toasts. The toasts that it makes
+behave as follows. A toast’s first line names what its notification
+concerns, and the package of the module behind the notification. A
+message’s toast fades after five seconds, while a warning’s or an
+error’s toast stays until the user closes it. A toast goes as soon as
+core withdraws its notification. A toast that faded, or that the user
+closed, does not come back while its notification holds. Where core asks
+for the page to be reloaded, the toast offers a button that reloads it.
 
 ### What is on screen
 
@@ -611,16 +615,17 @@ and leaves the keyboard’s focus where it is.
 
 ### Shortcuts
 
-The frontend listens for its shortcuts on the page’s document
-([`shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/shortcuts.ts)):
+The frontend listens for its shortcuts on the page’s document, with
+`bindShortcuts()` of core’s React SDK, which any frontend can use
+([`shortcuts.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.ts)):
 
 - Mod+Z takes back the board’s last step, whoever took it, with Mod
   either Ctrl or Cmd.
 - Mod+Shift+Z or Mod+Y applies again the step that the last undo took
   back.
 - The shortcut of a button among the storage controls runs the button
-  ([How the basic frontend draws the
-  controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html#how-the-basic-frontend-draws-the-controls)).
+  ([How a frontend reads the
+  controls](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/storage.html#how-a-frontend-reads-the-controls)).
 
 In a text field, the keys stay the field’s own, so that they undo typing
 there.
@@ -823,9 +828,12 @@ frontend draws the blocks on their cards.
   [`parts.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/parts.test.ts)
   sit under `where each block goes`, `what the frontend demands`,
   `what the frontend has on screen` and `a shortcut as a menu shows it`.
-  Those in
-  [`toasts.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/modules/basic/toasts.test.ts)
-  sit under `the toasts` and `what a toast names`.
+  The tests of its toasts are in
+  [`toasts.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/components/toasts.test.ts)
+  of `srcts/components`, under `the toasts` and `what a toast names`.
+  The tests of its shortcuts are in
+  [`shortcuts.test.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/react/shortcuts.test.ts)
+  of `srcts/react`.
 - **Reference:** [Basic frontend and
   plugins](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Basic-frontend-and-plugins.html#basic),
   and

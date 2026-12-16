@@ -104,7 +104,9 @@ ships to packages as <code>@blockr/core/components</code>.</p>
 <p>They are what core draws, such as the list in which a UI shows
 notifications, as useNotified() of core’s React SDK gives them, the
 block icon of a block class, the status dot of a block and the field
-that renames in place. Core’s React SDK,
+that renames in place. The entry also holds the toasts of a frontend,
+createToasts(), whose queue is blockr.ui’s, and what a toast names,
+concerned() and isReload(). Core’s React SDK,
 <code>@blockr/core/react</code>, holds what draws nothing, so that a
 page whose UIs use its hooks alone loads nothing that core draws (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle</a>).</p>
 <p>The guide to the React SDK, the binding and the controls says what
@@ -117,7 +119,7 @@ each component draws and what it reads (<a href="https://bristolmyerssquibb.gith
 <code>string</code> | <a href="https://react.dev/learn/typescript" class="external-link"><code>JSXElementConstructor</code></a>&lt;<code>any</code>&gt;&gt;
 | <code>null</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/notifications.tsx#L37" class="external-link">srcts/components/notifications.tsx:37</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/notifications.tsx#L37" class="external-link">srcts/components/notifications.tsx:37</a></p>
 <p>The list of notifications that core offers a UI, in the message style
 of blockr.ui’s design system (<a href="https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/vignettes/articles/design-system.Rmd#L1374-L1377" class="external-link uri">https://github.com/BristolMyersSquibb/blockr.ui/blob/e14e8310481e98b156871bf96669b41cb88c8435/vignettes/articles/design-system.Rmd#L1374-L1377</a>).
 A UI hands it the notifications as useNotified() gives them. The UI
@@ -165,7 +167,7 @@ the list draws nothing.</p>
 <div class="section level2">
 <h2 id="notificationlistprops">NotificationListProps<a class="anchor" aria-label="anchor" href="#notificationlistprops"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/notifications.tsx#L7" class="external-link">srcts/components/notifications.tsx:7</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/notifications.tsx#L7" class="external-link">srcts/components/notifications.tsx:7</a></p>
 <p>What <a href="#notificationlist">NotificationList</a> takes.</p>
 <div class="section level3">
 <h3 id="properties">Properties<a class="anchor" aria-label="anchor" href="#properties"></a>
@@ -194,7 +196,7 @@ the list draws nothing.</p>
 <td><code>readonly</code></td>
 <td>readonly <a href="Notifications.html#notification"><code>Notification</code></a>[]</td>
 <td>The notifications, in the order to show them in.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/notifications.tsx#L9" class="external-link">srcts/components/notifications.tsx:9</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/notifications.tsx#L9" class="external-link">srcts/components/notifications.tsx:9</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -204,10 +206,225 @@ the list draws nothing.</p>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The name by which a screen reader reads the list.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/notifications.tsx#L11" class="external-link">srcts/components/notifications.tsx:11</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/notifications.tsx#L11" class="external-link">srcts/components/notifications.tsx:11</a></td>
 </tr>
 </tbody>
 </table>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="createtoasts">createToasts()<a class="anchor" aria-label="anchor" href="#createtoasts"></a>
+</h2>
+<blockquote>
+<p><strong>createToasts</strong>(<code>notifications</code>,
+<code>toasted</code>): <a href="#toasts"><code>Toasts</code></a></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/toasts.ts#L70" class="external-link">srcts/components/toasts.ts:70</a></p>
+<p>The toasts of the notifications for which <code>toasted</code> holds,
+the frontend’s rule for which notifications show as toasts, as a queue
+that blockr.ui’s ToastRegion draws. It follows the notifications that <a href="Core-API.html#coreapi">CoreApi</a> holds, and applies the rule as
+one comes or goes. A rule that reads more than the notification, such as
+the view that the page shows, has the frontend call update() as what it
+reads changes. - A message’s toast fades after five seconds, while a
+warning’s or an error’s toast stays until the user closes it. - A toast
+goes as soon as core withdraws its notification, or the rule no longer
+holds for it, and comes back, as the latest toast, where the rule holds
+for it again. - A toast that faded or that the user closed does not come
+back while its notification holds.</p>
+<div class="section level3">
+<h3 id="parameters-1">Parameters<a class="anchor" aria-label="anchor" href="#parameters-1"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>notifications</code></td>
+<td>
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a><span class="math display">$$`"notifications"`$$</span>, <code>"get"</code> |
+<code>"subscribe"</code>&gt;</td>
+</tr>
+<tr class="even">
+<td><code>toasted</code></td>
+<td>(<code>notification</code>) =&gt; <code>boolean</code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a>
+</h3>
+<p><a href="#toasts"><code>Toasts</code></a></p>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="toasts">Toasts<a class="anchor" aria-label="anchor" href="#toasts"></a>
+</h2>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/toasts.ts#L39" class="external-link">srcts/components/toasts.ts:39</a></p>
+<p>The toasts of a frontend, which createToasts() gives.</p>
+<div class="section level3">
+<h3 id="properties-1">Properties<a class="anchor" aria-label="anchor" href="#properties-1"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Property</th>
+<th>Modifier</th>
+<th>Type</th>
+<th>Description</th>
+<th>Defined in</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<a id="property-toastsqueue"></a> <code>queue</code>
+</td>
+<td><code>readonly</code></td>
+<td>
+<code>ToastQueue</code>&lt;<a href="Notifications.html#notification"><code>Notification</code></a>&gt;</td>
+<td>The queue of the toasts, which blockr.ui’s ToastRegion draws, each
+holding its notification.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/toasts.ts#L44" class="external-link">srcts/components/toasts.ts:44</a></td>
+</tr>
+<tr class="even">
+<td>
+<a id="property-toastsupdate"></a> <code>update</code>
+</td>
+<td><code>readonly</code></td>
+<td>() =&gt; <code>void</code>
+</td>
+<td>Applies the rule again to the notifications that hold, as after a
+change to what the rule reads, such as the view that the page
+shows.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/toasts.ts#L49" class="external-link">srcts/components/toasts.ts:49</a></td>
+</tr>
+<tr class="odd">
+<td>
+<a id="property-toastsstop"></a> <code>stop</code>
+</td>
+<td><code>readonly</code></td>
+<td>() =&gt; <code>void</code>
+</td>
+<td>Stops following the notifications.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/toasts.ts#L51" class="external-link">srcts/components/toasts.ts:51</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="concerned">concerned()<a class="anchor" aria-label="anchor" href="#concerned"></a>
+</h2>
+<blockquote>
+<p><strong>concerned</strong>(<code>about</code>, <code>core</code>,
+<code>board</code>): <code>string</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/toasts.ts#L134" class="external-link">srcts/components/toasts.ts:134</a></p>
+<p>What the first line of a toast names: the board object that its
+notification concerns, by the name that the page shows for it, or the
+board for none. A board object that core no longer knows goes by its id,
+as core’s messages name an id. Beside it, a toast names the package of
+the module that the notification’s source names,
+<code>notification.source.module?.package</code>, where it names
+one.</p>
+<div class="section level3">
+<h3 id="parameters-2">Parameters<a class="anchor" aria-label="anchor" href="#parameters-2"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>about</code></td>
+<td>
+<a href="Board.html#boardobject"><code>BoardObject</code></a> |
+<code>undefined</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>core</code></td>
+<td>{ <code>options</code>: <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a><span class="math display">$$`"options"`$$</span>,
+<code>"registered"</code>&gt;; <code>plugins</code>: <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a><span class="math display">$$`"plugins"`$$</span>,
+<code>"appPlugins"</code>&gt;; }</td>
+</tr>
+<tr class="odd">
+<td><code>core.options</code></td>
+<td>
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a><span class="math display">$$`"options"`$$</span>,
+<code>"registered"</code>&gt;</td>
+</tr>
+<tr class="even">
+<td><code>core.plugins</code></td>
+<td>
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a><span class="math display">$$`"plugins"`$$</span>,
+<code>"appPlugins"</code>&gt;</td>
+</tr>
+<tr class="odd">
+<td><code>board</code></td>
+<td><a href="Board.html#board"><code>Board</code></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a>
+</h3>
+<p><code>string</code></p>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="isreload">isReload()<a class="anchor" aria-label="anchor" href="#isreload"></a>
+</h2>
+<blockquote>
+<p><strong>isReload</strong>(<code>notification</code>):
+<code>boolean</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/toasts.ts#L158" class="external-link">srcts/components/toasts.ts:158</a></p>
+<p>Whether the notification is core’s request to reload the page, whose
+toast offers a button that reloads it. Core raises it where R runs other
+versions of packages than the page loaded. A module’s notification is
+never one, whatever its code.</p>
+<div class="section level3">
+<h3 id="parameters-3">Parameters<a class="anchor" aria-label="anchor" href="#parameters-3"></a>
+</h3>
+<table class="table">
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><code>notification</code></td>
+<td><a href="Notifications.html#notification"><code>Notification</code></a></td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a>
+</h3>
+<p><code>boolean</code></p>
 <hr>
 </div>
 </div>
@@ -217,7 +434,7 @@ the list draws nothing.</p>
 <blockquote>
 <p><strong>BlockIcon</strong>(<code>__namedParameters</code>): <a href="https://react.dev/learn/typescript" class="external-link"><code>ReactElement</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/block-icon.tsx#L61" class="external-link">srcts/components/block-icon.tsx:61</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/block-icon.tsx#L61" class="external-link">srcts/components/block-icon.tsx:61</a></p>
 <p>The block icon, which core offers every plugin that draws a block or
 a list of block classes, so that each draws a class’s block icon alike,
 as core’s basic frontend, the dock’s cards and the DAG’s nodes do (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot</a>).
@@ -247,7 +464,7 @@ element that it names, so that the user reaches the tooltip with the
 keyboard too. Without it, the block icon is hidden from a screen reader,
 as where the class’s name shows beside it.</p>
 <div class="section level3">
-<h3 id="parameters-1">Parameters<a class="anchor" aria-label="anchor" href="#parameters-1"></a>
+<h3 id="parameters-4">Parameters<a class="anchor" aria-label="anchor" href="#parameters-4"></a>
 </h3>
 <table class="table">
 <thead><tr class="header">
@@ -261,7 +478,7 @@ as where the class’s name shows beside it.</p>
 </table>
 </div>
 <div class="section level3">
-<h3 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a>
+<h3 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a>
 </h3>
 <p><a href="https://react.dev/learn/typescript" class="external-link"><code>ReactElement</code></a></p>
 <hr>
@@ -270,10 +487,10 @@ as where the class’s name shows beside it.</p>
 <div class="section level2">
 <h2 id="blockiconprops">BlockIconProps<a class="anchor" aria-label="anchor" href="#blockiconprops"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/block-icon.tsx#L9" class="external-link">srcts/components/block-icon.tsx:9</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/block-icon.tsx#L9" class="external-link">srcts/components/block-icon.tsx:9</a></p>
 <p>What <a href="#blockicon">BlockIcon</a> takes.</p>
 <div class="section level3">
-<h3 id="properties-1">Properties<a class="anchor" aria-label="anchor" href="#properties-1"></a>
+<h3 id="properties-2">Properties<a class="anchor" aria-label="anchor" href="#properties-2"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -301,7 +518,7 @@ as where the class’s name shows beside it.</p>
 <code>"blockRegistry"</code>&gt;</td>
 <td>What the block icon reads of <a href="Core-API.html#coreapi">CoreApi</a>: the block registry, which holds
 the class.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/block-icon.tsx#L14" class="external-link">srcts/components/block-icon.tsx:14</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/block-icon.tsx#L14" class="external-link">srcts/components/block-icon.tsx:14</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -312,7 +529,7 @@ the class.</td>
 <td><a href="Board.html#registryid"><code>RegistryId</code></a></td>
 <td>The registry id of the class, as a block’s registry_id gives
 it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/block-icon.tsx#L16" class="external-link">srcts/components/block-icon.tsx:16</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/block-icon.tsx#L16" class="external-link">srcts/components/block-icon.tsx:16</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -324,7 +541,7 @@ it.</td>
 <code>32</code>
 </td>
 <td>The side of the block icon, in pixels.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/block-icon.tsx#L18" class="external-link">srcts/components/block-icon.tsx:18</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/block-icon.tsx#L18" class="external-link">srcts/components/block-icon.tsx:18</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -334,7 +551,7 @@ it.</td>
 <td><code>readonly</code></td>
 <td><code>boolean</code></td>
 <td>Whether the block icon names the class in a tooltip.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/block-icon.tsx#L20" class="external-link">srcts/components/block-icon.tsx:20</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/block-icon.tsx#L20" class="external-link">srcts/components/block-icon.tsx:20</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -345,7 +562,7 @@ it.</td>
 <td><code>string</code></td>
 <td>Classes of the plugin’s, such as those that place the block
 icon.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/block-icon.tsx#L22" class="external-link">srcts/components/block-icon.tsx:22</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/block-icon.tsx#L22" class="external-link">srcts/components/block-icon.tsx:22</a></td>
 </tr>
 </tbody>
 </table>
@@ -360,7 +577,7 @@ icon.</td>
 <code>string</code> | <a href="https://react.dev/learn/typescript" class="external-link"><code>JSXElementConstructor</code></a>&lt;<code>any</code>&gt;&gt;
 | <code>null</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/status-dot.tsx#L57" class="external-link">srcts/components/status-dot.tsx:57</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/status-dot.tsx#L57" class="external-link">srcts/components/status-dot.tsx:57</a></p>
 <p>The status dot of a block, which core offers every plugin that draws
 a block, so that each draws a block’s status alike, as core’s basic
 frontend, the dock’s cards and the DAG’s nodes do (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#the-block-icon-and-the-status-dot</a>).
@@ -384,7 +601,7 @@ element that it names, so that the user reaches the tooltip with the
 keyboard too. - The dot shows no evaluation that is running. - While the
 scheduler holds no status of the block, the dot draws nothing.</p>
 <div class="section level3">
-<h3 id="parameters-2">Parameters<a class="anchor" aria-label="anchor" href="#parameters-2"></a>
+<h3 id="parameters-5">Parameters<a class="anchor" aria-label="anchor" href="#parameters-5"></a>
 </h3>
 <table class="table">
 <thead><tr class="header">
@@ -398,7 +615,7 @@ scheduler holds no status of the block, the dot draws nothing.</p>
 </table>
 </div>
 <div class="section level3">
-<h3 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a>
+<h3 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a>
 </h3>
 <p><a href="https://react.dev/learn/typescript" class="external-link"><code>ReactElement</code></a>&lt;<code>unknown</code>,
 <code>string</code> | <a href="https://react.dev/learn/typescript" class="external-link"><code>JSXElementConstructor</code></a>&lt;<code>any</code>&gt;&gt;
@@ -409,10 +626,10 @@ scheduler holds no status of the block, the dot draws nothing.</p>
 <div class="section level2">
 <h2 id="statusdotprops">StatusDotProps<a class="anchor" aria-label="anchor" href="#statusdotprops"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/status-dot.tsx#L11" class="external-link">srcts/components/status-dot.tsx:11</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/status-dot.tsx#L11" class="external-link">srcts/components/status-dot.tsx:11</a></p>
 <p>What <a href="#statusdot">StatusDot</a> takes.</p>
 <div class="section level3">
-<h3 id="properties-2">Properties<a class="anchor" aria-label="anchor" href="#properties-2"></a>
+<h3 id="properties-3">Properties<a class="anchor" aria-label="anchor" href="#properties-3"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -438,7 +655,7 @@ scheduler holds no status of the block, the dot draws nothing.</p>
 <td><code>object</code></td>
 <td>What the dot reads of <a href="Core-API.html#coreapi">CoreApi</a>: the
 status of the block, and the notifications about it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/status-dot.tsx#L16" class="external-link">srcts/components/status-dot.tsx:16</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/status-dot.tsx#L16" class="external-link">srcts/components/status-dot.tsx:16</a></td>
 </tr>
 <tr class="even">
 <td><code>core.scheduler</code></td>
@@ -447,7 +664,7 @@ status of the block, and the notifications about it.</td>
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Evaluation.html#scheduler"><code>Scheduler</code></a>,
 <code>"status"</code> | <code>"subscribe"</code>&gt;</td>
 <td>The scheduler, which holds the block’s status.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/status-dot.tsx#L18" class="external-link">srcts/components/status-dot.tsx:18</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/status-dot.tsx#L18" class="external-link">srcts/components/status-dot.tsx:18</a></td>
 </tr>
 <tr class="odd">
 <td><code>core.notifications</code></td>
@@ -457,7 +674,7 @@ status of the block, and the notifications about it.</td>
 <code>"subscribe"</code>&gt;</td>
 <td>The notifications, of which the dot reads those about the
 block.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/status-dot.tsx#L20" class="external-link">srcts/components/status-dot.tsx:20</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/status-dot.tsx#L20" class="external-link">srcts/components/status-dot.tsx:20</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -466,7 +683,7 @@ block.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The block whose status the dot shows.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/status-dot.tsx#L23" class="external-link">srcts/components/status-dot.tsx:23</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/status-dot.tsx#L23" class="external-link">srcts/components/status-dot.tsx:23</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -476,7 +693,7 @@ block.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>Classes of the plugin’s, such as those that place the dot.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/status-dot.tsx#L25" class="external-link">srcts/components/status-dot.tsx:25</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/status-dot.tsx#L25" class="external-link">srcts/components/status-dot.tsx:25</a></td>
 </tr>
 </tbody>
 </table>
@@ -489,7 +706,7 @@ block.</td>
 <blockquote>
 <p><strong>NameField</strong>(<code>__namedParameters</code>): <a href="https://react.dev/learn/typescript" class="external-link"><code>ReactElement</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/name-field.tsx#L55" class="external-link">srcts/components/name-field.tsx:55</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/name-field.tsx#L55" class="external-link">srcts/components/name-field.tsx:55</a></p>
 <p>A field that edits a name in place, blockr.ui’s TextField, which core
 offers every frontend and plugin that renames something, so that each
 renames alike, as core’s basic frontend renames the board. - The field
@@ -509,7 +726,7 @@ default. So no form that holds the field submits, and no keypress that
 follows the Enter clicks the control that takes the focus back from the
 field.</p>
 <div class="section level3">
-<h3 id="parameters-3">Parameters<a class="anchor" aria-label="anchor" href="#parameters-3"></a>
+<h3 id="parameters-6">Parameters<a class="anchor" aria-label="anchor" href="#parameters-6"></a>
 </h3>
 <table class="table">
 <thead><tr class="header">
@@ -523,7 +740,7 @@ field.</p>
 </table>
 </div>
 <div class="section level3">
-<h3 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a>
+<h3 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a>
 </h3>
 <p><a href="https://react.dev/learn/typescript" class="external-link"><code>ReactElement</code></a></p>
 <hr>
@@ -532,10 +749,10 @@ field.</p>
 <div class="section level2">
 <h2 id="namefieldprops">NameFieldProps<a class="anchor" aria-label="anchor" href="#namefieldprops"></a>
 </h2>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/name-field.tsx#L9" class="external-link">srcts/components/name-field.tsx:9</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/name-field.tsx#L9" class="external-link">srcts/components/name-field.tsx:9</a></p>
 <p>What <a href="#namefield">NameField</a> takes.</p>
 <div class="section level3">
-<h3 id="properties-3">Properties<a class="anchor" aria-label="anchor" href="#properties-3"></a>
+<h3 id="properties-4">Properties<a class="anchor" aria-label="anchor" href="#properties-4"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -561,7 +778,7 @@ field.</p>
 <td><code>string</code></td>
 <td>What the field edits, which names it for a screen reader, as “Board
 name”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/name-field.tsx#L11" class="external-link">srcts/components/name-field.tsx:11</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/name-field.tsx#L11" class="external-link">srcts/components/name-field.tsx:11</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -570,7 +787,7 @@ name”.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The name that the field holds as it shows.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/name-field.tsx#L13" class="external-link">srcts/components/name-field.tsx:13</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/name-field.tsx#L13" class="external-link">srcts/components/name-field.tsx:13</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -581,7 +798,7 @@ name”.</td>
 <td><code>string</code></td>
 <td>Classes of the field in place of its own, which make it at least
 10rem wide. The field keeps the look of blockr.ui’s text field.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/name-field.tsx#L18" class="external-link">srcts/components/name-field.tsx:18</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/name-field.tsx#L18" class="external-link">srcts/components/name-field.tsx:18</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -593,7 +810,7 @@ name”.</td>
 </td>
 <td>Called with the new name, trimmed, where the edit ends with a name
 that is neither empty nor the name that the field showed.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/name-field.tsx#L23" class="external-link">srcts/components/name-field.tsx:23</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/name-field.tsx#L23" class="external-link">srcts/components/name-field.tsx:23</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -607,7 +824,7 @@ with whether the keyboard ended it, by Enter or Escape, rather than the
 field losing the focus. Where the keyboard ended it, the caller gives
 the focus back to the control that opened the field, since the focus
 would otherwise fall to the page’s body as the field goes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/components/name-field.tsx#L32" class="external-link">srcts/components/name-field.tsx:32</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/components/name-field.tsx#L32" class="external-link">srcts/components/name-field.tsx:32</a></td>
 </tr>
 </tbody>
 </table>

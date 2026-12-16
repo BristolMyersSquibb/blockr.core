@@ -107,13 +107,16 @@ follows its host or <a href="Core-API.html#coreapi">CoreApi</a>, among
 them useValue(), which binds a value for an input of blockr.ui, and
 useHistory(), which follows the store’s undo history, runCommand(),
 through which a UI runs an edit, and the helpers that make a module or a
-renderer from a component. It imports React and nothing of blockr.ui, so
-that a page whose UIs bind their values with the hooks, but draw neither
-with blockr.ui’s components nor with React Aria’s, loads no React Aria
-(<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle</a>).
+renderer from a component. It also holds what every frontend reads to
+draw the storage controls and to bind the shortcuts of undo, redo and
+the storage controls’ buttons, such as useStorageControls() and
+bindShortcuts(). It imports React and nothing of blockr.ui, so that a
+page whose UIs bind their values with the hooks, but draw neither with
+blockr.ui’s components nor with React Aria’s, loads no React Aria (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle</a>).
 What core draws, such as the list in which a UI shows notifications, is
-in <code>@blockr/core/components</code>. The components themselves are
-blockr.ui’s, which a module imports as <code>@blockr/ui</code> (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3</a>).</p>
+in <code>@blockr/core/components</code>, and so are a frontend’s toasts,
+whose queue is blockr.ui’s. The components themselves are blockr.ui’s,
+which a module imports as <code>@blockr/ui</code> (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3</a>).</p>
 <p>The guide to the React SDK, the binding and the controls explains how
 the hooks and the helpers work inside (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
 <div class="section level2">
@@ -126,7 +129,7 @@ the hooks and the helpers work inside (<a href="https://bristolmyerssquibb.githu
 <p><strong>reactModule</strong>&lt;<code>P</code>&gt;(<code>Draw</code>):
 <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L47" class="external-link">srcts/react/module.tsx:47</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L47" class="external-link">srcts/react/module.tsx:47</a></p>
 <p>A module drawn by a React component, of any kind: the UI of a block
 class or of a board option, a renderer, or the <code>ui</code> of a
 plugin class. Core’s render() call mounts the component in the element,
@@ -196,7 +199,7 @@ as <code>const ui: PluginModule = reactModule(Panel)</code>.</p>
 </td>
 <td>Mounts the component in <code>el</code>, drawing it before it
 returns, and returns the cleanup, which unmounts it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L52" class="external-link">srcts/react/module.tsx:52</a></td>
 </tr></tbody>
 </table>
 <hr>
@@ -205,7 +208,7 @@ returns, and returns the cleanup, which unmounts it.</td>
 <div class="section level3">
 <h3 id="moduleprops">ModuleProps<a class="anchor" aria-label="anchor" href="#moduleprops"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L25" class="external-link">srcts/react/module.tsx:25</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L25" class="external-link">srcts/react/module.tsx:25</a></p>
 <p>What a module that reactModule() makes hands its component, where the
 module is the UI of a block class or of a board option, or a renderer:
 the host that core mounts the module with, and the signal that core
@@ -250,7 +253,7 @@ aborts as it unmounts the module.</p>
 <td><code>readonly</code></td>
 <td><code>H</code></td>
 <td>The host that core mounts the module with.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L27" class="external-link">srcts/react/module.tsx:27</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L27" class="external-link">srcts/react/module.tsx:27</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -259,7 +262,7 @@ aborts as it unmounts the module.</p>
 <td><code>readonly</code></td>
 <td><a href="https://developer.mozilla.org/docs/Web/API/AbortSignal" class="external-link"><code>AbortSignal</code></a></td>
 <td>The signal that core aborts as it unmounts the module.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L29" class="external-link">srcts/react/module.tsx:29</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L29" class="external-link">srcts/react/module.tsx:29</a></td>
 </tr>
 </tbody>
 </table>
@@ -273,7 +276,7 @@ aborts as it unmounts the module.</p>
 <p><strong>outputRenderer</strong>&lt;<code>O</code>,
 <code>P</code>&gt;(<code>Draw</code>): <a href="Outputs.html#outputmodule"><code>OutputModule</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L108" class="external-link">srcts/react/module.tsx:108</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L108" class="external-link">srcts/react/module.tsx:108</a></p>
 <p>A renderer of an output class, drawn by a React component, which gets
 the output as its class’s contract types it, since R writes every output
 by its class’s schema. Around the component, the renderer does two
@@ -344,7 +347,7 @@ a notification about the block, which the frontend places.</p>
 <div class="section level3">
 <h3 id="outputprops">OutputProps<a class="anchor" aria-label="anchor" href="#outputprops"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L72" class="external-link">srcts/react/module.tsx:72</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L72" class="external-link">srcts/react/module.tsx:72</a></p>
 <p>What outputRenderer() hands a renderer’s component: what its output
 host holds, with the output and its parameters typed by the output
 class’s contract, and the host itself.</p>
@@ -404,7 +407,7 @@ class’s contract, and the host itself.</p>
 <td><code>O</code></td>
 <td>The output that the host holds, typed by the output class’s
 contract.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L74" class="external-link">srcts/react/module.tsx:74</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L74" class="external-link">srcts/react/module.tsx:74</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -416,7 +419,7 @@ contract.</td>
 | <code>null</code>
 </td>
 <td>The output’s binary body, such as a plot’s PNG.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L76" class="external-link">srcts/react/module.tsx:76</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L76" class="external-link">srcts/react/module.tsx:76</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -425,7 +428,7 @@ contract.</td>
 <td><code>readonly</code></td>
 <td><code>P</code></td>
 <td>The parameters that the output was asked with.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L78" class="external-link">srcts/react/module.tsx:78</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L78" class="external-link">srcts/react/module.tsx:78</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -434,7 +437,7 @@ contract.</td>
 <td><code>readonly</code></td>
 <td><code>boolean</code></td>
 <td>Whether core is asking R for a newer output.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L80" class="external-link">srcts/react/module.tsx:80</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L80" class="external-link">srcts/react/module.tsx:80</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -447,7 +450,7 @@ contract.</td>
 </td>
 <td>Why the latest ask failed, which core raises as a notification about
 the block too.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L85" class="external-link">srcts/react/module.tsx:85</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L85" class="external-link">srcts/react/module.tsx:85</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -458,7 +461,7 @@ the block too.</td>
 <td>The host itself, through which the renderer reads the board options
 of its output family, asks for other parameters, calls requests and
 reports what the user did.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/module.tsx#L91" class="external-link">srcts/react/module.tsx:91</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/module.tsx#L91" class="external-link">srcts/react/module.tsx:91</a></td>
 </tr>
 </tbody>
 </table>
@@ -478,7 +481,7 @@ reports what the user did.</td>
 <p><strong>useValue</strong>&lt;<code>S</code>&gt;(<code>host</code>,
 <code>key</code>): <code>Bound</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L98" class="external-link">srcts/react/hooks.ts:98</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L98" class="external-link">srcts/react/hooks.ts:98</a></p>
 <p>Binds a block’s state arg by its name, or a board option’s value, for
 as long as the component is mounted. It gives the input that shows the
 value a Bound, the interface that blockr.ui defines. Given two functions
@@ -544,7 +547,7 @@ refuses, so that core raises none, since the component shows why as
 <p><strong>useValue</strong>&lt;<code>S</code>&gt;(<code>host</code>,
 <code>read</code>, <code>change</code>): <code>Bound</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L99" class="external-link">srcts/react/hooks.ts:99</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L99" class="external-link">srcts/react/hooks.ts:99</a></p>
 <p>Binds a block’s state arg by its name, or a board option’s value, for
 as long as the component is mounted. It gives the input that shows the
 value a Bound, the interface that blockr.ui defines. Given two functions
@@ -610,7 +613,7 @@ refuses, so that core raises none, since the component shows why as
 <p><strong>useValue</strong>&lt;<code>V</code>&gt;(<code>host</code>):
 <code>Bound</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L100" class="external-link">srcts/react/hooks.ts:100</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L100" class="external-link">srcts/react/hooks.ts:100</a></p>
 <p>Binds a block’s state arg by its name, or a board option’s value, for
 as long as the component is mounted. It gives the input that shows the
 value a Bound, the interface that blockr.ui defines. Given two functions
@@ -669,7 +672,7 @@ refuses, so that core raises none, since the component shows why as
 <p><strong>useRequest</strong>&lt;<code>S</code>&gt;(<code>host</code>,
 <code>name</code>, <code>options?</code>): <a href="#answered"><code>Answered</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L194" class="external-link">srcts/react/hooks.ts:194</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L194" class="external-link">srcts/react/hooks.ts:194</a></p>
 <p>Follows a request of the block’s class or of the board option, asked
 again whenever its parameters, what it reads or the revisions of the
 block’s linked data inputs change.</p>
@@ -727,7 +730,7 @@ block’s linked data inputs change.</p>
 <p><strong>useRequest</strong>&lt;<code>V</code>&gt;(<code>host</code>,
 <code>name</code>, <code>options?</code>): <a href="#answered"><code>Answered</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L195" class="external-link">srcts/react/hooks.ts:195</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L195" class="external-link">srcts/react/hooks.ts:195</a></p>
 <p>Follows a request of the block’s class or of the board option, asked
 again whenever its parameters, what it reads or the revisions of the
 block’s linked data inputs change.</p>
@@ -783,7 +786,7 @@ block’s linked data inputs change.</p>
 <div class="section level3">
 <h3 id="requestoptions">RequestOptions<a class="anchor" aria-label="anchor" href="#requestoptions"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L179" class="external-link">srcts/react/hooks.ts:179</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L179" class="external-link">srcts/react/hooks.ts:179</a></p>
 <p>What useRequest() takes beside the host and the request’s name.</p>
 <div class="section level4">
 <h4 id="properties-2">Properties<a class="anchor" aria-label="anchor" href="#properties-2"></a>
@@ -813,7 +816,7 @@ block’s linked data inputs change.</p>
 <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <a href="JSON.html#json"><code>Json</code></a>&gt;&gt;</td>
 <td>The args that the request passes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L181" class="external-link">srcts/react/hooks.ts:181</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L181" class="external-link">srcts/react/hooks.ts:181</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -823,7 +826,7 @@ block’s linked data inputs change.</p>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>What else the request reads, such as a state arg that its function
 names, so that the request is asked again as it changes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L186" class="external-link">srcts/react/hooks.ts:186</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L186" class="external-link">srcts/react/hooks.ts:186</a></td>
 </tr>
 </tbody>
 </table>
@@ -833,7 +836,7 @@ names, so that the request is asked again as it changes.</td>
 <div class="section level3">
 <h3 id="answered">Answered<a class="anchor" aria-label="anchor" href="#answered"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L166" class="external-link">srcts/react/hooks.ts:166</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L166" class="external-link">srcts/react/hooks.ts:166</a></p>
 <p>The last answer of a request, which stays while the request is asked
 again, why the latest request failed, if it did, and whether the request
 is being asked. The answer is for older data while the request is being
@@ -868,7 +871,7 @@ their revisions changed.</p>
 | <code>undefined</code>
 </td>
 <td>The last answer, or undefined before the first.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L168" class="external-link">srcts/react/hooks.ts:168</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L168" class="external-link">srcts/react/hooks.ts:168</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -879,7 +882,7 @@ their revisions changed.</p>
 <code>string</code> | <code>null</code>
 </td>
 <td>Why the latest ask failed, or null where it did not.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L170" class="external-link">srcts/react/hooks.ts:170</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L170" class="external-link">srcts/react/hooks.ts:170</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -889,7 +892,7 @@ their revisions changed.</p>
 <td><code>boolean</code></td>
 <td>True from each ask until its answer or its failure, as an output
 host’s loading() is while core asks R for a newer output.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L175" class="external-link">srcts/react/hooks.ts:175</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L175" class="external-link">srcts/react/hooks.ts:175</a></td>
 </tr>
 </tbody>
 </table>
@@ -903,7 +906,7 @@ host’s loading() is while core asks R for a newer output.</td>
 <p><strong>useStatus</strong>(<code>core</code>, <code>block</code>): <a href="Evaluation.html#blockstatus"><code>BlockStatus</code></a> |
 <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L350" class="external-link">srcts/react/hooks.ts:350</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L350" class="external-link">srcts/react/hooks.ts:350</a></p>
 <p>The block’s status, which the scheduler keeps the same object until
 it announces that it changed.</p>
 <div class="section level4">
@@ -951,7 +954,7 @@ it announces that it changed.</p>
 <blockquote>
 <p><strong>useOutput</strong>(<code>host</code>): <a href="#outputsnapshot"><code>OutputSnapshot</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L64" class="external-link">srcts/react/hooks.ts:64</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L64" class="external-link">srcts/react/hooks.ts:64</a></p>
 <p>What the output host holds, for a renderer written in React, which
 draws again as the host announces “output”.</p>
 <div class="section level4">
@@ -978,7 +981,7 @@ draws again as the host announces “output”.</p>
 <div class="section level3">
 <h3 id="outputsnapshot">OutputSnapshot<a class="anchor" aria-label="anchor" href="#outputsnapshot"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L38" class="external-link">srcts/react/hooks.ts:38</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L38" class="external-link">srcts/react/hooks.ts:38</a></p>
 <p>What an output host holds at one moment. A renderer reads the board
 options of its output family through the host’s option(), whose values
 change only with the output.</p>
@@ -1008,7 +1011,7 @@ change only with the output.</p>
 <td><code>readonly</code></td>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>The output that the host holds, as its output() gives it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L40" class="external-link">srcts/react/hooks.ts:40</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L40" class="external-link">srcts/react/hooks.ts:40</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1020,7 +1023,7 @@ change only with the output.</p>
 | <code>null</code>
 </td>
 <td>The output’s binary body, as the host’s body() gives it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L42" class="external-link">srcts/react/hooks.ts:42</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L42" class="external-link">srcts/react/hooks.ts:42</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1030,7 +1033,7 @@ change only with the output.</p>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>The parameters that the output was asked with, as the host’s
 params() gives them.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L47" class="external-link">srcts/react/hooks.ts:47</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L47" class="external-link">srcts/react/hooks.ts:47</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1041,7 +1044,7 @@ params() gives them.</td>
 <td><code>boolean</code></td>
 <td>Whether core is asking R for a newer output, as the host’s loading()
 says.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L51" class="external-link">srcts/react/hooks.ts:51</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L51" class="external-link">srcts/react/hooks.ts:51</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1053,7 +1056,7 @@ says.</td>
 <code>null</code>
 </td>
 <td>Why the latest ask failed, as the host’s error() gives it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L53" class="external-link">srcts/react/hooks.ts:53</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L53" class="external-link">srcts/react/hooks.ts:53</a></td>
 </tr>
 </tbody>
 </table>
@@ -1069,7 +1072,7 @@ says.</td>
 <blockquote>
 <p><strong>useBoard</strong>(<code>core</code>): <a href="Board.html#board"><code>Board</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L297" class="external-link">srcts/react/hooks.ts:297</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L297" class="external-link">srcts/react/hooks.ts:297</a></p>
 <p>The board, which the store keeps the same object until it announces a
 change. Given <code>select</code>, the hook gives what
 <code>select</code> takes from the board instead, such as each block’s
@@ -1116,7 +1119,7 @@ each time.</p>
 <p><strong>useBoard</strong>&lt;<code>T</code>&gt;(<code>core</code>,
 <code>select</code>): <code>T</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L298" class="external-link">srcts/react/hooks.ts:298</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L298" class="external-link">srcts/react/hooks.ts:298</a></p>
 <p>The board, which the store keeps the same object until it announces a
 change. Given <code>select</code>, the hook gives what
 <code>select</code> takes from the board instead, such as each block’s
@@ -1186,7 +1189,7 @@ each time.</p>
 <p><strong>useHistory</strong>(<code>core</code>):
 <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L328" class="external-link">srcts/react/hooks.ts:328</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L328" class="external-link">srcts/react/hooks.ts:328</a></p>
 <p>Whether the store’s history holds a step to undo and a step to redo,
 whoever took them, as a frontend’s Undo and Redo buttons show it.</p>
 <div class="section level4">
@@ -1230,13 +1233,13 @@ whoever took them, as a frontend’s Undo and Redo buttons show it.</p>
 <td><code>canUndo</code></td>
 <td><code>boolean</code></td>
 <td>Whether the history holds a step to undo.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L330" class="external-link">srcts/react/hooks.ts:330</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L330" class="external-link">srcts/react/hooks.ts:330</a></td>
 </tr>
 <tr class="even">
 <td><code>canRedo</code></td>
 <td><code>boolean</code></td>
 <td>Whether the history holds a step to redo.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L332" class="external-link">srcts/react/hooks.ts:332</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L332" class="external-link">srcts/react/hooks.ts:332</a></td>
 </tr>
 </tbody>
 </table>
@@ -1250,7 +1253,7 @@ whoever took them, as a frontend’s Undo and Redo buttons show it.</p>
 <p><strong>useNotified</strong>(<code>core</code>, <code>about</code>):
 readonly <a href="Notifications.html#notification"><code>Notification</code></a>[]</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/hooks.ts#L374" class="external-link">srcts/react/hooks.ts:374</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/hooks.ts#L374" class="external-link">srcts/react/hooks.ts:374</a></p>
 <p>The notifications about the board object given, or every notification
 of the board given null, in the order they came: those about a block for
 its card, or those about a plugin for the plugin’s UI and for the
@@ -1312,7 +1315,7 @@ give a new object on each render, as <code>{ plugin: id }</code>.</p>
 <p><strong>runCommand</strong>(<code>core</code>, <code>id</code>,
 <code>args?</code>): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/edits.ts#L19" class="external-link">srcts/react/edits.ts:19</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/edits.ts#L19" class="external-link">srcts/react/edits.ts:19</a></p>
 <p>Runs the command with the args as an edit of the user, through <a href="Core-API.html#coreapi">CoreApi</a>, and resolves whether it ran.
 Where the store or the command registry refuses it, core tells the user
 why.</p>
@@ -1359,7 +1362,7 @@ why.</p>
 <p><strong>runCommand</strong>(<code>core</code>, <code>batch</code>):
 <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/90cc453c19904dded591ba1ef89f01b3125b66a4/srcts/react/edits.ts#L24" class="external-link">srcts/react/edits.ts:24</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/edits.ts#L24" class="external-link">srcts/react/edits.ts:24</a></p>
 <p>Runs the commands of the batch in order, as one edit of the user, and
 resolves whether they ran.</p>
 <div class="section level5">
@@ -1394,6 +1397,398 @@ resolves whether they ran.</p>
 <p><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>boolean</code>&gt;</p>
 </div>
 </div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="storage-controls">Storage controls<a class="anchor" aria-label="anchor" href="#storage-controls"></a>
+</h2>
+<div class="section level3">
+<h3 id="usestoragecontrols">useStorageControls()<a class="anchor" aria-label="anchor" href="#usestoragecontrols"></a>
+</h3>
+<blockquote>
+<p><strong>useStorageControls</strong>(<code>core</code>): <a href="#drawnstoragecontrols"><code>DrawnStorageControls</code></a> |
+<code>undefined</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L107" class="external-link">srcts/react/storage.ts:107</a></p>
+<p>The storage controls of the app’s storage plugin as storageControls()
+gives them, or undefined if the app runs no storage plugin, for a
+component that draws them. The component draws again whenever the
+storage’s subscribe() calls back, and as the board changes. If
+subscribe() throws, the hook gives no control, and gives why as
+<code>failure</code>, as for a controls() that throws, since the
+controls would no longer follow the plugin. The failure holds until the
+hook gets the <a href="Core-API.html#coreapi">CoreApi</a> of the next
+board, for which it calls subscribe() again. The page’s log gets each
+problem that the hook finds once, rather than as each drawing finds it
+again, as a line of blockr.core whose attributes name the storage
+plugin’s class: why the controls failed, with the stack of what the
+plugin’s code threw, and which ids two controls of one list share.</p>
+<div class="section level4">
+<h4 id="parameters-15">Parameters<a class="anchor" aria-label="anchor" href="#parameters-15"></a>
+</h4>
+<table class="table">
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><code>core</code></td>
+<td><a href="Core-API.html#coreapi"><code>CoreApi</code></a></td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level4">
+<h4 id="returns-15">Returns<a class="anchor" aria-label="anchor" href="#returns-15"></a>
+</h4>
+<p><a href="#drawnstoragecontrols"><code>DrawnStorageControls</code></a>
+| <code>undefined</code></p>
+<hr>
+</div>
+</div>
+<div class="section level3">
+<h3 id="storagecontrols">storageControls()<a class="anchor" aria-label="anchor" href="#storagecontrols"></a>
+</h3>
+<blockquote>
+<p><strong>storageControls</strong>(<code>core</code>): <a href="#drawnstoragecontrols"><code>DrawnStorageControls</code></a> |
+<code>undefined</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L78" class="external-link">srcts/react/storage.ts:78</a></p>
+<p>The storage controls of the app’s storage plugin as a frontend draws
+them, or undefined if the app runs no storage plugin. It calls the
+storage’s controls() with <code>core</code> and the id of the storage
+plugin’s class, and keeps of what it gives the controls that a frontend
+draws, as <a href="Controls.html#controls"><code>controls</code></a> says.
+A frontend calls it afresh as it draws the controls and as the user
+presses a key, so that it draws and runs what controls() gives at that
+moment. The hook useStorageControls() calls it as a component draws.</p>
+<div class="section level4">
+<h4 id="parameters-16">Parameters<a class="anchor" aria-label="anchor" href="#parameters-16"></a>
+</h4>
+<table class="table">
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><code>core</code></td>
+<td><a href="Core-API.html#coreapi"><code>CoreApi</code></a></td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level4">
+<h4 id="returns-16">Returns<a class="anchor" aria-label="anchor" href="#returns-16"></a>
+</h4>
+<p><a href="#drawnstoragecontrols"><code>DrawnStorageControls</code></a>
+| <code>undefined</code></p>
+<hr>
+</div>
+</div>
+<div class="section level3">
+<h3 id="drawnstoragecontrols">DrawnStorageControls<a class="anchor" aria-label="anchor" href="#drawnstoragecontrols"></a>
+</h3>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L41" class="external-link">srcts/react/storage.ts:41</a></p>
+<p>The storage controls of the app’s storage plugin, as a frontend draws
+them.</p>
+<div class="section level4">
+<h4 id="properties-5">Properties<a class="anchor" aria-label="anchor" href="#properties-5"></a>
+</h4>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Property</th>
+<th>Modifier</th>
+<th>Type</th>
+<th>Description</th>
+<th>Defined in</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<a id="property-drawnstoragecontrolsplugin"></a>
+<code>plugin</code>
+</td>
+<td><code>readonly</code></td>
+<td><a href="Board.html#pluginclassid"><code>PluginClassId</code></a></td>
+<td>The id of the storage plugin’s class, which controls() was
+given.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L43" class="external-link">srcts/react/storage.ts:43</a></td>
+</tr>
+<tr class="even">
+<td>
+<a id="property-drawnstoragecontrolscontrols"></a>
+<code>controls</code>
+</td>
+<td><code>readonly</code></td>
+<td>readonly <a href="Saving-and-opening.html#storagecontrol"><code>StorageControl</code></a>[]</td>
+<td>The controls, in the order in which controls() gave them: the first
+of those of one list that share an id, of the kinds that a frontend
+knows, and each menu with the same of its items. It holds none if the
+controls failed.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L50" class="external-link">srcts/react/storage.ts:50</a></td>
+</tr>
+<tr class="odd">
+<td>
+<a id="property-drawnstoragecontrolsfailure"></a>
+<code>failure?</code>
+</td>
+<td><code>readonly</code></td>
+<td><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error" class="external-link"><code>Error</code></a></td>
+<td>Why the controls failed, so that no control draws: controls() threw
+or gave what a frontend cannot read, or, as useStorageControls() gives
+it, the storage’s subscribe() threw. It is an Error that names the
+storage plugin by its name among the app’s plugins, and whose cause is
+what the plugin’s code threw.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L58" class="external-link">srcts/react/storage.ts:58</a></td>
+</tr>
+<tr class="even">
+<td>
+<a id="property-drawnstoragecontrolssharedids"></a>
+<code>sharedIds</code>
+</td>
+<td><code>readonly</code></td>
+<td>readonly <code>string</code>[]</td>
+<td>The ids that two controls of one list share, in the order in which
+they came, of which a frontend draws only the first control.</td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L63" class="external-link">srcts/react/storage.ts:63</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="section level3">
+<h3 id="buttonsfromcontrols">buttonsFromControls()<a class="anchor" aria-label="anchor" href="#buttonsfromcontrols"></a>
+</h3>
+<blockquote>
+<p><strong>buttonsFromControls</strong>(<code>controls</code>):
+<code>object</code>[]</p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L140" class="external-link">srcts/react/storage.ts:140</a></p>
+<p>The buttons among the storage controls, those inside menus too, in
+the order in which a frontend draws them.</p>
+<div class="section level4">
+<h4 id="parameters-17">Parameters<a class="anchor" aria-label="anchor" href="#parameters-17"></a>
+</h4>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><code>controls</code></td>
+<td>readonly <a href="Saving-and-opening.html#storagecontrol"><code>StorageControl</code></a>[]</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level4">
+<h4 id="returns-17">Returns<a class="anchor" aria-label="anchor" href="#returns-17"></a>
+</h4>
+<p><code>object</code>[]</p>
+<hr>
+</div>
+</div>
+<div class="section level3">
+<h3 id="storagebutton">StorageButton<a class="anchor" aria-label="anchor" href="#storagebutton"></a>
+</h3>
+<blockquote>
+<p><strong>StorageButton</strong> = <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#extracttype-union" class="external-link"><code>Extract</code></a>&lt;<a href="Saving-and-opening.html#storagecontrol"><code>StorageControl</code></a>,
+{ <code>kind</code>: <code>"button"</code>; }&gt;</p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L32" class="external-link">srcts/react/storage.ts:32</a></p>
+<p>A button among the storage controls, those inside menus too.</p>
+<hr>
+</div>
+<div class="section level3">
+<h3 id="runbutton">runButton()<a class="anchor" aria-label="anchor" href="#runbutton"></a>
+</h3>
+<blockquote>
+<p><strong>runButton</strong>(<code>core</code>, <code>button</code>):
+<a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>void</code>&gt;</p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/storage.ts#L158" class="external-link">srcts/react/storage.ts:158</a></p>
+<p>Runs the button, as a frontend does on a click and on its shortcut
+alike. It calls run() before it awaits anything, so that run() still
+acts within the user’s click or key press, as a browser’s file picker
+needs. The storage plugin tells the user why one of its buttons failed,
+since it alone knows its backend, and core tells the user why it refused
+what the button asked of it, such as a board to open. So the function
+writes a run() that rejects to the page’s log, as a line of blockr.core,
+and tells the user nothing.</p>
+<div class="section level4">
+<h4 id="parameters-18">Parameters<a class="anchor" aria-label="anchor" href="#parameters-18"></a>
+</h4>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>core</code></td>
+<td>
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a>,
+<code>"log"</code>&gt;</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td><code>button</code></td>
+<td>{ <code>kind</code>: <code>"button"</code>; <code>id</code>:
+<code>string</code>; <code>label</code>: <code>string</code>;
+<code>tooltip?</code>: <code>string</code>; <code>shortcut?</code>:
+<code>string</code>; <code>disabled?</code>: <code>boolean</code>;
+<code>run</code>(): <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>void</code>&gt;;
+}</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td><code>button.kind</code></td>
+<td><code>"button"</code></td>
+<td>That the control is a button.</td>
+</tr>
+<tr class="even">
+<td><code>button.id</code></td>
+<td><code>string</code></td>
+<td>Its id within its list.</td>
+</tr>
+<tr class="odd">
+<td><code>button.label</code></td>
+<td><code>string</code></td>
+<td>What the button says.</td>
+</tr>
+<tr class="even">
+<td><code>button.tooltip?</code></td>
+<td><code>string</code></td>
+<td>What shows as the pointer rests on the button.</td>
+</tr>
+<tr class="odd">
+<td><code>button.shortcut?</code></td>
+<td><code>string</code></td>
+<td>Written as a command’s shortcut is, such as “Mod+S”, which a
+frontend binds, for a button inside a menu too.</td>
+</tr>
+<tr class="even">
+<td><code>button.disabled?</code></td>
+<td><code>boolean</code></td>
+<td>Whether the button runs nothing for now, false unless given.</td>
+</tr>
+<tr class="odd">
+<td><code>button.run</code></td>
+<td>() =&gt; <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>void</code>&gt;</td>
+<td>What the button does. The plugin tells the user why it failed,
+through a notification of its own. A frontend logs a run() that rejects,
+as a fault of the plugin.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level4">
+<h4 id="returns-18">Returns<a class="anchor" aria-label="anchor" href="#returns-18"></a>
+</h4>
+<p><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<code>void</code>&gt;</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="shortcuts">Shortcuts<a class="anchor" aria-label="anchor" href="#shortcuts"></a>
+</h2>
+<div class="section level3">
+<h3 id="bindshortcuts">bindShortcuts()<a class="anchor" aria-label="anchor" href="#bindshortcuts"></a>
+</h3>
+<blockquote>
+<p><strong>bindShortcuts</strong>(<code>doc</code>, <code>core</code>,
+<code>buttons</code>): () =&gt; <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/shortcuts.ts#L58" class="external-link">srcts/react/shortcuts.ts:58</a></p>
+<p>Listens on the document for the shortcuts of undo, of redo and of the
+buttons given, until the returned cleanup runs. A key press runs undo,
+redo or a button as a click does: core tells the user why the store
+refused an undo or a redo, and runButton() logs a button whose run()
+rejects. The keys of undo and redo, as UNDO_SHORTCUTS and REDO_SHORTCUTS
+write them, run undo and redo, never a button. Otherwise a key press
+runs the first button that matches it and is not disabled, in the order
+that <code>buttons</code> gives them, and holding the keys down runs the
+button once. The function <code>buttons</code> gives the buttons as the
+user presses a key, so that a key press runs what the frontend draws at
+that moment, as the buttons among the storage controls that
+buttonsFromControls() gives of storageControls(). In a text field, and
+in a control whose keys are its own, such as a select, the shortcuts
+stay the field’s own, so that they undo typing there.</p>
+<div class="section level4">
+<h4 id="parameters-19">Parameters<a class="anchor" aria-label="anchor" href="#parameters-19"></a>
+</h4>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>doc</code></td>
+<td><a href="https://developer.mozilla.org/docs/Web/API/Document" class="external-link"><code>Document</code></a></td>
+</tr>
+<tr class="even">
+<td><code>core</code></td>
+<td>
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" class="external-link"><code>Pick</code></a>&lt;<a href="Core-API.html#coreapi"><code>CoreApi</code></a>,
+<code>"store"</code> | <code>"log"</code>&gt;</td>
+</tr>
+<tr class="odd">
+<td><code>buttons</code></td>
+<td>() =&gt; readonly <code>object</code>[]</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level4">
+<h4 id="returns-19">Returns<a class="anchor" aria-label="anchor" href="#returns-19"></a>
+</h4>
+<p>() =&gt; <code>void</code></p>
+<hr>
+</div>
+</div>
+<div class="section level3">
+<h3 id="undo_shortcuts">UNDO_SHORTCUTS<a class="anchor" aria-label="anchor" href="#undo_shortcuts"></a>
+</h3>
+<blockquote>
+<p><code>const</code> <strong>UNDO_SHORTCUTS</strong>: readonly <span class="math display">$$`"Mod+Z"`$$</span></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/shortcuts.ts#L32" class="external-link">srcts/react/shortcuts.ts:32</a></p>
+<p>The shortcut of undo, which takes back the board’s last step, whoever
+took it, as bindShortcuts() binds it. A frontend names it on its Undo
+button with ariaShortcuts(), and in its tooltip with shortcutLabel(),
+both of <code>@blockr/core/util</code>.</p>
+<hr>
+</div>
+<div class="section level3">
+<h3 id="redo_shortcuts">REDO_SHORTCUTS<a class="anchor" aria-label="anchor" href="#redo_shortcuts"></a>
+</h3>
+<blockquote>
+<p><code>const</code> <strong>REDO_SHORTCUTS</strong>: readonly <span class="math display">$$`"Mod+Shift+Z"`, `"Mod+Y"`$$</span></p>
+</blockquote>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/react/shortcuts.ts#L38" class="external-link">srcts/react/shortcuts.ts:38</a></p>
+<p>The shortcuts of redo, which applies again the step that the last
+undo took back, as bindShortcuts() binds them, the first of which a
+tooltip names.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
