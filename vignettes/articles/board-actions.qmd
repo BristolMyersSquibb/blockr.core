@@ -153,7 +153,9 @@ Core runs every menu by the rules of a quick action, in `openMenu()` of [`quick.
   It drops them on Escape.
 - A text row refuses a value in place, with what its `check()` returns, once the user has tried to submit it.
   It submits on Enter.
-- A level with a filter narrows its rows by their labels and details as the user types, and Enter picks the first item left.
+- A level with a filter narrows its rows as the user types, and Enter picks the first item left.
+  The filter keeps an item where each word typed sits in its label or its detail, by the rule of core's searches, `matchesSearch()` of `@blockr/core/util` ([The helpers for ids and the general helpers](react-sdk.html#the-helpers-for-ids-and-the-general-helpers)).
+  It keeps the choices of a multi by their labels in the same way.
 - While a promise of `quick()` or `pick()` is pending, the menu shows that it is loading.
   Where the promise rejects, the menu shows the error's message in place of the rows.
 - Where the board action has an advanced action, each level shows the open icon.

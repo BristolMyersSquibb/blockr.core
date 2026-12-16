@@ -46,7 +46,7 @@ const COLUMNS = [
 export function StacksSection({ core, locked }: { core: CoreApi; locked: boolean }): ReactElement {
   const stacks = useBoard(core, stackRows);
   const adds = useBoard(core, () => offers(core, ROLE, BOARD));
-  const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)].join(" "));
+  const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)]);
   // The menus of the table's rows, which say why one was refused below the
   // table.
   const menus = useMenus(core);

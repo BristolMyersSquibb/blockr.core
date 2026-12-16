@@ -19,14 +19,15 @@ function drawn(ui: ReactElement): HTMLElement {
   return el;
 }
 
-function Rows({ rows }: { rows: readonly string[] }): ReactElement {
+// A table of rows, each found by its texts, three rows to a page.
+function Rows({ rows }: { rows: readonly (readonly string[])[] }): ReactElement {
   const view = useTableView(rows, (row) => row, 3);
   return (
     <div>
       <TableSearch label="Search rows" view={view} />
       <ul aria-label="Rows">
         {view.rows.map((row) => (
-          <li key={row}>{row}</li>
+          <li key={row.join(" ")}>{row[0]}</li>
         ))}
       </ul>
       <Pager label="Pages of rows" view={view} />
@@ -35,7 +36,7 @@ function Rows({ rows }: { rows: readonly string[] }): ReactElement {
 }
 
 describe("a table's search and pages", () => {
-  const ROWS = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta"];
+  const ROWS = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta"].map((name) => [name]);
 
   test("show a page of rows at a time, which the pager moves between", async () => {
     const el = drawn(<Rows rows={ROWS} />);
@@ -68,6 +69,25 @@ describe("a table's search and pages", () => {
     });
     expect(texts(el, 'ul[aria-label="Rows"] li')).toEqual(["beta", "zeta", "eta"]);
     expect(el.querySelector("nav")).toBeNull();
+  });
+
+  test("find a row where each word of the search sits in one of its texts, in any order", async () => {
+    const rows = [
+      ["Head", "b · head/tail block"],
+      ["Rows 7", "h7 · head/tail block"],
+      ["Iris", "a · dataset block"],
+    ];
+    const el = drawn(<Rows rows={rows} />);
+    const found = async (search: string): Promise<string[]> => {
+      await step(() => {
+        type(find(el, "search input", HTMLInputElement), search);
+      });
+      return texts(el, 'ul[aria-label="Rows"] li');
+    };
+    expect(await found("tail 7")).toEqual(["Rows 7"]);
+    expect(await found("7 TAIL")).toEqual(["Rows 7"]);
+    expect(await found("block head")).toEqual(["Head", "Rows 7"]);
+    expect(await found("iris head")).toEqual([]);
   });
 
   test("show the last page where the rows of the page shown are gone", async () => {

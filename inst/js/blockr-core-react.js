@@ -13,6 +13,7 @@ import {
   isObject,
   jsonEqual,
   listing as listing2,
+  matchesSearch,
   matchesShortcut,
   onMac,
   own,

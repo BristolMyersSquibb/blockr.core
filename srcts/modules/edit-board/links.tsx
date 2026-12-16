@@ -50,7 +50,7 @@ export function LinksSection({ core, locked }: { core: CoreApi; locked: boolean 
   const adds = useBoard(core, () => offers(core, ROLE, BOARD));
   // Whether the board holds two blocks, which a link joins.
   const two = useBoard(core, (board) => Object.keys(board.blocks).length >= 2);
-  const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input].join(" "));
+  const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input]);
   // The menus of the table's rows, which say why one was refused below the
   // table.
   const menus = useMenus(core);

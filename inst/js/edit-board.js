@@ -93,6 +93,7 @@ import {
   isObject,
   jsonEqual,
   listing,
+  matchesSearch,
   matchesShortcut,
   onMac,
   own as own2,
@@ -131,18 +132,16 @@ function notifiedReasons(notifications) {
 
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
-import { useFilter } from "@blockr/ui";
 
 // srcts/ui/table.tsx
 import { useState as useState5 } from "react";
 import { Button, SearchField } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 var PAGE_SIZE = 10;
-function useTableView(rows, text, size = PAGE_SIZE) {
+function useTableView(rows, texts, size = PAGE_SIZE) {
   const [query, setQueryState] = useState5("");
   const [page, setPage] = useState5(0);
-  const needle = query.trim().toLowerCase();
-  const matching = needle === "" ? rows : rows.filter((row) => text(row).toLowerCase().includes(needle));
+  const matching = rows.filter((row) => matchesSearch(query, texts(row)));
   const pages = Math.max(1, Math.ceil(matching.length / size));
   const shown = Math.min(page, pages - 1);
   const first = shown * size;
@@ -477,7 +476,7 @@ var COLUMNS = [
 function BlocksSection({ core }) {
   const blocks = useBoard(core, (board) => blockRows(board, core.blockRegistry()));
   const adds = useBoard(core, () => offers(core, ROLE, BOARD));
-  const view = useTableView(blocks, (block) => `${block.name} ${block.id} ${block.cls}`);
+  const view = useTableView(blocks, (block) => [block.name, block.id, block.cls]);
   const count = blocks.length;
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs6(Section, { title: "Blocks", count, children: [
@@ -642,7 +641,7 @@ function LinksSection({ core, locked }) {
   const links = useBoard2(core, (board) => linkRows(board, core.blockRegistry()));
   const adds = useBoard2(core, () => offers(core, ROLE2, BOARD));
   const two = useBoard2(core, (board) => Object.keys(board.blocks).length >= 2);
-  const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input].join(" "));
+  const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input]);
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs7(Section, { title: "Links", count: links.length, children: [
     locked ? null : /* @__PURE__ */ jsx8(Part, { title: "Add a link", children: adds ? /* @__PURE__ */ jsx8(Advanced, { core, role: ROLE2, target: BOARD }) : /* @__PURE__ */ jsx8("p", { className: classes.hint, children: two ? "No new link can join two blocks of the board." : "A link joins two blocks, so the board needs two blocks first." }) }),
@@ -753,7 +752,7 @@ var COLUMNS3 = [
 function StacksSection({ core, locked }) {
   const stacks = useBoard3(core, stackRows);
   const adds = useBoard3(core, () => offers(core, ROLE3, BOARD));
-  const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)].join(" "));
+  const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)]);
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs8(Section, { title: "Stacks", count: stacks.length, children: [
     locked || !adds ? null : /* @__PURE__ */ jsx9(Part, { title: "Add a stack", children: /* @__PURE__ */ jsx9(Advanced, { core, role: ROLE3, target: BOARD }) }),

@@ -17,6 +17,7 @@ import {
   isObject,
   jsonEqual,
   listing,
+  matchesSearch,
   matchesShortcut,
   onMac,
   own,

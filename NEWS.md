@@ -1182,6 +1182,11 @@
   If a storage plugin's `controls()` or `subscribe()` throws, `useStorageControls()` gives why as `failure`: an error that names the plugin and keeps what the plugin's code threw as its cause.
   The page's log gets the error once, and core's basic frontend shows it in place of the controls.
   Until now, the controls stayed on the page if `subscribe()` threw, and no longer followed the plugin (#717).
+* Core's searches keep what the user searches for by one rule, which core's general helpers export as `matchesSearch()`: an item matches where each word of the query sits in one of the item's texts.
+  The words may come in any order and sit in different texts, so "head core" finds the block class head/tail block of blockr.core by its name and its package.
+  The rule compares the words without regard to case or accents.
+  The selects of the advanced actions of core's board actions, such as the block picker, keep their options by it, the tables of the Edit board plugin their rows, and the filter of a quick action its rows.
+  Until now, each of them kept an option or a row where one of its texts held the whole query, and the tables of the Edit board plugin compared the query without regard to case alone (#718).
 
 # blockr.core 0.1.4
 

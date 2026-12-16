@@ -47,7 +47,7 @@ const COLUMNS = [
 export function BlocksSection({ core }: { core: CoreApi }): ReactElement {
   const blocks = useBoard(core, (board) => blockRows(board, core.blockRegistry()));
   const adds = useBoard(core, () => offers(core, ROLE, BOARD));
-  const view = useTableView(blocks, (block) => `${block.name} ${block.id} ${block.cls}`);
+  const view = useTableView(blocks, (block) => [block.name, block.id, block.cls]);
   const count = blocks.length;
   // The menus of the table's rows, which say why one was refused below the
   // table.

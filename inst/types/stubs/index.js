@@ -78,6 +78,20 @@ var init_shortcuts = __esm({
   }
 });
 
+// srcts/util/search.ts
+function matchesSearch(query, texts) {
+  const words = folded(query).split(/\s+/).filter((word) => word !== "");
+  const folds = texts.map(folded);
+  return words.every((word) => folds.some((text) => text.includes(word)));
+}
+function folded(text) {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
+}
+var init_search = __esm({
+  "srcts/util/search.ts"() {
+  }
+});
+
 // srcts/util/index.ts
 function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
@@ -161,6 +175,7 @@ function pickFile(doc = document) {
 var init_util = __esm({
   "srcts/util/index.ts"() {
     init_shortcuts();
+    init_search();
   }
 });
 
@@ -6087,13 +6102,11 @@ var init_edits2 = __esm({
 
 // srcts/ui/search.ts
 import { useState as useState5 } from "react";
-import { useFilter } from "@blockr/ui";
 function useSearch(all, texts, none = "No options", start3 = "") {
-  const { contains } = useFilter({ sensitivity: "base" });
   const [query, setQuery] = useState5(start3);
   const [started, setStarted] = useState5(start3 !== "");
   return {
-    items: query === "" ? all : all.filter((item2) => texts(item2).some((text) => contains(text, query))),
+    items: all.filter((item2) => matchesSearch(query, texts(item2))),
     onInputChange: (text) => {
       setStarted(false);
       setQuery(text);
@@ -6104,8 +6117,9 @@ function useSearch(all, texts, none = "No options", start3 = "") {
     renderEmptyState: () => all.length === 0 ? none : "No matches"
   };
 }
-var init_search = __esm({
+var init_search2 = __esm({
   "srcts/ui/search.ts"() {
+    init_internal();
   }
 });
 
@@ -6113,11 +6127,10 @@ var init_search = __esm({
 import { useState as useState6 } from "react";
 import { Button as Button2, SearchField } from "@blockr/ui";
 import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
-function useTableView(rows, text, size = PAGE_SIZE) {
+function useTableView(rows, texts, size = PAGE_SIZE) {
   const [query, setQueryState] = useState6("");
   const [page, setPage] = useState6(0);
-  const needle = query.trim().toLowerCase();
-  const matching = needle === "" ? rows : rows.filter((row) => text(row).toLowerCase().includes(needle));
+  const matching = rows.filter((row) => matchesSearch(query, texts(row)));
   const pages = Math.max(1, Math.ceil(matching.length / size));
   const shown2 = Math.min(page, pages - 1);
   const first = shown2 * size;
@@ -6179,6 +6192,7 @@ function Pager({ label, view }) {
 var PAGE_SIZE;
 var init_table = __esm({
   "srcts/ui/table.tsx"() {
+    init_internal();
     PAGE_SIZE = 10;
   }
 });
@@ -6284,7 +6298,7 @@ var init_ui2 = __esm({
   "srcts/ui/index.ts"() {
     init_blocks2();
     init_edits2();
-    init_search();
+    init_search2();
     init_table();
     init_ui();
   }
@@ -10983,7 +10997,7 @@ function openMenu(start3, parts) {
       return { level: { id: id2, label, advanced: false, back, loading: false, error: state2.message, rows: [] }, rows: [] };
     }
     const { title, filter } = state2.level;
-    const rows = filtered(state2.level, filter === true ? folded(current2.filter.trim()) : "");
+    const rows = filtered(state2.level, filter === true ? current2.filter : "");
     return {
       level: {
         id: id2,
@@ -11211,10 +11225,10 @@ function ticks(current2, index, row) {
 }
 function filtered(level, query) {
   return level.rows.flatMap((row, index) => {
-    if (query === "" || row.kind === "text") return [{ row, index }];
-    if (row.kind === "item") return [row.label, row.detail ?? ""].some((text) => folded(text).includes(query)) ? [{ row, index }] : [];
-    if (folded(row.label).includes(query)) return [{ row, index }];
-    const choices = row.choices.filter((choice) => folded(choice.label).includes(query));
+    if (row.kind === "text") return [{ row, index }];
+    if (row.kind === "item") return matchesSearch(query, [row.label, row.detail ?? ""]) ? [{ row, index }] : [];
+    if (matchesSearch(query, [row.label])) return [{ row, index }];
+    const choices = row.choices.filter((choice) => matchesSearch(query, [choice.label]));
     return choices.length === 0 ? [] : [{ row, index, choices }];
   });
 }
@@ -11275,9 +11289,6 @@ function optional(member, type) {
 }
 function isThenable(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
-}
-function folded(text) {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
 }
 
 // srcts/actions/advanced.ts
@@ -15781,7 +15792,7 @@ var COLUMNS = [
 function BlocksSection({ core }) {
   const blocks = useBoard(core, (board) => blockRows(board, core.blockRegistry()));
   const adds = useBoard(core, () => offers(core, ROLE, BOARD));
-  const view = useTableView(blocks, (block) => `${block.name} ${block.id} ${block.cls}`);
+  const view = useTableView(blocks, (block) => [block.name, block.id, block.cls]);
   const count2 = blocks.length;
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs19(Section, { title: "Blocks", count: count2, children: [
@@ -15837,7 +15848,7 @@ function LinksSection({ core, locked: locked2 }) {
   const links = useBoard(core, (board) => linkRows(board, core.blockRegistry()));
   const adds = useBoard(core, () => offers(core, ROLE2, BOARD));
   const two = useBoard(core, (board) => Object.keys(board.blocks).length >= 2);
-  const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input].join(" "));
+  const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input]);
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs20(Section, { title: "Links", count: links.length, children: [
     locked2 ? null : /* @__PURE__ */ jsx25(Part, { title: "Add a link", children: adds ? /* @__PURE__ */ jsx25(Advanced, { core, role: ROLE2, target: BOARD }) : /* @__PURE__ */ jsx25("p", { className: classes.hint, children: two ? "No new link can join two blocks of the board." : "A link joins two blocks, so the board needs two blocks first." }) }),
@@ -15950,7 +15961,7 @@ var COLUMNS3 = [
 function StacksSection({ core, locked: locked2 }) {
   const stacks = useBoard(core, stackRows);
   const adds = useBoard(core, () => offers(core, ROLE3, BOARD));
-  const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)].join(" "));
+  const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)]);
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs21(Section, { title: "Stacks", count: stacks.length, children: [
     locked2 || !adds ? null : /* @__PURE__ */ jsx26(Part, { title: "Add a stack", children: /* @__PURE__ */ jsx26(Advanced, { core, role: ROLE3, target: BOARD }) }),

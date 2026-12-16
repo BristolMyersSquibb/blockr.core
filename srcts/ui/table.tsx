@@ -5,6 +5,7 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { Button, SearchField } from "@blockr/ui";
+import { matchesSearch } from "../internal/index.ts";
 
 // How many rows a table shows on a page.
 export const PAGE_SIZE = 10;
@@ -25,14 +26,14 @@ export interface TableView<T> {
   readonly first: number;
 }
 
-// The page of the rows that the search finds by the text of each row, whatever
-// its case. A new search shows the first page again, and a page past the last,
-// as where rows have gone, gives way to the last.
-export function useTableView<T>(rows: readonly T[], text: (row: T) => string, size = PAGE_SIZE): TableView<T> {
+// The page of the rows that the search finds by the texts of each row, by the
+// rule of core's searches, matchesSearch() of core's util. A new search shows
+// the first page again, and a page past the last, as where rows have gone,
+// gives way to the last.
+export function useTableView<T>(rows: readonly T[], texts: (row: T) => readonly string[], size = PAGE_SIZE): TableView<T> {
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(0);
-  const needle = query.trim().toLowerCase();
-  const matching = needle === "" ? rows : rows.filter((row) => text(row).toLowerCase().includes(needle));
+  const matching = rows.filter((row) => matchesSearch(query, texts(row)));
   const pages = Math.max(1, Math.ceil(matching.length / size));
   const shown = Math.min(page, pages - 1);
   const first = shown * size;

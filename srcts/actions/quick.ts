@@ -33,10 +33,11 @@
 // - A text row refuses a value in place, with what its check returns, once
 //   the user has tried to submit it, and from then on as the user types. It
 //   submits on Enter.
-// - The filter narrows the rows by their labels and details as the user
-//   types, and a multi's choices by their labels. Enter in the filter picks
-//   the first item left, or ticks the first choice left where a multi comes
-//   first.
+// - The filter narrows the rows as the user types, by the rule of core's
+//   searches, matchesSearch() of core's util: it keeps an item where each
+//   word typed sits in the item's label or its detail, and a multi's choices
+//   by their labels. Enter in the filter picks the first item left, or ticks
+//   the first choice left where a multi comes first.
 // - Where quick or pick returns a promise, the menu shows at the same spot
 //   that it is loading until the promise resolves, and the error's message in
 //   place of the rows where the promise rejects. Escape goes back as from any
@@ -65,7 +66,7 @@ import type { Board } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { errorMessage, idText, isIdRecord, isObject } from "../internal/index.ts";
+import { errorMessage, idText, isIdRecord, isObject, matchesSearch } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 
 /** A level of a quick action: its rows, under a title. */
@@ -539,7 +540,7 @@ export function openMenu(start: MenuStart, parts: MenuParts): DrivenMenu {
       return { level: { id, label, advanced: false, back, loading: false, error: state.message, rows: [] }, rows: [] };
     }
     const { title, filter } = state.level;
-    const rows = filtered(state.level, filter === true ? folded(current.filter.trim()) : "");
+    const rows = filtered(state.level, filter === true ? current.filter : "");
     return {
       level: {
         id,
@@ -809,16 +810,16 @@ function ticks(current: Entry, index: number, row: MultiRow): ReadonlySet<string
   return current.ticks.get(index) ?? new Set(row.choices.filter((choice) => choice.picked).map(({ id }) => id));
 }
 
-// The rows of the level that the filter's text leaves, folded: an item whose
-// label or detail holds the text, a multi whose label holds it, with its
-// choices, or a multi with those of its choices whose labels hold it, and
-// every text row.
+// The rows of the level that the filter's text leaves, by matchesSearch(): an
+// item that its label and its detail match, a multi that its label matches,
+// with its choices, or a multi with those of its choices that their labels
+// match, and every text row.
 function filtered(level: QuickLevel, query: string): readonly Showing[] {
   return level.rows.flatMap((row, index): Showing[] => {
-    if (query === "" || row.kind === "text") return [{ row, index }];
-    if (row.kind === "item") return [row.label, row.detail ?? ""].some((text) => folded(text).includes(query)) ? [{ row, index }] : [];
-    if (folded(row.label).includes(query)) return [{ row, index }];
-    const choices = row.choices.filter((choice) => folded(choice.label).includes(query));
+    if (row.kind === "text") return [{ row, index }];
+    if (row.kind === "item") return matchesSearch(query, [row.label, row.detail ?? ""]) ? [{ row, index }] : [];
+    if (matchesSearch(query, [row.label])) return [{ row, index }];
+    const choices = row.choices.filter((choice) => matchesSearch(query, [choice.label]));
     return choices.length === 0 ? [] : [{ row, index, choices }];
   });
 }
@@ -909,10 +910,4 @@ function optional(member: unknown, type: "string" | "boolean" | "function"): boo
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
   return (typeof value === "object" || typeof value === "function") && value !== null && typeof (value as { then?: unknown }).then === "function";
-}
-
-// Text as the filter compares it: in lower case, without accents, so that
-// "cafe" finds "Café".
-function folded(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
 }

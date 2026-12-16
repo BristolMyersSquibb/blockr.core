@@ -128,6 +128,7 @@ import {
   isObject as isObject2,
   jsonEqual,
   listing as listing2,
+  matchesSearch,
   matchesShortcut,
   onMac,
   own as own2,
@@ -7916,7 +7917,7 @@ function openMenu(start2, parts) {
       return { level: { id: id2, label, advanced: false, back, loading: false, error: state2.message, rows: [] }, rows: [] };
     }
     const { title, filter } = state2.level;
-    const rows = filtered(state2.level, filter === true ? folded(current2.filter.trim()) : "");
+    const rows = filtered(state2.level, filter === true ? current2.filter : "");
     return {
       level: {
         id: id2,
@@ -8144,10 +8145,10 @@ function ticks(current2, index, row) {
 }
 function filtered(level, query) {
   return level.rows.flatMap((row, index) => {
-    if (query === "" || row.kind === "text") return [{ row, index }];
-    if (row.kind === "item") return [row.label, row.detail ?? ""].some((text) => folded(text).includes(query)) ? [{ row, index }] : [];
-    if (folded(row.label).includes(query)) return [{ row, index }];
-    const choices = row.choices.filter((choice) => folded(choice.label).includes(query));
+    if (row.kind === "text") return [{ row, index }];
+    if (row.kind === "item") return matchesSearch(query, [row.label, row.detail ?? ""]) ? [{ row, index }] : [];
+    if (matchesSearch(query, [row.label])) return [{ row, index }];
+    const choices = row.choices.filter((choice) => matchesSearch(query, [choice.label]));
     return choices.length === 0 ? [] : [{ row, index, choices }];
   });
 }
@@ -8208,9 +8209,6 @@ function optional(member, type) {
 }
 function isThenable(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
-}
-function folded(text) {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
 }
 
 // srcts/actions/advanced.ts
@@ -8477,7 +8475,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-f2979824.js").then(
+  import("./board-7b91d4f8.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8667,7 +8665,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-f2979824.js");
+      const { drawPicker } = await import("./board-7b91d4f8.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8757,7 +8755,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-f2979824.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-7b91d4f8.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8787,7 +8785,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-f2979824.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-7b91d4f8.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8910,7 +8908,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-f2979824.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-7b91d4f8.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8932,7 +8930,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-f2979824.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-7b91d4f8.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9088,7 +9086,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-f2979824.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-7b91d4f8.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -11595,7 +11593,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./block-ddffd780.js").then(
+  await import("./block-e41c921c.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();

@@ -10,7 +10,7 @@ export interface TableView<T> {
     readonly found: number;
     readonly first: number;
 }
-export declare function useTableView<T>(rows: readonly T[], text: (row: T) => string, size?: number): TableView<T>;
+export declare function useTableView<T>(rows: readonly T[], texts: (row: T) => readonly string[], size?: number): TableView<T>;
 export declare function TableSearch({ label, view }: {
     label: string;
     view: TableView<unknown>;

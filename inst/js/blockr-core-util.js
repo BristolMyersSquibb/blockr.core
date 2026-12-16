@@ -58,6 +58,16 @@ function readShortcut(text) {
   return { key, mod: has("mod"), ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), meta: has("meta") };
 }
 
+// srcts/util/search.ts
+function matchesSearch(query, texts) {
+  const words = folded(query).split(/\s+/).filter((word) => word !== "");
+  const folds = texts.map(folded);
+  return words.every((word) => folds.some((text) => text.includes(word)));
+}
+function folded(text) {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
+}
+
 // srcts/util/index.ts
 function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
@@ -148,6 +158,7 @@ export {
   isObject,
   jsonEqual,
   listing,
+  matchesSearch,
   matchesShortcut,
   onMac,
   own,

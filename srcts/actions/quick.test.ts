@@ -413,7 +413,7 @@ describe("a quick action", () => {
     expect(menu.closed()).toBe(true);
   });
 
-  test("narrows the rows by their labels and details with its filter, without regard to case or accents, narrows a multi's choices, keeps text rows, and picks the first item left on Enter", async () => {
+  test("narrows the rows by each word of its filter in their labels and details, without regard to case or accents, narrows a multi's choices, keeps text rows, and picks the first item left on Enter", async () => {
     const asks = asking({
       filter: true,
       rows: [
@@ -440,6 +440,12 @@ describe("a quick action", () => {
     expect(labels(menu)).toEqual(["Café", "Name"]);
     menu.type("rows");
     expect(labels(menu)).toEqual(["Head", "Name"]);
+    // Each word may sit in the label or in the detail, in any order, but all
+    // of them in one row.
+    menu.type("ROWS head");
+    expect(labels(menu)).toEqual(["Head", "Name"]);
+    menu.type("head drinks");
+    expect(labels(menu)).toEqual(["Name"]);
     menu.type("pet");
     expect(menu.get().rows).toEqual([
       { kind: "multi", label: "Columns", choices: [{ id: "petal", label: "Petal", picked: false }] },

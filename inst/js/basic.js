@@ -223,6 +223,7 @@ import {
   isObject,
   jsonEqual,
   listing,
+  matchesSearch,
   matchesShortcut,
   onMac,
   own,
@@ -254,7 +255,6 @@ import { useMemo, useState as useState3 } from "react";
 
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
-import { useFilter } from "@blockr/ui";
 
 // srcts/ui/table.tsx
 import { useState as useState5 } from "react";
