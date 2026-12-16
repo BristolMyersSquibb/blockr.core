@@ -34,6 +34,7 @@
             "options": [],
             "requests": {},
             "output_options": [],
+            "output_info": [],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -96,6 +97,7 @@
               }
             },
             "output_options": [],
+            "output_info": [],
             "renderers": [
               {
                 "package": "blockr.core",

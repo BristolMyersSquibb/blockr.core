@@ -124,7 +124,8 @@ export interface OutputEvent {
 interface Asked {
   readonly revision: number;
   readonly options: Board["options"];
-  readonly info: OutputInfo;
+  // The fields of the info that the class's outputs read.
+  readonly info: Partial<OutputInfo>;
   readonly params: Readonly<Record<string, Json>>;
 }
 
@@ -298,6 +299,13 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   // mount keeps on the board while it lasts and asks with, the first time
   // included.
   const outputOptions = (entry.output_options ?? []).map(internedRecord);
+  // The fields of the info that the class's outputs read, which the mount
+  // asks with, or every field where the entry names none.
+  const infoFields = entry.output_info === undefined ? undefined : new Set(entry.output_info);
+  const readInfo = (measured: OutputInfo): Partial<OutputInfo> =>
+    infoFields === undefined
+      ? measured
+      : Object.fromEntries(Object.entries(measured).filter(([field]) => infoFields.has(field)));
   // How what the mount says names the block's class.
   const className = idText(entry);
   // The renderers that may draw the block's output, by id: those that the
@@ -412,7 +420,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
     if (ids.some((id) => nestedValue(store.board().options, id) === undefined)) return undefined;
     const status = scheduler.status(block);
     if (status?.status !== "ready") return undefined;
-    return { asked: { revision: status.revision, options: values(ids), info, params: shelf.params }, ids };
+    return { asked: { revision: status.revision, options: values(ids), info: readInfo(info), params: shelf.params }, ids };
   }
 
   // Whether an output asked with `asked` is the one that `want` asks for.
@@ -968,7 +976,7 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
 // What makes two asks of one block's output identical: the revision, the
 // board option values, the info and the parameters.
 function outputRequestKey(asked: Asked): string {
-  return JSON.stringify([asked.revision, sorted(asked.options), sorted(asked.info as unknown as Json), sorted(asked.params)]);
+  return JSON.stringify([asked.revision, sorted(asked.options), sorted(asked.info), sorted(asked.params)]);
 }
 
 function sorted(x: Json): Json {

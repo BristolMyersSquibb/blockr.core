@@ -54,6 +54,7 @@
               }
             },
             "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
+            "output_info": [],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -100,6 +101,7 @@
             "options": [],
             "requests": {},
             "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
+            "output_info": [],
             "renderers": [
               {
                 "package": "blockr.core",

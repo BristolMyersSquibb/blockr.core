@@ -25,7 +25,7 @@ import type { CoreApi } from "../types/core-api.ts";
 import type { BlockHost, OptionHost, OutputHost } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import { idText, interned } from "../internal/index.ts";
-import { HELLO, INFO, stubCore } from "./index.ts";
+import { HELLO, stubCore } from "./index.ts";
 
 const TABLE = "blockr.core/basic-table.js?v=b7e2a915";
 const HEAD = "blockr.core/head-block.js?v=9a41f2c7";
@@ -222,7 +222,8 @@ describe("the CoreApi for tests", () => {
     expect(sent.find((request) => request.kind === "output")).toMatchObject({
       block: "b",
       options: { "blockr.core": { n_rows: 50 } },
-      info: INFO,
+      // A table output reads no field of the info.
+      info: {},
     });
     expect(table.hosts[0]?.output()).toMatchObject({ renderer: { package: "blockr.core", id: "table_output" }, total: 7 });
   });
