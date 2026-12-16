@@ -76,6 +76,19 @@ function outputsRead(ids: readonly OptionId[]): HelloReply {
   };
 }
 
+// The reply bare, whose block classes' entries name the fields of the info
+// given for their outputs, or none, as from an older R, given undefined.
+function infoRead(fields: readonly string[] | undefined): HelloReply {
+  return {
+    ...bare,
+    block_registry: bare.block_registry.map((entry) => {
+      const rest = { ...entry };
+      delete rest.output_info;
+      return fields === undefined ? rest : { ...rest, output_info: fields };
+    }),
+  };
+}
+
 // How what core says names the class of the block given on the store's board,
 // as "head_block of blockr.core".
 function className(store: Store, block: BlockId): string {
@@ -344,7 +357,8 @@ describe("asking", () => {
       block: "b",
       revision: s.scheduler.status("b")?.revision,
       options: { "blockr.core": { n_rows: 50 }, "blockr.test": { zoom: 1 } },
-      info: INFO,
+      // A table output reads no field of the info.
+      info: {},
       params: {},
     });
     // Nothing draws until the output comes.
@@ -383,9 +397,9 @@ describe("asking", () => {
     expect(outputs(s.r)).toHaveLength(1);
   });
 
-  test("asks again once the revision, a board option it names, the info or the parameters change, while the block is ready", async () => {
+  test("asks again once the revision, a board option it names, a field of the info it reads or the parameters change, while the block is ready", async () => {
     const table = renderer();
-    const s = await setup({ [TABLE.module]: table.exports });
+    const s = await setup({ [TABLE.module]: table.exports }, { reply: infoRead(["width", "height"]) });
     await ready(s);
     replyTable(s.r, lastOutput(s.r));
     await tick();
@@ -434,6 +448,24 @@ describe("asking", () => {
     await tick();
     expect(table.host().params()).toEqual({ page: 2 });
     expect(outputs(s.r)).toHaveLength(5);
+  });
+
+  test("asks with the fields of the info that the class's outputs read, and not again when the others change", async () => {
+    const table = renderer();
+    const s = await setup({ [TABLE.module]: table.exports }, { reply: infoRead([]) });
+    await ready(s);
+    expect(lastOutput(s.r).info).toEqual({});
+    replyTable(s.r, lastOutput(s.r));
+    await tick();
+
+    s.size.set({ ...INFO, width: 500, bg: "#000000" });
+    await tick(200);
+    expect(outputs(s.r)).toHaveLength(1);
+
+    // An entry that names none, as from an older R, reads every field.
+    const old = await setup({ [TABLE.module]: renderer().exports }, { reply: infoRead(undefined) });
+    await ready(old);
+    expect(lastOutput(old.r).info).toEqual(INFO);
   });
 
   test("gives up an ask that nothing waits on any more, and R gets a cancel", async () => {

@@ -54,6 +54,7 @@
               }
             },
             "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
+            "output_info": [],
             "renderers": [
               {
                 "package": "blockr.core",
@@ -99,6 +100,7 @@
               "n_max": { "inputs": ["data"], "state_args": [], "options": [] }
             },
             "output_options": [{ "package": "blockr.core", "id": "n_rows" }],
+            "output_info": [],
             "renderers": [
               {
                 "package": "blockr.core",

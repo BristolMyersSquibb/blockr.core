@@ -16,7 +16,7 @@ export interface OutputEvent {
 interface Asked {
     readonly revision: number;
     readonly options: Board["options"];
-    readonly info: OutputInfo;
+    readonly info: Partial<OutputInfo>;
     readonly params: Readonly<Record<string, Json>>;
 }
 interface Made {

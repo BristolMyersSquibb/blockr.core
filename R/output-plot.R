@@ -104,7 +104,8 @@ plot_output <- new_output_family(
     UseMethod("plot_output")
   },
   "plot_output",
-  renderer = new_renderer("plot_output", js_module("js/basic-plot.js"))
+  renderer = new_renderer("plot_output", js_module("js/basic-plot.js")),
+  info = output_info_fields
 )
 
 #' @rdname new_plot_output

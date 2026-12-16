@@ -62,7 +62,7 @@ test_that("an entry leaves out the metadata that registration leaves unset", {
     entry,
     c("package", "id", "name", "description", "keywords", "category", "icon",
       "inputs", "module", "version", "schema", "block_name", "state",
-      "options", "requests", "output_options", "renderers")
+      "options", "requests", "output_options", "output_info", "renderers")
   )
   expect_identical(json(entry$keywords), "[]")
 })
@@ -384,6 +384,39 @@ test_that("an entry names the board options that its class's outputs read", {
     list(pkg_id("blockr.core", "dark_mode"), pkg_id("blockr.core", "n_rows"))
   )
   expect_identical(family_option_ids(text_output), list())
+})
+
+test_that("an entry names the fields of the info that its class's outputs read", {
+
+  head <- get_registry_entry(core_head_id())
+  scatter <- get_registry_entry(pkg_id("blockr.core", "scatter_block"))
+
+  expect_identical(json(registry_entry_reply(head)$output_info), "[]")
+  expect_identical(
+    json(registry_entry_reply(scatter)$output_info),
+    paste0(
+      "[\"width\",\"height\",\"pixel_ratio\",\"bg\",\"fg\",",
+      "\"accent\",\"font\"]"
+    )
+  )
+
+  # A family that hands its results to another reads the other's fields,
+  # beside its own, each once
+  sized_output <- new_output_family(
+    function(result, ...) plot_output(result, ...),
+    "sized_output",
+    families = plot_output,
+    info = c("font", "width")
+  )
+
+  expect_identical(family_info_fields(sized_output), output_info_fields)
+  expect_identical(family_info_fields(text_output), character())
+
+  expect_error(
+    new_output_family(identity, "bad_output", families = text_output,
+                      info = "size"),
+    class = "output_family_invalid"
+  )
 })
 
 test_that("an entry of a class whose family is open names every listed one", {

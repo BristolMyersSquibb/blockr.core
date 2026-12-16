@@ -271,6 +271,16 @@ print.reply_body <- function(x, ...) {
 #' A family that is a generic stays one, since S3 registers its methods and
 #' dispatches on the result as it does for any generic.
 #'
+#' A family names in `info` the fields of the output's `info` that `fun`
+#' reads, as `plot_output` names the size, the pixel ratio, the colors and the
+#' font it draws its PNG with.
+#' R names them in the entry of each block class that names the family, beside
+#' those of the families that it hands its results to, and the client sends
+#' only those fields, and asks for an output again only when one of them
+#' changes.
+#' A family that reads none, as `table_output`, is not asked again when its
+#' element changes size.
+#'
 #' A family that takes results of any class, as a code block's family does, is
 #' open.
 #' An open family gives `families = TRUE`, and hands its results to every
@@ -298,6 +308,9 @@ print.reply_body <- function(x, ...) {
 #'   `new_n_rows_option` or a list of them
 #' @param renderer The renderer of the outputs of class `class` that `fun`
 #'   makes, made by [new_renderer()]
+#' @param info The fields of the output's `info` that `fun` reads, any of
+#'   `"width"`, `"height"`, `"pixel_ratio"`, `"bg"`, `"fg"`, `"accent"` and
+#'   `"font"`, none unless given
 #' @param families The families that `fun` hands its results to, a family or
 #'   a list of them, or `TRUE` for every family that the available packages
 #'   list
@@ -338,7 +351,7 @@ print.reply_body <- function(x, ...) {
 #'
 #' @export
 new_output_family <- function(fun, class, options = NULL, renderer = NULL,
-                              families = NULL) {
+                              families = NULL, info = character()) {
 
   if (!is.function(fun)) {
     blockr_abort(
@@ -397,6 +410,14 @@ new_output_family <- function(fun, class, options = NULL, renderer = NULL,
     )
   }
 
+  if (!is.character(info) || anyNA(info) || !all(info %in% output_info_fields)) {
+    blockr_abort(
+      "The fields of the info that an output family reads are expected to be ",
+      "any of {output_info_fields}.",
+      class = "output_family_invalid"
+    )
+  }
+
   if (is.null(renderer) && !length(families)) {
     blockr_abort(
       "An output family gives the renderer of its outputs, or names the ",
@@ -410,9 +431,16 @@ new_output_family <- function(fun, class, options = NULL, renderer = NULL,
     options = options,
     renderer = renderer,
     families = if (length(families)) unname(families),
+    info = unique(info),
     class = c(class, "output_family", "function")
   )
 }
+
+# The fields of an output's info, as the client measures them for the output's
+# element.
+output_info_fields <- c(
+  "width", "height", "pixel_ratio", "bg", "fg", "accent", "font"
+)
 
 is_output_family <- function(x) {
   is.function(x) && inherits(x, "output_family")
@@ -493,6 +521,16 @@ reached_families <- function(x, families = app_families()) {
   }
 
   found
+}
+
+# The fields of the output's info that a family reads, and the families that it
+# hands its results to, in the order of `output_info_fields`.
+family_info_fields <- function(x, families = app_families()) {
+  read <- unlist(
+    lapply(reached_families(x, families), attr, "info"),
+    use.names = FALSE
+  )
+  output_info_fields[output_info_fields %in% read]
 }
 
 # The IDs of the board options that the outputs of `x` read, those of every

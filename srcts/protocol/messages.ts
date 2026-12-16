@@ -388,7 +388,10 @@ export interface OutputRequest extends Traced {
   // The values of the board options of the block's outputs, by the package of
   // each and then by its id, as the board holds them.
   options: Record<string, Record<string, Json>>;
-  info: OutputInfo;
+  // What the client measured for the output's element: the fields that the
+  // entry of the block's class names in `output_info`, or every field where it
+  // names none.
+  info: Partial<OutputInfo>;
   params: Record<string, Json>;
 }
 
