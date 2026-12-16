@@ -34,10 +34,11 @@
 //   the user has tried to submit it, and from then on as the user types. It
 //   submits on Enter.
 // - The filter narrows the rows as the user types, by the rule of core's
-//   searches, matchesSearch() of core's util: it keeps an item where each
-//   word typed sits in the item's label or its detail, and a multi's choices
-//   by their labels. Enter in the filter picks the first item left, or ticks
-//   the first choice left where a multi comes first.
+//   searches, matchesSearch() of core's util.
+//   It keeps an item if each word typed sits in the item's label, its detail
+//   or one of its search texts, and a multi's choices by their labels.
+//   Enter in the filter picks the first item left, or ticks the first choice
+//   left if a multi comes first.
 // - Where quick or pick returns a promise, the menu shows at the same spot
 //   that it is loading until the promise resolves, and the error's message in
 //   place of the rows where the promise rejects. Escape goes back as from any
@@ -103,6 +104,12 @@ export type QuickRow =
       readonly icon?: string;
       /** What the row shows at its end. */
       readonly detail?: string;
+      /**
+       * Texts by which the filter finds the row besides its label and its
+       * detail, as a block class's description and keywords.
+       * The row does not show them.
+       */
+      readonly search?: readonly string[];
       /**
        * Its category, which is that of its board action in the menu of a
        * target.
@@ -811,13 +818,13 @@ function ticks(current: Entry, index: number, row: MultiRow): ReadonlySet<string
 }
 
 // The rows of the level that the filter's text leaves, by matchesSearch(): an
-// item that its label and its detail match, a multi that its label matches,
-// with its choices, or a multi with those of its choices that their labels
-// match, and every text row.
+// item that its label, its detail and its search texts match, a multi that its
+// label matches, with its choices, or a multi with those of its choices that
+// their labels match, and every text row.
 function filtered(level: QuickLevel, query: string): readonly Showing[] {
   return level.rows.flatMap((row, index): Showing[] => {
     if (row.kind === "text") return [{ row, index }];
-    if (row.kind === "item") return matchesSearch(query, [row.label, row.detail ?? ""]) ? [{ row, index }] : [];
+    if (row.kind === "item") return matchesSearch(query, [row.label, row.detail ?? "", ...(row.search ?? [])]) ? [{ row, index }] : [];
     if (matchesSearch(query, [row.label])) return [{ row, index }];
     const choices = row.choices.filter((choice) => matchesSearch(query, [choice.label]));
     return choices.length === 0 ? [] : [{ row, index, choices }];
@@ -886,7 +893,8 @@ function isRow(row: unknown): boolean {
       return (
         typeof row.pick === "function" &&
         [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) &&
-        optional(row.checked, "boolean")
+        optional(row.checked, "boolean") &&
+        (row.search === undefined || (Array.isArray(row.search) && row.search.every((text) => typeof text === "string")))
       );
     case "multi":
       return (

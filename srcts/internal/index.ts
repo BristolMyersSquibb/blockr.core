@@ -60,7 +60,7 @@ export {
   sourceModule,
 } from "./notification.ts";
 export type { Concerns, Notify, ObjectIds, Raise, Refused, Replied } from "./notification.ts";
-export { blockClasses, blockName, classInputs, inputNameError, isVariadicBlock, namesInto } from "./blocks.ts";
+export { blockClasses, blockName, classInputs, classTexts, inputNameError, isVariadicBlock, namesInto } from "./blocks.ts";
 export type { ClassItem } from "./blocks.ts";
 export { loadedModule } from "./modules.ts";
 export { compile } from "./validate.ts";

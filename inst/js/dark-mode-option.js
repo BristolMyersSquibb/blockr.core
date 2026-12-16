@@ -54,7 +54,7 @@ var nRows = {
     if (value === void 0) return 10;
     return checked("n_rows", takesRows, value, typeof value === "string" ? asNumber(value) : value);
   },
-  ui: loadedModule(async () => (await import("./board-7b91d4f8.js")).numberUi("Preview rows", optionSchemas.n_rows.minimum))
+  ui: loadedModule(async () => (await import("./board-4daa643f.js")).numberUi("Preview rows", optionSchemas.n_rows.minimum))
 };
 var darkMode = {
   label: "Light/dark mode",
@@ -69,7 +69,7 @@ var darkMode = {
     return checked("dark_mode", takesTheme, value);
   },
   ui: loadedModule(
-    async () => (await import("./board-7b91d4f8.js")).toggleButtonGroupUi("Light/dark mode", [
+    async () => (await import("./board-4daa643f.js")).toggleButtonGroupUi("Light/dark mode", [
       { id: "light", name: "Light" },
       { id: "dark", name: "Dark" }
     ])

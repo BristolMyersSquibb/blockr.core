@@ -450,6 +450,9 @@ function inputNameError(value2, taken) {
 function blockClasses(registry, keep = () => true) {
   return [...registry].filter(([, entry]) => keep(entry)).map(([registryId2, entry]) => classItem(registryId2, entry)).sort(byGroupAndName);
 }
+function classTexts(item2) {
+  return [item2.name, item2.description, item2.registryId.id, item2.category, item2.pkg ?? "", ...item2.keywords];
+}
 function classItem(registryId2, entry) {
   return {
     registryId: registryId2,
@@ -6340,12 +6343,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const [busy, setBusy] = useState8(false);
   const takes = mode.kind === "after" || mode.kind === "on";
   const options = useMemo4(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
-  const search = useSearch(
-    options,
-    (item2) => [item2.name, item2.description, item2.registryId.id, item2.category, item2.pkg ?? "", ...item2.keywords],
-    "No block class to pick.",
-    filter
-  );
+  const search = useSearch(options, classTexts, "No block class to pick.", filter);
   const pickedItem = picked === void 0 ? void 0 : options.find((item2) => item2.key === picked);
   const entry = pickedItem === void 0 ? void 0 : registry.get(pickedItem.registryId);
   const link = useBoard(core, (board) => linkChoice(mode, board, core.blockRegistry(), entry));
@@ -11241,7 +11239,7 @@ function ticks(current2, index, row) {
 function filtered(level, query) {
   return level.rows.flatMap((row, index) => {
     if (row.kind === "text") return [{ row, index }];
-    if (row.kind === "item") return matchesSearch(query, [row.label, row.detail ?? ""]) ? [{ row, index }] : [];
+    if (row.kind === "item") return matchesSearch(query, [row.label, row.detail ?? "", ...row.search ?? []]) ? [{ row, index }] : [];
     if (matchesSearch(query, [row.label])) return [{ row, index }];
     const choices = row.choices.filter((choice) => matchesSearch(query, [choice.label]));
     return choices.length === 0 ? [] : [{ row, index, choices }];
@@ -11288,7 +11286,7 @@ function isRow(row) {
   if (!isObject(row) || typeof row.label !== "string" || row.label === "") return false;
   switch (row.kind) {
     case "item":
-      return typeof row.pick === "function" && [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) && optional(row.checked, "boolean");
+      return typeof row.pick === "function" && [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) && optional(row.checked, "boolean") && (row.search === void 0 || Array.isArray(row.search) && row.search.every((text) => typeof text === "string"));
     case "multi":
       return typeof row.apply === "function" && Array.isArray(row.choices) && row.choices.every(
         (choice) => isObject(choice) && typeof choice.id === "string" && typeof choice.label === "string" && typeof choice.picked === "boolean"
@@ -11692,6 +11690,7 @@ function classLevel(core, taking2, batch2) {
       heading: item2.category,
       ...item2.icon === "" ? {} : { icon: item2.icon },
       ...item2.pkg === null ? {} : { detail: item2.pkg },
+      search: classTexts(item2),
       pick() {
         const entry = registry.get(item2.registryId);
         const board = core.store.board();
