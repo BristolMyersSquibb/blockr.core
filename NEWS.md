@@ -1185,7 +1185,8 @@
 * Core's searches keep what the user searches for by one rule, which core's general helpers export as `matchesSearch()`: an item matches if each word of the query sits in one of the item's texts.
   The words may come in any order and sit in different texts, so "head core" finds the block class head/tail block of blockr.core by its name and its package.
   The rule compares the words without regard to case or accents.
-  The selects of the advanced actions of core's board actions, such as the block picker, keep their options by it, the tables of the Edit board plugin their rows, and the filter of a quick action its rows.
+  Core's selects keep their options by it: those of core's blocks, those that `controls()` draws, and those of the advanced actions of core's board actions, such as the block picker.
+  The tables of the Edit board plugin and the filter of a quick action keep their rows by it too.
   An item of a quick action may carry `search` texts, by which the filter finds it besides its label and its detail.
   The quick actions that add a block give each block class the texts by which the block picker finds it, such as its description and its keywords.
   Until now, each of them kept an option or a row if one of its texts held the whole query, and the tables of the Edit board plugin compared the query without regard to case alone.

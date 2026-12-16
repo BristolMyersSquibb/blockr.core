@@ -1,6 +1,27 @@
 // srcts/modules/merge-block/index.tsx
 import { ComboBox, ComboBoxItem, FormLayout, Select, SelectItem, Text } from "@blockr/ui";
 import { strings } from "@blockr/core/binding";
+
+// srcts/internal/index.ts
+import {
+  ariaShortcuts,
+  asError,
+  asLogical,
+  asNumber,
+  download,
+  errorMessage,
+  isObject,
+  jsonEqual,
+  listing,
+  matchesSearch,
+  matchesShortcut,
+  onMac,
+  own,
+  pickFile,
+  shortcutLabel
+} from "@blockr/core/util";
+
+// srcts/modules/merge-block/index.tsx
 import { reactModule, useRequest, useValue } from "@blockr/core/react";
 import { jsx, jsxs } from "react/jsx-runtime";
 var api = 1;
@@ -26,6 +47,7 @@ function MergeBlock({ host }) {
         selectionMode: "multiple",
         label: "By columns",
         defaultItems: strings(shared.answer).map((id) => ({ id })),
+        defaultFilter: (text, query) => matchesSearch(query, [text]),
         renderEmptyState: () => "The inputs share no column.",
         outdated: shared.loading || shared.error !== null,
         children: (item) => /* @__PURE__ */ jsx(ComboBoxItem, { id: item.id, children: item.id })

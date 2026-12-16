@@ -18,6 +18,7 @@
 import type { ReactElement } from "react";
 import { ComboBox, ComboBoxItem, FormLayout, Select, SelectItem, Text } from "@blockr/ui";
 import { strings } from "../../binding/index.ts";
+import { matchesSearch } from "../../internal/index.ts";
 import { reactModule, useRequest, useValue } from "../../react/index.ts";
 import type { ModuleProps } from "../../react/index.ts";
 import type { BlockHost } from "../../types/hosts.ts";
@@ -66,6 +67,7 @@ function MergeBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
         selectionMode="multiple"
         label="By columns"
         defaultItems={strings(shared.answer).map((id) => ({ id }))}
+        defaultFilter={(text, query) => matchesSearch(query, [text])}
         renderEmptyState={() => "The inputs share no column."}
         outdated={shared.loading || shared.error !== null}
       >

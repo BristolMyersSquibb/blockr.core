@@ -155,6 +155,7 @@ function controls(host, signal) {
         label: options.label,
         placeholder: options.placeholder,
         defaultItems: items,
+        defaultFilter: (text2, query) => matchesSearch(query, [text2]),
         selectionMode: options.selectionMode ?? "single",
         ordered: options.ordered,
         isRequired: options.isRequired,

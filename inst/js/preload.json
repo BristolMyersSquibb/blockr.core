@@ -111,6 +111,7 @@
   "dataset-block.js": [
     "@blockr/ui",
     "@blockr/core/binding",
+    "@blockr/core/util",
     "@blockr/core/react",
     "react/jsx-runtime"
   ],
@@ -150,6 +151,7 @@
   "merge-block.js": [
     "@blockr/ui",
     "@blockr/core/binding",
+    "@blockr/core/util",
     "@blockr/core/react",
     "react/jsx-runtime"
   ],
@@ -184,6 +186,7 @@
   "scatter-block.js": [
     "@blockr/ui",
     "@blockr/core/binding",
+    "@blockr/core/util",
     "@blockr/core/react",
     "react/jsx-runtime"
   ],

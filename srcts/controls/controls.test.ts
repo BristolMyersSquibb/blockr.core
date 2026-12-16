@@ -11,7 +11,7 @@
 // or changes it returns.
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { chipLabels, labelled, listed, notAvailable, picked, press, texts, toggle, type } from "@blockr/ui/stubs";
+import { chipLabels, labelled, listed, notAvailable, optionLabels, picked, press, texts, toggle, type } from "@blockr/ui/stubs";
 import { stubBlockHost, stubOptionHost } from "../stubs/index.ts";
 import type { BlockFixture } from "../stubs/index.ts";
 import { holdRequests } from "../testing/requests.ts";
@@ -76,6 +76,25 @@ function drawn(state: Form = form({})) {
 }
 
 describe("the controls of a block's UI", () => {
+  test("keep the options of a select in which each word typed sits, in any order, by the rule of core's searches", async () => {
+    const host = stubBlockHost<Form>(fixture, { state: form({}) });
+    const ui = controls(host, abort.signal);
+    ui.comboBox("direction", {
+      label: "Direction",
+      items: [
+        { id: "head", name: "First rows" },
+        { id: "tail", name: "Last rows" },
+      ],
+    });
+    document.body.append(ui.el);
+    const direction = labelled(ui.el, "Direction");
+
+    await settled(() => {
+      type(direction, "rows LAST");
+    });
+    expect(optionLabels(direction)).toEqual(["Last rows"]);
+  });
+
   test("show the state, and take a state they did not make in the elements they drew", () => {
     const { host, ui, label, direction } = drawn();
     expect([label.value, direction.value]).toEqual(["x", "Head"]);

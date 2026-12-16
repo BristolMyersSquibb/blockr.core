@@ -3,7 +3,7 @@
 // which lists every state a test submits.
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { chipLabels, labelled, listed, listNote, notAvailable, picked, selectButton, selectShows, step, texts } from "@blockr/ui/stubs";
+import { chipLabels, labelled, listed, listNote, notAvailable, optionLabels, picked, selectButton, selectShows, step, texts, type } from "@blockr/ui/stubs";
 import { stubBlockHost } from "../../stubs/index.ts";
 import { blockFixture, mountOnPage, settle } from "../../testing/modules.ts";
 import { holdRequests } from "../../testing/requests.ts";
@@ -42,6 +42,16 @@ test("shows the state, with a choice of each column its inputs share", async () 
   expect(selectShows(join)).toBe("Inner");
   expect(host.requested).toEqual([{ name: "shared", args: {} }]);
   expect(host.submitted).toEqual([]);
+});
+
+test("keeps the shared columns in which each word typed sits, in any order, by the rule of core's searches", async () => {
+  const { by } = await mounted(time);
+  await settle();
+
+  await step(() => {
+    type(by, "and DEM");
+  });
+  expect(optionLabels(by)).toEqual(["demand"]);
 });
 
 test("never sets the columns to join by once the shared columns arrive", async () => {

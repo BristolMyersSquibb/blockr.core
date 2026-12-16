@@ -1,11 +1,17 @@
-// The one rule by which core's searches keep what the user searches for,
-// which core ships to packages in `@blockr/core/util` (./index.ts), so that a
+// The one rule by which core's searches keep what the user searches for.
+// Core ships it to packages in `@blockr/core/util` (./index.ts), so that a
 // package's searches keep the same items as core's.
-// Core's selects keep their options by it (../ui/search.ts), and so do the
-// tables of the Edit board plugin (../ui/table.tsx) and the filter of a quick
-// action (../actions/quick.ts), which core's runtime draws.
-// Core's runtime loads no React Aria, so the rule compares text by core's own
-// folding, not by the `contains()` of React Aria's `useFilter()`.
+// Core's selects keep their options by it.
+// A select that finds an item by more than its name calls it through
+// useSearch() (../ui/search.ts).
+// The other selects, such as those of core's blocks and controls, pass it to
+// blockr.ui's ComboBox as its `defaultFilter`.
+// The tables of the Edit board plugin (../ui/table.tsx) and the filter of a
+// quick action (../actions/quick.ts) keep their rows by it too.
+// The filter of a quick action runs in core's runtime, which loads no React
+// Aria.
+// So the rule compares text by core's own folding, not by the `contains()` of
+// React Aria's `useFilter()`.
 
 /**
  * Whether an item matches what the user typed into a search, by the item's
