@@ -192,6 +192,8 @@ export declare function bind<V extends Json>(host: OptionHost<V>, key: OptionId,
  * asked now and again whenever what it reads changes,
  * giving the last one asked up,
  * and calls `loading` each time it asks.
+ * A block's request waits while no demand keeps the block evaluated, as its
+ * context's `demanded` says, and asks once one does.
  */
 export declare function follow(host: BlockHost | OptionHost, name: string, options: FollowOptions): Followed;
 /**

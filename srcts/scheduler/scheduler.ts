@@ -131,7 +131,17 @@ export interface Scheduler {
    * is the same object until subscribe() announces that it changed.
    */
   status(id: BlockId): BlockStatus | undefined;
-  /** Calls `fn` after statuses change, with the blocks whose status changed. */
+  /**
+   * Whether a demand keeps the block evaluated: whether the block, or a block
+   * downstream of it, is among the blocks of a demand, such as those of the
+   * view a frontend shows. A one-time evaluation does not count. subscribe()
+   * announces the block when this changes.
+   */
+  demanded(id: BlockId): boolean;
+  /**
+   * Calls `fn` after statuses change, or whether blocks are demanded, with the
+   * blocks whose status or demand changed.
+   */
   subscribe(fn: (changed: readonly BlockId[]) => void): () => void;
 
   // Core alone calls the methods below. Frontends and plugins get only
@@ -310,6 +320,19 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
     ]),
   );
 
+  // The blocks that the demands keep evaluated, with everything upstream of
+  // them. A pass reads it, beside `needs`, so that a demand's function of the
+  // board still runs once for each board.
+  const demandedBlocks = computed(
+    () =>
+      new Set(
+        neededBlocks(
+          graph.value,
+          [...demands.value.values()].map((demand) => ({ blocks: demand.blocks.value, priority: demand.priority })),
+        ).keys(),
+      ),
+  );
+
   // All that the scheduler knows, as one value that changes whenever any part
   // of it does.
   const state = computed(() => [
@@ -350,6 +373,9 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
   let idleSince: number | undefined;
   // All that the scheduler knew as the last pass ended.
   let planned: unknown;
+  // The blocks that the demands kept evaluated as the last pass ended, which
+  // demanded() gives.
+  let demanded: ReadonlySet<BlockId> = new Set();
   let passTimer: ReturnType<typeof setTimeout> | undefined;
   let wakeTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -603,6 +629,17 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
     }
   });
 
+  // Tells each subscriber which blocks changed, logging what one throws.
+  function tell(changed: readonly BlockId[]): void {
+    for (const fn of [...subscribers]) {
+      try {
+        fn(changed);
+      } catch (error) {
+        log.error(asError(error));
+      }
+    }
+  }
+
   // The pass
 
   // A pass works out what to send once the task in which something changed
@@ -628,6 +665,7 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 
   function pass(): void {
     passTimer = undefined;
+    let flips: BlockId[] = [];
     batch(() => {
       if (stopped === undefined && board.value !== undefined) {
         const plan = evaluationPlan({
@@ -651,9 +689,19 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
         for (const item of plan.send) send(item);
         wake(plan.wakeAt);
       }
+      // The blocks that a demand came to need or stopped needing, which the
+      // subscribers hear of once the pass is done.
+      const now = board.value === undefined ? new Set<BlockId>() : demandedBlocks.value;
+      flips = flipped(demanded, now);
+      demanded = now;
       // What the pass did itself needs no pass of its own.
       planned = state.value;
     });
+    if (flips.length > 0) {
+      untracked(() => {
+        tell(flips);
+      });
+    }
   }
 
   function resendable(request: Asking): boolean {
@@ -727,13 +775,7 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
     heard = now;
     if (changed.length > 0) {
       untracked(() => {
-        for (const fn of [...subscribers]) {
-          try {
-            fn(changed);
-          } catch (error) {
-            log.error(asError(error));
-          }
-        }
+        tell(changed);
       });
     }
 
@@ -818,6 +860,8 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 
     status: (id) => statuses.peek().get(id),
 
+    demanded: (id) => demanded.has(id),
+
     subscribe(fn) {
       const wrapped = (changed: readonly BlockId[]) => {
         fn(changed);
@@ -876,6 +920,11 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
 // answered.
 function running(sent: ReadonlyMap<number, Sent>): Set<BlockId> {
   return new Set([...sent.values()].map((evaluation) => evaluation.block));
+}
+
+// The blocks in one of the two sets and not in the other.
+function flipped(before: ReadonlySet<BlockId>, now: ReadonlySet<BlockId>): BlockId[] {
+  return [...[...now].filter((id) => !before.has(id)), ...[...before].filter((id) => !now.has(id))];
 }
 
 // The blocks whose status is another object than before, in the order of the

@@ -184,6 +184,13 @@ export interface BlockContext {
         readonly revision: number;
     }[];
     /**
+     * Whether a demand keeps it evaluated, as the scheduler's demanded() has it:
+     * whether what the frontend shows needs it, as a view that shows it or a
+     * block downstream of it does. A request that the module follows (follow())
+     * waits while it is false.
+     */
+    readonly demanded: boolean;
+    /**
      * The value of a board option that its class reads, as the board holds it:
      * one that the class names in `options` in R, or that a request of the
      * class reads. It throws for any other id, a misspelled one included, naming

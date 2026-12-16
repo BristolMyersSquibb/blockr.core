@@ -23,7 +23,7 @@ export type ListedOption = Pick<OptionEntry, "version">;
 export interface MountsOptions {
     readonly store: Store;
     readonly commands: Pick<Commands, "run">;
-    readonly scheduler: Pick<Scheduler, "evaluate" | "inputs" | "request" | "status" | "subscribe">;
+    readonly scheduler: Pick<Scheduler, "demanded" | "evaluate" | "inputs" | "request" | "status" | "subscribe">;
     readonly loader: Loader;
     readonly emit?: (event: OutputEvent) => void;
     readonly measure?: Measure;

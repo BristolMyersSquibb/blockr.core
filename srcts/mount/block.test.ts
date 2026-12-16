@@ -677,7 +677,7 @@ describe("the host", () => {
       status: scheduler.status("b"),
       inputs: [{ input: "data", revision: blockRevision(scheduler, "a") }],
     });
-    expect(Object.keys(host.context())).toEqual(["name", "status", "inputs", "option"]);
+    expect(Object.keys(host.context())).toEqual(["name", "status", "inputs", "demanded", "option"]);
     expect(host.context().option(N_ROWS)).toBe(50);
   });
 

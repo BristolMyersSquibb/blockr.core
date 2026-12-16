@@ -662,11 +662,35 @@ describe("demand and scheduling", () => {
     }).toThrow(/was released/);
   });
 
+  test("say which blocks a demand keeps evaluated, upstream included, and tell the subscribers as that changes", async () => {
+    const { scheduler } = await setup();
+    const heard: BlockId[][] = [];
+    scheduler.subscribe((changed) => heard.push([...changed]));
+    const shown = scheduler.demand("blockr.dock", ["c"], { priority: 1 });
+    scheduler.start();
+    await tick();
+    expect(["a", "b", "c", "d"].map((id) => scheduler.demanded(id))).toEqual([true, true, true, false]);
+    expect(heard.flat()).toEqual(expect.arrayContaining(["a", "b", "c"]));
+
+    heard.length = 0;
+    shown.set(["d"]);
+    await tick();
+    expect(scheduler.demanded("c")).toBe(false);
+    expect(scheduler.demanded("d")).toBe(true);
+    expect(heard.flat()).toEqual(expect.arrayContaining(["c", "d"]));
+
+    // A one-time evaluation keeps no block demanded.
+    void scheduler.evaluate(["c"]).catch(() => undefined);
+    await tick();
+    expect(scheduler.demanded("c")).toBe(false);
+  });
+
   test("demand every block with the blockr option gate_visibility set to FALSE", async () => {
     const { r, scheduler } = await setup({ gateVisibility: false });
     scheduler.start();
     await evaluateAll(r);
     expect(r.evaluations().map((request) => request.block).sort()).toEqual(["a", "b", "c", "d", "e", "f"]);
+    expect(["a", "b", "c", "d", "e", "f"].every((id) => scheduler.demanded(id))).toBe(true);
   });
 
   test("fail a block whose evaluation the transport could not send, naming why in unsent rather than as a condition, until its revision moves", async () => {

@@ -138,7 +138,7 @@ export type ListedOption = Pick<OptionEntry, "version">;
 export interface MountsOptions {
   readonly store: Store;
   readonly commands: Pick<Commands, "run">;
-  readonly scheduler: Pick<Scheduler, "evaluate" | "inputs" | "request" | "status" | "subscribe">;
+  readonly scheduler: Pick<Scheduler, "demanded" | "evaluate" | "inputs" | "request" | "status" | "subscribe">;
   readonly loader: Loader;
   // Hears each event that an output's renderer emits.
   readonly emit?: (event: OutputEvent) => void;
@@ -548,7 +548,7 @@ function classOptions(entry: RegistryEntry): readonly OptionId[] {
 interface HostDeps {
   readonly store: Store;
   readonly commands: Pick<Commands, "run">;
-  readonly scheduler: Pick<Scheduler, "evaluate" | "inputs" | "status" | "subscribe">;
+  readonly scheduler: Pick<Scheduler, "demanded" | "evaluate" | "inputs" | "status" | "subscribe">;
   readonly loader: Loader;
   readonly answers: Answers;
   // The CoreApi of the board, which the host carries as `core`.
@@ -622,6 +622,7 @@ function blockHost(deps: HostDeps): MountedHost {
             : [Object.freeze({ input: input.input, revision: scheduler.status(input.block)?.revision ?? 0 })],
         ),
       ),
+      demanded: scheduler.demanded(block),
       option: optionReader(
         values,
         named,
@@ -782,6 +783,7 @@ function sameContext(a: BlockContext, b: BlockContext): boolean {
   return (
     a.name === b.name &&
     a.status === b.status &&
+    a.demanded === b.demanded &&
     a.inputs.length === b.inputs.length &&
     a.inputs.every((input, i) => input.input === b.inputs[i]?.input && input.revision === b.inputs[i].revision) &&
     jsonEqual(contextValues.get(a) ?? {}, contextValues.get(b) ?? {})

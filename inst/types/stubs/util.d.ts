@@ -10,8 +10,8 @@ import type { Log, LogLine } from "../types/log.ts";
  */
 export declare const READY: BlockStatus;
 /**
- * What a test gives a stub's block context: the block's name, status and
- * linked inputs, and in `options` the values of the board options that the
+ * What a test gives a stub's block context: the block's name, status, linked
+ * inputs and whether a demand keeps it evaluated, and in `options` the values of the board options that the
  * block's class reads, by the package of each and then by its id, as the board
  * holds them, as `{ "blockr.core": { n_rows: 5 } }`.
  */
@@ -22,6 +22,8 @@ export interface StubContext {
     readonly status?: BlockStatus;
     /** The block's linked inputs, none unless given. */
     readonly inputs?: BlockContext["inputs"];
+    /** Whether a demand keeps the block evaluated, true unless given. */
+    readonly demanded?: boolean;
     /**
      * The values of the board options that the block's class reads, by the
      * package of each and then by its id, none unless given.

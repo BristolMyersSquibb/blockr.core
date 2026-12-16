@@ -348,6 +348,8 @@ export function bind(
  * asked now and again whenever what it reads changes,
  * giving the last one asked up,
  * and calls `loading` each time it asks.
+ * A block's request waits while no demand keeps the block evaluated, as its
+ * context's `demanded` says, and asks once one does.
  */
 export function follow(host: BlockHost | OptionHost, name: string, options: FollowOptions): Followed {
   const source = createSource(host);
@@ -375,6 +377,11 @@ export function follow(host: BlockHost | OptionHost, name: string, options: Foll
     if (released) return;
     const reads = JSON.stringify([source.inputs(), options.args?.() ?? {}, options.reads?.() ?? null]);
     if (reads === asked) return;
+    // A request has R evaluate the block and everything upstream of it. For a
+    // block that nothing shown needs, as one in a tab behind another, that is
+    // work for a module nobody sees, which the outputs on screen wait behind.
+    // The host announces the change of context as a demand comes to need it.
+    if (!("option" in host) && !host.context().demanded) return;
     asked = reads;
     ask();
   };
