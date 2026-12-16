@@ -99,25 +99,20 @@
 
     
     
-<p>What core ships to the builds of packages, as
-<code>@blockr/core/build</code>: the build preset, which extends the
-preset of blockr.ui with core’s own entry points, and typeSchemas(),
-which makes the JSON Schemas of a package’s types, such as that of a
-module’s state.</p>
-<p>A package imports the vendor check and staticImports() from
-<code>@blockr/ui/build</code>, whichever preset it spreads (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset</a>).</p>
-<p>The guide to the build and the tests explains how core’s build writes
-its files with the preset, and how typeSchemas() writes the schemas (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html</a>).</p>
+<p>The build preset, which extends the preset of blockr.ui with core’s
+own entry points, and <a href="#typeschemas"><code>typeSchemas()</code></a>, which makes the JSON
+Schemas of a package’s types, such as that of a module’s state.</p>
+<p>Import them from <code>@blockr/core/build</code>.</p>
 <div class="section level2">
-<h2 id="preset">Preset<a class="anchor" aria-label="anchor" href="#preset"></a>
+<h2 id="build-preset">Build preset<a class="anchor" aria-label="anchor" href="#build-preset"></a>
 </h2>
 <div class="section level3">
-<h3 id="preset-1">preset<a class="anchor" aria-label="anchor" href="#preset-1"></a>
+<h3 id="preset">preset<a class="anchor" aria-label="anchor" href="#preset"></a>
 </h3>
 <blockquote>
 <p><code>const</code> <strong>preset</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/build/preset.ts#L47" class="external-link">srcts/build/preset.ts:47</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/621c84a30c3ec5c904563e9d2beca062e011da7a/srcts/build/preset.ts#L47" class="external-link">srcts/build/preset.ts:47</a></p>
 <p>The build preset, with which core’s build bundles core’s modules, and
 which core ships to packages as <code>@blockr/core/build</code>, so that
 a package that builds on core bundles its modules alike (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset</a>).
@@ -157,7 +152,7 @@ out.</p>
 <a href="https://esbuild.github.io/plugins/" class="external-link"><code>Plugin</code></a>[]</td>
 <td>The plugins of blockr.ui’s preset, after one that leaves each import
 that core’s import map names an import.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/build/preset.ts#L53" class="external-link">srcts/build/preset.ts:53</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/621c84a30c3ec5c904563e9d2beca062e011da7a/srcts/build/preset.ts#L53" class="external-link">srcts/build/preset.ts:53</a></td>
 </tr></tbody>
 </table>
 </div>
@@ -173,7 +168,7 @@ that core’s import map names an import.</td>
 <p><strong>typeSchemas</strong>(<code>path</code>,
 <code>options?</code>): (<code>type</code>) =&gt; <a href="https://json-schema.org/draft-07" class="external-link"><code>JSONSchema7</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/build/schema.ts#L50" class="external-link">srcts/build/schema.ts:50</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/621c84a30c3ec5c904563e9d2beca062e011da7a/srcts/build/schema.ts#L50" class="external-link">srcts/build/schema.ts:50</a></p>
 <p>Reads the file at <code>path</code>, and gives the function that
 returns the JSON Schema of a type that the file exports, by the type’s
 name. So a package’s build writes the schema of a module’s state, which
@@ -221,7 +216,7 @@ are.</p>
 <div class="section level3">
 <h3 id="typeschemaoptions">TypeSchemaOptions<a class="anchor" aria-label="anchor" href="#typeschemaoptions"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/build/schema.ts#L13" class="external-link">srcts/build/schema.ts:13</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/621c84a30c3ec5c904563e9d2beca062e011da7a/srcts/build/schema.ts#L13" class="external-link">srcts/build/schema.ts:13</a></p>
 <p>The options of typeSchemas().</p>
 <div class="section level4">
 <h4 id="properties">Properties<a class="anchor" aria-label="anchor" href="#properties"></a>
@@ -253,7 +248,7 @@ are.</p>
 file, such as the package’s <code>tsconfig.client.json</code>. Without
 one, TypeScript reads it with the options that ts-json-schema-generator
 sets.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/build/schema.ts#L20" class="external-link">srcts/build/schema.ts:20</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/621c84a30c3ec5c904563e9d2beca062e011da7a/srcts/build/schema.ts#L20" class="external-link">srcts/build/schema.ts:20</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -266,7 +261,7 @@ sets.</td>
 object’s type does not declare, where the type gives no index signature.
 False by default, as in the schema of a block’s state, which allows no
 property but the state args of the block’s class.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/build/schema.ts#L27" class="external-link">srcts/build/schema.ts:27</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/621c84a30c3ec5c904563e9d2beca062e011da7a/srcts/build/schema.ts#L27" class="external-link">srcts/build/schema.ts:27</a></td>
 </tr>
 </tbody>
 </table>

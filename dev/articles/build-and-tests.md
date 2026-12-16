@@ -628,12 +628,16 @@ of npm packages.
 
 The script `npm run docs` runs TypeDoc by
 [`typedoc.config.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/typedoc.config.ts).
-TypeDoc documents the exports of core’s entry points: `@blockr/core`,
-the entries beside it, and core’s modules in `srcts/modules`. It writes
-the TypeScript reference as pages into `vignettes/articles/typescript`,
-which git ignores. Then pkgdown builds those pages into the site, beside
-the R reference and the guides. A warning of TypeDoc fails the script,
-such as for an export without a `/** ... */` comment. The design page
+That file gives core’s map of pages to `typedocOptions()` of
+`@blockr/ui/docs`, which returns the options of TypeDoc that blockr.ui
+offers every package. The index of the reference has a section for each
+entry, and then one for the pages of core’s modules. TypeDoc documents
+the exports of core’s entry points: `@blockr/core`, the entries beside
+it, and core’s modules in `srcts/modules`. It writes the TypeScript
+reference as pages into `vignettes/articles/typescript`, which git
+ignores. Then pkgdown builds those pages into the site, beside the R
+reference and the guides. A warning of TypeDoc fails the script, such as
+for an export without a `/** ... */` comment. The design page
 [Documentation of the new
 stack](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.8.2#one-site-per-package)
 gives the site.
@@ -644,10 +648,9 @@ if core or base R has one. It leaves a span in a link alone. So a guide
 puts a span that names a function or a method of the client, such as
 [`open()`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Store.html#storeopen)
 of the store, in a link to what it names, if R has a function of that
-name. For the same reason, the theme `ReferenceTheme` of
-[`typedoc.config.ts`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/typedoc.config.ts)
-writes a method’s name without parentheses in the table of an object
-type’s members, as `apply` of a multi in
+name. For the same reason, `typedocOptions()` sets a theme that writes a
+method’s name without parentheses in the table of an object type’s
+members, as `apply` of a multi in
 [`QuickRow`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board-actions.html#quickrow).
 
 CI runs blockr.ci’s action `remove-help-links` on the site that pkgdown

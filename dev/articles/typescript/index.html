@@ -99,6 +99,10 @@
 
     
     
+<div class="section level2">
+<h2 id="blockrcore">
+<span class="citation">@blockr/core</span><a class="anchor" aria-label="anchor" href="#blockrcore"></a>
+</h2>
 <p>The types that the modules of packages are written against, which the
 build ships inside blockr.core, in inst/types, where a package’s build
 resolves them as <code>@blockr/core</code> (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#packaging" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#packaging</a>).</p>
@@ -114,9 +118,9 @@ host, so that one copy of it runs on the page, and the stubs of the
 hosts, which tests run, come from <code>@blockr/core/stubs</code>.
 Core’s client guides explain how its runtime works inside, and the
 overview of core’s client lists them (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/client.html</a>).</p>
-<div class="section level2">
-<h2 id="the-board">The board<a class="anchor" aria-label="anchor" href="#the-board"></a>
-</h2>
+<div class="section level3">
+<h3 id="the-board">The board<a class="anchor" aria-label="anchor" href="#the-board"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -166,9 +170,9 @@ that it keeps of each block.</td>
 </tbody>
 </table>
 </div>
-<div class="section level2">
-<h2 id="modules">Modules<a class="anchor" aria-label="anchor" href="#modules"></a>
-</h2>
+<div class="section level3">
+<h3 id="modules">Modules<a class="anchor" aria-label="anchor" href="#modules"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -212,9 +216,9 @@ request, and why a request rejects.</td>
 </tbody>
 </table>
 </div>
-<div class="section level2">
-<h2 id="notifications-and-logs">Notifications and logs<a class="anchor" aria-label="anchor" href="#notifications-and-logs"></a>
-</h2>
+<div class="section level3">
+<h3 id="notifications-and-logs">Notifications and logs<a class="anchor" aria-label="anchor" href="#notifications-and-logs"></a>
+</h3>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -237,12 +241,31 @@ raised each.</td>
 </tbody>
 </table>
 </div>
+</div>
 <div class="section level2">
-<h2 id="writing-modules">Writing modules<a class="anchor" aria-label="anchor" href="#writing-modules"></a>
+<h2 id="blockrcorereact">
+<span class="citation">@blockr/core/react</span><a class="anchor" aria-label="anchor" href="#blockrcorereact"></a>
 </h2>
-<p>The entry points besides <code>@blockr/core</code> that a module
-imports, each of which the page’s import map serves, so that every
-module reaches one copy.</p>
+<p>The React SDK, which core ships to packages as
+<code>@blockr/core/react</code>: what core offers modules written in
+React, which core’s own UIs draw with.</p>
+<p>It holds what draws nothing: the hooks through which a component
+follows its host or <a href="Core-API.html#coreapi">CoreApi</a>, among
+them useValue(), which binds a value for an input of blockr.ui, and
+useHistory(), which follows the store’s undo history, runCommand(),
+through which a UI runs an edit, and the helpers that make a module or a
+renderer from a component. It also holds what every frontend reads to
+draw the storage controls and to bind the shortcuts of undo, redo and
+the storage controls’ buttons, such as useStorageControls() and
+bindShortcuts(). It imports React and nothing of blockr.ui, so that a
+page whose UIs bind their values with the hooks, but draw neither with
+blockr.ui’s components nor with React Aria’s, loads no React Aria (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle</a>).
+What core draws, such as the list in which a UI shows notifications, is
+in <code>@blockr/core/components</code>, and so are a frontend’s toasts,
+whose queue is blockr.ui’s. The components themselves are blockr.ui’s,
+which a module imports as <code>@blockr/ui</code> (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3</a>).</p>
+<p>The guide to the React SDK, the binding and the controls explains how
+the hooks and the helpers work inside (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -252,49 +275,31 @@ module reaches one copy.</p>
 <th>Page</th>
 <th>Description</th>
 </tr></thead>
-<tbody>
-<tr class="odd">
+<tbody><tr class="odd">
 <td><a href="React-SDK.html">React SDK</a></td>
-<td>The React SDK, which core ships to packages as
-<code>@blockr/core/react</code>: what core offers modules written in
-React, which core’s own UIs draw with.</td>
-</tr>
-<tr class="even">
-<td><a href="Components.html">Components</a></td>
-<td>The components that core offers modules written in React, which core
-ships to packages as <code>@blockr/core/components</code>.</td>
-</tr>
-<tr class="odd">
-<td><a href="Controls.html">Controls</a></td>
-<td>Inputs for packages that write their modules without React, which
-core ships to packages as <code>@blockr/core/controls</code>.</td>
-</tr>
-<tr class="even">
-<td><a href="Binding.html">Binding</a></td>
-<td>The binding of a control to one value, which core ships to packages
-as <code>@blockr/core/binding</code>, and the requests that follow what
-they read.</td>
-</tr>
-<tr class="odd">
-<td><a href="Ids.html">Ids</a></td>
-<td>What core ships for the ids of what packages define, beside <a href="Core-API.html#coreapi">CoreApi</a>’s id(), which makes one, as
-<code>@blockr/core/ids</code>: how a message names an id, and whether a
-value holds one as JSON holds one.</td>
-</tr>
-<tr class="even">
-<td><a href="Util.html">Util</a></td>
-<td>What core ships to packages as <code>@blockr/core/util</code>: its
-general helpers. They are helpers for plain data, for errors and for the
-text of messages, helpers for keyboard shortcuts as core writes them,
-such as “Mod+S”, and two helpers that move a file between the page and
-the user’s disk. Core’s own code uses them too.</td>
-</tr>
-</tbody>
+<td>The helpers that make a module or a renderer from a component, the
+hooks through which a component follows its host or <a href="Core-API.html#coreapi"><code>CoreApi</code></a>, <a href="React-SDK.html#runcommand"><code>runCommand()</code></a>, through
+which a UI runs an edit, and what a frontend reads to draw the storage
+controls and to bind the shortcuts.</td>
+</tr></tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="testing-and-building">Testing and building<a class="anchor" aria-label="anchor" href="#testing-and-building"></a>
+<h2 id="blockrcorecomponents">
+<span class="citation">@blockr/core/components</span><a class="anchor" aria-label="anchor" href="#blockrcorecomponents"></a>
 </h2>
+<p>The components that core offers modules written in React, which core
+ships to packages as <code>@blockr/core/components</code>.</p>
+<p>They are what core draws, such as the list in which a UI shows
+notifications, as useNotified() of core’s React SDK gives them, the
+block icon of a block class, the status dot of a block and the field
+that renames in place. The entry also holds the toasts of a frontend,
+createToasts(), whose queue is blockr.ui’s, and what a toast names,
+concerned() and isReload(). Core’s React SDK,
+<code>@blockr/core/react</code>, holds what draws nothing, so that a
+page whose UIs use its hooks alone loads nothing that core draws (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-bundle</a>).</p>
+<p>The guide to the React SDK, the binding and the controls says what
+each component draws and what it reads (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -304,25 +309,197 @@ the user’s disk. Core’s own code uses them too.</td>
 <th>Page</th>
 <th>Description</th>
 </tr></thead>
-<tbody>
-<tr class="odd">
+<tbody><tr class="odd">
+<td><a href="Components.html">Components</a></td>
+<td>The list in which a UI shows notifications, the block icon of a
+block class, the status dot of a block and the field that renames in
+place, each with its props, and the toasts of a frontend.</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="blockrcorebinding">
+<span class="citation">@blockr/core/binding</span><a class="anchor" aria-label="anchor" href="#blockrcorebinding"></a>
+</h2>
+<p>The binding of a control to one value, which core ships to packages
+as <code>@blockr/core/binding</code>, and the requests that follow what
+they read.</p>
+<p>A binding ties a control to a block’s state arg, a board option’s
+value or a value that a function reads from a block’s state, needing
+neither the DOM nor React.</p>
+<p>The guide to the React SDK, the binding and the controls follows a
+binding from what the user types to the submit (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Page</th>
+<th>Description</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><a href="Binding.html">Binding</a></td>
+<td>The binding of a control to one value, and the requests that follow
+what they read.</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="blockrcorecontrols">
+<span class="citation">@blockr/core/controls</span><a class="anchor" aria-label="anchor" href="#blockrcorecontrols"></a>
+</h2>
+<p>Inputs for packages that write their modules without React, which
+core ships to packages as <code>@blockr/core/controls</code>.</p>
+<p>Each is bound to one value, a state arg of a block, a value that a
+function reads from a block’s state, or the value of a board option, and
+controls() draws them with blockr.ui’s inputs, on the one copy of React
+on the page.</p>
+<p>The guide to the React SDK, the binding and the controls explains how
+the controls bind and draw their inputs (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Page</th>
+<th>Description</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><a href="Controls.html">Controls</a></td>
+<td>Inputs for packages that write their modules without React, each
+bound to one value.</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="blockrcoreids">
+<span class="citation">@blockr/core/ids</span><a class="anchor" aria-label="anchor" href="#blockrcoreids"></a>
+</h2>
+<p>What core ships for the ids of what packages define, beside <a href="Core-API.html#coreapi">CoreApi</a>’s id(), which makes one, as
+<code>@blockr/core/ids</code>: how a message names an id, and whether a
+value holds one as JSON holds one.</p>
+<p>The page’s import map serves them, so that every module imports the
+one copy, core’s runtime too. Neither keeps a table of ids, so code that
+gets no <code>core</code> uses them as well, such as the code of a
+plugin’s class that reads the plugin’s state.</p>
+<p>The guide to the React SDK, the binding and the controls covers these
+helpers beside the other entries that a module imports (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Page</th>
+<th>Description</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><a href="Ids.html">Ids</a></td>
+<td>How a message names an id, and whether a value holds one as JSON
+holds one.</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="blockrcoreutil">
+<span class="citation">@blockr/core/util</span><a class="anchor" aria-label="anchor" href="#blockrcoreutil"></a>
+</h2>
+<p>What core ships to packages as <code>@blockr/core/util</code>: its
+general helpers. They are helpers for plain data, for errors and for the
+text of messages, helpers for keyboard shortcuts as core writes them,
+such as “Mod+S”, and two helpers that move a file between the page and
+the user’s disk. Core’s own code uses them too.</p>
+<p>The page’s import map serves them, so that every module imports the
+one copy, core’s runtime too. None of them needs <code>core</code>, so
+code that gets no <code>core</code> uses them as well, such as a
+package’s build script, or the code of a plugin’s class that reads the
+plugin’s state. Two of them need a page: <a href="Util.html#download"><code>download()</code></a> and <a href="Util.html#pickfile"><code>pickFile()</code></a>. They reach for its
+document only as they run, so a build script, which runs in Node, may
+still import this entry. The helper <a href="Util.html#onmac"><code>onMac()</code></a> reads the window that it
+is given.</p>
+<p>The guide to the React SDK, the binding and the controls covers these
+helpers beside the other entries that a module imports (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/react-sdk.html</a>).</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Page</th>
+<th>Description</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><a href="Util.html">Util</a></td>
+<td>The general helpers of core: for plain data, for errors, for the
+text of messages and for keyboard shortcuts, and two that move a file
+between the page and the user’s disk.</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="blockrcorestubs">
+<span class="citation">@blockr/core/stubs</span><a class="anchor" aria-label="anchor" href="#blockrcorestubs"></a>
+</h2>
+<p>A stub of each host that core gives the modules it mounts, and a <a href="Core-API.html#coreapi">CoreApi</a> for tests, which the build ships
+beside core’s types, as <code>@blockr/core/stubs</code>.</p>
+<p>With a stub of its host, a module mounts in a test runner with a
+state, requests answered from fixtures and a record of what it
+submitted, needing neither R nor a browser (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#testing" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.7#testing</a>).
+On the <a href="Core-API.html#coreapi">CoreApi</a> for tests, a frontend
+or a plugin runs on a board with R played from the protocol’s fixtures
+(<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#testing" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#testing</a>).
+Loading them makes happy-dom, the DOM that the tests run on, do as a
+browser does where core’s UIs need it: where blockr.ui’s components,
+which core’s UIs draw with, need it, through the stubs of blockr.ui, and
+where core’s basic frontend needs it.</p>
+<p>The guide to the build and the tests explains how the stubs answer
+and what they record, and how core’s own tests run (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html</a>).</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Page</th>
+<th>Description</th>
+</tr></thead>
+<tbody><tr class="odd">
 <td><a href="Stubs.html">Stubs</a></td>
-<td>A stub of each host that core gives the modules it mounts, and a <a href="Core-API.html#coreapi">CoreApi</a> for tests, which the build ships
-beside core’s types, as <code>@blockr/core/stubs</code>.</td>
-</tr>
-<tr class="even">
-<td><a href="Test-mode.html">Test mode</a></td>
-<td>What the page gives end-to-end tests in Shiny’s test mode.</td>
-</tr>
-<tr class="odd">
-<td><a href="Build.html">Build</a></td>
-<td>What core ships to the builds of packages, as
+<td>A stub of each host that core gives the modules it mounts, and a <a href="Core-API.html#coreapi"><code>CoreApi</code></a> for tests.</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="blockrcorebuild">
+<span class="citation">@blockr/core/build</span><a class="anchor" aria-label="anchor" href="#blockrcorebuild"></a>
+</h2>
+<p>What core ships to the builds of packages, as
 <code>@blockr/core/build</code>: the build preset, which extends the
 preset of blockr.ui with core’s own entry points, and typeSchemas(),
 which makes the JSON Schemas of a package’s types, such as that of a
-module’s state.</td>
-</tr>
-</tbody>
+module’s state.</p>
+<p>A package imports the vendor check and staticImports() from
+<code>@blockr/ui/build</code>, whichever preset it spreads (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.4#the-build-preset</a>).</p>
+<p>The guide to the build and the tests explains how core’s build writes
+its files with the preset, and how typeSchemas() writes the schemas (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html" class="uri">https://bristolmyerssquibb.github.io/blockr.core/dev/articles/build-and-tests.html</a>).</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Page</th>
+<th>Description</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td><a href="Build.html">Build</a></td>
+<td>The build preset, which extends the preset of blockr.ui with core’s
+own entry points, and <a href="Build.html#typeschemas"><code>typeSchemas()</code></a>, which makes
+the JSON Schemas of a package’s types, such as that of a module’s
+state.</td>
+</tr></tbody>
 </table>
 </div>
 <div class="section level2">
@@ -358,6 +535,10 @@ that it was built against and its default export.</p>
 plugins</a></td>
 <td>The modules of core’s plugin classes, its basic frontend among them,
 and the module that draws the menus of board actions.</td>
+</tr>
+<tr class="odd">
+<td><a href="Test-mode.html">Test mode</a></td>
+<td>What the page gives end-to-end tests in Shiny’s test mode.</td>
 </tr>
 </tbody>
 </table>

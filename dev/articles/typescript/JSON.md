@@ -3,14 +3,15 @@
 The JSON values that the client and R exchange, and the JSON Schemas
 that describe some of them.
 
+Import them from `@blockr/core`.
+
 ## Json
 
 > **Json** = `null` \| `boolean` \| `number` \| `string` \| readonly
-> [`Json`](#json)\[\] \| {\$\$\`key\`: \`string\`\$\$: [`Json`](#json);
-> }
+> [`Json`](#json)\[\] \| {\[`key`: `string`\]: [`Json`](#json); }
 
 Defined in:
-[srcts/types/json.ts:10](https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/types/json.ts#L10)
+[srcts/types/json.ts:10](https://github.com/BristolMyersSquibb/blockr.core/blob/621c84a30c3ec5c904563e9d2beca062e011da7a/srcts/types/json.ts#L10)
 
 A plain JSON value that the client and R exchange, read-only, so that
 nothing changes a value that the board holds in place.
@@ -24,7 +25,7 @@ nothing changes a value that the board holds in place.
 > [`Json`](#json)\>\>
 
 Defined in:
-[srcts/types/json.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/a2f47cb5863bfc987b07f62bf53cfea1bed85dab/srcts/types/json.ts#L22)
+[srcts/types/json.ts:22](https://github.com/BristolMyersSquibb/blockr.core/blob/621c84a30c3ec5c904563e9d2beca062e011da7a/srcts/types/json.ts#L22)
 
 A JSON Schema, which describes some of the values that the client and R
 exchange, such as the schema of a block’s state that its UI module
