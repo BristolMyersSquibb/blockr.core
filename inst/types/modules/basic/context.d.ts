@@ -1,8 +1,8 @@
+import type { Toasts } from "../../components/index.ts";
 import type { PluginClassId } from "../../types/board.ts";
 import type { CoreApi } from "../../types/core-api.ts";
 import type { InView } from "./demand.ts";
 import type { Sections } from "./plugins.tsx";
-import type { Toasts } from "./toasts.ts";
 export interface FrontEnd {
     readonly core: CoreApi;
     readonly toasts: Toasts;

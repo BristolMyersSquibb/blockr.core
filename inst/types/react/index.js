@@ -1,6 +1,30 @@
 // srcts/react/hooks.ts
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
+// srcts/util/shortcuts.ts
+function matchesShortcut(text, event) {
+  const shortcut = readShortcut(text);
+  const key = event.key;
+  if (shortcut === void 0 || typeof key !== "string" || key.toLowerCase() !== shortcut.key.toLowerCase()) {
+    return false;
+  }
+  if (event.altKey !== shortcut.alt || event.shiftKey !== shortcut.shift) return false;
+  if (shortcut.mod) return event.ctrlKey || event.metaKey;
+  return event.ctrlKey === shortcut.ctrl && event.metaKey === shortcut.meta;
+}
+var MODIFIERS = ["mod", "ctrl", "alt", "shift", "meta"];
+function readShortcut(text) {
+  const at = text.length < 2 ? -1 : text.lastIndexOf("+", text.length - 2);
+  const key = text.slice(at + 1);
+  const names = at < 0 ? [] : text.slice(0, at).toLowerCase().split("+");
+  if (key === "" || new Set(names).size < names.length || !names.every((name) => MODIFIERS.includes(name))) {
+    return void 0;
+  }
+  const has = (name) => names.includes(name);
+  if (has("mod") && (has("ctrl") || has("meta"))) return void 0;
+  return { key, mod: has("mod"), ctrl: has("ctrl"), alt: has("alt"), shift: has("shift"), meta: has("meta") };
+}
+
 // srcts/util/index.ts
 function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
@@ -25,8 +49,15 @@ function jsonEqual(a, b) {
   }
   return false;
 }
+function listing(items) {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
+}
 
 // srcts/internal/data.ts
+function quoted(items) {
+  return listing(items.map((item) => `"${item}"`));
+}
 function isPackageName(name) {
   return typeof name === "string" && name !== "";
 }
@@ -41,6 +72,12 @@ function isIdRecord(x, nullable = false) {
   if (keys.length !== 2 || !keys.includes("package") || !keys.includes("id")) return false;
   const { package: pkg, id } = x;
   return (pkg === null ? nullable : isPackageName(pkg)) && typeof id === "string" && id !== "";
+}
+
+// srcts/internal/ids.ts
+function idAttributes(of, x) {
+  const pkg = of.replace(/\.[a-z_]+$/, ".package");
+  return { [of]: x.id, ...x.package === null ? {} : { [pkg]: x.package } };
 }
 
 // srcts/binding/binding.ts
@@ -422,6 +459,125 @@ function isBatch(target) {
   return Array.isArray(target);
 }
 
+// srcts/react/storage.ts
+import { useEffect, useMemo as useMemo2, useRef as useRef2, useSyncExternalStore as useSyncExternalStore2 } from "react";
+var KINDS = /* @__PURE__ */ new Set(["button", "menu", "status"]);
+function storageControls(core) {
+  const found = core.plugins.storage();
+  if (found === void 0) return void 0;
+  const { plugin, storage } = found;
+  const shared = /* @__PURE__ */ new Set();
+  try {
+    const controls = distinct(storage.controls({ core, plugin }), shared);
+    return { plugin, controls, sharedIds: [...shared] };
+  } catch (error) {
+    return { plugin, controls: [], failure: controlsFailure(core, plugin, error), sharedIds: [] };
+  }
+}
+function useStorageControls(core) {
+  const storage = core.plugins.storage();
+  const followed = useMemo2(() => followStorage(core, storage), [core, storage]);
+  const changes = useSyncExternalStore2(followed.subscribe, followed.snapshot);
+  useBoard(core);
+  const drawn = storage !== void 0 && changes instanceof Error ? { plugin: storage.plugin, controls: [], failure: changes, sharedIds: [] } : storageControls(core);
+  const logged = useRef2({});
+  useEffect(() => {
+    const failure = drawn?.failure;
+    const shared = drawn === void 0 || drawn.sharedIds.length === 0 ? void 0 : `Storage controls of one list of the plugin "${idText(drawn.plugin)}" share the ids ${quoted(drawn.sharedIds)}, so only the first of each draws.`;
+    const last = logged.current;
+    logged.current = { failure: failure?.message, shared };
+    if (drawn === void 0) return;
+    const attributes = idAttributes("blockr.plugin.class_id", drawn.plugin);
+    if (failure !== void 0 && failure.message !== last.failure) core.log("blockr.core").error(failure, attributes);
+    if (shared !== void 0 && shared !== last.shared) core.log("blockr.core").error(shared, attributes);
+  });
+  return drawn;
+}
+function buttonsFromControls(controls) {
+  return controls.flatMap((control) => {
+    if (control.kind === "button") return [control];
+    if (control.kind === "menu") return buttonsFromControls(control.items);
+    return [];
+  });
+}
+async function runButton(core, button) {
+  try {
+    await button.run();
+  } catch (error) {
+    core.log("blockr.core").error(asError(error));
+  }
+}
+function followStorage(core, found) {
+  let changes = 0;
+  let failure;
+  return {
+    subscribe: (changed) => {
+      if (found?.storage.subscribe === void 0) return () => void 0;
+      try {
+        return found.storage.subscribe(() => {
+          changes++;
+          changed();
+        });
+      } catch (error) {
+        failure = controlsFailure(core, found.plugin, error);
+        return () => void 0;
+      }
+    },
+    snapshot: () => failure ?? changes
+  };
+}
+function controlsFailure(core, plugin, error) {
+  const name = core.plugins.appPlugins().get(plugin)?.name ?? idText(plugin);
+  return new Error(`The storage controls of the plugin "${name}" failed: ${errorMessage(error)}`, { cause: error });
+}
+function distinct(list, shared) {
+  const seen = /* @__PURE__ */ new Set();
+  const kept = [];
+  for (const control of list) {
+    if (!KINDS.has(control.kind)) continue;
+    if (seen.has(control.id)) {
+      shared.add(control.id);
+      continue;
+    }
+    seen.add(control.id);
+    kept.push(control.kind === "menu" ? { ...control, items: distinct(control.items, shared) } : control);
+  }
+  return kept;
+}
+
+// srcts/react/shortcuts.ts
+var UNDO_SHORTCUTS = ["Mod+Z"];
+var REDO_SHORTCUTS = ["Mod+Shift+Z", "Mod+Y"];
+function bindShortcuts(doc, core, buttons) {
+  function onKey(event) {
+    if (event.defaultPrevented || editable(event.target)) return;
+    const undo = UNDO_SHORTCUTS.some((shortcut) => matchesShortcut(shortcut, event));
+    if (undo || REDO_SHORTCUTS.some((shortcut) => matchesShortcut(shortcut, event))) {
+      event.preventDefault();
+      try {
+        if (undo) core.store.undo();
+        else core.store.redo();
+      } catch {
+      }
+      return;
+    }
+    const button = buttons().find(
+      (b) => b.disabled !== true && b.shortcut !== void 0 && matchesShortcut(b.shortcut, event)
+    );
+    if (button === void 0) return;
+    event.preventDefault();
+    if (!event.repeat) void runButton(core, button);
+  }
+  doc.addEventListener("keydown", onKey);
+  return () => {
+    doc.removeEventListener("keydown", onKey);
+  };
+}
+function editable(target) {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+}
+
 // srcts/react/module.tsx
 import { Component } from "react";
 import { flushSync } from "react-dom";
@@ -496,14 +652,21 @@ var Boundary = class extends Component {
   }
 };
 export {
+  REDO_SHORTCUTS,
+  UNDO_SHORTCUTS,
+  bindShortcuts,
+  buttonsFromControls,
   outputRenderer,
   reactModule,
+  runButton,
   runCommand,
+  storageControls,
   useBoard,
   useHistory,
   useNotified,
   useOutput,
   useRequest,
   useStatus,
+  useStorageControls,
   useValue
 };

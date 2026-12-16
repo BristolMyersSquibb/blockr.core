@@ -1,6 +1,7 @@
 // The page that core's basic frontend draws: the toolbar, the board's blocks,
 // each stack as a group of its blocks' cards, which the user collapses, the
-// plugins that it shows, and the toasts (./toasts.ts). The dialog of the board
+// plugins that it shows, and the toasts, whose queue createToasts() of
+// `@blockr/core/components` fills (./index.tsx). The dialog of the board
 // options shows over the page, and core's dialog shows the advanced actions
 // that a card's menu opens, such as the block picker.
 // The page follows the board through the store, so a removed block's card
@@ -13,6 +14,7 @@ import type { ReactElement } from "react";
 import { Button, Icon, Text, Toast, ToastContent, ToastRegion } from "@blockr/ui";
 import type { QueuedToast } from "@blockr/ui";
 import { MARKS, SeverityIcon } from "../../card/index.ts";
+import { concerned, isReload } from "../../components/index.ts";
 import { X } from "../../icons/index.ts";
 import { useBoard } from "../../react/index.ts";
 import type { BlockId } from "../../types/board.ts";
@@ -24,7 +26,6 @@ import type { FrontEnd } from "./context.ts";
 import { layoutItems } from "./layout.ts";
 import { OptionsDialog } from "./options.tsx";
 import { Plugins } from "./plugins.tsx";
-import { concerned, isReload, sourcePackage } from "./toasts.ts";
 import { Toolbar } from "./toolbar.tsx";
 
 export function BasicBoard({ front }: { front: FrontEnd }): ReactElement {
@@ -84,7 +85,7 @@ function Page(): ReactElement {
 }
 
 // The toasts, in blockr.ui's ToastRegion, which draws them one above the other
-// in the window's bottom right corner, the latest lowest (./toasts.ts).
+// in the window's bottom right corner, the latest lowest.
 function Toasts(): ReactElement {
   const { core, toasts } = useFrontEnd();
   const board = useBoard(core);
@@ -96,15 +97,17 @@ function Toasts(): ReactElement {
 }
 
 // A toast, blockr.ui's Toast, marked in the colour of its notification's
-// severity at its left: what it concerns, with the package that its source
-// names, its message, and a button that closes it, which shows Lucide's
-// cross. Where core asks for the page to be reloaded, it also offers to
-// reload it.
+// severity at its left: what it concerns, with the package of the module that
+// its source names, its message, and a button that closes it, which shows
+// Lucide's cross. Where core asks for the page to be reloaded, it also offers
+// to reload it.
+// A message's toast is a status, and a warning's or an error's is an alert,
+// which a screen reader reads out at once.
 function ToastItem({ toast, title }: { toast: QueuedToast<Notification>; title: string }): ReactElement {
   const notification = toast.content;
   const { severity } = notification;
   const mark = MARKS[severity];
-  const pkg = sourcePackage(notification);
+  const pkg = notification.source.module?.package;
   return (
     <Toast toast={toast} data-severity={severity} className={`bc:border-l-4 ${LEFT[severity]}`}>
       <span className={`bc:mt-0.5 ${mark.text}`}>

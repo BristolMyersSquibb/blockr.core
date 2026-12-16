@@ -84,6 +84,7 @@ import { ComboBoxItem, Text } from "@blockr/ui";
 
 // srcts/internal/index.ts
 import {
+  ariaShortcuts,
   asError,
   asLogical,
   asNumber,
@@ -92,8 +93,11 @@ import {
   isObject,
   jsonEqual,
   listing,
+  matchesShortcut,
+  onMac,
   own as own2,
-  pickFile
+  pickFile,
+  shortcutLabel
 } from "@blockr/core/util";
 
 // srcts/internal/ids.ts
