@@ -7580,6 +7580,7 @@ function stubBlockContext(given = {}) {
     name: given.name ?? "Block",
     status: given.status ?? READY,
     inputs: given.inputs ?? [],
+    demanded: given.demanded ?? true,
     option: (id2) => optionValue(values, id2, "context")
   });
 }
@@ -8457,6 +8458,14 @@ function createScheduler(options) {
       ...neededBy(oneTimes.value, graph.value)
     ])
   );
+  const demandedBlocks = computed(
+    () => new Set(
+      neededBlocks(
+        graph.value,
+        [...demands.value.values()].map((demand) => ({ blocks: demand.blocks.value, priority: demand.priority }))
+      ).keys()
+    )
+  );
   const state2 = computed(() => [
     board.value,
     registry.value,
@@ -8481,6 +8490,7 @@ function createScheduler(options) {
   const endedError = () => new Error("Another board opened.");
   let idleSince;
   let planned;
+  let demanded = /* @__PURE__ */ new Set();
   let passTimer;
   let wakeTimer;
   function revision() {
@@ -8664,6 +8674,15 @@ function createScheduler(options) {
       );
     }
   });
+  function tell(changed) {
+    for (const fn of [...subscribers]) {
+      try {
+        fn(changed);
+      } catch (error) {
+        log.error(asError(error));
+      }
+    }
+  }
   function schedule() {
     passTimer ??= setTimeout(pass, 0);
   }
@@ -8681,6 +8700,7 @@ function createScheduler(options) {
   }
   function pass() {
     passTimer = void 0;
+    let flips = [];
     batch(() => {
       if (stopped === void 0 && board.value !== void 0) {
         const plan = evaluationPlan({
@@ -8704,8 +8724,16 @@ function createScheduler(options) {
         for (const item2 of plan.send) send(item2);
         wake(plan.wakeAt);
       }
+      const now = board.value === void 0 ? /* @__PURE__ */ new Set() : demandedBlocks.value;
+      flips = flipped(demanded, now);
+      demanded = now;
       planned = state2.value;
     });
+    if (flips.length > 0) {
+      untracked(() => {
+        tell(flips);
+      });
+    }
   }
   function resendable(request) {
     if (request.kind === "output" || request.output !== void 0) return true;
@@ -8714,9 +8742,9 @@ function createScheduler(options) {
     return entry === void 0 || own(entry.requests, request.name)?.action !== true;
   }
   function demanding(id2, owner, blocks, priority) {
-    let demanded;
+    let demanded2;
     if (typeof blocks === "function") {
-      demanded = computed(() => {
+      demanded2 = computed(() => {
         const of = board.value;
         if (of === void 0) return /* @__PURE__ */ new Set();
         return untracked(() => {
@@ -8734,9 +8762,9 @@ function createScheduler(options) {
         });
       });
     } else {
-      demanded = signal(new Set(blocks));
+      demanded2 = signal(new Set(blocks));
     }
-    demands.value = new Map(demands.value).set(id2, { owner, priority, blocks: demanded });
+    demands.value = new Map(demands.value).set(id2, { owner, priority, blocks: demanded2 });
   }
   if (!gated) {
     demanding(++ids2, "blockr.core", (all) => Object.keys(all.blocks), 0);
@@ -8755,13 +8783,7 @@ function createScheduler(options) {
     heard = now;
     if (changed.length > 0) {
       untracked(() => {
-        for (const fn of [...subscribers]) {
-          try {
-            fn(changed);
-          } catch (error) {
-            log.error(asError(error));
-          }
-        }
+        tell(changed);
       });
     }
     if (state2.value !== planned) schedule();
@@ -8833,6 +8855,7 @@ function createScheduler(options) {
       setRevisions(bump(graph.value, revisions.value, /* @__PURE__ */ new Set([id2]), revision));
     }),
     status: (id2) => statuses.peek().get(id2),
+    demanded: (id2) => demanded.has(id2),
     subscribe(fn) {
       const wrapped = (changed) => {
         fn(changed);
@@ -8881,6 +8904,9 @@ function createScheduler(options) {
 }
 function running(sent2) {
   return new Set([...sent2.values()].map((evaluation) => evaluation.block));
+}
+function flipped(before, now) {
+  return [...[...now].filter((id2) => !before.has(id2)), ...[...before].filter((id2) => !now.has(id2))];
 }
 function changedSince(before, now) {
   const changed = [];
@@ -10599,6 +10625,7 @@ function blockHost(deps) {
           (input2) => input2.block === void 0 ? [] : [Object.freeze({ input: input2.input, revision: scheduler.status(input2.block)?.revision ?? 0 })]
         )
       ),
+      demanded: scheduler.demanded(block),
       option: optionReader(
         values,
         named5,
@@ -10730,7 +10757,7 @@ function blockHost(deps) {
   };
 }
 function sameContext(a, b) {
-  return a.name === b.name && a.status === b.status && a.inputs.length === b.inputs.length && a.inputs.every((input2, i) => input2.input === b.inputs[i]?.input && input2.revision === b.inputs[i].revision) && jsonEqual(contextValues.get(a) ?? {}, contextValues.get(b) ?? {});
+  return a.name === b.name && a.status === b.status && a.demanded === b.demanded && a.inputs.length === b.inputs.length && a.inputs.every((input2, i) => input2.input === b.inputs[i]?.input && input2.revision === b.inputs[i].revision) && jsonEqual(contextValues.get(a) ?? {}, contextValues.get(b) ?? {});
 }
 
 // srcts/stubs/mount.ts

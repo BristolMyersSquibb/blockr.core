@@ -315,6 +315,27 @@ describe("a followed request", () => {
     ]);
   });
 
+  test("waits while no demand keeps the block evaluated, and asks once one does", async () => {
+    const host = stubBlockHost(fixture, { context: { demanded: false } });
+    const answers: unknown[] = [];
+    follow(host, "names", { answer: (answer) => answers.push(answer) });
+    host.setContext({ inputs: [{ input: "data", revision: 2 }] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.requested).toHaveLength(0);
+
+    host.setContext({ demanded: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.requested).toHaveLength(1);
+    expect(answers).toEqual([["a", "b", "c"]]);
+
+    // Hidden again, it asks nothing, and shown again with the same inputs, it
+    // keeps the answer it has.
+    host.setContext({ demanded: false });
+    host.setContext({ demanded: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.requested).toHaveLength(1);
+  });
+
   test("asks a board option's request again once what it reads changes", async () => {
     const host = stubOptionHost<string>({
       option: interned("blockr.io", "data_dir"),

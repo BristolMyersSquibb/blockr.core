@@ -70,7 +70,17 @@ export interface Scheduler {
      * is the same object until subscribe() announces that it changed.
      */
     status(id: BlockId): BlockStatus | undefined;
-    /** Calls `fn` after statuses change, with the blocks whose status changed. */
+    /**
+     * Whether a demand keeps the block evaluated: whether the block, or a block
+     * downstream of it, is among the blocks of a demand, such as those of the
+     * view a frontend shows. A one-time evaluation does not count. subscribe()
+     * announces the block when this changes.
+     */
+    demanded(id: BlockId): boolean;
+    /**
+     * Calls `fn` after statuses change, or whether blocks are demanded, with the
+     * blocks whose status or demand changed.
+     */
     subscribe(fn: (changed: readonly BlockId[]) => void): () => void;
     /**
      * Sends an output or a request to R through the client, as the client's own

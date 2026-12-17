@@ -29,8 +29,8 @@ export const READY: BlockStatus = Object.freeze({
 });
 
 /**
- * What a test gives a stub's block context: the block's name, status and
- * linked inputs, and in `options` the values of the board options that the
+ * What a test gives a stub's block context: the block's name, status, linked
+ * inputs and whether a demand keeps it evaluated, and in `options` the values of the board options that the
  * block's class reads, by the package of each and then by its id, as the board
  * holds them, as `{ "blockr.core": { n_rows: 5 } }`.
  */
@@ -41,6 +41,8 @@ export interface StubContext {
   readonly status?: BlockStatus;
   /** The block's linked inputs, none unless given. */
   readonly inputs?: BlockContext["inputs"];
+  /** Whether a demand keeps the block evaluated, true unless given. */
+  readonly demanded?: boolean;
   /**
    * The values of the board options that the block's class reads, by the
    * package of each and then by its id, none unless given.
@@ -48,8 +50,8 @@ export interface StubContext {
   readonly options?: Board["options"];
 }
 
-// A block's context, a ready block named "Block" with no linked inputs and no
-// board options, but for what is given.
+// A block's context, a ready block named "Block" that a demand keeps evaluated,
+// with no linked inputs and no board options, but for what is given.
 // Its option() gives the value of each board option that `options` holds, and
 // throws for any other id, as a block's host throws for a board option that
 // the block's class does not read.
@@ -59,6 +61,7 @@ export function stubBlockContext(given: StubContext = {}): BlockContext {
     name: given.name ?? "Block",
     status: given.status ?? READY,
     inputs: given.inputs ?? [],
+    demanded: given.demanded ?? true,
     option: (id: OptionId): Json => optionValue(values, id, "context"),
   });
 }

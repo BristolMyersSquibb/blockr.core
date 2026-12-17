@@ -162,6 +162,7 @@ function follow(host, name, options) {
     if (released) return;
     const reads = JSON.stringify([source.inputs(), options.args?.() ?? {}, options.reads?.() ?? null]);
     if (reads === asked) return;
+    if (!("option" in host) && !host.context().demanded) return;
     asked = reads;
     ask();
   };
