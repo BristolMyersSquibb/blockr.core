@@ -44,8 +44,8 @@
 // A function of a quick action that throws or rejects, or gives what is no
 // level or no batch, is a fault of the board action's package, which core
 // logs at error, and the menu shows the message in place of the rows.
-// For a level that core refuses, the message names the first property that
-// core refuses, and the row that holds it (checkedLevel(), below).
+// For a level that core refuses, the message names the first member that
+// core refuses, and the row that holds it, if any (checkedLevel(), below).
 // A board action's run, and a multi's apply as the menu closes, fail after the
 // menu has closed. So core tells the user of their faults through a
 // notification of the code board_action_failed, as trigger() does
@@ -374,8 +374,8 @@ const SUBJECTS: Readonly<Record<Part, string>> = {
 
 // What core says of what a part gave, where it is none of what the part
 // gives.
-// If quick or pick gave a value that holds an array of rows, core says
-// instead why that value is not a level (checkedLevel(), below).
+// If quick or pick gave an object with a member rows, core says instead why
+// that object is not a level (checkedLevel(), below).
 const GAVE: Readonly<Record<Part, string>> = {
   quick: 'It gave no level of rows, as { rows: [{ kind: "item", label: "Head", pick: () => [] }] }.',
   pick: "It gave neither a batch of commands nor a level of rows.",
@@ -874,21 +874,21 @@ export function isBatch(value: unknown): value is readonly CommandCall[] {
   return Array.isArray(value) && value.every((call) => isObject(call) && isIdRecord(call.id));
 }
 
-// A property that core checks of a level, of a row or of a choice of a
-// multi: its name, the type of its value, and whether it may be left out.
-type Property = readonly [name: string, type: "string" | "boolean" | "function", optional: boolean];
+// A member that core checks of a level, of a row or of a choice of a multi:
+// its name, the type of its value, and whether it may be left out.
+type Member = readonly [name: string, type: "string" | "boolean" | "function", optional: boolean];
 
-// The properties that core checks of a level, other than its rows.
-// Core does not check its picked, nor an item's advanced: either may be any
-// JSON.
-const LEVEL_PROPERTIES: readonly Property[] = [
+// The members that core checks of a level, other than its rows.
+// Core does not check a level's picked, which may be any JSON.
+const LEVEL_MEMBERS: readonly Member[] = [
   ["title", "string", true],
   ["filter", "boolean", true],
 ];
 
-// The properties that core checks of each kind of row, other than its kind,
-// its label and the choices of a multi (CHOICE_PROPERTIES, below).
-const ROW_PROPERTIES: Readonly<Record<QuickRow["kind"], readonly Property[]>> = {
+// The members that core checks of each kind of row, other than its kind, its
+// label and the choices of a multi.
+// Core does not check an item's advanced, which may be any JSON.
+const ROW_MEMBERS: Readonly<Record<QuickRow["kind"], readonly Member[]>> = {
   item: [
     ["heading", "string", true],
     ["icon", "string", true],
@@ -905,64 +905,77 @@ const ROW_PROPERTIES: Readonly<Record<QuickRow["kind"], readonly Property[]>> = 
   ],
 };
 
-// The properties of a choice of a multi.
-const CHOICE_PROPERTIES: readonly Property[] = [
+const CHOICE_MEMBERS: readonly Member[] = [
   ["id", "string", false],
   ["label", "string", false],
   ["picked", "boolean", false],
 ];
 
-// The level that quick or pick gave, once it is a level of rows of the kinds
-// that core defines, each with its label and its functions.
-// A package in plain JS may give another value, since no type stops it.
-// Then checkedLevel() gives why the value is not such a level, in a sentence
-// that names the first property that core refuses, and the row that holds it.
-// A value that holds no array of rows is not a level at all, and gets
-// undefined, so that the caller says what the function gives instead.
+// The level that quick or pick gave, once core takes it, or else a sentence
+// on why core refuses it.
+// The sentence names the first member that core refuses, and the row that
+// holds that member, if any.
+// A package in plain JS may give any value, since no type stops it.
+// Core takes a level if its title and its filter are of their types or left
+// out, and if its rows are an array of rows that core takes (rowFailure(),
+// below).
+// A value that is not an object, or that has no member rows, is not a level
+// at all.
+// It gives undefined for such a value, and the caller says instead what quick
+// or pick should give (GAVE, above).
 function checkedLevel(value: unknown): { readonly level: QuickLevel } | { readonly why: string } | undefined {
-  if (!isObject(value) || !Array.isArray(value.rows)) return undefined;
-  const rows: readonly unknown[] = value.rows;
-  const why = propertiesFailure(value, LEVEL_PROPERTIES) ?? rows.map(rowFailure).find((found) => found !== undefined);
+  if (!isObject(value) || value.rows === undefined) return undefined;
+  const { rows } = value;
+  const why =
+    membersFailure(value, LEVEL_MEMBERS) ??
+    (Array.isArray(rows) ? rows.map(rowFailure).find((found) => found !== undefined) : "the member rows is not an array");
   return why === undefined ? { level: value as unknown as QuickLevel } : { why: `In the level that it gave, ${why}.` };
 }
 
 // Why core refuses a row of a level, in a clause that names the row by its
 // place in the level and by its label.
-// It gives undefined for a row of a kind that core defines, with its label
-// and its functions.
+// It gives undefined if core takes the row.
+// Core takes a row only if its label is a string that is not empty and its
+// kind is one that core defines.
+// Each member that ROW_MEMBERS lists for that kind must also be of its type,
+// or left out if it is optional (membersFailure(), below).
+// For a multi, core must also take its choices (choicesFailure(), below).
 function rowFailure(row: unknown, index: number): string | undefined {
   if (!isObject(row)) return `${numbered("row", index)} is not an object`;
   const at = numbered("row", index, row.label);
-  if (typeof row.label !== "string") return `the property label of ${at} is not a string`;
-  if (row.label === "") return `the property label of ${at} is empty`;
-  const properties = typeof row.kind === "string" ? own(ROW_PROPERTIES, row.kind) : undefined;
-  if (properties === undefined) return `the property kind of ${at} is not one of ${quoted(Object.keys(ROW_PROPERTIES))}`;
-  return propertiesFailure(row, properties, at) ?? (row.kind === "multi" ? choicesFailure(row.choices, at) : undefined);
+  if (typeof row.label !== "string") return `the member label of ${at} is not a string`;
+  if (row.label === "") return `the member label of ${at} is empty`;
+  const members = typeof row.kind === "string" ? own(ROW_MEMBERS, row.kind) : undefined;
+  if (members === undefined) return `the member kind of ${at} is not one of ${quoted(Object.keys(ROW_MEMBERS))}`;
+  return membersFailure(row, members, at) ?? (row.kind === "multi" ? choicesFailure(row.choices, at) : undefined);
 }
 
-// Why core refuses the choices of a multi, in a clause that names the multi
-// as given, and the choice by its place among them and by its label.
-// It gives undefined if the choices are an array of choices that core takes.
+// Why core refuses the choices of a multi, in a clause that names the multi.
+// If core refuses a choice, the clause also names the first such choice by
+// its place among the choices and by its label.
+// It gives undefined if the choices are an array of objects whose members are
+// of the types that CHOICE_MEMBERS gives.
 function choicesFailure(choices: unknown, multi: string): string | undefined {
-  if (!Array.isArray(choices)) return `the property choices of ${multi} is not an array`;
+  if (!Array.isArray(choices)) return `the member choices of ${multi} is not an array`;
   return choices
     .map((choice: unknown, index) =>
       isObject(choice)
-        ? propertiesFailure(choice, CHOICE_PROPERTIES, `${numbered("choice", index, choice.label)} of ${multi}`)
+        ? membersFailure(choice, CHOICE_MEMBERS, `${numbered("choice", index, choice.label)} of ${multi}`)
         : `${numbered("choice", index)} of ${multi} is not an object`,
     )
     .find((found) => found !== undefined);
 }
 
-// Why core refuses a property of an object, in a clause that names the first
-// property that is not of its type, and the object, if the caller names it.
-// It gives undefined if each property is of its type, or is an optional
-// property that the object leaves out.
-function propertiesFailure(object: Readonly<Record<string, unknown>>, properties: readonly Property[], of?: string): string | undefined {
-  const failed = properties.find(([name, type, optional]) => typeof object[name] !== type && !(optional && object[name] === undefined));
+// Why core refuses a member of an object, in a clause that names the first of
+// the members that are not of their type, and the object, if the caller
+// names it.
+// It gives undefined if each of the members is of its type, or is optional
+// and left out of the object.
+function membersFailure(object: Readonly<Record<string, unknown>>, members: readonly Member[], of?: string): string | undefined {
+  const failed = members.find(([name, type, optional]) => typeof object[name] !== type && !(optional && object[name] === undefined));
   if (failed === undefined) return undefined;
   const [name, type] = failed;
-  return `the property ${name}${of === undefined ? "" : ` of ${of}`} is not a ${type}`;
+  return `the member ${name}${of === undefined ? "" : ` of ${of}`} is not a ${type}`;
 }
 
 // A row or a choice by its place, counted from 1, and by its label, if it

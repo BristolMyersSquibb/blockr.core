@@ -161,8 +161,8 @@ Core runs every menu by the rules of a quick action, in `openMenu()` of [`quick.
 
 A function of a quick action that throws, or returns what is no level or no batch, is a fault of the board action's package.
 Core logs it at error, and the menu shows the message in place of the rows.
-If `quick()` or `pick()` returns a level that core refuses, the message names the first property that core refuses and the row that holds it.
-Core names the row by its place in the level, counted from 1, and by its label, as in `In the level that it gave, the property checked of row 3 ("Snap to grid") is not a boolean.`
+If `quick()` or `pick()` returns a level that core refuses, the message names the first member that core refuses and the row that holds it, if any.
+Core names the row by its place in the level, counted from 1, and by its label, as in `In the level that it gave, the member checked of row 3 ("Snap to grid") is not a boolean.`
 A board action's `run()` and a multi's [`apply()`](typescript/Board-actions.html#quickrow) run after the menu has closed.
 So core tells the user of their faults through a notification of the code `board_action_failed`.
 

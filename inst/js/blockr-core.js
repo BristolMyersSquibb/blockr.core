@@ -8184,11 +8184,11 @@ function nameRow(value2, submit) {
 function isBatch2(value2) {
   return Array.isArray(value2) && value2.every((call) => isObject2(call) && isIdRecord(call.id));
 }
-var LEVEL_PROPERTIES = [
+var LEVEL_MEMBERS = [
   ["title", "string", true],
   ["filter", "boolean", true]
 ];
-var ROW_PROPERTIES = {
+var ROW_MEMBERS = {
   item: [
     ["heading", "string", true],
     ["icon", "string", true],
@@ -8204,37 +8204,37 @@ var ROW_PROPERTIES = {
     ["submit", "function", false]
   ]
 };
-var CHOICE_PROPERTIES = [
+var CHOICE_MEMBERS = [
   ["id", "string", false],
   ["label", "string", false],
   ["picked", "boolean", false]
 ];
 function checkedLevel(value2) {
-  if (!isObject2(value2) || !Array.isArray(value2.rows)) return void 0;
-  const rows = value2.rows;
-  const why = propertiesFailure(value2, LEVEL_PROPERTIES) ?? rows.map(rowFailure).find((found) => found !== void 0);
+  if (!isObject2(value2) || value2.rows === void 0) return void 0;
+  const { rows } = value2;
+  const why = membersFailure(value2, LEVEL_MEMBERS) ?? (Array.isArray(rows) ? rows.map(rowFailure).find((found) => found !== void 0) : "the member rows is not an array");
   return why === void 0 ? { level: value2 } : { why: `In the level that it gave, ${why}.` };
 }
 function rowFailure(row, index) {
   if (!isObject2(row)) return `${numbered("row", index)} is not an object`;
   const at = numbered("row", index, row.label);
-  if (typeof row.label !== "string") return `the property label of ${at} is not a string`;
-  if (row.label === "") return `the property label of ${at} is empty`;
-  const properties = typeof row.kind === "string" ? own2(ROW_PROPERTIES, row.kind) : void 0;
-  if (properties === void 0) return `the property kind of ${at} is not one of ${quoted(Object.keys(ROW_PROPERTIES))}`;
-  return propertiesFailure(row, properties, at) ?? (row.kind === "multi" ? choicesFailure(row.choices, at) : void 0);
+  if (typeof row.label !== "string") return `the member label of ${at} is not a string`;
+  if (row.label === "") return `the member label of ${at} is empty`;
+  const members = typeof row.kind === "string" ? own2(ROW_MEMBERS, row.kind) : void 0;
+  if (members === void 0) return `the member kind of ${at} is not one of ${quoted(Object.keys(ROW_MEMBERS))}`;
+  return membersFailure(row, members, at) ?? (row.kind === "multi" ? choicesFailure(row.choices, at) : void 0);
 }
 function choicesFailure(choices, multi) {
-  if (!Array.isArray(choices)) return `the property choices of ${multi} is not an array`;
+  if (!Array.isArray(choices)) return `the member choices of ${multi} is not an array`;
   return choices.map(
-    (choice, index) => isObject2(choice) ? propertiesFailure(choice, CHOICE_PROPERTIES, `${numbered("choice", index, choice.label)} of ${multi}`) : `${numbered("choice", index)} of ${multi} is not an object`
+    (choice, index) => isObject2(choice) ? membersFailure(choice, CHOICE_MEMBERS, `${numbered("choice", index, choice.label)} of ${multi}`) : `${numbered("choice", index)} of ${multi} is not an object`
   ).find((found) => found !== void 0);
 }
-function propertiesFailure(object2, properties, of) {
-  const failed2 = properties.find(([name4, type2, optional]) => typeof object2[name4] !== type2 && !(optional && object2[name4] === void 0));
+function membersFailure(object2, members, of) {
+  const failed2 = members.find(([name4, type2, optional]) => typeof object2[name4] !== type2 && !(optional && object2[name4] === void 0));
   if (failed2 === void 0) return void 0;
   const [name3, type] = failed2;
-  return `the property ${name3}${of === void 0 ? "" : ` of ${of}`} is not a ${type}`;
+  return `the member ${name3}${of === void 0 ? "" : ` of ${of}`} is not a ${type}`;
 }
 function numbered(what, index, label) {
   const at = `${what} ${String(index + 1)}`;
