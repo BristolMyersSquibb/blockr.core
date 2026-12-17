@@ -2282,16 +2282,22 @@
   It gets the board action’s label as a title, the target, a `mount()`
   and a `close()`, and mounts the advanced action once. It returns the
   function that core calls once the advanced action ends. The place then
-  closes. The call
-  `core.boardActions.mountAdvanced(el, id, target, picked)` renders an
-  advanced action in a plugin’s own room, where `done()` runs the batch
-  and core renders the advanced action again. Where a board object that
-  the target names leaves the board, core ends the advanced action, as a
-  `done()` without a batch does. The `advanced()` of `stubCore()` gives
-  the advanced action that core’s dialog shows, and `StubMenu` gains
-  `openAdvanced()`, which clicks an open icon
+  closes. Core renders the advanced action once the work in which the
+  place called `mount()` is done. It unmounts the advanced action once
+  the work is done in which the place called `close()` or the cleanup
+  that `mount()` returned. So a place may call them from a React effect.
+  The call `core.boardActions.mountAdvanced(el, id, target, picked)`
+  renders an advanced action in a plugin’s own room, where `done()` runs
+  the batch and core renders the advanced action again. Core waits in
+  the same way before it renders or unmounts what `mountAdvanced()`
+  mounts. Where a board object that the target names leaves the board,
+  core ends the advanced action, as a `done()` without a batch does. The
+  `advanced()` of `stubCore()` gives the advanced action that core’s
+  dialog shows, and `StubMenu` gains `openAdvanced()`, which clicks an
+  open icon
   ([\#744](https://github.com/BristolMyersSquibb/blockr.core/issues/744),
-  [\#961](https://github.com/BristolMyersSquibb/blockr.core/issues/961)).
+  [\#961](https://github.com/BristolMyersSquibb/blockr.core/issues/961),
+  [\#964](https://github.com/BristolMyersSquibb/blockr.core/issues/964)).
 
 - Core registers its four board actions that add a block: Add block on
   the board, Append block and Prepend block on a block, and Insert block
