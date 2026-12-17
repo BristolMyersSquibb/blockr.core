@@ -231,7 +231,7 @@ export interface OutputRequest extends Traced {
     block: BlockId;
     revision: number;
     options: Record<string, Record<string, Json>>;
-    info: OutputInfo;
+    info: Partial<OutputInfo>;
     params: Record<string, Json>;
 }
 /**

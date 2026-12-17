@@ -128,6 +128,15 @@ export interface RegistryEntry {
     readonly id: string;
   }[];
   /**
+   * The fields of the output's info that the output family that the class
+   * names reads, with those of the families that it hands its results to,
+   * which R names in every entry, as plot_output names the size, the pixel
+   * ratio, the colours and the font. Core sends only those fields with an
+   * output request, and asks again only when one of them changes. Unset, as
+   * from an older R: every field.
+   */
+  readonly output_info?: readonly string[];
+  /**
    * The renderers of the class's outputs: that of the output family that the
    * class names, and of each family that it hands its results to, each the
    * one that the deployment names for the family in the blockr option

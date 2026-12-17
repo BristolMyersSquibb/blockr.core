@@ -731,6 +731,7 @@ proto_registry <- function(...) {
         datasets = proto_request(state_args = "package")
       ),
       output_options = I(list(pkg_id("blockr.core", "n_rows"))),
+      output_info = I(character()),
       renderers = I(list(proto_renderer("table")))
     ),
     head_block = obj(
@@ -775,6 +776,7 @@ proto_registry <- function(...) {
       options = I(list()),
       requests = obj(n_max = proto_request("data")),
       output_options = I(list(pkg_id("blockr.core", "n_rows"))),
+      output_info = I(character()),
       renderers = I(list(proto_renderer("table")))
     ),
     merge_block = obj(
@@ -816,6 +818,7 @@ proto_registry <- function(...) {
       options = I(list()),
       requests = obj(shared = proto_request(c("x", "y"))),
       output_options = I(list(pkg_id("blockr.core", "n_rows"))),
+      output_info = I(character()),
       renderers = I(list(proto_renderer("table")))
     ),
     subset_block = obj(
@@ -849,6 +852,7 @@ proto_registry <- function(...) {
       options = I(list()),
       requests = obj(),
       output_options = I(list(pkg_id("blockr.core", "n_rows"))),
+      output_info = I(character()),
       renderers = I(list(proto_renderer("table")))
     ),
     rbind_block = obj(
@@ -874,6 +878,7 @@ proto_registry <- function(...) {
       options = I(list()),
       requests = obj(),
       output_options = I(list(pkg_id("blockr.core", "n_rows"))),
+      output_info = I(character()),
       renderers = I(list(proto_renderer("table")))
     ),
     scatter_block = obj(
@@ -902,6 +907,9 @@ proto_registry <- function(...) {
       options = I(list()),
       requests = obj(columns = proto_request("data")),
       output_options = I(list()),
+      output_info = I(c(
+        "width", "height", "pixel_ratio", "bg", "fg", "accent", "font"
+      )),
       renderers = I(list(proto_renderer("plot")))
     ),
     upload_block = obj(
@@ -925,6 +933,7 @@ proto_registry <- function(...) {
       options = I(list()),
       requests = obj(upload = proto_request(action = TRUE, file = TRUE)),
       output_options = I(list()),
+      output_info = I(character()),
       renderers = I(list(proto_renderer("text")))
     )
   )

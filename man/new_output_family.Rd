@@ -4,7 +4,14 @@
 \alias{new_output_family}
 \title{Output families}
 \usage{
-new_output_family(fun, class, options = NULL, renderer = NULL, families = NULL)
+new_output_family(
+  fun,
+  class,
+  options = NULL,
+  renderer = NULL,
+  families = NULL,
+  info = character()
+)
 }
 \arguments{
 \item{fun}{The function that makes an output from the result, with the
@@ -25,6 +32,10 @@ makes, made by \code{\link[=new_renderer]{new_renderer()}}}
 \item{families}{The families that \code{fun} hands its results to, a family or
 a list of them, or \code{TRUE} for every family that the available packages
 list}
+
+\item{info}{The fields of the output's \code{info} that \code{fun} reads, any of
+\code{"width"}, \code{"height"}, \code{"pixel_ratio"}, \code{"bg"}, \code{"fg"}, \code{"accent"} and
+\code{"font"}, none unless given}
 }
 \value{
 The function \code{fun}, of class \code{class}, \code{output_family} and
@@ -77,6 +88,16 @@ A family may do both, and an output of a class that neither the family nor
 a family that it names draws is an error.
 A family that is a generic stays one, since S3 registers its methods and
 dispatches on the result as it does for any generic.
+
+A family names in \code{info} the fields of the output's \code{info} that \code{fun}
+reads, as \code{plot_output} names the size, the pixel ratio, the colors and the
+font it draws its PNG with.
+R names them in the entry of each block class that names the family, beside
+those of the families that it hands its results to, and the client sends
+only those fields, and asks for an output again only when one of them
+changes.
+A family that reads none, as \code{table_output}, is not asked again when its
+element changes size.
 
 A family that takes results of any class, as a code block's family does, is
 open.

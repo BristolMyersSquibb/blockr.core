@@ -9696,6 +9696,8 @@ function mountOutput(deps, el, block) {
   const controller = new AbortController();
   const ended = () => controller.signal.aborted;
   const outputOptions = (entry.output_options ?? []).map(internedRecord);
+  const infoFields = entry.output_info === void 0 ? void 0 : new Set(entry.output_info);
+  const readInfo = (measured) => infoFields === void 0 ? measured : Object.fromEntries(Object.entries(measured).filter(([field]) => infoFields.has(field)));
   const className = idText(entry);
   const expected = /* @__PURE__ */ new Map();
   const ready = /* @__PURE__ */ new Map();
@@ -9768,7 +9770,7 @@ function mountOutput(deps, el, block) {
     if (ids2.some((id2) => nestedValue(store.board().options, id2) === void 0)) return void 0;
     const status = scheduler.status(block);
     if (status?.status !== "ready") return void 0;
-    return { asked: { revision: status.revision, options: values(ids2), info, params: shelf.params }, ids: ids2 };
+    return { asked: { revision: status.revision, options: values(ids2), info: readInfo(info), params: shelf.params }, ids: ids2 };
   }
   function fits2(asked, want, ids2) {
     if (asked.revision !== want.revision || !jsonEqual(asked.info, want.info)) return false;
@@ -16472,6 +16474,7 @@ var hello_default = {
               }
             },
             output_options: [{ package: "blockr.core", id: "n_rows" }],
+            output_info: [],
             renderers: [
               {
                 package: "blockr.core",
@@ -16517,6 +16520,7 @@ var hello_default = {
               n_max: { inputs: ["data"], state_args: [], options: [] }
             },
             output_options: [{ package: "blockr.core", id: "n_rows" }],
+            output_info: [],
             renderers: [
               {
                 package: "blockr.core",
@@ -16574,6 +16578,7 @@ var hello_default = {
               }
             },
             output_options: [{ package: "blockr.core", id: "n_rows" }],
+            output_info: [],
             renderers: [
               {
                 package: "blockr.core",
@@ -16610,6 +16615,7 @@ var hello_default = {
             options: [],
             requests: {},
             output_options: [{ package: "blockr.core", id: "n_rows" }],
+            output_info: [],
             renderers: [
               {
                 package: "blockr.core",
@@ -16660,6 +16666,7 @@ var hello_default = {
               }
             },
             output_options: [],
+            output_info: ["width", "height", "pixel_ratio", "bg", "fg", "accent", "font"],
             renderers: [
               {
                 package: "blockr.core",
@@ -16706,6 +16713,7 @@ var hello_default = {
             options: [],
             requests: {},
             output_options: [{ package: "blockr.core", id: "n_rows" }],
+            output_info: [],
             renderers: [
               {
                 package: "blockr.core",
@@ -16743,6 +16751,7 @@ var hello_default = {
               }
             },
             output_options: [],
+            output_info: [],
             renderers: [
               {
                 package: "blockr.core",

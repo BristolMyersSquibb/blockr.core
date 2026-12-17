@@ -88,8 +88,8 @@ package_versions <- function(packages) {
 # state that the module ships, the name a new block gets where its
 # constructor gets none, the state a new block starts
 # with, the board options that its UI module reads itself,
-# its requests, the board options that its output family reads and the
-# renderers of its outputs, `renderers` from `entry_renderers()`. A class whose
+# its requests, the board options that its output family reads, the fields of
+# the output's info that it reads and the renderers of its outputs, `renderers` from `entry_renderers()`. A class whose
 # module ships no schema has the empty schema, which allows any state, and its
 # state is written bare, so that its module takes a value of length one in
 # either form. An open family reads the board options of the families that the
@@ -126,6 +126,9 @@ registry_entry_reply <- function(x, renderers = entry_renderers(x, families),
       requests = as_json_object(lapply(x[["requests"]], request_entry_reply)),
       output_options = I(
         family_option_ids(x[["block_class"]][["output"]], families)
+      ),
+      output_info = I(
+        family_info_fields(x[["block_class"]][["output"]], families)
       ),
       renderers = I(lapply(unname(renderers), output_renderer_reply))
     )
