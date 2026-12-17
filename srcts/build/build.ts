@@ -120,8 +120,8 @@
 //   too, as page-map.json.
 //   The build writes it with writePageMap() of `@blockr/ui/docs`, from the
 //   map of pages in typedoc.config.ts.
-//   The references of other packages link the declarations of core that they
-//   name through this map, as the dock's reference links Json and Patch.
+//   The references of other packages link core's declarations through this
+//   map, as the dock's reference links Json and Patch.
 // - The licenses of what the files in inst/js, inst/types and inst/ids hold
 //   from other projects go into LICENSES in each of these directories.
 //   The build writes each with licenses() of @blockr/ui/build, from the npm

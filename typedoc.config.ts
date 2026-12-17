@@ -28,7 +28,13 @@ import type { Application } from "typedoc";
 // the entry does not export.
 // Core's build writes the map of these pages into inst/types as well, with
 // writePageMap() of `@blockr/ui/docs`, so that the references of other
-// packages link each declaration of core that they name.
+// packages link the declarations of core that they name.
+// The map gives each name the first page that lists it.
+// Two pairs of declarations that the entries export share a name:
+// `@blockr/core` and `@blockr/core/binding` each export a Change, and
+// `@blockr/core/react` and `@blockr/core/stubs` each export an Answered.
+// The references of other packages link the second of each pair to the page
+// of the first.
 export const reference: Reference = {
   "@blockr/core": {
     source: "srcts/index.ts",

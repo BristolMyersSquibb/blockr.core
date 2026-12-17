@@ -457,7 +457,10 @@ Each link names the commit that the reference is built from.
 The plugin warns about a message that the pages name, but that `messages` in `typedoc.config.ts` gives no section.
 
 Core's build writes the map of core's pages into `inst/types`, as `page-map.json` ([How the build runs](#how-the-build-runs)).
-The references of other packages link the declarations of core that they name through this map, as the dock's reference links `Json` and `Patch`.
+The references of other packages link core's declarations through this map, as the dock's reference links `Json` and `Patch`.
+The map gives each name one page, the first that lists it.
+Two pairs of declarations that core's entries export share a name: the store's `Change` and the binding's, and the `Answered` of the React SDK and that of the stubs.
+The references of other packages link the binding's `Change` to the page of the store's, and the stubs' `Answered` to the React SDK's.
 
 When pkgdown builds an article, downlit links each code span that holds a call without arguments to the help page of an R function of that name, if core or base R has one.
 It leaves a span in a link alone.
