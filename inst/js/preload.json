@@ -79,7 +79,7 @@
     "@blockr/core/util",
     "@blockr/core/ids"
   ],
-  "board-845f3d53.js": [
+  "board-054d00d8.js": [
     "react-dom",
     "react-dom/client",
     "@blockr/ui",

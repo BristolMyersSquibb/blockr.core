@@ -153,8 +153,7 @@ Core runs every menu by the rules of a quick action, in `openMenu()` of [`quick.
   It drops them on Escape.
 - A text row refuses a value in place, with what its `check()` returns, once the user has tried to submit it.
   It submits on Enter.
-- A level with a filter narrows its rows by their labels, details and `search` texts as the user types, and Enter picks the first item left.
-  The row does not show its `search` texts, such as a block class's description and keywords.
+- A level with a filter narrows its rows by their labels and details as the user types, and Enter picks the first item left.
 - While a promise of `quick()` or `pick()` is pending, the menu shows that it is loading.
   Where the promise rejects, the menu shows the error's message in place of the rows.
 - Where the board action has an advanced action, each level shows the open icon.

@@ -33,10 +33,10 @@
 // - A text row refuses a value in place, with what its check returns, once
 //   the user has tried to submit it, and from then on as the user types. It
 //   submits on Enter.
-// - The filter narrows the rows by their labels, details and search texts as
-//   the user types, and a multi's choices by their labels.
-//   Enter in the filter picks the first item left, or ticks the first choice
-//   left if a multi comes first.
+// - The filter narrows the rows by their labels and details as the user
+//   types, and a multi's choices by their labels. Enter in the filter picks
+//   the first item left, or ticks the first choice left where a multi comes
+//   first.
 // - Where quick or pick returns a promise, the menu shows at the same spot
 //   that it is loading until the promise resolves, and the error's message in
 //   place of the rows where the promise rejects. Escape goes back as from any
@@ -102,12 +102,6 @@ export type QuickRow =
       readonly icon?: string;
       /** What the row shows at its end. */
       readonly detail?: string;
-      /**
-       * Texts by which the filter finds the row besides its label and its
-       * detail, as a block class's description and keywords.
-       * The row does not show them.
-       */
-      readonly search?: readonly string[];
       /**
        * Its category, which is that of its board action in the menu of a
        * target.
@@ -815,14 +809,14 @@ function ticks(current: Entry, index: number, row: MultiRow): ReadonlySet<string
   return current.ticks.get(index) ?? new Set(row.choices.filter((choice) => choice.picked).map(({ id }) => id));
 }
 
-// The rows of the level that the filter's text leaves, folded: an item if its
-// label, its detail or one of its search texts holds the text, a multi whose
-// label holds it, with its choices, or a multi with those of its choices whose
-// labels hold it, and every text row.
+// The rows of the level that the filter's text leaves, folded: an item whose
+// label or detail holds the text, a multi whose label holds it, with its
+// choices, or a multi with those of its choices whose labels hold it, and
+// every text row.
 function filtered(level: QuickLevel, query: string): readonly Showing[] {
   return level.rows.flatMap((row, index): Showing[] => {
     if (query === "" || row.kind === "text") return [{ row, index }];
-    if (row.kind === "item") return [row.label, row.detail ?? "", ...(row.search ?? [])].some((text) => folded(text).includes(query)) ? [{ row, index }] : [];
+    if (row.kind === "item") return [row.label, row.detail ?? ""].some((text) => folded(text).includes(query)) ? [{ row, index }] : [];
     if (folded(row.label).includes(query)) return [{ row, index }];
     const choices = row.choices.filter((choice) => folded(choice.label).includes(query));
     return choices.length === 0 ? [] : [{ row, index, choices }];
@@ -891,8 +885,7 @@ function isRow(row: unknown): boolean {
       return (
         typeof row.pick === "function" &&
         [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) &&
-        optional(row.checked, "boolean") &&
-        (row.search === undefined || (Array.isArray(row.search) && row.search.every((text) => typeof text === "string")))
+        optional(row.checked, "boolean")
       );
     case "multi":
       return (

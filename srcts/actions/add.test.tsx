@@ -166,7 +166,7 @@ const ALL = [
 const TAKING = ALL.filter(([category]) => category !== "input");
 
 describe("the quick actions of the board actions that add a block", () => {
-  test("list a row for each block class under the heading of its category, with the class's icon and its package, which the filter narrows by the texts by which the picker finds a class, and offer the open icon", async () => {
+  test("list a row for each block class under the heading of its category, with the class's icon and its package, which the filter narrows by the label and the package, and offer the open icon", async () => {
     const s = await stubbed();
     const { menu } = triggered(s, ADD, { board: true });
 
@@ -185,15 +185,6 @@ describe("the quick actions of the board actions that add a block", () => {
     expect(menu.level()?.rows.map((row) => row.label)).toEqual(["scatter plot block"]);
     menu.type("core");
     expect(menu.level()?.rows).toHaveLength(ALL.length);
-    // Besides the class's name and package, the filter finds a class by its
-    // description, its keywords, its registry id and its category, as the
-    // picker does.
-    for (const query of ["data head", "limit", "head_block"]) {
-      menu.type(query);
-      expect(menu.level()?.rows.map((row) => row.label)).toEqual(["head/tail block"]);
-    }
-    menu.type("transform");
-    expect(menu.level()?.rows.map((row) => row.label)).toEqual(ALL.filter(([category]) => category === "transform").map(([, name]) => name));
     menu.escape();
     expect(menu.closed()).toBe(true);
   });

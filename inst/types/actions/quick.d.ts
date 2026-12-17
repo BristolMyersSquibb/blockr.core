@@ -35,12 +35,6 @@ export type QuickRow = {
     /** What the row shows at its end. */
     readonly detail?: string;
     /**
-     * Texts by which the filter finds the row besides its label and its
-     * detail, as a block class's description and keywords.
-     * The row does not show them.
-     */
-    readonly search?: readonly string[];
-    /**
      * Its category, which is that of its board action in the menu of a
      * target.
      */

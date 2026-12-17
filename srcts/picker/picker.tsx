@@ -72,7 +72,7 @@ import type { Json } from "../types/json.ts";
 import type { RegistryEntry } from "../types/registry.ts";
 import { classes, drawForm, identifier, Refusal, useEdits, useSearch } from "../ui/index.ts";
 import type { Done } from "../ui/index.ts";
-import { blockClasses, classTexts, inputNameError, namesInto, own } from "../internal/index.ts";
+import { blockClasses, inputNameError, namesInto, own } from "../internal/index.ts";
 import type { ClassItem } from "../internal/index.ts";
 
 // Where the new block goes: on its own, after a block, before a block, or on
@@ -127,7 +127,12 @@ export function BlockPicker({ core, mode, done, filter = "", autofocus = false }
   // class has an input.
   const takes = mode.kind === "after" || mode.kind === "on";
   const options = useMemo(() => blockClasses(registry, (entry) => !takes || entry.inputs.length > 0), [registry, takes]);
-  const search = useSearch(options, classTexts, "No block class to pick.", filter);
+  const search = useSearch(
+    options,
+    (item) => [item.name, item.description, item.registryId.id, item.category, item.pkg ?? "", ...item.keywords],
+    "No block class to pick.",
+    filter,
+  );
   const pickedItem = picked === undefined ? undefined : options.find((item) => item.key === picked);
   const entry = pickedItem === undefined ? undefined : registry.get(pickedItem.registryId);
   const link = useBoard(core, (board) => linkChoice(mode, board, core.blockRegistry(), entry));

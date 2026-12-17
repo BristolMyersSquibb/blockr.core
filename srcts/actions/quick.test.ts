@@ -411,12 +411,12 @@ describe("a quick action", () => {
     expect(menu.closed()).toBe(true);
   });
 
-  test("narrows the rows by their labels, details and search texts with its filter, without regard to case or accents, narrows a multi's choices, keeps text rows, and picks the first item left on Enter", async () => {
+  test("narrows the rows by their labels and details with its filter, without regard to case or accents, narrows a multi's choices, keeps text rows, and picks the first item left on Enter", async () => {
     const asks = asking({
       filter: true,
       rows: [
         item("Café", () => rename("Café"), { detail: "drinks" }),
-        item("Head", () => rename("Head"), { detail: "rows", search: ["first", "limit"] }),
+        item("Head", () => rename("Head"), { detail: "rows" }),
         item("Filter", () => rename("Filter"), { heading: "Transform" }),
         {
           kind: "multi",
@@ -438,13 +438,6 @@ describe("a quick action", () => {
     expect(labels(menu)).toEqual(["Café", "Name"]);
     menu.type("rows");
     expect(labels(menu)).toEqual(["Head", "Name"]);
-    // The filter finds an item by one of its search texts too, which the row
-    // does not show.
-    menu.type("LIMIT");
-    expect(menu.get().rows).toEqual([
-      { kind: "item", label: "Head", detail: "rows" },
-      { kind: "text", label: "Name", value: "" },
-    ]);
     menu.type("pet");
     expect(menu.get().rows).toEqual([
       { kind: "multi", label: "Columns", choices: [{ id: "petal", label: "Petal", picked: false }] },
@@ -495,19 +488,6 @@ describe("a quick action", () => {
       'The quick action of the board action "asks_action of blockr.test" failed: It gave no level of rows, as { rows: [{ kind: "item", label: "Head", pick: () => [] }] }.',
       'A row of the quick action of the board action "asks_action of blockr.test" failed: bang',
       'A row of the quick action of the board action "asks_action of blockr.test" failed: It gave neither a batch of commands nor a level of rows.',
-    ]);
-  });
-
-  test("takes rows whose search texts are not a list of strings for no level of rows", () => {
-    const reported = logged();
-    const shown = ["first", ["first", 1]].map(
-      (search) => opened({ action: asking(() => ({ rows: [item("Head", () => [], { search: search as string[] })] })) }).menu.get().error,
-    );
-    reported.restore();
-
-    expect(shown).toEqual([
-      'It gave no level of rows, as { rows: [{ kind: "item", label: "Head", pick: () => [] }] }.',
-      'It gave no level of rows, as { rows: [{ kind: "item", label: "Head", pick: () => [] }] }.',
     ]);
   });
 

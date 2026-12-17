@@ -49,8 +49,7 @@ export function inputNameError(value: string, taken: readonly string[]): string 
 
 // A block class as the select and the quick actions that add a block offer
 // it: by its name, with its description, its icon and its package, under its
-// category, and found by those, by its keywords and by its registry id too
-// (classTexts(), below).
+// category, and found by those, by its keywords and by its registry id too.
 export interface ClassItem {
   // The class's registry id, as core's table holds it.
   readonly registryId: RegistryId;
@@ -75,13 +74,6 @@ export function blockClasses(registry: BlockRegistry, keep: (entry: RegistryEntr
     .filter(([, entry]) => keep(entry))
     .map(([registryId, entry]) => classItem(registryId, entry))
     .sort(byGroupAndName);
-}
-
-// The texts by which the picker and the quick actions that add a block find a
-// block class: its name, its description, the id of its registry id, its
-// category, its package and its keywords.
-export function classTexts(item: ClassItem): readonly string[] {
-  return [item.name, item.description, item.registryId.id, item.category, item.pkg ?? "", ...item.keywords];
 }
 
 function classItem(registryId: RegistryId, entry: RegistryEntry): ClassItem {

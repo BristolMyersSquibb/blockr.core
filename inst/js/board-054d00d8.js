@@ -162,9 +162,6 @@ function inputNameError(value2, taken) {
 function blockClasses(registry, keep = () => true) {
   return [...registry].filter(([, entry]) => keep(entry)).map(([registryId2, entry]) => classItem(registryId2, entry)).sort(byGroupAndName);
 }
-function classTexts(item) {
-  return [item.name, item.description, item.registryId.id, item.category, item.pkg ?? "", ...item.keywords];
-}
 function classItem(registryId2, entry) {
   return {
     registryId: registryId2,
@@ -574,7 +571,12 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   const [busy, setBusy] = useState7(false);
   const takes = mode.kind === "after" || mode.kind === "on";
   const options = useMemo2(() => blockClasses(registry, (entry2) => !takes || entry2.inputs.length > 0), [registry, takes]);
-  const search = useSearch(options, classTexts, "No block class to pick.", filter);
+  const search = useSearch(
+    options,
+    (item) => [item.name, item.description, item.registryId.id, item.category, item.pkg ?? "", ...item.keywords],
+    "No block class to pick.",
+    filter
+  );
   const pickedItem = picked === void 0 ? void 0 : options.find((item) => item.key === picked);
   const entry = pickedItem === void 0 ? void 0 : registry.get(pickedItem.registryId);
   const link = useBoard(core, (board) => linkChoice(mode, board, core.blockRegistry(), entry));

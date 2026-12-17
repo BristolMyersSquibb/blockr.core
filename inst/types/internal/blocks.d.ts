@@ -17,4 +17,3 @@ export interface ClassItem {
     readonly keywords: readonly string[];
 }
 export declare function blockClasses(registry: BlockRegistry, keep?: (entry: RegistryEntry) => boolean): ClassItem[];
-export declare function classTexts(item: ClassItem): readonly string[];

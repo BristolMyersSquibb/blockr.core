@@ -71,7 +71,7 @@ import type { AddMode } from "../picker/index.ts";
 import type { BlockId, Board, RegistryId } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { RegistryEntry } from "../types/registry.ts";
-import { blockClasses, classTexts, interned, own } from "../internal/index.ts";
+import { blockClasses, interned, own } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 import type { AdvancedModule } from "./advanced.ts";
 import { BLOCK } from "./icons.ts";
@@ -171,11 +171,9 @@ function hasInput(entry: RegistryEntry): boolean {
 }
 
 // The level of a quick action that adds a block: a filter, and a row for each
-// block class of the block registry, only those with an input if `taking` is
-// true.
-// The filter finds a class by the texts by which the picker finds it.
-// Picking a row mints the new block's id and runs the batch that `batch`
-// returns for the class, the id and the board as it is then.
+// block class of the block registry, only those with an input where `taking`
+// is true. Picking a row mints the new block's id and runs the batch that
+// `batch` returns for the class, the id and the board as it is then.
 function classLevel(
   core: CoreApi,
   taking: boolean,
@@ -190,7 +188,6 @@ function classLevel(
       heading: item.category,
       ...(item.icon === "" ? {} : { icon: item.icon }),
       ...(item.pkg === null ? {} : { detail: item.pkg }),
-      search: classTexts(item),
       pick() {
         const entry = registry.get(item.registryId);
         const board = core.store.board();

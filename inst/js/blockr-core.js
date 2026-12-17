@@ -370,9 +370,6 @@ function inputNameError(value2, taken) {
 function blockClasses(registry, keep = () => true) {
   return [...registry].filter(([, entry]) => keep(entry)).map(([registryId2, entry]) => classItem(registryId2, entry)).sort(byGroupAndName);
 }
-function classTexts(item) {
-  return [item.name, item.description, item.registryId.id, item.category, item.pkg ?? "", ...item.keywords];
-}
 function classItem(registryId2, entry) {
   return {
     registryId: registryId2,
@@ -8148,7 +8145,7 @@ function ticks(current2, index, row) {
 function filtered(level, query) {
   return level.rows.flatMap((row, index) => {
     if (query === "" || row.kind === "text") return [{ row, index }];
-    if (row.kind === "item") return [row.label, row.detail ?? "", ...row.search ?? []].some((text) => folded(text).includes(query)) ? [{ row, index }] : [];
+    if (row.kind === "item") return [row.label, row.detail ?? ""].some((text) => folded(text).includes(query)) ? [{ row, index }] : [];
     if (folded(row.label).includes(query)) return [{ row, index }];
     const choices = row.choices.filter((choice) => folded(choice.label).includes(query));
     return choices.length === 0 ? [] : [{ row, index, choices }];
@@ -8195,7 +8192,7 @@ function isRow(row) {
   if (!isObject2(row) || typeof row.label !== "string" || row.label === "") return false;
   switch (row.kind) {
     case "item":
-      return typeof row.pick === "function" && [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) && optional(row.checked, "boolean") && (row.search === void 0 || Array.isArray(row.search) && row.search.every((text) => typeof text === "string"));
+      return typeof row.pick === "function" && [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) && optional(row.checked, "boolean");
     case "multi":
       return typeof row.apply === "function" && Array.isArray(row.choices) && row.choices.every(
         (choice) => isObject2(choice) && typeof choice.id === "string" && typeof choice.label === "string" && typeof choice.picked === "boolean"
@@ -8501,7 +8498,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-845f3d53.js").then(
+  import("./board-054d00d8.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8659,7 +8656,6 @@ function classLevel(core, taking, batch2) {
       heading: item.category,
       ...item.icon === "" ? {} : { icon: item.icon },
       ...item.pkg === null ? {} : { detail: item.pkg },
-      search: classTexts(item),
       pick() {
         const entry = registry.get(item.registryId);
         const board = core.store.board();
@@ -8692,7 +8688,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-845f3d53.js");
+      const { drawPicker } = await import("./board-054d00d8.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8782,7 +8778,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-845f3d53.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-054d00d8.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8812,7 +8808,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-845f3d53.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-054d00d8.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8935,7 +8931,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-845f3d53.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-054d00d8.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8957,7 +8953,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-845f3d53.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-054d00d8.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9113,7 +9109,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-845f3d53.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-054d00d8.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
