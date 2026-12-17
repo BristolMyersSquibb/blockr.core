@@ -205,11 +205,18 @@ A call of `done()` ends the advanced action in these steps:
 5. Otherwise core unmounts the advanced action, and calls the function that the place returned.
    The place then closes.
 
-Core ends an advanced action where a board object that its target names leaves the board, as a `done()` without a batch does.
+Core ends an advanced action when a board object that its target names leaves the board, as a `done()` without a batch does.
+If the board object has left by the time core comes to render the advanced action, core renders nothing, and ends it in the same way.
 An advanced action ends once, and a `mount()` of its place after the end renders nothing.
+
+Core renders the advanced action once the work in which the place called `mount()` is done.
+It unmounts the advanced action once the work is done in which the place called `close()` or the cleanup that `mount()` returned.
+So a place may call them wherever it draws, from a React effect too.
+
 A plugin may render an advanced action in room of its own, with the method `mountAdvanced()` of [`CoreApi.boardActions`](typescript/Core-API.html#property-coreapiboardactions).
 There `done()` runs the batch, and core renders the advanced action again, ready for the next edit.
 So the Edit board plugin keeps the block picker of Add block in a section of its own.
+Core waits in the same way when a plugin calls `mountAdvanced()` or its cleanup.
 Core's runtime loads the forms of its own advanced actions only as it first renders one, from the board file of its build.
 
 ## Roles

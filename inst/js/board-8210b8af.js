@@ -47,27 +47,17 @@ function Mounted({
   mount,
   label,
   className,
-  data,
-  deferred = false
+  data
 }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (el === null) return;
-    let cleanup;
-    let gone = false;
-    const start = () => {
-      if (!gone) cleanup = mount(el);
-    };
-    if (deferred) queueMicrotask(start);
-    else start();
+    const cleanup = mount(el);
     return () => {
-      gone = true;
-      queueMicrotask(() => {
-        cleanup?.();
-      });
+      queueMicrotask(cleanup);
     };
-  }, [mount, deferred]);
+  }, [mount]);
   return /* @__PURE__ */ jsx2("div", { ref, role: label === void 0 ? void 0 : "region", "aria-label": label, className, ...data });
 }
 
@@ -100,7 +90,7 @@ function CoreDialog({ args, onClose }) {
           /* @__PURE__ */ jsx3(Heading, { slot: "title", className: "bc:m-0 bc:font-sans bc:text-base bc:font-semibold", children: args.title }),
           /* @__PURE__ */ jsx3(Button, { variant: "secondary", onPress: onClose, children: "Close" })
         ] }),
-        /* @__PURE__ */ jsx3(Mounted, { mount, deferred: true, className: "bc:min-w-0" })
+        /* @__PURE__ */ jsx3(Mounted, { mount, className: "bc:min-w-0" })
       ] }) })
     }
   );

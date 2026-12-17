@@ -80,16 +80,11 @@ export function useMenus(core: CoreApi): Menus {
   }, [shown]);
 
   // The places tell core that the user closed them as the plugin goes, so
-  // that core ends their advanced actions. They tell it once React has
-  // finished the work in which the plugin went, as Mounted's cleanup runs,
-  // since core then unmounts each advanced action at once, whose React root
-  // React would otherwise unmount after core had emptied its element.
+  // that core ends their advanced actions. Core unmounts each once React has
+  // finished the work in which the plugin went (../../actions/advanced.ts).
   useEffect(
     () => () => {
-      const open = [...latest.current.values()];
-      queueMicrotask(() => {
-        for (const args of open) args.close();
-      });
+      for (const args of latest.current.values()) args.close();
     },
     [],
   );
@@ -180,8 +175,6 @@ export function MenuButton({ menus, target, place, label }: { menus: Menus; targ
 // Edit link in its row.
 // Core renders it in an element of its own, above a Close button, which closes
 // it, as Escape does.
-// Core renders it there once React has finished its work, since a form of
-// core's draws with flushSync() (../../card/mounted.tsx).
 // The form says itself why the store refused what it ran.
 // In a table, React Aria's Table hears what the user does in the row's cells,
 // as it hears a press of the row, which ticks the row. So a click in one of
@@ -216,7 +209,7 @@ export function PlaceForm({ args, onClose }: { args: PlaceArgs; onClose: () => v
   return (
     <div ref={box} role="group" aria-label={args.title} className="bc:grid bc:gap-2 bc:py-1 bc:whitespace-normal" {...KEPT}>
       <TakesKeys />
-      <Mounted mount={mount} deferred className="bc:min-w-0" />
+      <Mounted mount={mount} className="bc:min-w-0" />
       <div className="bc:flex bc:gap-2">
         <Button variant="secondary" onPress={onClose}>
           Close
