@@ -6338,8 +6338,8 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
   function check2() {
     return {
       ...entry === void 0 ? { registry: "Pick the class of the new block." } : {},
-      ...optional2("id", blockIdError(id2, core.store.board())),
-      ...link.kind === "name" ? optional2("input", inputNameError(inputName, link.taken)) : {}
+      ...optional("id", blockIdError(id2, core.store.board())),
+      ...link.kind === "name" ? optional("input", inputNameError(inputName, link.taken)) : {}
     };
   }
   async function submit(event) {
@@ -6431,7 +6431,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
                 setErrors((now) => without3(now, "input"));
               },
               onBlur: () => {
-                setErrors((now) => ({ ...now, ...optional2("input", inputNameError(inputName, link.taken)) }));
+                setErrors((now) => ({ ...now, ...optional("input", inputNameError(inputName, link.taken)) }));
               }
             }
           ),
@@ -6468,7 +6468,7 @@ function BlockPicker({ core, mode, done, filter = "", autofocus = false }) {
                 setErrors((now) => without3(now, "id"));
               },
               onBlur: () => {
-                setErrors((now) => ({ ...now, ...optional2("id", blockIdError(id2, core.store.board())) }));
+                setErrors((now) => ({ ...now, ...optional("id", blockIdError(id2, core.store.board())) }));
               }
             }
           ),
@@ -6552,7 +6552,7 @@ function filled(arg, value2) {
   const trimmed = value2.trim();
   return trimmed === "" ? {} : { [arg]: trimmed };
 }
-function optional2(key, error) {
+function optional(key, error) {
   return error === void 0 ? {} : { [key]: error };
 }
 function focusFirstInvalid(form) {
@@ -6686,7 +6686,7 @@ function LinkForm({
     return {
       ...source === void 0 ? { from: "Pick the block that the link comes from." } : {},
       ...target2 === void 0 ? { to: "Pick the block that the link goes to." } : {},
-      ...variadic2 ? optional3("input", inputNameError(name2, taken)) : {}
+      ...variadic2 ? optional2("input", inputNameError(name2, taken)) : {}
     };
   }
   function batch2(source2, target3) {
@@ -6783,7 +6783,7 @@ function LinkForm({
                 setErrors((now) => without3(now, "input"));
               },
               onBlur: () => {
-                setErrors((now) => ({ ...now, ...optional3("input", inputNameError(name2, taken)) }));
+                setErrors((now) => ({ ...now, ...optional2("input", inputNameError(name2, taken)) }));
               }
             }
           ),
@@ -6849,7 +6849,7 @@ function withoutLink(board, id2) {
   const links = Object.fromEntries(Object.entries(board.links).filter(([other]) => other !== id2));
   return { ...board, links };
 }
-function optional3(key, error) {
+function optional2(key, error) {
   return error === void 0 ? {} : { [key]: error };
 }
 var createLinkForm, editLinkForm;
@@ -10971,11 +10971,12 @@ function openMenu(start3, parts) {
       return Promise.resolve();
     }
     if (what !== "quick" && isBatch2(value2)) return finish(value2, action3);
-    if ((what === "quick" || what === "pick") && isLevel(value2)) {
-      place({ kind: "level", level: value2 }, action3, replacing);
+    const checked4 = what === "submit" ? void 0 : checkedLevel(value2);
+    if (checked4 !== void 0 && "level" in checked4) {
+      place({ kind: "level", level: checked4.level }, action3, replacing);
       return Promise.resolve();
     }
-    place(failure(action3, what, new TypeError(GAVE[what])), action3, replacing);
+    place(failure(action3, what, new TypeError(checked4?.why ?? GAVE[what])), action3, replacing);
     return Promise.resolve();
   }
   function failure(action3, what, error) {
@@ -11260,28 +11261,61 @@ function nameRow(value2, submit) {
 function isBatch2(value2) {
   return Array.isArray(value2) && value2.every((call2) => isObject(call2) && isIdRecord(call2.id));
 }
-function isLevel(value2) {
-  if (!isObject(value2) || !Array.isArray(value2.rows)) return false;
-  if (!optional(value2.title, "string") || !optional(value2.filter, "boolean")) return false;
-  return value2.rows.every(isRow);
+var LEVEL_MEMBERS = [
+  ["title", "string", true],
+  ["filter", "boolean", true]
+];
+var ROW_MEMBERS = {
+  item: [
+    ["heading", "string", true],
+    ["icon", "string", true],
+    ["detail", "string", true],
+    ["category", "string", true],
+    ["checked", "boolean", true],
+    ["pick", "function", false]
+  ],
+  multi: [["apply", "function", false]],
+  text: [
+    ["value", "string", true],
+    ["check", "function", true],
+    ["submit", "function", false]
+  ]
+};
+var CHOICE_MEMBERS = [
+  ["id", "string", false],
+  ["label", "string", false],
+  ["picked", "boolean", false]
+];
+function checkedLevel(value2) {
+  if (!isObject(value2) || value2.rows === void 0) return void 0;
+  const { rows } = value2;
+  const why = membersFailure(value2, LEVEL_MEMBERS) ?? (Array.isArray(rows) ? rows.map(rowFailure).find((found) => found !== void 0) : "the member rows is not an array");
+  return why === void 0 ? { level: value2 } : { why: `In the level that it gave, ${why}.` };
 }
-function isRow(row) {
-  if (!isObject(row) || typeof row.label !== "string" || row.label === "") return false;
-  switch (row.kind) {
-    case "item":
-      return typeof row.pick === "function" && [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) && optional(row.checked, "boolean");
-    case "multi":
-      return typeof row.apply === "function" && Array.isArray(row.choices) && row.choices.every(
-        (choice) => isObject(choice) && typeof choice.id === "string" && typeof choice.label === "string" && typeof choice.picked === "boolean"
-      );
-    case "text":
-      return typeof row.submit === "function" && optional(row.value, "string") && optional(row.check, "function");
-    default:
-      return false;
-  }
+function rowFailure(row, index) {
+  if (!isObject(row)) return `${numbered("row", index)} is not an object`;
+  const at = numbered("row", index, row.label);
+  if (typeof row.label !== "string") return `the member label of ${at} is not a string`;
+  if (row.label === "") return `the member label of ${at} is empty`;
+  const members = typeof row.kind === "string" ? own(ROW_MEMBERS, row.kind) : void 0;
+  if (members === void 0) return `the member kind of ${at} is not one of ${quoted(Object.keys(ROW_MEMBERS))}`;
+  return membersFailure(row, members, at) ?? (row.kind === "multi" ? choicesFailure(row.choices, at) : void 0);
 }
-function optional(member, type) {
-  return member === void 0 || typeof member === type;
+function choicesFailure(choices, multi) {
+  if (!Array.isArray(choices)) return `the member choices of ${multi} is not an array`;
+  return choices.map(
+    (choice, index) => isObject(choice) ? membersFailure(choice, CHOICE_MEMBERS, `${numbered("choice", index, choice.label)} of ${multi}`) : `${numbered("choice", index)} of ${multi} is not an object`
+  ).find((found) => found !== void 0);
+}
+function membersFailure(object2, members, of) {
+  const failed3 = members.find(([name3, type2, optional3]) => typeof object2[name3] !== type2 && !(optional3 && object2[name3] === void 0));
+  if (failed3 === void 0) return void 0;
+  const [name2, type] = failed3;
+  return `the member ${name2}${of === void 0 ? "" : ` of ${of}`} is not a ${type}`;
+}
+function numbered(what, index, label) {
+  const at = `${what} ${String(index + 1)}`;
+  return typeof label === "string" && label !== "" ? `${at} ("${label}")` : at;
 }
 function isThenable(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
