@@ -1,4 +1,4 @@
-export { ariaShortcuts, asError, asLogical, asNumber, download, errorMessage, isObject, jsonEqual, listing, matchesSearch, matchesShortcut, onMac, own, pickFile, shortcutLabel, } from "../util/index.ts";
+export { ariaShortcuts, asError, asLogical, asNumber, download, errorMessage, isObject, jsonEqual, listing, matchesShortcut, onMac, own, pickFile, shortcutLabel, } from "../util/index.ts";
 export { frozenCopy, isPackageName, quoted, without } from "./data.ts";
 export { givenModuleId, givenOptionId, givenPluginClassId, idAttributes, idNumber, idText, internedRecord, isIdRecord, nestedEntries, nestedRecord, nestedValue, } from "./ids.ts";
 export { interned } from "./interned.ts";

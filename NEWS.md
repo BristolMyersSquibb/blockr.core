@@ -1182,15 +1182,9 @@
   If a storage plugin's `controls()` or `subscribe()` throws, `useStorageControls()` gives why as `failure`: an error that names the plugin and keeps what the plugin's code threw as its cause.
   The page's log gets the error once, and core's basic frontend shows it in place of the controls.
   Until now, the controls stayed on the page if `subscribe()` threw, and no longer followed the plugin (#717).
-* Core's searches keep what the user searches for by one rule, which core's general helpers export as `matchesSearch()`: an item matches if each word of the query sits in one of the item's texts.
-  The words may come in any order and sit in different texts, so "head core" finds the block class head/tail block of blockr.core by its name and its package.
-  The rule compares the words without regard to case or accents.
-  Core's selects keep their options by it: those of core's blocks, those that `controls()` draws, and those of the advanced actions of core's board actions, such as the block picker.
-  The tables of the Edit board plugin and the filter of a quick action keep their rows by it too.
-  An item of a quick action may carry `search` texts, by which the filter finds it besides its label and its detail.
+* An item of a quick action may carry `search` texts, by which the filter finds it besides its label and its detail.
   The quick actions that add a block give each block class the texts by which the block picker finds it, such as its description and its keywords.
-  Until now, each of them kept an option or a row if one of its texts held the whole query, and the tables of the Edit board plugin compared the query without regard to case alone.
-  The quick actions that add a block found a class only by its name and its package (#718).
+  Until now, they found a class only by its name and its package (#718).
 * The table renderer and the tables of the Edit board plugin draw one pager under a table.
   The pager sits in a navigation landmark, and says which rows the page holds of how many, as "Rows 11–20 of 1,234".
   That text is a polite live region, so a screen reader reads it out once the user has moved to another page.

@@ -13,7 +13,6 @@
 import type { ReactElement } from "react";
 import { ComboBox, ComboBoxItem, FormLayout } from "@blockr/ui";
 import { strings } from "../../binding/index.ts";
-import { matchesSearch } from "../../internal/index.ts";
 import { reactModule, useRequest, useValue } from "../../react/index.ts";
 import type { ModuleProps } from "../../react/index.ts";
 import type { BlockHost } from "../../types/hosts.ts";
@@ -37,7 +36,6 @@ function DatasetBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
         label="Dataset"
         placeholder="Choose a dataset"
         defaultItems={strings(datasets.answer).map((id) => ({ id }))}
-        defaultFilter={(text, query) => matchesSearch(query, [text])}
         outdated={datasets.loading || datasets.error !== null}
       >
         {(item) => <ComboBoxItem id={item.id}>{item.id}</ComboBoxItem>}

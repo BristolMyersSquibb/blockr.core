@@ -1,13 +1,11 @@
 // What the client's modules share: helpers for plain data, for the text of
 // messages and for errors, two helpers that move a file between the page
 // and the user's disk, what raises the notifications of the board, the
-// keyboard's shortcuts, the rule of core's searches, the validator of a JSON
-// Schema, the board's blocks and the block classes as core's board actions
-// and their forms name, list and check them, and a module whose code loads as
-// it first renders.
-// Of these, core ships only its general helpers, its helpers for the
-// keyboard's shortcuts and the rule of its searches to packages, as
-// `@blockr/core/util`.
+// keyboard's shortcuts, the validator of a JSON Schema, the board's blocks and
+// the block classes as core's board actions and their forms name, list and
+// check them, and a module whose code loads as it first renders.
+// Of these, core ships only its general helpers and its helpers for the
+// keyboard's shortcuts to packages, as `@blockr/core/util`.
 // They live in ../util, and this file takes them from its index.
 // The build has core's code import them from there by that name.
 
@@ -21,7 +19,6 @@ export {
   isObject,
   jsonEqual,
   listing,
-  matchesSearch,
   matchesShortcut,
   onMac,
   own,

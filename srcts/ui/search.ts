@@ -1,9 +1,8 @@
 // The search of a select of core's UIs whose items the user finds by more
 // than their names, such as a block by its id or a block class by a keyword.
-// It keeps the items that match what the user typed into the select's field,
-// by the rule of core's searches, matchesSearch() of core's util: each word
-// typed sits in one of the item's texts. So "data head" finds the block class
-// head/tail block by its description, "Data head/tail".
+// It keeps the items one of whose texts holds what the user typed into the
+// select's field, as one text, by React Aria's filter, which ignores case and
+// accents, so that "b ·" finds the block b by its detail "b · dataset block".
 // The select takes them as its `items`, which React Aria leaves to its caller
 // to filter, with the handlers below: the field's text, as the user types,
 // and the list's opening by a press, which shows all items again, where the
@@ -17,7 +16,7 @@
 // The props are the select's, so that it takes them all at once.
 
 import { useState } from "react";
-import { matchesSearch } from "../internal/index.ts";
+import { useFilter } from "@blockr/ui";
 
 export interface Search<T> {
   readonly items: readonly T[];
@@ -27,11 +26,12 @@ export interface Search<T> {
 }
 
 export function useSearch<T>(all: readonly T[], texts: (item: T) => readonly string[], none = "No options", start = ""): Search<T> {
+  const { contains } = useFilter({ sensitivity: "base" });
   const [query, setQuery] = useState(start);
   // Whether the query is still the text that the search started from.
   const [started, setStarted] = useState(start !== "");
   return {
-    items: all.filter((item) => matchesSearch(query, texts(item))),
+    items: query === "" ? all : all.filter((item) => texts(item).some((text) => contains(text, query))),
     onInputChange: (text) => {
       setStarted(false);
       setQuery(text);

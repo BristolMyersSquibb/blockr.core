@@ -78,21 +78,6 @@ var init_shortcuts = __esm({
   }
 });
 
-// srcts/util/search.ts
-function matchesSearch(query, texts) {
-  const words = folded(query).split(/\s+/).filter((word) => word !== "");
-  if (words.length === 0) return true;
-  const folds = texts.map(folded);
-  return words.every((word) => folds.some((text) => text.includes(word)));
-}
-function folded(text) {
-  return text.normalize("NFD").replace(/(?=\p{M})\p{Diacritic}/gu, "").toLowerCase();
-}
-var init_search = __esm({
-  "srcts/util/search.ts"() {
-  }
-});
-
 // srcts/util/index.ts
 function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
@@ -176,7 +161,6 @@ function pickFile(doc = document) {
 var init_util = __esm({
   "srcts/util/index.ts"() {
     init_shortcuts();
-    init_search();
   }
 });
 
@@ -6106,11 +6090,13 @@ var init_edits2 = __esm({
 
 // srcts/ui/search.ts
 import { useState as useState5 } from "react";
+import { useFilter } from "@blockr/ui";
 function useSearch(all, texts, none = "No options", start3 = "") {
+  const { contains } = useFilter({ sensitivity: "base" });
   const [query, setQuery] = useState5(start3);
   const [started, setStarted] = useState5(start3 !== "");
   return {
-    items: all.filter((item2) => matchesSearch(query, texts(item2))),
+    items: query === "" ? all : all.filter((item2) => texts(item2).some((text) => contains(text, query))),
     onInputChange: (text) => {
       setStarted(false);
       setQuery(text);
@@ -6121,15 +6107,14 @@ function useSearch(all, texts, none = "No options", start3 = "") {
     renderEmptyState: () => all.length === 0 ? none : "No matches"
   };
 }
-var init_search2 = __esm({
+var init_search = __esm({
   "srcts/ui/search.ts"() {
-    init_internal();
   }
 });
 
 // srcts/ui/table.tsx
 import { useState as useState6 } from "react";
-import { Button as Button2, SearchField } from "@blockr/ui";
+import { Button as Button2, SearchField, useFilter as useFilter2 } from "@blockr/ui";
 import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
 function pageOf(page, size, rows, total) {
   const last = total === null ? null : Math.max(1, Math.ceil(total / size));
@@ -6143,9 +6128,11 @@ function pageOf(page, size, rows, total) {
   };
 }
 function useTableView(rows, texts, size = PAGE_SIZE) {
+  const { contains } = useFilter2({ sensitivity: "base" });
   const [query, setQueryState] = useState6("");
   const [page, setPage] = useState6(1);
-  const matching = rows.filter((row) => matchesSearch(query, texts(row)));
+  const needle = query.trim();
+  const matching = needle === "" ? rows : rows.filter((row) => texts(row).some((text) => contains(text, needle)));
   const shown2 = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
   const first = (shown2 - 1) * size;
   const onPage = matching.slice(first, first + size);
@@ -6211,7 +6198,6 @@ function count(n) {
 var PAGE_SIZE;
 var init_table = __esm({
   "srcts/ui/table.tsx"() {
-    init_internal();
     PAGE_SIZE = 10;
   }
 });
@@ -6317,7 +6303,7 @@ var init_ui2 = __esm({
   "srcts/ui/index.ts"() {
     init_blocks2();
     init_edits2();
-    init_search2();
+    init_search();
     init_table();
     init_ui();
   }
@@ -11011,7 +10997,7 @@ function openMenu(start3, parts) {
       return { level: { id: id2, label, advanced: false, back, loading: false, error: state2.message, rows: [] }, rows: [] };
     }
     const { title, filter } = state2.level;
-    const rows = filtered(state2.level, filter === true ? current2.filter : "");
+    const rows = filtered(state2.level, filter === true ? folded(current2.filter.trim()) : "");
     return {
       level: {
         id: id2,
@@ -11239,10 +11225,10 @@ function ticks(current2, index, row) {
 }
 function filtered(level, query) {
   return level.rows.flatMap((row, index) => {
-    if (row.kind === "text") return [{ row, index }];
-    if (row.kind === "item") return matchesSearch(query, [row.label, row.detail ?? "", ...row.search ?? []]) ? [{ row, index }] : [];
-    if (matchesSearch(query, [row.label])) return [{ row, index }];
-    const choices = row.choices.filter((choice) => matchesSearch(query, [choice.label]));
+    if (query === "" || row.kind === "text") return [{ row, index }];
+    if (row.kind === "item") return [row.label, row.detail ?? "", ...row.search ?? []].some((text) => folded(text).includes(query)) ? [{ row, index }] : [];
+    if (folded(row.label).includes(query)) return [{ row, index }];
+    const choices = row.choices.filter((choice) => folded(choice.label).includes(query));
     return choices.length === 0 ? [] : [{ row, index, choices }];
   });
 }
@@ -11303,6 +11289,9 @@ function optional(member, type) {
 }
 function isThenable(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
+}
+function folded(text) {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
 }
 
 // srcts/actions/advanced.ts

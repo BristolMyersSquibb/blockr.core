@@ -1,8 +1,7 @@
 /**
  * What core ships to packages as `@blockr/core/util`: its general helpers.
  * They are helpers for plain data, for errors and for the text of messages,
- * helpers for keyboard shortcuts as core writes them, such as "Mod+S", the
- * rule by which core's searches keep what the user searches for, and two
+ * helpers for keyboard shortcuts as core writes them, such as "Mod+S", and two
  * helpers that move a file between the page and the user's disk.
  * Core's own code uses them too.
  *
@@ -23,7 +22,6 @@
  */
 import type { Json } from "../types/json.ts";
 export { ariaShortcuts, matchesShortcut, onMac, shortcutLabel } from "./shortcuts.ts";
-export { matchesSearch } from "./search.ts";
 /**
  * The value that `record` holds under `key` itself, or undefined, so that a
  * key such as "constructor", as an id may be, is never read off the

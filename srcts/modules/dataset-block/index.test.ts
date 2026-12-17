@@ -3,7 +3,7 @@
 // which lists every state a test submits.
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { labelled, listed, notAvailable, optionLabels, picked, step, type } from "@blockr/ui/stubs";
+import { labelled, listed, notAvailable, picked, step } from "@blockr/ui/stubs";
 import { stubBlockHost } from "../../stubs/index.ts";
 import { blockFixture, mountOnPage, settle } from "../../testing/modules.ts";
 import { holdRequests } from "../../testing/requests.ts";
@@ -55,16 +55,6 @@ test("shows a dataset that the choices lack as it is, and once they arrive, mark
   expect(await shown(select)).toEqual(["Nile", ["BOD", "iris", "mtcars"], "true"]);
   expect(notAvailable(view.el)).toEqual(["Not available: Nile"]);
   expect(host.submitted).toEqual([]);
-});
-
-test("keeps the datasets in which each word typed sits, in any order, by the rule of core's searches", async () => {
-  const { select } = await mounted(iris);
-  await settle();
-
-  await step(() => {
-    type(select, "cars MT");
-  });
-  expect(optionLabels(select)).toEqual(["mtcars"]);
 });
 
 test("never picks a dataset once the choices arrive", async () => {

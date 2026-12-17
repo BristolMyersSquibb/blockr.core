@@ -6,7 +6,6 @@ import { describe, expect, test, vi } from "vitest";
 import { blockRegistry } from "../protocol/index.ts";
 import type { HelloReply } from "../protocol/index.ts";
 import { logged } from "../testing/logged.ts";
-import { pick, seeded } from "../testing/random.ts";
 import { coreOptions, hello, noUi, pluginUrl, reply, withOptions, withoutPlugins, withPlugins } from "../testing/store.ts";
 import type { GivenPlugin } from "../testing/store.ts";
 import type { Block, Board, JsonBlock, JsonBoard, OptionId, PluginClassId, RegistryId } from "../types/board.ts";
@@ -324,6 +323,24 @@ function head(n = 6, name = "Head"): Block {
     name,
     locked: null,
   };
+}
+
+// A source of numbers from 0 up to 1 that the seed fixes, mulberry32, so that
+// a test that draws its steps at random draws the same steps again for the
+// seed that a failure names.
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// One of the items, which the source draws.
+function pick<T>(draw: () => number, items: readonly [T, ...T[]]): T {
+  return items[Math.floor(draw() * items.length)] ?? items[0];
 }
 
 // The version that a JSON board records of each plugin's state, by the

@@ -123,7 +123,6 @@ import {
   isObject,
   jsonEqual,
   listing as listing2,
-  matchesSearch,
   matchesShortcut,
   onMac,
   own as own2,
@@ -485,11 +484,13 @@ function isCommandName(target2) {
 
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
+import { useFilter } from "@blockr/ui";
 function useSearch(all, texts, none = "No options", start = "") {
+  const { contains } = useFilter({ sensitivity: "base" });
   const [query, setQuery] = useState4(start);
   const [started, setStarted] = useState4(start !== "");
   return {
-    items: all.filter((item) => matchesSearch(query, texts(item))),
+    items: query === "" ? all : all.filter((item) => texts(item).some((text) => contains(text, query))),
     onInputChange: (text) => {
       setStarted(false);
       setQuery(text);
@@ -503,7 +504,7 @@ function useSearch(all, texts, none = "No options", start = "") {
 
 // srcts/ui/table.tsx
 import { useState as useState5 } from "react";
-import { Button as Button2, SearchField } from "@blockr/ui";
+import { Button as Button2, SearchField, useFilter as useFilter2 } from "@blockr/ui";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 
 // srcts/ui/ui.tsx

@@ -497,8 +497,7 @@ describe("the blocks", () => {
     await click(button(blocks, "Next"));
     expect(names(el, "Blocks")).toEqual(["Rows 5", "Rows 6", "Rows 7", "Rows 8"]);
 
-    // The search finds blocks by name, ID or class, from the first page, and
-    // a block by words in more than one of them, in any order.
+    // The search finds blocks by name, ID or class, from the first page.
     await step(() => {
       type(find(blocks, "search input", HTMLInputElement), "merge");
     });
@@ -507,12 +506,6 @@ describe("the blocks", () => {
       type(find(blocks, "search input", HTMLInputElement), "h7");
     });
     expect(names(el, "Blocks")).toEqual(["Rows 7"]);
-    for (const search of ["tail 7", "7 HEAD"]) {
-      await step(() => {
-        type(find(blocks, "search input", HTMLInputElement), search);
-      });
-      expect(names(el, "Blocks")).toEqual(["Rows 7"]);
-    }
     await step(() => {
       type(find(blocks, "search input", HTMLInputElement), "head/tail");
     });
@@ -523,7 +516,7 @@ describe("the blocks", () => {
     expect(blocks.querySelector("nav button")).toBeNull();
     // If the search finds no block, the section says so, with no pager.
     await step(() => {
-      type(find(blocks, "search input", HTMLInputElement), "head zzz");
+      type(find(blocks, "search input", HTMLInputElement), "zzz");
     });
     expect(texts(blocks, "p")).toContain("No block matches the search.");
     expect(blocks.querySelector("nav")).toBeNull();
@@ -894,7 +887,7 @@ describe("the links", () => {
     for (const [search, found] of [
       ["scatter", ["keen_finch"]],
       ["Merge", ["ac", "bc"]],
-      ["merge y", ["bc"]],
+      [" y", ["bc"]],
     ] as const) {
       await step(() => {
         type(find(links, "search input", HTMLInputElement), search);

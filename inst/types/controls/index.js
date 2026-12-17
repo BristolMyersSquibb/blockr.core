@@ -4,17 +4,6 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import * as inputs from "@blockr/ui";
 
-// srcts/util/search.ts
-function matchesSearch(query, texts) {
-  const words = folded(query).split(/\s+/).filter((word) => word !== "");
-  if (words.length === 0) return true;
-  const folds = texts.map(folded);
-  return words.every((word) => folds.some((text) => text.includes(word)));
-}
-function folded(text) {
-  return text.normalize("NFD").replace(/(?=\p{M})\p{Diacritic}/gu, "").toLowerCase();
-}
-
 // srcts/util/index.ts
 function own(record, key) {
   return Object.hasOwn(record, key) ? record[key] : void 0;
@@ -381,7 +370,6 @@ function controls(host, signal) {
         label: options.label,
         placeholder: options.placeholder,
         defaultItems: items,
-        defaultFilter: (text2, query) => matchesSearch(query, [text2]),
         selectionMode: options.selectionMode ?? "single",
         ordered: options.ordered,
         isRequired: options.isRequired,

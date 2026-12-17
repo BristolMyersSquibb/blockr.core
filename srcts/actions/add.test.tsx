@@ -188,7 +188,7 @@ describe("the quick actions of the board actions that add a block", () => {
     // Besides the class's name and package, the filter finds a class by its
     // description, its keywords, its registry id and its category, as the
     // picker does.
-    for (const query of ["data head", "first rows", "head core", "head_block"]) {
+    for (const query of ["data head", "limit", "head_block"]) {
       menu.type(query);
       expect(menu.level()?.rows.map((row) => row.label)).toEqual(["head/tail block"]);
     }

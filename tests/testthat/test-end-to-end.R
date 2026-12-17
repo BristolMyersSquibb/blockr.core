@@ -129,8 +129,9 @@ test_that("a board built up from an empty one evaluates its blocks", {
   # which tells apart the two dataset blocks.
   for (link in list(c(a, "x"), c(b, "y"))) {
 
-    act(app, "choose", "From", link[[1L]], "Dataset", selector = add_link)
-    act(app, "choose", "To", c, "Merge", selector = add_link)
+    act(app, "choose", "From", paste(link[[1L]], "\u00b7"), "Dataset",
+        selector = add_link)
+    act(app, "choose", "To", paste(c, "\u00b7"), "Merge", selector = add_link)
     act(app, "pick", "Input", link[[2L]], selector = add_link)
     act(app, "click", "Add link", selector = add_link)
 
@@ -177,22 +178,22 @@ test_that("the user edits the stacks of a board", {
       serve(
         new_board(
           blocks = c(
-            bod = new_dataset_block("BOD"),
-            chicks = new_dataset_block("ChickWeight"),
-            merged = new_merge_block("Time")
+            a = new_dataset_block("BOD"),
+            b = new_dataset_block("ChickWeight"),
+            c = new_merge_block("Time")
           ),
           links = c(
-            bod_merged = new_link("bod", "merged", "x"),
-            chicks_merged = new_link("chicks", "merged", "y")
+            ac = new_link("a", "c", "x"),
+            bc = new_link("b", "c", "y")
           ),
-          stacks = list(s = c("bod", "merged"))
+          stacks = list(ac = c("a", "c"))
         ),
         plugins = subset(available_plugins(), package == "blockr.core")
       )
     )
   )
 
-  wait_for_statuses(app, ready("bod", "chicks", "merged"))
+  wait_for_statuses(app, ready("a", "b", "c"))
 
   # Core's Edit board plugin edits the stacks, in a section of its own: the
   # button at the end of a stack's row opens the stack's menu, which core
@@ -205,25 +206,22 @@ test_that("the user edits the stacks of a board", {
 
   # The select of blocks names each block by its name, and finds it by its
   # ID too, which tells apart the two dataset blocks.
-  # The search finds an option if each word sits in one of its texts, so
-  # the IDs here are words that no other option's texts hold: a search for
-  # "b" would find every block, by "block" in its class.
-  labels <- c(bod = "Dataset", chicks = "Dataset", merged = "Merge")
+  labels <- c(a = "Dataset", b = "Dataset", c = "Merge")
 
   act(app, "click", "Actions of the stack Stack", selector = stacks)
   act(app, "item", "Edit stack")
   act(app, "click", "Show all options")
   act(app, "fill", "Name", "abc", selector = change)
-  act(app, "choose", "Blocks", "chicks", labels[["chicks"]], selector = change)
+  act(app, "choose", "Blocks", "b \u00b7", labels[["b"]], selector = change)
   act(app, "click", "Apply", selector = change)
 
   wait_for_board(
     app,
     function(board) {
-      identical(board$stacks$s$name, "abc") &&
-        identical(board$stacks$s$blocks, list("bod", "merged", "chicks"))
+      identical(board$stacks$ac$name, "abc") &&
+        identical(board$stacks$ac$blocks, list("a", "c", "b"))
     },
-    "the stack abc of bod, merged and chicks"
+    "the stack abc of a, c and b"
   )
 
   # Applying ends the advanced action, so the row shows the stack again.
@@ -234,7 +232,8 @@ test_that("the user edits the stacks of a board", {
   act(app, "fill", "Name", "ABC", selector = add)
 
   for (block in names(labels)) {
-    act(app, "choose", "Blocks", block, labels[[block]], selector = add)
+    act(app, "choose", "Blocks", paste(block, "\u00b7"), labels[[block]],
+        selector = add)
   }
 
   act(app, "click", "Add stack", selector = add)
@@ -244,9 +243,9 @@ test_that("the user edits the stacks of a board", {
     function(board) {
       stack <- board$stacks[[1L]]
       length(board$stacks) == 1L && identical(stack$name, "ABC") &&
-        identical(unlist(stack$blocks), c("bod", "chicks", "merged"))
+        identical(unlist(stack$blocks), c("a", "b", "c"))
     },
-    "the stack ABC of bod, chicks and merged"
+    "the stack ABC of a, b and c"
   )
 
   # The page draws the stack as a group of the cards of its blocks.
@@ -261,7 +260,7 @@ test_that("the user edits the stacks of a board", {
     list("Dataset", "Dataset", "Merge")
   )
 
-  wait_for_statuses(app, ready("bod", "chicks", "merged"))
+  wait_for_statuses(app, ready("a", "b", "c"))
 })
 
 test_that("a block of a collapsed stack evaluates again as its data changes", {

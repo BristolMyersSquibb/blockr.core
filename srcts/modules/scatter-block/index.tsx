@@ -13,7 +13,6 @@
 import type { ReactElement } from "react";
 import { ComboBox, ComboBoxItem, FormLayout } from "@blockr/ui";
 import { strings } from "../../binding/index.ts";
-import { matchesSearch } from "../../internal/index.ts";
 import { reactModule, useRequest, useValue } from "../../react/index.ts";
 import type { ModuleProps } from "../../react/index.ts";
 import type { BlockHost } from "../../types/hosts.ts";
@@ -31,24 +30,10 @@ function ScatterBlock({ host }: ModuleProps<BlockHost<State>>): ReactElement {
   const outdated = columns.loading || columns.error !== null;
   return (
     <FormLayout>
-      <ComboBox
-        bound={useValue(host, "x")}
-        label="X-axis"
-        placeholder="Choose a column"
-        defaultItems={items}
-        defaultFilter={(text, query) => matchesSearch(query, [text])}
-        outdated={outdated}
-      >
+      <ComboBox bound={useValue(host, "x")} label="X-axis" placeholder="Choose a column" defaultItems={items} outdated={outdated}>
         {(item) => <ComboBoxItem id={item.id}>{item.id}</ComboBoxItem>}
       </ComboBox>
-      <ComboBox
-        bound={useValue(host, "y")}
-        label="Y-axis"
-        placeholder="Choose a column"
-        defaultItems={items}
-        defaultFilter={(text, query) => matchesSearch(query, [text])}
-        outdated={outdated}
-      >
+      <ComboBox bound={useValue(host, "y")} label="Y-axis" placeholder="Choose a column" defaultItems={items} outdated={outdated}>
         {(item) => <ComboBoxItem id={item.id}>{item.id}</ComboBoxItem>}
       </ComboBox>
     </FormLayout>

@@ -26,7 +26,7 @@ import type { BindOptions, Binding, Change, Followed, FollowOptions, Read, Show 
 import type { OptionId } from "../types/board.ts";
 import type { BlockHost, OptionHost, State } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
-import { errorMessage, idText, isIdRecord, matchesSearch, own } from "../internal/index.ts";
+import { errorMessage, idText, isIdRecord, own } from "../internal/index.ts";
 
 /**
  * What a number field of the controls gives the module, which changes the field
@@ -418,7 +418,6 @@ export function controls(host: BlockHost | OptionHost, signal: AbortSignal): Blo
         label={options.label}
         placeholder={options.placeholder}
         defaultItems={items}
-        defaultFilter={(text, query) => matchesSearch(query, [text])}
         selectionMode={options.selectionMode ?? "single"}
         ordered={options.ordered}
         isRequired={options.isRequired}

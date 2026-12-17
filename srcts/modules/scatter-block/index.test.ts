@@ -3,7 +3,7 @@
 // which lists every state a test submits.
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { labelled, listed, notAvailable, optionLabels, picked, step, type } from "@blockr/ui/stubs";
+import { labelled, listed, notAvailable, picked, step } from "@blockr/ui/stubs";
 import { stubBlockHost } from "../../stubs/index.ts";
 
 import { blockFixture, mountOnPage, settle } from "../../testing/modules.ts";
@@ -46,21 +46,6 @@ test("shows the state, with a choice of each column of its input on each axis", 
   expect(await shown(y)).toEqual(["Sepal.Width", columns, null]);
   expect(host.requested).toEqual([{ name: "columns", args: {} }]);
   expect(host.submitted).toEqual([]);
-});
-
-test("keeps the columns in which each word typed sits, in any order, by the rule of core's searches", async () => {
-  const { x } = await mounted(sepals);
-  await settle();
-
-  const kept = async (query: string): Promise<string[]> => {
-    await step(() => {
-      type(x, query);
-    });
-    return optionLabels(x);
-  };
-  expect(await kept("petal len")).toEqual(["Petal.Length"]);
-  expect(await kept("WIDTH sepal")).toEqual(["Sepal.Width"]);
-  expect(await kept("len")).toEqual(["Sepal.Length", "Petal.Length"]);
 });
 
 test("never picks a column once the columns arrive", async () => {

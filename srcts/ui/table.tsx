@@ -7,8 +7,7 @@
 
 import { useState } from "react";
 import type { ReactElement } from "react";
-import { Button, SearchField } from "@blockr/ui";
-import { matchesSearch } from "../internal/index.ts";
+import { Button, SearchField, useFilter } from "@blockr/ui";
 
 // How many rows a table of the board's objects shows on a page.
 export const PAGE_SIZE = 10;
@@ -58,14 +57,17 @@ export interface TableView<T> {
   readonly setPage: (page: number) => void;
 }
 
-// The page of the rows that the search finds by the texts of each row, by the
-// rule of core's searches, matchesSearch() of core's util.
+// The page of the rows that the search finds: those one of whose texts holds
+// what the user typed, as one text, by `contains()` of React Aria's
+// `useFilter()`, which ignores case and accents.
 // A new search shows the first page again.
 // A page past the last, as when rows have gone, gives way to the last.
 export function useTableView<T>(rows: readonly T[], texts: (row: T) => readonly string[], size = PAGE_SIZE): TableView<T> {
+  const { contains } = useFilter({ sensitivity: "base" });
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(1);
-  const matching = rows.filter((row) => matchesSearch(query, texts(row)));
+  const needle = query.trim();
+  const matching = needle === "" ? rows : rows.filter((row) => texts(row).some((text) => contains(text, needle)));
   const shown = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
   const first = (shown - 1) * size;
   const onPage = matching.slice(first, first + size);

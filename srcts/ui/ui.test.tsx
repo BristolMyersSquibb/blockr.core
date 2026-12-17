@@ -79,11 +79,11 @@ describe("a table's search and pages", () => {
     expect(el.querySelector("nav button")).toBeNull();
   });
 
-  test("find a row where each word of the search sits in one of its texts, in any order", async () => {
+  test("find a row if one of its texts holds the search, without regard to case or accents", async () => {
     const rows = [
       ["Head", "b · head/tail block"],
       ["Rows 7", "h7 · head/tail block"],
-      ["Iris", "a · dataset block"],
+      ["Café", "c · dataset block"],
     ];
     const el = drawn(<Rows rows={rows} />);
     const found = async (search: string): Promise<string[]> => {
@@ -92,10 +92,12 @@ describe("a table's search and pages", () => {
       });
       return texts(el, 'ul[aria-label="Rows"] li');
     };
-    expect(await found("tail 7")).toEqual(["Rows 7"]);
-    expect(await found("7 TAIL")).toEqual(["Rows 7"]);
-    expect(await found("block head")).toEqual(["Head", "Rows 7"]);
-    expect(await found("iris head")).toEqual([]);
+    expect(await found("TAIL BLOCK")).toEqual(["Head", "Rows 7"]);
+    expect(await found("h7 ·")).toEqual(["Rows 7"]);
+    expect(await found("cafe")).toEqual(["Café"]);
+    // The search is one text, which one of the row's texts holds as it is.
+    expect(await found("block head")).toEqual([]);
+    expect(await found("rows h7")).toEqual([]);
   });
 
   test("show the last page where the rows of the page shown are gone", async () => {

@@ -305,7 +305,7 @@ const reference: Reference = {
         title: "Util",
         description:
           "The general helpers of core: for plain data, for errors, for the text of messages and for keyboard " +
-          "shortcuts, the rule of core's searches, and two that move a file between the page and the user's disk.",
+          "shortcuts, and two that move a file between the page and the user's disk.",
         members: [
           "own",
           "isObject",
@@ -321,7 +321,6 @@ const reference: Reference = {
           "ariaShortcuts",
           "shortcutLabel",
           "onMac",
-          "matchesSearch",
         ],
       },
     ],

@@ -93,7 +93,6 @@ import {
   isObject,
   jsonEqual,
   listing,
-  matchesSearch,
   matchesShortcut,
   onMac,
   own as own2,
@@ -132,10 +131,11 @@ function notifiedReasons(notifications) {
 
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
+import { useFilter } from "@blockr/ui";
 
 // srcts/ui/table.tsx
 import { useState as useState5 } from "react";
-import { Button, SearchField } from "@blockr/ui";
+import { Button, SearchField, useFilter as useFilter2 } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 var PAGE_SIZE = 10;
 function pageOf(page, size, rows, total) {
@@ -150,9 +150,11 @@ function pageOf(page, size, rows, total) {
   };
 }
 function useTableView(rows, texts, size = PAGE_SIZE) {
+  const { contains } = useFilter2({ sensitivity: "base" });
   const [query, setQueryState] = useState5("");
   const [page, setPage] = useState5(1);
-  const matching = rows.filter((row) => matchesSearch(query, texts(row)));
+  const needle = query.trim();
+  const matching = needle === "" ? rows : rows.filter((row) => texts(row).some((text) => contains(text, needle)));
   const shown = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
   const first = (shown - 1) * size;
   const onPage = matching.slice(first, first + size);

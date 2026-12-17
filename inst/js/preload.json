@@ -28,7 +28,7 @@
     "@blockr/core/util",
     "@blockr/core/ids"
   ],
-  "block-e41c921c.js": [
+  "block-ddffd780.js": [
     "react",
     "react-dom",
     "react-dom/client",
@@ -79,7 +79,7 @@
     "@blockr/core/util",
     "@blockr/core/ids"
   ],
-  "board-4daa643f.js": [
+  "board-a9f77477.js": [
     "react-dom",
     "react-dom/client",
     "@blockr/ui",
@@ -111,7 +111,6 @@
   "dataset-block.js": [
     "@blockr/ui",
     "@blockr/core/binding",
-    "@blockr/core/util",
     "@blockr/core/react",
     "react/jsx-runtime"
   ],
@@ -151,7 +150,6 @@
   "merge-block.js": [
     "@blockr/ui",
     "@blockr/core/binding",
-    "@blockr/core/util",
     "@blockr/core/react",
     "react/jsx-runtime"
   ],
@@ -186,7 +184,6 @@
   "scatter-block.js": [
     "@blockr/ui",
     "@blockr/core/binding",
-    "@blockr/core/util",
     "@blockr/core/react",
     "react/jsx-runtime"
   ],

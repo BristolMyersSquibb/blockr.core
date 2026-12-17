@@ -304,11 +304,6 @@ Two more entries hold helpers that a module may import:
   The helpers for keyboard shortcuts read a shortcut as core writes one, such as "Mod+S", with Mod either Ctrl or Cmd.
   The function `matchesShortcut()` says whether a key press matches a shortcut, and `ariaShortcuts()` names shortcuts as `aria-keyshortcuts` takes them.
   The function `shortcutLabel()` names a shortcut as a tooltip or a menu shows it, as "⌘S" on a Mac and "Ctrl+S" elsewhere, and `onMac()` says whether the window that it is given runs on a Mac.
-  The function `matchesSearch()` holds the rule of core's searches.
-  It says whether an item matches what the user typed into a search: whether each word of the query sits in one of the item's texts, in any case and with or without accents.
-  So "head core" finds the block class head/tail block of blockr.core by its name and its package.
-  Core's selects, the tables of its Edit board plugin and the filter of a quick action keep their items by it, and a package's search can keep its items by it too.
-  A select of blockr.ui keeps its options by it if it gets `defaultFilter={(text, query) => matchesSearch(query, [text])}`, as the selects of core's blocks do.
 
 Neither entry keeps a table of ids, and neither needs `core`.
 So code that gets no `core` uses them too, such as a package's build script, or the code of a plugin's class that reads the plugin's state.
@@ -375,7 +370,7 @@ Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in cor
 - **Entry points:** [`srcts/ids/index.ts`][ids] and [`srcts/util/index.ts`][util].
 - **Data:** none.
 - **Calls:** nothing, but `isIdRecord()`, which checks the name of a package with `isPackageName()` of `srcts/internal`.
-- **Tests:** [`srcts/ids/index.test.ts`][ids-test], [`srcts/util/index.test.ts`][util-test], for `download()` and `pickFile()` [`srcts/util/files.test.ts`][util-files-test], for the shortcuts [`srcts/util/shortcuts.test.ts`][util-shortcuts-test], and for the rule of the searches [`srcts/util/search.test.ts`][util-search-test].
+- **Tests:** [`srcts/ids/index.test.ts`][ids-test], [`srcts/util/index.test.ts`][util-test], for `download()` and `pickFile()` [`srcts/util/files.test.ts`][util-files-test], and for the shortcuts [`srcts/util/shortcuts.test.ts`][util-shortcuts-test].
 - **Reference:** [Ids](typescript/Ids.html) and [Util](typescript/Util.html).
 
 [binding]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/binding/index.ts
@@ -411,4 +406,3 @@ Core's table of ids, which makes the ids that `CoreApi.id()` gives, stays in cor
 [util-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/index.test.ts
 [util-files-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/files.test.ts
 [util-shortcuts-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/shortcuts.test.ts
-[util-search-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/util/search.test.ts
