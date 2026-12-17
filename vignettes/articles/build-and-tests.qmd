@@ -4,7 +4,7 @@ title: "The build and the tests"
 
 This guide covers how core's client is built and tested.
 It follows the build, `npm run build`, as it writes `inst/js` and `inst/types` from `srcts/`.
-It covers what core ships to the builds and the tests of other packages: the build preset with `typeSchemas()`, in `@blockr/core/build`, and the stubs of the hosts with the CoreApi for tests, in `@blockr/core/stubs`.
+It covers what core ships to the builds and the tests of other packages: the build preset with `typeSchemas()` and `buildModules()`, in `@blockr/core/build`, and the stubs of the hosts with the CoreApi for tests, in `@blockr/core/stubs`.
 It ends with how core's own tests run.
 
 The vignette [Create a block class](create-block.html) shows how a package builds and tests a block class's UI module with what core ships.
@@ -156,18 +156,19 @@ The other schemas allow the properties that a later version may add, since both 
 
 The function `types()` writes `inst/types`, the package that other packages build and test against as `@blockr/core`:
 
-1. It emits the declarations of `srcts/index.ts`, and of each module that `BUNDLED` names, with the TypeScript compiler, under the options of `tsconfig.client.json`.
+1. It emits the declarations of `srcts/index.ts`, and of each module that `BUNDLED` names, with the TypeScript compiler.
+   It takes the options of `tsconfig.node.json`, which add Node's types to those of `tsconfig.client.json`, since the build's code imports Node's own modules.
    A type error fails the build.
 2. It bundles each module that `BUNDLED` names into `<name>/index.js`.
-   These are the stubs, the React SDK, the components, the binding, the controls, the helpers for ids, the general helpers, and the build preset with `typeSchemas()`.
+   These are the stubs, the React SDK, the components, the binding, the controls, the helpers for ids, the general helpers, and the build preset with `typeSchemas()` and `buildModules()`.
 3. It writes `LICENSES`, and the package's `package.json`, which `TYPES_PACKAGE` holds.
 
 A package's tests load the bundles of the stubs and of the libraries.
-A package's build loads the bundle of the build preset and `typeSchemas()`.
+A package's build loads the bundle of the build preset, `typeSchemas()` and `buildModules()`.
 No bundle of `inst/types` reaches a page.
 A package's build leaves its imports of core's libraries to the page's import map, which serves the files of `inst/js`.
 
-The bundles keep three kinds of import as imports, rather than bundle them:
+The bundles keep four kinds of import as imports, rather than bundle them:
 
 - The peers of the package: React, React DOM, React Aria's components and OpenTelemetry's API, at the versions that the page runs.
   So npm installs one copy of each where a package has none, and refuses a package that asks for another version.
@@ -177,6 +178,8 @@ The bundles keep three kinds of import as imports, rather than bundle them:
 - The imports of blockr.ui, such as `@blockr/ui/stubs`.
   The package names no `@blockr/ui`, since no registry holds it.
   The function `install_js_types()` installs it beside `@blockr/core`, from the R package blockr.ui.
+- Node's own modules and esbuild, which the bundle of the build imports, as the bundle of blockr.ui's build does.
+  A package's build runs that bundle in Node, with the esbuild that the package installs for its build.
 
 So the bundles hold core's own code alone, as the [Conventions](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1#conventions) of State in JS ask.
 A package installs `@blockr/core` into its `node_modules` with [`install_js_types()`](../reference/install_js_types.html), as a copy of the `inst/types` of the installed blockr.core.
@@ -211,9 +214,9 @@ The build fails, rather than write a file that would break a page or a package, 
 - A package that a file holds has no license.
 - The declarations of `inst/types` fail to type-check.
 
-## The build preset and `typeSchemas()`
+## The build preset, `typeSchemas()` and `buildModules()`
 
-What core ships to the builds of packages, `@blockr/core/build`, holds two things:
+What core ships to the builds of packages, `@blockr/core/build`, holds three things:
 
 - The build preset, `preset` of [`srcts/build/preset.ts`][preset-ts].
   It is blockr.ui's preset with one plugin in front of blockr.ui's plugins.
@@ -226,9 +229,19 @@ What core ships to the builds of packages, `@blockr/core/build`, holds two thing
   The comment on a type or a property becomes its description, and annotations such as `@minimum` become the keywords of their names.
   It takes the descriptions only from the comments in the package's own files.
   So an edit of a comment in core leaves the schemas of other packages as they are.
+- The function `buildModules()` of [`srcts/build/modules.ts`][modules-ts], which builds a package's modules into one directory, as `inst/js`.
+  The package's build names each module: its name, the file that it starts from, its stylesheet if it has one, and the schema that it ships.
+  The schema is required, and the build gives `null` for a module that ships none.
+  So a build that leaves out a module's schema fails to type-check.
+  The build names its vendor files too, and the directory of kept license files if it has one.
+  The function then empties the directory, writes the schemas, and bundles the vendor files with `vendorBundle()` of `@blockr/ui/build`.
+  It bundles the modules with the preset and the stylesheets without it, both through the vendor check and `vendorImports()` of `@blockr/ui/build`.
+  It fails if esbuild warns, or if `themeCheck()` finds a problem in the stylesheets or in the package's own code that the modules hold.
+  It writes `LICENSES` with `licenses()` and `preload.json` with `staticImports()`, and gives the paths of the files that it wrote.
+  Its entry in the [reference](typescript/Build.html#buildmodules) lists its steps, with the dock's build as an example.
 
-Node loads both files in the build of a package.
-So they import nothing but blockr.ui's preset, core's import map and ts-json-schema-generator.
+Node loads these files in the build of a package, so they import none of core's code that needs a browser.
+They import core's import map and its general helpers, blockr.ui's build helpers, ts-json-schema-generator, Node's own modules and esbuild.
 
 ## The stubs
 
@@ -386,6 +399,7 @@ They then check what the function wrote.
 The tests in [`types.test.ts`][types-test] run `types()` in the same way.
 They also install the `inst/types` that git holds into a temporary package, as `install_js_types()` does.
 They then check that a package's code type-checks against it, that its bundles import no package but its peers and its dependencies, and that a module mounts on its stubs.
+The tests in [`modules.test.ts`][modules-test] run `buildModules()` on a package that each test writes into a temporary directory.
 The tests in [`preset.test.ts`][preset-test] build a package's module with the preset, and draw it.
 The tests in [`preload.test.ts`][preload-test] read the `preload.json` that git holds.
 
@@ -451,12 +465,13 @@ So a guide names the package of a function of base R, to keep the link to the fu
 
 ### The build
 
-- **Entry point:** [`srcts/build/build.ts`][build-ts], which `npm run build` runs, and [`srcts/build/index.ts`][build], which offers the build preset and `typeSchemas()` to packages as `@blockr/core/build`.
+- **Entry point:** [`srcts/build/build.ts`][build-ts], which `npm run build` runs, and [`srcts/build/index.ts`][build], which offers the build preset, `typeSchemas()` and `buildModules()` to packages as `@blockr/core/build`.
 - **Data:** none that it keeps between runs.
   It reads `srcts/`, core's `node_modules`, and the license files in `srcts/build/licenses`.
 - **Calls:** esbuild, Tailwind CSS through PostCSS, the TypeScript compiler, ts-json-schema-generator, and `bundledPackages()`, `licenses()`, `staticImports()`, `themeCheck()` and the vendor check of `@blockr/ui/build`.
+  The function `buildModules()` calls `inputPackage()`, `vendorBundle()` and `vendorImports()` of `@blockr/ui/build` as well.
   Within core, it reads the import map of `srcts/import-map`.
-- **Tests:** [`build.test.ts`][build-test], [`schema.test.ts`][schema-test], [`preset.test.ts`][preset-test], [`types.test.ts`][types-test] and [`preload.test.ts`][preload-test].
+- **Tests:** [`build.test.ts`][build-test], [`schema.test.ts`][schema-test], [`preset.test.ts`][preset-test], [`modules.test.ts`][modules-test], [`types.test.ts`][types-test] and [`preload.test.ts`][preload-test].
 - **Reference:** [Build](typescript/Build.html).
 
 ### The import map
@@ -506,9 +521,11 @@ So a guide names the package of a function of base R, to keep the link to the fu
 [build]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/index.ts
 [preset-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/preset.ts
 [schema-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/schema.ts
+[modules-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/modules.ts
 [build-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/build.test.ts
 [schema-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/schema.test.ts
 [preset-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/preset.test.ts
+[modules-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/modules.test.ts
 [types-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/types.test.ts
 [preload-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/build/preload.test.ts
 [import-map]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/import-map/index.ts

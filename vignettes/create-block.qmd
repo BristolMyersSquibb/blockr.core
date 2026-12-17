@@ -681,30 +681,40 @@ The page that R serves resolves them through an import map, to the one copy of e
 The module then runs the components of the blockr.ui and the SDK of the blockr.core that it runs on, and its inputs take the classes of blockr.ui's stylesheet.
 A module imports React Aria's packages only for what no component of blockr.ui does.
 The section [How a package builds with the preset](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/client.html#how-a-package-builds-with-the-preset) of blockr.ui's client guide says which imports the preset fails, and how it resolves the runtime of the React Compiler.
-A script `build.ts` builds the module, and Node runs it as it is from version 22.18:
+A script `build.ts` builds the module with `buildModules()` from `@blockr/core/build`, and Node runs it as it is from version 22.18:
 
 ```ts
-import { writeFile } from "node:fs/promises";
-import * as esbuild from "esbuild";
-import { preset } from "@blockr/core/build";
-import { staticImports, vendorCheck } from "@blockr/ui/build";
+import { buildModules, typeSchemas } from "@blockr/core/build";
 
-const result = await esbuild.build({
-  ...preset,
-  plugins: [...preset.plugins, vendorCheck],
-  entryPoints: { "head-block": "srcts/head-block/index.tsx" },
-  outdir: "inst/js",
-  metafile: true,
+const types = typeSchemas("srcts/head-block/state.ts", { tsconfig: "tsconfig.json" });
+
+await buildModules({
+  root: ".",
+  out: "inst/js",
+  modules: [{ name: "head-block", script: "srcts/head-block/index.tsx", schema: types("State") }],
 });
-
-await writeFile("inst/js/preload.json", JSON.stringify(staticImports([result.metafile])));
 ```
 
-The build takes the [vendor check](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Build-preset.html#vendorcheck) that blockr.ui ships beside its preset.
+The function bundles each module that the build names into `inst/js`, under the module's name, as `head-block.js`.
+It bundles the module's stylesheet beside it, as `head-block.css`, if the build names one as the module's `stylesheet`.
+It writes the module's schema beside it too, as `head-block.schema.json`.
+Here `typeSchemas()` makes that schema from the type `State` that `state.ts` exports.
+The schema can also be written by hand, as a JSON Schema that the build gives as the module's `schema`.
+For a module that ships no schema, such as a renderer's, the build gives `null`.
 
-The build also writes what each of its files imports up front into `inst/js/preload.json`, with `staticImports()` of blockr.ui, from the `metafile` that esbuild gives.
+A schema that `typeSchemas()` makes allows no state arg that the type lacks and requires each one that the type does not mark optional.
+The comment on each state arg becomes its description.
+A type that the state takes from core, such as `Json`, gets no description, since core's reference documents it.
+So an edit of a comment in core leaves the package's schema as it is.
+
+The function fails the build if a module would hold code from `node_modules`, through the [vendor check](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Build-preset.html#vendorcheck) that blockr.ui ships beside its preset.
+A module imports the libraries that it uses from other projects through a vendor file of the package, which only re-exports them.
+The build names its vendor files as `vendors`, and the function bundles each into a file of its own, which the modules import by its name.
+
+The function also writes what each of its files imports up front into `inst/js/preload.json`.
 R reads that list as it makes the page, and names those files in the page's head, beside the modules of the app.
 The browser then fetches them all at once, rather than each once the file that imports it has loaded.
+The [reference](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Build.html#buildmodules) of `buildModules()` lists each of its steps.
 
 The package installs its tools from npm:
 
@@ -738,19 +748,6 @@ A link to the R library would leave them unresolved.
 A copy does not follow an update of blockr.core, and npm removes it at its next install.
 So the package installs it before each script, rather than once.
 
-The schema can be written by hand, or generated from the type in `build.ts`, with `typeSchemas()` from `@blockr/core/build`:
-
-```ts
-import { typeSchemas } from "@blockr/core/build";
-
-const schema = typeSchemas("srcts/head-block/state.ts", { tsconfig: "tsconfig.json" })("State");
-await writeFile("inst/js/head-block.schema.json", `${JSON.stringify(schema, null, 2)}\n`);
-```
-
-That schema allows no state arg that the type lacks and requires each one that the type does not mark optional.
-The comment on each state arg becomes its description.
-A type that the state takes from core, such as `Json`, gets no description, since core's reference documents it.
-So an edit of a comment in core leaves the package's schema as it is.
 The package commits what it builds into `inst/js/`, since `R CMD check` and CRAN run no Node, and leaves the rest out of the R package in `.Rbuildignore`:
 
 ```

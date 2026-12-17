@@ -362,8 +362,13 @@ const reference: Reference = {
         title: "Build",
         description:
           "The build preset, which extends the preset of blockr.ui with core's own entry points, " +
-          "and `typeSchemas()`, which makes the JSON Schemas of a package's types, such as that of a module's state.",
-        members: { "Build preset": ["preset"], Schemas: ["typeSchemas", "TypeSchemaOptions"] },
+          "`typeSchemas()`, which makes the JSON Schemas of a package's types, such as that of a module's state, " +
+          "and `buildModules()`, which builds a package's modules.",
+        members: {
+          "Build preset": ["preset"],
+          Schemas: ["typeSchemas", "TypeSchemaOptions"],
+          Modules: ["buildModules", "BuildModulesOptions", "PackageModule", "VendorFile"],
+        },
       },
     ],
   },
