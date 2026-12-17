@@ -59,74 +59,93 @@ function notifiedReasons(notifications) {
 // srcts/ui/search.ts
 import { useState as useState2 } from "react";
 import { useFilter } from "@blockr/ui";
+function useFiltered(items, texts, query) {
+  const { contains } = useFilter({ sensitivity: "base" });
+  const needle = query.trim();
+  return needle === "" ? items : items.filter((item) => texts(item).some((text) => contains(text, needle)));
+}
 
 // srcts/ui/table.tsx
 import { useState as useState3 } from "react";
 import { Button, SearchField } from "@blockr/ui";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 var PAGE_SIZE = 10;
-function useTableView(rows, text, size = PAGE_SIZE) {
-  const [query, setQueryState] = useState3("");
-  const [page, setPage] = useState3(0);
-  const needle = query.trim().toLowerCase();
-  const matching = needle === "" ? rows : rows.filter((row) => text(row).toLowerCase().includes(needle));
-  const pages = Math.max(1, Math.ceil(matching.length / size));
-  const shown = Math.min(page, pages - 1);
-  const first = shown * size;
+function pageOf(page, size, rows, total) {
+  const last = total === null ? null : Math.max(1, Math.ceil(total / size));
   return {
-    rows: matching.slice(first, first + size),
+    page,
+    first: (page - 1) * size + 1,
+    rows,
+    total,
+    last,
+    more: last === null ? rows > 0 && rows >= size : page < last
+  };
+}
+function useTableView(rows, texts, size = PAGE_SIZE) {
+  const [query, setQueryState] = useState3("");
+  const [page, setPage] = useState3(1);
+  const matching = useFiltered(rows, texts, query);
+  const shown = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
+  const first = (shown - 1) * size;
+  const onPage = matching.slice(first, first + size);
+  return {
+    rows: onPage,
     query,
     setQuery: (next) => {
       setQueryState(next);
-      setPage(0);
+      setPage(1);
     },
-    page: shown,
-    pages,
-    setPage,
     found: matching.length,
-    first
+    page: pageOf(shown, size, onPage.length, matching.length),
+    setPage
   };
 }
 function TableSearch({ label, view }) {
   return /* @__PURE__ */ jsx2("search", { children: /* @__PURE__ */ jsx2(SearchField, { label, spellCheck: "false", autoComplete: "off", value: view.query, onChange: view.setQuery }) });
 }
-function Pager({ label, view }) {
-  const { page, pages, found, first, rows } = view;
-  if (pages < 2) return null;
-  return /* @__PURE__ */ jsxs2("nav", { "aria-label": label, className: "bc:flex bc:items-center bc:justify-between bc:gap-2 bc:text-xs bc:text-muted-foreground", children: [
-    /* @__PURE__ */ jsxs2("span", { "aria-live": "polite", children: [
-      "Rows ",
-      first + 1,
-      "\u2013",
-      first + rows.length,
-      " of ",
-      found
-    ] }),
-    /* @__PURE__ */ jsxs2("span", { className: "bc:flex bc:gap-1", children: [
+function Pager({ label, page, onPage }) {
+  return /* @__PURE__ */ jsxs2("nav", { "aria-label": label, className: "bc:flex bc:items-center bc:justify-between bc:gap-2 bc:pt-1 bc:text-xs bc:text-muted-foreground", children: [
+    /* @__PURE__ */ jsx2("span", { "aria-live": "polite", children: rowsText(page) }),
+    (page.page > 1 || page.more) && /* @__PURE__ */ jsxs2("span", { className: "bc:flex bc:items-center bc:gap-2", children: [
       /* @__PURE__ */ jsx2(
         Button,
         {
           variant: "secondary",
-          isDisabled: page === 0,
+          isDisabled: page.page <= 1,
           onPress: () => {
-            view.setPage(page - 1);
+            onPage(page.page - 1);
           },
           children: "Previous"
         }
       ),
+      /* @__PURE__ */ jsx2("span", { children: pageText(page) }),
       /* @__PURE__ */ jsx2(
         Button,
         {
           variant: "secondary",
-          isDisabled: page >= pages - 1,
+          isDisabled: !page.more,
           onPress: () => {
-            view.setPage(page + 1);
+            onPage(page.page + 1);
           },
           children: "Next"
         }
       )
     ] })
   ] });
+}
+function rowsText(page) {
+  if (page.rows === 0) return "No rows";
+  if (page.total !== null && page.last === 1) {
+    return `${count(page.total)} ${page.total === 1 ? "row" : "rows"}`;
+  }
+  const of = page.total === null ? "" : ` of ${count(page.total)}`;
+  return `Rows ${count(page.first)}\u2013${count(page.first + page.rows - 1)}${of}`;
+}
+function pageText(page) {
+  return page.last === null ? `Page ${String(page.page)}` : `Page ${String(page.page)} of ${String(page.last)}`;
+}
+function count(n) {
+  return n.toLocaleString("en-US");
 }
 
 // srcts/ui/ui.tsx
@@ -464,12 +483,12 @@ var COLUMNS = [
 function BlocksSection({ core }) {
   const blocks = useBoard(core, (board) => blockRows(board, core.blockRegistry()));
   const adds = useBoard(core, () => offers(core, ROLE, BOARD));
-  const view = useTableView(blocks, (block) => `${block.name} ${block.id} ${block.cls}`);
-  const count = blocks.length;
+  const view = useTableView(blocks, (block) => [block.name, block.id, block.cls]);
+  const count2 = blocks.length;
   const menus = useMenus(core);
-  return /* @__PURE__ */ jsxs6(Section, { title: "Blocks", count, children: [
+  return /* @__PURE__ */ jsxs6(Section, { title: "Blocks", count: count2, children: [
     adds ? /* @__PURE__ */ jsx7(Part, { title: "Add a block", children: /* @__PURE__ */ jsx7(Advanced, { core, role: ROLE, target: BOARD }) }) : null,
-    /* @__PURE__ */ jsx7(Part, { title: "Blocks on the board", children: count === 0 ? /* @__PURE__ */ jsx7("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs6(Fragment, { children: [
+    /* @__PURE__ */ jsx7(Part, { title: "Blocks on the board", children: count2 === 0 ? /* @__PURE__ */ jsx7("p", { className: classes.hint, children: "The board holds no blocks yet." }) : /* @__PURE__ */ jsxs6(Fragment, { children: [
       /* @__PURE__ */ jsx7(TableSearch, { label: "Search blocks", view }),
       view.found === 0 ? /* @__PURE__ */ jsx7("p", { className: classes.hint, children: "No block matches the search." }) : /* @__PURE__ */ jsx7(
         ObjectsTable,
@@ -492,7 +511,7 @@ function BlocksSection({ core }) {
         }
       ),
       /* @__PURE__ */ jsx7(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx7(Pager, { label: "Pages of blocks", view })
+      view.found > 0 && /* @__PURE__ */ jsx7(Pager, { label: "Pages of blocks", page: view.page, onPage: view.setPage })
     ] }) })
   ] });
 }
@@ -563,9 +582,9 @@ function topological(blocks, sources, targets) {
   const order = blocks.filter((id) => left.get(id) === 0);
   for (const id of order) {
     for (const next of targets.get(id) ?? []) {
-      const count = (left.get(next) ?? 0) - 1;
-      left.set(next, count);
-      if (count === 0) order.push(next);
+      const count2 = (left.get(next) ?? 0) - 1;
+      left.set(next, count2);
+      if (count2 === 0) order.push(next);
     }
   }
   const placed = new Set(order);
@@ -629,7 +648,7 @@ function LinksSection({ core, locked }) {
   const links = useBoard2(core, (board) => linkRows(board, core.blockRegistry()));
   const adds = useBoard2(core, () => offers(core, ROLE2, BOARD));
   const two = useBoard2(core, (board) => Object.keys(board.blocks).length >= 2);
-  const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input].join(" "));
+  const view = useTableView(links, (link) => [link.fromName, link.from, link.toName, link.to, link.input]);
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs7(Section, { title: "Links", count: links.length, children: [
     locked ? null : /* @__PURE__ */ jsx8(Part, { title: "Add a link", children: adds ? /* @__PURE__ */ jsx8(Advanced, { core, role: ROLE2, target: BOARD }) : /* @__PURE__ */ jsx8("p", { className: classes.hint, children: two ? "No new link can join two blocks of the board." : "A link joins two blocks, so the board needs two blocks first." }) }),
@@ -659,7 +678,7 @@ function LinksSection({ core, locked }) {
         }
       ),
       /* @__PURE__ */ jsx8(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx8(Pager, { label: "Pages of links", view })
+      view.found > 0 && /* @__PURE__ */ jsx8(Pager, { label: "Pages of links", page: view.page, onPage: view.setPage })
     ] }) })
   ] });
 }
@@ -740,7 +759,7 @@ var COLUMNS3 = [
 function StacksSection({ core, locked }) {
   const stacks = useBoard3(core, stackRows);
   const adds = useBoard3(core, () => offers(core, ROLE3, BOARD));
-  const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)].join(" "));
+  const view = useTableView(stacks, (stack) => [stack.name, stack.id, ...stack.blocks.map((block) => block.name)]);
   const menus = useMenus(core);
   return /* @__PURE__ */ jsxs8(Section, { title: "Stacks", count: stacks.length, children: [
     locked || !adds ? null : /* @__PURE__ */ jsx9(Part, { title: "Add a stack", children: /* @__PURE__ */ jsx9(Advanced, { core, role: ROLE3, target: BOARD }) }),
@@ -772,7 +791,7 @@ function StacksSection({ core, locked }) {
         }
       ),
       /* @__PURE__ */ jsx9(Refusal, { refusal: menus.refusal }),
-      /* @__PURE__ */ jsx9(Pager, { label: "Pages of stacks", view })
+      view.found > 0 && /* @__PURE__ */ jsx9(Pager, { label: "Pages of stacks", page: view.page, onPage: view.setPage })
     ] }) })
   ] });
 }
@@ -858,11 +877,11 @@ function SelectionBar({ core }) {
     /* @__PURE__ */ jsx10(Refusal, { refusal: menus.refusal })
   ] });
 }
-function Section({ title, count, children }) {
+function Section({ title, count: count2, children }) {
   return /* @__PURE__ */ jsx10("section", { "aria-label": title, className: "bc:rounded-md bc:border bc:border-border", children: /* @__PURE__ */ jsxs9(Disclosure, { defaultExpanded: true, children: [
     /* @__PURE__ */ jsxs9(DisclosureHeader, { className: "bc:text-sm bc:font-semibold bc:[&>button]:gap-2 bc:[&>button]:px-3 bc:[&>button]:py-2", children: [
       title,
-      /* @__PURE__ */ jsx10("span", { className: "bc:rounded-full bc:border bc:border-border bc:px-1.5 bc:text-xs bc:font-normal bc:text-muted-foreground", children: count })
+      /* @__PURE__ */ jsx10("span", { className: "bc:rounded-full bc:border bc:border-border bc:px-1.5 bc:text-xs bc:font-normal bc:text-muted-foreground", children: count2 })
     ] }),
     /* @__PURE__ */ jsx10(DisclosurePanel, { children: /* @__PURE__ */ jsx10("div", { className: "bc:grid bc:gap-4 bc:border-t bc:border-border bc:p-3", children }) })
   ] }) });

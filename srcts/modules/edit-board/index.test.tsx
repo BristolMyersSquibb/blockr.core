@@ -512,6 +512,15 @@ describe("the blocks", () => {
       type(find(blocks, "search input", HTMLInputElement), "head/tail");
     });
     expect(names(el, "Blocks")).toEqual(["Head", "Rows 1", "Rows 2", "Rows 3", "Rows 4", "Rows 5", "Rows 6", "Rows 7", "Rows 8"]);
+    // One page holds them all, so the pager says how many rows the search
+    // finds, with no buttons.
+    expect(find(blocks, 'nav[aria-label="Pages of blocks"] span').textContent).toBe("9 rows");
+    expect(blocks.querySelector("nav button")).toBeNull();
+    // If the search does not find a block, the section says so, with no pager.
+    await step(() => {
+      type(find(blocks, "search input", HTMLInputElement), "zzz");
+    });
+    expect(texts(blocks, "p")).toContain("No block matches the search.");
     expect(blocks.querySelector("nav")).toBeNull();
 
     // The button of the search clears it, and so does Escape, each back on

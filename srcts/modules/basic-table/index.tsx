@@ -10,9 +10,10 @@
 // in blockr.ui's Table, and pages and sorts through the output's
 // parameters, which it sets through its host, so that R makes the page asked
 // for. It reads no board option:
-// the output holds the page and the page size, by which it draws its pager,
-// while the table family reads n_rows, by which R pages the table. What it
-// computes is in ./table.ts, and this file only draws.
+// the output holds the page and the page size, by which the renderer draws
+// the pager that core's tables share (../../ui/table.tsx).
+// The table family reads n_rows, by which R pages the table.
+// What the renderer computes is in ./table.ts, and this file only draws.
 // It draws only the rows of the page, which are all that R sends.
 // So it needs no Virtualizer of React Aria's.
 // The table draws in the colours of the theme, so that it suits a light and a
@@ -30,18 +31,9 @@ import type { SortDescriptor } from "react-aria-components";
 import { outputRenderer } from "../../react/index.ts";
 import type { OutputProps } from "../../react/index.ts";
 import type { TableColumn, TableOutput, TableParams } from "../../types/outputs.ts";
-import {
-  cellText,
-  isNumber,
-  nextSort,
-  pageText,
-  paramsFor,
-  retry,
-  rowsText,
-  sortedColumn,
-  tablePage,
-} from "./table.ts";
-import type { Page, Sort } from "./table.ts";
+import { pageOf, Pager } from "../../ui/index.ts";
+import { cellText, isNumber, nextSort, paramsFor, retry, sortedColumn } from "./table.ts";
+import type { Sort } from "./table.ts";
 
 /**
  * The major of core's JS API that the module was built against, which core
@@ -53,7 +45,7 @@ export const api = 1;
 export default outputRenderer<TableOutput, TableParams>(Table);
 
 function Table({ output, params, error, host }: OutputProps<TableOutput, TableParams>): ReactElement {
-  const page = tablePage(output);
+  const page = pageOf(output.page, output.page_size, output.rows.length, output.total);
   const sorted = sortedColumn(output, params.sort);
   const ask = (to: number, sort: Sort | undefined): void => {
     host.setParams(paramsFor(to, sort, params));
@@ -114,7 +106,7 @@ function Table({ output, params, error, host }: OutputProps<TableOutput, TablePa
         </TableBody>
       </SdkTable>
       <Pager
-        table={output}
+        label="Pages of the table"
         page={page}
         onPage={(to) => {
           ask(to, params.sort);
@@ -142,48 +134,5 @@ function Heading({ column }: { column: TableColumn }): ReactElement {
       <span className="bc:max-w-full bc:truncate bc:font-medium">{column.name}</span>
       <span className="bc:max-w-full bc:truncate bc:text-xs bc:font-normal bc:text-muted-foreground">{column.class}</span>
     </span>
-  );
-}
-
-// The rows that the page holds, and the buttons to the page before and after,
-// where the table has more than one page.
-// A few pixels above the pager set it off from the table's last row.
-function Pager({ table, page, onPage }: { table: TableOutput; page: Page; onPage: (page: number) => void }): ReactElement {
-  return (
-    <div className="bc:flex bc:items-center bc:justify-between bc:gap-2 bc:pt-1 bc:text-xs bc:text-muted-foreground">
-      <span>{rowsText(table, page)}</span>
-      {(page.page > 1 || page.more) && (
-        <div className="bc:flex bc:items-center bc:gap-2">
-          <PageButton
-            text="Previous"
-            disabled={page.page <= 1}
-            onClick={() => {
-              onPage(page.page - 1);
-            }}
-          />
-          <span>{pageText(page)}</span>
-          <PageButton
-            text="Next"
-            disabled={!page.more}
-            onClick={() => {
-              onPage(page.page + 1);
-            }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function PageButton({ text, disabled, onClick }: { text: string; disabled: boolean; onClick: () => void }): ReactElement {
-  return (
-    <button
-      type="button"
-      className="bc:cursor-pointer bc:rounded-sm bc:border bc:border-border bc:bg-transparent bc:px-2 bc:py-0.5 bc:text-inherit bc:[font:inherit] bc:disabled:cursor-default bc:disabled:opacity-40"
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {text}
-    </button>
   );
 }

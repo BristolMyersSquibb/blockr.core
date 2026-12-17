@@ -472,12 +472,17 @@ function isCommandName(target2) {
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
 import { useFilter } from "@blockr/ui";
-function useSearch(all, texts, none = "No options", start = "") {
+function useFiltered(items, texts, query) {
   const { contains } = useFilter({ sensitivity: "base" });
+  const needle = query.trim();
+  return needle === "" ? items : items.filter((item) => texts(item).some((text) => contains(text, needle)));
+}
+function useSearch(all, texts, none = "No options", start = "") {
   const [query, setQuery] = useState4(start);
   const [started, setStarted] = useState4(start !== "");
+  const items = useFiltered(all, texts, query);
   return {
-    items: query === "" ? all : all.filter((item) => texts(item).some((text) => contains(text, query))),
+    items,
     onInputChange: (text) => {
       setStarted(false);
       setQuery(text);

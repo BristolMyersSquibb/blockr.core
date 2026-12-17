@@ -4,6 +4,6 @@ export { notifiedReasons, useEdits } from "./edits.ts";
 export type { Done, Edits, Refused } from "./edits.ts";
 export { useSearch } from "./search.ts";
 export type { Search } from "./search.ts";
-export { Pager, TableSearch, useTableView } from "./table.tsx";
-export type { TableView } from "./table.tsx";
+export { pageOf, Pager, TableSearch, useTableView } from "./table.tsx";
+export type { Page, TableView } from "./table.tsx";
 export { ActionsButton, classes, drawForm, identifier, Refusal } from "./ui.tsx";
