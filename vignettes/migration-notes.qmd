@@ -95,16 +95,16 @@ serve(new_board(plugins = list(edit = new_edit_board_plugin())))
 In version 0.1, the same script runs `generate_code()` too.
 Where its app relies on the code export, the script puts the plugin of blockr.code on its board as well, as the table below says.
 
-Wherever blockr.session is installed, its storage plugin takes the place of core's.
+Wherever blockr.storage is installed, its storage plugin takes the place of core's.
 Core's storage plugin saves a board as a download and opens an upload.
 A script narrows the rows with plain R.
-This one keeps core's storage plugin where blockr.session is installed:
+This one keeps core's storage plugin where blockr.storage is installed:
 
 ```{r}
 # blockr.core 0.2
 serve(
   new_board(),
-  plugins = subset(available_plugins(), package != "blockr.session")
+  plugins = subset(available_plugins(), package != "blockr.storage")
 )
 ```
 
@@ -135,7 +135,7 @@ Each plugin that a script of version 0.1 passes has this place in version 0.2:
 | `notify_user()` | The frontend, which shows every notification. |
 | `ctrl_block()` | Nothing, since every block is open to external control through core's commands. |
 | The `generate_flat_code()` of blockr.code | The plugin of blockr.code, as for `generate_code()`. |
-| The `manage_project()` of blockr.session | The storage plugin of blockr.session, which a script puts on its board with the plugin's constructor from blockr.session. |
+| The `manage_project()` of blockr.session | The storage plugin of blockr.storage, whose [migration notes](https://bristolmyerssquibb.github.io/blockr.storage/dev/articles/migration-notes.html) say how. |
 | The `ai_ctrl_block()` of blockr.ai | Nothing, since the assistant of blockr.assistant takes its place. |
 
 Gone with these are `custom_plugins()`, the container `plugins()`, `as_plugins()` and `blockr_app_plugins()`.
@@ -495,7 +495,7 @@ serve("board.json")
 ```
 
 The function `serve()` refuses a file that version 0.1 saved, with an error that says that a conversion turns it into a JSON board first.
-The storage plugin of blockr.session needs no such step: it converts each record that blockr.session stored in version 0.1 as it opens the record.
+A deployment that keeps the records of blockr.session converts them too, as [the migration notes of blockr.storage](https://bristolmyerssquibb.github.io/blockr.storage/dev/articles/migration-notes.html#saved-records) describe.
 R no longer reads a saved board, since the browser opens every board.
 So a script that read a file into R with `blockr_deser()` converts the file and serves its path instead, and `blockr_deser()`, `restore_board()` and `serialize_board()` are gone from core.
 

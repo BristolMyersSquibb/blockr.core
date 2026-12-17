@@ -89,8 +89,8 @@ each with the state that the board holds for it.
 They default to every plugin class that an available package lists, as
 \code{\link[=available_plugins]{available_plugins()}} gives them.
 A script narrows them with plain R, as
-\code{subset(available_plugins(), package != "blockr.session")} runs every
-plugin but those of blockr.session.
+\code{subset(available_plugins(), package != "blockr.storage")} runs every
+plugin but those of blockr.storage.
 Core's basic frontend runs only where no other row is a frontend, and core's
 storage plugin only where no other row is a storage plugin (see
 \code{\link[=new_plugin]{new_plugin()}}).
