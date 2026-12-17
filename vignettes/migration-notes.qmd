@@ -95,10 +95,10 @@ serve(new_board(plugins = list(edit = new_edit_board_plugin())))
 In version 0.1, the same script runs `generate_code()` too.
 Where its app relies on the code export, the script puts the plugin of blockr.code on its board as well, as the table below says.
 
-Wherever blockr.storage is installed, its storage plugin takes the place of core's.
+If blockr.storage is installed, its storage plugin takes the place of core's.
 Core's storage plugin saves a board as a download and opens an upload.
 A script narrows the rows with plain R.
-This one keeps core's storage plugin where blockr.storage is installed:
+This one keeps core's storage plugin if blockr.storage is installed:
 
 ```{r}
 # blockr.core 0.2
