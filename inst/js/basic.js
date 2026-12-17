@@ -248,7 +248,7 @@ import { useFilter } from "@blockr/ui";
 
 // srcts/ui/table.tsx
 import { useState as useState5 } from "react";
-import { Button, SearchField, useFilter as useFilter2 } from "@blockr/ui";
+import { Button, SearchField } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 
 // srcts/ui/ui.tsx

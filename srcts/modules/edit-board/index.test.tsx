@@ -516,7 +516,7 @@ describe("the blocks", () => {
     // finds, with no buttons.
     expect(find(blocks, 'nav[aria-label="Pages of blocks"] span').textContent).toBe("9 rows");
     expect(blocks.querySelector("nav button")).toBeNull();
-    // If the search finds no block, the section says so, with no pager.
+    // If the search does not find a block, the section says so, with no pager.
     await step(() => {
       type(find(blocks, "search input", HTMLInputElement), "zzz");
     });

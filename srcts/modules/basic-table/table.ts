@@ -1,7 +1,7 @@
 // What the plain table renderer computes from what its host holds, as pure
 // functions: which parameters to ask for, and what to ask for again once an
 // ask failed.
-// Where the page sits in the table, the pager of core's tables computes
+// The pager of core's tables computes where the page sits in the table
 // (../../ui/table.tsx).
 
 import type { Json } from "../../types/json.ts";

@@ -1,23 +1,11 @@
 // What the plain table renderer computes: which parameters it asks for and
-// what it asks for again. Where a page sits and what the pager says are the
-// pager's, which ../../ui/ui.test.tsx tests.
+// what it asks for again.
+// The pager computes where a page sits and what it says, and the tests in
+// ../../ui/ui.test.tsx cover both.
 
 import { describe, expect, test } from "vitest";
 import type { TableOutput } from "../../types/outputs.ts";
 import { cellText, nextSort, paramsFor, retry, sortedColumn } from "./table.ts";
-
-// A table of `total` rows, holding page `page` of `rows` rows, where a page
-// holds `size` rows, by default one page of every row.
-function table(rows: number, total: number | null, page = 1, size = Math.max(rows, 1)): TableOutput {
-  return {
-    renderer: { package: "blockr.core", id: "table_output", module: "blockr.core/js/basic-table.js" },
-    columns: [{ name: "x", class: "integer" }],
-    rows: Array.from({ length: rows }, (_, i) => [i]),
-    total,
-    page,
-    page_size: size,
-  };
-}
 
 describe("what it asks for", () => {
   test("asks for a page, sorted as given, keeping the rows of a page that the parameters give", () => {
@@ -39,8 +27,12 @@ describe("what it asks for", () => {
 
   test("marks the first column of the name that the table is sorted by, as R sorts by it", () => {
     const repeated: TableOutput = {
-      ...table(0, 0),
+      renderer: { package: "blockr.core", id: "table_output", module: "blockr.core/js/basic-table.js" },
       columns: [{ name: "a", class: "integer" }, { name: "b", class: "character" }, { name: "b", class: "integer" }],
+      rows: [],
+      total: 0,
+      page: 1,
+      page_size: 1,
     };
     expect(sortedColumn(repeated, { column: "b" })).toBe(1);
     expect(sortedColumn(repeated, { column: "c" })).toBe(-1);

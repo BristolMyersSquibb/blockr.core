@@ -472,12 +472,17 @@ function isCommandName(target2) {
 // srcts/ui/search.ts
 import { useState as useState4 } from "react";
 import { useFilter } from "@blockr/ui";
-function useSearch(all, texts, none = "No options", start = "") {
+function useFiltered(items, texts, query) {
   const { contains } = useFilter({ sensitivity: "base" });
+  const needle = query.trim();
+  return needle === "" ? items : items.filter((item) => texts(item).some((text) => contains(text, needle)));
+}
+function useSearch(all, texts, none = "No options", start = "") {
   const [query, setQuery] = useState4(start);
   const [started, setStarted] = useState4(start !== "");
+  const items = useFiltered(all, texts, query);
   return {
-    items: query === "" ? all : all.filter((item) => texts(item).some((text) => contains(text, query))),
+    items,
     onInputChange: (text) => {
       setStarted(false);
       setQuery(text);
@@ -491,7 +496,7 @@ function useSearch(all, texts, none = "No options", start = "") {
 
 // srcts/ui/table.tsx
 import { useState as useState5 } from "react";
-import { Button as Button2, SearchField, useFilter as useFilter2 } from "@blockr/ui";
+import { Button as Button2, SearchField } from "@blockr/ui";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 
 // srcts/ui/ui.tsx

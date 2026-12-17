@@ -1,13 +1,15 @@
-// What a table needs to stay usable as its rows grow: the pager under it,
-// which shows a page of rows at a time and moves between the pages, and, for
-// a table of the board's blocks, links or stacks, a search that narrows its
-// rows.
+// What a table needs to stay usable as its rows grow.
+// The pager under a table shows a page of rows at a time, and its buttons move
+// to the page before and the page after.
+// A table of the board's blocks, links or stacks also has a search that
+// narrows its rows.
 // The table renderer draws the pager too, under each table output, with the
 // page that R made.
 
 import { useState } from "react";
 import type { ReactElement } from "react";
-import { Button, SearchField, useFilter } from "@blockr/ui";
+import { Button, SearchField } from "@blockr/ui";
+import { useFiltered } from "./search.ts";
 
 // How many rows a table of the board's objects shows on a page.
 export const PAGE_SIZE = 10;
@@ -57,17 +59,15 @@ export interface TableView<T> {
   readonly setPage: (page: number) => void;
 }
 
-// The page of the rows that the search finds: those one of whose texts holds
-// what the user typed, as one text, by `contains()` of React Aria's
-// `useFilter()`, which ignores case and accents.
-// A new search shows the first page again.
-// A page past the last, as when rows have gone, gives way to the last.
+// The page of the rows that the search finds by the texts of each row, by
+// useFiltered() (./search.ts), as a select of core's UIs finds its items.
+// When the user changes the search, the view shows the first page again.
+// If the page shown is past the last, as when rows have gone, the view shows
+// the last page.
 export function useTableView<T>(rows: readonly T[], texts: (row: T) => readonly string[], size = PAGE_SIZE): TableView<T> {
-  const { contains } = useFilter({ sensitivity: "base" });
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(1);
-  const needle = query.trim();
-  const matching = needle === "" ? rows : rows.filter((row) => texts(row).some((text) => contains(text, needle)));
+  const matching = useFiltered(rows, texts, query);
   const shown = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
   const first = (shown - 1) * size;
   const onPage = matching.slice(first, first + size);
@@ -104,9 +104,10 @@ export function TableSearch({ label, view }: { label: string; view: TableView<un
 //   there are, as "7 rows".
 //   That text is a polite live region, so that a screen reader reads it out
 //   once the user has moved to another page.
-// - If the table has more than one page, it draws the buttons to the page
-//   before and the page after, with the page's number between them, and the
-//   number of pages if the total is known, as "Page 2 of 124".
+// - If the page is not the first, or if another page may follow, as pageOf()
+//   says above, it draws the buttons to the page before and the page after.
+//   Between them it shows the page's number, and the number of pages if the
+//   total is known, as "Page 2 of 124".
 // A few pixels above the pager set it off from the table's last row.
 export function Pager({ label, page, onPage }: { label: string; page: Page; onPage: (page: number) => void }): ReactElement {
   return (

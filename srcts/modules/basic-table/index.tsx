@@ -10,10 +10,10 @@
 // in blockr.ui's Table, and pages and sorts through the output's
 // parameters, which it sets through its host, so that R makes the page asked
 // for. It reads no board option:
-// the output holds the page and the page size, by which it draws the pager
-// that core's tables share (../../ui/table.tsx).
+// the output holds the page and the page size, by which the renderer draws
+// the pager that core's tables share (../../ui/table.tsx).
 // The table family reads n_rows, by which R pages the table.
-// What it computes is in ./table.ts, and this file only draws.
+// What the renderer computes is in ./table.ts, and this file only draws.
 // It draws only the rows of the page, which are all that R sends.
 // So it needs no Virtualizer of React Aria's.
 // The table draws in the colours of the theme, so that it suits a light and a

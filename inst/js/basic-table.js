@@ -16,7 +16,7 @@ import { useFilter } from "@blockr/ui";
 
 // srcts/ui/table.tsx
 import { useState as useState3 } from "react";
-import { Button, SearchField, useFilter as useFilter2 } from "@blockr/ui";
+import { Button, SearchField } from "@blockr/ui";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 function pageOf(page, size, rows, total) {
   const last = total === null ? null : Math.max(1, Math.ceil(total / size));

@@ -1,5 +1,5 @@
-// The pieces that core's basic frontend, its Edit board plugin and the table
-// renderer draw with: the search and the pages of a table.
+// Core's basic frontend, its Edit board plugin and the table renderer draw
+// with these pieces: the search and the pages of a table.
 
 import { act } from "react";
 import type { ReactElement } from "react";
@@ -66,7 +66,7 @@ describe("a table's search and pages", () => {
     expect(button("Next").disabled).toBe(true);
   });
 
-  test("narrow the rows by the search, from the first page, and draw no buttons while one page holds them all", async () => {
+  test("narrow the rows by the search, from the first page, and do not draw buttons while one page holds them all", async () => {
     const el = drawn(<Rows rows={ROWS} />);
     await step(() => {
       find(el, 'nav[aria-label="Pages of rows"] button:last-of-type').click();
@@ -95,7 +95,10 @@ describe("a table's search and pages", () => {
     expect(await found("TAIL BLOCK")).toEqual(["Head", "Rows 7"]);
     expect(await found("h7 ·")).toEqual(["Rows 7"]);
     expect(await found("cafe")).toEqual(["Café"]);
-    // The search is one text, which one of the row's texts holds as it is.
+    // Spaces around the search do not count.
+    expect(await found(" cafe ")).toEqual(["Café"]);
+    expect(await found("   ")).toEqual(["Head", "Rows 7", "Café"]);
+    // One of a row's texts must hold the whole search, as one text.
     expect(await found("block head")).toEqual([]);
     expect(await found("rows h7")).toEqual([]);
   });
@@ -128,7 +131,7 @@ describe("where a page sits", () => {
     expect(pageOf(1, 10, 0, 0)).toMatchObject({ rows: 0, last: 1, more: false });
   });
 
-  test("takes a page with fewer rows than a page holds for the last where the total is unknown", () => {
+  test("takes a page with fewer rows than a page holds for the last if the total is unknown", () => {
     expect(pageOf(1, 3, 3, null)).toMatchObject({ last: null, more: true });
     expect(pageOf(2, 3, 2, null)).toMatchObject({ first: 4, last: null, more: false });
     expect(pageOf(2, 3, 0, null)).toMatchObject({ rows: 0, more: false });
@@ -136,8 +139,8 @@ describe("where a page sits", () => {
 });
 
 describe("the pager", () => {
-  // Draws the pager of a page, and records each page that a press of its
-  // buttons asks for.
+  // Draws the pager of a page, and records each page that the pager asks for
+  // when the test presses one of its buttons.
   function pager(page: Page): { el: HTMLElement; asked: number[] } {
     const asked: number[] = [];
     const el = drawn(
@@ -159,7 +162,7 @@ describe("the pager", () => {
     expect(find(nav, "span").getAttribute("aria-live")).toBe("polite");
   });
 
-  test("says which rows the page holds of how many, or how many rows one page holds, and which page it is", () => {
+  test("says which rows the page holds of how many, or how many rows there are if one page holds them all, and which page it is", () => {
     const of = (page: Page): string | null | undefined => said(pager(page).el);
     expect(of(pageOf(2, 3, 3, 7))).toBe("Rows 4–6 of 7");
     expect(of(pageOf(1, 50, 5, 5))).toBe("5 rows");
@@ -172,7 +175,7 @@ describe("the pager", () => {
     expect(page(pageOf(2, 3, 3, null))).toBe("Page 2");
   });
 
-  test("asks for the page before and the page after, and draws no buttons where one page holds every row", async () => {
+  test("asks for the page before and the page after, and does not draw buttons if one page holds every row", async () => {
     const { el, asked } = pager(pageOf(2, 3, 3, 7));
     const [previous, next] = [...el.querySelectorAll("button")];
     await step(() => {

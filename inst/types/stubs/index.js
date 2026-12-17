@@ -6078,12 +6078,17 @@ var init_edits2 = __esm({
 // srcts/ui/search.ts
 import { useState as useState5 } from "react";
 import { useFilter } from "@blockr/ui";
-function useSearch(all, texts, none = "No options", start3 = "") {
+function useFiltered(items, texts, query) {
   const { contains } = useFilter({ sensitivity: "base" });
+  const needle = query.trim();
+  return needle === "" ? items : items.filter((item2) => texts(item2).some((text) => contains(text, needle)));
+}
+function useSearch(all, texts, none = "No options", start3 = "") {
   const [query, setQuery] = useState5(start3);
   const [started, setStarted] = useState5(start3 !== "");
+  const items = useFiltered(all, texts, query);
   return {
-    items: query === "" ? all : all.filter((item2) => texts(item2).some((text) => contains(text, query))),
+    items,
     onInputChange: (text) => {
       setStarted(false);
       setQuery(text);
@@ -6101,7 +6106,7 @@ var init_search = __esm({
 
 // srcts/ui/table.tsx
 import { useState as useState6 } from "react";
-import { Button as Button2, SearchField, useFilter as useFilter2 } from "@blockr/ui";
+import { Button as Button2, SearchField } from "@blockr/ui";
 import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
 function pageOf(page, size, rows, total) {
   const last = total === null ? null : Math.max(1, Math.ceil(total / size));
@@ -6115,11 +6120,9 @@ function pageOf(page, size, rows, total) {
   };
 }
 function useTableView(rows, texts, size = PAGE_SIZE) {
-  const { contains } = useFilter2({ sensitivity: "base" });
   const [query, setQueryState] = useState6("");
   const [page, setPage] = useState6(1);
-  const needle = query.trim();
-  const matching = needle === "" ? rows : rows.filter((row) => texts(row).some((text) => contains(text, needle)));
+  const matching = useFiltered(rows, texts, query);
   const shown2 = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
   const first = (shown2 - 1) * size;
   const onPage = matching.slice(first, first + size);
@@ -6185,6 +6188,7 @@ function count(n) {
 var PAGE_SIZE;
 var init_table = __esm({
   "srcts/ui/table.tsx"() {
+    init_search();
     PAGE_SIZE = 10;
   }
 });

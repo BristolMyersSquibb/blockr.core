@@ -59,10 +59,15 @@ function notifiedReasons(notifications) {
 // srcts/ui/search.ts
 import { useState as useState2 } from "react";
 import { useFilter } from "@blockr/ui";
+function useFiltered(items, texts, query) {
+  const { contains } = useFilter({ sensitivity: "base" });
+  const needle = query.trim();
+  return needle === "" ? items : items.filter((item) => texts(item).some((text) => contains(text, needle)));
+}
 
 // srcts/ui/table.tsx
 import { useState as useState3 } from "react";
-import { Button, SearchField, useFilter as useFilter2 } from "@blockr/ui";
+import { Button, SearchField } from "@blockr/ui";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 var PAGE_SIZE = 10;
 function pageOf(page, size, rows, total) {
@@ -77,11 +82,9 @@ function pageOf(page, size, rows, total) {
   };
 }
 function useTableView(rows, texts, size = PAGE_SIZE) {
-  const { contains } = useFilter2({ sensitivity: "base" });
   const [query, setQueryState] = useState3("");
   const [page, setPage] = useState3(1);
-  const needle = query.trim();
-  const matching = needle === "" ? rows : rows.filter((row) => texts(row).some((text) => contains(text, needle)));
+  const matching = useFiltered(rows, texts, query);
   const shown = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
   const first = (shown - 1) * size;
   const onPage = matching.slice(first, first + size);

@@ -8,8 +8,8 @@
 // It also holds how the advanced actions run an edit, and the banner of the
 // Edit board plugin and of the advanced actions that says why one was refused,
 // which marks an error as a card's banners do.
-// They draw their text fields with blockr.ui's TextField, the search of a
-// table with its SearchField, and the pager's buttons with its Button.
+// They draw with blockr.ui's components: their text fields with TextField,
+// the search of a table with SearchField, and the pager's buttons with Button.
 // The bundles of the basic frontend and of the Edit board plugin each hold a
 // copy of it, as each holds one of srcts/internal and srcts/card, and so does the
 // board file, which core's runtime loads as it first renders one of core's
