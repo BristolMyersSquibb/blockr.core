@@ -398,13 +398,23 @@ const modules: ReferenceOptions["modules"] = {
 // links to the source do.
 // The plugin reads that commit from the directory of this file, in whichever
 // directory TypeDoc runs, as the options read core's files from there.
+// It warns about a message that the pages name, but that `messages` gives no
+// section.
 function protocolLinks(app: Application): void {
   const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: import.meta.dirname, encoding: "utf8" }).trim();
   const protocol = `https://github.com/BristolMyersSquibb/blockr.core/blob/${revision}/inst/protocol/README.md`;
+  const warned = new Set<string>();
   app.converter.addUnknownSymbolResolver((_ref, _reflection, _part, symbol) => {
     if (symbol?.packageName !== "blockr.core" || symbol.packagePath !== "srcts/protocol/messages.ts") return undefined;
     const section = messages[symbol.qualifiedName];
-    return section === undefined ? undefined : `${protocol}#${section}`;
+    if (section !== undefined) return `${protocol}#${section}`;
+    if (!warned.has(symbol.qualifiedName)) {
+      warned.add(symbol.qualifiedName);
+      app.logger.warn(
+        `The pages name ${symbol.qualifiedName} of srcts/protocol/messages.ts, but messages in typedoc.config.ts gives it no section of the protocol's README.`,
+      );
+    }
+    return undefined;
   });
 }
 

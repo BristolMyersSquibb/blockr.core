@@ -452,7 +452,9 @@ The options also link what the reference names but does not document:
 
 The options accept the annotations from which the build writes JSON Schemas, such as `@minimum`, and leave them out of the pages.
 Core adds a plugin of its own to the options, `protocolLinks()`, in their field `typedoc`.
-The plugin links each message of the wire protocol that the pages name to the section of the protocol's README that specifies it, at the commit that the reference is built from.
+The plugin links each message of the wire protocol that the pages name to the section of the protocol's README that specifies it.
+Each link names the commit that the reference is built from.
+The plugin warns about a message that the pages name, but that `messages` in `typedoc.config.ts` gives no section.
 
 Core's build writes the map of core's pages into `inst/types`, as `page-map.json` ([How the build runs](#how-the-build-runs)).
 The references of other packages link the declarations of core that they name through this map, as the dock's reference links `Json` and `Patch`.
