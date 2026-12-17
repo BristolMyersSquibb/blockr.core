@@ -18,6 +18,7 @@ import { waitForLoaded } from "../testing/loading.ts";
 import { logged } from "../testing/logged.ts";
 import { listedModules, noBoard, refusedClass } from "../testing/plugins.ts";
 import { withPlugins } from "../testing/store.ts";
+import { turn } from "../testing/turn.ts";
 import type { Json } from "../types/json.ts";
 import { interned, nestedRecord } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
@@ -307,10 +308,17 @@ describe("the board action that plays a role", () => {
     await s.core.boardActions.trigger(interned("blockr.core", "append_block_action"), { block: "b" }, { el });
     expect(s.menu()).toBeUndefined();
 
+    // Core renders the advanced action once the work in which the plugin
+    // called mountAdvanced() is done.
+    // It unmounts the advanced action once the work in which the plugin
+    // called the cleanup is done.
     const room = document.createElement("div");
-    s.core.boardActions.mountAdvanced(room, "add_block_role", { board: true })();
+    const unmount = s.core.boardActions.mountAdvanced(room, "add_block_role", { board: true });
     s.core.boardActions.mountAdvanced(room, interned("blockr.core", "add_block_action"), { board: true })();
+    await turn();
     expect(renders).toEqual([{ board: true }]);
+    unmount();
+    await turn();
     expect(room.childElementCount).toBe(0);
     s.stop();
   });

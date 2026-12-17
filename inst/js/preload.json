@@ -28,7 +28,7 @@
     "@blockr/core/util",
     "@blockr/core/ids"
   ],
-  "block-ddffd780.js": [
+  "block-aecef5b6.js": [
     "react",
     "react-dom",
     "react-dom/client",
@@ -79,7 +79,7 @@
     "@blockr/core/util",
     "@blockr/core/ids"
   ],
-  "board-a9f77477.js": [
+  "board-845f3d53.js": [
     "react-dom",
     "react-dom/client",
     "@blockr/ui",
@@ -118,12 +118,12 @@
     "@blockr/core/react",
     "react",
     "@blockr/ui",
-    "./vendor-7a7e87af.js",
-    "react/jsx-runtime",
     "@blockr/core/util",
     "@blockr/core/ids",
+    "react/jsx-runtime",
     "react-dom",
     "react-dom/client",
+    "./vendor-7a7e87af.js",
     "react-aria-components"
   ],
   "file-storage.js": [

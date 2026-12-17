@@ -12,6 +12,7 @@ import { act } from "react";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import {
   chipLabels,
+  draw,
   find,
   labelled,
   listed,
@@ -41,6 +42,7 @@ import type { Board } from "../../types/board.ts";
 import type { CoreApi, Notification } from "../../types/core-api.ts";
 import type { Json } from "../../types/json.ts";
 import { interned } from "../../internal/index.ts";
+import { Advanced } from "./board.tsx";
 import { editTitle } from "./menus.tsx";
 import * as editBoard from "./index.tsx";
 
@@ -1125,6 +1127,24 @@ describe("the forms that add a block, a link and a stack", () => {
     expect(section(el, "Blocks").querySelector('[role="group"][aria-label="Add a block"]')).toBeNull();
     expect(section(el, "Stacks").querySelector('[role="group"][aria-label="Add a stack"]')).toBeNull();
     expect([...block.renders, ...link.renders, ...stack.renders]).toEqual([]);
+  });
+
+  test("mount the advanced action again on the target that the form gets next, in the element that held the one before", async () => {
+    const link = player("Kit link", "add_link_role", ["block", "input", "board"]);
+    const { core } = await withActions([link.action], HELLO, { add_link_role: { package: "blockr.test", id: link.action.id } });
+    const onA: Target = { block: "a" };
+    const onB: Target = { block: "b" };
+
+    const view = draw(<Advanced core={core} role="add_link_role" target={onA} />);
+    stops.push(view.unmount);
+    await step(() => undefined);
+    expect(link.renders.at(-1)).toEqual(onA);
+    expect(texts(view.el, "button")).toEqual(["Kit link"]);
+
+    view.redraw(<Advanced core={core} role="add_link_role" target={onB} />);
+    await step(() => undefined);
+    expect(link.renders.at(-1)).toEqual(onB);
+    expect(texts(view.el, "button")).toEqual(["Kit link"]);
   });
 
   test("are mounted once React has drawn the plugin, since core's forms draw with flushSync(), so that React logs no error", async () => {

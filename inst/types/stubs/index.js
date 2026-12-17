@@ -5385,27 +5385,17 @@ function Mounted({
   mount: mount2,
   label,
   className,
-  data,
-  deferred = false
+  data
 }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (el === null) return;
-    let cleanup;
-    let gone = false;
-    const start3 = () => {
-      if (!gone) cleanup = mount2(el);
-    };
-    if (deferred) queueMicrotask(start3);
-    else start3();
+    const cleanup = mount2(el);
     return () => {
-      gone = true;
-      queueMicrotask(() => {
-        cleanup?.();
-      });
+      queueMicrotask(cleanup);
     };
-  }, [mount2, deferred]);
+  }, [mount2]);
   return /* @__PURE__ */ jsx2("div", { ref, role: label === void 0 ? void 0 : "region", "aria-label": label, className, ...data });
 }
 var init_mounted = __esm({
@@ -5468,7 +5458,7 @@ function CoreDialog({ args, onClose }) {
           /* @__PURE__ */ jsx3(Heading, { slot: "title", className: "bc:m-0 bc:font-sans bc:text-base bc:font-semibold", children: args.title }),
           /* @__PURE__ */ jsx3(Button, { variant: "secondary", onPress: onClose, children: "Close" })
         ] }),
-        /* @__PURE__ */ jsx3(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" })
+        /* @__PURE__ */ jsx3(Mounted, { mount: mount2, className: "bc:min-w-0" })
       ] }) })
     }
   );
@@ -11382,9 +11372,6 @@ function createAdvanced(parts) {
       coreNotification("module_failed", "error", why.message, plugin === void 0 ? {} : { module: sourceModule({ plugin }, plugin.package) })
     );
   }
-  function renders(action3, target2) {
-    return parts.signal?.aborted !== true && held4(target2) && parts.applies(action3, target2);
-  }
   function held4(target2) {
     if (!store.hasBoard()) return false;
     if ("board" in target2) return true;
@@ -11397,24 +11384,41 @@ function createAdvanced(parts) {
     if (!isElement(el)) {
       throw new TypeError("The `el` of mount() is the element in which core renders the advanced action.");
     }
-    if (shown2.closed || !renders(shown2.action, shown2.target)) return () => void 0;
-    shown2.unmount?.();
-    const { picked, filter } = shown2.opening;
-    const given = { ...picked === void 0 ? {} : { picked }, ...filter === void 0 ? {} : { filter } };
-    const unmount = render2(
-      el,
-      shown2.action,
-      shown2.target,
-      given,
-      (calls, notifier) => finishShown(shown2, calls, notifier),
-      () => {
+    const mounting = {};
+    shown2.latest = mounting;
+    let unmount;
+    let stopped = false;
+    queueMicrotask(() => {
+      if (shown2.closed || shown2.latest !== mounting) return;
+      const before = shown2.unmount;
+      shown2.unmount = void 0;
+      before?.();
+      if (stopped) return;
+      if (!held4(shown2.target)) {
         end(shown2);
+        return;
       }
-    );
-    shown2.unmount = unmount;
+      const { picked, filter } = shown2.opening;
+      const given = { ...picked === void 0 ? {} : { picked }, ...filter === void 0 ? {} : { filter } };
+      unmount = render2(
+        el,
+        shown2.action,
+        shown2.target,
+        given,
+        (calls, notifier) => finishShown(shown2, calls, notifier),
+        () => {
+          end(shown2);
+        }
+      );
+      shown2.unmount = unmount;
+    });
     return () => {
-      if (shown2.unmount === unmount) shown2.unmount = void 0;
-      unmount();
+      stopped = true;
+      queueMicrotask(() => {
+        if (unmount === void 0) return;
+        if (shown2.unmount === unmount) shown2.unmount = void 0;
+        unmount();
+      });
     };
   }
   async function finishShown(shown2, calls, notifier) {
@@ -11431,9 +11435,7 @@ function createAdvanced(parts) {
   function end(shown2) {
     if (shown2.closed) return;
     close(shown2);
-    const { ended } = shown2;
-    if (ended === void 0) shown2.early = true;
-    else attempt(ended);
+    attempt(shown2.ended);
   }
   function close(shown2) {
     if (shown2.closed) return;
@@ -11470,8 +11472,7 @@ function createAdvanced(parts) {
   function replace(shown2) {
     const before = places.get(shown2.key);
     if (before !== void 0) {
-      const { ended } = before;
-      if (before.place === DIALOG && ended !== void 0) attempt(ended);
+      if (before.place === DIALOG) attempt(before.ended);
       close(before);
     }
     places.set(shown2.key, shown2);
@@ -11491,9 +11492,9 @@ function createAdvanced(parts) {
           place,
           key,
           unmount: void 0,
+          latest: void 0,
           closed: false,
-          ended: void 0,
-          early: false,
+          ended: () => void 0,
           settle: resolve
         };
         replace(shown2);
@@ -11501,17 +11502,24 @@ function createAdvanced(parts) {
           title: action3.label,
           target: target2,
           mount: (el) => mountIn(shown2, el),
+          // The call close() ends the advanced action at once.
+          // Core unmounts the advanced action once the work in which the
+          // place called close() is done.
+          // Core queues the unmount before the promise of open() resolves, so
+          // that what waits for the promise finds the advanced action
+          // unmounted.
           close: () => {
+            const { unmount } = shown2;
+            shown2.unmount = void 0;
+            if (unmount !== void 0) queueMicrotask(unmount);
             close(shown2);
           }
         });
-        const ended = showIn(shown2, args);
-        shown2.ended = ended;
-        if (shown2.early) attempt(ended);
+        shown2.ended = showIn(shown2, args);
       });
     },
     mount(el, action3, target2, picked) {
-      if (!renders(action3, target2)) return () => void 0;
+      if (parts.signal?.aborted === true || !held4(target2) || !parts.applies(action3, target2)) return () => void 0;
       const given = picked === void 0 ? {} : { picked };
       let stopped = false;
       let current2;
@@ -11523,7 +11531,7 @@ function createAdvanced(parts) {
       const again = () => {
         current2?.();
         current2 = void 0;
-        if (stopped) return;
+        if (stopped || parts.signal?.aborted === true) return;
         if (!held4(target2)) {
           stop();
           return;
@@ -11536,8 +11544,11 @@ function createAdvanced(parts) {
         }
         again();
       };
-      again();
-      return stop;
+      queueMicrotask(again);
+      return () => {
+        stopped = true;
+        queueMicrotask(stop);
+      };
     }
   };
 }
@@ -15590,10 +15601,9 @@ function show({ object: object2, el }) {
 init_react();
 
 // srcts/modules/edit-board/board.tsx
-init_card();
 init_react();
 init_ui2();
-import { useCallback as useCallback9, useMemo as useMemo7 } from "react";
+import { useLayoutEffect as useLayoutEffect6, useMemo as useMemo7, useRef as useRef10 } from "react";
 import { Button as Button11, Cell, Column, Disclosure as Disclosure3, DisclosureHeader as DisclosureHeader3, DisclosurePanel as DisclosurePanel3, Row, Table, TableBody, TableHeader } from "@blockr/ui";
 
 // srcts/modules/edit-board/blocks.tsx
@@ -15620,10 +15630,7 @@ function useMenus(core) {
   }, [shown2]);
   useEffect3(
     () => () => {
-      const open2 = [...latest.current.values()];
-      queueMicrotask(() => {
-        for (const args of open2) args.close();
-      });
+      for (const args of latest.current.values()) args.close();
     },
     []
   );
@@ -15718,7 +15725,7 @@ function PlaceForm({ args, onClose }) {
   }, [onClose]);
   return /* @__PURE__ */ jsxs18("div", { ref: box, role: "group", "aria-label": args.title, className: "bc:grid bc:gap-2 bc:py-1 bc:whitespace-normal", ...KEPT, children: [
     /* @__PURE__ */ jsx23(TakesKeys, {}),
-    /* @__PURE__ */ jsx23(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" }),
+    /* @__PURE__ */ jsx23(Mounted, { mount: mount2, className: "bc:min-w-0" }),
     /* @__PURE__ */ jsx23("div", { className: "bc:flex bc:gap-2", children: /* @__PURE__ */ jsx23(Button10, { variant: "secondary", onPress: onClose, children: "Close" }) })
   ] });
 }
@@ -16157,8 +16164,13 @@ function offers(core, role, target2) {
   return core.boardActions.on(target2).some((action3) => action3.role === role);
 }
 function Advanced({ core, role, target: target2 }) {
-  const mount2 = useCallback9((el) => core.boardActions.mountAdvanced(el, role, target2), [core, role, target2]);
-  return /* @__PURE__ */ jsx27(Mounted, { mount: mount2, deferred: true, className: "bc:min-w-0" });
+  const ref = useRef10(null);
+  useLayoutEffect6(() => {
+    const el = ref.current;
+    if (el === null) return void 0;
+    return core.boardActions.mountAdvanced(el, role, target2);
+  }, [core, role, target2]);
+  return /* @__PURE__ */ jsx27("div", { ref, className: "bc:min-w-0" });
 }
 
 // srcts/modules/edit-board/index.tsx

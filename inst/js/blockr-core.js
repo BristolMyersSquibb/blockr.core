@@ -8304,9 +8304,6 @@ function createAdvanced(parts) {
       coreNotification("module_failed", "error", why.message, plugin === void 0 ? {} : { module: sourceModule({ plugin }, plugin.package) })
     );
   }
-  function renders(action2, target2) {
-    return parts.signal?.aborted !== true && held3(target2) && parts.applies(action2, target2);
-  }
   function held3(target2) {
     if (!store.hasBoard()) return false;
     if ("board" in target2) return true;
@@ -8319,24 +8316,41 @@ function createAdvanced(parts) {
     if (!isElement(el)) {
       throw new TypeError("The `el` of mount() is the element in which core renders the advanced action.");
     }
-    if (shown2.closed || !renders(shown2.action, shown2.target)) return () => void 0;
-    shown2.unmount?.();
-    const { picked, filter } = shown2.opening;
-    const given = { ...picked === void 0 ? {} : { picked }, ...filter === void 0 ? {} : { filter } };
-    const unmount = render(
-      el,
-      shown2.action,
-      shown2.target,
-      given,
-      (calls, notifier) => finishShown(shown2, calls, notifier),
-      () => {
+    const mounting = {};
+    shown2.latest = mounting;
+    let unmount;
+    let stopped = false;
+    queueMicrotask(() => {
+      if (shown2.closed || shown2.latest !== mounting) return;
+      const before = shown2.unmount;
+      shown2.unmount = void 0;
+      before?.();
+      if (stopped) return;
+      if (!held3(shown2.target)) {
         end(shown2);
+        return;
       }
-    );
-    shown2.unmount = unmount;
+      const { picked, filter } = shown2.opening;
+      const given = { ...picked === void 0 ? {} : { picked }, ...filter === void 0 ? {} : { filter } };
+      unmount = render(
+        el,
+        shown2.action,
+        shown2.target,
+        given,
+        (calls, notifier) => finishShown(shown2, calls, notifier),
+        () => {
+          end(shown2);
+        }
+      );
+      shown2.unmount = unmount;
+    });
     return () => {
-      if (shown2.unmount === unmount) shown2.unmount = void 0;
-      unmount();
+      stopped = true;
+      queueMicrotask(() => {
+        if (unmount === void 0) return;
+        if (shown2.unmount === unmount) shown2.unmount = void 0;
+        unmount();
+      });
     };
   }
   async function finishShown(shown2, calls, notifier) {
@@ -8353,9 +8367,7 @@ function createAdvanced(parts) {
   function end(shown2) {
     if (shown2.closed) return;
     close(shown2);
-    const { ended } = shown2;
-    if (ended === void 0) shown2.early = true;
-    else attempt(ended);
+    attempt(shown2.ended);
   }
   function close(shown2) {
     if (shown2.closed) return;
@@ -8392,8 +8404,7 @@ function createAdvanced(parts) {
   function replace(shown2) {
     const before = places.get(shown2.key);
     if (before !== void 0) {
-      const { ended } = before;
-      if (before.place === DIALOG && ended !== void 0) attempt(ended);
+      if (before.place === DIALOG) attempt(before.ended);
       close(before);
     }
     places.set(shown2.key, shown2);
@@ -8413,9 +8424,9 @@ function createAdvanced(parts) {
           place,
           key,
           unmount: void 0,
+          latest: void 0,
           closed: false,
-          ended: void 0,
-          early: false,
+          ended: () => void 0,
           settle: resolve
         };
         replace(shown2);
@@ -8423,17 +8434,24 @@ function createAdvanced(parts) {
           title: action2.label,
           target: target2,
           mount: (el) => mountIn(shown2, el),
+          // The call close() ends the advanced action at once.
+          // Core unmounts the advanced action once the work in which the
+          // place called close() is done.
+          // Core queues the unmount before the promise of open() resolves, so
+          // that what waits for the promise finds the advanced action
+          // unmounted.
           close: () => {
+            const { unmount } = shown2;
+            shown2.unmount = void 0;
+            if (unmount !== void 0) queueMicrotask(unmount);
             close(shown2);
           }
         });
-        const ended = showIn(shown2, args);
-        shown2.ended = ended;
-        if (shown2.early) attempt(ended);
+        shown2.ended = showIn(shown2, args);
       });
     },
     mount(el, action2, target2, picked) {
-      if (!renders(action2, target2)) return () => void 0;
+      if (parts.signal?.aborted === true || !held3(target2) || !parts.applies(action2, target2)) return () => void 0;
       const given = picked === void 0 ? {} : { picked };
       let stopped = false;
       let current2;
@@ -8445,7 +8463,7 @@ function createAdvanced(parts) {
       const again = () => {
         current2?.();
         current2 = void 0;
-        if (stopped) return;
+        if (stopped || parts.signal?.aborted === true) return;
         if (!held3(target2)) {
           stop();
           return;
@@ -8458,8 +8476,11 @@ function createAdvanced(parts) {
         }
         again();
       };
-      again();
-      return stop;
+      queueMicrotask(again);
+      return () => {
+        stopped = true;
+        queueMicrotask(stop);
+      };
     }
   };
 }
@@ -8480,7 +8501,7 @@ var showDialog = (args, at) => {
     const active = doc.activeElement;
     if ((active === null || active === doc.body) && at.el.isConnected) at.el.focus({ preventScroll: true });
   }
-  import("./board-a9f77477.js").then(
+  import("./board-845f3d53.js").then(
     ({ drawDialog }) => {
       if (open) unmount = drawDialog(host, args, hide);
     },
@@ -8671,7 +8692,7 @@ function pickerModule(mode) {
       const at = mode(target2);
       if (at === void 0) return void 0;
       const autofocus = filter !== void 0 || focused.delete(el);
-      const { drawPicker } = await import("./board-a9f77477.js");
+      const { drawPicker } = await import("./board-845f3d53.js");
       if (signal5.aborted) return void 0;
       return drawPicker(el, {
         core,
@@ -8761,7 +8782,7 @@ function createLinkAction(parts) {
       ];
       return rows.length === 0 ? void 0 : { filter: true, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-a9f77477.js")).createLinkForm),
+    advanced: loadedModule(async () => (await import("./board-845f3d53.js")).createLinkForm),
     role: "add_link_role"
   };
 }
@@ -8791,7 +8812,7 @@ function editLinkAction(parts) {
       }
       return rows.length === 0 ? void 0 : { rows };
     },
-    advanced: loadedModule(async () => (await import("./board-a9f77477.js")).editLinkForm),
+    advanced: loadedModule(async () => (await import("./board-845f3d53.js")).editLinkForm),
     role: "edit_link_role"
   };
 }
@@ -8914,7 +8935,7 @@ function createStackAction() {
       const rows = [nameRow(suggestedName(Object.values(board.stacks)), (name3) => newStack(core, blocks, name3))];
       return blocks.length === 0 ? { rows } : { title: `New stack of ${blocksLabel(board, blocks)}`, rows };
     },
-    advanced: loadedModule(async () => (await import("./board-a9f77477.js")).createStackForm),
+    advanced: loadedModule(async () => (await import("./board-845f3d53.js")).createStackForm),
     role: "add_stack_role"
   };
 }
@@ -8936,7 +8957,7 @@ function editStackAction() {
         ]
       };
     },
-    advanced: loadedModule(async () => (await import("./board-a9f77477.js")).editStackForm),
+    advanced: loadedModule(async () => (await import("./board-845f3d53.js")).editStackForm),
     role: "edit_stack_role"
   };
 }
@@ -9092,7 +9113,7 @@ function coreBoardActions(parts) {
         const block = blockOf(target2);
         return !lock.board && block !== void 0 && classInputs(board, parts.blockRegistry(), block).length > 0;
       },
-      advanced: loadedModule(async () => (await import("./board-a9f77477.js")).editInputs),
+      advanced: loadedModule(async () => (await import("./board-845f3d53.js")).editInputs),
       role: "edit_inputs_role"
     },
     editStackAction(),
@@ -11599,7 +11620,7 @@ async function showCard(el, core, signal5) {
     },
     { once: true }
   );
-  await import("./block-ddffd780.js").then(
+  await import("./block-aecef5b6.js").then(
     ({ drawCard }) => {
       if (signal5.aborted) return;
       el.replaceChildren();
