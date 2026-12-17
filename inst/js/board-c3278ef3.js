@@ -52,11 +52,8 @@ function Mounted({
   const ref = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (el === null) return;
-    const cleanup = mount(el);
-    return () => {
-      queueMicrotask(cleanup);
-    };
+    if (el === null) return void 0;
+    return mount(el);
   }, [mount]);
   return /* @__PURE__ */ jsx2("div", { ref, role: label === void 0 ? void 0 : "region", "aria-label": label, className, ...data });
 }

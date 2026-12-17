@@ -2,8 +2,68 @@
 import { reactModule } from "@blockr/core/react";
 
 // srcts/modules/edit-board/board.tsx
-import { useLayoutEffect as useLayoutEffect3, useMemo as useMemo3, useRef as useRef4 } from "react";
+import { useCallback as useCallback4, useMemo as useMemo3 } from "react";
 import { Button as Button4, Cell, Column, Disclosure, DisclosureHeader, DisclosurePanel, Row, Table, TableBody, TableHeader } from "@blockr/ui";
+
+// srcts/card/footer.tsx
+import { useCallback, useId, useState } from "react";
+import { Icon } from "@blockr/ui";
+import { CircleX, Info, TriangleExclamationPoint } from "./vendor-7a7e87af.js";
+import { jsx, jsxs } from "react/jsx-runtime";
+var MARKS = {
+  error: {
+    label: "Error",
+    noun: "error",
+    text: "bc:text-destructive-text",
+    tint: "bc:bg-destructive/10",
+    border: "bc:border-destructive"
+  },
+  warning: {
+    label: "Warning",
+    noun: "warning",
+    text: "bc:text-warning-text",
+    tint: "bc:bg-warning/10",
+    border: "bc:border-warning"
+  },
+  message: {
+    label: "Message",
+    noun: "message",
+    text: "bc:text-primary-text",
+    tint: "bc:bg-primary/10",
+    border: "bc:border-primary"
+  }
+};
+function SeverityIcon({ severity }) {
+  return /* @__PURE__ */ jsx(Icon, { icon: SEVERITY_ICONS[severity], size: 12 });
+}
+var SEVERITY_ICONS = {
+  error: CircleX,
+  warning: TriangleExclamationPoint,
+  message: Info
+};
+
+// srcts/card/mounted.tsx
+import { useLayoutEffect, useRef } from "react";
+import { jsx as jsx2 } from "react/jsx-runtime";
+function Mounted({
+  mount,
+  label,
+  className,
+  data
+}) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el === null) return void 0;
+    return mount(el);
+  }, [mount]);
+  return /* @__PURE__ */ jsx2("div", { ref, role: label === void 0 ? void 0 : "region", "aria-label": label, className, ...data });
+}
+
+// srcts/card/status.ts
+import { useState as useState2 } from "react";
+
+// srcts/modules/edit-board/board.tsx
 import { useBoard as useBoard4 } from "@blockr/core/react";
 
 // srcts/ui/blocks.tsx
@@ -44,10 +104,10 @@ function isVariadicBlock(board, registry, block) {
 }
 
 // srcts/ui/blocks.tsx
-import { jsx, jsxs } from "react/jsx-runtime";
+import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
 
 // srcts/ui/edits.ts
-import { useMemo, useState } from "react";
+import { useMemo, useState as useState3 } from "react";
 function notifiedReasons(notifications) {
   return notifications.flatMap(({ message }) => {
     const [, ...lines] = message.split("\n");
@@ -57,7 +117,7 @@ function notifiedReasons(notifications) {
 }
 
 // srcts/ui/search.ts
-import { useState as useState2 } from "react";
+import { useState as useState4 } from "react";
 import { useFilter } from "@blockr/ui";
 function useFiltered(items, texts, query) {
   const { contains } = useFilter({ sensitivity: "base" });
@@ -66,9 +126,9 @@ function useFiltered(items, texts, query) {
 }
 
 // srcts/ui/table.tsx
-import { useState as useState3 } from "react";
+import { useState as useState5 } from "react";
 import { Button, SearchField } from "@blockr/ui";
-import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 var PAGE_SIZE = 10;
 function pageOf(page, size, rows, total) {
   const last = total === null ? null : Math.max(1, Math.ceil(total / size));
@@ -82,8 +142,8 @@ function pageOf(page, size, rows, total) {
   };
 }
 function useTableView(rows, texts, size = PAGE_SIZE) {
-  const [query, setQueryState] = useState3("");
-  const [page, setPage] = useState3(1);
+  const [query, setQueryState] = useState5("");
+  const [page, setPage] = useState5(1);
   const matching = useFiltered(rows, texts, query);
   const shown = Math.min(page, Math.max(1, Math.ceil(matching.length / size)));
   const first = (shown - 1) * size;
@@ -101,13 +161,13 @@ function useTableView(rows, texts, size = PAGE_SIZE) {
   };
 }
 function TableSearch({ label, view }) {
-  return /* @__PURE__ */ jsx2("search", { children: /* @__PURE__ */ jsx2(SearchField, { label, spellCheck: "false", autoComplete: "off", value: view.query, onChange: view.setQuery }) });
+  return /* @__PURE__ */ jsx4("search", { children: /* @__PURE__ */ jsx4(SearchField, { label, spellCheck: "false", autoComplete: "off", value: view.query, onChange: view.setQuery }) });
 }
 function Pager({ label, page, onPage }) {
-  return /* @__PURE__ */ jsxs2("nav", { "aria-label": label, className: "bc:flex bc:items-center bc:justify-between bc:gap-2 bc:pt-1 bc:text-xs bc:text-muted-foreground", children: [
-    /* @__PURE__ */ jsx2("span", { "aria-live": "polite", children: rowsText(page) }),
-    (page.page > 1 || page.more) && /* @__PURE__ */ jsxs2("span", { className: "bc:flex bc:items-center bc:gap-2", children: [
-      /* @__PURE__ */ jsx2(
+  return /* @__PURE__ */ jsxs3("nav", { "aria-label": label, className: "bc:flex bc:items-center bc:justify-between bc:gap-2 bc:pt-1 bc:text-xs bc:text-muted-foreground", children: [
+    /* @__PURE__ */ jsx4("span", { "aria-live": "polite", children: rowsText(page) }),
+    (page.page > 1 || page.more) && /* @__PURE__ */ jsxs3("span", { className: "bc:flex bc:items-center bc:gap-2", children: [
+      /* @__PURE__ */ jsx4(
         Button,
         {
           variant: "secondary",
@@ -118,8 +178,8 @@ function Pager({ label, page, onPage }) {
           children: "Previous"
         }
       ),
-      /* @__PURE__ */ jsx2("span", { children: pageText(page) }),
-      /* @__PURE__ */ jsx2(
+      /* @__PURE__ */ jsx4("span", { children: pageText(page) }),
+      /* @__PURE__ */ jsx4(
         Button,
         {
           variant: "secondary",
@@ -153,69 +213,6 @@ import { useRef as useRef2, useState as useState6 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
-
-// srcts/card/footer.tsx
-import { useCallback, useId, useState as useState4 } from "react";
-import { Icon } from "@blockr/ui";
-import { CircleX, Info, TriangleExclamationPoint } from "./vendor-7a7e87af.js";
-import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
-var MARKS = {
-  error: {
-    label: "Error",
-    noun: "error",
-    text: "bc:text-destructive-text",
-    tint: "bc:bg-destructive/10",
-    border: "bc:border-destructive"
-  },
-  warning: {
-    label: "Warning",
-    noun: "warning",
-    text: "bc:text-warning-text",
-    tint: "bc:bg-warning/10",
-    border: "bc:border-warning"
-  },
-  message: {
-    label: "Message",
-    noun: "message",
-    text: "bc:text-primary-text",
-    tint: "bc:bg-primary/10",
-    border: "bc:border-primary"
-  }
-};
-function SeverityIcon({ severity }) {
-  return /* @__PURE__ */ jsx3(Icon, { icon: SEVERITY_ICONS[severity], size: 12 });
-}
-var SEVERITY_ICONS = {
-  error: CircleX,
-  warning: TriangleExclamationPoint,
-  message: Info
-};
-
-// srcts/card/mounted.tsx
-import { useLayoutEffect, useRef } from "react";
-import { jsx as jsx4 } from "react/jsx-runtime";
-function Mounted({
-  mount,
-  label,
-  className,
-  data
-}) {
-  const ref = useRef(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el === null) return;
-    const cleanup = mount(el);
-    return () => {
-      queueMicrotask(cleanup);
-    };
-  }, [mount]);
-  return /* @__PURE__ */ jsx4("div", { ref, role: label === void 0 ? void 0 : "region", "aria-label": label, className, ...data });
-}
-
-// srcts/card/status.ts
-import { useState as useState5 } from "react";
-
-// srcts/ui/ui.tsx
 import { Ellipsis } from "./vendor-7a7e87af.js";
 import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
 var classes = {
@@ -951,13 +948,8 @@ function offers(core, role, target) {
   return core.boardActions.on(target).some((action) => action.role === role);
 }
 function Advanced({ core, role, target }) {
-  const ref = useRef4(null);
-  useLayoutEffect3(() => {
-    const el = ref.current;
-    if (el === null) return void 0;
-    return core.boardActions.mountAdvanced(el, role, target);
-  }, [core, role, target]);
-  return /* @__PURE__ */ jsx10("div", { ref, className: "bc:min-w-0" });
+  const mount = useCallback4((el) => core.boardActions.mountAdvanced(el, role, target), [core, role, target]);
+  return /* @__PURE__ */ jsx10(Mounted, { mount, className: "bc:min-w-0" });
 }
 
 // srcts/modules/edit-board/index.tsx

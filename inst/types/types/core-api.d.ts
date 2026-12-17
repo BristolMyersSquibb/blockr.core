@@ -435,6 +435,13 @@ export interface CoreApi {
     /**
      * The UI module of the block's class, mounted in the element until the
      * cleanup that the call returns runs.
+     * Core mounts the module once the work in which the frontend called
+     * mountBlock() is done.
+     * It unmounts the module once the work is done in which the frontend called
+     * the cleanup.
+     * So a frontend may call both from a React effect.
+     * Core mounts nothing if, by the time it comes to mount the module, the
+     * frontend has called the cleanup or the block has left the board.
      * The guide Mounting modules follows the steps of the mount, and says how
      * long it lasts and what core does where the module cannot draw
      * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
@@ -465,6 +472,13 @@ export interface CoreApi {
      * block's revision, wherever the element measures more than 0 by 0,
      * whatever onScreen holds, as a request that reads blocks has them
      * evaluated even off screen.
+     * Core mounts the output once the work in which the frontend called
+     * mountOutput() is done.
+     * It unmounts the output once the work is done in which the frontend called
+     * the cleanup.
+     * So a frontend may call both from a React effect.
+     * Core mounts nothing if, by the time it comes to mount the output, the
+     * frontend has called the cleanup or the block has left the board.
      * The guide Evaluating a block follows a block from a frontend's demand
      * until core mounts its output
      * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html).
@@ -476,6 +490,13 @@ export interface CoreApi {
     /**
      * The board option's UI, the `ui` of its definition, mounted in the element
      * until the cleanup that the call returns runs.
+     * Core mounts the UI once the work in which the frontend called
+     * mountOption() is done.
+     * It unmounts the UI once the work is done in which the frontend called the
+     * cleanup.
+     * So a frontend may call both from a React effect.
+     * Core mounts nothing if the frontend has called the cleanup by the time core
+     * comes to mount the UI.
      * The guide Mounting modules follows the steps of the mount, and says how
      * long it lasts
      * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).
@@ -486,6 +507,13 @@ export interface CoreApi {
      * class, mounted in the element that a frontend places the plugin in, until
      * the cleanup that the call returns runs. It throws for a plugin that the
      * app does not run, or whose class has no `ui`.
+     * Core mounts the `ui` once the work in which the frontend called
+     * mountPlugin() is done.
+     * It unmounts the `ui` once the work is done in which the frontend called the
+     * cleanup.
+     * So a frontend may call both from a React effect.
+     * Core mounts nothing if the frontend has called the cleanup by the time core
+     * comes to mount the `ui`.
      * The guide Mounting modules follows the steps of the mount, and says how
      * long it lasts
      * (https://bristolmyerssquibb.github.io/blockr.core/dev/articles/mounting-modules.html).

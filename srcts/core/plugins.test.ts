@@ -310,7 +310,7 @@ describe("the plugins that run", () => {
 });
 
 describe("mounting a plugin's UI", () => {
-  test("calls the ui of its class, with CoreApi, the id of the class and a signal, until the cleanup runs", async () => {
+  test("calls the ui of its class, with CoreApi, the id of the class and a signal, until the work in which the frontend called the cleanup is done", async () => {
     const ui = pluginUi();
     const notes: PluginClass = { id: interned("blockr.test", "notes_plugin"), ui: ui.ui };
     const report: PluginClass = { id: interned("blockr.test", "report_plugin"), ui: ui.ui };
@@ -329,6 +329,8 @@ describe("mounting a plugin's UI", () => {
     expect([first.textContent, second.textContent]).toEqual(["Notes", "Report"]);
 
     end();
+    expect(ui.renders[0]?.signal.aborted).toBe(false);
+    await s.settled();
     expect(ui.renders[0]?.signal.aborted).toBe(true);
     expect(ui.cleanups()).toBe(1);
     expect(first.childNodes).toHaveLength(0);

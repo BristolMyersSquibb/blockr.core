@@ -70,6 +70,23 @@ It refuses a module that declares no major of core's JS API, or another major th
 It refuses a module whose default export has no `render()`.
 The error of each refusal is a [`ModuleError`](typescript/Core-API.html#moduleerror), which names the module, by its URL, and its package.
 
+## When a mount starts and ends
+
+Each mount call checks what it is given at once, and throws where it cannot mount, as the sections below say.
+Core then returns the mount's cleanup.
+It starts the mount once the work in which the frontend called the mount is done.
+It ends the mount once the work in which the frontend called the cleanup is done.
+So a frontend may call both from a React effect.
+
+A module written in React unmounts its own root in its cleanup.
+Within React's work, React would put that unmount off until core had emptied the element.
+React would then fail to remove what the module drew.
+
+Every mount and every cleanup waits in the same queue, the browser's queue of microtasks.
+So when a frontend calls a cleanup and then mounts again in the same element, core ends the first mount before it starts the second.
+Core starts no mount whose cleanup the frontend called first.
+The function `deferMount()` of [`shared.ts`][shared-ts] does this for every mount.
+
 ## Mounting a block's UI
 
 A frontend has core mount a block's UI with `core.mountBlock(el, block)`, as in the body of a card or a panel.
@@ -84,24 +101,28 @@ sequenceDiagram
     participant M as UI module
     F->>C: mountBlock(el, block)
     C->>F: The cleanup
+    Note over C: Waits until the frontend's work is done
     C->>L: Loads the module of the block's class
     L->>C: What the module exports
     C->>S: Adds the board options that the class reads, where the board lacks them
     C->>M: render({ el, host, signal })
     M->>C: Its cleanup
     F->>C: Calls the cleanup
+    Note over C: Waits until the frontend's work is done
     C->>M: Aborts the signal, and runs the module's cleanup
 ```
 
 1. Core finds the block on the board, and its class in the block registry.
    It throws where either is missing.
-2. Core makes the block's host, and returns the mount's cleanup at once.
+2. Core returns the mount's cleanup at once.
    The steps below run while the frontend goes on.
-3. The loader loads the UI module of the block's class, and core checks what it exports.
-4. Core puts on the board the board options that the class reads (below).
-5. Core calls the module's `render()` with the element, the host and the mount's signal, and keeps the cleanup that `render()` returns.
+3. Once the work in which the frontend called `mountBlock()` is done, core makes the block's host.
+   It mounts nothing if the block has left the board by then.
+4. The loader loads the UI module of the block's class, and core checks what it exports.
+5. Core puts on the board the board options that the class reads (below).
+6. Core calls the module's `render()` with the element, the host and the mount's signal, and keeps the cleanup that `render()` returns.
 
-The host's `context()` gives the module the value of each board option that the class reads, which step 4 put on the board.
+The host's `context()` gives the module the value of each board option that the class reads, which step 5 put on the board.
 A block may have its UI mounted in several places at once, each mount with a host of its own.
 
 ## Mounting a block's output
@@ -118,7 +139,7 @@ sequenceDiagram
     participant Rd as Renderer
     F->>C: mountOutput(el, block)
     C->>F: The cleanup
-    Note over C: Loads the renderers, adds the board options and measures the element
+    Note over C: Once the frontend's work is done, loads the renderers, adds the board options and measures the element
     Sch->>C: The block reads ready
     C->>Sch: Asks for the output
     Sch->>R: The output request
@@ -134,7 +155,8 @@ sequenceDiagram
 ```
 
 1. Core finds the block and its class, as for the block's UI, and returns the mount's cleanup at once.
-2. Core loads the renderers that the class's registry entry names in `renderers`, one for each output family whose outputs the class makes.
+2. Once the work in which the frontend called `mountOutput()` is done, core loads the renderers that the class's registry entry names in `renderers`, one for each output family whose outputs the class makes.
+   It mounts nothing if the block has left the board by then.
 3. Core puts on the board the board options that the entry names in `output_options`, which the output families read (below).
 4. Core measures the element for the output's `info`: its size, the display's pixel ratio, its colours and its font.
 5. Once the block reads ready and the output is on screen, core asks R for the output through the scheduler.
@@ -205,10 +227,11 @@ The function `mountOption()` of [`option.ts`][option-ts] mounts it:
 
 1. Core finds the board option's definition, which a package registered as the page started.
    It throws where no package registers the board option.
-2. Core makes the board option's host, and returns the mount's cleanup at once.
-3. Core puts the board option on the board, where the board lacks its value (below).
+2. Core returns the mount's cleanup at once.
+3. Once the work in which the frontend called `mountOption()` is done, core makes the board option's host.
+4. Core puts the board option on the board, where the board lacks its value (below).
    The UI reads its own value alone, so core puts no other board option on the board for it.
-4. Core calls the `render()` of the definition's `ui` with the element, the host and the mount's signal.
+5. Core calls the `render()` of the definition's `ui` with the element, the host and the mount's signal.
 
 ## Mounting a plugin's UI
 
@@ -218,10 +241,11 @@ The function `mountPlugin()` in `runPlugins()` of [`plugins.ts`][plugins-ts] mou
 
 1. Core finds the plugin among the app's plugins, and its class's `ui`.
    It throws where the app runs no such plugin, or where the class has no `ui`.
-2. Core notes that the element holds the plugin's UI, while the mount lasts.
+2. Core returns the mount's cleanup at once.
+3. Once the work in which the frontend called `mountPlugin()` is done, core notes that the element holds the plugin's UI, while the mount lasts.
    So an output inside the UI is on screen only while the plugin is.
-3. Core puts on the board the board options that R names for the plugin's class, where the board lacks them (below).
-4. Core calls the `render()` of the `ui` with the element, `CoreApi`, the id of the plugin's class and the mount's signal.
+4. Core puts on the board the board options that R names for the plugin's class, where the board lacks them (below).
+5. Core calls the `render()` of the `ui` with the element, `CoreApi`, the id of the plugin's class and the mount's signal.
 
 ## The board options that a mount keeps on the board
 
@@ -291,7 +315,7 @@ Where the frontend cannot draw, the page's element shows why instead, as [The fr
 
 ## How long a mount lasts
 
-A mount lasts until the frontend calls the cleanup that the mount call returned.
+A mount lasts until the work is done in which the frontend called the cleanup that the mount call returned ([When a mount starts and ends](#when-a-mount-starts-and-ends)).
 Core ends a mount earlier in two cases:
 
 - Another board opens.
@@ -319,7 +343,7 @@ So a block's UI or a board option's UI submits an edit still pending as it unmou
 |---|---|
 | What the loader imported, and the stylesheets on the page | The page |
 | `CoreApi`, the answers to requests, and what core keeps of each block's output | One board, until the next board opens |
-| A mount, with its host | Until its cleanup runs, or core ends it |
+| A mount, with its host | Until the work is done in which the frontend called its cleanup, or until core ends it |
 | A renderer's mount within the mount of an output, with its host | Until an output names another renderer, or the mount of the output ends |
 
 ## The modules
@@ -347,6 +371,7 @@ A plugin's UI mounts through `runPlugins()`, which [Running the plugins](plugins
 - **Tests:** the tests in [`block.test.ts`][block-test] sit under `loading`, `board options`, `the host`, `a mount` and `a request`.
   Those in [`output.test.ts`][output-test] sit under `asking`, `what core keeps`, `board options`, `the renderer`, `a request`, `on screen` and `a mount`.
   Those in [`option.test.ts`][option-test] sit under `the host`, `a mount` and `a board option that keeps its value with the user`.
+  The tests in [`shared.test.ts`][shared-test] show how every mount waits for the frontend's work to be done.
   The tests in [`measure.test.ts`][measure-test], [`user-picks.test.ts`][user-picks-test] and [`answers.test.ts`][answers-test] cover what the mounts use.
   The tests under `core's notifications` in [`notifications.test.ts`][notifications-test] show what core raises where a module cannot draw.
 - **Reference:** the [mount calls of `CoreApi`](typescript/Core-API.html#coreapimountblock), and what each module exports, [`BlockModule`](typescript/Blocks.html#blockmodule), [`OutputModule`](typescript/Outputs.html#outputmodule) and [`OptionModule`](typescript/Board-options.html#optionmodule).
@@ -355,6 +380,7 @@ A plugin's UI mounts through `runPlugins()`, which [Running the plugins](plugins
 [load-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/load.ts
 [load-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/load.test.ts
 [shared-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/shared.ts
+[shared-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/shared.test.ts
 [block-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.ts
 [block-test]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/block.test.ts
 [output-ts]: https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/mount/output.ts

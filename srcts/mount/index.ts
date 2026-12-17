@@ -14,4 +14,4 @@ export type { OnScreenOf, OutputEvent } from "./output.ts";
 export { createUserPicks, memoryStorage, pageLocalStorage, pickKey } from "./user-picks.ts";
 export type { LocalStorage, UserPick, UserPicks } from "./user-picks.ts";
 export { RequestError } from "./requests.ts";
-export { announceTo, attempt, moduleExports, mountableModule, onAbort, REPLACED, showError, withoutOptions } from "./shared.ts";
+export { announceTo, attempt, deferMount, moduleExports, mountableModule, onAbort, REPLACED, showError, withoutOptions } from "./shared.ts";

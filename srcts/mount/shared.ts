@@ -1,7 +1,8 @@
 // What the mounts of block UIs, outputs and board options share: checking what
 // a module exports, giving a module the values of the board options that R
 // names for it, saying why a module cannot draw without them, showing why core
-// cannot draw the page, and running a cleanup.
+// cannot draw the page, running a cleanup, and waiting for the frontend's work
+// to be done before a mount starts or ends.
 
 import type { Board, OptionId } from "../types/board.ts";
 import type { Rendered } from "../types/hosts.ts";
@@ -100,6 +101,35 @@ export function onAbort(signal: AbortSignal, fn: () => void): () => void {
 
 // Why core mounts nothing on a board that another has replaced.
 export const REPLACED = "Another board opened, so core mounts nothing more of the board before.";
+
+// Calls `start` once the work is done in which the frontend called a mount,
+// such as mountBlock(), and returns the mount's cleanup.
+// The cleanup ends the mount once the work in which the frontend called the
+// cleanup is done.
+// So a frontend may call both from a React effect.
+// A module written in React unmounts its own root in its cleanup.
+// Within React's work, React would put that unmount off until core had
+// emptied the element, and then fail to remove what the module drew.
+// The call of `start` returns what ends the mount, or undefined if core has
+// nothing to mount by then, as for a block that has left the board.
+// Core does not call `start` if the frontend has called the cleanup first.
+// Every mount and every cleanup waits in the same queue, the browser's queue
+// of microtasks.
+// So a cleanup and the next mount in one element keep their order.
+export function deferMount(start: () => (() => void) | undefined): () => void {
+  let end: (() => void) | undefined;
+  let stopped = false;
+  queueMicrotask(() => {
+    if (!stopped) end = start();
+  });
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    queueMicrotask(() => {
+      end?.();
+    });
+  };
+}
 
 // Calls each listener with the args given, logging what one throws, so that
 // the others still hear of it.

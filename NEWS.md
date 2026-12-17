@@ -321,6 +321,8 @@
   A board opened later is drawn in the same way, and a later session that names a loaded package at another version has the page ask the user to reload it.
   Frontends and plugins work on the board through `CoreApi`.
   Its `mountBlock()`, `mountOutput()` and `mountOption()` mount a block's UI, a block's output and a board option's UI, and its `blockrOption()` reads a blockr option once per page.
+  Core mounts a module once the work is done in which the frontend called one of these or `mountPlugin()`, and unmounts it once the work is done in which the frontend called the cleanup.
+  So a frontend may call both from a React effect (#1009).
   Its `request()` sends a request of one of the app's plugins, by the id of the plugin's class, once the blocks that the request reads are evaluated, and keeps none of its answers.
   Its `mintId()` mints an ID in the shape that the blockr option `rand_id` names, as core's commands do.
   A caller that adds a block and links it in one batch mints the block's ID first, since a batch hands no value from one command to the next (#695).

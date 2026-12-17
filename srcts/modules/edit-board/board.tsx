@@ -45,10 +45,11 @@
 // action applies. It lists only the board's links and stacks, as it reads
 // from core.lock.board, since a frontend draws the blocks on their cards.
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { Button, Cell, Column, Disclosure, DisclosureHeader, DisclosurePanel, Row, Table, TableBody, TableHeader } from "@blockr/ui";
 import type { Target } from "../../actions/index.ts";
+import { Mounted } from "../../card/index.ts";
 import { useBoard } from "../../react/index.ts";
 import type { CoreApi } from "../../types/core-api.ts";
 import { Refusal } from "../../ui/index.ts";
@@ -299,21 +300,9 @@ export function offers(core: CoreApi, role: string, target: Target): boolean {
 // Core renders it again once its done() has run a batch, so that a form that
 // adds is ready for the next edit, and leaves the element empty once the board
 // no longer holds what the target names.
-// The plugin calls mountAdvanced() and its cleanup straight from a layout
-// effect, rather than through Mounted.
-// Core waits for React to finish its work before it renders or unmounts the
-// advanced action, and the calls keep the order of the effects.
-// Mounted waits before it calls a cleanup, so the calls would come in the
-// wrong order as the target changes:
-// 1. Mounted puts off the cleanup of the form on the target before.
-// 2. Core renders the form on the next target.
-// 3. Core runs the cleanup, which empties the element that both forms share.
+// As the target changes, core unmounts the form on the target before, and then
+// renders the form on the next target, in the order of Mounted's calls.
 export function Advanced({ core, role, target }: { core: CoreApi; role: string; target: Target }): ReactElement {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el === null) return undefined;
-    return core.boardActions.mountAdvanced(el, role, target);
-  }, [core, role, target]);
-  return <div ref={ref} className="bc:min-w-0" />;
+  const mount = useCallback((el: HTMLElement) => core.boardActions.mountAdvanced(el, role, target), [core, role, target]);
+  return <Mounted mount={mount} className="bc:min-w-0" />;
 }

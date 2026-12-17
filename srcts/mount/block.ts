@@ -93,10 +93,13 @@ import { mountOption } from "./option.ts";
 import { createShelves, mountOutput } from "./output.ts";
 import type { OnScreenOf, OutputEvent } from "./output.ts";
 import { blockRequest } from "./requests.ts";
-import { attempt, mountableModule, onAbort, optionReader, REPLACED, withoutOptions } from "./shared.ts";
+import { attempt, deferMount, mountableModule, onAbort, optionReader, REPLACED, withoutOptions } from "./shared.ts";
 import { createUserPicks, memoryStorage } from "./user-picks.ts";
 import type { UserPicks } from "./user-picks.ts";
 
+// Each mount below starts once the work is done in which the frontend called
+// it, and ends once the work is done in which the frontend called the cleanup
+// that it returned (deferMount(), ./shared.ts).
 export interface Mounts {
   // Mounts the UI module of the block's class in the element until the
   // returned cleanup runs. It throws where the board holds no such block.
@@ -382,6 +385,8 @@ export function createMounts(options: MountsOptions): Mounts {
     };
   }
 
+  // Checks the call at once, and starts the mount once the work in which the
+  // frontend called mountBlock() is done (deferMount(), ./shared.ts).
   function mountBlock(el: HTMLElement, block: BlockId): () => void {
     if (replaced.aborted) throw new Error(REPLACED);
     const found = own(store.board().blocks, block);
@@ -392,6 +397,14 @@ export function createMounts(options: MountsOptions): Mounts {
     if (entry === undefined) {
       throw new Error(`The block registry has no class "${idText(found.registry_id)}" for block "${block}".`);
     }
+    return deferMount(() => startBlock(el, block, entry));
+  }
+
+  // Mounts the block's UI module in the element, and returns what ends the
+  // mount, or undefined if another board has opened or the block has left the
+  // board since the frontend called mountBlock().
+  function startBlock(el: HTMLElement, block: BlockId, entry: RegistryEntry): (() => void) | undefined {
+    if (replaced.aborted || own(store.board().blocks, block) === undefined) return undefined;
     const pkg = entry.package;
     // The block's UI module, with the package of its class.
     const module = sourceModule({ block }, pkg);
