@@ -1194,6 +1194,13 @@
   If the size of the table is known and one page holds every row, the pager says how many rows there are, as "7 rows".
   Until now, the pager of the Edit board plugin's tables did not show for a single page, wrote its counts without separators and did not name the page.
   The renderer's pager did not sit in a landmark or in a live region (#718).
+* What core ships to the builds of packages, `@blockr/core/build`, holds `buildModules()` as well, which builds a package's modules into one directory, as `inst/js`.
+  The package's build names each module: its name, the file that it starts from, its stylesheet if it has one, and the JSON Schema that it ships, or `null` if it ships none.
+  It names its vendor files too, and the directory of kept license files if it has one.
+  The function empties the directory, writes the schemas, and bundles the vendor files, the modules and their stylesheets.
+  It fails if esbuild warns, if the vendor check or the theme check finds a problem, or if a package that a file holds has no license.
+  Then it writes `LICENSES` and `preload.json`.
+  So the builds of blockr.graph, blockr.dock, blockr.assistant and blockr.storage can call it, rather than each repeat these steps (#995).
 
 # blockr.core 0.1.4
 

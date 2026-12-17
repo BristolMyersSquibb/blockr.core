@@ -93,13 +93,14 @@
 //   of the hosts, srcts/stubs/index.ts, go into inst/types, which a package's
 //   build resolves as `@blockr/core`, and so do core's React SDK, srcts/react,
 //   the components that core draws, srcts/components, its binding,
-//   srcts/binding, and the build preset with typeSchemas(), srcts/build, each
-//   as the export of its name, such as `@blockr/core/react`: their
-//   declarations, the SDK, the components and the binding bundled for a
-//   package's tests, whose build leaves its imports of them to the page's
-//   import map, the preset and typeSchemas() bundled for a package's build,
-//   with the preset of blockr.ui left an import, the stubs bundled for a test
-//   runner, and the package.json that names them.
+//   srcts/binding, and the build preset with typeSchemas() and
+//   buildModules(), srcts/build, each as the export of its name, such as
+//   `@blockr/core/react`: their declarations, the SDK, the components and the
+//   binding bundled for a package's tests, whose build leaves its imports of
+//   them to the page's import map, the preset, typeSchemas() and
+//   buildModules() bundled for a package's build, with blockr.ui's build
+//   helpers, Node's own modules and esbuild left imports, the stubs bundled
+//   for a test runner, and the package.json that names them.
 //   That package.json names React, React Aria's components and
 //   OpenTelemetry's API as its peers.
 //   The bundles leave their imports of blockr.ui an import, which a package
@@ -946,10 +947,10 @@ function packageVersion(name: string): string {
 // The package that inst/types is: the types modules are written against, as
 // `@blockr/core`, the stubs of the hosts, as `@blockr/core/stubs`, and core's
 // React SDK, the components that core draws, its binding, the build preset
-// with typeSchemas(), its controls, its helpers for ids and its general
-// helpers, as `@blockr/core/react`, `@blockr/core/components`,
-// `@blockr/core/binding`, `@blockr/core/build`, `@blockr/core/controls`,
-// `@blockr/core/ids` and `@blockr/core/util`.
+// with typeSchemas() and buildModules(), its controls, its helpers for ids
+// and its general helpers, as `@blockr/core/react`,
+// `@blockr/core/components`, `@blockr/core/binding`, `@blockr/core/build`,
+// `@blockr/core/controls`, `@blockr/core/ids` and `@blockr/core/util`.
 // Its bundles leave React an import, so it names the React that blockr.ui's
 // files hold, at that version, as its peer.
 // So npm installs that React with `@blockr/core` where a package has none, and
@@ -986,6 +987,10 @@ function packageVersion(name: string): string {
 // schemas of its modules' states as core's does, with no generator of its own.
 // It is no peer either, since what passes between core's code and a package's
 // is a schema, which is plain JSON.
+// The bundle of the build leaves esbuild an import too, as the bundle of
+// blockr.ui's build does.
+// So buildModules() builds with the esbuild that a package installs for its
+// build, and the package names no esbuild.
 // The bundles leave their imports of blockr.ui imports as well: the
 // components, which core's UIs draw with, the stubs of blockr.ui, which make
 // happy-dom do as a browser does, and its build preset, which core's extends.
@@ -997,7 +1002,7 @@ export const TYPES_PACKAGE = {
   name: "@blockr/core",
   private: true,
   description:
-    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK and its binding, the build preset that they may be built with and the helper that makes the JSON Schemas of their states, the components and the controls they may draw with, the helpers for ids and the general helpers, as the R package blockr.core ships them.",
+    "The types that the modules of blockr.core's client are written against, a stub of each host for their tests, the React SDK and its binding, the build preset that they may be built with, the helper that makes the JSON Schemas of their states and the function that builds them, the components and the controls they may draw with, the helpers for ids and the general helpers, as the R package blockr.core ships them.",
   type: "module",
   exports: {
     ".": { types: "./index.d.ts" },
@@ -1059,7 +1064,14 @@ export async function types(root: string): Promise<string[]> {
   await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
 
-  const config = ts.readConfigFile(join(root, "tsconfig.client.json"), (file) => ts.sys.readFile(file));
+  // The options of tsconfig.node.json, which add Node's types to those of
+  // tsconfig.client.json, since the code of the build imports Node's own
+  // modules.
+  // TypeScript reads a tsconfig that it cannot find as one with no options.
+  const config = ts.readConfigFile(join(root, "tsconfig.node.json"), (file) => ts.sys.readFile(file));
+  if (config.error !== undefined) {
+    throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
+  }
   const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
   const program = ts.createProgram([entry, ...bundled.map(({ file }) => file)], {
     ...options,
@@ -1104,7 +1116,14 @@ export async function types(root: string): Promise<string[]> {
       // entries, such as @blockr/ui/build.
       // A package's tests resolve them to those that npm installs with
       // `@blockr/core` and `@blockr/ui`.
-      external: [...Object.keys(TYPES_PACKAGE.peerDependencies), "@blockr/ui"].flatMap((name) => [name, `${name}/*`]),
+      // Node's own modules and esbuild, which buildModules() imports, stay
+      // imports as well, as the bundle of blockr.ui's build preset leaves them.
+      // A package's build resolves esbuild to the one that it installs itself.
+      external: [
+        ...[...Object.keys(TYPES_PACKAGE.peerDependencies), "@blockr/ui"].flatMap((name) => [name, `${name}/*`]),
+        "node:*",
+        "esbuild",
+      ],
       // So do the packages that the package.json names as its dependencies.
       plugins: [dependencyImports(Object.keys(TYPES_PACKAGE.dependencies))],
       logLevel: "warning",

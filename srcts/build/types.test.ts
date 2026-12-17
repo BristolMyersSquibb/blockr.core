@@ -80,6 +80,17 @@ async function installTypes(): Promise<void> {
   }
 }
 
+// Core's two tsconfig files, whose options types() declares core's code
+// with, and Node's types, which tsconfig.node.json names, as core's repo
+// holds them.
+async function copyConfig(): Promise<void> {
+  for (const file of ["tsconfig.client.json", "tsconfig.node.json"]) {
+    await copyFile(join(repo, file), join(root, file));
+  }
+  await mkdir(join(root, "node_modules", "@types"), { recursive: true });
+  await symlink(join(repo, "node_modules", "@types", "node"), join(root, "node_modules", "@types", "node"), "dir");
+}
+
 async function files(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
   return entries
@@ -89,7 +100,7 @@ async function files(dir: string): Promise<string[]> {
 }
 
 test("writes the declarations of the types and the stubs, the stubs bundled, and the package.json that names them", async () => {
-  await copyFile(join(repo, "tsconfig.client.json"), join(root, "tsconfig.client.json"));
+  await copyConfig();
   await write({
     "srcts/types/json.ts": "export type Json = string | number | Json[];\n",
     "srcts/index.ts": 'export type { Json } from "./types/json.ts";\n',
@@ -125,7 +136,7 @@ test("writes the declarations of the types and the stubs, the stubs bundled, and
 }, 60_000);
 
 test("writes the licenses of the code from other projects that the stubs bundle into LICENSES beside them", async () => {
-  await copyFile(join(repo, "tsconfig.client.json"), join(root, "tsconfig.client.json"));
+  await copyConfig();
   await write({
     "node_modules/shout/package.json": JSON.stringify({
       name: "shout",
@@ -149,7 +160,7 @@ test("writes the licenses of the code from other projects that the stubs bundle 
 }, 60_000);
 
 test("refuses types that do not check", async () => {
-  await copyFile(join(repo, "tsconfig.client.json"), join(root, "tsconfig.client.json"));
+  await copyConfig();
   await write({ "srcts/index.ts": "export const n: number = 'one';\n" });
 
   await expect(types(root)).rejects.toThrow("Type 'string' is not assignable to type 'number'.");
@@ -190,10 +201,14 @@ test("what a package's tests and build load imports no package but those that `@
   expect(await importedPackages("stubs")).toEqual(expect.arrayContaining(["react", "@blockr/ui"]));
   // Beside the packages that the package.json names, the bundles import
   // blockr.ui, which a package installs beside `@blockr/core`.
+  // The bundle of the build imports esbuild too, as the bundle of blockr.ui's
+  // build does, so that buildModules() builds with the esbuild that the
+  // package installs for its build.
   const named = { ...manifest.peerDependencies, ...manifest.dependencies, "@blockr/ui": "" };
-  for (const name of ["stubs", "react", "binding", "controls", "ids", "util", "build"]) {
+  for (const name of ["stubs", "react", "binding", "controls", "ids", "util"]) {
     expect((await importedPackages(name)).filter((pkg) => !Object.hasOwn(named, pkg))).toEqual([]);
   }
+  expect((await importedPackages("build")).filter((pkg) => !Object.hasOwn(named, pkg))).toEqual(["esbuild"]);
 });
 
 // The files whose code esbuild put into the bundle that core ships under the
@@ -482,8 +497,8 @@ test("a package's module mounts on the stubs that core ships, which answer from 
 // A renderer and a block's UI written in React on the React SDK that core
 // ships and on blockr.ui's components, a block's UI that picks a colour with
 // blockr.ui's colours, a block's UI in plain TypeScript on core's binding,
-// and the build script that bundles them with core's build preset, as a
-// package writes them.
+// and the build script that bundles them with core's build preset and with
+// buildModules(), as a package writes them.
 // A plugin's component follows the board, a block's status and the
 // notifications about the block through the SDK, as the DAG's nodes do.
 // Another shows the block's errors in the SDK's list of notifications, as the
@@ -661,14 +676,26 @@ const head: BlockModule<HeadState> = {
 export default head;
 `,
   "build.ts": `import * as esbuild from "esbuild";
-import { preset } from "@blockr/core/build";
+import { buildModules, preset, typeSchemas } from "@blockr/core/build";
 
 await esbuild.build({ ...preset, entryPoints: ["src/text-renderer.tsx", "src/head-block.tsx"], outdir: "inst/js" });
+
+const types = typeSchemas("src/head-block.tsx", { tsconfig: "tsconfig.json" });
+const written: string[] = await buildModules({
+  root: ".",
+  out: "inst/js",
+  modules: [
+    { name: "head-block", script: "src/head-block.tsx", schema: types("HeadState") },
+    { name: "text-renderer", script: "src/text-renderer.tsx", stylesheet: "src/text-renderer.css", schema: null },
+  ],
+  vendors: [{ file: "src/vendor.ts", name: "vendor" }],
+  kept: "src/licenses",
+});
 `,
 };
 
 test.each(["bundler", "nodenext"] as const)(
-  "a package's modules on the React SDK, the components, the binding and the general helpers, and its build on the build preset, type-check against what core ships, as %s resolution finds them",
+  "a package's modules on the React SDK, the components, the binding and the general helpers, and its build on the build preset and buildModules(), type-check against what core ships, as %s resolution finds them",
   async (resolution) => {
     await installTypes();
     // The React that npm installs with `@blockr/core`, and what a package
