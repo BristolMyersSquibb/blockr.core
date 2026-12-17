@@ -34,12 +34,13 @@ Node runs `build.ts` with no compiler, since Node strips the types of a TypeScri
 ## How the build runs
 
 The script `npm run build` runs [`srcts/build/build.ts`][build-ts].
-It calls four functions in order, and prints each file that they write:
+It calls five functions in order, and prints each file that they write:
 
 1. The function `build()` writes `inst/js`: the files that the page loads, the import map, `preload.json`, the stylesheets and `LICENSES`.
 2. The function `schemas()` writes the JSON Schemas by which R writes values.
 3. The function `types()` writes `inst/types`, the package `@blockr/core`.
 4. The function `idWords()` writes the words that ids are made of into `inst/ids`.
+5. The function `writePageMap()` of `@blockr/ui/docs` writes the map of the pages of core's TypeScript reference into `inst/types`, as `page-map.json` ([The documentation build](#the-documentation-build)).
 
 The build owns `inst/js` and `inst/types`, and empties both first, so that nothing is left of a module that is gone.
 In `inst/outputs` and `inst/board`, it owns only the schemas.
@@ -161,6 +162,8 @@ The function `types()` writes `inst/types`, the package that other packages buil
 2. It bundles each module that `BUNDLED` names into `<name>/index.js`.
    These are the stubs, the React SDK, the components, the binding, the controls, the helpers for ids, the general helpers, and the build preset with `typeSchemas()`.
 3. It writes `LICENSES`, and the package's `package.json`, which `TYPES_PACKAGE` holds.
+
+The build then adds the map of the pages of core's reference to the package, as `page-map.json` ([The documentation build](#the-documentation-build)).
 
 A package's tests load the bundles of the stubs and of the libraries.
 A package's build loads the bundle of the build preset and `typeSchemas()`.
@@ -451,6 +454,9 @@ The options accept the annotations from which the build writes JSON Schemas, suc
 Core adds a plugin of its own to the options, `protocolLinks()`, in their field `typedoc`.
 The plugin links each message of the wire protocol that the pages name to the section of the protocol's README that specifies it, at the commit that the reference is built from.
 
+Core's build writes the map of core's pages into `inst/types`, as `page-map.json` ([How the build runs](#how-the-build-runs)).
+The references of other packages link the declarations of core that they name through this map, as the dock's reference links `Json` and `Patch`.
+
 When pkgdown builds an article, downlit links each code span that holds a call without arguments to the help page of an R function of that name, if core or base R has one.
 It leaves a span in a link alone.
 So a guide puts a span that names a function or a method of the client, such as [`open()`](typescript/Store.html#storeopen) of the store, in a link to what it names, if R has a function of that name.
@@ -469,7 +475,8 @@ So a guide names the package of a function of base R, to keep the link to the fu
 - **Entry point:** [`srcts/build/build.ts`][build-ts], which `npm run build` runs, and [`srcts/build/index.ts`][build], which offers the build preset and `typeSchemas()` to packages as `@blockr/core/build`.
 - **Data:** none that it keeps between runs.
   It reads `srcts/`, core's `node_modules`, and the license files in `srcts/build/licenses`.
-- **Calls:** esbuild, Tailwind CSS through PostCSS, the TypeScript compiler, ts-json-schema-generator, and `bundledPackages()`, `licenses()`, `staticImports()`, `themeCheck()` and the vendor check of `@blockr/ui/build`.
+  For the map of pages, it reads the pages in `typedoc.config.ts` and the URL of the site in `_pkgdown.yml`.
+- **Calls:** esbuild, Tailwind CSS through PostCSS, the TypeScript compiler, ts-json-schema-generator, `bundledPackages()`, `licenses()`, `staticImports()`, `themeCheck()` and the vendor check of `@blockr/ui/build`, and `writePageMap()` of `@blockr/ui/docs`.
   Within core, it reads the import map of `srcts/import-map`.
 - **Tests:** [`build.test.ts`][build-test], [`schema.test.ts`][schema-test], [`preset.test.ts`][preset-test], [`types.test.ts`][types-test] and [`preload.test.ts`][preload-test].
 - **Reference:** [Build](typescript/Build.html).

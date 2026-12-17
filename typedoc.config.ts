@@ -26,7 +26,10 @@ import type { Application } from "typedoc";
 // exports some of its declarations too.
 // TypeDoc warns about an export that no page holds, and about a name here that
 // the entry does not export.
-const reference: Reference = {
+// Core's build writes the map of these pages into inst/types as well, with
+// writePageMap() of `@blockr/ui/docs`, so that the references of other
+// packages link each declaration of core that they name.
+export const reference: Reference = {
   "@blockr/core": {
     source: "srcts/index.ts",
     pages: {
