@@ -209,7 +209,7 @@ describe("a quick action", () => {
     expect(other.ran).toEqual([[rename("Now"), asks.id]]);
   });
 
-  test("shows whether an item is checked, where it says so, runs its pick as for any item, and takes a level whose checked is no boolean for no level", async () => {
+  test("shows whether an item is checked, where it says so, runs its pick as for any item, and refuses a level whose checked is not a boolean, naming the row", async () => {
     const layout = asking({
       rows: [
         item("Lay out again", () => rename("Again")),
@@ -229,11 +229,23 @@ describe("a quick action", () => {
 
     const reported = logged();
     const wrong = opened({
-      action: asking(() => ({ rows: [{ kind: "item", label: "Snap to grid", checked: "on", pick: () => [] }] }) as unknown as QuickLevel),
+      action: asking(
+        () =>
+          ({
+            rows: [
+              item("Lay out again", () => rename("Again")),
+              item("Left to right", () => rename("Left to right"), { heading: "Direction", checked: true }),
+              { kind: "item", label: "Snap to grid", checked: "on", pick: () => [] },
+            ],
+          }) as unknown as QuickLevel,
+      ),
     });
     reported.restore();
-    expect(wrong.menu.get().error).toBe('It gave no level of rows, as { rows: [{ kind: "item", label: "Head", pick: () => [] }] }.');
-    expect(reported.errors()).toHaveLength(1);
+    const why = 'In the level that it gave, the property checked of row 3 ("Snap to grid") is not a boolean.';
+    expect(wrong.menu.get().error).toBe(why);
+    expect(reported.errors().map((line) => line.message)).toEqual([
+      `The quick action of the board action "asks_action of blockr.test" failed: ${why}`,
+    ]);
   });
 
   test("rejects a pick with the refusal of its batch, once the menu has closed", async () => {
@@ -462,7 +474,8 @@ describe("a quick action", () => {
         throw new Error("boom");
       }),
     });
-    const noLevel = opened({ action: asking(() => ({ rows: [{ kind: "row", label: "x" }] }) as unknown as QuickLevel) });
+    // The rows alone, without the level that holds them.
+    const noLevel = opened({ action: asking(() => [item("Head", () => [])] as unknown as QuickLevel) });
     const picks = opened({
       action: asking({
         rows: [
@@ -488,6 +501,167 @@ describe("a quick action", () => {
       'The quick action of the board action "asks_action of blockr.test" failed: It gave no level of rows, as { rows: [{ kind: "item", label: "Head", pick: () => [] }] }.',
       'A row of the quick action of the board action "asks_action of blockr.test" failed: bang',
       'A row of the quick action of the board action "asks_action of blockr.test" failed: It gave neither a batch of commands nor a level of rows.',
+    ]);
+  });
+
+  test("names the first property that core refuses in a level, with the row or the choice that holds it, by its place, counted from 1, and by its label", () => {
+    const none = (): CommandCall[] => [];
+    // Rows of each kind that core takes, around the row that it refuses.
+    const fillers: QuickRow[] = [
+      item("Head", none),
+      { kind: "multi", label: "Columns", choices: [{ id: "a", label: "A", picked: true }], apply: none },
+      { kind: "text", label: "Name", submit: none },
+    ];
+    // Each row that core refuses, with what core says of it, given the row
+    // by its place.
+    const refused: [unknown, (row: string) => string][] = [
+      [null, (row) => `${row} is not an object`],
+      ["Head", (row) => `${row} is not an object`],
+      [{ kind: "item", pick: none }, (row) => `the property label of ${row} is not a string`],
+      [{ kind: "item", label: "", pick: none }, (row) => `the property label of ${row} is empty`],
+      [{ kind: "row", label: "Head", pick: none }, (row) => `the property kind of ${row} ("Head") is not one of "item", "multi" and "text"`],
+      [{ kind: "toString", label: "Head", pick: none }, (row) => `the property kind of ${row} ("Head") is not one of "item", "multi" and "text"`],
+      [{ label: "Head", pick: none }, (row) => `the property kind of ${row} ("Head") is not one of "item", "multi" and "text"`],
+    ];
+    // For each kind of row, one that core takes, and for each property that
+    // core checks of the kind, a value that core refuses, with the type that
+    // the property takes.
+    const kinds: { label: string; row: Record<string, unknown>; wrong: [string, unknown, string][] }[] = [
+      {
+        label: "Snap to grid",
+        row: { kind: "item", pick: none },
+        wrong: [
+          ["heading", 1, "string"],
+          ["icon", false, "string"],
+          ["detail", [], "string"],
+          ["category", null, "string"],
+          ["checked", "on", "boolean"],
+          ["pick", undefined, "function"],
+          ["pick", "Head", "function"],
+        ],
+      },
+      {
+        label: "Columns",
+        row: { kind: "multi", choices: [], apply: none },
+        wrong: [
+          ["apply", undefined, "function"],
+          ["apply", {}, "function"],
+        ],
+      },
+      {
+        label: "Name",
+        row: { kind: "text", submit: none },
+        wrong: [
+          ["value", 1, "string"],
+          ["check", "Head", "function"],
+          ["submit", undefined, "function"],
+        ],
+      },
+    ];
+    for (const { label, row, wrong } of kinds) {
+      for (const [property, value, type] of wrong) {
+        refused.push([{ ...row, label, [property]: value }, (at) => `the property ${property} of ${at} ("${label}") is not a ${type}`]);
+      }
+    }
+    const multi = (choices: unknown): unknown => ({ kind: "multi", label: "Columns", choices, apply: none });
+    refused.push(
+      [multi("A"), (row) => `the property choices of ${row} ("Columns") is not an array`],
+      [multi([{ id: "a", label: "A", picked: true }, 7]), (row) => `choice 2 of ${row} ("Columns") is not an object`],
+      [multi([{ id: 1, label: "A", picked: true }]), (row) => `the property id of choice 1 ("A") of ${row} ("Columns") is not a string`],
+      [multi([{ id: "a", picked: true }]), (row) => `the property label of choice 1 of ${row} ("Columns") is not a string`],
+      [multi([{ id: "a", label: "A", picked: "yes" }]), (row) => `the property picked of choice 1 ("A") of ${row} ("Columns") is not a boolean`],
+      [multi([{ id: "a", label: "", picked: 1 }]), (row) => `the property picked of choice 1 of ${row} ("Columns") is not a boolean`],
+    );
+
+    // Each row that core refuses goes first, in the middle and last, among
+    // the rows of levels of several sizes.
+    const shown: (string | undefined)[] = [];
+    const expected: string[] = [];
+    const reported = logged();
+    for (const [row, why] of refused) {
+      for (const size of [1, 3, 20]) {
+        for (const place of new Set([1, Math.ceil(size / 2), size])) {
+          const rows = Array.from({ length: size }, (_, i) => (i === place - 1 ? row : fillers[i % fillers.length]));
+          shown.push(opened({ action: asking({ rows } as unknown as QuickLevel) }).menu.get().error);
+          expected.push(`In the level that it gave, ${why(`row ${String(place)}`)}.`);
+        }
+      }
+    }
+    reported.restore();
+    expect(shown).toEqual(expected);
+    expect(reported.errors().map((line) => line.message)).toEqual(
+      expected.map((why) => `The quick action of the board action "asks_action of blockr.test" failed: ${why}`),
+    );
+  });
+
+  test("names a property of the level before its rows, and the first of several rows that core refuses", () => {
+    const reported = logged();
+    const title = opened({
+      action: asking({ title: 1, rows: [{ kind: "item", label: "Head", checked: "on", pick: () => [] }] } as unknown as QuickLevel),
+    });
+    const filter = opened({ action: asking({ filter: "yes", rows: [] } as unknown as QuickLevel) });
+    const rows = opened({
+      action: asking({
+        rows: [item("Head", () => []), { kind: "item", label: "Snap to grid", checked: "on", pick: () => [] }, { kind: "text", label: "" }],
+      } as unknown as QuickLevel),
+    });
+    reported.restore();
+    expect(title.menu.get().error).toBe("In the level that it gave, the property title is not a string.");
+    expect(filter.menu.get().error).toBe("In the level that it gave, the property filter is not a boolean.");
+    expect(rows.menu.get().error).toBe('In the level that it gave, the property checked of row 2 ("Snap to grid") is not a boolean.');
+  });
+
+  test("takes a level whose rows give each property that core checks, or leave out those that a row may leave out", () => {
+    const none = (): CommandCall[] => [];
+    const given: QuickLevel = {
+      title: "Layout",
+      filter: true,
+      picked: { columns: ["a"] },
+      rows: [
+        {
+          kind: "item",
+          label: "Snap to grid",
+          heading: "Grid",
+          icon: "<svg></svg>",
+          detail: "On",
+          category: "layout",
+          checked: false,
+          pick: none,
+          advanced: ["any", 1],
+        },
+        { kind: "multi", label: "Columns", choices: [{ id: "a", label: "", picked: false }], apply: none },
+        { kind: "text", label: "Name", value: "", check: () => undefined, submit: none },
+      ],
+    };
+    const leftOut: QuickLevel = {
+      rows: [
+        { kind: "item", label: "Head", pick: none },
+        { kind: "multi", label: "Columns", choices: [], apply: none },
+        { kind: "text", label: "Name", submit: none },
+      ],
+    };
+    for (const level of [given, leftOut, { rows: [] }]) {
+      const { menu } = opened({ action: asking(level) });
+      expect(menu.get().error).toBeUndefined();
+      expect(labels(menu)).toEqual(level.rows.map(({ label }) => label));
+    }
+  });
+
+  test("refuses a level that a pick gives, or that a promise of quick brings, with the property and the row, as core logs it", async () => {
+    const faulty = { rows: [item("Head", () => []), { kind: "text", label: "Name", value: 1, submit: () => [] }] } as unknown as QuickLevel;
+    const reported = logged();
+    const picks = opened({ action: asking({ rows: [item("Open", () => faulty)] }) });
+    await picks.menu.pick(0);
+    const waits = opened({ actions: [asking(() => Promise.resolve(faulty))] });
+    await waits.menu.pick(0);
+    reported.restore();
+
+    const why = 'In the level that it gave, the property value of row 2 ("Name") is not a string.';
+    expect(picks.menu.get()).toMatchObject({ error: why, back: true, rows: [] });
+    expect(waits.menu.get()).toMatchObject({ error: why, back: true, rows: [] });
+    expect(reported.errors().map((line) => line.message)).toEqual([
+      `A row of the quick action of the board action "asks_action of blockr.test" failed: ${why}`,
+      `The quick action of the board action "asks_action of blockr.test" failed: ${why}`,
     ]);
   });
 

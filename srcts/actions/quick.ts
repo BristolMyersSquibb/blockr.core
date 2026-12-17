@@ -44,6 +44,8 @@
 // A function of a quick action that throws or rejects, or gives what is no
 // level or no batch, is a fault of the board action's package, which core
 // logs at error, and the menu shows the message in place of the rows.
+// For a level that core refuses, the message names the first property that
+// core refuses, and the row that holds it (checkedLevel(), below).
 // A board action's run, and a multi's apply as the menu closes, fail after the
 // menu has closed. So core tells the user of their faults through a
 // notification of the code board_action_failed, as trigger() does
@@ -65,7 +67,7 @@ import type { Board } from "../types/board.ts";
 import type { CoreApi } from "../types/core-api.ts";
 import type { Json } from "../types/json.ts";
 import { log } from "../log/index.ts";
-import { errorMessage, idText, isIdRecord, isObject } from "../internal/index.ts";
+import { errorMessage, idText, isIdRecord, isObject, own, quoted } from "../internal/index.ts";
 import type { BoardAction, CommandCall, Target } from "./actions.ts";
 
 /** A level of a quick action: its rows, under a title. */
@@ -372,6 +374,8 @@ const SUBJECTS: Readonly<Record<Part, string>> = {
 
 // What core says of what a part gave, where it is none of what the part
 // gives.
+// If quick or pick gave a value that holds an array of rows, core says
+// instead why that value is not a level (checkedLevel(), below).
 const GAVE: Readonly<Record<Part, string>> = {
   quick: 'It gave no level of rows, as { rows: [{ kind: "item", label: "Head", pick: () => [] }] }.',
   pick: "It gave neither a batch of commands nor a level of rows.",
@@ -510,11 +514,12 @@ export function openMenu(start: MenuStart, parts: MenuParts): DrivenMenu {
       return Promise.resolve();
     }
     if (what !== "quick" && isBatch(value)) return finish(value, action);
-    if ((what === "quick" || what === "pick") && isLevel(value)) {
-      place({ kind: "level", level: value }, action, replacing);
+    const checked = what === "submit" ? undefined : checkedLevel(value);
+    if (checked !== undefined && "level" in checked) {
+      place({ kind: "level", level: checked.level }, action, replacing);
       return Promise.resolve();
     }
-    place(failure(action, what, new TypeError(GAVE[what])), action, replacing);
+    place(failure(action, what, new TypeError(checked?.why ?? GAVE[what])), action, replacing);
     return Promise.resolve();
   }
 
@@ -869,42 +874,102 @@ export function isBatch(value: unknown): value is readonly CommandCall[] {
   return Array.isArray(value) && value.every((call) => isObject(call) && isIdRecord(call.id));
 }
 
-// Whether a value is a level of rows of the kinds that core defines, each
-// with its label and its functions, as a package in plain JS may give
-// another.
-function isLevel(value: unknown): value is QuickLevel {
-  if (!isObject(value) || !Array.isArray(value.rows)) return false;
-  if (!optional(value.title, "string") || !optional(value.filter, "boolean")) return false;
-  return value.rows.every(isRow);
+// A property that core checks of a level, of a row or of a choice of a
+// multi: its name, the type of its value, and whether it may be left out.
+type Property = readonly [name: string, type: "string" | "boolean" | "function", optional: boolean];
+
+// The properties that core checks of a level, other than its rows.
+// Core does not check its picked, nor an item's advanced: either may be any
+// JSON.
+const LEVEL_PROPERTIES: readonly Property[] = [
+  ["title", "string", true],
+  ["filter", "boolean", true],
+];
+
+// The properties that core checks of each kind of row, other than its kind,
+// its label and the choices of a multi (CHOICE_PROPERTIES, below).
+const ROW_PROPERTIES: Readonly<Record<QuickRow["kind"], readonly Property[]>> = {
+  item: [
+    ["heading", "string", true],
+    ["icon", "string", true],
+    ["detail", "string", true],
+    ["category", "string", true],
+    ["checked", "boolean", true],
+    ["pick", "function", false],
+  ],
+  multi: [["apply", "function", false]],
+  text: [
+    ["value", "string", true],
+    ["check", "function", true],
+    ["submit", "function", false],
+  ],
+};
+
+// The properties of a choice of a multi.
+const CHOICE_PROPERTIES: readonly Property[] = [
+  ["id", "string", false],
+  ["label", "string", false],
+  ["picked", "boolean", false],
+];
+
+// The level that quick or pick gave, once it is a level of rows of the kinds
+// that core defines, each with its label and its functions.
+// A package in plain JS may give another value, since no type stops it.
+// Then checkedLevel() gives why the value is not such a level, in a sentence
+// that names the first property that core refuses, and the row that holds it.
+// A value that holds no array of rows is not a level at all, and gets
+// undefined, so that the caller says what the function gives instead.
+function checkedLevel(value: unknown): { readonly level: QuickLevel } | { readonly why: string } | undefined {
+  if (!isObject(value) || !Array.isArray(value.rows)) return undefined;
+  const rows: readonly unknown[] = value.rows;
+  const why = propertiesFailure(value, LEVEL_PROPERTIES) ?? rows.map(rowFailure).find((found) => found !== undefined);
+  return why === undefined ? { level: value as unknown as QuickLevel } : { why: `In the level that it gave, ${why}.` };
 }
 
-function isRow(row: unknown): boolean {
-  if (!isObject(row) || typeof row.label !== "string" || row.label === "") return false;
-  switch (row.kind) {
-    case "item":
-      return (
-        typeof row.pick === "function" &&
-        [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) &&
-        optional(row.checked, "boolean")
-      );
-    case "multi":
-      return (
-        typeof row.apply === "function" &&
-        Array.isArray(row.choices) &&
-        row.choices.every(
-          (choice) =>
-            isObject(choice) && typeof choice.id === "string" && typeof choice.label === "string" && typeof choice.picked === "boolean",
-        )
-      );
-    case "text":
-      return typeof row.submit === "function" && optional(row.value, "string") && optional(row.check, "function");
-    default:
-      return false;
-  }
+// Why core refuses a row of a level, in a clause that names the row by its
+// place in the level and by its label.
+// It gives undefined for a row of a kind that core defines, with its label
+// and its functions.
+function rowFailure(row: unknown, index: number): string | undefined {
+  if (!isObject(row)) return `${numbered("row", index)} is not an object`;
+  const at = numbered("row", index, row.label);
+  if (typeof row.label !== "string") return `the property label of ${at} is not a string`;
+  if (row.label === "") return `the property label of ${at} is empty`;
+  const properties = typeof row.kind === "string" ? own(ROW_PROPERTIES, row.kind) : undefined;
+  if (properties === undefined) return `the property kind of ${at} is not one of ${quoted(Object.keys(ROW_PROPERTIES))}`;
+  return propertiesFailure(row, properties, at) ?? (row.kind === "multi" ? choicesFailure(row.choices, at) : undefined);
 }
 
-function optional(member: unknown, type: "string" | "boolean" | "function"): boolean {
-  return member === undefined || typeof member === type;
+// Why core refuses the choices of a multi, in a clause that names the multi
+// as given, and the choice by its place among them and by its label.
+// It gives undefined if the choices are an array of choices that core takes.
+function choicesFailure(choices: unknown, multi: string): string | undefined {
+  if (!Array.isArray(choices)) return `the property choices of ${multi} is not an array`;
+  return choices
+    .map((choice: unknown, index) =>
+      isObject(choice)
+        ? propertiesFailure(choice, CHOICE_PROPERTIES, `${numbered("choice", index, choice.label)} of ${multi}`)
+        : `${numbered("choice", index)} of ${multi} is not an object`,
+    )
+    .find((found) => found !== undefined);
+}
+
+// Why core refuses a property of an object, in a clause that names the first
+// property that is not of its type, and the object, if the caller names it.
+// It gives undefined if each property is of its type, or is an optional
+// property that the object leaves out.
+function propertiesFailure(object: Readonly<Record<string, unknown>>, properties: readonly Property[], of?: string): string | undefined {
+  const failed = properties.find(([name, type, optional]) => typeof object[name] !== type && !(optional && object[name] === undefined));
+  if (failed === undefined) return undefined;
+  const [name, type] = failed;
+  return `the property ${name}${of === undefined ? "" : ` of ${of}`} is not a ${type}`;
+}
+
+// A row or a choice by its place, counted from 1, and by its label, if it
+// has one.
+function numbered(what: "row" | "choice", index: number, label?: unknown): string {
+  const at = `${what} ${String(index + 1)}`;
+  return typeof label === "string" && label !== "" ? `${at} ("${label}")` : at;
 }
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {

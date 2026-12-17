@@ -7894,11 +7894,12 @@ function openMenu(start2, parts) {
       return Promise.resolve();
     }
     if (what !== "quick" && isBatch2(value2)) return finish(value2, action2);
-    if ((what === "quick" || what === "pick") && isLevel(value2)) {
-      place({ kind: "level", level: value2 }, action2, replacing);
+    const checked3 = what === "submit" ? void 0 : checkedLevel(value2);
+    if (checked3 !== void 0 && "level" in checked3) {
+      place({ kind: "level", level: checked3.level }, action2, replacing);
       return Promise.resolve();
     }
-    place(failure(action2, what, new TypeError(GAVE[what])), action2, replacing);
+    place(failure(action2, what, new TypeError(checked3?.why ?? GAVE[what])), action2, replacing);
     return Promise.resolve();
   }
   function failure(action2, what, error) {
@@ -8183,28 +8184,61 @@ function nameRow(value2, submit) {
 function isBatch2(value2) {
   return Array.isArray(value2) && value2.every((call) => isObject2(call) && isIdRecord(call.id));
 }
-function isLevel(value2) {
-  if (!isObject2(value2) || !Array.isArray(value2.rows)) return false;
-  if (!optional(value2.title, "string") || !optional(value2.filter, "boolean")) return false;
-  return value2.rows.every(isRow);
+var LEVEL_PROPERTIES = [
+  ["title", "string", true],
+  ["filter", "boolean", true]
+];
+var ROW_PROPERTIES = {
+  item: [
+    ["heading", "string", true],
+    ["icon", "string", true],
+    ["detail", "string", true],
+    ["category", "string", true],
+    ["checked", "boolean", true],
+    ["pick", "function", false]
+  ],
+  multi: [["apply", "function", false]],
+  text: [
+    ["value", "string", true],
+    ["check", "function", true],
+    ["submit", "function", false]
+  ]
+};
+var CHOICE_PROPERTIES = [
+  ["id", "string", false],
+  ["label", "string", false],
+  ["picked", "boolean", false]
+];
+function checkedLevel(value2) {
+  if (!isObject2(value2) || !Array.isArray(value2.rows)) return void 0;
+  const rows = value2.rows;
+  const why = propertiesFailure(value2, LEVEL_PROPERTIES) ?? rows.map(rowFailure).find((found) => found !== void 0);
+  return why === void 0 ? { level: value2 } : { why: `In the level that it gave, ${why}.` };
 }
-function isRow(row) {
-  if (!isObject2(row) || typeof row.label !== "string" || row.label === "") return false;
-  switch (row.kind) {
-    case "item":
-      return typeof row.pick === "function" && [row.heading, row.icon, row.detail, row.category].every((member) => optional(member, "string")) && optional(row.checked, "boolean");
-    case "multi":
-      return typeof row.apply === "function" && Array.isArray(row.choices) && row.choices.every(
-        (choice) => isObject2(choice) && typeof choice.id === "string" && typeof choice.label === "string" && typeof choice.picked === "boolean"
-      );
-    case "text":
-      return typeof row.submit === "function" && optional(row.value, "string") && optional(row.check, "function");
-    default:
-      return false;
-  }
+function rowFailure(row, index) {
+  if (!isObject2(row)) return `${numbered("row", index)} is not an object`;
+  const at = numbered("row", index, row.label);
+  if (typeof row.label !== "string") return `the property label of ${at} is not a string`;
+  if (row.label === "") return `the property label of ${at} is empty`;
+  const properties = typeof row.kind === "string" ? own2(ROW_PROPERTIES, row.kind) : void 0;
+  if (properties === void 0) return `the property kind of ${at} is not one of ${quoted(Object.keys(ROW_PROPERTIES))}`;
+  return propertiesFailure(row, properties, at) ?? (row.kind === "multi" ? choicesFailure(row.choices, at) : void 0);
 }
-function optional(member, type) {
-  return member === void 0 || typeof member === type;
+function choicesFailure(choices, multi) {
+  if (!Array.isArray(choices)) return `the property choices of ${multi} is not an array`;
+  return choices.map(
+    (choice, index) => isObject2(choice) ? propertiesFailure(choice, CHOICE_PROPERTIES, `${numbered("choice", index, choice.label)} of ${multi}`) : `${numbered("choice", index)} of ${multi} is not an object`
+  ).find((found) => found !== void 0);
+}
+function propertiesFailure(object2, properties, of) {
+  const failed2 = properties.find(([name4, type2, optional]) => typeof object2[name4] !== type2 && !(optional && object2[name4] === void 0));
+  if (failed2 === void 0) return void 0;
+  const [name3, type] = failed2;
+  return `the property ${name3}${of === void 0 ? "" : ` of ${of}`} is not a ${type}`;
+}
+function numbered(what, index, label) {
+  const at = `${what} ${String(index + 1)}`;
+  return typeof label === "string" && label !== "" ? `${at} ("${label}")` : at;
 }
 function isThenable(value2) {
   return (typeof value2 === "object" || typeof value2 === "function") && value2 !== null && typeof value2.then === "function";
