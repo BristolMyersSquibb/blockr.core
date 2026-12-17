@@ -439,6 +439,18 @@ Then pkgdown builds those pages into the site, beside the R reference and the gu
 A warning of TypeDoc fails the script, such as for an export without a `/** ... */` comment.
 The design page [Documentation of the new stack](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.8.2#one-site-per-package) gives the site.
 
+The options also link what the reference names but does not document:
+
+- The types of JavaScript, of the DOM and of TypeScript, such as `Promise`, link MDN and TypeScript's handbook.
+  They link through the plugin typedoc-plugin-mdn-links, which npm installs with `@blockr/ui`.
+- The types of React and of esbuild link their docs, and so do `JSONSchema7` and the parts of React Aria that blockr.ui offers.
+- The declarations of blockr.ui link blockr.ui's reference, by the map of pages that `@blockr/ui` ships.
+- The `State` of one of core's block modules links the page of core's R reference that documents the block class's constructor, as the `State` of `static-block` links `new_static_block()`.
+
+The options accept the annotations from which the build writes JSON Schemas, such as `@minimum`, and leave them out of the pages.
+Core adds a plugin of its own to the options, `protocolLinks()`, in their field `typedoc`.
+The plugin links each message of the wire protocol that the pages name to the section of the protocol's README that specifies it, at the commit that the reference is built from.
+
 When pkgdown builds an article, downlit links each code span that holds a call without arguments to the help page of an R function of that name, if core or base R has one.
 It leaves a span in a link alone.
 So a guide puts a span that names a function or a method of the client, such as [`open()`](typescript/Store.html#storeopen) of the store, in a link to what it names, if R has a function of that name.

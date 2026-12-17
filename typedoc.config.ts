@@ -6,9 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { typedocOptions } from "@blockr/ui/docs";
 import type { Reference, ReferenceOptions } from "@blockr/ui/docs";
-import { OptionDefaults } from "typedoc";
-import type { Application, TypeDocOptions } from "typedoc";
-import type { PluginOptions } from "typedoc-plugin-markdown";
+import type { Application } from "typedoc";
 
 // The entries of core, by the name under which a package imports each, as
 // `inst/types/package.json` lists them, each with the file that TypeDoc reads
@@ -391,28 +389,19 @@ const modules: ReferenceOptions["modules"] = {
   ],
 };
 
-// The types of core's that the pages name, and that another of core's docs
-// documents, which the pages link rather than repeat, as they link the types
-// of other code bases to those code bases' docs:
-// - Each message of the wire protocol links to the section of the protocol's
-//   README that specifies it, at the commit that the reference is built from,
-//   as TypeDoc's links to the source are.
-// - The state of the UI module of one of core's block classes, whose
-//   properties are the block's state args, links to the R reference of the
-//   class's constructor, which documents them as its arguments, as the state
-//   in srcts/modules/static-block/state.ts links new_static_block().
-function linkedDocs(app: Application): void {
-  const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+// Links each message of the wire protocol that the pages name to the section
+// of the protocol's README that specifies it.
+// The link names the commit that the reference is built from, as TypeDoc's
+// links to the source do.
+// The plugin reads that commit from the directory of this file, in whichever
+// directory TypeDoc runs, as the options read core's files from there.
+function protocolLinks(app: Application): void {
+  const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: import.meta.dirname, encoding: "utf8" }).trim();
   const protocol = `https://github.com/BristolMyersSquibb/blockr.core/blob/${revision}/inst/protocol/README.md`;
   app.converter.addUnknownSymbolResolver((_ref, _reflection, _part, symbol) => {
-    if (symbol?.packageName !== "blockr.core") return undefined;
-    if (symbol.packagePath === "srcts/protocol/messages.ts") {
-      const section = messages[symbol.qualifiedName];
-      return section === undefined ? undefined : `${protocol}#${section}`;
-    }
-    const block = /^srcts\/modules\/(\w+)-block\/state\.ts$/.exec(symbol.packagePath)?.[1];
-    if (block === undefined || symbol.qualifiedName !== "State") return undefined;
-    return `../../reference/new_${block}_block.html`;
+    if (symbol?.packageName !== "blockr.core" || symbol.packagePath !== "srcts/protocol/messages.ts") return undefined;
+    const section = messages[symbol.qualifiedName];
+    return section === undefined ? undefined : `${protocol}#${section}`;
   });
 }
 
@@ -432,46 +421,17 @@ const messages: Readonly<Partial<Record<string, string>>> = {
   OutputRequest: "outputs",
 };
 
-// The annotations from which the build writes JSON Schemas, through
-// ts-json-schema-generator, as `@minimum` on a state arg of a block class.
-// TypeDoc accepts them as tags, and leaves them out of the pages, which say in
-// words what they hold.
-const schemaTags = ["@asType", "@minimum", "@pattern"] as const;
-
-const options = typedocOptions({
+export default typedocOptions({
   reference,
   modules,
   // The types that the exports of the entries refer to, but which no entry
-  // exports, and no other doc documents (linkedDocs()), so that the pages name
-  // them without a link.
+  // exports, and no other doc documents (protocolLinks()), so that the pages
+  // name them without a link.
   // Only what core alone calls names them:
   // - The inputs of a block's recipe, and the options of a request that the
   //   transport sends, which the scheduler's inputs() and request() give and
   //   take. CoreApi's scheduler leaves those two methods out.
   // - What the show() of the basic frontend takes, which core calls.
   intentionallyNotExported: ["Inputs", "RequestOptions", "Watched"],
+  typedoc: { plugin: [protocolLinks] },
 });
-
-const config: Partial<TypeDocOptions & PluginOptions> = {
-  ...options,
-  // The plugin typedoc-plugin-mdn-links links the types of JavaScript, of the
-  // DOM and of TypeScript, such as Promise, HTMLElement and Record, to MDN and
-  // to TypeScript's handbook.
-  plugin: [...(options.plugin ?? []), "typedoc-plugin-mdn-links", linkedDocs],
-  blockTags: [...OptionDefaults.blockTags, ...schemaTags],
-  excludeTags: [...OptionDefaults.excludeTags, ...schemaTags],
-  // The pages of other packages' docs that the types of those packages link,
-  // where the pages name them.
-  // The types of blockr.ui are left without a link until blockr.ui publishes
-  // its reference.
-  externalSymbolLinkMappings: {
-    esbuild: {
-      Plugin: "https://esbuild.github.io/plugins/",
-      "*": "https://esbuild.github.io/api/",
-    },
-    "@types/react": { "*": "https://react.dev/learn/typescript" },
-    "@types/json-schema": { JSONSchema7: "https://json-schema.org/draft-07" },
-  },
-};
-
-export default config;
