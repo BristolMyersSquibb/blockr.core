@@ -34,12 +34,13 @@ Node runs `build.ts` with no compiler, since Node strips the types of a TypeScri
 ## How the build runs
 
 The script `npm run build` runs [`srcts/build/build.ts`][build-ts].
-It calls four functions in order, and prints each file that they write:
+It calls five functions in order, and prints each file that they write:
 
 1. The function `build()` writes `inst/js`: the files that the page loads, the import map, `preload.json`, the stylesheets and `LICENSES`.
 2. The function `schemas()` writes the JSON Schemas by which R writes values.
 3. The function `types()` writes `inst/types`, the package `@blockr/core`.
 4. The function `idWords()` writes the words that ids are made of into `inst/ids`.
+5. The function `writePageMap()` of `@blockr/ui/docs` writes the map of the pages of core's TypeScript reference into `inst/types`, as `page-map.json` ([The documentation build](#the-documentation-build)).
 
 The build owns `inst/js` and `inst/types`, and empties both first, so that nothing is left of a module that is gone.
 In `inst/outputs` and `inst/board`, it owns only the schemas.
@@ -161,6 +162,8 @@ The function `types()` writes `inst/types`, the package that other packages buil
 2. It bundles each module that `BUNDLED` names into `<name>/index.js`.
    These are the stubs, the React SDK, the components, the binding, the controls, the helpers for ids, the general helpers, and the build preset with `typeSchemas()`.
 3. It writes `LICENSES`, and the package's `package.json`, which `TYPES_PACKAGE` holds.
+
+The build then adds the map of the pages of core's reference to the package, as `page-map.json` ([The documentation build](#the-documentation-build)).
 
 A package's tests load the bundles of the stubs and of the libraries.
 A package's build loads the bundle of the build preset and `typeSchemas()`.
@@ -430,11 +433,34 @@ The steps that run npm get no token of GitHub's, since they run the code of npm 
 The script `npm run docs` runs TypeDoc by [`typedoc.config.ts`][typedoc-config].
 That file gives core's map of pages to `typedocOptions()` of `@blockr/ui/docs`, which returns the options of TypeDoc that blockr.ui offers every package.
 The index of the reference has a section for each entry, and then one for the pages of core's modules.
+Each entry beside `@blockr/core` has one page, which takes its description from the entry's comment.
+The index lists the page beside the first paragraph of the comment, and the page opens with the whole comment.
+The page Test mode takes its description from the comment of the module `blockr-test` in the same way.
 TypeDoc documents the exports of core's entry points: `@blockr/core`, the entries beside it, and core's modules in `srcts/modules`.
 It writes the TypeScript reference as pages into `vignettes/articles/typescript`, which git ignores.
 Then pkgdown builds those pages into the site, beside the R reference and the guides.
 A warning of TypeDoc fails the script, such as for an export without a `/** ... */` comment.
 The design page [Documentation of the new stack](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.8.2#one-site-per-package) gives the site.
+
+The options also link what the reference names but does not document:
+
+- The types of JavaScript, of the DOM and of TypeScript, such as `Promise`, link MDN and TypeScript's handbook.
+  They link through the plugin typedoc-plugin-mdn-links, which npm installs with `@blockr/ui`.
+- The types of React and of esbuild link their docs, and so do `JSONSchema7` and the parts of React Aria that blockr.ui offers.
+- The declarations of blockr.ui link blockr.ui's reference, by the map of pages that `@blockr/ui` ships.
+- The `State` of one of core's block modules links the page of core's R reference that documents the block class's constructor, as the `State` of `static-block` links `new_static_block()`.
+
+The options accept the annotations from which the build writes JSON Schemas, such as `@minimum`, and leave them out of the pages.
+Core adds a plugin of its own to the options, `protocolLinks()`, in their field `typedoc`.
+The plugin links each message of the wire protocol that the pages name to the section of the protocol's README that specifies it.
+Each link names the commit that the reference is built from.
+The plugin warns about a message that the pages name, but that `messages` in `typedoc.config.ts` gives no section.
+
+Core's build writes the map of core's pages into `inst/types`, as `page-map.json` ([How the build runs](#how-the-build-runs)).
+The references of other packages link core's declarations through this map, as the dock's reference links `Json` and `Patch`.
+The map gives each name one page, the first that lists it.
+Two pairs of declarations that core's entries export share a name: the store's `Change` and the binding's, and the `Answered` of the React SDK and that of the stubs.
+The references of other packages link the binding's `Change` to the page of the store's, and the stubs' `Answered` to the React SDK's.
 
 When pkgdown builds an article, downlit links each code span that holds a call without arguments to the help page of an R function of that name, if core or base R has one.
 It leaves a span in a link alone.
@@ -454,7 +480,8 @@ So a guide names the package of a function of base R, to keep the link to the fu
 - **Entry point:** [`srcts/build/build.ts`][build-ts], which `npm run build` runs, and [`srcts/build/index.ts`][build], which offers the build preset and `typeSchemas()` to packages as `@blockr/core/build`.
 - **Data:** none that it keeps between runs.
   It reads `srcts/`, core's `node_modules`, and the license files in `srcts/build/licenses`.
-- **Calls:** esbuild, Tailwind CSS through PostCSS, the TypeScript compiler, ts-json-schema-generator, and `bundledPackages()`, `licenses()`, `staticImports()`, `themeCheck()` and the vendor check of `@blockr/ui/build`.
+  For the map of pages, it reads the pages in `typedoc.config.ts` and the URL of the site in `_pkgdown.yml`.
+- **Calls:** esbuild, Tailwind CSS through PostCSS, the TypeScript compiler, ts-json-schema-generator, `bundledPackages()`, `licenses()`, `staticImports()`, `themeCheck()` and the vendor check of `@blockr/ui/build`, and `writePageMap()` of `@blockr/ui/docs`.
   Within core, it reads the import map of `srcts/import-map`.
 - **Tests:** [`build.test.ts`][build-test], [`schema.test.ts`][schema-test], [`preset.test.ts`][preset-test], [`types.test.ts`][types-test] and [`preload.test.ts`][preload-test].
 - **Reference:** [Build](typescript/Build.html).

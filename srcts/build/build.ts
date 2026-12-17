@@ -116,6 +116,12 @@
 //   React.
 //   So do the helpers for ids, srcts/ids/index.ts, as `@blockr/core/ids`,
 //   and the general helpers, srcts/util/index.ts, as `@blockr/core/util`.
+// - The map of the pages of core's TypeScript reference goes into inst/types
+//   too, as page-map.json.
+//   The build writes it with writePageMap() of `@blockr/ui/docs`, from the
+//   map of pages in typedoc.config.ts.
+//   The references of other packages link core's declarations through this
+//   map, as the dock's reference links Json and Patch.
 // - The licenses of what the files in inst/js, inst/types and inst/ids hold
 //   from other projects go into LICENSES in each of these directories.
 //   The build writes each with licenses() of @blockr/ui/build, from the npm
@@ -1127,12 +1133,14 @@ export async function types(root: string): Promise<string[]> {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-  for (const file of [
-    ...(await build(root)),
-    ...(await schemas(root)),
-    ...(await types(root)),
-    ...(await idWords(root)),
-  ]) {
+  const written = [...(await build(root)), ...(await schemas(root)), ...(await types(root)), ...(await idWords(root))];
+  // The map of the reference's pages goes into inst/types once types() has
+  // emptied and written it.
+  // Importing the map and the function that writes it loads TypeDoc, which
+  // the rest of the build does not need.
+  const [{ reference }, { writePageMap }] = await Promise.all([import("../../typedoc.config.ts"), import("@blockr/ui/docs")]);
+  written.push(relative(root, await writePageMap(reference, root)));
+  for (const file of written) {
     console.log(file);
   }
 }
