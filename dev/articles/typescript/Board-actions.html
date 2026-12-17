@@ -108,7 +108,7 @@ changes the board through commands, and the menus that offer it.</p>
 <div class="section level3">
 <h3 id="boardaction">BoardAction<a class="anchor" aria-label="anchor" href="#boardaction"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L150" class="external-link">srcts/actions/actions.ts:150</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L150" class="external-link">srcts/actions/actions.ts:150</a></p>
 <p>A board action: what a user triggers from a menu, a button or a
 gesture, which may gather input and then runs commands of any package,
 as one undo step of the user (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#a-board-action" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#a-board-action</a>).
@@ -142,7 +142,7 @@ menu and runs it (<a href="https://bristolmyerssquibb.github.io/blockr.core/dev/
 <td>Its id within its package, unique there, and ending in
 <code>_action</code> by convention, so that it does not read as a
 command’s id, as “remove_block_action”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L156" class="external-link">srcts/actions/actions.ts:156</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L156" class="external-link">srcts/actions/actions.ts:156</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -156,7 +156,7 @@ board action, as it sets the id of a plugin class, so that a definition
 leaves it out, as Omit&lt;BoardAction, “package”&gt;. A caller names the
 board action by its id, of the two, as core.id(“blockr.core”,
 “remove_block_action”).</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L164" class="external-link">srcts/actions/actions.ts:164</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L164" class="external-link">srcts/actions/actions.ts:164</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -165,7 +165,7 @@ board action by its id, of the two, as core.id(“blockr.core”,
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>What a menu shows, as “Remove block”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L166" class="external-link">srcts/actions/actions.ts:166</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L166" class="external-link">srcts/actions/actions.ts:166</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -175,7 +175,7 @@ board action by its id, of the two, as core.id(“blockr.core”,
 <td><code>string</code></td>
 <td>SVG markup, as a block class’s icon in the block registry, which a
 button that offers the board action shows.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L171" class="external-link">srcts/actions/actions.ts:171</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L171" class="external-link">srcts/actions/actions.ts:171</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -189,7 +189,7 @@ button that offers the board action shows.</td>
 <td>The kinds of target that it applies to, which name the menus that
 offer it. Core hands it an input’s target only where it names
 “input”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L181" class="external-link">srcts/actions/actions.ts:181</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L181" class="external-link">srcts/actions/actions.ts:181</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -199,7 +199,7 @@ offer it. Core hands it an input’s target only where it names
 <td><code>string</code></td>
 <td>What a menu may order and divide its rows by: core’s “add”, “edit”,
 “clipboard” or “remove”, or one that packages name, as “export”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L186" class="external-link">srcts/actions/actions.ts:186</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L186" class="external-link">srcts/actions/actions.ts:186</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -210,7 +210,7 @@ offer it. Core hands it an input’s target only where it names
 <td><a href="#advancedmodule"><code>AdvancedModule</code></a></td>
 <td>Its advanced action, which holds every option of the board action,
 and which core shows in a place with enough room.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L212" class="external-link">srcts/actions/actions.ts:212</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L212" class="external-link">srcts/actions/actions.ts:212</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -222,7 +222,7 @@ and which core shows in a place with enough room.</td>
 rely on, as <a href="#role"><code>Role</code></a> has it. It plays the
 role only where the app picks it for the role, or where it is the role’s
 default and the app picks none.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L219" class="external-link">srcts/actions/actions.ts:219</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L219" class="external-link">srcts/actions/actions.ts:219</a></td>
 </tr>
 </tbody>
 </table>
@@ -237,7 +237,7 @@ default and the app picks none.</td>
 <p><code>optional</code> <strong>detail</strong>(<code>board</code>,
 <code>target</code>): <code>string</code> | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L176" class="external-link">srcts/actions/actions.ts:176</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L176" class="external-link">srcts/actions/actions.ts:176</a></p>
 <p>What its row in a menu shows beside the label for the target, as Copy
 block ID shows the block’s id.</p>
 <div class="section level6">
@@ -273,7 +273,7 @@ block ID shows the block’s id.</p>
 <p><code>optional</code> <strong>offers</strong>(<code>board</code>,
 <code>target</code>, <code>lock</code>): <code>boolean</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L192" class="external-link">srcts/actions/actions.ts:192</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L192" class="external-link">srcts/actions/actions.ts:192</a></p>
 <p>Whether a menu offers it for the target now, which core asks only for
 a target of a kind that <a href="#property-boardactionon"><code>on</code></a> names. A board action
 without it applies to every such target.</p>
@@ -316,7 +316,7 @@ without it applies to every such target.</p>
 <a href="#commandcall"><code>CommandCall</code></a>[] |
 <code>undefined</code>&gt; | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L199" class="external-link">srcts/actions/actions.ts:199</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L199" class="external-link">srcts/actions/actions.ts:199</a></p>
 <p>What it does, where it asks the user nothing: the batch to run as one
 step of the user, or a promise of it, as for reading the clipboard
 first. It returns no batch where it does what it does without commands,
@@ -361,7 +361,7 @@ as Copy block ID puts the block’s id on the clipboard.</p>
 <code>target</code>, <code>core</code>): <a href="#quicklevel"><code>QuickLevel</code></a> | <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="external-link"><code>Promise</code></a>&lt;<a href="#quicklevel"><code>QuickLevel</code></a> |
 <code>undefined</code>&gt; | <code>undefined</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L207" class="external-link">srcts/actions/actions.ts:207</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L207" class="external-link">srcts/actions/actions.ts:207</a></p>
 <p>Its quick action, where it asks the user: the first level of rows
 that shows at the trigger, which may wait, as for asking R for a block’s
 columns, or none for the target, where the edit takes more picks than
@@ -412,7 +412,7 @@ action has no advanced action, since nothing would open otherwise.</p>
 readonly <a href="Board.html#boardobject"><code>BoardObject</code></a>[];
 }</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L120" class="external-link">srcts/actions/actions.ts:120</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L120" class="external-link">srcts/actions/actions.ts:120</a></p>
 <p>What a board action acts on: the board, as the DAG’s canvas offers
 it, one board object, as a notification names one, an input of a block,
 as the DAG’s handle of an input offers it, or several board objects, as
@@ -447,7 +447,7 @@ variadic block.</p>
 <td><code>board</code></td>
 <td><code>true</code></td>
 <td>The board as a whole.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L123" class="external-link">srcts/actions/actions.ts:123</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L123" class="external-link">srcts/actions/actions.ts:123</a></td>
 </tr></tbody>
 </table>
 <hr>
@@ -477,13 +477,13 @@ variadic block.</p>
 <td><code>block</code></td>
 <td><a href="Board.html#blockid"><code>BlockId</code></a></td>
 <td>The block whose input it is.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L128" class="external-link">srcts/actions/actions.ts:128</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L128" class="external-link">srcts/actions/actions.ts:128</a></td>
 </tr>
 <tr class="even">
 <td><code>input</code></td>
 <td><code>string</code></td>
 <td>The input’s name, or “” for the next place of a variadic block.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L130" class="external-link">srcts/actions/actions.ts:130</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L130" class="external-link">srcts/actions/actions.ts:130</a></td>
 </tr>
 </tbody>
 </table>
@@ -510,7 +510,7 @@ variadic block.</p>
 <td><code>selection</code></td>
 <td>readonly <a href="Board.html#boardobject"><code>BoardObject</code></a>[]</td>
 <td>Several board objects, as a selection holds them.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/actions.ts#L134" class="external-link">srcts/actions/actions.ts:134</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/actions.ts#L134" class="external-link">srcts/actions/actions.ts:134</a></td>
 </tr></tbody>
 </table>
 <hr>
@@ -520,7 +520,7 @@ variadic block.</p>
 <div class="section level3">
 <h3 id="commandcall">CommandCall<a class="anchor" aria-label="anchor" href="#commandcall"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/commands/commands.ts#L236" class="external-link">srcts/commands/commands.ts:236</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/commands/commands.ts#L236" class="external-link">srcts/commands/commands.ts:236</a></p>
 <p>A command of any package, by its id, with its args: one entry of a
 batch, as { id: core.id(“blockr.core”, “remove_block”), args: { id: “a”
 } }.</p>
@@ -550,7 +550,7 @@ batch, as { id: core.id(“blockr.core”, “remove_block”), args: { id: “a
 <td><code>readonly</code></td>
 <td><a href="Board.html#commandid"><code>CommandId</code></a></td>
 <td>The command’s id.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/commands/commands.ts#L238" class="external-link">srcts/commands/commands.ts:238</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/commands/commands.ts#L238" class="external-link">srcts/commands/commands.ts:238</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -559,7 +559,7 @@ batch, as { id: core.id(“blockr.core”, “remove_block”), args: { id: “a
 <td><code>readonly</code></td>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>The command’s args, which its schema checks.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/commands/commands.ts#L240" class="external-link">srcts/commands/commands.ts:240</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/commands/commands.ts#L240" class="external-link">srcts/commands/commands.ts:240</a></td>
 </tr>
 </tbody>
 </table>
@@ -569,7 +569,7 @@ batch, as { id: core.id(“blockr.core”, “remove_block”), args: { id: “a
 <div class="section level3">
 <h3 id="role">Role<a class="anchor" aria-label="anchor" href="#role"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/roles.ts#L52" class="external-link">srcts/actions/roles.ts:52</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/roles.ts#L52" class="external-link">srcts/actions/roles.ts:52</a></p>
 <p>A role: an edit that callers rely on, which one board action plays in
 each app, by default the board action that the role names, or one that
 the app picks in the blockr option <code>board_actions</code> (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#roles" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#roles</a>).
@@ -601,7 +601,7 @@ board action that plays each (<a href="https://bristolmyerssquibb.github.io/bloc
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>Global, naming no package, as “append_block_role”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/roles.ts#L54" class="external-link">srcts/actions/roles.ts:54</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/roles.ts#L54" class="external-link">srcts/actions/roles.ts:54</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -613,7 +613,7 @@ board action that plays each (<a href="https://bristolmyerssquibb.github.io/bloc
 <code>"board"</code> | <code>"stack"</code> |
 <code>"selection"</code>)[]</td>
 <td>The targets of the board action that plays it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/roles.ts#L56" class="external-link">srcts/actions/roles.ts:56</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/roles.ts#L56" class="external-link">srcts/actions/roles.ts:56</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -624,7 +624,7 @@ board action that plays each (<a href="https://bristolmyerssquibb.github.io/bloc
 <td>The board action that plays it where the app picks none, one of the
 board actions of the role’s class, by its id within the class’s package,
 as “append_block_action”.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/roles.ts#L62" class="external-link">srcts/actions/roles.ts:62</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/roles.ts#L62" class="external-link">srcts/actions/roles.ts:62</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -634,7 +634,7 @@ as “append_block_action”.</td>
 <td><code>true</code></td>
 <td>Where a caller mounts the advanced action of the board action that
 plays it, as the Edit board plugin mounts that of Add block.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/roles.ts#L67" class="external-link">srcts/actions/roles.ts:67</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/roles.ts#L67" class="external-link">srcts/actions/roles.ts:67</a></td>
 </tr>
 </tbody>
 </table>
@@ -647,7 +647,7 @@ plays it, as the Edit board plugin mounts that of Add block.</td>
 <div class="section level3">
 <h3 id="quicklevel">QuickLevel<a class="anchor" aria-label="anchor" href="#quicklevel"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L72" class="external-link">srcts/actions/quick.ts:72</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L72" class="external-link">srcts/actions/quick.ts:72</a></p>
 <p>A level of a quick action: its rows, under a title.</p>
 <div class="section level4">
 <h4 id="properties-3">Properties<a class="anchor" aria-label="anchor" href="#properties-3"></a>
@@ -675,7 +675,7 @@ plays it, as the Edit board plugin mounts that of Add block.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The level’s title.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L74" class="external-link">srcts/actions/quick.ts:74</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L74" class="external-link">srcts/actions/quick.ts:74</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -685,7 +685,7 @@ plays it, as the Edit board plugin mounts that of Add block.</td>
 <td><code>boolean</code></td>
 <td>Whether a field narrows the rows as the user types, false unless
 given.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L76" class="external-link">srcts/actions/quick.ts:76</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L76" class="external-link">srcts/actions/quick.ts:76</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -695,7 +695,7 @@ given.</td>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>What was picked so far, which the level’s open icon hands the
 advanced action.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L81" class="external-link">srcts/actions/quick.ts:81</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L81" class="external-link">srcts/actions/quick.ts:81</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -704,7 +704,7 @@ advanced action.</td>
 <td><code>readonly</code></td>
 <td>readonly <a href="#quickrow"><code>QuickRow</code></a>[]</td>
 <td>The level’s rows.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L83" class="external-link">srcts/actions/quick.ts:83</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L83" class="external-link">srcts/actions/quick.ts:83</a></td>
 </tr>
 </tbody>
 </table>
@@ -733,7 +733,7 @@ readonly <a href="#commandcall"><code>CommandCall</code></a>[] | <a href="#quick
 <code>undefined</code>; <code>submit</code>(<code>value</code>):
 readonly <a href="#commandcall"><code>CommandCall</code></a>[]; }</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L90" class="external-link">srcts/actions/quick.ts:90</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L90" class="external-link">srcts/actions/quick.ts:90</a></p>
 <p>A row of a level of a quick action: an item, which the user picks, a
 multi, whose choices the user ticks, or a text row, a field, as for a
 name.</p>
@@ -770,32 +770,32 @@ readonly <a href="#commandcall"><code>CommandCall</code></a>[] | <a href="#quick
 <td><code>kind</code></td>
 <td><code>"item"</code></td>
 <td>That the row is an item, which the user picks.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L93" class="external-link">srcts/actions/quick.ts:93</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L93" class="external-link">srcts/actions/quick.ts:93</a></td>
 </tr>
 <tr class="even">
 <td><code>label</code></td>
 <td><code>string</code></td>
 <td>What the row says.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L95" class="external-link">srcts/actions/quick.ts:95</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L95" class="external-link">srcts/actions/quick.ts:95</a></td>
 </tr>
 <tr class="odd">
 <td><code>heading?</code></td>
 <td><code>string</code></td>
 <td>The heading that the row goes under, as a block class under its
 category.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L100" class="external-link">srcts/actions/quick.ts:100</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L100" class="external-link">srcts/actions/quick.ts:100</a></td>
 </tr>
 <tr class="even">
 <td><code>icon?</code></td>
 <td><code>string</code></td>
 <td>Its icon, as SVG markup.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L102" class="external-link">srcts/actions/quick.ts:102</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L102" class="external-link">srcts/actions/quick.ts:102</a></td>
 </tr>
 <tr class="odd">
 <td><code>detail?</code></td>
 <td><code>string</code></td>
 <td>What the row shows at its end.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L104" class="external-link">srcts/actions/quick.ts:104</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L104" class="external-link">srcts/actions/quick.ts:104</a></td>
 </tr>
 <tr class="even">
 <td><code>category?</code></td>
@@ -803,7 +803,7 @@ category.</td>
 <a href="#boardaction"><code>BoardAction</code></a>[<code>"category"</code>]</td>
 <td>Its category, which is that of its board action in the menu of a
 target.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L109" class="external-link">srcts/actions/quick.ts:109</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L109" class="external-link">srcts/actions/quick.ts:109</a></td>
 </tr>
 <tr class="odd">
 <td><code>checked?</code></td>
@@ -813,7 +813,7 @@ pick or a toggle: true for the current pick and for a toggle that is on,
 and false for another pick and for a toggle that is off. Picking the
 item runs its pick, as for any item, since the tick only shows what
 holds.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L117" class="external-link">srcts/actions/quick.ts:117</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L117" class="external-link">srcts/actions/quick.ts:117</a></td>
 </tr>
 <tr class="even">
 <td><code>pick</code></td>
@@ -821,13 +821,13 @@ holds.</td>
 <a href="#commandcall"><code>CommandCall</code></a>[] | <a href="#quicklevel"><code>QuickLevel</code></a>&gt;</td>
 <td>Returns the batch to run, or the next level, either of which may
 wait.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L121" class="external-link">srcts/actions/quick.ts:121</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L121" class="external-link">srcts/actions/quick.ts:121</a></td>
 </tr>
 <tr class="odd">
 <td><code>advanced?</code></td>
 <td><a href="JSON.html#json"><code>Json</code></a></td>
 <td>What the item’s open icon hands the advanced action.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L123" class="external-link">srcts/actions/quick.ts:123</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L123" class="external-link">srcts/actions/quick.ts:123</a></td>
 </tr>
 </tbody>
 </table>
@@ -858,19 +858,19 @@ wait.</td>
 <td><code>kind</code></td>
 <td><code>"multi"</code></td>
 <td>That the row is a multi, whose choices the user ticks.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L127" class="external-link">srcts/actions/quick.ts:127</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L127" class="external-link">srcts/actions/quick.ts:127</a></td>
 </tr>
 <tr class="even">
 <td><code>label</code></td>
 <td><code>string</code></td>
 <td>What the row says.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L129" class="external-link">srcts/actions/quick.ts:129</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L129" class="external-link">srcts/actions/quick.ts:129</a></td>
 </tr>
 <tr class="odd">
 <td><code>choices</code></td>
 <td>readonly <code>object</code>[]</td>
 <td>The choices.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L131" class="external-link">srcts/actions/quick.ts:131</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L131" class="external-link">srcts/actions/quick.ts:131</a></td>
 </tr>
 <tr class="even">
 <td><code>apply</code></td>
@@ -878,7 +878,7 @@ wait.</td>
 <td>Returns the batch that applies the ticks, which core runs as the
 menu closes, with the ids of the choices ticked then, in their
 order.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L143" class="external-link">srcts/actions/quick.ts:143</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L143" class="external-link">srcts/actions/quick.ts:143</a></td>
 </tr>
 </tbody>
 </table>
@@ -910,19 +910,19 @@ readonly <a href="#commandcall"><code>CommandCall</code></a>[]; }</p>
 <td><code>kind</code></td>
 <td><code>"text"</code></td>
 <td>That the row is a field, as for a name.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L147" class="external-link">srcts/actions/quick.ts:147</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L147" class="external-link">srcts/actions/quick.ts:147</a></td>
 </tr>
 <tr class="even">
 <td><code>label</code></td>
 <td><code>string</code></td>
 <td>What the field’s label says.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L149" class="external-link">srcts/actions/quick.ts:149</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L149" class="external-link">srcts/actions/quick.ts:149</a></td>
 </tr>
 <tr class="odd">
 <td><code>value?</code></td>
 <td><code>string</code></td>
 <td>What the field holds as the level opens.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L151" class="external-link">srcts/actions/quick.ts:151</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L151" class="external-link">srcts/actions/quick.ts:151</a></td>
 </tr>
 <tr class="even">
 <td><code>check?</code></td>
@@ -931,13 +931,13 @@ readonly <a href="#commandcall"><code>CommandCall</code></a>[]; }</p>
 </td>
 <td>Says why it refuses a value, or returns undefined for one that it
 takes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L156" class="external-link">srcts/actions/quick.ts:156</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L156" class="external-link">srcts/actions/quick.ts:156</a></td>
 </tr>
 <tr class="odd">
 <td><code>submit</code></td>
 <td>(<code>value</code>) =&gt; readonly <a href="#commandcall"><code>CommandCall</code></a>[]</td>
 <td>Returns the batch that the value runs.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L158" class="external-link">srcts/actions/quick.ts:158</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L158" class="external-link">srcts/actions/quick.ts:158</a></td>
 </tr>
 </tbody>
 </table>
@@ -951,7 +951,7 @@ takes.</td>
 <div class="section level3">
 <h3 id="menuopts">MenuOpts<a class="anchor" aria-label="anchor" href="#menuopts"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/core-api.ts#L909" class="external-link">srcts/types/core-api.ts:909</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/core-api.ts#L909" class="external-link">srcts/types/core-api.ts:909</a></p>
 <p>The options of a menu that the menu() of <a href="Core-API.html#coreapi">CoreApi</a>’s <code>boardActions</code>
 opens: where it opens, what the caller adds to the batches that it runs,
 and what core calls when it closes.</p>
@@ -979,7 +979,7 @@ and what core calls when it closes.</p>
 <td><a href="https://developer.mozilla.org/docs/Web/API/HTMLElement" class="external-link"><code>HTMLElement</code></a></td>
 <td>The element that the user triggered from, to which the keyboard’s
 focus returns as the menu closes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/core-api.ts#L914" class="external-link">srcts/types/core-api.ts:914</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/core-api.ts#L914" class="external-link">srcts/types/core-api.ts:914</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -988,7 +988,7 @@ focus returns as the menu closes.</td>
 <td><a href="https://developer.mozilla.org/docs/Web/API/DOMRect" class="external-link"><code>DOMRect</code></a></td>
 <td>The box at which the menu opens, such as the pointer of a right
 click.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/core-api.ts#L916" class="external-link">srcts/types/core-api.ts:916</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/core-api.ts#L916" class="external-link">srcts/types/core-api.ts:916</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1000,7 +1000,7 @@ click.</td>
 caller’s, in place of the frontend’s place, as the member
 <code>advanced</code> of <a href="Plugins.html#frontendmodule"><code>FrontendModule</code></a>
 does.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/core-api.ts#L934" class="external-link">srcts/types/core-api.ts:934</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/core-api.ts#L934" class="external-link">srcts/types/core-api.ts:934</a></td>
 </tr>
 </tbody>
 </table>
@@ -1015,7 +1015,7 @@ does.</td>
 <p><code>optional</code> <strong>extend</strong>(<code>deltas</code>):
 readonly <a href="#commandcall"><code>CommandCall</code></a>[]</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/core-api.ts#L922" class="external-link">srcts/types/core-api.ts:922</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/core-api.ts#L922" class="external-link">srcts/types/core-api.ts:922</a></p>
 <p>The caller’s commands, which run after each batch in the same step,
 for the deltas that the batch will apply, as core.commands.plan()
 returns them, such as the position of a block that the batch adds.</p>
@@ -1047,7 +1047,7 @@ returns them, such as the position of a block that the batch adds.</p>
 <strong>notifier</strong>(<code>notifications</code>,
 <code>action</code>): <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/core-api.ts#L928" class="external-link">srcts/types/core-api.ts:928</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/core-api.ts#L928" class="external-link">srcts/types/core-api.ts:928</a></p>
 <p>Takes the notification of a batch that the store or the command
 registry refuses, or of a <code>run</code> that fails, with the board
 action, in place of core.</p>
@@ -1088,7 +1088,7 @@ action, in place of core.</p>
 <p><code>optional</code> <strong>closed</strong>():
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/core-api.ts#L949" class="external-link">srcts/types/core-api.ts:949</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/core-api.ts#L949" class="external-link">srcts/types/core-api.ts:949</a></p>
 <p>Core calls it once when the menu closes, whatever closed it: a pick,
 Escape, a click outside the menu, Tab, or another menu that opens. If
 menu() opens no menu, as for a target to which no board action applies,
@@ -1111,7 +1111,7 @@ then stays open, and the other call opens no menu.</p>
 <div class="section level3">
 <h3 id="menumodule">MenuModule<a class="anchor" aria-label="anchor" href="#menumodule"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/module.ts#L55" class="external-link">srcts/actions/module.ts:55</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/module.ts#L55" class="external-link">srcts/actions/module.ts:55</a></p>
 <p>What a module that draws the menus of board actions exports as its
 default, beside the major of core’s JS API that it was built against, as
 <code>export const api = 1</code>. The guide to board actions shows how
@@ -1126,7 +1126,7 @@ core draws each menu with the module (<a href="https://bristolmyerssquibb.github
 <p><strong>render</strong>(<code>args</code>): () =&gt;
 <code>void</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/module.ts#L60" class="external-link">srcts/actions/module.ts:60</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/module.ts#L60" class="external-link">srcts/actions/module.ts:60</a></p>
 <p>Draws the open menu at the anchor, and returns what core calls as the
 menu closes.</p>
 <div class="section level6">
@@ -1176,7 +1176,7 @@ menu closes.</p>
 <div class="section level3">
 <h3 id="openmenu">OpenMenu<a class="anchor" aria-label="anchor" href="#openmenu"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L243" class="external-link">srcts/actions/quick.ts:243</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L243" class="external-link">srcts/actions/quick.ts:243</a></p>
 <p>A menu that core runs by the rules of a quick action, and that draws
 nothing, as the module that draws the menu, a <a href="#menumodule"><code>MenuModule</code></a>, gets it. Each member
 stands for what the user does in the menu, and does nothing once the
@@ -1216,7 +1216,7 @@ React reads the menu with
 </td>
 <td>The level that the menu shows now, the same object until it
 changes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L245" class="external-link">srcts/actions/quick.ts:245</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L245" class="external-link">srcts/actions/quick.ts:245</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1227,7 +1227,7 @@ changes.</td>
 </td>
 <td>Calls fn whenever that changes, and once more as the menu
 closes.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L247" class="external-link">srcts/actions/quick.ts:247</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L247" class="external-link">srcts/actions/quick.ts:247</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1239,7 +1239,7 @@ closes.</td>
 <td>A click or Enter on a row: it picks an item and submits a text row.
 Without a row, it is Enter in the filter, which picks the first row
 left.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L252" class="external-link">srcts/actions/quick.ts:252</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L252" class="external-link">srcts/actions/quick.ts:252</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1253,7 +1253,7 @@ left.</td>
 one, on the level’s, which closes the menu and opens the advanced
 action. It does nothing where the item or the level shows no open
 icon.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L258" class="external-link">srcts/actions/quick.ts:258</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L258" class="external-link">srcts/actions/quick.ts:258</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1264,7 +1264,7 @@ icon.</td>
 </td>
 <td>A click on a choice of a multi, by the choice’s id, which ticks or
 unticks it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L263" class="external-link">srcts/actions/quick.ts:263</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L263" class="external-link">srcts/actions/quick.ts:263</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1275,7 +1275,7 @@ unticks it.</td>
 </td>
 <td>The filter’s text, or with a row, a text row’s value, as the user
 types.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L267" class="external-link">srcts/actions/quick.ts:267</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L267" class="external-link">srcts/actions/quick.ts:267</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1285,7 +1285,7 @@ types.</td>
 <td>() =&gt; <code>void</code>
 </td>
 <td>Escape.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L269" class="external-link">srcts/actions/quick.ts:269</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L269" class="external-link">srcts/actions/quick.ts:269</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1296,7 +1296,7 @@ types.</td>
 </td>
 <td>A click outside the menu, or Tab, which applies the ticks of a
 multi.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L271" class="external-link">srcts/actions/quick.ts:271</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L271" class="external-link">srcts/actions/quick.ts:271</a></td>
 </tr>
 </tbody>
 </table>
@@ -1306,7 +1306,7 @@ multi.</td>
 <div class="section level3">
 <h3 id="shownlevel">ShownLevel<a class="anchor" aria-label="anchor" href="#shownlevel"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L165" class="external-link">srcts/actions/quick.ts:165</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L165" class="external-link">srcts/actions/quick.ts:165</a></p>
 <p>A level as the menu shows it now, which the module that draws the
 menu draws.</p>
 <div class="section level4">
@@ -1336,7 +1336,7 @@ menu draws.</p>
 <td><code>number</code></td>
 <td>A number of its own, which another level that shows in its place
 does not have, so that a view draws that level afresh.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L170" class="external-link">srcts/actions/quick.ts:170</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L170" class="external-link">srcts/actions/quick.ts:170</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1347,7 +1347,7 @@ does not have, so that a view draws that level afresh.</td>
 <td>What names the level to assistive technology: its title, or else the
 label of the board action whose quick action it is, or “Board actions”
 for the menu of a target.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L176" class="external-link">srcts/actions/quick.ts:176</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L176" class="external-link">srcts/actions/quick.ts:176</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1356,7 +1356,7 @@ for the menu of a target.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The level’s title.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L178" class="external-link">srcts/actions/quick.ts:178</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L178" class="external-link">srcts/actions/quick.ts:178</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1365,7 +1365,7 @@ for the menu of a target.</td>
 <td><code>readonly</code></td>
 <td><code>string</code></td>
 <td>The filter’s text, where the level has a filter.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L180" class="external-link">srcts/actions/quick.ts:180</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L180" class="external-link">srcts/actions/quick.ts:180</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1375,7 +1375,7 @@ for the menu of a target.</td>
 <td><code>boolean</code></td>
 <td>Whether the level shows the open icon, as it does where the board
 action has an advanced action.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L185" class="external-link">srcts/actions/quick.ts:185</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L185" class="external-link">srcts/actions/quick.ts:185</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1384,7 +1384,7 @@ action has an advanced action.</td>
 <td><code>readonly</code></td>
 <td><code>boolean</code></td>
 <td>Whether Escape goes back a level, rather than closing the menu.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L187" class="external-link">srcts/actions/quick.ts:187</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L187" class="external-link">srcts/actions/quick.ts:187</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1393,7 +1393,7 @@ action has an advanced action.</td>
 <td><code>readonly</code></td>
 <td><code>boolean</code></td>
 <td>Whether a promise of quick, pick or run is pending.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L189" class="external-link">srcts/actions/quick.ts:189</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L189" class="external-link">srcts/actions/quick.ts:189</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -1403,7 +1403,7 @@ action has an advanced action.</td>
 <td><code>string</code></td>
 <td>The message that such a promise rejected with, or that a fault of
 the board action’s package gave.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L194" class="external-link">srcts/actions/quick.ts:194</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L194" class="external-link">srcts/actions/quick.ts:194</a></td>
 </tr>
 <tr class="odd">
 <td>
@@ -1413,7 +1413,7 @@ the board action’s package gave.</td>
 <td>readonly <a href="#shownrow"><code>ShownRow</code></a>[]</td>
 <td>The rows that the filter leaves, without their functions, and a
 multi with the choices that it leaves.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L199" class="external-link">srcts/actions/quick.ts:199</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L199" class="external-link">srcts/actions/quick.ts:199</a></td>
 </tr>
 </tbody>
 </table>
@@ -1432,7 +1432,7 @@ multi with the choices that it leaves.</td>
 <code>string</code>; <code>value</code>: <code>string</code>;
 <code>refusal?</code>: <code>string</code>; }</p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L207" class="external-link">srcts/actions/quick.ts:207</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L207" class="external-link">srcts/actions/quick.ts:207</a></p>
 <p>A row as the menu shows it now: an item without its functions, a
 multi whose choices say whether each is ticked now, and a text row with
 its value now.</p>
@@ -1470,26 +1470,26 @@ its value now.</p>
 <td><code>kind</code></td>
 <td><code>"text"</code></td>
 <td>That the row is a field, as for a name.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L218" class="external-link">srcts/actions/quick.ts:218</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L218" class="external-link">srcts/actions/quick.ts:218</a></td>
 </tr>
 <tr class="even">
 <td><code>label</code></td>
 <td><code>string</code></td>
 <td>What the field’s label says.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L220" class="external-link">srcts/actions/quick.ts:220</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L220" class="external-link">srcts/actions/quick.ts:220</a></td>
 </tr>
 <tr class="odd">
 <td><code>value</code></td>
 <td><code>string</code></td>
 <td>What the field holds now.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L222" class="external-link">srcts/actions/quick.ts:222</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L222" class="external-link">srcts/actions/quick.ts:222</a></td>
 </tr>
 <tr class="even">
 <td><code>refusal?</code></td>
 <td><code>string</code></td>
 <td>Why its check refuses the value, once the user has tried to submit
 it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/quick.ts#L226" class="external-link">srcts/actions/quick.ts:226</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/quick.ts#L226" class="external-link">srcts/actions/quick.ts:226</a></td>
 </tr>
 </tbody>
 </table>
@@ -1503,7 +1503,7 @@ it.</td>
 <div class="section level3">
 <h3 id="advancedmodule">AdvancedModule<a class="anchor" aria-label="anchor" href="#advancedmodule"></a>
 </h3>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/advanced.ts#L105" class="external-link">srcts/actions/advanced.ts:105</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/advanced.ts#L105" class="external-link">srcts/actions/advanced.ts:105</a></p>
 <p>What the module of an advanced action exports as its default, beside
 the major of core’s JS API that it was built against, as
 <code>export const api = 1</code>: a module that holds every option of
@@ -1521,7 +1521,7 @@ and what done() does (<a href="https://bristolmyerssquibb.github.io/blockr.core/
 <blockquote>
 <p><strong>render</strong>(<code>args</code>): <a href="Blocks.html#rendered"><code>Rendered</code></a></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/actions/advanced.ts#L114" class="external-link">srcts/actions/advanced.ts:114</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/actions/advanced.ts#L114" class="external-link">srcts/actions/advanced.ts:114</a></p>
 <p>Draws the advanced action in <code>el</code>, and returns its
 cleanup, at once or once it resolves. Core calls it with the element, <a href="Core-API.html#coreapi">CoreApi</a>, the target, a signal, which
 aborts as core unmounts the module, and done(). Opened from the open

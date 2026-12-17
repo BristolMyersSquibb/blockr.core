@@ -7,7 +7,7 @@ Import them from `@blockr/core`.
 ## Log
 
 Defined in:
-[srcts/types/log.ts:30](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L30)
+[srcts/types/log.ts:30](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L30)
 
 A log whose lines name a package, as
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)’s
@@ -28,7 +28,7 @@ it has set its logger up
 > **error**(`message`, `attributes?`): `void`
 
 Defined in:
-[srcts/types/log.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L32)
+[srcts/types/log.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L32)
 
 An error, which an Error gives with its stack.
 
@@ -48,7 +48,7 @@ An error, which an Error gives with its stack.
 > **warn**(`message`, `attributes?`): `void`
 
 Defined in:
-[srcts/types/log.ts:34](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L34)
+[srcts/types/log.ts:34](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L34)
 
 A warning: something went wrong, but what was asked goes on.
 
@@ -68,7 +68,7 @@ A warning: something went wrong, but what was asked goes on.
 > **info**(`message`, `attributes?`): `void`
 
 Defined in:
-[srcts/types/log.ts:36](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L36)
+[srcts/types/log.ts:36](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L36)
 
 Something that happened that is worth knowing as the app runs.
 
@@ -88,7 +88,7 @@ Something that happened that is worth knowing as the app runs.
 > **debug**(`message`, `attributes?`): `void`
 
 Defined in:
-[srcts/types/log.ts:38](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L38)
+[srcts/types/log.ts:38](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L38)
 
 A detail that helps find the cause of a problem.
 
@@ -108,7 +108,7 @@ A detail that helps find the cause of a problem.
 > **trace**(`message`, `attributes?`): `void`
 
 Defined in:
-[srcts/types/log.ts:40](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L40)
+[srcts/types/log.ts:40](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L40)
 
 A step of what the code does, finer than debug.
 
@@ -128,7 +128,7 @@ A step of what the code does, finer than debug.
 ## LogLine
 
 Defined in:
-[srcts/types/log.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L47)
+[srcts/types/log.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L47)
 
 A log line as a logger writes it out, and as the stubs of the hosts hold
 what a module logs.
@@ -137,12 +137,12 @@ what a module logs.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `level` | `readonly` | [`LogLevel`](#loglevel) | The line’s level. | [srcts/types/log.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L49) |
-|  `message` | `readonly` | `string` | The line’s message. | [srcts/types/log.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L51) |
-|  `package` | `readonly` | `string` \| `null` | The package that wrote it, or null for a module of a block class that is defined outside a package. | [srcts/types/log.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L56) |
-|  `error?` | `readonly` | [`Error`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error) | The Error that an error was logged with, whose stack goes with it. | [srcts/types/log.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L58) |
-|  `attributes` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | What the line’s record holds beside its message, such as the id of a block, as `blockr.block.id`. | [srcts/types/log.ts:63](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L63) |
-|  `time` | `readonly` | `number` | When it was logged, in milliseconds since the epoch, since the page may write it out later, once it knows its logger. | [srcts/types/log.ts:68](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L68) |
+|  `level` | `readonly` | [`LogLevel`](#loglevel) | The line’s level. | [srcts/types/log.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L49) |
+|  `message` | `readonly` | `string` | The line’s message. | [srcts/types/log.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L51) |
+|  `package` | `readonly` | `string` \| `null` | The package that wrote it, or null for a module of a block class that is defined outside a package. | [srcts/types/log.ts:56](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L56) |
+|  `error?` | `readonly` | [`Error`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error) | The Error that an error was logged with, whose stack goes with it. | [srcts/types/log.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L58) |
+|  `attributes` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | What the line’s record holds beside its message, such as the id of a block, as `blockr.block.id`. | [srcts/types/log.ts:63](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L63) |
+|  `time` | `readonly` | `number` | When it was logged, in milliseconds since the epoch, since the page may write it out later, once it knows its logger. | [srcts/types/log.ts:68](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L68) |
 
 ------------------------------------------------------------------------
 
@@ -152,7 +152,7 @@ what a module logs.
 > `"trace"`
 
 Defined in:
-[srcts/types/log.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/types/log.ts#L15)
+[srcts/types/log.ts:15](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/types/log.ts#L15)
 
 The levels of a log line, from the most severe. They are R’s but for
 fatal, which stops R and has nothing to stop in the client.

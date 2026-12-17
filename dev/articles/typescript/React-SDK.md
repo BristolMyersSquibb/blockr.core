@@ -15,7 +15,7 @@ Import them from `@blockr/core/react`.
 > **reactModule**\<`P`\>(`Draw`): `object`
 
 Defined in:
-[srcts/react/module.tsx:47](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L47)
+[srcts/react/module.tsx:47](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L47)
 
 A module drawn by a React component, of any kind: the UI of a block
 class or of a board option, a renderer, or the `ui` of a plugin class.
@@ -46,14 +46,14 @@ module’s kind, as `const ui: PluginModule = reactModule(Panel)`.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `render` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:52](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L52) |
+| `render` | (`args`) =\> () =\> `void` | Mounts the component in `el`, drawing it before it returns, and returns the cleanup, which unmounts it. | [srcts/react/module.tsx:52](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L52) |
 
 ------------------------------------------------------------------------
 
 ### ModuleProps
 
 Defined in:
-[srcts/react/module.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L25)
+[srcts/react/module.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L25)
 
 What a module that reactModule() makes hands its component, where the
 module is the UI of a block class or of a board option, or a renderer:
@@ -70,8 +70,8 @@ aborts as it unmounts the module.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `host` | `readonly` | `H` | The host that core mounts the module with. | [srcts/react/module.tsx:27](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L27) |
-|  `signal` | `readonly` | [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) | The signal that core aborts as it unmounts the module. | [srcts/react/module.tsx:29](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L29) |
+|  `host` | `readonly` | `H` | The host that core mounts the module with. | [srcts/react/module.tsx:27](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L27) |
+|  `signal` | `readonly` | [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) | The signal that core aborts as it unmounts the module. | [srcts/react/module.tsx:29](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L29) |
 
 ------------------------------------------------------------------------
 
@@ -81,7 +81,7 @@ aborts as it unmounts the module.
 > [`OutputModule`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputmodule)
 
 Defined in:
-[srcts/react/module.tsx:108](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L108)
+[srcts/react/module.tsx:108](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L108)
 
 A renderer of an output class, drawn by a React component, which gets
 the output as its class’s contract types it, since R writes every output
@@ -117,7 +117,7 @@ notification about the block, which the frontend places.
 ### OutputProps
 
 Defined in:
-[srcts/react/module.tsx:72](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L72)
+[srcts/react/module.tsx:72](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L72)
 
 What outputRenderer() hands a renderer’s component: what its output host
 holds, with the output and its parameters typed by the output class’s
@@ -134,12 +134,12 @@ contract, and the host itself.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `output` | `readonly` | `O` | The output that the host holds, typed by the output class’s contract. | [srcts/react/module.tsx:74](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L74) |
-|  `body` | `readonly` | [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `null` | The output’s binary body, such as a plot’s PNG. | [srcts/react/module.tsx:76](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L76) |
-|  `params` | `readonly` | `P` | The parameters that the output was asked with. | [srcts/react/module.tsx:78](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L78) |
-|  `loading` | `readonly` | `boolean` | Whether core is asking R for a newer output. | [srcts/react/module.tsx:80](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L80) |
-|  `error` | `readonly` | [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition) \| [`CoreFailure`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#corefailure) \| `null` | Why the latest ask failed, which core raises as a notification about the block too. | [srcts/react/module.tsx:85](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L85) |
-|  `host` | `readonly` | [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost) | The host itself, through which the renderer reads the board options of its output family, asks for other parameters, calls requests and reports what the user did. | [srcts/react/module.tsx:91](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/module.tsx#L91) |
+|  `output` | `readonly` | `O` | The output that the host holds, typed by the output class’s contract. | [srcts/react/module.tsx:74](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L74) |
+|  `body` | `readonly` | [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `null` | The output’s binary body, such as a plot’s PNG. | [srcts/react/module.tsx:76](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L76) |
+|  `params` | `readonly` | `P` | The parameters that the output was asked with. | [srcts/react/module.tsx:78](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L78) |
+|  `loading` | `readonly` | `boolean` | Whether core is asking R for a newer output. | [srcts/react/module.tsx:80](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L80) |
+|  `error` | `readonly` | [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition) \| [`CoreFailure`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#corefailure) \| `null` | Why the latest ask failed, which core raises as a notification about the block too. | [srcts/react/module.tsx:85](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L85) |
+|  `host` | `readonly` | [`OutputHost`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Outputs.html#outputhost) | The host itself, through which the renderer reads the board options of its output family, asks for other parameters, calls requests and reports what the user did. | [srcts/react/module.tsx:91](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/module.tsx#L91) |
 
 ## Hooks
 
@@ -147,10 +147,11 @@ contract, and the host itself.
 
 #### Call Signature
 
-> **useValue**\<`S`\>(`host`, `key`): `Bound`
+> **useValue**\<`S`\>(`host`, `key`):
+> [`Bound`](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Bound.html#bound)
 
 Defined in:
-[srcts/react/hooks.ts:98](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L98)
+[srcts/react/hooks.ts:98](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L98)
 
 Binds a block’s state arg by its name, or a board option’s value, for as
 long as the component is mounted. It gives the input that shows the
@@ -177,14 +178,15 @@ refuses, so that core raises none, since the component shows why as
 
 ##### Returns
 
-`Bound`
+[`Bound`](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Bound.html#bound)
 
 #### Call Signature
 
-> **useValue**\<`S`\>(`host`, `read`, `change`): `Bound`
+> **useValue**\<`S`\>(`host`, `read`, `change`):
+> [`Bound`](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Bound.html#bound)
 
 Defined in:
-[srcts/react/hooks.ts:99](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L99)
+[srcts/react/hooks.ts:99](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L99)
 
 Binds a block’s state arg by its name, or a board option’s value, for as
 long as the component is mounted. It gives the input that shows the
@@ -212,14 +214,15 @@ refuses, so that core raises none, since the component shows why as
 
 ##### Returns
 
-`Bound`
+[`Bound`](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Bound.html#bound)
 
 #### Call Signature
 
-> **useValue**\<`V`\>(`host`): `Bound`
+> **useValue**\<`V`\>(`host`):
+> [`Bound`](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Bound.html#bound)
 
 Defined in:
-[srcts/react/hooks.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L100)
+[srcts/react/hooks.ts:100](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L100)
 
 Binds a block’s state arg by its name, or a board option’s value, for as
 long as the component is mounted. It gives the input that shows the
@@ -245,7 +248,7 @@ refuses, so that core raises none, since the component shows why as
 
 ##### Returns
 
-`Bound`
+[`Bound`](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Bound.html#bound)
 
 ------------------------------------------------------------------------
 
@@ -257,7 +260,7 @@ refuses, so that core raises none, since the component shows why as
 > [`Answered`](#answered)
 
 Defined in:
-[srcts/react/hooks.ts:194](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L194)
+[srcts/react/hooks.ts:194](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L194)
 
 Follows a request of the block’s class or of the board option, asked
 again whenever its parameters, what it reads or the revisions of the
@@ -287,7 +290,7 @@ block’s linked data inputs change.
 > [`Answered`](#answered)
 
 Defined in:
-[srcts/react/hooks.ts:195](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L195)
+[srcts/react/hooks.ts:195](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L195)
 
 Follows a request of the block’s class or of the board option, asked
 again whenever its parameters, what it reads or the revisions of the
@@ -316,7 +319,7 @@ block’s linked data inputs change.
 ### RequestOptions
 
 Defined in:
-[srcts/react/hooks.ts:179](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L179)
+[srcts/react/hooks.ts:179](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L179)
 
 What useRequest() takes beside the host and the request’s name.
 
@@ -324,15 +327,15 @@ What useRequest() takes beside the host and the request’s name.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `args?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The args that the request passes. | [srcts/react/hooks.ts:181](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L181) |
-|  `reads?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What else the request reads, such as a state arg that its function names, so that the request is asked again as it changes. | [srcts/react/hooks.ts:186](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L186) |
+|  `args?` | `readonly` | [`Readonly`](https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype)\<[`Record`](https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type)\<`string`, [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json)\>\> | The args that the request passes. | [srcts/react/hooks.ts:181](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L181) |
+|  `reads?` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | What else the request reads, such as a state arg that its function names, so that the request is asked again as it changes. | [srcts/react/hooks.ts:186](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L186) |
 
 ------------------------------------------------------------------------
 
 ### Answered
 
 Defined in:
-[srcts/react/hooks.ts:166](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L166)
+[srcts/react/hooks.ts:166](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L166)
 
 The last answer of a request, which stays while the request is asked
 again, why the latest request failed, if it did, and whether the request
@@ -344,9 +347,9 @@ their revisions changed.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `answer` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) \| [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `undefined` | The last answer, or undefined before the first. | [srcts/react/hooks.ts:168](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L168) |
-|  `error` | `readonly` | `string` \| `null` | Why the latest ask failed, or null where it did not. | [srcts/react/hooks.ts:170](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L170) |
-|  `loading` | `readonly` | `boolean` | True from each ask until its answer or its failure, as an output host’s loading() is while core asks R for a newer output. | [srcts/react/hooks.ts:175](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L175) |
+|  `answer` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) \| [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `undefined` | The last answer, or undefined before the first. | [srcts/react/hooks.ts:168](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L168) |
+|  `error` | `readonly` | `string` \| `null` | Why the latest ask failed, or null where it did not. | [srcts/react/hooks.ts:170](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L170) |
+|  `loading` | `readonly` | `boolean` | True from each ask until its answer or its failure, as an output host’s loading() is while core asks R for a newer output. | [srcts/react/hooks.ts:175](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L175) |
 
 ------------------------------------------------------------------------
 
@@ -357,7 +360,7 @@ their revisions changed.
 > \| `undefined`
 
 Defined in:
-[srcts/react/hooks.ts:350](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L350)
+[srcts/react/hooks.ts:350](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L350)
 
 The block’s status, which the scheduler keeps the same object until it
 announces that it changed.
@@ -382,7 +385,7 @@ announces that it changed.
 > **useOutput**(`host`): [`OutputSnapshot`](#outputsnapshot)
 
 Defined in:
-[srcts/react/hooks.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L64)
+[srcts/react/hooks.ts:64](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L64)
 
 What the output host holds, for a renderer written in React, which draws
 again as the host announces “output”.
@@ -402,7 +405,7 @@ again as the host announces “output”.
 ### OutputSnapshot
 
 Defined in:
-[srcts/react/hooks.ts:38](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L38)
+[srcts/react/hooks.ts:38](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L38)
 
 What an output host holds at one moment. A renderer reads the board
 options of its output family through the host’s option(), whose values
@@ -412,11 +415,11 @@ change only with the output.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `output` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The output that the host holds, as its output() gives it. | [srcts/react/hooks.ts:40](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L40) |
-|  `body` | `readonly` | [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `null` | The output’s binary body, as the host’s body() gives it. | [srcts/react/hooks.ts:42](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L42) |
-|  `params` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The parameters that the output was asked with, as the host’s params() gives them. | [srcts/react/hooks.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L47) |
-|  `loading` | `readonly` | `boolean` | Whether core is asking R for a newer output, as the host’s loading() says. | [srcts/react/hooks.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L51) |
-|  `error` | `readonly` | [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition) \| [`CoreFailure`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#corefailure) \| `null` | Why the latest ask failed, as the host’s error() gives it. | [srcts/react/hooks.ts:53](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L53) |
+|  `output` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The output that the host holds, as its output() gives it. | [srcts/react/hooks.ts:40](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L40) |
+|  `body` | `readonly` | [`Blob`](https://developer.mozilla.org/docs/Web/API/Blob) \| `null` | The output’s binary body, as the host’s body() gives it. | [srcts/react/hooks.ts:42](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L42) |
+|  `params` | `readonly` | [`Json`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/JSON.html#json) | The parameters that the output was asked with, as the host’s params() gives them. | [srcts/react/hooks.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L47) |
+|  `loading` | `readonly` | `boolean` | Whether core is asking R for a newer output, as the host’s loading() says. | [srcts/react/hooks.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L51) |
+|  `error` | `readonly` | [`Condition`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#condition) \| [`CoreFailure`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#corefailure) \| `null` | Why the latest ask failed, as the host’s error() gives it. | [srcts/react/hooks.ts:53](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L53) |
 
 ------------------------------------------------------------------------
 
@@ -428,7 +431,7 @@ change only with the output.
 > [`Board`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#board)
 
 Defined in:
-[srcts/react/hooks.ts:297](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L297)
+[srcts/react/hooks.ts:297](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L297)
 
 The board, which the store keeps the same object until it announces a
 change. Given `select`, the hook gives what `select` takes from the
@@ -458,7 +461,7 @@ function each time.
 > **useBoard**\<`T`\>(`core`, `select`): `T`
 
 Defined in:
-[srcts/react/hooks.ts:298](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L298)
+[srcts/react/hooks.ts:298](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L298)
 
 The board, which the store keeps the same object until it announces a
 change. Given `select`, the hook gives what `select` takes from the
@@ -497,7 +500,7 @@ function each time.
 > **useHistory**(`core`): `object`
 
 Defined in:
-[srcts/react/hooks.ts:328](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L328)
+[srcts/react/hooks.ts:328](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L328)
 
 Whether the store’s history holds a step to undo and a step to redo,
 whoever took them, as a frontend’s Undo and Redo buttons show it.
@@ -512,8 +515,8 @@ whoever took them, as a frontend’s Undo and Redo buttons show it.
 
 | Name | Type | Description | Defined in |
 |----|----|----|----|
-| `canUndo` | `boolean` | Whether the history holds a step to undo. | [srcts/react/hooks.ts:330](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L330) |
-| `canRedo` | `boolean` | Whether the history holds a step to redo. | [srcts/react/hooks.ts:332](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L332) |
+| `canUndo` | `boolean` | Whether the history holds a step to undo. | [srcts/react/hooks.ts:330](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L330) |
+| `canRedo` | `boolean` | Whether the history holds a step to redo. | [srcts/react/hooks.ts:332](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L332) |
 
 ------------------------------------------------------------------------
 
@@ -523,7 +526,7 @@ whoever took them, as a frontend’s Undo and Redo buttons show it.
 > [`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\[\]
 
 Defined in:
-[srcts/react/hooks.ts:374](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/hooks.ts#L374)
+[srcts/react/hooks.ts:374](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/hooks.ts#L374)
 
 The notifications about the board object given, or every notification of
 the board given null, in the order they came: those about a block for
@@ -558,7 +561,7 @@ readonly
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`boolean`\>
 
 Defined in:
-[srcts/react/edits.ts:19](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/edits.ts#L19)
+[srcts/react/edits.ts:19](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/edits.ts#L19)
 
 Runs the command with the args as an edit of the user, through
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi),
@@ -583,7 +586,7 @@ refuses it, core tells the user why.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`boolean`\>
 
 Defined in:
-[srcts/react/edits.ts:24](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/edits.ts#L24)
+[srcts/react/edits.ts:24](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/edits.ts#L24)
 
 Runs the commands of the batch in order, as one edit of the user, and
 resolves whether they ran.
@@ -607,7 +610,7 @@ resolves whether they ran.
 > [`DrawnStorageControls`](#drawnstoragecontrols) \| `undefined`
 
 Defined in:
-[srcts/react/storage.ts:107](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L107)
+[srcts/react/storage.ts:107](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L107)
 
 The storage controls of the app’s storage plugin as storageControls()
 gives them, or undefined if the app runs no storage plugin, for a
@@ -641,7 +644,7 @@ the plugin’s code threw, and which ids two controls of one list share.
 > [`DrawnStorageControls`](#drawnstoragecontrols) \| `undefined`
 
 Defined in:
-[srcts/react/storage.ts:78](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L78)
+[srcts/react/storage.ts:78](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L78)
 
 The storage controls of the app’s storage plugin as a frontend draws
 them, or undefined if the app runs no storage plugin. It calls the
@@ -667,7 +670,7 @@ component draws.
 ### DrawnStorageControls
 
 Defined in:
-[srcts/react/storage.ts:41](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L41)
+[srcts/react/storage.ts:41](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L41)
 
 The storage controls of the app’s storage plugin, as a frontend draws
 them.
@@ -676,10 +679,10 @@ them.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `plugin` | `readonly` | [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid) | The id of the storage plugin’s class, which controls() was given. | [srcts/react/storage.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L43) |
-|  `controls` | `readonly` | readonly [`StorageControl`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storagecontrol)\[\] | The controls, in the order in which controls() gave them: the first of those of one list that share an id, of the kinds that a frontend knows, and each menu with the same of its items. It holds none if the controls failed. | [srcts/react/storage.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L50) |
-|  `failure?` | `readonly` | [`Error`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error) | Why the controls failed, so that no control draws: controls() threw or gave what a frontend cannot read, or, as useStorageControls() gives it, the storage’s subscribe() threw. It is an Error that names the storage plugin by its name among the app’s plugins, and whose cause is what the plugin’s code threw. | [srcts/react/storage.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L58) |
-|  `sharedIds` | `readonly` | readonly `string`\[\] | The ids that two controls of one list share, in the order in which they came, of which a frontend draws only the first control. | [srcts/react/storage.ts:63](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L63) |
+|  `plugin` | `readonly` | [`PluginClassId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#pluginclassid) | The id of the storage plugin’s class, which controls() was given. | [srcts/react/storage.ts:43](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L43) |
+|  `controls` | `readonly` | readonly [`StorageControl`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Saving-and-opening.html#storagecontrol)\[\] | The controls, in the order in which controls() gave them: the first of those of one list that share an id, of the kinds that a frontend knows, and each menu with the same of its items. It holds none if the controls failed. | [srcts/react/storage.ts:50](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L50) |
+|  `failure?` | `readonly` | [`Error`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error) | Why the controls failed, so that no control draws: controls() threw or gave what a frontend cannot read, or, as useStorageControls() gives it, the storage’s subscribe() threw. It is an Error that names the storage plugin by its name among the app’s plugins, and whose cause is what the plugin’s code threw. | [srcts/react/storage.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L58) |
+|  `sharedIds` | `readonly` | readonly `string`\[\] | The ids that two controls of one list share, in the order in which they came, of which a frontend draws only the first control. | [srcts/react/storage.ts:63](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L63) |
 
 ------------------------------------------------------------------------
 
@@ -688,7 +691,7 @@ them.
 > **buttonsFromControls**(`controls`): `object`\[\]
 
 Defined in:
-[srcts/react/storage.ts:140](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L140)
+[srcts/react/storage.ts:140](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L140)
 
 The buttons among the storage controls, those inside menus too, in the
 order in which a frontend draws them.
@@ -712,7 +715,7 @@ order in which a frontend draws them.
 > { `kind`: `"button"`; }\>
 
 Defined in:
-[srcts/react/storage.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L32)
+[srcts/react/storage.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L32)
 
 A button among the storage controls, those inside menus too.
 
@@ -724,7 +727,7 @@ A button among the storage controls, those inside menus too.
 > [`Promise`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)\<`void`\>
 
 Defined in:
-[srcts/react/storage.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/storage.ts#L158)
+[srcts/react/storage.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/storage.ts#L158)
 
 Runs the button, as a frontend does on a click and on its shortcut
 alike. It calls run() before it awaits anything, so that run() still
@@ -760,7 +763,7 @@ and tells the user nothing.
 > **bindShortcuts**(`doc`, `core`, `buttons`): () =\> `void`
 
 Defined in:
-[srcts/react/shortcuts.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/shortcuts.ts#L58)
+[srcts/react/shortcuts.ts:58](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/shortcuts.ts#L58)
 
 Listens on the document for the shortcuts of undo, of redo and of the
 buttons given, until the returned cleanup runs. A key press runs undo,
@@ -796,7 +799,7 @@ they undo typing there.
 > `const` **UNDO_SHORTCUTS**: readonly \[`"Mod+Z"`\]
 
 Defined in:
-[srcts/react/shortcuts.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/shortcuts.ts#L32)
+[srcts/react/shortcuts.ts:32](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/shortcuts.ts#L32)
 
 The shortcut of undo, which takes back the board’s last step, whoever
 took it, as bindShortcuts() binds it. A frontend names it on its Undo
@@ -810,7 +813,7 @@ both of `@blockr/core/util`.
 > `const` **REDO_SHORTCUTS**: readonly \[`"Mod+Shift+Z"`, `"Mod+Y"`\]
 
 Defined in:
-[srcts/react/shortcuts.ts:38](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/react/shortcuts.ts#L38)
+[srcts/react/shortcuts.ts:38](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/react/shortcuts.ts#L38)
 
 The shortcuts of redo, which applies again the step that the last undo
 took back, as bindShortcuts() binds them, the first of which a tooltip

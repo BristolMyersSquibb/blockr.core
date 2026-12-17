@@ -11,7 +11,7 @@ Import them from `@blockr/core/util`.
 > **own**\<`T`\>(`record`, `key`): `T` \| `undefined`
 
 Defined in:
-[srcts/util/index.ts:36](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L36)
+[srcts/util/index.ts:36](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L36)
 
 The value that `record` holds under `key` itself, or undefined, so that
 a key such as “constructor”, as an id may be, is never read off the
@@ -43,7 +43,7 @@ prototype.
 > **isObject**(`x`): `x is Readonly<Record<string, Json>>`
 
 Defined in:
-[srcts/util/index.ts:63](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L63)
+[srcts/util/index.ts:63](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L63)
 
 Whether a JSON value is an object, which an array is not, so that its
 values are JSON values too.
@@ -63,7 +63,7 @@ values are JSON values too.
 > **isObject**(`x`): `x is Readonly<Record<string, unknown>>`
 
 Defined in:
-[srcts/util/index.ts:65](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L65)
+[srcts/util/index.ts:65](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L65)
 
 Whether `x` is an object, which neither an array nor null is.
 
@@ -84,7 +84,7 @@ Whether `x` is an object, which neither an array nor null is.
 > **jsonEqual**(`a`, `b`): `boolean`
 
 Defined in:
-[srcts/util/index.ts:75](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L75)
+[srcts/util/index.ts:75](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L75)
 
 Whether two values are equal as JSON values are: the same scalar, arrays
 of equal values in the same order, or objects of equal values under the
@@ -108,7 +108,7 @@ same keys, in any order.
 > **errorMessage**(`error`): `string`
 
 Defined in:
-[srcts/util/index.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L47)
+[srcts/util/index.ts:47](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L47)
 
 What an error says, without the name of its class: the message of an
 Error, or a thrown value that is no Error as a string.
@@ -131,7 +131,7 @@ Error, or a thrown value that is no Error as a string.
 > [`Error`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error)
 
 Defined in:
-[srcts/util/index.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L55)
+[srcts/util/index.ts:55](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L55)
 
 What was thrown, as an Error. A value that is no Error, such as a
 string, becomes an Error that says it.
@@ -153,7 +153,7 @@ string, becomes an Error that says it.
 > **listing**(`items`): `string`
 
 Defined in:
-[srcts/util/index.ts:95](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L95)
+[srcts/util/index.ts:95](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L95)
 
 A list in prose: “a”, “a and b”, “a, b and c”.
 
@@ -174,7 +174,7 @@ A list in prose: “a”, “a and b”, “a, b and c”.
 > **asNumber**(`text`): `number`
 
 Defined in:
-[srcts/util/index.ts:105](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L105)
+[srcts/util/index.ts:105](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L105)
 
 The number that text holds, such as an environment variable’s value, or
 NaN where it holds no finite number, as ““,”a” and “Inf” do, while
@@ -197,7 +197,7 @@ Number() reads “” as 0.
 > **asLogical**(`text`): `boolean` \| `undefined`
 
 Defined in:
-[srcts/util/index.ts:115](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L115)
+[srcts/util/index.ts:115](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L115)
 
 A logical from text, such as an environment variable’s value, as R’s
 as.logical() reads the text without the spaces around it, or undefined
@@ -220,7 +220,7 @@ where R reads NA.
 > **download**(`file`, `name`, `doc?`): `void`
 
 Defined in:
-[srcts/util/index.ts:129](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L129)
+[srcts/util/index.ts:129](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L129)
 
 Has the browser download a file of the name given. It downloads text as
 a JSON file, as the Save of core’s storage plugin downloads a board. It
@@ -248,7 +248,7 @@ page’s document unless given, only as it runs.
 > \| `null`\>
 
 Defined in:
-[srcts/util/index.ts:154](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/index.ts#L154)
+[srcts/util/index.ts:154](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/index.ts#L154)
 
 Asks the user for a JSON file, and resolves with its text, or with null
 where the user picks none. It rejects where the browser cannot read the
@@ -275,7 +275,7 @@ unless given, only as it runs.
 > **matchesShortcut**(`text`, `event`): `boolean`
 
 Defined in:
-[srcts/util/shortcuts.ts:33](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/shortcuts.ts#L33)
+[srcts/util/shortcuts.ts:33](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/shortcuts.ts#L33)
 
 Whether the key press is the one that the shortcut names, as “Mod+S”
 names Ctrl+S and Cmd+S. A shortcut is written as a command’s is: the
@@ -306,7 +306,7 @@ as one of the browser’s autofill.
 > **ariaShortcuts**(`texts`): `string` \| `undefined`
 
 Defined in:
-[srcts/util/shortcuts.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/shortcuts.ts#L54)
+[srcts/util/shortcuts.ts:54](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/shortcuts.ts#L54)
 
 The shortcuts as `aria-keyshortcuts` writes them, a shortcut or a list
 of them, written as matchesShortcut() reads them. It gives “Control+S
@@ -332,7 +332,7 @@ so that a button without a shortcut has no `aria-keyshortcuts`.
 > **shortcutLabel**(`text`, `mac`): `string` \| `undefined`
 
 Defined in:
-[srcts/util/shortcuts.ts:77](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/shortcuts.ts#L77)
+[srcts/util/shortcuts.ts:77](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/shortcuts.ts#L77)
 
 The shortcut as a menu or a tooltip shows it, in the notation of
 blockr.ui’s design system: glyphs run together on a Mac, as “⌘⇧Z”, and
@@ -359,7 +359,7 @@ shortcut. Where the page runs, onMac() says.
 > **onMac**(`win`): `boolean`
 
 Defined in:
-[srcts/util/shortcuts.ts:103](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/util/shortcuts.ts#L103)
+[srcts/util/shortcuts.ts:103](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/util/shortcuts.ts#L103)
 
 Whether the page in the window runs on a Mac, where Mod is Command, as
 its navigator’s platform says.

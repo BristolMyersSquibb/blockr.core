@@ -15,7 +15,7 @@ Import them from `@blockr/core/components`.
 > \| `null`
 
 Defined in:
-[srcts/components/notifications.tsx:37](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/notifications.tsx#L37)
+[srcts/components/notifications.tsx:37](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/notifications.tsx#L37)
 
 The list of notifications that core offers a UI, in the message style of
 blockr.ui’s design system
@@ -53,7 +53,7 @@ the list draws nothing.
 ## NotificationListProps
 
 Defined in:
-[srcts/components/notifications.tsx:7](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/notifications.tsx#L7)
+[srcts/components/notifications.tsx:7](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/notifications.tsx#L7)
 
 What [NotificationList](#notificationlist) takes.
 
@@ -61,8 +61,8 @@ What [NotificationList](#notificationlist) takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `notifications` | `readonly` | readonly [`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\[\] | The notifications, in the order to show them in. | [srcts/components/notifications.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/notifications.tsx#L9) |
-|  `aria-label?` | `readonly` | `string` | The name by which a screen reader reads the list. | [srcts/components/notifications.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/notifications.tsx#L11) |
+|  `notifications` | `readonly` | readonly [`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\[\] | The notifications, in the order to show them in. | [srcts/components/notifications.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/notifications.tsx#L9) |
+|  `aria-label?` | `readonly` | `string` | The name by which a screen reader reads the list. | [srcts/components/notifications.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/notifications.tsx#L11) |
 
 ------------------------------------------------------------------------
 
@@ -71,11 +71,13 @@ What [NotificationList](#notificationlist) takes.
 > **createToasts**(`notifications`, `toasted`): [`Toasts`](#toasts)
 
 Defined in:
-[srcts/components/toasts.ts:70](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/toasts.ts#L70)
+[srcts/components/toasts.ts:70](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/toasts.ts#L70)
 
 The toasts of the notifications for which `toasted` holds, the
 frontend’s rule for which notifications show as toasts, as a queue that
-blockr.ui’s ToastRegion draws. It follows the notifications that
+blockr.ui’s
+[ToastRegion](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Tooltips-and-toasts.html#toastregion)
+draws. It follows the notifications that
 [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)
 holds, and applies the rule as one comes or goes. A rule that reads more
 than the notification, such as the view that the page shows, has the
@@ -102,7 +104,7 @@ that the user closed does not come back while its notification holds.
 ## Toasts
 
 Defined in:
-[srcts/components/toasts.ts:39](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/toasts.ts#L39)
+[srcts/components/toasts.ts:39](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/toasts.ts#L39)
 
 The toasts of a frontend, which createToasts() gives.
 
@@ -110,9 +112,9 @@ The toasts of a frontend, which createToasts() gives.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `queue` | `readonly` | `ToastQueue`\<[`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\> | The queue of the toasts, which blockr.ui’s ToastRegion draws, each holding its notification. | [srcts/components/toasts.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/toasts.ts#L44) |
-|  `update` | `readonly` | () =\> `void` | Applies the rule again to the notifications that hold, as after a change to what the rule reads, such as the view that the page shows. | [srcts/components/toasts.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/toasts.ts#L49) |
-|  `stop` | `readonly` | () =\> `void` | Stops following the notifications. | [srcts/components/toasts.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/toasts.ts#L51) |
+|  `queue` | `readonly` | `ToastQueue`\<[`Notification`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Notifications.html#notification)\> | The queue of the toasts, which blockr.ui’s [ToastRegion](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Tooltips-and-toasts.html#toastregion) draws, each holding its notification. | [srcts/components/toasts.ts:44](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/toasts.ts#L44) |
+|  `update` | `readonly` | () =\> `void` | Applies the rule again to the notifications that hold, as after a change to what the rule reads, such as the view that the page shows. | [srcts/components/toasts.ts:49](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/toasts.ts#L49) |
+|  `stop` | `readonly` | () =\> `void` | Stops following the notifications. | [srcts/components/toasts.ts:51](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/toasts.ts#L51) |
 
 ------------------------------------------------------------------------
 
@@ -121,7 +123,7 @@ The toasts of a frontend, which createToasts() gives.
 > **concerned**(`about`, `core`, `board`): `string`
 
 Defined in:
-[srcts/components/toasts.ts:134](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/toasts.ts#L134)
+[srcts/components/toasts.ts:134](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/toasts.ts#L134)
 
 What the first line of a toast names: the board object that its
 notification concerns, by the name that the page shows for it, or the
@@ -151,7 +153,7 @@ the module that the notification’s source names,
 > **isReload**(`notification`): `boolean`
 
 Defined in:
-[srcts/components/toasts.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/toasts.ts#L158)
+[srcts/components/toasts.ts:158](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/toasts.ts#L158)
 
 Whether the notification is core’s request to reload the page, whose
 toast offers a button that reloads it. Core raises it where R runs other
@@ -176,7 +178,7 @@ never one, whatever its code.
 > [`ReactElement`](https://react.dev/learn/typescript)
 
 Defined in:
-[srcts/components/block-icon.tsx:61](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/block-icon.tsx#L61)
+[srcts/components/block-icon.tsx:61](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/block-icon.tsx#L61)
 
 The block icon, which core offers every plugin that draws a block or a
 list of block classes, so that each draws a class’s block icon alike, as
@@ -223,7 +225,7 @@ a screen reader, as where the class’s name shows beside it.
 ## BlockIconProps
 
 Defined in:
-[srcts/components/block-icon.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/block-icon.tsx#L9)
+[srcts/components/block-icon.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/block-icon.tsx#L9)
 
 What [BlockIcon](#blockicon) takes.
 
@@ -231,11 +233,11 @@ What [BlockIcon](#blockicon) takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `core` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi), `"blockRegistry"`\> | What the block icon reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the block registry, which holds the class. | [srcts/components/block-icon.tsx:14](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/block-icon.tsx#L14) |
-|  `registryId` | `readonly` | [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid) | The registry id of the class, as a block’s registry_id gives it. | [srcts/components/block-icon.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/block-icon.tsx#L16) |
-|  `size` | `readonly` | `16` \| `20` \| `24` \| `32` | The side of the block icon, in pixels. | [srcts/components/block-icon.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/block-icon.tsx#L18) |
-|  `tooltip?` | `readonly` | `boolean` | Whether the block icon names the class in a tooltip. | [srcts/components/block-icon.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/block-icon.tsx#L20) |
-|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the block icon. | [srcts/components/block-icon.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/block-icon.tsx#L22) |
+|  `core` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi), `"blockRegistry"`\> | What the block icon reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the block registry, which holds the class. | [srcts/components/block-icon.tsx:14](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/block-icon.tsx#L14) |
+|  `registryId` | `readonly` | [`RegistryId`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Board.html#registryid) | The registry id of the class, as a block’s registry_id gives it. | [srcts/components/block-icon.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/block-icon.tsx#L16) |
+|  `size` | `readonly` | `16` \| `20` \| `24` \| `32` | The side of the block icon, in pixels. | [srcts/components/block-icon.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/block-icon.tsx#L18) |
+|  `tooltip?` | `readonly` | `boolean` | Whether the block icon names the class in a tooltip. | [srcts/components/block-icon.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/block-icon.tsx#L20) |
+|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the block icon. | [srcts/components/block-icon.tsx:22](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/block-icon.tsx#L22) |
 
 ------------------------------------------------------------------------
 
@@ -248,7 +250,7 @@ What [BlockIcon](#blockicon) takes.
 > \| `null`
 
 Defined in:
-[srcts/components/status-dot.tsx:57](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/status-dot.tsx#L57)
+[srcts/components/status-dot.tsx:57](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/status-dot.tsx#L57)
 
 The status dot of a block, which core offers every plugin that draws a
 block, so that each draws a block’s status alike, as core’s basic
@@ -292,7 +294,7 @@ scheduler holds no status of the block, the dot draws nothing.
 ## StatusDotProps
 
 Defined in:
-[srcts/components/status-dot.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/status-dot.tsx#L11)
+[srcts/components/status-dot.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/status-dot.tsx#L11)
 
 What [StatusDot](#statusdot) takes.
 
@@ -300,11 +302,11 @@ What [StatusDot](#statusdot) takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `core` | `readonly` | `object` | What the dot reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the status of the block, and the notifications about it. | [srcts/components/status-dot.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/status-dot.tsx#L16) |
-| `core.scheduler` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`Scheduler`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#scheduler), `"status"` \| `"subscribe"`\> | The scheduler, which holds the block’s status. | [srcts/components/status-dot.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/status-dot.tsx#L18) |
-| `core.notifications` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\[`"notifications"`\], `"get"` \| `"subscribe"`\> | The notifications, of which the dot reads those about the block. | [srcts/components/status-dot.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/status-dot.tsx#L20) |
-|  `block` | `readonly` | `string` | The block whose status the dot shows. | [srcts/components/status-dot.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/status-dot.tsx#L23) |
-|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the dot. | [srcts/components/status-dot.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/status-dot.tsx#L25) |
+|  `core` | `readonly` | `object` | What the dot reads of [CoreApi](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi): the status of the block, and the notifications about it. | [srcts/components/status-dot.tsx:16](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/status-dot.tsx#L16) |
+| `core.scheduler` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`Scheduler`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Evaluation.html#scheduler), `"status"` \| `"subscribe"`\> | The scheduler, which holds the block’s status. | [srcts/components/status-dot.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/status-dot.tsx#L18) |
+| `core.notifications` | `readonly` | [`Pick`](https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys)\<[`CoreApi`](https://bristolmyerssquibb.github.io/blockr.core/dev/articles/typescript/Core-API.html#coreapi)\[`"notifications"`\], `"get"` \| `"subscribe"`\> | The notifications, of which the dot reads those about the block. | [srcts/components/status-dot.tsx:20](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/status-dot.tsx#L20) |
+|  `block` | `readonly` | `string` | The block whose status the dot shows. | [srcts/components/status-dot.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/status-dot.tsx#L23) |
+|  `className?` | `readonly` | `string` | Classes of the plugin’s, such as those that place the dot. | [srcts/components/status-dot.tsx:25](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/status-dot.tsx#L25) |
 
 ------------------------------------------------------------------------
 
@@ -314,26 +316,27 @@ What [StatusDot](#statusdot) takes.
 > [`ReactElement`](https://react.dev/learn/typescript)
 
 Defined in:
-[srcts/components/name-field.tsx:55](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/name-field.tsx#L55)
+[srcts/components/name-field.tsx:55](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/name-field.tsx#L55)
 
-A field that edits a name in place, blockr.ui’s TextField, which core
-offers every frontend and plugin that renames something, so that each
-renames alike, as core’s basic frontend renames the board. - The field
-takes the focus as it shows, with the name selected, without scrolling
-the page, through React Aria’s autoFocus. React Aria takes the focus in
-an effect, so the field takes it after a menu that opened it has closed,
-and has freed the rest of the page, as well. - Enter, or the field
-losing the focus, submits what it holds, unless it is the name that the
-field showed. Escape gives up the edit. - Enter refuses an empty name,
-or one of spaces alone: the field stays, and says below itself that a
-name cannot be empty, until the user types a name. The field losing the
-focus gives up such a name. - An Enter or an Escape that ends the
-composition of an input method, as for Japanese text, ends no edit. -
-Neither Enter nor Escape goes on to the elements around the field, so
-that a menu or a dialog that holds it stays open, and neither does its
-default. So no form that holds the field submits, and no keypress that
-follows the Enter clicks the control that takes the focus back from the
-field.
+A field that edits a name in place, blockr.ui’s
+[TextField](https://bristolmyerssquibb.github.io/blockr.ui/dev/articles/typescript/Text-fields.html#textfield),
+which core offers every frontend and plugin that renames something, so
+that each renames alike, as core’s basic frontend renames the board. -
+The field takes the focus as it shows, with the name selected, without
+scrolling the page, through React Aria’s autoFocus. React Aria takes the
+focus in an effect, so the field takes it after a menu that opened it
+has closed, and has freed the rest of the page, as well. - Enter, or the
+field losing the focus, submits what it holds, unless it is the name
+that the field showed. Escape gives up the edit. - Enter refuses an
+empty name, or one of spaces alone: the field stays, and says below
+itself that a name cannot be empty, until the user types a name. The
+field losing the focus gives up such a name. - An Enter or an Escape
+that ends the composition of an input method, as for Japanese text, ends
+no edit. - Neither Enter nor Escape goes on to the elements around the
+field, so that a menu or a dialog that holds it stays open, and neither
+does its default. So no form that holds the field submits, and no
+keypress that follows the Enter clicks the control that takes the focus
+back from the field.
 
 ### Parameters
 
@@ -350,7 +353,7 @@ field.
 ## NameFieldProps
 
 Defined in:
-[srcts/components/name-field.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/name-field.tsx#L9)
+[srcts/components/name-field.tsx:9](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/name-field.tsx#L9)
 
 What [NameField](#namefield) takes.
 
@@ -358,8 +361,8 @@ What [NameField](#namefield) takes.
 
 | Property | Modifier | Type | Description | Defined in |
 |----|----|----|----|----|
-|  `label` | `readonly` | `string` | What the field edits, which names it for a screen reader, as “Board name”. | [srcts/components/name-field.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/name-field.tsx#L11) |
-|  `name` | `readonly` | `string` | The name that the field holds as it shows. | [srcts/components/name-field.tsx:13](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/name-field.tsx#L13) |
-|  `className?` | `readonly` | `string` | Classes of the field in place of its own, which make it at least 10rem wide. The field keeps the look of blockr.ui’s text field. | [srcts/components/name-field.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/name-field.tsx#L18) |
-|  `onSubmit` | `readonly` | (`name`) =\> `void` | Called with the new name, trimmed, where the edit ends with a name that is neither empty nor the name that the field showed. | [srcts/components/name-field.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/name-field.tsx#L23) |
-|  `onDone` | `readonly` | (`keyboard`) =\> `void` | Called once as the edit ends, whether or not the field submitted, with whether the keyboard ended it, by Enter or Escape, rather than the field losing the focus. Where the keyboard ended it, the caller gives the focus back to the control that opened the field, since the focus would otherwise fall to the page’s body as the field goes. | [srcts/components/name-field.tsx:32](https://github.com/BristolMyersSquibb/blockr.core/blob/feb85e39f752baf522c36d7ae185ec0577f6c047/srcts/components/name-field.tsx#L32) |
+|  `label` | `readonly` | `string` | What the field edits, which names it for a screen reader, as “Board name”. | [srcts/components/name-field.tsx:11](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/name-field.tsx#L11) |
+|  `name` | `readonly` | `string` | The name that the field holds as it shows. | [srcts/components/name-field.tsx:13](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/name-field.tsx#L13) |
+|  `className?` | `readonly` | `string` | Classes of the field in place of its own, which make it at least 10rem wide. The field keeps the look of blockr.ui’s text field. | [srcts/components/name-field.tsx:18](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/name-field.tsx#L18) |
+|  `onSubmit` | `readonly` | (`name`) =\> `void` | Called with the new name, trimmed, where the edit ends with a name that is neither empty nor the name that the field showed. | [srcts/components/name-field.tsx:23](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/name-field.tsx#L23) |
+|  `onDone` | `readonly` | (`keyboard`) =\> `void` | Called once as the edit ends, whether or not the field submitted, with whether the keyboard ended it, by Enter or Escape, rather than the field losing the focus. Where the keyboard ended it, the caller gives the focus back to the control that opened the field, since the focus would otherwise fall to the page’s body as the field goes. | [srcts/components/name-field.tsx:32](https://github.com/BristolMyersSquibb/blockr.core/blob/0158536834bdc214cc6bf24391f86d88f9168dc4/srcts/components/name-field.tsx#L32) |

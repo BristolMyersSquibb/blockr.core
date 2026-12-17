@@ -669,8 +669,12 @@ The plugin draws, top to bottom
 
 Each section holds a form that adds one, and a table of those that the
 board holds, which a search narrows and which shows a page of rows at a
-time. Each form is the advanced action of the board action that plays
-one of core’s roles on the board: `add_block_role`, `add_link_role` or
+time. The search keeps a row if one of its texts, such as a block’s
+name, ID or class, holds what the user typed. The pager under the table
+is the one that the table renderer draws too
+([`table.tsx`](https://github.com/BristolMyersSquibb/blockr.core/blob/js-state/srcts/ui/table.tsx)).
+Each form is the advanced action of the board action that plays one of
+core’s roles on the board: `add_block_role`, `add_link_role` or
 `add_stack_role`
 ([Roles](https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.16#roles)).
 Those board actions are core’s Add block, Create link and Create stack,

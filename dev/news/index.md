@@ -3007,6 +3007,21 @@
   longer followed the plugin
   ([\#717](https://github.com/BristolMyersSquibb/blockr.core/issues/717)).
 
+- The table renderer and the tables of the Edit board plugin draw one
+  pager under a table. The pager sits in a navigation landmark, and says
+  which rows the page holds of how many, as “Rows 11–20 of 1,234”. That
+  text is a polite live region, so a screen reader reads it out once the
+  user has moved to another page. If the table has more than one page,
+  or if its size is unknown and the page is full, the pager draws the
+  buttons to the page before and the page after. Between them, the pager
+  shows the page’s number, as “Page 2 of 124”. If the size of the table
+  is known and one page holds every row, the pager says how many rows
+  there are, as “7 rows”. Until now, the pager of the Edit board
+  plugin’s tables did not show for a single page, wrote its counts
+  without separators and did not name the page. The renderer’s pager did
+  not sit in a landmark or in a live region
+  ([\#718](https://github.com/BristolMyersSquibb/blockr.core/issues/718)).
+
 ## blockr.core 0.1.4
 
 - Restoring a board no longer requires each object to come back with
