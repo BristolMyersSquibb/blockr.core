@@ -5387,11 +5387,8 @@ function Mounted({
   const ref = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (el === null) return;
-    const cleanup = mount2(el);
-    return () => {
-      queueMicrotask(cleanup);
-    };
+    if (el === null) return void 0;
+    return mount2(el);
   }, [mount2]);
   return /* @__PURE__ */ jsx2("div", { ref, role: label === void 0 ? void 0 : "region", "aria-label": label, className, ...data });
 }
@@ -9507,6 +9504,20 @@ function onAbort(signal5, fn) {
   };
 }
 var REPLACED = "Another board opened, so core mounts nothing more of the board before.";
+function deferMount(start3) {
+  let end;
+  let stopped = false;
+  queueMicrotask(() => {
+    if (!stopped) end = start3();
+  });
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    queueMicrotask(() => {
+      end?.();
+    });
+  };
+}
 function announceTo(listeners, ...args) {
   for (const fn of [...listeners]) {
     attempt(() => {
@@ -9517,14 +9528,18 @@ function announceTo(listeners, ...args) {
 
 // srcts/mount/option.ts
 function mountOption(deps, el, given) {
-  const { store } = deps;
   if (deps.replaced.aborted) throw new Error(REPLACED);
   const option = givenOptionId(given, "mountOption()");
-  const named5 = idText(option);
-  const def = store.options.registered().get(option);
+  const def = deps.store.options.registered().get(option);
   if (def === void 0) {
-    throw new Error(`No package registers the board option "${named5}" whose UI to mount.`);
+    throw new Error(`No package registers the board option "${idText(option)}" whose UI to mount.`);
   }
+  return deferMount(() => startOption(deps, el, option, def));
+}
+function startOption(deps, el, option, def) {
+  const { store } = deps;
+  if (deps.replaced.aborted) return void 0;
+  const named5 = idText(option);
   const module = sourceModule({ option }, option.package);
   const controller = new AbortController();
   const ended = () => controller.signal.aborted;
@@ -9576,9 +9591,9 @@ function mountOption(deps, el, given) {
       return optionRequest(deps, module, option, name2, args, opts);
     },
     notify(notification) {
-      const given2 = checkRaised(notification);
+      const given = checkRaised(notification);
       if (ended()) return () => void 0;
-      const withdraw = deps.notify(module, given2);
+      const withdraw = deps.notify(module, given);
       const mine = () => {
         notified.delete(mine);
         withdraw();
@@ -9702,7 +9717,7 @@ function whyFailed(reply, block) {
   return error ?? coreFailure("output_unanswered", `R failed to make the output of block "${block}".`);
 }
 function mountOutput(deps, el, block) {
-  const { store, scheduler, loader, measure } = deps;
+  const { store } = deps;
   if (deps.replaced.aborted) throw new Error(REPLACED);
   const found = own(store.board().blocks, block);
   if (found === void 0) {
@@ -9712,6 +9727,11 @@ function mountOutput(deps, el, block) {
   if (entry === void 0) {
     throw new Error(`The block registry has no class "${idText(found.registry_id)}" for block "${block}".`);
   }
+  return deferMount(() => startOutput(deps, el, block, entry));
+}
+function startOutput(deps, el, block, entry) {
+  const { store, scheduler, loader, measure } = deps;
+  if (deps.replaced.aborted || !Object.hasOwn(store.board().blocks, block)) return void 0;
   const shelf = deps.shelves.of(block);
   const controller = new AbortController();
   const ended = () => controller.signal.aborted;
@@ -10466,6 +10486,10 @@ function createMounts(options) {
     if (entry === void 0) {
       throw new Error(`The block registry has no class "${idText(found.registry_id)}" for block "${block}".`);
     }
+    return deferMount(() => startBlock(el, block, entry));
+  }
+  function startBlock(el, block, entry) {
+    if (replaced2.aborted || own(store.board().blocks, block) === void 0) return void 0;
     const pkg = entry.package;
     const module = sourceModule({ block }, pkg);
     const by = `the UI module of block class "${idText(entry)}"`;
@@ -11550,10 +11574,13 @@ function createAdvanced(parts) {
         }
         again();
       };
-      queueMicrotask(again);
+      const ended = deferMount(() => {
+        again();
+        return stop;
+      });
       return () => {
         stopped = true;
-        queueMicrotask(stop);
+        ended();
       };
     }
   };
@@ -12970,11 +12997,14 @@ function runPlugins(deps) {
   function mountPlugin(el, given) {
     if (replaced2.aborted) throw new Error(REPLACED);
     const plugin = givenPluginClassId(given, "mountPlugin()");
-    const def = pluginClass(plugin);
-    const { ui } = def;
+    const { ui } = pluginClass(plugin);
     if (ui === void 0) {
       throw new Error(`The class of the plugin "${idText(plugin)}" has no ui to mount.`);
     }
+    return deferMount(() => startPlugin(el, plugin, ui));
+  }
+  function startPlugin(el, plugin, ui) {
+    if (replaced2.aborted) return void 0;
     const controller = new AbortController();
     const { signal: signal5 } = controller;
     const ended = () => signal5.aborted;
@@ -15606,9 +15636,10 @@ function show({ object: object2, el }) {
 init_react();
 
 // srcts/modules/edit-board/board.tsx
+init_card();
 init_react();
 init_ui2();
-import { useLayoutEffect as useLayoutEffect6, useMemo as useMemo7, useRef as useRef10 } from "react";
+import { useCallback as useCallback9, useMemo as useMemo7 } from "react";
 import { Button as Button11, Cell, Column, Disclosure as Disclosure3, DisclosureHeader as DisclosureHeader3, DisclosurePanel as DisclosurePanel3, Row, Table, TableBody, TableHeader } from "@blockr/ui";
 
 // srcts/modules/edit-board/blocks.tsx
@@ -16169,13 +16200,8 @@ function offers(core, role, target2) {
   return core.boardActions.on(target2).some((action3) => action3.role === role);
 }
 function Advanced({ core, role, target: target2 }) {
-  const ref = useRef10(null);
-  useLayoutEffect6(() => {
-    const el = ref.current;
-    if (el === null) return void 0;
-    return core.boardActions.mountAdvanced(el, role, target2);
-  }, [core, role, target2]);
-  return /* @__PURE__ */ jsx27("div", { ref, className: "bc:min-w-0" });
+  const mount2 = useCallback9((el) => core.boardActions.mountAdvanced(el, role, target2), [core, role, target2]);
+  return /* @__PURE__ */ jsx27(Mounted, { mount: mount2, className: "bc:min-w-0" });
 }
 
 // srcts/modules/edit-board/index.tsx

@@ -337,6 +337,7 @@ describe("the host", () => {
     );
 
     unmount();
+    await tick();
     expect(s.notified).toEqual([]);
     rows.host().notify(given);
     expect(s.notified).toEqual([]);
@@ -446,12 +447,14 @@ describe("a mount", () => {
     );
   });
 
-  test("ends as its cleanup runs, and throws for a board option that no package registers", async () => {
+  test("ends once the work in which the frontend called its cleanup is done, and throws at once for a board option that no package registers", async () => {
     const rows = ui();
     const s = await setup(options(rows.mod));
     const unmount = s.mounts.mountOption(document.createElement("div"), N_ROWS);
     await tick();
     unmount();
+    expect(rows.cleanups()).toBe(0);
+    await tick();
     expect(rows.cleanups()).toBe(1);
 
     expect(() => s.mounts.mountOption(document.createElement("div"), ZOOM)).toThrow(
@@ -473,6 +476,7 @@ describe("a mount", () => {
     await tick();
 
     unmount();
+    await tick();
 
     await expect(submitted).resolves.toBeUndefined();
     expect(s.store.board().options).toMatchObject({ "blockr.core": { n_rows: 60 } });

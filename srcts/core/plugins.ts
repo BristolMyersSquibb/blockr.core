@@ -38,7 +38,7 @@
 // No change adds a plugin to the open board or removes one, so what core runs
 // for the plugins ends only as the next board opens.
 
-import { attempt, onAbort, REPLACED, withoutOptions } from "../mount/index.ts";
+import { attempt, deferMount, onAbort, REPLACED, withoutOptions } from "../mount/index.ts";
 import type { Mounts } from "../mount/index.ts";
 import type { PluginEntry } from "../protocol/index.ts";
 import { inRole } from "../store/index.ts";
@@ -221,14 +221,23 @@ export function runPlugins(deps: RunningDeps): RunningPlugins {
     else cleanup = given;
   }
 
+  // Checks the call at once, and starts the mount once the work in which the
+  // frontend called mountPlugin() is done (deferMount(), ../mount/shared.ts).
   function mountPlugin(el: HTMLElement, given: PluginClassId): () => void {
     if (replaced.aborted) throw new Error(REPLACED);
     const plugin = givenPluginClassId(given, "mountPlugin()");
-    const def = pluginClass(plugin);
-    const { ui } = def;
+    const { ui } = pluginClass(plugin);
     if (ui === undefined) {
       throw new Error(`The class of the plugin "${idText(plugin)}" has no ui to mount.`);
     }
+    return deferMount(() => startPlugin(el, plugin, ui));
+  }
+
+  // Mounts the plugin's UI in the element, and returns what ends the mount, or
+  // undefined if another board has opened since the frontend called
+  // mountPlugin().
+  function startPlugin(el: HTMLElement, plugin: PluginClassId, ui: PluginModule): (() => void) | undefined {
+    if (replaced.aborted) return undefined;
 
     // The mount ends as its signal aborts, which may happen whenever the
     // waiting below awaits.

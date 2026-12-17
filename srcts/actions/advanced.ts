@@ -77,7 +77,7 @@
 // `module_failed`, about the plugin whose class lists the board action, and
 // leaves the element empty.
 
-import { attempt, onAbort } from "../mount/index.ts";
+import { attempt, deferMount, onAbort } from "../mount/index.ts";
 import type { Delta, Store } from "../store/index.ts";
 import type { BoardActionId, PluginClassId } from "../types/board.ts";
 import type { BoardObject, CoreApi, FrontendModule, Notification, Notifier } from "../types/core-api.ts";
@@ -562,10 +562,18 @@ export function createAdvanced(parts: AdvancedParts): Advanced {
         }
         again();
       };
-      queueMicrotask(again);
+      // Core renders and unmounts the advanced action as it mounts and
+      // unmounts a module for a frontend (deferMount(), ../mount/shared.ts).
+      // Once the plugin has called the cleanup, a done() whose batch is still
+      // running does not render the advanced action again, even before core
+      // unmounts it.
+      const ended = deferMount(() => {
+        again();
+        return stop;
+      });
       return () => {
         stopped = true;
-        queueMicrotask(stop);
+        ended();
       };
     },
   };

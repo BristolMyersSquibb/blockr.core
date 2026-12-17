@@ -243,7 +243,7 @@ The frontend's `render()` takes these steps, in [`index.tsx`][basic-index]:
 1. It demands every block from the scheduler, at the evaluation priority 1, and the blocks whose cards are in view at 2 ([`demand.ts`][basic-demand]).
 2. It starts the toasts, which follow the notifications of the board, with `createToasts()` of `@blockr/core/components` ([`toasts.ts`][components-toasts]).
 3. It draws the page in a React root of its own, at once.
-   As React commits each card and section, core mounts the block's UI and output, and the plugin's UI, in it.
+   Once React has drawn each card and section, core mounts the block's UI and output, and the plugin's UI, in it ([When a mount starts and ends](mounting-modules.html#when-a-mount-starts-and-ends)).
 4. It measures which cards and sections are in view, demands their blocks, and sets `onScreen`.
 5. It binds undo, redo and the buttons among the storage controls to their shortcuts, with `bindShortcuts()` of core's React SDK ([`shortcuts.ts`][react-shortcuts]).
 

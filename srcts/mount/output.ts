@@ -75,6 +75,7 @@ import type { CoreApi, CoreFailure, SourceModule } from "../types/core-api.ts";
 import type { OutputHost, OutputRequestOpts } from "../types/hosts.ts";
 import type { Json } from "../types/json.ts";
 import type { OutputRenderer } from "../types/outputs.ts";
+import type { RegistryEntry } from "../types/registry.ts";
 import {
   asError,
   checkRaised,
@@ -100,7 +101,7 @@ import { ModuleError } from "./load.ts";
 import type { Loader } from "./load.ts";
 import type { Measure } from "./measure.ts";
 import { RequestError } from "./requests.ts";
-import { announceTo, attempt, mountableModule, onAbort, optionReader, REPLACED, withoutOptions } from "./shared.ts";
+import { announceTo, attempt, deferMount, mountableModule, onAbort, optionReader, REPLACED, withoutOptions } from "./shared.ts";
 import type { Mountable } from "./shared.ts";
 
 // How long core waits for an element's size to settle before it asks R for an
@@ -277,8 +278,10 @@ function whyFailed(reply: Reply, block: BlockId): Condition | CoreFailure {
 
 // Mounts the output of the block in the element until the returned cleanup
 // runs. It throws where the board holds no such block.
+// It checks the call at once, and starts the mount once the work in which the
+// frontend called mountOutput() is done (deferMount(), ./shared.ts).
 export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): () => void {
-  const { store, scheduler, loader, measure } = deps;
+  const { store } = deps;
   if (deps.replaced.aborted) throw new Error(REPLACED);
   const found = own(store.board().blocks, block);
   if (found === undefined) {
@@ -288,6 +291,15 @@ export function mountOutput(deps: OutputDeps, el: HTMLElement, block: BlockId): 
   if (entry === undefined) {
     throw new Error(`The block registry has no class "${idText(found.registry_id)}" for block "${block}".`);
   }
+  return deferMount(() => startOutput(deps, el, block, entry));
+}
+
+// Mounts the output of the block in the element, and returns what ends the
+// mount, or undefined if another board has opened or the block has left the
+// board since the frontend called mountOutput().
+function startOutput(deps: OutputDeps, el: HTMLElement, block: BlockId, entry: RegistryEntry): (() => void) | undefined {
+  const { store, scheduler, loader, measure } = deps;
+  if (deps.replaced.aborted || !Object.hasOwn(store.board().blocks, block)) return undefined;
 
   const shelf = deps.shelves.of(block);
   const controller = new AbortController();

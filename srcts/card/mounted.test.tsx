@@ -1,30 +1,25 @@
 // Core's Mounted component, the element in which core mounts a module.
-// Core mounts the module as React commits the element, and unmounts it once
-// React has finished the work in which the component went.
+// The component calls the mount as React commits the element, and the cleanup
+// as the component goes. Core mounts and unmounts the module once React has
+// finished the work in which the component called them.
 
+import { act } from "react";
+import type { ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
-import { describe, expect, test } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { step } from "@blockr/ui/stubs";
+import { reactModule } from "../react/index.ts";
+import { stubCore } from "../stubs/index.ts";
+import "../testing/react.ts";
 import { Mounted } from "./mounted.tsx";
 
-// A module that draws a field in a React root of its own as core mounts it.
-// It keeps each element that it is mounted in, and how many times its cleanup
-// ran.
-function module() {
-  const mounts: HTMLElement[] = [];
-  let cleanups = 0;
-  const mount = (el: HTMLElement): (() => void) => {
-    mounts.push(el);
-    const root = createRoot(el);
-    root.render(<input aria-label="Name" />);
-    return () => {
-      cleanups++;
-      root.unmount();
-    };
-  };
-  return { mount, mounts, cleanups: () => cleanups };
+const HEAD = "blockr.core/head-block.js?v=9a41f2c7";
+
+// The UI of the head block's class, drawn with React in a root of its own.
+function Field(): ReactElement {
+  return <input aria-label="Name" />;
 }
 
 // A React root in an element of its own on the page.
@@ -35,31 +30,52 @@ function page(): Root {
 }
 
 describe("Mounted", () => {
-  test("mounts the module as React commits the element, so that a component that React draws within flushSync() has mounted it once flushSync() returns", async () => {
-    const m = module();
+  test("calls the mount as React commits the element, and the cleanup at once as the component goes", async () => {
+    const calls: string[] = [];
+    const mount = (): (() => void) => {
+      calls.push("mount");
+      return () => {
+        calls.push("cleanup");
+      };
+    };
     const root = page();
     await step(() => {
       flushSync(() => {
-        root.render(<Mounted mount={m.mount} />);
+        root.render(<Mounted mount={mount} />);
       });
-      expect(m.mounts).toHaveLength(1);
-    });
-  });
-
-  test("unmounts the module once React has finished the work in which the component went, so that the module's own root removes what it drew", async () => {
-    const m = module();
-    const root = page();
-    await step(() => {
-      root.render(<Mounted mount={m.mount} />);
-    });
-    expect(m.mounts[0]?.querySelector("input")).not.toBeNull();
-    await step(() => {
+      expect(calls).toEqual(["mount"]);
       flushSync(() => {
         root.render(null);
       });
-      expect(m.cleanups()).toBe(0);
+      expect(calls).toEqual(["mount", "cleanup"]);
     });
-    expect(m.cleanups()).toBe(1);
-    expect(m.mounts[0]?.childNodes).toHaveLength(0);
+  });
+
+  test("lets core unmount a module drawn with React once React has finished the work in which the component went, so that the module's root removes what it drew, and React logs no error", async () => {
+    const error = vi.spyOn(console, "error");
+    onTestFinished(() => {
+      error.mockRestore();
+    });
+    const { core, settled, stop } = await stubCore({ modules: { [HEAD]: { api: 1, default: reactModule(Field) } } });
+    onTestFinished(stop);
+    const els: HTMLElement[] = [];
+    const mount = (el: HTMLElement): (() => void) => {
+      els.push(el);
+      return core.mountBlock(el, "b");
+    };
+    const root = page();
+    await step(() => {
+      root.render(<Mounted mount={mount} />);
+    });
+    await act(() => settled());
+    expect(els[0]?.querySelector("input")).not.toBeNull();
+
+    await step(() => {
+      root.render(null);
+    });
+    await act(() => settled());
+
+    expect(els[0]?.childNodes).toHaveLength(0);
+    expect(error).not.toHaveBeenCalled();
   });
 });

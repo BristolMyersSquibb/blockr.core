@@ -482,6 +482,7 @@ describe("the notifications of the modules of packages", () => {
       },
     ]);
     unmount();
+    await s.settled();
     expect(held(s.core, fromModules)).toEqual([]);
     s.stop();
   });
@@ -578,6 +579,7 @@ describe("the notifications of the modules of packages", () => {
       },
     ]);
     unmount();
+    await s.settled();
     expect(held(s.core, fromModules)).toEqual([]);
     s.stop();
   });

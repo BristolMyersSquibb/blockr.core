@@ -975,6 +975,7 @@ describe("the renderer", () => {
     expect([...new Set(table.mounts[0]?.seen.map((output) => (output as { total: number }).total))]).toEqual([150, 3]);
 
     unmount();
+    await tick();
     expect(table.cleanups()).toBe(1);
     expect(table.mounts[0]?.signal.aborted).toBe(true);
     expect(el.textContent).toBe("");
@@ -1344,5 +1345,28 @@ describe("a mount", () => {
   test("throws for a block that the board lacks", async () => {
     const s = await setup();
     expect(() => s.mounts.mountOutput(document.createElement("div"), "z")).toThrow('The board holds no block "z" whose output to mount.');
+  });
+
+  test("starts once the work in which the frontend called mountOutput() is done, and not at all where the frontend calls the cleanup within that work or the block leaves the board", async () => {
+    const table = renderer();
+    const s = await setup({ [TABLE.module]: table.exports });
+    s.scheduler.demand("test", ["b"]);
+    await evaluateAll(s.r);
+
+    s.mounts.mountOutput(document.createElement("div"), "b")();
+    s.mounts.mountOutput(document.createElement("div"), "f");
+    s.store.apply({ blocks: { rm: ["f"] } });
+    await tick();
+    expect(s.imported).toEqual([]);
+
+    const el = document.createElement("div");
+    s.mounts.mountOutput(el, "b");
+    expect(s.imported).toEqual([]);
+    await tick();
+    replyTable(s.r, lastOutput(s.r));
+    await tick();
+
+    expect(s.imported).toEqual([TABLE.module]);
+    expect(table.mounts.map((mounted) => mounted.el)).toEqual([el]);
   });
 });

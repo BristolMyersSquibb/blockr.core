@@ -36,7 +36,7 @@
 
 import type { Commands } from "../commands/index.ts";
 import type { Scheduler } from "../scheduler/index.ts";
-import type { Store } from "../store/index.ts";
+import type { Option, Store } from "../store/index.ts";
 import type { OptionId } from "../types/board.ts";
 import type { CoreApi, SourceModule } from "../types/core-api.ts";
 import type { HostRequestOpts, OptionHost } from "../types/hosts.ts";
@@ -57,7 +57,7 @@ import {
 } from "../internal/index.ts";
 import type { Notify, Raise, Refused, Replied } from "../internal/index.ts";
 import { RequestError } from "./requests.ts";
-import { announceTo, attempt, onAbort, REPLACED } from "./shared.ts";
+import { announceTo, attempt, deferMount, onAbort, REPLACED } from "./shared.ts";
 
 export interface OptionDeps {
   readonly store: Pick<Store, "board" | "options" | "subscribe">;
@@ -91,16 +91,26 @@ export interface OptionDeps {
 // runs. It throws where no package registers such a board option.
 // It takes the board option's id as core gives it, and a record of the package
 // and the id that a frontend in plain JS may give.
+// It checks the call at once, and starts the mount once the work in which the
+// frontend called mountOption() is done (deferMount(), ./shared.ts).
 export function mountOption(deps: OptionDeps, el: HTMLElement, given: OptionId): () => void {
-  const { store } = deps;
   if (deps.replaced.aborted) throw new Error(REPLACED);
   const option = givenOptionId(given, "mountOption()");
+  const def = deps.store.options.registered().get(option);
+  if (def === undefined) {
+    throw new Error(`No package registers the board option "${idText(option)}" whose UI to mount.`);
+  }
+  return deferMount(() => startOption(deps, el, option, def));
+}
+
+// Mounts the UI of the board option in the element, and returns what ends the
+// mount, or undefined if another board has opened since the frontend called
+// mountOption().
+function startOption(deps: OptionDeps, el: HTMLElement, option: OptionId, def: Option): (() => void) | undefined {
+  const { store } = deps;
+  if (deps.replaced.aborted) return undefined;
   // How what the mount says names the board option.
   const named = idText(option);
-  const def = store.options.registered().get(option);
-  if (def === undefined) {
-    throw new Error(`No package registers the board option "${named}" whose UI to mount.`);
-  }
   const module = sourceModule({ option }, option.package);
 
   const controller = new AbortController();

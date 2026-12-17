@@ -507,6 +507,7 @@ describe("board options", () => {
 
     // Once the module is unmounted, nothing adds it again.
     unmount();
+    await tick();
     store.apply({ options: { unset: [ZOOM] } });
     await tick();
     expect(nestedValue(store.board().options, ZOOM)).toBeUndefined();
@@ -839,6 +840,7 @@ describe("a mount", () => {
     // The first mount ends, and the second as its block leaves the board.
     ui.host(0).notify(given);
     cleanup();
+    await tick();
     expect(notified.map((n) => n.notification.code)).toEqual(["other"]);
     ui.host(0).notify(given);
     store.apply({ blocks: { rm: ["b"] } });
@@ -861,7 +863,38 @@ describe("a mount", () => {
     ]);
   });
 
-  test("ends as the frontend calls its cleanup, which aborts the signal, runs the module's cleanup and empties the element", async () => {
+  test("starts once the work in which the frontend called mountBlock() is done, and not at all where the frontend calls the cleanup within that work", async () => {
+    const ui = recorder();
+    const { mounts, imported } = await setup({ [HEAD]: ui.exports });
+    const el = document.createElement("div");
+
+    mounts.mountBlock(el, "b")();
+    mounts.mountBlock(el, "b");
+    expect(imported).toEqual([]);
+    await tick();
+
+    expect(imported).toEqual([HEAD]);
+    expect(ui.mounts.map((mounted) => mounted.el)).toEqual([el]);
+    expect(el.textContent).toBe("n = 6");
+  });
+
+  test("mounts nothing where its block leaves the board, or another board opens, within the work in which the frontend called mountBlock()", async () => {
+    const ui = recorder();
+    const s = await setup({ [HEAD]: ui.exports });
+
+    s.mounts.mountBlock(document.createElement("div"), "b");
+    s.store.apply({ blocks: { rm: ["b"] } });
+    await tick();
+    s.store.undo();
+    s.mounts.mountBlock(document.createElement("div"), "b");
+    await s.next();
+    await tick();
+
+    expect(s.imported).toEqual([]);
+    expect(ui.mounts).toHaveLength(0);
+  });
+
+  test("ends once the work in which the frontend called its cleanup is done: it aborts the signal, runs the module's cleanup and empties the element", async () => {
     const ui = recorder();
     const { mounts } = await setup({ [HEAD]: ui.exports });
     const el = document.createElement("div");
@@ -870,6 +903,9 @@ describe("a mount", () => {
 
     cleanup();
     cleanup();
+    expect(ui.mounts[0]?.signal.aborted).toBe(false);
+    expect(el.textContent).toBe("n = 6");
+    await tick();
 
     expect(ui.mounts[0]?.signal.aborted).toBe(true);
     expect(ui.cleanups()).toBe(1);
@@ -890,6 +926,7 @@ describe("a mount", () => {
     await tick();
 
     cleanup();
+    await tick();
 
     expect(store.board().blocks.b?.state.n).toBe(7);
   });
