@@ -18,6 +18,8 @@ import type { PluginOptions } from "typedoc-plugin-markdown";
 // The pages of `@blockr/core` fall under topics, so that each list of the
 // index stays short.
 // The topic Modules holds what a module exports and what core gives it.
+// Each other entry has one page, which takes its description from the entry's
+// comment.
 // The pages of core's own modules follow the entries, in the index's section
 // Core's modules.
 // TypeDoc documents a declaration that two entries export with the first of
@@ -183,195 +185,163 @@ const reference: Reference = {
   },
   "@blockr/core/react": {
     source: "srcts/react/index.ts",
-    pages: [
-      {
-        title: "React SDK",
-        description:
-          "The helpers that make a module or a renderer from a component, the hooks through which a component " +
-          "follows its host or `CoreApi`, `runCommand()`, through which a UI runs an edit, " +
-          "and what a frontend reads to draw the storage controls and to bind the shortcuts.",
-        members: {
-          Modules: ["reactModule", "ModuleProps", "outputRenderer", "OutputProps"],
-          Hooks: [
-            "useValue",
-            "useRequest",
-            "RequestOptions",
-            "Answered",
-            "useStatus",
-            "useOutput",
-            "OutputSnapshot",
-            "useBoard",
-            "useHistory",
-            "useNotified",
-          ],
-          Edits: ["runCommand"],
-          "Storage controls": [
-            "useStorageControls",
-            "storageControls",
-            "DrawnStorageControls",
-            "buttonsFromControls",
-            "StorageButton",
-            "runButton",
-          ],
-          Shortcuts: ["bindShortcuts", "UNDO_SHORTCUTS", "REDO_SHORTCUTS"],
-        },
+    page: {
+      title: "React SDK",
+      members: {
+        Modules: ["reactModule", "ModuleProps", "outputRenderer", "OutputProps"],
+        Hooks: [
+          "useValue",
+          "useRequest",
+          "RequestOptions",
+          "Answered",
+          "useStatus",
+          "useOutput",
+          "OutputSnapshot",
+          "useBoard",
+          "useHistory",
+          "useNotified",
+        ],
+        Edits: ["runCommand"],
+        "Storage controls": [
+          "useStorageControls",
+          "storageControls",
+          "DrawnStorageControls",
+          "buttonsFromControls",
+          "StorageButton",
+          "runButton",
+        ],
+        Shortcuts: ["bindShortcuts", "UNDO_SHORTCUTS", "REDO_SHORTCUTS"],
       },
-    ],
+    },
   },
   "@blockr/core/components": {
     source: "srcts/components/index.ts",
-    pages: [
-      {
-        title: "Components",
-        description:
-          "The list in which a UI shows notifications, the block icon of a block class, the status dot of a block " +
-          "and the field that renames in place, each with its props, and the toasts of a frontend.",
-        members: [
-          "NotificationList",
-          "NotificationListProps",
-          "createToasts",
-          "Toasts",
-          "concerned",
-          "isReload",
-          "BlockIcon",
-          "BlockIconProps",
-          "StatusDot",
-          "StatusDotProps",
-          "NameField",
-          "NameFieldProps",
-        ],
-      },
-    ],
+    page: {
+      title: "Components",
+      members: [
+        "NotificationList",
+        "NotificationListProps",
+        "createToasts",
+        "Toasts",
+        "concerned",
+        "isReload",
+        "BlockIcon",
+        "BlockIconProps",
+        "StatusDot",
+        "StatusDotProps",
+        "NameField",
+        "NameFieldProps",
+      ],
+    },
   },
   "@blockr/core/binding": {
     source: "srcts/binding/index.ts",
-    pages: [
-      {
-        title: "Binding",
-        description: "The binding of a control to one value, and the requests that follow what they read.",
-        members: [
-          "bind",
-          "BindOptions",
-          "Binding",
-          "Read",
-          "Change",
-          "Show",
-          "follow",
-          "FollowOptions",
-          "Followed",
-          "PAUSE",
-          "strings",
-        ],
-      },
-    ],
+    page: {
+      title: "Binding",
+      members: [
+        "bind",
+        "BindOptions",
+        "Binding",
+        "Read",
+        "Change",
+        "Show",
+        "follow",
+        "FollowOptions",
+        "Followed",
+        "PAUSE",
+        "strings",
+      ],
+    },
   },
   "@blockr/core/controls": {
     source: "srcts/controls/index.ts",
-    pages: [
-      {
-        title: "Controls",
-        description: "Inputs for packages that write their modules without React, each bound to one value.",
-        members: {
-          Inputs: [
-            "controls",
-            "Controls",
-            "BlockControls",
-            "TextFieldOptions",
-            "NumberFieldOptions",
-            "NumberField",
-            "ComboBoxOptions",
-            "ComboBox",
-            "Item",
-          ],
-          "From the binding": ["Binding", "Read", "Change", "Show", "Followed", "FollowOptions", "PAUSE", "strings"],
-        },
+    page: {
+      title: "Controls",
+      members: {
+        Inputs: [
+          "controls",
+          "Controls",
+          "BlockControls",
+          "TextFieldOptions",
+          "NumberFieldOptions",
+          "NumberField",
+          "ComboBoxOptions",
+          "ComboBox",
+          "Item",
+        ],
+        "From the binding": ["Binding", "Read", "Change", "Show", "Followed", "FollowOptions", "PAUSE", "strings"],
       },
-    ],
+    },
   },
   "@blockr/core/ids": {
     source: "srcts/ids/index.ts",
-    pages: [
-      {
-        title: "Ids",
-        description: "How a message names an id, and whether a value holds one as JSON holds one.",
-        members: ["idText", "isIdRecord"],
-      },
-    ],
+    page: {
+      title: "Ids",
+      members: ["idText", "isIdRecord"],
+    },
   },
   "@blockr/core/util": {
     source: "srcts/util/index.ts",
-    pages: [
-      {
-        title: "Util",
-        description:
-          "The general helpers of core: for plain data, for errors, for the text of messages and for keyboard " +
-          "shortcuts, and two that move a file between the page and the user's disk.",
-        members: [
-          "own",
-          "isObject",
-          "jsonEqual",
-          "errorMessage",
-          "asError",
-          "listing",
-          "asNumber",
-          "asLogical",
-          "download",
-          "pickFile",
-          "matchesShortcut",
-          "ariaShortcuts",
-          "shortcutLabel",
-          "onMac",
-        ],
-      },
-    ],
+    page: {
+      title: "Util",
+      members: [
+        "own",
+        "isObject",
+        "jsonEqual",
+        "errorMessage",
+        "asError",
+        "listing",
+        "asNumber",
+        "asLogical",
+        "download",
+        "pickFile",
+        "matchesShortcut",
+        "ariaShortcuts",
+        "shortcutLabel",
+        "onMac",
+      ],
+    },
   },
   "@blockr/core/stubs": {
     source: "srcts/stubs/index.ts",
-    pages: [
-      {
-        title: "Stubs",
-        description: "A stub of each host that core gives the modules it mounts, and a `CoreApi` for tests.",
-        members: {
-          Hosts: [
-            "stubBlockHost",
-            "StubBlockHost",
-            "StubBlockHostOptions",
-            "BlockFixture",
-            "stubOptionHost",
-            "StubOptionHost",
-            "StubOptionHostOptions",
-            "Answered",
-            "stubOutputHost",
-            "StubOutputHost",
-            "StubOutputHostOptions",
-            "StubContext",
-            "READY",
-          ],
-          Mounting: ["mount", "Mounted"],
-          Core: ["stubCore", "StubCore", "StubCoreOptions", "Answer", "Measure", "HELLO", "INFO", "StubMenu", "StubAdvanced"],
-          "Menu modules": ["menuModuleTests", "MenuModuleTest"],
-          Ids: ["id"],
-        },
+    page: {
+      title: "Stubs",
+      members: {
+        Hosts: [
+          "stubBlockHost",
+          "StubBlockHost",
+          "StubBlockHostOptions",
+          "BlockFixture",
+          "stubOptionHost",
+          "StubOptionHost",
+          "StubOptionHostOptions",
+          "Answered",
+          "stubOutputHost",
+          "StubOutputHost",
+          "StubOutputHostOptions",
+          "StubContext",
+          "READY",
+        ],
+        Mounting: ["mount", "Mounted"],
+        Core: ["stubCore", "StubCore", "StubCoreOptions", "Answer", "Measure", "HELLO", "INFO", "StubMenu", "StubAdvanced"],
+        "Menu modules": ["menuModuleTests", "MenuModuleTest"],
+        Ids: ["id"],
       },
-    ],
+    },
   },
   "@blockr/core/build": {
     source: "srcts/build/index.ts",
-    pages: [
-      {
-        title: "Build",
-        description:
-          "The build preset, which extends the preset of blockr.ui with core's own entry points, " +
-          "and `typeSchemas()`, which makes the JSON Schemas of a package's types, such as that of a module's state.",
-        members: { "Build preset": ["preset"], Schemas: ["typeSchemas", "TypeSchemaOptions"] },
-      },
-    ],
+    page: {
+      title: "Build",
+      members: { "Build preset": ["preset"], Schemas: ["typeSchemas", "TypeSchemaOptions"] },
+    },
   },
 };
 
 // The section of the index that lists the pages of core's modules.
 // Each page names its modules by their folders in srcts/modules, which are the
 // names of the files that the build writes for them, as head-block.js.
+// A page of one module takes its description from the module's comment.
 // TypeDoc warns about a module that no page holds.
 const modules: ReferenceOptions["modules"] = {
   title: "Core's modules",
@@ -416,7 +386,6 @@ const modules: ReferenceOptions["modules"] = {
     },
     {
       title: "Test mode",
-      description: "What the page gives end-to-end tests in Shiny's test mode.",
       modules: ["blockr-test"],
     },
   ],

@@ -1,6 +1,8 @@
 /**
- * What the page gives end-to-end tests in Shiny's test mode, as shinytest2
- * starts an app (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#testing).
+ * What the page gives end-to-end tests in Shiny's test mode.
+ *
+ * An end-to-end test starts its app in that mode through shinytest2
+ * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.8#testing).
  * The client holds the board and each block's status.
  * Core holds, for the page, which block has focus, which blocks and plugins
  * are on screen and the notifications.
